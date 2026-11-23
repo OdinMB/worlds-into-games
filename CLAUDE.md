@@ -1,0 +1,79 @@
+# CLAUDE.md — narrative-rogue
+
+"Who Goes Through", a browser roguelike: the player leads a salt caravan's crew down a road of
+thresholds, fills a loadout from fixed slots, and an LLM arbiter (Claude Haiku 5.5, GPT-6 Luna as
+backup) judges each encounter and writes it as a storybook episode. All game content is generated
+before release and fixed at ship; encounter resolution is the only LLM work during a run. A solo
+hobby project, deployed on Render. The product decisions, and what is still a hypothesis, are in
+`concept/decisions.md`; read it before changing anything the player sees or the arbiter decides.
+
+## Whose data this system holds
+
+None yet. Players play anonymously and never type free text, so model calls carry only fixed game
+content and the player's slot choices. The planned daily run quota per player and bot check will
+process players' IP addresses or device identifiers, which are personal data: settle how they are
+stored and for how long before building it.
+
+## Run and test
+
+All from the repository root (Windows venv paths; on Unix use `server/venv/bin/`).
+
+```
+install: server/venv/Scripts/pip install -r server/requirements-dev.txt && server/venv/Scripts/pip install --no-deps -e server
+         npm run client:install
+dev:     server/venv/Scripts/uvicorn narrative_rogue.api.app:app --reload --app-dir server/src
+         npm run client:dev        # proxies /api to http://localhost:8000
+test:    server/venv/Scripts/pytest server/tests
+         npm run client:test
+lint:    server/venv/Scripts/ruff check server/src server/tests
+         npm run client:lint
+```
+
+Type checks, the client build, autofix and relocking dependencies: `.context/development.md`.
+
+## Stack
+
+- Server dependencies are locked with pip-compile: a new one goes into `server/pyproject.toml`,
+  then both lock files are recompiled (`.context/development.md`). Never `pip install` a package
+  by name.
+- `render.yaml` is held by `server/tests/test_render_blueprint.py`: a new setting goes into
+  `settings.py`, `server/env.example` and `render.yaml` together, or the test fails.
+
+## Conventions
+
+- `narrative_rogue/settings.py` is the only module that reads the environment; everything else
+  takes a `Settings` value.
+- Every LLM call goes through `engine.llm.generate_structured()` with a Pydantic output model;
+  never a raw `.invoke()`. Model ids and effort live in `engine/llm.py` only.
+- Server packages: `api/` (FastAPI), `engine/` (LLM calls), `arbiter/` (encounter resolution:
+  prompts, episode schema, validation, harm caps), `content/` (loading the fixed YAML game
+  content), `evals/` (the judging harness).
+- The server, not the arbiter, enforces harm caps and decides who is lost.
+- Logging is Loguru with `{}` placeholders (`.context/python-logging.md`).
+
+## Deeper context
+
+- `concept/decisions.md` — the owner's product decisions for the game; read before changing game
+  rules, content or the arbiter's role
+- `.context/development.md` — the commands not listed above
+- `.context/deployment.md` — the Render services and what waits for the first deploy
+- `.context/python-logging.md` — logging conventions for server code
+- `.context/decisions.md` — the ADR log's index, with one file per decision in
+  `.context/decisions/`; read it before reversing an earlier choice (created with its first entry)
+
+## Plans and decisions
+
+Plans are committed in `.plans/`; an implemented plan moves to `.plans/completed/` as
+`YYYY-MM-DD_<slug>.md`, dated the day it is archived. Plan frontmatter is optional.
+A decision taken while planning is recorded in the plan, with its reason, before the plan is
+carried out. A decision worth an ADR gets its own file in `.context/decisions/` during
+implementation, plus one title line at the bottom of the index, `.context/decisions.md`.
+
+## Hard rules
+
+- Never read or write `.env` files, and never ask for or accept production credentials. The
+  variable templates are `server/env.example` and `client/env.example`, with no leading dot.
+- No production personal data in a context window. Work against synthetic data.
+- Never commit secrets, generated files, or anything under `DOCS/` (the owner's regenerated
+  documents and mockups, gitignored).
+- Players never send free text to the server; nothing a player could type may reach a prompt.

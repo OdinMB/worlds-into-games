@@ -1,0 +1,70 @@
+# Logging Conventions
+
+## Setup
+
+Loguru replaces Python's stdlib `logging`. Configuration lives in a `logging.py` module and is called once at import time from the app entrypoint.
+
+- **`LOG_LEVEL`** env var controls the minimum level (default: `DEBUG`). It is read in `settings.py` like every other variable and passed in as `setup_logging(settings.log_level)`; `logging.py` never reads the environment itself.
+- stdlib logging (uvicorn, third-party libraries) is intercepted and routed through Loguru via `InterceptHandler`.
+
+## Rules
+
+### Import
+
+Always use Loguru's global logger:
+
+```python
+from loguru import logger
+```
+
+Never use `import logging` or `logging.getLogger(__name__)` in application code.
+
+### Format strings
+
+Use `{}` style (Loguru's default), not `%s` or f-strings:
+
+```python
+# Good
+logger.info("Loaded {} characters", count)
+
+# Bad — stdlib style
+logger.info("Loaded %d characters", count)
+
+# Bad — f-string (evaluates eagerly, even if level is filtered)
+logger.info(f"Loaded {count} characters")
+```
+
+### Log levels
+
+| Level | Use for |
+|-------|---------|
+| `DEBUG` | Step-by-step tracing: entering a function, loading a file, intermediate state |
+| `INFO` | Milestones: request started/completed, record counts, cost summaries |
+| `WARNING` | Recoverable problems: failed retries, parse fallbacks, skipped steps |
+| `ERROR` | Unrecoverable problems caught at a boundary (API route handler) |
+
+### Exception logging
+
+When catching exceptions, always include the traceback:
+
+```python
+# In an except block where execution continues (warning-level):
+except Exception:
+    logger.opt(exception=True).warning("Something failed, using fallback")
+
+# In an except block that re-raises or is terminal (error-level):
+except Exception:
+    logger.exception("Step failed for item {}", item_id)
+    raise
+```
+
+Never use `exc_info=True` — that's a stdlib keyword. Loguru uses `logger.opt(exception=True)` or `logger.exception()`.
+
+Never use bare `except Exception: pass` — always log a warning at minimum.
+
+### Where to add logs
+
+- **Before external calls** (APIs, databases, LLMs): `logger.debug` with label and key params
+- **After external calls**: `logger.info` with result summary (counts, status)
+- **Pipeline steps**: `logger.debug` when starting, `logger.info` when complete
+- **API error boundaries**: `logger.exception` before raising HTTPException

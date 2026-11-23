@@ -1,0 +1,42 @@
+# Owner's regenerated documents and mockups
+DOCS/
+
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment
+.env
+.env.*
+
+# Python
+*.egg-info/
+dist/
+build/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / Vite
+client/dist/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# AI development
+.playwright-mcp/
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+nul
+NUL
