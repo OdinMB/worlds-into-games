@@ -76,17 +76,27 @@ against the cap before it starts. Once the cap refuses one call, no further call
 # Dry run on a fake model: no key, no cost.
 server/venv/Scripts/python -m narrative_rogue.evals run --dry-run --grader
 
-# Paid runs: drop --yes first to see the projection only.
-# Smoke run: one case, one repeat, every default arm.
-server/venv/Scripts/dotenv -f server/.env run -- server/venv/Scripts/python -m narrative_rogue.evals run --cases seven-ropes-iron-down-the-shaft --repeats 1 --grader --label smoke --max-usd 1 --yes
+# Paid runs: drop --yes first to see the projection only. The owner runs these (agents cannot
+# load server/.env). Luna arms only: Sol is beyond what the game can afford.
+# Smoke run: one case, one repeat.
+server/venv/Scripts/dotenv -f server/.env run -- server/venv/Scripts/python -m narrative_rogue.evals run --arms luna-low luna-medium luna-high --cases seven-ropes-iron-down-the-shaft --repeats 1 --label smoke --max-usd 1 --yes
 
 # Full run, projected from the smoke run's measured output tokens.
-server/venv/Scripts/dotenv -f server/.env run -- server/venv/Scripts/python -m narrative_rogue.evals run --grader --projection-from server/eval-results/<smoke folder> --max-usd 15 --yes
+server/venv/Scripts/dotenv -f server/.env run -- server/venv/Scripts/python -m narrative_rogue.evals run --arms luna-low luna-medium luna-high --projection-from server/eval-results/<smoke folder> --label full --yes
+
+# Tier check: the Sol arm on the cases Luna missed only, as a diagnostic (never a game arm).
+server/venv/Scripts/dotenv -f server/.env run -- server/venv/Scripts/python -m narrative_rogue.evals run --arms sol-medium --cases <missed case ids> --label sol-misses --max-usd 1 --yes
 
 # Re-score a run folder; tally the owner's filled blind/ratings.csv.
 server/venv/Scripts/python -m narrative_rogue.evals score server/eval-results/<run folder>
 server/venv/Scripts/python -m narrative_rogue.evals blind-score server/eval-results/<run folder>
 ```
+
+### Grading
+
+When the bake-off is run from a Claude Code session, Claude Code grades the episodes itself,
+reading the run folder, and `--grader` is left off. Only an unattended run outside Claude Code uses
+`--grader` (Sol at high effort). The owner's choice, 2026-11-23.
 
 ### Results
 
