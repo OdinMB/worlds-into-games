@@ -122,8 +122,11 @@ def _cost_detail(arm: ArmScores) -> str:
         f" ({cost.calls_without_cost} call(s) unreported)" if cost.calls_without_cost else ""
     )
     length = (
-        "no output measured"
+        "no ok output measured"
         if tokens.longest_output is None
-        else f"longest output {tokens.longest_output} tokens, cap {tokens.suggested_length_cap}"
+        else f"longest ok output {tokens.longest_output} tokens, cap "
+        f"{tokens.suggested_length_cap}"
     )
-    return f"{per_call}{unreported}; {length}"
+    truncated = arm.validity.truncated
+    cut_off = f"; {truncated} call(s) cut off at the cap, true need unknown" if truncated else ""
+    return f"{per_call}{unreported}; {length}{cut_off}"

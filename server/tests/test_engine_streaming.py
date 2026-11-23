@@ -78,6 +78,15 @@ async def test_first_token_is_the_first_chunk_with_content_of_any_kind_since_the
     assert timer.first_token_at == pytest.approx(0.5)
 
 
+async def test_first_text_is_the_first_chunk_with_visible_text_after_any_reasoning():
+    timer = await timed(
+        [reasoning(10.5), thinking(11.0, "weighing it"), text(14.0, '{"a"'), text(15.0, ": 1}")],
+        started_at=10.0,
+    )
+    assert timer.first_token_at == pytest.approx(0.5)
+    assert timer.first_text_at == pytest.approx(4.0)
+
+
 async def test_timeline_counts_only_visible_characters():
     timer = await timed([thinking(1.0, "weighing it"), text(2.0, "abc"), text(3.0, "defg")])
     assert timer.timeline == [(2.0, 3), (3.0, 7)]
@@ -117,6 +126,7 @@ async def test_an_offset_the_text_never_reached_has_no_time():
 async def test_a_stream_without_text_has_no_times():
     timer = await timed([(1.0, [])])
     assert timer.first_token_at is None
+    assert timer.first_text_at is None
     assert timer.timeline == []
     assert timer.time_at_offset(1) is None
 

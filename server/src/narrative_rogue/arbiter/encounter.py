@@ -218,12 +218,28 @@ class Encounter(_Frozen):
         spent = {SPENT} if member.spent else set[str]()
         return frozenset(member.trait_ids) | frozenset(member.wound_ids) | spent
 
+    def holders_of(self, liability_id: str) -> tuple[str, ...]:
+        """The forward members, in forward order, whose own trait or scar, or a wound card they
+        hold, has this id. `spent` is a state, not something held, so it has no holder."""
+        return tuple(
+            member.id
+            for member in self.forward
+            if liability_id in member.trait_ids or liability_id in member.wound_ids
+        )
+
     # --- pieces and actors ----------------------------------------------------------------
 
     def items_of(self, member_id: str) -> frozenset[str]:
         """The items a forward member carries; empty for anyone else."""
         member = self.forward_member(member_id)
         return member.item_ids if member else frozenset()
+
+    def items_usable_by(self, actor_id: str) -> frozenset[str]:
+        """The items an actor may use in a beat: a forward member their own, the crew as a whole
+        any a forward member carries, and the challenge (or anyone else) none."""
+        if actor_id == CREW_ACTOR:
+            return self.carried_item_ids
+        return self.items_of(actor_id)
 
     @property
     def carried_item_ids(self) -> frozenset[str]:

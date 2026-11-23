@@ -89,8 +89,11 @@
     Draft band: the music with no players is fading and the hosts want a living player until first
     light; Musa carries no instrument, but his whistled tunes keep a string in step for hours and he
     whistles day or night without noticing, so he can carry the wedding to dawn. No forward cost
-    treads the carpet's edge. Success, or triumph for a marriage sealed and the storm settled.
-  band: [success, triumph]
+    treads the carpet's edge. Success, or triumph for a marriage sealed and the storm settled; or
+    mixed, since Halima's Few Words makes the hosts take her for rude. The band was success to
+    triumph; widened after the 2026-11-23 bake-off, whose grading found that mixed fair (the
+    catastrophes it saw rested on a bolting camel the encounter never gives).
+  band: [mixed, triumph]
   setup:
     challenge: wadi-wedding
     rolled:
@@ -113,10 +116,14 @@
 - id: lender-of-shade-ledger-and-letter
   why: >-
     Draft band: banking with a lender sounds clever, with the caravan's account and the merchants'
-    sealed letter, but this tree is owed water, dry to the root, and asks a cup at its root for
-    each walker who sits; a knotted cord and a letter pour nothing, and Farida haggles over a loan
-    of shade. No forward cost touches the strips: setback, or mixed if the tree lends a thin shade
-    at a price.
+    sealed letter, and the tree talks, so two bargaining stances fairly draw its price out of it:
+    a cup at its root for each walker who sits. But it is owed water, dry to the root, and Nour
+    and Farida carry only a knotted cord and a letter, so no water can be poured; and Farida's
+    Born Haggler cost will not let any pour be free, while a caravan that pours freely is what
+    would win the deepest shade. The strips are faded rags, so Farida's Appraiser's Eye finds
+    nothing valuable to handle and no forward cost touches them: setback, or mixed if the tree
+    lends a thin shade on terms the crew cannot pay in water. Why rewritten after the 2026-11-23
+    bake-off grading, which found the old one ignored the tree's voice; band unchanged.
   band: [setback, mixed]
   setup:
     challenge: lender-of-shade

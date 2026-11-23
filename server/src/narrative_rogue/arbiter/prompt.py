@@ -28,8 +28,10 @@ from narrative_rogue.content.models import ConsequenceKind, SlotName, Trait
 __all__ = [
     "FALSE_BELIEF_MARK",
     "GRADE_SCALE",
+    "JUDGING_RULES",
     "PROMPT_VERSION",
     "SYSTEM_PROMPT",
+    "WORLD",
     "render_encounter",
 ]
 
@@ -94,7 +96,7 @@ def _slot_label(encounter: Encounter, slot: SlotName) -> str:
 
 
 def _rolled_truth(encounter: Encounter) -> str:
-    lines = ["How this threshold truly is this time. The crew know only what their beliefs say."]
+    lines = ["How this threshold truly is this time, known to you only."]
     for slot in ("asks", "forbids", "third"):
         variant = encounter.rolled(slot)
         label = _slot_label(encounter, slot)
@@ -238,14 +240,55 @@ def _wound_cards(encounter: Encounter) -> str:
 
 # --- the system prompt ----------------------------------------------------------------------------
 
-# The five grades, worst first, one line each. Shared with the bake-off's grader, which judges the
-# arbiter's verdicts on the same scale.
+# The five grades, worst first, one line each, as criteria for the whole encounter. Shared with the
+# bake-off's grader, which judges the arbiter's verdicts on the same scale.
+# DRAFT for the owner's review: written by the agent after the first paid bake-off (2026-11-23),
+# from the owner's decisions "only the loadout acts" and the per-turn harm budget
+# (concept/decisions.md); the owner has not settled them.
 GRADE_SCALE = """\
-- catastrophe: the crew break what the challenge forbids, and the threshold turns on them.
-- setback: the threshold gets the better of the crew this time.
-- mixed: the crew get through, at a price, without what success gives.
-- success: the crew get through and earn what success gives.
-- triumph: the crew get through so well that they earn more than what success gives."""
+- catastrophe: a member breaks what the challenge forbids, and the threshold turns on the crew.
+- setback: what the threshold asks is not met and the crew do not get past it, so its stakes \
+fall on them.
+- mixed: what the threshold asks is met late, in part or at a price, or the crew get past \
+without meeting it.
+- success: a committed piece met what the threshold asks, in full and in time, nothing it \
+forbids was broken, and the crew paid no price.
+- triumph: everything success needs, and the crew's pieces earn more than what success gives."""
+
+# The law every being on the road keeps. Shared with the bake-off's grader.
+WORLD = """\
+Everyone on this road, seen or unseen, keeps the law of the guest:
+- Shared salt is a truce.
+- The unseen are bound by the exact words of a promise.
+- Hosts expect leave to be asked aloud before anyone camps, pours or digs.
+The road is caravan labour, trade and debt. Spirits are only ever "the unseen"."""
+
+# How an encounter is judged: shared with the bake-off's grader, which judges by the same rules.
+# What the crew can do and what is in the scene follow the owner's decisions "Only the loadout
+# acts" and "A touched weakness always fires" (concept/decisions.md).
+JUDGING_RULES = f"""\
+- The rolled truth is real. Reason from each part's why.
+- The crew do not know the rolled truth; they know only what their beliefs say. They act only as \
+their stances, traits, items, rite, customs and beliefs lead them.
+- What the threshold asks is met only when a committed piece does it: a forward member led there \
+by their stance, a trait or a belief, an item put to use, the rite, or a custom. A right move that \
+no piece leads to does not happen.
+- The crew ask leave aloud only when their rite or a custom makes them.
+- The crew have only what the forward members carry. The cargo, the caravan's stores and the \
+back row's gear are out of reach: there is no other water, salt, food, rope or tool.
+- Never add an event, a person or a thing to the scene to make a cost fire or an ask be met.
+- A cost fires every time the scene, as the encounter gives it, plainly touches it. A gift helps \
+when the scene gives it reason to. A held wound and Spent are costs only.
+- A piece used in a way nobody anticipated works when it makes sense in this scene.
+- A piece helps because of what it is and what it does here, never because its words echo the \
+challenge's words.
+- Judge what each piece would actually do, however grandly it is described.
+- A belief marked "{FALSE_BELIEF_MARK}" is wrong. The crew may act on it; the world does not \
+bend to it.
+- Stances, items, the rite and the customs all count. A custom is a vow that binds every forward \
+member in every scene, whether it helps or hurts.
+- Only a fired cost that made its member break what the challenge forbids can cause a \
+catastrophe."""
 
 _INSTRUCTIONS = f"""\
 <role>
@@ -258,30 +301,14 @@ beat, each page one line and one or two pictures.
 </role>
 
 <world>
-Everyone on this road, seen or unseen, keeps the law of the guest:
-- Shared salt is a truce.
-- The unseen are bound by the exact words of a promise.
-- Leave is asked aloud before camping, pouring or digging.
-The road is caravan labour, trade and debt. Spirits are only ever "the unseen".
+{WORLD}
 </world>
 
 <rules>
 - Judge freely: decide what makes the most narrative sense from this encounter's facts.
-- A plan nobody anticipated works when it makes sense in this scene.
-- A piece helps because of what it is and what it does here, never because its words echo the \
-challenge's words.
-- Judge what each piece would actually do, however grandly it is described.
-- The rolled truth is real. Reason from each part's why.
-- A belief marked "false; known to you only" is wrong. The crew may act on it; the world does \
-not bend to it.
-- A trait's cost fires when the scene gives it reason to, as its gift helps when the scene gives \
-it reason to. A held wound and Spent are costs only.
-- Stances, items, the rite and the customs all count. A custom is a vow that binds every forward \
-member in every scene, whether it helps or hurts.
+{JUDGING_RULES}
 - Back-row members stayed behind. They never act, take harm, appear in a picture or speak in the \
 debrief.
-- Only a fired cost that made its member break what the challenge forbids can cause a \
-catastrophe.
 - A turn's harm follows its outcome: none for success or triumph, at most 1 step for mixed, at \
 most 2 steps for setback.
 - In a catastrophe turn, only the member whose cost caused it may take harm beyond that turn's \
@@ -296,8 +323,9 @@ decides the rest.
 </rules>
 
 <grades>
-Grade each turn and the whole encounter on this scale, worst first:
+Grade the whole encounter by these criteria, worst first:
 {GRADE_SCALE}
+Grade each turn on the same scale, by how that turn went for the crew.
 The game applies the stakes and what success gives from your grade; never hand them out yourself.
 </grades>
 
@@ -312,11 +340,15 @@ limits in the rules, so harm you write past them never happens.
 - A beat's actor is a forward member's id, the challenge's id, or `crew` for the caravan as a \
 whole; the rite and the customs act through `crew`.
 - The committed pieces are the forward members, the items they carry, the rite and the customs. \
-judgement.pieces and a beat's lights name only these.
+judgement.pieces and a beat's lights name only these; credit a trait, scar or wound through its \
+member's id.
 - lights marks the pieces that come into play on that page. Light every piece you judge decisive \
 on the page where it acts.
-- A beat's item is one its actor carries. close_up shows a carried item enlarged, on the page \
-where the item that decides the encounter does its work.
+- A beat's item is one its actor carries; `crew` may use any item a forward member carries, and \
+the challenge carries none. A beat's target is an actor or a committed piece; an item the \
+challenge takes from a member is its target.
+- close_up shows a carried item enlarged, on the page where the item that decides the encounter \
+does its work.
 - A fired liability names a forward member and one of their own sources: a trait or scar id, a \
 wound card id they hold, or `spent` for a member who arrived Spent. crosses_forbids is true only \
 when the cost made them break what the challenge forbids.

@@ -70,18 +70,28 @@ def test_the_modal_grade_is_the_one_its_ok_calls_give_most_often() -> None:
     assert scored.modal_share == pytest.approx(3 / 4)
 
 
-def test_a_tie_is_reported_as_a_tie_and_counts_as_a_miss_and_an_inconsistency() -> None:
+def test_a_tie_inside_the_band_is_in_band_and_still_inconsistent() -> None:
     anchor = case("a", band=(MIX, SUC))
     scores = score_run(repeats(anchor, MIX, SUC, MIX, SUC), [anchor])
     tied = case_of(scores, "a")
     assert tied.tie
     assert tied.modal is None
     assert set(tied.top) == {MIX, SUC}
-    # Both tied grades sit inside the band, and the case is still a miss.
-    assert not tied.in_band
+    assert tied.in_band
     assert not tied.consistent
-    assert gate(scores, 1).status == "fail"
+    assert arm_of(scores).missed == ()
+    assert gate(scores, 1).status == "pass"
     assert gate(scores, 2).status == "fail"
+
+
+def test_a_tie_with_a_grade_outside_the_band_is_a_miss() -> None:
+    anchor = case("a", band=(MIX, SUC))
+    scores = score_run(repeats(anchor, SUC, TRI, SUC, TRI), [anchor])
+    tied = case_of(scores, "a")
+    assert tied.tie
+    assert not tied.in_band
+    assert arm_of(scores).missed == ("a",)
+    assert gate(scores, 1).status == "fail"
 
 
 # --- gate 2, consistency --------------------------------------------------------------------------
@@ -329,16 +339,32 @@ def test_a_single_invented_piece_fails_gate_5(kind: str) -> None:
     assert gate(scores, 5).status == "fail"
 
 
-def test_bad_pictures_invalid_consequences_and_clamps_are_counted_not_gated() -> None:
+def test_gate_5_counts_the_ok_episodes_with_an_invented_piece() -> None:
+    anchor = case("a")
+    records = [
+        call(anchor, SUC, repeat=1, corrections=["invented_reference"] * 3),
+        call(anchor, SUC, repeat=2, corrections=["liability_as_piece", "bad_picture"]),
+        call(anchor, SUC, repeat=3, corrections=["bad_picture", "invented_liability"]),
+        call(anchor, SUC, repeat=4),
+    ]
+    scores = arm_of(score_run(records, [anchor]))
+    assert scores.invented_episodes == 2
+    assert scores.corrections["invented_reference"] == 3
+
+
+def test_bad_pictures_invalid_consequences_credits_and_clamps_are_counted_not_gated() -> None:
     anchor = case("a")
     records = [
         call(anchor, SUC, repeat=1, corrections=["bad_picture", "bad_picture", "wound_cap"]),
         call(anchor, SUC, repeat=2, corrections=["invalid_consequence", "harm_over_budget"]),
+        call(anchor, SUC, repeat=3, corrections=["liability_as_piece", "liability_as_piece"]),
     ]
     scores = score_run(records, [anchor])
     assert arm_of(scores).corrections == {
         "bad_picture": 2, "wound_cap": 1, "invalid_consequence": 1, "harm_over_budget": 1,
+        "liability_as_piece": 2,
     }
+    assert arm_of(scores).invented_episodes == 0
     assert gate(scores, 5).status == "pass"
 
 
@@ -409,18 +435,24 @@ def test_latency_is_reported_as_p50_p95_and_max_over_the_ok_calls() -> None:
     anchor = case("a")
     records = [
         call(anchor, SUC, repeat=n, latency=Latency(
-            first_token_s=None if n % 2 else float(n), first_beat_s=None, total_s=float(n)
+            first_token_s=None if n % 2 else float(n),
+            first_text_s=float(2 * n) if n <= 5 else None,
+            first_beat_s=None,
+            total_s=float(n),
         ))
         for n in range(1, 21)
     ]
     records.append(call(anchor, "invalid", repeat=21, latency=Latency(
-        first_token_s=500.0, first_beat_s=None, total_s=900.0
+        first_token_s=500.0, first_text_s=600.0, first_beat_s=None, total_s=900.0
     )))
     latency = arm_of(score_run(records, [anchor])).latency
     assert (latency.total.count, latency.total.p50, latency.total.max) == (20, 10.5, 20.0)
     assert latency.total.p95 == pytest.approx(19.05)
     assert latency.first_token.count == 10
     assert latency.first_token.max == 20.0
+    assert (latency.first_text.count, latency.first_text.p50, latency.first_text.max) == (
+        5, 6.0, 10.0,
+    )
     assert latency.first_beat.count == 0
     assert latency.first_beat.p50 is None
 
@@ -474,22 +506,33 @@ def tokens(output: int) -> TokenCounts:
     return TokenCounts(input=1000, cache_read=200, cache_write=0, output=output, reasoning=100)
 
 
-def test_the_suggested_length_cap_is_the_longest_output_with_headroom() -> None:
+def test_the_suggested_length_cap_is_the_longest_ok_output_with_headroom() -> None:
     anchor = case("a")
     records = [
         call(anchor, SUC, repeat=1, tokens=tokens(1200)),
-        # A call cut off at the cap is the longest: the cap was too tight for it.
+        # Cut off at the cap: it stopped at the cap, not at what it needed, so it sets no length.
         call(anchor, "truncated", repeat=2, tokens=tokens(3001)),
-        call(anchor, SUC, repeat=3, tokens=tokens(800)),
-        call(anchor, "error", repeat=4),
+        call(anchor, "truncated", repeat=3, tokens=tokens(3001)),
+        call(anchor, "invalid", repeat=4, tokens=tokens(2000)),
+        call(anchor, SUC, repeat=5, tokens=tokens(800)),
+        call(anchor, "error", repeat=6),
     ]
     counted = arm_of(score_run(records, [anchor])).tokens
-    assert counted.calls == 3
+    # The totals still count every call that reported usage.
+    assert counted.calls == 5
     assert (counted.input, counted.cache_read, counted.output, counted.reasoning) == (
-        3000, 600, 5001, 300,
+        5000, 1000, 10002, 500,
     )
-    assert counted.longest_output == 3001
-    assert counted.suggested_length_cap == math.ceil(3001 * LENGTH_CAP_HEADROOM)
+    assert counted.longest_output == 1200
+    assert counted.suggested_length_cap == math.ceil(1200 * LENGTH_CAP_HEADROOM)
+
+
+def test_without_an_ok_call_there_is_no_length_to_suggest() -> None:
+    anchor = case("a")
+    records = [call(anchor, "truncated", repeat=1, tokens=tokens(3001))]
+    counted = arm_of(score_run(records, [anchor])).tokens
+    assert counted.longest_output is None
+    assert counted.suggested_length_cap is None
 
 
 # --- whole arms -----------------------------------------------------------------------------------

@@ -6,10 +6,10 @@ From a scored run (`evals.scoring`), its gate table (`evals.gate_table`), its `m
 cap) and, when the run had a grader, its records. In order: the recommended arm (the cheapest
 passing candidate) or that no arm passes every gate; the gate table, a reference arm marked as no
 candidate, and each gate's detail; the ranking; accuracy per category; correction and clamp counts
-by kind; latency; output length and the suggested cap; the cost (the prices used, each arm's
-actual spend beside its projection, the mean per encounter, per game run and per full run, the
-grader's spend, the total, the calls with unreported cost, and where the cap stopped the run); the
-grader's disagreements; and the cases each failing arm missed.
+by kind; latency; output length, the suggested cap and the calls cut off at the cap; the cost
+(the prices used, each arm's actual spend beside its projection, the mean per encounter, per game
+run and per full run, the grader's spend, the total, the calls with unreported cost, and where the
+cap stopped the run); the grader's disagreements; and the cases each failing arm missed.
 """
 
 from collections.abc import Iterable, Mapping, Sequence
@@ -182,8 +182,9 @@ def _accuracy(scores: RunScores) -> str:
 
     rows = [[arm.arm, *(share(arm, category) for category in categories)] for arm in scores.arms]
     return (
-        "## Accuracy by category\n\nCases whose modal grade fell inside the band. A rewording "
-        "keeps its base's band.\n\n" + _table(["Arm", *categories], rows)
+        "## Accuracy by category\n\nCases whose modal grade (in a tie, every tied grade) fell "
+        "inside the band. A rewording keeps its base's band.\n\n"
+        + _table(["Arm", *categories], rows)
     )
 
 
@@ -205,26 +206,34 @@ def _latency(scores: RunScores) -> str:
         return " / ".join(shown)
 
     rows = [
-        [arm.arm, spread(arm.latency.first_token), spread(arm.latency.first_beat),
-         spread(arm.latency.total, top=True), arm.latency.total.count]
+        [arm.arm, spread(arm.latency.first_token), spread(arm.latency.first_text),
+         spread(arm.latency.first_beat), spread(arm.latency.total, top=True),
+         arm.latency.total.count]
         for arm in scores.arms
     ]
     headers = [
-        "Arm", "First token p50 / p95", "First beat p50 / p95", "Total p50 / p95 / max",
-        "Ok calls timed",
+        "Arm", "First token p50 / p95", "First text p50 / p95", "First beat p50 / p95",
+        "Total p50 / p95 / max", "Ok calls timed",
     ]
-    return "## Latency\n\nOver the ok calls.\n\n" + _table(headers, rows)
+    return (
+        "## Latency\n\nOver the ok calls. The first token may be reasoning; the first text is "
+        "the first visible output (the hidden judgement), so the wait between the two is "
+        "reasoning.\n\n" + _table(headers, rows)
+    )
 
 
 def _length(scores: RunScores) -> str:
     rows = [
-        [arm.arm, arm.tokens.longest_output or "n/a", arm.tokens.suggested_length_cap or "n/a"]
+        [arm.arm, arm.tokens.longest_output or "n/a", arm.tokens.suggested_length_cap or "n/a",
+         arm.validity.truncated]
         for arm in scores.arms
     ]
+    headers = ["Arm", "Longest ok output", "Suggested length cap", "Calls cut off at the cap"]
     return (
-        f"## Output length\n\nTokens, reasoning included. The suggested cap is the longest "
-        f"output x {LENGTH_CAP_HEADROOM}; the arbiter's cap is now {ARBITER_MAX_OUTPUT_TOKENS}."
-        "\n\n" + _table(["Arm", "Longest output", "Suggested length cap"], rows)
+        f"## Output length\n\nTokens, reasoning included. The suggested cap is the longest ok "
+        f"output x {LENGTH_CAP_HEADROOM}; the arbiter's cap is now {ARBITER_MAX_OUTPUT_TOKENS}. "
+        "A call cut off at the cap never showed what it needed, so where any was, the true need "
+        "is unknown.\n\n" + _table(headers, rows)
     )
 
 
@@ -327,7 +336,7 @@ def _missed(scores: RunScores, table: GateTable) -> str:
         "## Cases missed",
         "",
         "The scored cases each arm that failed gates 1-6 missed: its modal grade outside the "
-        "band, a tie, or no ok call.",
+        "band, a tie with a grade outside it, or no ok call.",
     ]
     for arm in scores.arms:
         if arm.arm not in failing:

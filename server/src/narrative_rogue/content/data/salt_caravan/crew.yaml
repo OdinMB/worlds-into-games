@@ -122,7 +122,7 @@
   traits:
     - id: selma-water-keeper
       name: Water-Keeper
-      gift: She knows to the cup how much water the caravan has left, and makes it last.
+      gift: She knows to the cup how much water the crew carry, and makes it last.
       cost: >-
         When thirst is bad she gives the crew water first, before animals, guests or anyone's
         rules.

@@ -210,12 +210,15 @@ class Beat(_Bound):
     action: str = Field(description="What the actor does, as a short verb phrase.")
     target: str | None = Field(
         description=(
-            "Whom or what the action is aimed at: an actor id or the id of a carried item. null "
-            "if nothing."
+            "Whom or what the action is aimed at: an actor id or the id of a committed piece. "
+            "null if nothing."
         )
     )
     item: str | None = Field(
-        description="The id of an item the actor carries and uses here. null if none."
+        description=(
+            "The id of an item the actor uses here: one they carry, or for `crew` one any "
+            "forward member carries. null if none."
+        )
     )
     lights: tuple[str, ...] = Field(
         description="The ids of committed pieces that come into play on this page. Empty if none."

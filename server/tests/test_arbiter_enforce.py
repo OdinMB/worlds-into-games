@@ -7,13 +7,17 @@ from typing import Any
 import pytest
 
 from narrative_rogue.arbiter.corrections import Correction
+from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce
 from narrative_rogue.arbiter.episode import Beat, Episode
 from tests.arbiter_support import (
     EpisodeData,
+    assemble,
     beat,
     dune_encounter,
+    dune_setup,
     episode_data,
+    forward,
     item_lost,
     judged,
     liability,
@@ -37,8 +41,10 @@ def found(corrections: tuple[Correction, ...]) -> list[tuple[str, str]]:
     return sorted((correction.kind, correction.where) for correction in corrections)
 
 
-def enforced(data: EpisodeData) -> tuple[Episode, list[tuple[str, str]]]:
-    result = enforce(Episode.model_validate(data), PAIR)
+def enforced(
+    data: EpisodeData, encounter: Encounter = PAIR
+) -> tuple[Episode, list[tuple[str, str]]]:
+    result = enforce(Episode.model_validate(data), encounter)
     return result.episode, found(result.corrections)
 
 
@@ -105,6 +111,10 @@ def test_a_beat_whose_actor_is_not_in_the_encounter_is_dropped() -> None:
         pytest.param("item", "salt-cake", "iron-needle", id="item-the-actor-does-not-carry"),
         pytest.param("target", "nadira", "singing-dune", id="target-in-the-back-row"),
         pytest.param("target", "a-stranger", "salt-cake", id="target-invented"),
+        pytest.param("target", "gourd-of-water", "ask-leave-at-sunset", id="target-the-rite"),
+        pytest.param(
+            "target", "idris-work-song", "we-pour-the-first-water", id="target-a-custom"
+        ),
         pytest.param("close_up", "gourd-of-water", "salt-cake", id="close-up-not-committed"),
         pytest.param("close_up", "idris", "blue-bead", id="close-up-not-an-item"),
     ],
@@ -119,14 +129,19 @@ def test_an_invented_beat_reference_is_cleared_and_a_valid_one_kept(
     assert corrections == [("invented_reference", f"turns[0].beats[0].{field}")]
 
 
-def test_the_crew_and_the_challenge_carry_no_items() -> None:
+def test_the_crew_may_use_any_carried_item_and_the_challenge_none() -> None:
     episode, corrections = enforced(
-        with_beats(a_beat("crew", item="salt-cake"), a_beat("singing-dune", item="blue-bead"))
+        with_beats(
+            a_beat("crew", item="salt-cake"),  # Tariq carries it
+            a_beat("crew", item="iron-needle"),  # Idris carries it
+            a_beat("crew", item="gourd-of-water"),  # nobody carries it
+            a_beat("singing-dune", item="blue-bead"),
+        )
     )
-    assert [b.item for b in episode.turns[0].beats] == [None, None]
+    assert [b.item for b in episode.turns[0].beats] == ["salt-cake", "iron-needle", None, None]
     assert corrections == [
-        ("invented_reference", "turns[0].beats[0].item"),
-        ("invented_reference", "turns[0].beats[1].item"),
+        ("invented_reference", "turns[0].beats[2].item"),
+        ("invented_reference", "turns[0].beats[3].item"),
     ]
 
 
@@ -154,16 +169,130 @@ def test_only_committed_pieces_stay_lit() -> None:
     ]
 
 
-def test_a_piece_assessment_of_an_uncommitted_piece_is_dropped() -> None:
+def with_pieces(*pieces: tuple[str, str]) -> EpisodeData:
+    """An episode whose judgement assesses the given (piece, effect) pairs, in order."""
     data = episode_data()
-    pieces = ["blue-bead", "nadira", "tariq", "gourd-of-water", "singing-dune", "rope-hard-hands"]
     data["judgement"]["pieces"] = [
-        {"piece": piece, "effect": "helps", "reason": "It mattered."} for piece in pieces
+        {"piece": piece, "effect": effect, "reason": f"{piece} mattered."}
+        for piece, effect in pieces
     ]
-    episode, corrections = enforced(data)
+    return data
+
+
+def assessed(episode: Episode) -> list[tuple[str, str]]:
+    return [(p.piece, p.effect.value) for p in episode.judgement.pieces]
+
+
+def test_a_piece_assessment_of_an_uncommitted_piece_is_dropped() -> None:
+    pieces = ["blue-bead", "nadira", "tariq", "gourd-of-water", "singing-dune", "rope-hard-hands"]
+    episode, corrections = enforced(with_pieces(*((piece, "helps") for piece in pieces)))
     assert [p.piece for p in episode.judgement.pieces] == ["blue-bead", "tariq"]
     assert corrections == [
-        ("invented_reference", f"judgement.pieces[{index}]") for index in (1, 3, 4, 5)
+        ("invented_reference", "judgement.pieces[1]"),
+        ("invented_reference", "judgement.pieces[3]"),
+        ("invented_reference", "judgement.pieces[4]"),
+        # Tariq's own scar, credited to Tariq, who is assessed already.
+        ("liability_as_piece", "judgement.pieces[5]"),
+    ]
+
+
+# --- a member's own trait, scar or wound named as a piece -----------------------------------------
+
+# Hasna steps forward holding her wound, beside Idris (Spent); Tariq, with his scar, and Nadira
+# stay in the back row.
+HASNA_AND_IDRIS = dune_encounter("hasna", "idris")
+
+
+def test_a_forward_members_own_trait_or_wound_in_the_judgement_is_credited_to_them() -> None:
+    episode, corrections = enforced(
+        with_pieces(
+            ("idris-work-song", "backfires"),  # a trait
+            ("sand-in-the-lungs", "hinders"),  # a wound card Hasna holds
+            ("tariq-quick-feet", "helps"),  # a back-row member's trait
+            ("rope-hard-hands", "helps"),  # a back-row member's scar
+            ("spent", "hinders"),  # Idris arrived Spent, but Spent is held by no one
+        ),
+        HASNA_AND_IDRIS,
+    )
+    assert assessed(episode) == [("idris", "backfires"), ("hasna", "hinders")]
+    assert corrections == [
+        ("invented_reference", "judgement.pieces[2]"),
+        ("invented_reference", "judgement.pieces[3]"),
+        ("invented_reference", "judgement.pieces[4]"),
+        ("liability_as_piece", "judgement.pieces[0]"),
+        ("liability_as_piece", "judgement.pieces[1]"),
+    ]
+
+
+def test_a_forward_members_own_trait_or_wound_lit_on_a_beat_is_credited_to_them() -> None:
+    lights = ["idris-sweet-tongue", "sand-in-the-lungs", "rope-hard-hands", "spent", "blue-bead"]
+    episode, corrections = enforced(with_beats(a_beat(lights=lights)), HASNA_AND_IDRIS)
+    assert first_beat(episode).lights == ("idris", "hasna", "blue-bead")
+    assert corrections == [
+        ("invented_reference", "turns[0].beats[0].lights[2]"),
+        ("invented_reference", "turns[0].beats[0].lights[3]"),
+        ("liability_as_piece", "turns[0].beats[0].lights[0]"),
+        ("liability_as_piece", "turns[0].beats[0].lights[1]"),
+    ]
+
+
+def test_a_wound_two_forward_members_hold_names_no_one_and_is_dropped() -> None:
+    data = dune_setup()
+    roster = {entry["member"]: entry for entry in data["roster"]}
+    roster["idris"]["wounds"] = ["sand-in-the-lungs"]
+    data["loadout"]["forward"] = forward("hasna", "idris")
+    both = assemble(data)
+    named = with_pieces(("sand-in-the-lungs", "hinders"), ("hasna", "helps"))
+    named["turns"][0]["beats"][0]["lights"] = ["sand-in-the-lungs", "hasna"]
+    episode, corrections = enforced(named, both)
+    assert assessed(episode) == [("hasna", "helps")]
+    assert first_beat(episode).lights == ("hasna",)
+    assert corrections == [
+        ("liability_as_piece", "judgement.pieces[0]"),
+        ("liability_as_piece", "turns[0].beats[0].lights[0]"),
+    ]
+
+
+# --- one entry per piece --------------------------------------------------------------------------
+
+
+def test_each_piece_keeps_one_assessment_its_first_decisive_one_else_its_first() -> None:
+    episode, corrections = enforced(
+        with_pieces(
+            ("tariq", "helps"),
+            ("idris", "helps"),
+            ("rope-hard-hands", "decisive"),  # Tariq's scar: his decisive entry
+            ("tariq-quick-feet", "backfires"),  # Tariq's trait, after his decisive entry
+            ("idris", "hinders"),  # Idris again, named directly
+            ("salt-cake", "decisive"),
+            ("salt-cake", "decisive"),
+        )
+    )
+    assert assessed(episode) == [
+        ("idris", "helps"),
+        ("tariq", "decisive"),
+        ("salt-cake", "decisive"),
+    ]
+    # One correction at most for every entry sent: a credited one is credited or merged, a
+    # direct duplicate trimmed.
+    assert corrections == [
+        ("liability_as_piece", "judgement.pieces[2]"),
+        ("liability_as_piece", "judgement.pieces[3]"),
+        ("shape", "judgement.pieces[0]"),
+        ("shape", "judgement.pieces[4]"),
+        ("shape", "judgement.pieces[6]"),
+    ]
+
+
+def test_a_beat_lights_each_piece_once_where_it_is_first_named() -> None:
+    lights = ["idris", "idris-work-song", "salt-cake", "salt-cake", "tariq-quick-feet", "tariq"]
+    episode, corrections = enforced(with_beats(a_beat(lights=lights)))
+    assert first_beat(episode).lights == ("idris", "salt-cake", "tariq")
+    assert corrections == [
+        ("liability_as_piece", "turns[0].beats[0].lights[1]"),
+        ("liability_as_piece", "turns[0].beats[0].lights[4]"),
+        ("shape", "turns[0].beats[0].lights[3]"),
+        ("shape", "turns[0].beats[0].lights[5]"),
     ]
 
 

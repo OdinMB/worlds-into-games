@@ -5,9 +5,9 @@ retry, and no fallback to the backup model. Routing a refusal to the backup belo
 future API caller, which calls again with `backup=True`; bake-off arms never fall back.
 
 It owns the call's measurement: its own `tracked_calls` around the call (whose entries also reach
-any tracking already running), a `StreamTimer` for the first token and the estimated first beat,
-and the call's wall-clock total. The parsed episode then goes through `enforce` (references,
-shape, harm) and `members_lost`.
+any tracking already running), a `StreamTimer` for the first token, the first visible text and
+the estimated first beat, and the call's wall-clock total. The parsed episode then goes through
+`enforce` (references, shape, harm) and `members_lost`.
 
 A refusal, an unreadable or truncated reply and an unrepairable episode are raised as
 `ArbiterFailure`, which carries the call's usage and timing, so a failed call's spend still
@@ -61,10 +61,11 @@ FailureKind = CallFailureKind | Literal["rejected"]
 @dataclass(frozen=True)
 class Timing:
     """Seconds from the start of the call: the first token of any kind (reasoning included), the
-    estimated moment the first narrated beat was complete, and the whole call. The first two
-    need a streamed call and are None without one."""
+    first visible text, the estimated moment the first narrated beat was complete, and the whole
+    call. All but the whole call need a streamed call and are None without one."""
 
     first_token_s: float | None
+    first_text_s: float | None
     first_beat_s: float | None
     total_s: float | None
 
@@ -209,6 +210,7 @@ async def _measured_call(
     usage = calls[-1] if calls else None
     timing = Timing(
         first_token_s=timer.first_token_at if timer else None,
+        first_text_s=timer.first_text_at if timer else None,
         first_beat_s=estimated_first_beat(timer) if timer else None,
         total_s=elapsed,
     )
@@ -242,8 +244,8 @@ def _log_resolution(resolution: Resolution, encounter: Encounter) -> None:
         logger.warning("Arbiter call on {} reported no usage; its cost is unknown",
                        encounter.challenge.id)
     logger.info(
-        "Arbiter [{}] {}: {}, {} correction(s), lost {}, ${:.6f}; first token {}, first beat {}, "
-        "total {}",
+        "Arbiter [{}] {}: {}, {} correction(s), lost {}, ${:.6f}; first token {}, first text {}, "
+        "first beat {}, total {}",
         usage.model if usage else "unknown model",
         encounter.challenge.id,
         resolution.episode.judgement.grade,
@@ -251,6 +253,7 @@ def _log_resolution(resolution: Resolution, encounter: Encounter) -> None:
         list(resolution.members_lost),
         resolution.cost_usd,
         _seconds(timing.first_token_s),
+        _seconds(timing.first_text_s),
         _seconds(timing.first_beat_s),
         _seconds(timing.total_s),
     )

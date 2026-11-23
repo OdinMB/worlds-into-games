@@ -42,10 +42,13 @@ JsonObject = dict[str, Any]
 
 
 class Latency(RecordModel):
-    """Seconds from the start of the call to its first token, to the estimated end of its first
-    beat, and to its end; the first two need a streamed call."""
+    """Seconds from the start of the call to its first token (reasoning included), to its first
+    visible text, to the estimated end of its first beat, and to its end; all but the last need a
+    streamed call."""
 
     first_token_s: float | None
+    # Defaulted: run folders written before first text was timed lack it.
+    first_text_s: float | None = None
     first_beat_s: float | None
     total_s: float | None
 
@@ -124,6 +127,7 @@ def _measured(usage: LLMUsage | None, timing: Timing) -> dict[str, Any]:
         "cost_usd": usage.cost_usd if usage else None,
         "latency": Latency(
             first_token_s=timing.first_token_s,
+            first_text_s=timing.first_text_s,
             first_beat_s=timing.first_beat_s,
             total_s=timing.total_s,
         ),

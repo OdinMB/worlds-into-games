@@ -182,6 +182,22 @@ def test_liability_sources_are_a_forward_members_traits_scars_wounds_and_spent()
     assert encounter.liability_sources("nadira") == frozenset()
 
 
+def test_a_liability_is_held_by_each_forward_member_who_has_it_in_forward_order() -> None:
+    data = dune_setup()
+    roster = {entry["member"]: entry for entry in data["roster"]}
+    roster["tariq"]["wounds"] = ["sand-in-the-lungs"]
+    roster["idris"]["scars"] = ["rope-hard-hands"]
+    data["loadout"]["forward"] = forward("tariq", "hasna", "idris")
+    encounter = assemble(data)
+    assert encounter.holders_of("sand-in-the-lungs") == ("tariq", "hasna")
+    assert encounter.holders_of("rope-hard-hands") == ("tariq", "idris")
+    assert encounter.holders_of("idris-work-song") == ("idris",)
+    # Spent is a state, not something a member has; the back row holds nothing here.
+    assert encounter.holders_of("spent") == ()
+    assert encounter.holders_of("nadira-light-fingers") == ()
+    assert dune_encounter().holders_of("sand-in-the-lungs") == ()
+
+
 def test_held_wounds_and_scars_are_kept_apart() -> None:
     encounter = dune_encounter()
     hasna = encounter.member("hasna")

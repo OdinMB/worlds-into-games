@@ -71,6 +71,7 @@ async def test_a_good_episode_yields_a_resolution_with_the_calls_usage_and_cost(
     assert resolution.timing.total_s >= 0
     # The fake does not stream, so nothing was timed inside the call.
     assert resolution.timing.first_token_s is None
+    assert resolution.timing.first_text_s is None
     assert resolution.timing.first_beat_s is None
     assert get_cost_log() is None, "the call's cost tracking was left running"
 

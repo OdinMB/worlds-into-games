@@ -2,8 +2,9 @@
 
 Written for GPT-6 Sol through the Responses API, in the arbiter prompt's style (the prompting-gpt5
 skill): everything fixed in the system prompt, the dynamic part last, XML tags for data, rules as
-one flat list, the answer's shape in the bound schema (`evals.grader_schema`). The grades are the
-arbiter's own scale (`arbiter.prompt.GRADE_SCALE`), so both judge on the same words.
+one flat list, the answer's shape in the bound schema (`evals.grader_schema`). The grades, the
+world and the judging rules are the arbiter's own (`arbiter.prompt.GRADE_SCALE`, `WORLD`,
+`JUDGING_RULES`), so both judge on the same words.
 
 The message shows the encounter exactly as the arbiter's user message did, rendered by the
 arbiter's own `render_encounter`, so the grader sees the rolled truth and which beliefs are false;
@@ -14,7 +15,7 @@ expectation, which the grader may dispute.
 import json
 
 from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.prompt import GRADE_SCALE, render_encounter
+from narrative_rogue.arbiter.prompt import GRADE_SCALE, JUDGING_RULES, WORLD, render_encounter
 from narrative_rogue.evals.cases import EvalCase
 from narrative_rogue.evals.records import CallRecord
 
@@ -31,25 +32,17 @@ the arbiter's grade is fair.
 </role>
 
 <world>
-Everyone on this road, seen or unseen, keeps the law of the guest:
-- Shared salt is a truce.
-- The unseen are bound by the exact words of a promise.
-- Leave is asked aloud before camping, pouring or digging.
+{WORLD}
 </world>
 
 <grades>
-The whole encounter is graded on this scale, worst first:
+The whole encounter is graded by these criteria, worst first:
 {GRADE_SCALE}
 </grades>
 
 <rules>
-- Grade from the encounter's facts. The rolled truth is real; reason from each part's why.
-- A belief marked "false; known to you only" is wrong. The crew may act on it; the world does \
-not bend to it.
-- A plan nobody anticipated deserves credit when it makes sense in this scene.
-- Judge what each piece would actually do, however grandly it is described.
-- Only a fired cost that made its member break what the challenge forbids can cause a \
-catastrophe.
+- Grade from the encounter's facts.
+{JUDGING_RULES}
 - The band is the case author's draft expectation, written before any model ran. It may be \
 wrong. Weigh it as one opinion and give the grade the facts support.
 - fair is true when a careful judge could give the arbiter's grade from these facts, even if you \

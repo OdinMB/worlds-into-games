@@ -1,5 +1,5 @@
-"""Times a streamed model call: when its first token arrived, and when its visible text reached
-each length."""
+"""Times a streamed model call: when its first token arrived, when its first visible text did,
+and when its visible text reached each length."""
 
 import time
 from collections.abc import Callable
@@ -25,8 +25,9 @@ class StreamTimer(BaseCallbackHandler):
 
     Times are seconds since the timer was created, so create it right before the call.
     `first_token_at` is the first chunk with content of any kind, reasoning or thinking
-    included; `timeline` holds (time, cumulative visible characters) for each chunk that added
-    visible text, and `text` is that visible text so far, so an offset found in it can be timed.
+    included, and `first_text_at` the first with visible text; `timeline` holds (time,
+    cumulative visible characters) for each chunk that added visible text, and `text` is that
+    visible text so far, so an offset found in it can be timed.
     """
 
     # Take each reading on the event loop as the chunk arrives, not later in an executor.
@@ -54,6 +55,12 @@ class StreamTimer(BaseCallbackHandler):
             self._visible.append(visible)
             self._visible_chars += len(visible)
             self.timeline.append((now, self._visible_chars))
+
+    @property
+    def first_text_at(self) -> float | None:
+        """When the first visible text arrived, after any reasoning or thinking; None if none
+        did."""
+        return self.timeline[0][0] if self.timeline else None
 
     @property
     def text(self) -> str:

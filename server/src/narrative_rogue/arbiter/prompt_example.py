@@ -9,10 +9,12 @@ copies of the shipped content's (`stances.yaml`, `consequences.yaml`), held equa
 test file also checks that the episode, as the prompt shows it, parses and passes `enforce`
 against this encounter without a correction.
 
-The episode is a mixed result chosen to show, once each: a decisive piece lit where it acts and
-shown in close-up, a fired Spent that does not cross the forbids line, one harm step in a mixed
-turn, the crew acting through a custom, a reveal vignette in turn 3, and a false rumour the
-world ignores.
+The episode is a mixed result chosen to show, once each: the ask met by a committed piece that a
+true clue led there, with water a forward member carries; a decisive piece lit where it acts and
+shown in close-up; a fired Spent that does not cross the forbids line, while the traits this
+scene does not touch stay quiet; one harm step in a mixed turn; the crew acting through a custom;
+a reveal vignette in turn 3; and a false rumour the world ignores. Keep it true to the prompt's
+rules: it is the one whole episode the model sees.
 """
 
 from narrative_rogue.arbiter.encounter import Encounter
@@ -126,10 +128,10 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
                             "is not hers.",
                         },
                         {
-                            "id": "ex-yusra-thrifty",
-                            "name": "Thrifty",
-                            "gift": "She makes a little water go a long way.",
-                            "cost": "She begrudges every drop given away.",
+                            "id": "ex-yusra-early-riser",
+                            "name": "Early Riser",
+                            "gift": "She wakes before dawn every day, without fail.",
+                            "cost": "After sunset she cannot see past the fire.",
                         },
                     ),
                     "history": "She made the caravan's ropes for ten crossings.",
@@ -169,10 +171,10 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
                             "cost": "He takes apart whatever he thinks he can fix.",
                         },
                         {
-                            "id": "ex-bilal-heavy-sleeper",
-                            "name": "Heavy Sleeper",
-                            "gift": "He sleeps through any storm and wakes rested.",
-                            "cost": "Once he sits down, he is slow to get up.",
+                            "id": "ex-bilal-dog-shy",
+                            "name": "Dog-Shy",
+                            "gift": "He hears a dog bark a mile off.",
+                            "cost": "A barking dog sends him back the way he came.",
                         },
                     ),
                     "history": "He mended pots in the city until the road paid better.",
@@ -366,13 +368,18 @@ EXAMPLE_EPISODE = Episode.model_validate(
                 {
                     "piece": "ex-yusra",
                     "effect": "decisive",
-                    "reason": "She drank from the cup before she poured, which made the pour a "
-                    "shared drink and the cairn a host.",
+                    "reason": "Offering, and led by the upturned cups, she drank from the cup "
+                    "before she poured, which made the pour a shared drink and the cairn a host.",
                 },
                 {
                     "piece": "ex-copper-cup",
                     "effect": "helps",
                     "reason": "One cup for her and the cairn is what sharing a drink means.",
+                },
+                {
+                    "piece": "ex-water-skin",
+                    "effect": "helps",
+                    "reason": "Its water filled the cup; nobody forward carried any other.",
                 },
                 {
                     "piece": "ex-bilal",
@@ -398,8 +405,9 @@ EXAMPLE_EPISODE = Episode.model_validate(
             "turns": (
                 {
                     "outcome": "success",
-                    "summary": "Yusra drinks from the copper cup and pours the rest at the "
-                    "cairn's foot; the cairn takes it as a shared drink.",
+                    "summary": "Bilal fills the copper cup from his water-skin; Yusra drinks from "
+                    "it and pours the rest at the cairn's foot, and the cairn takes it as a "
+                    "shared drink.",
                     "cause": None,
                     "consequences": (),
                 },
@@ -440,6 +448,15 @@ EXAMPLE_EPISODE = Episode.model_validate(
                         "sweats in the noon glare",
                         "The stones darken with water no rain brought.",
                         (_MAIN, "mood.ex-white-noon"),
+                    ),
+                    _beat(
+                        "ex-bilal",
+                        "fills the cup",
+                        "Bilal tips his water-skin over Yusra's copper cup until it brims.",
+                        ("crew.ex-bilal", "item.ex-water-skin"),
+                        target="ex-copper-cup",
+                        item="ex-water-skin",
+                        lights=("ex-bilal", "ex-water-skin"),
                     ),
                     _beat(
                         "ex-yusra",

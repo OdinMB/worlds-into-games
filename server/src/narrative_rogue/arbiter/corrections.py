@@ -1,7 +1,8 @@
 """One change the server made to an episode, recorded so the bake-off and the game can see it.
 
-Shared by `arbiter.enforce` (references, pictures, shape) and `arbiter.harm` (budget, caps,
-catastrophe), so neither imports the other's internals.
+Shared by `arbiter.enforce` (references, pictures, shape), `arbiter.piece_credit` (what an id
+named as a piece stands for) and `arbiter.harm` (budget, caps, catastrophe), so none imports
+another's internals.
 """
 
 from dataclasses import dataclass
@@ -11,6 +12,7 @@ CorrectionKind = Literal[
     # enforce
     "invented_reference",
     "invented_liability",
+    "liability_as_piece",
     "invalid_consequence",
     "bad_picture",
     "shape",

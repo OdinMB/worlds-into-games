@@ -4,10 +4,14 @@ The bound schema is static, so the server checks every id and count against the 
 change is one `Correction`, whose `where` is a path into the episode as the model sent it:
 
 - `invented_reference`: a beat whose actor is not a forward member, the challenge or `crew` is
-  dropped; an item the actor does not carry, a target that is neither an actor nor a carried
-  item, a close-up that is not a carried item, a lit id that is not a committed piece, an
-  assessment of an uncommitted piece and a debrief line for someone not forward are cleared or
-  dropped.
+  dropped; an item the actor cannot use (a member uses what they carry, `crew` what any forward
+  member carries, the challenge nothing), a target that is neither an actor nor a committed
+  piece, a close-up that is not a carried item, an assessed or lit id that stands for no
+  committed piece and a debrief line for someone not forward are cleared or dropped.
+- `liability_as_piece`, which gate 5 does not count: a forward member's own trait, scar or held
+  wound card assessed or lit as a piece is credited to that member, or dropped when several
+  forward members hold it; a credited entry for a piece that keeps another entry is merged into
+  that one (`arbiter.piece_credit`).
 - `invented_liability`: a fired liability whose member is not forward or lacks the source.
 - `invalid_consequence`: a consequence whose kind or wound card is not the encounter's, whose
   member is not forward, or whose item that member does not carry.
@@ -15,8 +19,11 @@ change is one `Correction`, whose `where` is a path into the episode as the mode
   for a member, else to the main plate (the challenge, `crew`, the aftermath); a fallback
   already on the page is not shown twice.
 - `shape`: beats beyond 5 a turn (counted after dropping), pictures beyond 2 a page, deciding
-  lines beyond 3 and a member's second debrief line are trimmed; a page without a picture gets
-  the fallback.
+  lines beyond 3, a member's second debrief line and a piece named directly a second time (an
+  assessment keeps its first decisive entry, a page its first light) are trimmed; a page without
+  a picture gets the fallback.
+
+Each entry the model sent gets one correction at most for what it names as a piece.
 
 Harm is clamped last, by `arbiter.harm`, whose corrections follow enforce's. Two shapes cannot be
 repaired and raise `EpisodeRejected`: other than 3 turns, judged or narrated, and a turn left
@@ -36,10 +43,13 @@ from narrative_rogue.arbiter.episode import (
     Episode,
     FiredLiability,
     Judgement,
+    PieceEffect,
+    PieceJudgement,
     Turn,
     TurnJudgement,
 )
 from narrative_rogue.arbiter.harm import clamp_harm
+from narrative_rogue.arbiter.piece_credit import Credit, Named, credit_pieces
 
 __all__ = ["Correction", "EnforcedEpisode", "EpisodeRejected", "enforce"]
 
@@ -81,6 +91,12 @@ class _Log:
 
     def add(self, kind: CorrectionKind, where: str, detail: str) -> None:
         self.corrections.append(Correction(kind, where, detail))
+
+    def credited(self, credits: Sequence[Credit]) -> list[str | None]:
+        """Each entry's piece as credited (None: dropped), recording every change made to get
+        there."""
+        self.corrections.extend(c.correction for c in credits if c.correction is not None)
+        return [credit.piece for credit in credits]
 
 
 # Lists are repaired as (position in the episode as sent, entry) pairs, so every path names the
@@ -137,15 +153,7 @@ def _require_every_turn(episode: Episode) -> None:
 
 
 def _judgement(judgement: Judgement, encounter: Encounter, log: _Log) -> Judgement:
-    pieces = _kept(
-        _indexed(judgement.pieces),
-        "judgement.pieces",
-        "invented_reference",
-        lambda assessment: None
-        if assessment.piece in encounter.committed_piece_ids
-        else f"{assessment.piece!r} is not committed",
-        log,
-    )
+    pieces = _assessments(judgement.pieces, encounter, log)
     liabilities = _kept(
         _indexed(judgement.fired_liabilities),
         "judgement.fired_liabilities",
@@ -165,11 +173,24 @@ def _judgement(judgement: Judgement, encounter: Encounter, log: _Log) -> Judgeme
     )
     return judgement.model_copy(
         update={
-            "pieces": _values(pieces),
+            "pieces": pieces,
             "fired_liabilities": _values(liabilities),
             "turns": turns,
             "deciding": _values(deciding),
         }
+    )
+
+
+def _assessments(
+    pieces: Sequence[PieceJudgement], encounter: Encounter, log: _Log
+) -> tuple[PieceJudgement, ...]:
+    """The assessments as credited: one per committed piece, its first decisive one kept."""
+    named = [Named(p.piece, preferred=p.effect == PieceEffect.decisive) for p in pieces]
+    credited = log.credited(credit_pieces(named, "judgement.pieces", "assessed", encounter))
+    return tuple(
+        assessment.model_copy(update={"piece": piece})
+        for assessment, piece in zip(pieces, credited, strict=True)
+        if piece is not None
     )
 
 
@@ -249,11 +270,16 @@ def _beat(beat: Beat, path: str, turn: int, encounter: Encounter, log: _Log) -> 
 
 
 def _beat_references(beat: Beat, path: str, encounter: Encounter, log: _Log) -> Beat:
-    """The beat with every id it names that is not the encounter's cleared or dropped."""
+    """The beat with every id it names that is not the encounter's cleared or dropped, and its
+    lights credited and lit once each (`arbiter.piece_credit`)."""
     update: dict[str, object] = {}
     references: Sequence[tuple[str, frozenset[str], str]] = (
-        ("item", encounter.items_of(beat.actor), f"not carried by {beat.actor!r}"),
-        ("target", encounter.actor_ids | encounter.carried_item_ids, "no actor or carried item"),
+        ("item", encounter.items_usable_by(beat.actor), f"not usable by {beat.actor!r}"),
+        (
+            "target",
+            encounter.actor_ids | encounter.committed_piece_ids,
+            "no actor or committed piece",
+        ),
         ("close_up", encounter.carried_item_ids, "not a carried item"),
     )
     for field, allowed, reason in references:
@@ -261,16 +287,9 @@ def _beat_references(beat: Beat, path: str, encounter: Encounter, log: _Log) -> 
         if value is not None and value not in allowed:
             log.add("invented_reference", f"{path}.{field}", f"cleared: {value!r} is {reason}")
             update[field] = None
-    lights = _kept(
-        _indexed(beat.lights),
-        f"{path}.lights",
-        "invented_reference",
-        lambda piece: None
-        if piece in encounter.committed_piece_ids
-        else f"{piece!r} is not committed",
-        log,
-    )
-    update["lights"] = _values(lights)
+    named = [Named(piece) for piece in beat.lights]
+    credited = log.credited(credit_pieces(named, f"{path}.lights", "lit", encounter))
+    update["lights"] = tuple(piece for piece in credited if piece is not None)
     return beat.model_copy(update=update)
 
 

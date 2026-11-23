@@ -7,9 +7,13 @@ the rest. All run from the repository root; on Unix replace `server/venv/Scripts
 ## Server
 
 ```bash
-server/venv/Scripts/pyright server/src                                            # type check
+server/venv/Scripts/pyright -p server server/src                                 # type check
 server/venv/Scripts/ruff check --fix server/src server/tests                      # lint + autofix
 ```
+
+`-p server` points pyright at `server/pyproject.toml`, whose `venv` setting makes it resolve imports
+from `server/venv`; run from the root without it, pyright picks another Python and reports false
+unknown-import errors.
 
 ### First-time setup
 
@@ -86,6 +90,10 @@ server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe
 # Full run, projected from the smoke run's measured output tokens.
 server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m narrative_rogue.evals run --arms luna-low luna-medium luna-high --projection-from server/eval-results/<smoke folder> --label full --yes
 
+# Luna at low effort alone, the one arm inside the 15-second wait to the first beat
+# (concept/decisions.md), projected from the first full run's measured output.
+server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m narrative_rogue.evals run --arms luna-low --projection-from server/eval-results/2026-11-23_1953_full --label luna-low --yes
+
 # Tier check: the Sol arm on the cases Luna missed only, as a diagnostic (never a game arm).
 server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m narrative_rogue.evals run --arms sol-medium --cases <missed case ids> --label sol-misses --max-usd 1 --yes
 
@@ -106,7 +114,8 @@ Results go to `server/eval-results/<YYYY-MM-DD_HHMM>_<label>/`, which is gitigno
 
 - `meta.json` holds the arms, model ids, prompt version, content and case hashes, prices and the
   projection;
-- `calls.jsonl` holds every call's tokens, cost and latency;
+- `calls.jsonl` holds every call's tokens, cost and latency (first token, which may be reasoning;
+  first visible text; first beat; total);
 - the scored output is `scores.json`, `summary.md` (gate table, ranking, spend per arm, cost per
   encounter and per 15-encounter game run), `grader.jsonl` and `blind/` for the owner's blind
   prose ratings.
@@ -120,5 +129,5 @@ Results go to `server/eval-results/<YYYY-MM-DD_HHMM>_<label>/`, which is gitigno
   - a tier entry in `engine/llm.py`'s `MODEL_CONFIG` or `BACKUP_MODEL_CONFIG` (arms address models
     by tier; no tier is free today);
   - a verified price in `engine/cost.py`'s `COST_PER_MILLION`, with its source and the date checked.
-- **The cases' bands** are the implementer's draft, marked "Draft band:", for the owner to review
-  before the full paid run.
+- **The cases' bands** are the implementer's draft, marked "Draft band:", for the owner to review.
+  Those changed after the first paid run say so, with the reason, at the end of their `why`.

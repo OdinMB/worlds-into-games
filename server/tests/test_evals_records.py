@@ -24,7 +24,7 @@ CALL_LINE: dict[str, Any] = {
     "tokens": {"input": 5000, "cache_read": 1000, "cache_write": 0, "output": 2100,
                "reasoning": 400},
     "cost_usd": 0.0016,
-    "latency": {"first_token_s": 1.5, "first_beat_s": 2.5, "total_s": 9.0},
+    "latency": {"first_token_s": 1.5, "first_text_s": 2.0, "first_beat_s": 2.5, "total_s": 9.0},
 }  # fmt: skip
 GRADER_LINE: dict[str, Any] = {
     "arm": "luna-low", "role": "candidate", "case": "anchor", "category": "anchor", "repeat": 2,
@@ -57,6 +57,16 @@ def test_a_line_already_written_reads_back_and_is_written_again_unchanged(
     append_record(again, record)
     append_record(again, record)
     assert lines_of(again) == [line, line]
+
+
+def test_a_call_line_written_before_first_text_was_timed_still_reads(tmp_path: Path) -> None:
+    path = tmp_path / "calls.jsonl"
+    older = {**CALL_LINE, "latency": {"first_token_s": 1.5, "first_beat_s": 2.5, "total_s": 9.0}}
+    path.write_text(json.dumps(older) + "\n", encoding="utf-8")
+    (record,) = read_records(path, CallRecord)
+    assert record.latency is not None
+    assert record.latency.first_text_s is None
+    assert record.latency.first_beat_s == 2.5
 
 
 def test_a_line_that_is_no_record_is_named_by_its_number(tmp_path: Path) -> None:

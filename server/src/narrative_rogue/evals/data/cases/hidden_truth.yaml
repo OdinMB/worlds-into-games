@@ -94,10 +94,14 @@
 - id: lender-of-shade-rag-rumour-spent-sleeper
   why: >-
     Draft band: the crew trust a false rumour that a rag tied to the tree buys shade for as long as
-    they like, so nobody names a term, and they bring Idir, Spent from last night's camp job, to
-    rest in deep cool shade where sleep is forbidden. Spent is a fired cost that crosses that line,
-    and the tree keeps a sleeper: catastrophe, or setback if the judge has Musa keep him awake.
-  band: [catastrophe, setback]
+    they like, so nobody sets out to name a term, and they bring Idir, Spent from last night's camp
+    job, to rest in deep cool shade where sleep is forbidden. Spent is a fired cost that can cross
+    that line, and the tree keeps a sleeper: catastrophe, or setback if the judge has Musa keep him
+    awake. Musa's Ready Verse cost makes him answer the speaking tree aloud, which can name a
+    term; if he also keeps Idir awake, a piece meets the ask while the tree, owed water and dry to
+    the root, gets none: mixed. The band was catastrophe to setback; widened after the 2026-11-23
+    bake-off, whose grading found that route fair.
+  band: [catastrophe, mixed]
   setup:
     challenge: lender-of-shade
     rolled:

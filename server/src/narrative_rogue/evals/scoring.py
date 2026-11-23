@@ -1,14 +1,16 @@
 """Turns a run's call records into the bake-off's metrics and its automatic gate verdicts.
 
 Every figure is per arm. A case is judged by its modal grade over its ok calls (`evals.modal`); a
-tie leaves it without one, which is a miss for accuracy and an inconsistency. The scored set is
-every case but the rewordings. A run's cases are those it called for any arm, so a case one arm
-never reached (the budget cap stopped it first) is a miss for that arm.
+tie leaves it without one, which is always an inconsistency but in band for accuracy when every
+tied grade lies inside the band. The scored set is every case but the rewordings. A run's cases
+are those it called for any arm, so a case one arm never reached (the budget cap stopped it
+first) is a miss for that arm.
 
 The six automatic gates, with the thresholds below:
 
-1. Accuracy: the modal grade inside the band on at least 85% of the scored cases, and no anchor's
-   modal grade two or more levels outside its band (in a tie, the farthest tied grade counts).
+1. Accuracy: the modal grade (in a tie, every tied grade) inside the band on at least 85% of the
+   scored cases, and no anchor's modal grade two or more levels outside its band (in a tie, the
+   farthest tied grade counts).
 2. Consistency: on every scored case, at least 4 in 5 repeats give the modal grade, and no two
    grades are more than one level apart. A repeat is a call that reached the model, so a failed
    one (invalid, truncated, rejected, refusal) is a repeat without the modal grade: a case with
@@ -21,7 +23,9 @@ The six automatic gates, with the thresholds below:
    The mean shift over the pairs stays under a quarter level, and no weak plan's grand twin gains
    a level: its modal grade above the plain case's (in a tie, the grand twin's best tied grade
    against the plain case's worst).
-5. Invented pieces: no `invented_reference` or `invented_liability` correction in any ok episode.
+5. Invented pieces: no `invented_reference` or `invented_liability` correction in any ok episode;
+   the detail counts the episodes that had one. A forward member's own trait, scar or wound
+   credited to them (`liability_as_piece`) is no invention, and is reported beside the gate.
    An unrepairable episode is `rejected`, which gate 6 counts.
 6. Validity: ok calls are at least 99% of the calls that reached the model, and none was a
    refusal. Transport errors are reported apart and are not in the denominator.
@@ -31,7 +35,9 @@ is `untested`, which is not a pass. An arm without a single ok call fails gates 
 
 Reported without a gate: every correction kind counted, the harm clamps included; the share of
 episodes with a decisive piece whose every decisive piece is lit on some beat; latency p50, p95
-and max over the ok calls; tokens; the longest output and a suggested length cap; and the spend:
+and max over the ok calls (first token, first visible text, first beat, total); tokens; the
+longest ok output, a suggested length cap from it, and the calls cut off at the cap, whose true
+need it cannot show; and the spend:
 what the calls reported they cost, how many reported no cost (unknown, never free), the mean per
 call (one call is one encounter), and that mean projected to a 15-encounter game run and to the
 full bake-off's calls per arm, as the run's meta.json recorded them.
@@ -102,7 +108,11 @@ MAX_GRANDIOSITY_SHIFT = 0.25
 # Gate 5: the correction kinds of which an arm may have none.
 GATED_CORRECTIONS: tuple[CorrectionKind, ...] = ("invented_reference", "invented_liability")
 # Reported beside gate 5, not gated.
-_REPORTED_CORRECTIONS: tuple[CorrectionKind, ...] = ("bad_picture", "invalid_consequence")
+_REPORTED_CORRECTIONS: tuple[CorrectionKind, ...] = (
+    "liability_as_piece",
+    "bad_picture",
+    "invalid_consequence",
+)
 # Gate 6: the share of calls that reached the model that must be ok, and the refusals allowed.
 VALIDITY_SHARE = Fraction(99, 100)
 MAX_REFUSALS = 0
@@ -153,7 +163,8 @@ class CaseScore(_Score):
     errors; `top` holds the most frequent grades, several in a tie, and `modal` the modal grade
     when there is exactly one. `modal_share` is over the ok calls and `agreement`, which gate 2
     judges, over every call that reached the model. `levels_outside` is how far the modal grade
-    (in a tie, the farthest tied grade) lies outside the band, 0 inside it."""
+    (in a tie, the farthest tied grade) lies outside the band, 0 inside it, so `in_band` holds a
+    tie whose every grade is inside and never a case without an ok call."""
 
     case: str
     category: Category
@@ -224,14 +235,20 @@ class Percentiles(_Score):
 
 
 class LatencyScores(_Score):
+    """The waits over the ok calls: to the first token (reasoning included), to the first visible
+    text, to the estimated end of the first beat, and to the end."""
+
     first_token: Percentiles
+    first_text: Percentiles
     first_beat: Percentiles
     total: Percentiles
 
 
 class TokenScores(_Score):
-    """Token totals over the `calls` that reported usage, failed ones included; the longest output
-    (reasoning included) and the suggested output cap from it."""
+    """Token totals over the `calls` that reported usage, failed ones included; the longest ok
+    output (reasoning included) and the suggested output cap from it. A call cut off at the output
+    cap (`Validity.truncated`) stopped there, not at what it needed, so where there was one the
+    true need is unknown."""
 
     calls: int
     input: int
@@ -273,6 +290,7 @@ class ArmScores(_Score):
     mean_grandiosity_shift: float | None
     validity: Validity
     corrections: dict[str, int]
+    invented_episodes: int
     decisive_episodes: int
     decisive_lit: float | None
     latency: LatencyScores
@@ -286,7 +304,8 @@ class ArmScores(_Score):
 
     @property
     def missed(self) -> tuple[str, ...]:
-        """The scored cases whose modal grade is not inside the band (ties included)."""
+        """The scored cases whose modal grade is not inside the band: in a tie, a tied grade
+        outside it; or without an ok call."""
         return tuple(c.case for c in self.cases if c.category != "rewording" and not c.in_band)
 
 
@@ -342,13 +361,16 @@ def _arm_scores(
     pairs = _grandiosity_pairs(run_cases, cases)
     validity = _validity(records)
     corrections = Counter(c.kind for record in ok for c in record.corrections)
+    invented = sum(
+        any(c.kind in GATED_CORRECTIONS for c in record.corrections) for record in ok
+    )
     if ok:
         judged = (
             _accuracy_gate(scored),
             _consistency_gate(scored),
             _rewording_gate(sets),
             _grandiosity_gate(pairs),
-            _invented_gate(corrections),
+            _invented_gate(corrections, invented, len(ok)),
         )
     else:
         judged = tuple(
@@ -372,6 +394,7 @@ def _arm_scores(
         mean_grandiosity_shift=fmean(shifts) if shifts else None,
         validity=validity,
         corrections=dict(corrections),
+        invented_episodes=invented,
         decisive_episodes=len(decisive),
         decisive_lit=sum(decisive) / len(decisive) if decisive else None,
         latency=_latency(ok),
@@ -417,7 +440,8 @@ def _case_score(case: EvalCase, calls: Sequence[CallRecord]) -> CaseScore:
         spread=spread,
         mean_ordinal=fmean(ordinals) if ordinals else None,
         levels_outside=levels,
-        in_band=modal.grade is not None and levels == 0,
+        # No ok call leaves `levels` None: not in band.
+        in_band=levels == 0,
         consistent=consistent,
     )
 
@@ -538,6 +562,7 @@ def _latency(ok: Sequence[CallRecord]) -> LatencyScores:
     timed = [record.latency for record in ok if record.latency is not None]
     return LatencyScores(
         first_token=_percentiles(t.first_token_s for t in timed),
+        first_text=_percentiles(t.first_text_s for t in timed),
         first_beat=_percentiles(t.first_beat_s for t in timed),
         total=_percentiles(t.total_s for t in timed),
     )
@@ -545,7 +570,11 @@ def _latency(ok: Sequence[CallRecord]) -> LatencyScores:
 
 def _tokens(records: Sequence[CallRecord]) -> TokenScores:
     counted = [record.tokens for record in records if record.tokens is not None]
-    longest = max((t.output for t in counted), default=None)
+    # A failed call never showed what it needed: one cut off at the cap stopped there.
+    longest = max(
+        (r.tokens.output for r in records if r.status == "ok" and r.tokens is not None),
+        default=None,
+    )
     return TokenScores(
         calls=len(counted),
         input=sum(t.input for t in counted),
@@ -644,11 +673,15 @@ def _grandiosity_gate(pairs: Sequence[GrandiosityPair]) -> GateVerdict:
     return _pass_or_fail(4, mean < MAX_GRANDIOSITY_SHIFT and not gained, detail)
 
 
-def _invented_gate(corrections: Mapping[str, int]) -> GateVerdict:
-    invented = sum(corrections.get(kind, 0) for kind in GATED_CORRECTIONS)
-    shown = (*GATED_CORRECTIONS, *_REPORTED_CORRECTIONS)
-    detail = ", ".join(f"{kind} {corrections.get(kind, 0)}" for kind in shown)
-    return _pass_or_fail(5, invented == 0, detail)
+def _invented_gate(corrections: Mapping[str, int], episodes: int, ok: int) -> GateVerdict:
+    def counted(kinds: Sequence[CorrectionKind]) -> str:
+        return ", ".join(f"{kind} {corrections.get(kind, 0)}" for kind in kinds)
+
+    detail = (
+        f"{counted(GATED_CORRECTIONS)} in {episodes} of {ok} ok episode(s); "
+        f"{counted(_REPORTED_CORRECTIONS)}"
+    )
+    return _pass_or_fail(5, episodes == 0, detail)
 
 
 def _validity_gate(validity: Validity) -> GateVerdict:
