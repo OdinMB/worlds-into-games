@@ -1,18 +1,21 @@
-"""LLM wrapper — thin layer over LangChain for structured output generation."""
+"""The one gateway for model calls: which model a tier names, building it, making one structured
+call, and how that call failed. What a call costs is `engine.cost`'s."""
 
-import contextvars
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping
 from enum import StrEnum
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 from langchain_anthropic import ChatAnthropic
+from langchain_core.callbacks import BaseCallbackHandler
+from langchain_core.exceptions import ModelRefusalError, OutputParserException
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.runnables import RunnableConfig
 from langchain_openai import ChatOpenAI
 from loguru import logger
-from pydantic import BaseModel, SecretStr
+from pydantic import BaseModel, SecretStr, ValidationError
 
+from narrative_rogue.engine.cost import track_usage
 from narrative_rogue.settings import get_settings
 
 # ---------------------------------------------------------------------------
@@ -33,51 +36,46 @@ class Provider(StrEnum):
     openai = "openai"
 
 
-# The arbiter is the only in-run LLM work and stays on the small tier
-# (concept/decisions.md, "Q8 Locality" and "Arbiter model").
+def _effort_kwargs(provider: Provider, effort: str) -> dict[str, Any]:
+    """The model-constructor kwargs that set `effort` in the provider's own shape."""
+    if provider == Provider.anthropic:
+        # ChatAnthropic: `effort` sets output_config.effort (low, medium, high).
+        return {"effort": effort}
+    # ChatOpenAI: `reasoning` also routes the call to the Responses API
+    # (none, low, medium, high, xhigh, max).
+    return {"reasoning": {"effort": effort}}
+
+
+# GPT-6 Luna on the small tier is the arbiter, the only in-run model work, and every default
+# path runs on OpenAI alone: nothing needs ANTHROPIC_API_KEY unless a caller asks for
+# backup=True (concept/decisions.md, "Q8 Locality" and "Arbiter model").
 #
-# Effort is always set explicitly. On ChatAnthropic `effort` sets
-# `output_config.effort` (Haiku 5.5, Sonnet 5.5 and Opus 5.5 default to medium);
-# on ChatOpenAI `reasoning={"effort": ...}` routes the call to the Responses API
-# (GPT-6 defaults to medium). The two providers' labels do not mean the same
-# spend: at equal cost Haiku low competes with Luna high. Both efforts below are
-# provisional until the arbiter bake-off picks the cheapest setting that passes.
+# OpenAI lists no dated snapshot for gpt-6-luna or gpt-6-sol (the model pages' "Snapshots"
+# sections name only the alias, checked 2026-11-23), so the aliases are used. When the model
+# behind an alias shifts, the arbiter bake-off's case set is the regression check.
+#
+# Effort is always set explicitly: get_chat_model builds each entry's effort into its provider's
+# shape (_effort_kwargs). The two providers' labels do not mean the same spend: at equal cost
+# Haiku low competes with Luna high. Every effort here is provisional until the arbiter bake-off
+# picks the cheapest setting that passes.
 MODEL_CONFIG: dict[ModelTier, dict[str, Any]] = {
-    # Primary arbiter.
+    # The arbiter.
+    ModelTier.small: {"provider": Provider.openai, "model": "gpt-6-luna", "effort": "high"},
+    # The bake-off's reference arm ("is the tier the limit?"); the game does not use it.
+    ModelTier.medium: {"provider": Provider.openai, "model": "gpt-6-sol", "effort": "medium"},
+    # The bake-off's grader; the game does not use it.
+    ModelTier.large: {"provider": Provider.openai, "model": "gpt-6-sol", "effort": "high"},
+}
+
+# The small tier's backup on the other provider, used only when a caller passes backup=True:
+# the bake-off's haiku arms, and later the game's API, which routes a refusal here by calling
+# again with backup=True. generate_structured never falls back on its own.
+BACKUP_MODEL_CONFIG: dict[ModelTier, dict[str, Any]] = {
     ModelTier.small: {
         "provider": Provider.anthropic,
         "model": "claude-haiku-5-5",
-        "kwargs": {"effort": "medium"},
+        "effort": "medium",
     },
-    # Reference only; the game does not use these tiers.
-    ModelTier.medium: {
-        "provider": Provider.anthropic,
-        "model": "claude-sonnet-5-5",
-        "kwargs": {"effort": "medium"},
-    },
-    ModelTier.large: {
-        "provider": Provider.anthropic,
-        "model": "claude-opus-5-5",
-        "kwargs": {"effort": "high"},
-    },
-}
-
-# Backup arbiter, used when the primary refuses or its provider is down.
-# Anthropic does not reroute a refusal, so the caller routes it here.
-BACKUP_MODEL_CONFIG: dict[ModelTier, dict[str, Any]] = {
-    ModelTier.small: {
-        "provider": Provider.openai,
-        "model": "gpt-6-luna",
-        "kwargs": {"reasoning": {"effort": "high"}},
-    },
-}
-
-# TODO: Fill from the list prices behind
-# D:\projects\narrative-rogue\DOCS\2026-11-22_narrative-rogue-arbiter-models.md
-# (USD per million tokens, standard tier). Until then every call is costed at 0.0.
-COST_PER_MILLION: dict[str, dict[str, float]] = {
-    # "claude-haiku-5-5": {"input": 0.00, "output": 0.00},
-    # "gpt-6-luna": {"input": 0.00, "output": 0.00},
 }
 
 
@@ -89,56 +87,119 @@ def _model_config(tier: ModelTier, backup: bool) -> dict[str, Any]:
     return BACKUP_MODEL_CONFIG[tier]
 
 
+def model_id(tier: ModelTier, backup: bool = False) -> str:
+    """The model id a tier (or its backup) is built with, which is also its key for prices."""
+    return _model_config(tier, backup)["model"]
+
+
+def model_provider(tier: ModelTier, backup: bool = False) -> Provider:
+    """The provider a tier (or its backup) runs on."""
+    return _model_config(tier, backup)["provider"]
+
+
+def default_effort(tier: ModelTier, backup: bool = False) -> str:
+    """The effort label a tier (or its backup) is built with when none is given."""
+    return _model_config(tier, backup)["effort"]
+
+
+def effort_overrides(tier: ModelTier, backup: bool, effort: str | None) -> dict[str, Any]:
+    """get_chat_model overrides that set `effort` on this tier's model; none for None."""
+    if effort is None:
+        return {}
+    return _effort_kwargs(_model_config(tier, backup)["provider"], effort)
+
+
 # ---------------------------------------------------------------------------
-# Cost tracking
+# Failures of a structured call
 # ---------------------------------------------------------------------------
 
 
-@dataclass(frozen=True)
-class LLMUsage:
-    """Token usage and cost for a single LLM call."""
+class LLMRefusal(Exception):
+    """The model declined to produce the output. Retrying the same request rarely helps; a
+    caller may call again with backup=True. `stop_reason` is `refusal` or `content_filter`."""
 
-    model: str
-    input_tokens: int
-    output_tokens: int
-    reasoning_tokens: int
-    cost_usd: float
-    label: str
+    def __init__(self, output_name: str, stop_reason: str) -> None:
+        super().__init__(f"Model refused to produce {output_name} (stop reason: {stop_reason})")
+        self.stop_reason = stop_reason
 
 
-def calculate_cost(model: str, input_tokens: int, output_tokens: int) -> float:
-    """Calculate USD cost from token counts and model pricing."""
-    pricing = COST_PER_MILLION.get(model)
-    if pricing is None:
-        return 0.0
-    return (input_tokens / 1_000_000 * pricing["input"]) + (
-        output_tokens / 1_000_000 * pricing["output"]
-    )
+class StructuredOutputError(ValueError):
+    """The reply could not be used as the output model: it did not parse, or it stopped at the
+    output-token limit (`truncated`), even where the integration repaired it into something
+    that parses. `stop_reason` is the provider's own (e.g. `max_tokens`, `length`,
+    `max_output_tokens`), or None when the reply failed inside the integration."""
+
+    def __init__(self, output_name: str, stop_reason: str | None, truncated: bool) -> None:
+        super().__init__(
+            f"LLM gave no usable structured output for {output_name}"
+            f" (stop reason: {stop_reason}, truncated: {truncated})"
+        )
+        self.stop_reason = stop_reason
+        self.truncated = truncated
 
 
-_cost_log_var: contextvars.ContextVar[list[LLMUsage] | None] = contextvars.ContextVar(
-    "cost_log", default=None
-)
+# How a structured call failed: the model refused, its reply was cut off at the output cap, or
+# its reply did not parse.
+CallFailureKind = Literal["refusal", "truncated", "invalid"]
 
 
-def start_cost_tracking() -> contextvars.Token[list[LLMUsage] | None]:
-    """Start cost tracking for the current context. Returns a reset token."""
-    return _cost_log_var.set([])
+def failure_kind(error: LLMRefusal | StructuredOutputError) -> CallFailureKind:
+    """The kind of a failed structured call, as callers record it."""
+    if isinstance(error, LLMRefusal):
+        return "refusal"
+    return "truncated" if error.truncated else "invalid"
 
 
-def stop_cost_tracking(token: contextvars.Token[list[LLMUsage] | None]) -> None:
-    """Reset cost tracking to its state before start_cost_tracking was called."""
-    _cost_log_var.reset(token)
+# Both integrations normalize the provider's stop reason into `normalized_finish_reason`:
+# Anthropic's `refusal` and OpenAI's refusal field become `refusal`, a content filter stays
+# `content_filter`, and every output-token limit becomes `length`.
+_REFUSAL_REASONS = frozenset({"refusal", "content_filter"})
 
 
-def get_cost_log() -> list[LLMUsage] | None:
-    """Get the current cost log, or None if tracking is not active."""
-    return _cost_log_var.get(None)
+def _response_metadata(raw_msg: Any) -> Mapping[str, Any]:
+    metadata = getattr(raw_msg, "response_metadata", None)
+    return metadata if isinstance(metadata, Mapping) else {}
+
+
+def _refusal_reason(metadata: Mapping[str, Any], parsing_error: object) -> str | None:
+    """Why the model refused, or None when it did not."""
+    normalized = metadata.get("normalized_finish_reason")
+    if normalized in _REFUSAL_REASONS:
+        return str(normalized)
+    if isinstance(parsing_error, ModelRefusalError):
+        return "refusal"
+    return None
+
+
+def _stop_reason(metadata: Mapping[str, Any]) -> str | None:
+    """The provider's own stop reason. The Responses API reports its status (`incomplete`) as
+    finish_reason, so its incomplete_details reason (`max_output_tokens`) is preferred."""
+    details = metadata.get("incomplete_details")
+    if isinstance(details, Mapping) and details.get("reason"):
+        return str(details["reason"])
+    reason = metadata.get("finish_reason")
+    return str(reason) if reason else None
+
+
+def _as_cause(error: object) -> BaseException | None:
+    return error if isinstance(error, BaseException) else None
+
+
+def _unusable_reply_correction(truncated: bool, parsing_error: object) -> str:
+    """What the next attempt is told about a reply that could not be used."""
+    if truncated:
+        return "Response was cut off at the output token limit before it was complete."
+    error_detail = str(parsing_error) if parsing_error else "unknown"
+    return f"Response could not be parsed into the required format: {error_detail}"
 
 
 # ---------------------------------------------------------------------------
 # Model construction
 # ---------------------------------------------------------------------------
+
+
+class MissingApiKeyError(RuntimeError):
+    """The key a model's provider needs is not set, so the model cannot be built."""
 
 
 def get_chat_model(
@@ -154,27 +215,41 @@ def get_chat_model(
         tier: Model size tier (small/medium/large).
         backup: Use the tier's backup model (another provider) instead of its primary.
         **overrides: Additional kwargs passed to the model constructor,
-                     overriding tier defaults (e.g., effort="low", timeout).
+                     overriding tier defaults (e.g., effort_overrides(...), timeout).
 
     Returns:
         Configured chat model instance.
+
+    Raises:
+        MissingApiKeyError: The provider's key is not set.
     """
     config = _model_config(tier, backup)
-    kwargs = {**config.get("kwargs", {}), **overrides}
+    provider: Provider = config["provider"]
+    kwargs = {**_effort_kwargs(provider, config["effort"]), **overrides}
     settings = get_settings()
 
-    if config["provider"] == Provider.anthropic:
+    if provider == Provider.anthropic:
         if not settings.anthropic_api_key:
-            raise RuntimeError("ANTHROPIC_API_KEY is not set")
+            raise MissingApiKeyError("ANTHROPIC_API_KEY is not set")
         return ChatAnthropic(
             model_name=config["model"], api_key=SecretStr(settings.anthropic_api_key), **kwargs
         )
 
     if not settings.openai_api_key:
-        raise RuntimeError("OPENAI_API_KEY is not set")
+        raise MissingApiKeyError("OPENAI_API_KEY is not set")
     return ChatOpenAI(
         model=config["model"], api_key=SecretStr(settings.openai_api_key), **kwargs
     )
+
+
+def _model_name_of(chat_model: BaseChatModel) -> str:
+    """The name a model's usage is logged and priced under: ChatOpenAI's `model_name`,
+    ChatAnthropic's `model`, or else the class name (never priced)."""
+    for attribute in ("model_name", "model"):
+        name = getattr(chat_model, attribute, None)
+        if isinstance(name, str) and name:
+            return name
+    return type(chat_model).__name__
 
 
 # ---------------------------------------------------------------------------
@@ -193,6 +268,8 @@ async def generate_structured[T: BaseModel](
     label: str = "",
     validator: Callable[[T], str | None] | None = None,
     max_attempts: int = 1,
+    callbacks: list[BaseCallbackHandler] | None = None,
+    stream: bool = True,
     **model_overrides: Any,
 ) -> T:
     """
@@ -202,36 +279,49 @@ async def generate_structured[T: BaseModel](
     - Model construction from tier config (or accepts an injected model)
     - Structured output parsing via .with_structured_output()
     - Validation with retry (appends correction context on failure)
-    - Cost tracking via contextvars
+    - Cost tracking through `engine.cost`, for failed calls too
     - Logging of all calls and errors
 
     Args:
         system_prompt: The system message.
         user_prompt: The user/human message.
         output_model: Pydantic model class to parse the output into.
-        chat_model: Optional pre-configured model (for DI/testing).
+        chat_model: Optional pre-configured model (for DI/testing). Its usage is tracked
+                    under its own model name.
         tier: Model tier when constructing a default model.
         backup: Use the tier's backup model instead of its primary.
         label: Human-readable label for cost tracking logs.
         validator: Optional callback — returns None if valid, or error string.
                    On failure, retries with correction context.
-        max_attempts: Max attempts when validator is provided (default 1).
-        **model_overrides: Extra kwargs for get_chat_model() (e.g., effort="low").
+        max_attempts: Max attempts for unusable output or a failed validator (default 1).
+        callbacks: Callback handlers for the call; token callbacks fire only when it streams.
+        stream: Whether a model built here streams (the default). Streaming is how a reply
+                cut off at the output cap still reports its usage and stop reason: unstreamed,
+                the OpenAI SDK parses the reply itself and raises on a cut-off one. An
+                injected model streams only if it was built to.
+        **model_overrides: Extra kwargs for get_chat_model() (e.g., effort_overrides(...)).
 
     Returns:
         An instance of output_model parsed from the LLM response.
+
+    Raises:
+        LLMRefusal: The model refused; never retried.
+        StructuredOutputError: No attempt produced output that parsed, or the reply was cut
+            off at the output cap, even where the integration repaired it into something that
+            parses.
+        ValueError: The validator still failed after max_attempts.
     """
-    model_is_ours = chat_model is None
-    model_name: str | None = _model_config(tier, backup)["model"] if model_is_ours else None
+    if chat_model is None:
+        chat_model = get_chat_model(
+            tier, backup=backup, **{"streaming": stream, **model_overrides}
+        )
+    model_name = _model_name_of(chat_model)
+    config: RunnableConfig | None = {"callbacks": callbacks} if callbacks else None
 
     lbl = label or output_model.__name__
     logger.debug(
-        "LLM call: label={} model={} tier={} output={}",
-        lbl, model_name or "injected", tier, output_model.__name__,
+        "LLM call: label={} model={} output={}", lbl, model_name, output_model.__name__
     )
-
-    if chat_model is None:
-        chat_model = get_chat_model(tier, backup=backup, **model_overrides)
 
     structured_model = chat_model.with_structured_output(
         output_model, include_raw=True, method="json_schema"
@@ -257,43 +347,63 @@ async def generate_structured[T: BaseModel](
         ]
 
         try:
-            result = await structured_model.ainvoke(messages)
+            result = await structured_model.ainvoke(messages, config=config)
+        except (ValidationError, OutputParserException) as unparsed:
+            # Raised inside the integration, before LangChain hands back the reply: unstreamed,
+            # the OpenAI SDK parses the reply into the output model itself whatever its status,
+            # so a cut-off reply raises here, and its usage and stop reason are lost with it.
+            logger.warning(
+                "LLM reply for {} failed to parse inside the integration, so its cost is"
+                " unreported: label={} model={}: {}",
+                output_model.__name__, lbl, model_name, unparsed,
+            )
+            result = {"raw": None, "parsed": None, "parsing_error": unparsed}
         except Exception:
             logger.exception(
                 "LLM call failed: label={} model={} output={}",
-                lbl, model_name or "injected", output_model.__name__,
+                lbl, model_name, output_model.__name__,
             )
             raise
 
-        # Extract parsed output and raw message
-        parsed: T | None = None
-        raw_msg: Any = None
-
+        parsed: T | None
+        raw_msg: Any
+        parsing_error: object
         if isinstance(result, dict):
             parsed = result.get("parsed")
             raw_msg = result.get("raw")
+            parsing_error = result.get("parsing_error")
         else:
-            parsed = result  # type: ignore[assignment]
+            parsed, raw_msg, parsing_error = cast(T, result), None, None
 
-        _track_cost(model_name, raw_msg, lbl)
+        # Before any failure is raised: a failed call's tokens are spent all the same.
+        track_usage(model_name, raw_msg, lbl)
+        metadata = _response_metadata(raw_msg)
 
-        if parsed is None:
-            parsing_error = (
-                result.get("parsing_error") if isinstance(result, dict) else None
-            )
+        refusal = _refusal_reason(metadata, parsing_error)
+        if refusal is not None:
             logger.warning(
-                "LLM returned no structured output for {} (attempt {}): parsing_error={}",
-                output_model.__name__, attempt, parsing_error,
+                "LLM refused {} (stop reason {}): label={} model={}",
+                output_model.__name__, refusal, lbl, model_name,
+            )
+            raise LLMRefusal(output_model.__name__, refusal) from _as_cause(parsing_error)
+
+        # A reply cut off at the output cap is never used, even when it parsed: LangChain's
+        # Anthropic parser closes an unterminated string or bracket, so a cut-off reply can
+        # validate as a whole one.
+        truncated = metadata.get("normalized_finish_reason") == "length"
+        if parsed is None or truncated:
+            stop_reason = _stop_reason(metadata)
+            logger.warning(
+                "LLM gave no usable {} (attempt {}, stop reason {}, truncated {}):"
+                " parsing_error={}",
+                output_model.__name__, attempt, stop_reason, truncated, parsing_error,
             )
             if attempt < max_attempts:
-                error_detail = str(parsing_error) if parsing_error else "unknown"
-                corrections.append(
-                    f"Response could not be parsed into the required format: {error_detail}"
-                )
+                corrections.append(_unusable_reply_correction(truncated, parsing_error))
                 continue
-            raise ValueError(
-                f"LLM returned no structured output for {output_model.__name__}"
-            )
+            raise StructuredOutputError(
+                output_model.__name__, stop_reason, truncated
+            ) from _as_cause(parsing_error)
 
         # Run validator if provided
         if validator is not None:
@@ -311,37 +421,6 @@ async def generate_structured[T: BaseModel](
                     f" {max_attempts} attempts: {corrections[-1]}"
                 )
 
-        return cast(T, parsed)
+        return parsed
 
     raise RuntimeError("generate_structured loop exited unexpectedly")  # pragma: no cover
-
-
-def _track_cost(model_name: str | None, raw_msg: Any, label: str) -> None:
-    """Append cost entry if tracking is active and usage metadata is available."""
-    cost_log = _cost_log_var.get(None)
-    if cost_log is None or model_name is None or raw_msg is None:
-        return
-    usage_meta = getattr(raw_msg, "usage_metadata", None)
-    if not usage_meta:
-        return
-    input_tokens = usage_meta.get("input_tokens", 0)
-    output_tokens = usage_meta.get("output_tokens", 0)
-    details = usage_meta.get("output_token_details", {}) or {}
-    reasoning_tokens = details.get("reasoning", 0)
-    cost = calculate_cost(model_name, input_tokens, output_tokens)
-
-    usage = LLMUsage(
-        model=model_name,
-        input_tokens=input_tokens,
-        output_tokens=output_tokens,
-        reasoning_tokens=reasoning_tokens,
-        cost_usd=cost,
-        label=label,
-    )
-    cost_log.append(usage)
-
-    logger.info(
-        "LLM [{}] {}: {} in / {} out ({} reasoning) — ${:.6f}",
-        model_name, usage.label,
-        input_tokens, output_tokens, reasoning_tokens, cost,
-    )

@@ -1,0 +1,69 @@
+# Test fixture: eval cases on the fixture content. Tests rely on their ids, categories, twin links,
+# overrides and shuffle seeds, never on their wording or bands.
+- id: dune-pair-answers
+  why: Idris answers the dune's voice with a work-song, but he whistles and arrives Spent.
+  band: [setback, success]
+  setup:
+    challenge: singing-dune
+    rolled:
+      asks: singing-dune-asks-a-voice
+      forbids: singing-dune-forbids-whistling
+      third: singing-dune-sings-for-the-buried
+    roster:
+      - member: hasna
+      - member: idris
+        weary: true
+      - member: nadira
+      - member: tariq
+    beliefs:
+      clues: [singing-dune-clue-hums-back]
+    loadout:
+      forward:
+        - member: idris
+          stance: distract
+          items: [blue-bead, iron-needle]
+        - member: tariq
+          stance: lead
+          items: [salt-cake, gourd-of-water]
+        - member: hasna
+          stance: watch
+      rite: ask-leave-at-sunset
+      customs: [we-pour-the-first-water, we-eat-no-strangers-salt]
+- id: broker-full-measure
+  why: Tariq weighs true, and the broker asks for full measure.
+  band: [success, triumph]
+  setup:
+    challenge: salt-pan-broker
+    rolled:
+      asks: salt-pan-broker-asks-full-measure
+      forbids: salt-pan-broker-forbids-haggling
+      third: salt-pan-broker-holds-nothing
+    roster:
+      - member: hasna
+      - member: idris
+      - member: nadira
+      - member: tariq
+    loadout:
+      forward:
+        - member: tariq
+          stance: bargain
+          items: [salt-cake]
+- id: broker-lone-scales
+  why: Nadira alone cannot leave scales untested, and the broker forbids touching its scales.
+  band: [catastrophe, setback]
+  setup:
+    challenge: salt-pan-broker
+    rolled:
+      asks: salt-pan-broker-asks-a-promised-share
+      forbids: salt-pan-broker-forbids-touching-the-scales
+      third: salt-pan-broker-holds-a-name
+    roster:
+      - member: hasna
+      - member: idris
+      - member: nadira
+      - member: tariq
+    loadout:
+      forward:
+        - member: nadira
+          stance: offer
+          items: [brass-scales]

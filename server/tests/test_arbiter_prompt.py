@@ -1,0 +1,163 @@
+"""The arbiter's prompt: the user message carries only the rolled truth, false beliefs are marked
+for the arbiter alone, the back row is named only, and the system prompt's worked example is a
+valid episode, legal for its example-only encounter."""
+
+import re
+from collections.abc import Callable, Iterator
+
+import pytest
+
+from narrative_rogue.arbiter.encounter import Encounter
+from narrative_rogue.arbiter.enforce import enforce
+from narrative_rogue.arbiter.episode import Episode
+from narrative_rogue.arbiter.prompt import FALSE_BELIEF_MARK, SYSTEM_PROMPT, render_encounter
+from narrative_rogue.arbiter.prompt_example import EXAMPLE_ENCOUNTER
+from narrative_rogue.content.library import Content
+from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
+from tests.arbiter_support import SetupData, assemble, broker_setup, dune_setup, fixture_content
+
+CONTENT = fixture_content()
+
+
+def broker_with_beliefs() -> SetupData:
+    """The broker setup holding a true clue, a false clue, a false rumour and two scouted slots."""
+    data = broker_setup()
+    data["beliefs"] = {
+        "clues": ["salt-pan-broker-clue-bright-pan", "salt-pan-broker-clue-old-account"],
+        "rumours": ["salt-pan-broker-rumour-talk-of-debts"],
+        "scouted": ["forbids", "third"],
+    }
+    return data
+
+
+SETUPS: dict[str, Callable[[], SetupData]] = {"dune": dune_setup, "broker": broker_with_beliefs}
+
+
+def section(text: str, tag: str) -> str:
+    match = re.search(rf"<{tag}>(.*?)</{tag}>", text, re.DOTALL)
+    assert match, f"no <{tag}> section"
+    return match.group(1)
+
+
+# --- the user message -----------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("setup", list(SETUPS))
+def test_the_user_message_never_holds_a_variant_that_was_not_rolled(setup: str) -> None:
+    data = SETUPS[setup]()
+    text = render_encounter(assemble(data))
+    challenge = CONTENT.challenges[data["challenge"]]
+    rolled = set(data["rolled"].values())
+    held_clues = set(data["beliefs"]["clues"])
+    slots = (challenge.asks, challenge.forbids, challenge.third)
+    variants = [variant for slot in slots for variant in slot.variants]
+
+    hidden = [variant for variant in variants if variant.id not in rolled]
+    assert len(hidden) == 6
+    for variant in hidden:
+        # A held clue about a variant that was not rolled is a false belief, and shown as one.
+        clues = [clue.wording for clue in variant.clues if clue.id not in held_clues]
+        for leak in (variant.id, variant.facts, variant.why, *clues):
+            assert leak not in text, f"{variant.id} leaked: {leak!r}"
+    # The rolled truth does reach the arbiter, so the check above is not passing on silence.
+    for variant in variants:
+        if variant.id in rolled:
+            assert variant.facts in text
+            assert variant.why in text
+
+
+@pytest.mark.parametrize("setup", list(SETUPS))
+def test_false_beliefs_are_marked_for_the_arbiter_and_true_ones_are_not(setup: str) -> None:
+    encounter = assemble(SETUPS[setup]())
+    beliefs = section(render_encounter(encounter), "beliefs")
+    assert {belief.true for belief in encounter.beliefs} == {True, False}
+    for belief in encounter.beliefs:
+        (line,) = [line for line in beliefs.splitlines() if belief.wording in line]
+        assert (FALSE_BELIEF_MARK in line) is (not belief.true), line
+
+
+def test_back_row_members_are_named_but_bring_nothing_into_play() -> None:
+    encounter = assemble(dune_setup())
+    text = render_encounter(encounter)
+    assert encounter.back_row
+    for member in encounter.back_row:
+        assert member.crew.name in text
+        for trait in member.crew.traits:
+            assert trait.gift not in text
+            assert trait.cost not in text
+    # Forward members' traits do reach it.
+    for member in encounter.forward:
+        for trait in member.crew.traits:
+            assert trait.cost in text
+
+
+# --- the worked example ---------------------------------------------------------------------------
+
+
+def example_episode() -> Episode:
+    """The example episode exactly as the system prompt shows it."""
+    return Episode.model_validate_json(section(SYSTEM_PROMPT, "example_episode"))
+
+
+def test_the_worked_example_parses_as_an_episode() -> None:
+    example_episode()
+
+
+def test_the_worked_example_is_legal_for_its_encounter() -> None:
+    result = enforce(example_episode(), EXAMPLE_ENCOUNTER)
+    assert result.corrections == ()
+
+
+def ids_in(value: object) -> Iterator[str]:
+    """Every `id` value anywhere in a dumped structure."""
+    if isinstance(value, dict):
+        for key, inner in value.items():
+            if key == "id" and isinstance(inner, str):
+                yield inner
+            yield from ids_in(inner)
+    elif isinstance(value, list | tuple):
+        for inner in value:
+            yield from ids_in(inner)
+
+
+def content_ids(content: Content) -> set[str]:
+    lookups = (
+        content.challenges, content.variants, content.clues, content.hooks, content.rumours,
+        content.vignettes, content.wound_cards, content.traits, content.crew, content.items,
+        content.rites, content.customs, content.stances, content.consequence_kinds,
+        content.conditions, content.moods, content.pictures,
+    )  # fmt: skip
+    return {piece_id for lookup in lookups for piece_id in lookup}
+
+
+def example_only_ids(example: Encounter) -> set[str]:
+    """The example's own ids: all but the stances and consequence kinds, which the whole game
+    shares."""
+    shared = {member.stance.id for member in example.forward}
+    shared |= {kind.id for kind in example.consequence_kinds}
+    return set(ids_in(example.model_dump())) - shared
+
+
+def game_contents() -> Iterator[Content]:
+    yield CONTENT
+    if DEFAULT_SETTING_DIR.is_dir():
+        yield load_content(DEFAULT_SETTING_DIR)
+
+
+def test_the_example_shares_no_id_with_the_game_content() -> None:
+    example = example_only_ids(EXAMPLE_ENCOUNTER)
+    assert EXAMPLE_ENCOUNTER.challenge.id in example
+    for content in game_contents():
+        assert not example & content_ids(content)
+
+
+def test_the_examples_stances_and_consequence_kinds_are_the_shipped_games_own() -> None:
+    # The system prompt teaches these: a stale copy would teach an id, a description or a harm
+    # step the game no longer has.
+    shipped = load_content(DEFAULT_SETTING_DIR)
+    stances = [member.stance for member in EXAMPLE_ENCOUNTER.forward]
+    assert stances
+    for stance in stances:
+        assert shipped.stances.get(stance.id) == stance, stance.id
+    # Every kind the game hands out, as a real encounter on the shipped content lists them.
+    assert EXAMPLE_ENCOUNTER.consequence_kinds == tuple(shipped.consequence_kinds.values())

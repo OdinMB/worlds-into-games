@@ -1,0 +1,32 @@
+# Test fixture: throwaway wording in the Salt Caravan's voice. Tests rely on its ids and its
+# structure, never on its words.
+- id: iron-needle
+  name: Iron Needle
+  description: An iron needle sewn into a hem. Iron keeps the unseen at arm's length.
+  picture:
+    id: item.iron-needle
+    description: A long needle threaded through the hem of a robe.
+- id: salt-cake
+  name: Salt Cake
+  description: A cake of the cargo's own salt, pressed for sharing. Salt shared is a truce.
+  picture:
+    id: item.salt-cake
+    description: A round white cake of salt stamped with the caravan's mark.
+- id: brass-scales
+  name: Brass Scales
+  description: Small brass scales from a market stall, true to the grain.
+  picture:
+    id: item.brass-scales
+    description: A pair of small hanging scales, one pan lower than the other.
+- id: gourd-of-water
+  name: Gourd of Well Water
+  description: A gourd of water drawn at the last well, still cool.
+  picture:
+    id: item.gourd-of-water
+    description: A round gourd stoppered with a twist of cloth.
+- id: blue-bead
+  name: Blue Glass Bead
+  description: A blue glass bead on a cord. The unseen are said to take it as a fair coin.
+  picture:
+    id: item.blue-bead
+    description: A single bead hanging from a knotted cord.

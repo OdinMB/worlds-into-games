@@ -1,0 +1,176 @@
+# DRAFT test content for the arbiter bake-off, not final.
+id: white-crust
+name: The White Crust
+kind: hazard
+picture:
+  id: challenge.white-crust.main
+  description: A flat white salt crust to the horizon under a pale blue wash, crossed by a wandering line of leaning stakes, a camel string small at its edge.
+opening: >-
+  The road runs out onto a crust of white salt, flat as a floor and half a day across. Under it,
+  everyone knows, is brine mud as deep as a well. A line of old wooden stakes wanders across the
+  crust, and the lead camel stops at the first stake and will not go on.
+signs:
+  - The crust rings hollow under a stick, and in places it gives like stale bread.
+  - Dead birds lie on the crust whole and white, salted where they fell.
+  - The stakes do not run straight; some lean, and some are missing.
+stakes: Cross by the stakes before the heat softens everything, or go round by the shore, which costs a camp job.
+success_gives: Clean white salt cut from the crust's edge, prized at every market; a spoil item.
+asks:
+  variants:
+    - id: white-crust-asks-one-track
+      facts: >-
+        The crust holds only along a narrow line that wanders. The first walker must test each step
+        with a stick, and everyone behind must step in the first walker's prints.
+      why: >-
+        The crust is thick only where old brine channels dried, so a print that held one walker
+        will hold the next, and a fresh step is a guess.
+      clues:
+        - id: white-crust-clue-paired-tracks
+          wording: Two lines of old prints set out side by side; one keeps going, the other ends in a round hole.
+    - id: white-crust-asks-cold-crossing
+      facts: >-
+        The crust bears weight only while it is cold, from the dead of night until an hour after
+        sunrise. In the day's heat it softens and gives.
+      why: Salt mud stiffens in the cold and loosens in the sun, like fat in a pan.
+      clues:
+        - id: white-crust-clue-night-creak
+          wording: Before sunrise the crust creaks underfoot like ice; by noon it makes no sound at all.
+    - id: white-crust-asks-salt-toll
+      facts: >-
+        The brine beneath belongs to the unseen who made the salt. They let a caravan cross if it
+        leaves a cake of its own salt at the middle stake, with leave asked aloud.
+      why: >-
+        Salt carried across salt without paying is salt stolen from its makers; salt given back
+        makes the crossing a trade.
+      clues:
+        - id: white-crust-clue-crusted-stake
+          wording: The middle stake is crusted thick with old salt cakes, layer on layer.
+        - id: white-crust-clue-hand-on-the-crust
+          wording: A drover at the last well said the crust answers if you ask it a question with your hand flat on it.
+forbids:
+  variants:
+    - id: white-crust-forbids-running
+      facts: No one may run on the crust, for any reason.
+      why: >-
+        A running foot strikes far harder than a walking one, and the crust breaks under a strike
+        that a step would not.
+      clues:
+        - id: white-crust-clue-stride-holes
+          wording: A line of deep holes runs away from the stakes, each one farther from the last.
+    - id: white-crust-forbids-stopping
+      facts: >-
+        No one may stop or stand still on the crust between the first stake and the last, not even
+        to rest or to help someone.
+      why: >-
+        Under a weight that does not move, the crust sinks slowly, and brine seeps up around the
+        feet and holds them.
+      clues:
+        - id: white-crust-clue-foot-hollows
+          wording: Round hollows full of brine lie along the stakes, each the size of a pair of feet.
+    - id: white-crust-forbids-leaving-the-stakes
+      facts: >-
+        No one may step more than an arm's length from the line of stakes, for anything: not a
+        dropped load, not a strayed camel, not a voice.
+      why: >-
+        The first caravans set the stakes after asking the crust's leave, and that leave covers the
+        line and nothing beside it.
+      clues:
+        - id: white-crust-clue-slanting-prints
+          wording: Footprints leave the stakes at a slant, walk a little way and stop.
+third:
+  name: What lies under the crust
+  variants:
+    - id: white-crust-under-lost-cargo
+      facts: >-
+        A whole caravan's cargo lies a hand's depth under the crust, well away from the stakes:
+        salt sacks, a strongbox and a camel saddle, pressed flat where they sank.
+      why: >-
+        That caravan carried more than the crust would bear and would not let any of it go; what it
+        would not drop, the crust kept.
+      clues:
+        - id: white-crust-clue-buried-glint
+          wording: Something brassy glints under the crust some way off the stakes.
+    - id: white-crust-under-listeners
+      facts: >-
+        The unseen who make the salt live in the brine and listen through the crust. Every word
+        said on it is heard below, and they answer politeness with firm ground.
+      why: The crust is their roof, and walkers on a roof are heard by the house beneath.
+      clues:
+        - id: white-crust-clue-answering-tap
+          wording: A stick tapped twice on the crust is sometimes answered by two taps from below.
+    - id: white-crust-under-sweet-water
+      facts: >-
+        Under the middle of the crust, a few arm-lengths down, lies a pocket of sweet water that a
+        diviner could find and a careful spade could reach.
+      why: >-
+        Rain from a storm years ago ran under the salt and stayed there, the way rain stays in a
+        cistern.
+      clues:
+        - id: white-crust-clue-green-crack
+          wording: Near the middle stake a crack in the crust has a thread of green in it.
+condition_notes:
+  weather: >-
+    A scouring wind glazes the crust so that soft places look as hard as the rest; in a dead calm
+    every creak and crack carries across the flat; in dust haze no one can see more than the next
+    two stakes.
+  hour: >-
+    At dusk the crust is still soft from the day's sun; in the dead of night it is hard and rings;
+    at grey dawn it is at its firmest, but the cold makes feet clumsy.
+  state: >-
+    If a walker went ahead, their prints leave the stakes halfway across and end in a hole; if
+    another string is here, it waits at the edge to walk in this caravan's prints; under a thin
+    moon the crew want to hurry.
+hooks:
+  - id: white-crust-knows-halima
+    requirement: trait
+    required_id: halima-camel-tongue
+    line: Halima lost a camel through this crust on her first crossing, and its bell still lies out there, off the stakes.
+  - id: white-crust-knows-the-spade
+    requirement: item
+    required_id: iron-spade
+    line: The crew's iron spade was found standing upright by the middle stake years ago, and its owner never came back for it.
+  - id: white-crust-knows-a-torn-sole
+    requirement: wound
+    required_id: torn-sole
+    line: The salt eats into a torn sole, and every step on the crust is fresh pain for whoever carries that wound.
+  - id: white-crust-knows-nobody
+    requirement: nobody
+    line: The crust has never taken anything from this crew.
+rumours:
+  - id: white-crust-rumour-cross-at-night
+    wording: Cross the white crust by night or not at all.
+    variant: white-crust-asks-cold-crossing
+  - id: white-crust-rumour-keep-to-the-stakes
+    wording: Keep to the stakes and nothing on the crust can touch you.
+    variant: white-crust-forbids-leaving-the-stakes
+  - id: white-crust-rumour-strongbox
+    wording: There's a dead caravan's strongbox under the crust for anyone with a spade and no sense.
+    variant: white-crust-under-lost-cargo
+wound_cards:
+  - id: white-crust-brine-burned
+    name: Brine-Burned Legs
+    cost: Brine ate the skin of both legs to the knee; they cannot wade, kneel or stand long on salt.
+    scar:
+      id: white-crust-salt-skinned
+      name: Salt-Skinned
+      gift: Salt and brine no longer burn them.
+      cost: After any crossing they itch for days and cannot sit still.
+  - id: white-crust-sinking-dread
+    name: Sinking Dread
+    cost: They feel the ground give under every step, firm or not, and will not walk first.
+    scar:
+      id: white-crust-light-step
+      name: Light Step
+      gift: They walk so lightly they leave almost no print.
+      cost: They will not carry a full load.
+vignettes:
+  - id: white-crust-vignette-lost-cargo
+    variant: white-crust-under-lost-cargo
+    picture:
+      id: vignette.white-crust-lost-cargo
+      description: Dark shapes of salt sacks and a strongbox pressed flat under a pale crust, seen from above.
+  - id: white-crust-vignette-sweet-water
+    variant: white-crust-under-sweet-water
+    picture:
+      id: vignette.white-crust-sweet-water
+      description: A dark round of water opening in the white crust, a crouched figure with a spade beside it.

@@ -1,0 +1,49 @@
+# DRAFT test content for the arbiter bake-off, not final.
+- id: first-water-to-the-ground
+  name: We pour the first water
+  description: >-
+    At any well, cistern or skin, the first water goes to the ground, then to the animals, then to
+    people. No walker drinks before the camels have drunk, whatever their thirst.
+  picture:
+    id: custom.first-water-to-the-ground
+    description: A cup tipped over dry ground, a thin line of water falling from it.
+- id: no-strangers-salt
+  name: We eat no stranger's salt
+  description: >-
+    No walker takes salt or food from a host they do not know, whatever the insult. They may give
+    salt; they may not take it.
+  picture:
+    id: custom.no-strangers-salt
+    description: An open hand turned palm down over an offered dish of salt.
+- id: no-whistling-after-dark
+  name: We never whistle after dark
+  description: >-
+    From sunset to sunrise no walker whistles, not a tune and not a call to a camel. A whistle
+    after dark calls the unseen.
+  picture:
+    id: custom.no-whistling-after-dark
+    description: A pair of pursed lips with a thin crescent moon laid across them.
+- id: none-left-behind
+  name: We leave no one behind
+  description: >-
+    No walker is left on the road, in a host's house or with the unseen while the others go on.
+    If one stays, the crew stay with them or come back for them.
+  picture:
+    id: custom.none-left-behind
+    description: A row of linked hands, the last one reaching back.
+- id: no-true-names
+  name: We give no true names
+  description: >-
+    On the road each walker answers only to a road-name, and nobody says another walker's true
+    name aloud, not even among the crew. A name given is a hold given.
+  picture:
+    id: custom.no-true-names
+    description: A face in profile with a fold of headcloth drawn across the mouth.
+- id: debts-said-plain
+  name: We say our debts plainly
+  description: >-
+    Asked what they owe, any walker says it in full, to anyone, without shame and without
+    bargaining. No walker hides a debt or takes one on in secret.
+  picture:
+    id: custom.debts-said-plain
+    description: An open hand held up with a knotted cord lying across the palm.

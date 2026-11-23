@@ -1,0 +1,14 @@
+# Test fixture: throwaway wording in the Salt Caravan's voice. Tests rely on its ids and its
+# structure, never on its words.
+- id: sand-still
+  picture:
+    id: mood.sand-still
+    description: Low dunes under a flat saffron sky, nothing moving.
+- id: sand-roused
+  picture:
+    id: mood.sand-roused
+    description: Sand streaming off a crest against an indigo sky.
+- id: lone-figure-spent
+  picture:
+    id: mood.lone-figure-spent
+    description: One seated figure at the foot of a dune under a rose dawn.

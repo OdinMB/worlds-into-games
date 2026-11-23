@@ -1,0 +1,136 @@
+# DRAFT test content for the arbiter bake-off, not final.
+- id: hem-needle
+  name: Iron Needle in a Hem
+  description: >-
+    A long iron needle sewn flat into the hem of a robe, hidden unless the hem is turned. Iron
+    keeps the unseen at arm's length. They cannot touch the wearer, and they cannot take anything
+    from the wearer's hand either.
+  picture:
+    id: item.hem-needle
+    description: A robe's hem folded back to show a long needle stitched flat along it.
+- id: cargo-salt-cake
+  name: Cake of Cargo Salt
+  description: >-
+    A round cake of the sealed cargo's own salt, stamped with the merchants' mark. Salt shared is
+    a truce for three days. It is also everyone's debt. Every cake given away is a cake short at
+    the city gate, and the whole crew know it.
+  picture:
+    id: item.cargo-salt-cake
+    description: A round white cake of salt with a merchants' stamp cut into its face.
+- id: blue-beads
+  name: String of Blue Beads
+  description: >-
+    Twelve blue glass beads on a cord. The unseen take one bead as fair coin for a small thing, a
+    drink or a direction. They never give change, and a bead given is gone.
+  picture:
+    id: item.blue-beads
+    description: A loop of cord strung with round beads, the only spots of blue on the black.
+- id: letter-of-passage
+  name: Sealed Letter of Passage
+  description: >-
+    A folded letter under the wax seal of the merchants' house that holds the debt. It names the
+    caravan, its master and its cargo. The living who keep accounts honour it. The unseen cannot
+    read, but they know a promise in writing when they see one, and whose seal is on it. If the
+    seal is broken, the letter is worth nothing.
+  picture:
+    id: item.letter-of-passage
+    description: A folded letter with a round wax seal and a trailing ribbon.
+- id: brass-mirror
+  name: Brass Mirror
+  description: >-
+    A polished brass mirror the size of a palm, kept in a felt pouch. It throws a flash of sun a
+    mile. It shows whoever looks into it, seen or unseen, exactly as they are.
+  picture:
+    id: item.brass-mirror
+    description: A small round hand mirror on a short handle, throwing a white flash of sun.
+- id: well-water-gourd
+  name: Gourd of Well Water
+  description: >-
+    A gourd holding four cups of water from the last well, stoppered with wax. The water was asked
+    for and given there, so it carries that well's leave with it.
+  picture:
+    id: item.well-water-gourd
+    description: A round gourd stoppered with wax, one drop hanging from its lip.
+- id: copper-camel-bell
+  name: Copper Camel Bell
+  description: >-
+    The dented copper bell from the lead camel's neck. Its clank carries over dunes, and every
+    camel in the string walks toward it. It cannot be carried quietly unless its mouth is stuffed
+    with cloth.
+  picture:
+    id: item.copper-camel-bell
+    description: A dented, open-mouthed bell hanging from a knotted strap.
+- id: three-string-lute
+  name: Three-String Lute
+  description: >-
+    A short-necked lute with three of its five strings left, its body carved from one piece of
+    acacia wood. It plays loud enough for a feast. Its strings slip out of tune in the cold.
+  picture:
+    id: item.three-string-lute
+    description: A short-necked, round-bellied lute with three strings.
+- id: sour-milk-skin
+  name: Skin of Sour Milk
+  description: >-
+    A goatskin of soured camel's milk, a day's food for two. Hosts on the road take milk as a
+    proper guest-gift. Once opened it stinks, and the smell clings to hands and cloth.
+  picture:
+    id: item.sour-milk-skin
+    description: A bulging goatskin tied at the legs, a wavy smell-line rising from its neck.
+- id: tally-cord
+  name: Caravan Tally Cord
+  description: >-
+    The caravan's account: a long cord with a white knot for every sack of salt and a red knot for
+    every share owed to a walker. Whoever holds it can say what the caravan carries and what it
+    owes, and to whom. Without it, nobody can prove the count.
+  picture:
+    id: item.tally-cord
+    description: A long cord hanging in loops, knotted along its length, some knots larger than others.
+- id: iron-spade
+  name: Short Iron Spade
+  description: >-
+    An iron-bladed spade for clearing wells and digging camels out of sand. It is heavy, and it
+    rings when it strikes stone. Digging with it needs leave asked aloud, as any digging does.
+  picture:
+    id: item.iron-spade
+    description: A short spade with a heavy blade, standing upright in sand.
+- id: palm-rope
+  name: Coil of Palm Rope
+  description: >-
+    Forty arm-lengths of new rope twisted from date-palm fibre, strong enough to lower a walker
+    down a well or to rope a whole crew together. It still smells of the oasis where it was made.
+  picture:
+    id: item.palm-rope
+    description: A thick coil of rope with frayed ends.
+- id: clay-lamp
+  name: Clay Oil Lamp
+  description: >-
+    A small clay lamp and a flask of oil for two nights. Its flame lights a walker's face and
+    hands and nothing beyond. In the dark it can be seen from far off, by anything.
+  picture:
+    id: item.clay-lamp
+    description: A small spouted clay lamp with a single flame.
+- id: acacia-gum
+  name: Lump of Acacia Gum
+  description: >-
+    A fist-sized lump of amber gum, bled from an acacia's bark. Chewed, it eases thirst. Burned,
+    it gives a sweet smoke that clings to cloth for a day. Hosts take it as a guest-gift.
+  picture:
+    id: item.acacia-gum
+    description: A knobbly lump of gum held up to the light, glowing amber.
+- id: purse-of-copper
+  name: Purse of Copper
+  description: >-
+    Twenty copper coins from the last market, good for any trade with the living. The unseen have
+    no use for coin, and some take the offer of it as an insult, since a coin is a promise someone
+    else made.
+  picture:
+    id: item.purse-of-copper
+    description: A drawstring purse with a few round coins spilling from its mouth.
+- id: frame-drum
+  name: Frame Drum
+  description: >-
+    A goatskin drum on a wooden hoop, struck with the hand. It keeps a marching beat a whole
+    string can walk to, and its thump carries through sand and stone as well as through air.
+  picture:
+    id: item.frame-drum
+    description: A round hand drum on a wooden hoop, a hand raised flat above it.

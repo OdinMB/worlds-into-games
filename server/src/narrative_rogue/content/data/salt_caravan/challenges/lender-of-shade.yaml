@@ -1,0 +1,168 @@
+# DRAFT test content for the arbiter bake-off, not final.
+id: lender-of-shade
+name: The Lender of Shade
+kind: being
+picture:
+  id: challenge.lender-of-shade.main
+  description: A lone flat-topped acacia on an empty plain under a white noon sky, its shade a deep black pool, cloth strips hanging from its branches.
+opening: >-
+  At noon on the open plain a lone acacia stands beside the road, the only shade for a day in
+  any direction. Its shade is deep and cool, deeper than one tree should cast, and a dry voice in
+  the branches says the shade is there to be lent.
+signs:
+  - The shade does not move with the sun; it lies in the same place all day.
+  - Strips of cloth are tied to the low branches, each faded to a different colour.
+  - Long white thorns ring the trunk, and not one of them is broken.
+stakes: Rest the crew through the noon heat in the shade, or walk on through it and arrive worn out, which costs a camp job.
+success_gives: The tree's good word goes ahead on the road; the next settlement asks no item for Tend.
+asks:
+  variants:
+    - id: lender-of-shade-asks-a-strip-of-cloth
+      facts: >-
+        The tree wants each walker who sits to tear a strip from their own clothes and tie it to a
+        branch first.
+      why: >-
+        The strips are its tally: each is a borrower's mark, and a borrower who leaves a mark has
+        promised to give the shade back when they go.
+      clues:
+        - id: lender-of-shade-clue-torn-edges
+          wording: Every strip on the branches has a torn edge, not a cut one.
+    - id: lender-of-shade-asks-water-at-the-root
+      facts: The tree wants water poured at its root, a cup for each walker who sits in its shade.
+      why: Shade is water the tree drank and turned into leaves, so a cup for a seat is a fair trade.
+      clues:
+        - id: lender-of-shade-clue-dark-ring
+          wording: The sand around the trunk has a dark ring in it, as if water was often poured there.
+    - id: lender-of-shade-asks-a-term-named
+      facts: >-
+        The tree wants each walker who sits to say aloud how long they will stay, and to leave when
+        they said they would.
+      why: >-
+        A loan is a promise with its term spoken; a borrower who names the term and keeps it is
+        one the tree will lend to again.
+      clues:
+        - id: lender-of-shade-clue-scratched-marks
+          wording: Short lines are scratched into the bark at sitting height, row after row, each row crossed through.
+forbids:
+  variants:
+    - id: lender-of-shade-forbids-sleeping
+      facts: No one may fall asleep in the shade.
+      why: >-
+        A sleeper cannot say when they will leave, and the tree counts a loan without a term as a
+        loan for good; it keeps the sleeper.
+      clues:
+        - id: lender-of-shade-clue-pinched-awake
+          wording: Old drovers resting under it pinch each other awake whenever an eye closes.
+    - id: lender-of-shade-forbids-taking-wood
+      facts: >-
+        No one may break a branch, a twig or a thorn from the tree, not for a fire and not for a
+        toothpick.
+      why: >-
+        The shade is lent, but the wood is not; what is taken without asking is stolen, and the tree
+        remembers its thieves.
+      clues:
+        - id: lender-of-shade-clue-no-twigs
+          wording: There is not one fallen twig under the tree, though acacias drop them everywhere.
+    - id: lender-of-shade-forbids-touching-the-strips
+      facts: No one may touch, untie or move the cloth strips on the branches.
+      why: >-
+        Each strip is a borrower's debt; untying one forgives a debt that is not yours to forgive,
+        and the tree counts that as theft.
+      clues:
+        - id: lender-of-shade-clue-high-strips
+          wording: Strips hang even from the highest branches, where nobody could reach to take them down.
+third:
+  name: What the tree is owed
+  variants:
+    - id: lender-of-shade-owed-by-the-merchants
+      facts: >-
+        The merchants' house that holds the caravan's debt rested a caravan here years ago and
+        never repaid the loan. The tree counts any string that walks under the merchants' seal as
+        theirs.
+      why: A debt follows the name it was made in, and this caravan walks under the merchants' seal.
+      clues:
+        - id: lender-of-shade-clue-sealed-strip
+          wording: The lowest strip is stamped with a wax seal, cracked and faded.
+    - id: lender-of-shade-owed-water
+      facts: >-
+        The tree is owed water. The last three caravans rested here and poured none, and it is dry
+        to the root; its shade is thinning.
+      why: >-
+        A lender that is not repaid lends less; a caravan that pours freely now gets the shade back
+        at its deepest.
+      clues:
+        - id: lender-of-shade-clue-yellow-leaves
+          wording: Half the leaves on the tree's far side have gone yellow and dry.
+    - id: lender-of-shade-owed-company
+      facts: >-
+        Nobody owes the tree anything; it has lent to no one in a long time. It is lonely, and it
+        lends gladly to anyone who will sit awake and talk with it until the heat breaks.
+      why: >-
+        A lender with no borrowers has nobody to talk to, and company is worth more to it than
+        water.
+      clues:
+        - id: lender-of-shade-clue-questions
+          wording: The voice in the branches asks questions, and waits for the answers.
+condition_notes:
+  weather: >-
+    In a scouring wind the shade is the only place a walker can breathe, and everyone wants in at
+    once; in a dead calm the voice in the branches is clear and slow; in dust haze the shade is
+    the only dark thing in a white world.
+  hour: >-
+    At dusk the shade has nothing left to lend and the tree asks for its loans back; in the dead of
+    night the tree sleeps and its strips stir on their own; at grey dawn its shade is longest and
+    it is generous.
+  state: >-
+    If a walker went ahead, they are lying in the shade asleep, and shouting does not wake them;
+    if another string is here, it is resting in the shade already and will make room only if
+    asked; under a thin moon the crew are tempted to skip the rest altogether.
+hooks:
+  - id: lender-of-shade-knows-zaid
+    requirement: trait
+    required_id: zaid-fire-gatherer
+    line: Zaid broke a branch off this tree for a cook-fire on his last crossing, and the tree remembers his hands.
+  - id: lender-of-shade-knows-the-gum
+    requirement: item
+    required_id: acacia-gum
+    line: The crew's lump of acacia gum was bled from this tree's bark by a caravan that asked no leave.
+  - id: lender-of-shade-knows-the-lute
+    requirement: item
+    required_id: three-string-lute
+    line: The lute's body was carved from a branch this tree dropped in a storm, and the tree knows its own wood.
+  - id: lender-of-shade-knows-the-sleepless
+    requirement: wound
+    required_id: stranger-at-the-fire-sleepless
+    line: Whoever is sleepless feels the shade pulling their eyelids down the moment they step into it.
+  - id: lender-of-shade-knows-nobody
+    requirement: nobody
+    line: The tree has never lent its shade to anyone in this crew.
+rumours:
+  - id: lender-of-shade-rumour-no-naps
+    wording: Never nap under a lone tree at noon.
+    variant: lender-of-shade-forbids-sleeping
+  - id: lender-of-shade-rumour-tie-a-rag
+    wording: Tie a rag to the acacia on the plain and it will shade you for as long as you like.
+    variant: lender-of-shade-asks-a-strip-of-cloth
+wound_cards:
+  - id: lender-of-shade-thorn-in-the-palm
+    name: Thorn in the Palm
+    cost: A white thorn broke off in their palm; the hand is swollen and will not close.
+    scar:
+      id: lender-of-shade-acacia-friend
+      name: Acacia-Friend
+      gift: Every acacia on the road gives them shade and a dry voice to talk to.
+      cost: They will not cut or burn acacia wood, or let anyone else do it, even to make a fire.
+  - id: lender-of-shade-shade-chilled
+    name: Shade-Chilled
+    cost: They slept in the deep shade and stay cold in full sun; they shiver and cannot hold anything steady.
+    scar:
+      id: lender-of-shade-heat-proof
+      name: Heat-Proof
+      gift: The noon heat does not slow them.
+      cost: They cannot sleep without a fire.
+vignettes:
+  - id: lender-of-shade-vignette-merchants-strip
+    variant: lender-of-shade-owed-by-the-merchants
+    picture:
+      id: vignette.lender-of-shade-merchants-strip
+      description: A single cloth strip with a cracked wax seal hanging lowest on the acacia, the crew's shadows reaching toward it.

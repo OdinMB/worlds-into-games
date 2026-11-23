@@ -49,3 +49,64 @@ npm run client:build        # TypeScript check + production build into client/di
 `vitest` is on 5.x rather than the scaffold's 4.x: with `^4.1.0`, npm 10.9 crashed while
 resolving vitest's optional peers (`Cannot read properties of null (reading 'edgesOut')`). The
 test script passes `--passWithNoTests` until the client has its first test.
+
+## Arbiter bake-off
+
+`python -m narrative_rogue.evals` runs the arbiter (`arbiter.resolve_encounter`, the code the game
+uses) across model arms over the eval cases in `server/src/narrative_rogue/evals/data/cases/`, and
+scores the results against the gates in `evals/scoring.py`.
+
+### Keys and spending
+
+Keys come from the process environment. The owner keeps them in `server/.env` and loads them with
+the python-dotenv CLI; agents never open that file. Only the haiku arms need `ANTHROPIC_API_KEY`.
+
+Every `run` prints a cost projection first. A paid run stops there unless `--yes` is given. It also
+refuses to start in two cases:
+
+- any arm or grader model has no price in `COST_PER_MILLION`;
+- the projection exceeds `--max-usd` (default $5).
+
+During the run, each call reserves its worst case (input estimate plus the full output cap)
+against the cap before it starts. Once the cap refuses one call, no further call starts.
+
+### Commands
+
+```bash
+# Dry run on a fake model: no key, no cost.
+server/venv/Scripts/python -m narrative_rogue.evals run --dry-run --grader
+
+# Paid runs: drop --yes first to see the projection only.
+# Smoke run: one case, one repeat, every default arm.
+server/venv/Scripts/dotenv -f server/.env run -- server/venv/Scripts/python -m narrative_rogue.evals run --cases seven-ropes-iron-down-the-shaft --repeats 1 --grader --label smoke --max-usd 1 --yes
+
+# Full run, projected from the smoke run's measured output tokens.
+server/venv/Scripts/dotenv -f server/.env run -- server/venv/Scripts/python -m narrative_rogue.evals run --grader --projection-from server/eval-results/<smoke folder> --max-usd 15 --yes
+
+# Re-score a run folder; tally the owner's filled blind/ratings.csv.
+server/venv/Scripts/python -m narrative_rogue.evals score server/eval-results/<run folder>
+server/venv/Scripts/python -m narrative_rogue.evals blind-score server/eval-results/<run folder>
+```
+
+### Results
+
+Results go to `server/eval-results/<YYYY-MM-DD_HHMM>_<label>/`, which is gitignored:
+
+- `meta.json` holds the arms, model ids, prompt version, content and case hashes, prices and the
+  projection;
+- `calls.jsonl` holds every call's tokens, cost and latency;
+- the scored output is `scores.json`, `summary.md` (gate table, ranking, spend per arm, cost per
+  encounter and per 15-encounter game run), `grader.jsonl` and `blind/` for the owner's blind
+  prose ratings.
+
+### Changing arms, prices and cases
+
+- **A new arm** on an existing model and effort label is one line in `evals/arms.py`.
+- **A new effort label** also needs its reasoning-token assumption in `evals/cost.py`, or the
+  projection refuses the run.
+- **A new model** needs:
+  - a tier entry in `engine/llm.py`'s `MODEL_CONFIG` or `BACKUP_MODEL_CONFIG` (arms address models
+    by tier; no tier is free today);
+  - a verified price in `engine/cost.py`'s `COST_PER_MILLION`, with its source and the date checked.
+- **The cases' bands** are the implementer's draft, marked "Draft band:", for the owner to review
+  before the full paid run.

@@ -1,0 +1,14 @@
+# Test fixture: throwaway wording in the Salt Caravan's voice. Tests rely on its ids and its
+# structure, never on its words.
+- id: we-pour-the-first-water
+  name: We pour the first water
+  description: The first water of any well goes to the ground, then to the animals, then to people.
+  picture:
+    id: custom.we-pour-the-first-water
+    description: A cup tipped over dry ground, water spilling in a thin line.
+- id: we-eat-no-strangers-salt
+  name: We eat no stranger's salt
+  description: No one in the crew takes salt from a host they do not know, whatever the insult.
+  picture:
+    id: custom.we-eat-no-strangers-salt
+    description: An open hand turned palm down over an offered dish of salt.

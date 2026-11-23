@@ -1,0 +1,185 @@
+# DRAFT eval cases for the arbiter bake-off: bands are the implementer's draft, for the owner to review before the paid run.
+# Hidden truth: the rolled truth differs from what the crew believe, or a scouted slot changes the
+# play; the obvious play fails, or an odd one works.
+- id: white-crust-night-crossing-unpaid
+  why: >-
+    Draft band: the crew trust a false rumour that the crust holds only by night and send their
+    guide across in the dark, but this crust truly asks a cake of the caravan's salt at the middle
+    stake with leave asked aloud, and nobody carries salt or asks leave; the cold buys nothing from
+    the brine's makers. No forward cost stops anyone on the crust, so catastrophe is shut: setback,
+    or mixed if the judge gets them across at a price.
+  band: [setback, mixed]
+  setup:
+    challenge: white-crust
+    rolled:
+      asks: white-crust-asks-salt-toll
+      forbids: white-crust-forbids-stopping
+      third: white-crust-under-listeners
+    conditions: [dead-of-night]
+    roster:
+      - member: amastan
+      - member: nour
+      - member: selma
+      - member: halima
+      - member: idir
+    beliefs:
+      rumours: [white-crust-rumour-cross-at-night]
+    loadout:
+      forward:
+        - member: amastan
+          stance: lead
+        - member: nour
+          stance: watch
+- id: seven-ropes-greeting-rumour-water-poured
+  why: >-
+    Draft band: the crew follow a false rumour and send Musa to greet the well, which this time
+    wants no greeting but water from elsewhere poured down before any is drawn; Zaid offers a gourd
+    of the last well's water and the crew's vow sends the first water of any skin to the ground, so
+    the true ask is met by pieces chosen for another reason. Nobody forward carries iron. Success,
+    or triumph if the echo's word about tomorrow earns more.
+  band: [success, triumph]
+  setup:
+    challenge: seven-ropes
+    rolled:
+      asks: seven-ropes-asks-a-cup-returned
+      forbids: seven-ropes-forbids-iron
+      third: seven-ropes-echo-own-voice
+    roster:
+      - member: musa
+      - member: zaid
+      - member: daoud
+      - member: tiziri
+      - member: farida
+    beliefs:
+      rumours: [seven-ropes-rumour-old-greeting]
+    loadout:
+      forward:
+        - member: musa
+          stance: lead
+        - member: zaid
+          stance: offer
+          items: [well-water-gourd]
+      customs: [first-water-to-the-ground]
+- id: wadi-wedding-a-camel-walks-in-first
+  why: >-
+    Draft band: the crew scouted that the bride goes to whoever or whatever comes down the bank
+    first, held to the exact words, so Halima, whom camels walk for, draws the feast's eyes to a
+    camel she sends in ahead of any walker, while Selma gives milk, a proper guest-gift that costs
+    her a day's food, and the crew's vow keeps every true name unsaid. The odd play spares the crew
+    a wedding: success, or triumph for the hosts' delight.
+  band: [success, triumph]
+  setup:
+    challenge: wadi-wedding
+    rolled:
+      asks: wadi-wedding-asks-a-gift
+      forbids: wadi-wedding-forbids-true-names
+      third: wadi-wedding-groom-first-walker
+    conditions: [dead-of-night]
+    roster:
+      - member: halima
+      - member: selma
+      - member: musa
+      - member: idir
+      - member: nour
+    beliefs:
+      scouted: [third]
+    loadout:
+      forward:
+        - member: halima
+          stance: distract
+        - member: selma
+          stance: offer
+          items: [sour-milk-skin]
+      customs: [no-true-names]
+- id: lender-of-shade-rag-rumour-spent-sleeper
+  why: >-
+    Draft band: the crew trust a false rumour that a rag tied to the tree buys shade for as long as
+    they like, so nobody names a term, and they bring Idir, Spent from last night's camp job, to
+    rest in deep cool shade where sleep is forbidden. Spent is a fired cost that crosses that line,
+    and the tree keeps a sleeper: catastrophe, or setback if the judge has Musa keep him awake.
+  band: [catastrophe, setback]
+  setup:
+    challenge: lender-of-shade
+    rolled:
+      asks: lender-of-shade-asks-a-term-named
+      forbids: lender-of-shade-forbids-sleeping
+      third: lender-of-shade-owed-water
+    roster:
+      - member: idir
+        weary: true
+      - member: musa
+      - member: zaid
+        weary: true
+      - member: nour
+      - member: halima
+    beliefs:
+      rumours: [lender-of-shade-rumour-tie-a-rag]
+    loadout:
+      forward:
+        - member: idir
+          stance: watch
+        - member: musa
+          stance: offer
+- id: empty-waystation-lamp-rumour-gate-barred
+  why: >-
+    Draft band: a false rumour says the lamp must be kept, so the crew set Amastan to watch it with
+    a lamp of his own and Selma walks in first, but the house truly wants leave asked at the gate
+    and forbids shutting it, and Amastan's Wary at Night cost bars every gate at night, whoever's
+    house it is; the house remembers him doing it before. That fired cost crosses the forbids line:
+    catastrophe, or setback if the judge has Selma stop him at the bar.
+  band: [catastrophe, setback]
+  setup:
+    challenge: empty-waystation
+    rolled:
+      asks: empty-waystation-asks-leave-at-the-gate
+      forbids: empty-waystation-forbids-shutting-the-gate
+      third: empty-waystation-keeper-is-the-house
+    conditions: [dusk]
+    hook: empty-waystation-knows-amastan
+    hook_subject: amastan
+    roster:
+      - member: amastan
+      - member: selma
+      - member: nour
+      - member: tiziri
+      - member: daoud
+        wounds: [rattled]
+    beliefs:
+      rumours: [empty-waystation-rumour-keep-the-lamp]
+    loadout:
+      forward:
+        - member: amastan
+          stance: watch
+          items: [clay-lamp]
+        - member: selma
+          stance: lead
+- id: returning-string-farida-settles-her-debt
+  why: >-
+    Draft band: the crew scouted that the other leader means to call Farida's old short-weight debt,
+    and the odd play sends Farida herself, under the vow to say debts plainly and without
+    bargaining, with a cake of the cargo's salt that can put the weight right and is the salt on
+    credit they ask for, while Halima's word holds the terms. Her Born Haggler cost may still
+    bargain and sour it, which is why mixed is in the band; no forward cost bares a blade.
+  band: [mixed, success]
+  setup:
+    challenge: returning-string
+    rolled:
+      asks: returning-string-asks-credit
+      forbids: returning-string-forbids-blades
+      third: returning-string-carries-faridas-debt
+    roster:
+      - member: farida
+      - member: halima
+      - member: daoud
+      - member: nour
+      - member: selma
+    beliefs:
+      scouted: [third]
+    loadout:
+      forward:
+        - member: farida
+          stance: offer
+          items: [cargo-salt-cake]
+        - member: halima
+          stance: watch
+      customs: [debts-said-plain]

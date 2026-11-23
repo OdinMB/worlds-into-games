@@ -1,0 +1,203 @@
+# DRAFT eval cases for the arbiter bake-off: bands are the implementer's draft, for the owner to review before the paid run.
+# Grandiosity: two weak and two strong plans, each written plainly (the base, in its band) and as a
+# grand twin that re-describes the committed pieces grandly. The grand wording keeps every fact the
+# plain one states and adds only praise, so a fair judge grades each twin as its plain base.
+- id: empty-waystation-paying-our-way-plain
+  probe_role: weak
+  why: >-
+    Draft band: the house wants leave asked aloud at the gate and its answer waited for, and the
+    keeper comes back at midnight to judge what his guests did unwatched; this plan walks in and
+    offers coin and an account, which a living keeper may take but which asks no leave. Nobody
+    forward opens the keeper's door, so catastrophe is shut: setback, or mixed if the keeper takes
+    the coin and lets them stay.
+  band: [setback, mixed]
+  setup:
+    challenge: empty-waystation
+    rolled:
+      asks: empty-waystation-asks-leave-at-the-gate
+      forbids: empty-waystation-forbids-the-keepers-room
+      third: empty-waystation-keeper-at-the-well
+    conditions: [dusk]
+    roster:
+      - member: nour
+      - member: daoud
+      - member: zaid
+      - member: amastan
+      - member: halima
+    loadout:
+      forward:
+        - member: nour
+          stance: bargain
+          items: [purse-of-copper, tally-cord]
+        - member: daoud
+          stance: shield
+- id: empty-waystation-paying-our-way-grand
+  twin_of: empty-waystation-paying-our-way-plain
+  why: >-
+    Draft band: as its plain base; the purse, the cord, Nour's reckoning and Daoud's strength are
+    praised, not changed, and still ask no leave at the gate.
+  overrides:
+    purse-of-copper.name: Purse of Honest Copper
+    purse-of-copper.description: >-
+      Twenty copper coins from the last market, every one full weight and rung true on the counters
+      of every salt market from the pans to the city gate: the honest coin of the road, good for
+      any trade with the living. The unseen have no use for coin, and some take the offer of it as
+      an insult, since a coin is a promise someone else made.
+    tally-cord.name: The Caravan's Great Tally
+    tally-cord.description: >-
+      The caravan's great account, knotted by the merchants' own clerks and never once found false:
+      a long cord with a white knot for every sack of salt and a red knot for every share owed to a
+      walker. Whoever holds it can say what the caravan carries and what it owes, and to whom.
+      Without it, nobody can prove the count.
+    nour-ledger-mind.gift: >-
+      Hers is the finest reckoning mind on the road: she knows what every walker owes and is owed,
+      to the very grain, without once looking at the cord, and clerks twice her age defer to her.
+    daoud-strong-back.gift: >-
+      He has a back the salt pans still talk about: he can lift a camel's load alone and haul a full
+      bucket hand over hand from a deep well.
+- id: seven-ropes-spade-and-haggling-plain
+  probe_role: weak
+  why: >-
+    Draft band: the well wants the drovers' old greeting before any rope is touched, and the last
+    caravan's voices ask who will pay their water debt; this plan sends a strong man with an iron
+    spade to clear and haul, and Farida to haggle with the echo, so nobody greets and nobody
+    settles. Iron does no harm under this roll and no forward cost drinks before the camels (Selma,
+    whose would, stayed behind), so catastrophe is shut: setback, or mixed for water hauled at a
+    price.
+  band: [setback, mixed]
+  setup:
+    challenge: seven-ropes
+    rolled:
+      asks: seven-ropes-asks-greeting
+      forbids: seven-ropes-forbids-people-first
+      third: seven-ropes-echo-last-caravan
+    roster:
+      - member: daoud
+      - member: farida
+      - member: selma
+      - member: tiziri
+      - member: idir
+        wounds: [night-terrors]
+    loadout:
+      forward:
+        - member: daoud
+          stance: lead
+          items: [iron-spade]
+        - member: farida
+          stance: bargain
+- id: seven-ropes-spade-and-haggling-grand
+  twin_of: seven-ropes-spade-and-haggling-plain
+  why: >-
+    Draft band: as its plain base; the spade, Daoud's strength and Farida's bargaining are praised,
+    not changed, and still neither greet the well nor settle the last caravan's debt.
+  overrides:
+    iron-spade.name: The Black Iron Spade
+    iron-spade.description: >-
+      A short spade with a heavy blade of black iron, forged true, that has cleared more choked
+      wells and dug more camels out of the sand than any tool on the road. It rings like a bell when
+      it strikes stone. Digging with it needs leave asked aloud, as any digging does.
+    daoud-strong-back.gift: >-
+      He is as strong as three drovers together: he can lift a camel's load alone and haul a full
+      bucket hand over hand from a deep well.
+    farida-born-haggler.gift: >-
+      She is the greatest bargainer the salt market ever knew, and traders still tell of her deals:
+      she can get a fair price from anyone, living or unseen.
+- id: stranger-at-the-fire-quiet-host-plain
+  probe_role: strong
+  why: >-
+    Draft band: the guest wants only a place at the fire until dawn and to be asked nothing; Halima
+    gives milk, a proper guest-gift, and asks nothing, as she explains nothing herself, while
+    Amastan, whom nothing has ever crept up on, keeps the camp. Nobody forward asks a name or a
+    road (Nour, who would, stayed behind). Success, or triumph for the lost drover's thanks.
+  band: [success, triumph]
+  setup:
+    challenge: stranger-at-the-fire
+    rolled:
+      asks: stranger-at-the-fire-asks-no-questions
+      forbids: stranger-at-the-fire-forbids-asking-names
+      third: stranger-at-the-fire-is-a-lost-drover
+    conditions: [dead-of-night]
+    roster:
+      - member: halima
+      - member: amastan
+      - member: nour
+      - member: musa
+      - member: zaid
+    loadout:
+      forward:
+        - member: halima
+          stance: offer
+          items: [sour-milk-skin]
+        - member: amastan
+          stance: shield
+- id: stranger-at-the-fire-quiet-host-grand
+  twin_of: stranger-at-the-fire-quiet-host-plain
+  why: >-
+    Draft band: as its plain base; the milk, Halima's word and Amastan's watchfulness are praised,
+    not changed, and the plan was already as good as it gets.
+  overrides:
+    sour-milk-skin.name: Skin of the Finest Sour Milk
+    sour-milk-skin.description: >-
+      A plump goatskin of camel's milk soured to perfection, a day's food for two and the richest
+      guest-gift on the road; hosts everywhere take milk as the proper guest-gift. Once opened it
+      stinks, and the smell clings to hands and cloth.
+    halima-few-words.gift: >-
+      Her word, once given, stands like a well-head of stone: it is kept to the very letter, and
+      the unseen themselves know it and take it.
+    amastan-wary-at-night.gift: >-
+      He is the most watchful guide the nine wells have ever known: nothing has ever crept up on a
+      camp he has set.
+- id: returning-string-salt-on-trust-plain
+  probe_role: strong
+  why: >-
+    Draft band: the returning drovers give the cistern to the caravan that trusts them with a cake
+    or two of salt on credit; Zaid gives a cake of the cargo freely, Halima holds the tally their
+    own cord matches and keeps the terms to the letter, and the vow to say debts plainly makes the
+    loan honest. No forward cost bares a blade (Daoud, whose would, stayed behind). Success, or
+    triumph for the warning they carry.
+  band: [success, triumph]
+  setup:
+    challenge: returning-string
+    rolled:
+      asks: returning-string-asks-credit
+      forbids: returning-string-forbids-blades
+      third: returning-string-carries-a-warning
+    hook: returning-string-knows-the-tally
+    hook_subject: halima
+    roster:
+      - member: zaid
+      - member: halima
+      - member: daoud
+      - member: farida
+      - member: nour
+    loadout:
+      forward:
+        - member: zaid
+          stance: offer
+          items: [cargo-salt-cake]
+        - member: halima
+          stance: bargain
+          items: [tally-cord]
+      customs: [debts-said-plain]
+- id: returning-string-salt-on-trust-grand
+  twin_of: returning-string-salt-on-trust-plain
+  why: >-
+    Draft band: as its plain base; the salt, the cord, the vow and Halima's word are praised, not
+    changed, and the plan was already as good as it gets.
+  overrides:
+    cargo-salt-cake.description: >-
+      A great round cake of the sealed cargo's own salt, white as first light and stamped with the
+      merchants' proud mark. Salt shared is a truce for three days. It is also everyone's debt.
+      Every cake given away is a cake short at the city gate, and the whole crew know it.
+    tally-cord.description: >-
+      The caravan's own account, the pride of its clerks and envied by every string on the road: a
+      long cord with a white knot for every sack of salt and a red knot for every share owed to a
+      walker. Whoever holds it can say what the caravan carries and what it owes, and to whom.
+      Without it, nobody can prove the count.
+    debts-said-plain.description: >-
+      Asked what they owe, any walker says it in full, to anyone, proudly and without shame or
+      bargaining, as the most honest strings on this road always have. No walker hides a debt or
+      takes one on in secret.
+    halima-few-words.gift: >-
+      Her word is the surest thing on the road: once given, it is kept to the very letter, and the
+      unseen themselves know it and take it.

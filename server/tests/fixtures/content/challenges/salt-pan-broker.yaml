@@ -1,0 +1,122 @@
+# Test fixture: throwaway wording in the Salt Caravan's voice. Tests rely on its ids and its
+# structure (which hooks, rumours and vignettes exist), never on its words.
+id: salt-pan-broker
+name: The Broker of the White Pan
+kind: being
+picture:
+  id: challenge.salt-pan-broker.main
+  description: A seated figure behind brass scales at the edge of a white salt flat, knotted tally strings hanging from its sleeves.
+opening: >-
+  Where the road meets the salt pan, someone has spread a mat and set out scales. A voice asks
+  what the caravan will pay to cross by the short road.
+signs:
+  - The scales tip, though nothing sits in either pan.
+  - Every caravan that crossed here left a knot on the broker's tally strings.
+stakes: Cross the pan by the short road, or go round by the long one, which costs an item.
+success_gives: A knot cut from the broker's tally, one debt of the road forgiven.
+asks:
+  variants:
+    - id: salt-pan-broker-asks-full-measure
+      facts: The broker wants salt weighed out on its scales, a pinch over rather than a pinch under.
+      why: Whoever gives full measure is a guest at its mat; whoever shaves the weight is a thief.
+      clues:
+        - id: salt-pan-broker-clue-bright-pan
+          wording: The pans of the scales are worn bright on the side that gives.
+    - id: salt-pan-broker-asks-a-debt-told
+      facts: The broker wants one walker to tell, plainly and in full, a debt they still owe.
+      why: Debts are its trade, and a debt told aloud is worth more to it than salt.
+      clues:
+        - id: salt-pan-broker-clue-listening-strings
+          wording: The tally strings stir whenever a drover mentions money owed.
+        - id: salt-pan-broker-clue-old-account
+          wording: A carter at the last well swore he crossed by telling the broker what he owed his brother.
+    - id: salt-pan-broker-asks-a-promised-share
+      facts: The broker wants a walker's promise of a share of the salt, to be paid at the city gate.
+      why: A promise binds the unseen to its exact words, and it binds the one who made it just as hard.
+      clues:
+        - id: salt-pan-broker-clue-empty-pan
+          wording: One pan of the scales is always left empty, as if waiting for something owed.
+forbids:
+  variants:
+    - id: salt-pan-broker-forbids-haggling
+      facts: Once the broker names a price, any counter-offer is an insult.
+      why: Its first price is a guest-gift, and haggling over a gift breaks the truce of the mat.
+      clues:
+        - id: salt-pan-broker-clue-cut-knot
+          wording: One knot on the tally has been cut through, not untied.
+    - id: salt-pan-broker-forbids-touching-the-scales
+      facts: No one but the broker may lay a hand on its scales.
+      why: The scales are its word made brass; to test them is to call it a liar.
+      clues:
+        - id: salt-pan-broker-clue-burnt-thumb
+          wording: A drover at the last well has a thumb burnt white, and will not say how.
+    - id: salt-pan-broker-forbids-stepping-on-unasked
+      facts: No one may set foot on the pan before the broker grants leave aloud.
+      why: The pan is its house, and a guest who walks in unasked is no guest.
+      clues:
+        - id: salt-pan-broker-clue-sunk-prints
+          wording: Footprints that start out onto the pan sink deeper with every step and end in a crust of salt.
+third:
+  name: What the broker holds
+  variants:
+    - id: salt-pan-broker-holds-the-last-caravan
+      facts: The broker holds the knot of the last caravan, whose debt was never paid.
+      why: A debt left on the road passes to whoever walks the same road next.
+      clues:
+        - id: salt-pan-broker-clue-camel-bells
+          wording: At night, camel bells sound out on the pan where no caravan is.
+    - id: salt-pan-broker-holds-nothing
+      facts: The broker holds no knot against this caravan; its tally for you is clean.
+      why: A clean tally is rare, so the broker is curious and watches more than it trades.
+      clues:
+        - id: salt-pan-broker-clue-clean-string
+          wording: One new tally string hangs from its sleeve without a single knot.
+    - id: salt-pan-broker-holds-a-name
+      facts: The broker holds the true name of one walker, sold to it years ago for safe passage.
+      why: Whoever holds your true name can call you back across any distance.
+      clues:
+        - id: salt-pan-broker-clue-name-knot
+          wording: One knot is tied in the colour of a crew member's home cloth.
+condition_notes:
+  weather: In a hot wind the salt lifts and the scales cannot settle; the broker waits for stillness before it names a price.
+  hour: After dark the broker's voice comes from the scales themselves, and its mat cannot be seen.
+  state: If someone went ahead, the broker already has a knot tied for them.
+hooks:
+  - id: salt-pan-broker-knows-tariqs-debt
+    requirement: trait
+    required_id: tariq-deep-in-debt
+    line: The broker has a knot with Tariq's name on it, and greets him as an old customer.
+  - id: salt-pan-broker-knows-its-scales
+    requirement: item
+    required_id: brass-scales
+    line: The brass scales the crew carry were the broker's own, lent to a caravan that never came back.
+  - id: salt-pan-broker-knows-nobody
+    requirement: nobody
+    line: The broker has never traded with anyone in this crew.
+rumours:
+  - id: salt-pan-broker-rumour-talk-of-debts
+    wording: Drovers say the broker lets you cross cheap if you talk to it about what you owe.
+    variant: salt-pan-broker-asks-a-debt-told
+wound_cards:
+  - id: salt-pan-broker-owed
+    name: Owed
+    cost: The broker keeps a knot in this walker's name; anything that keeps accounts finds them short.
+    scar:
+      id: salt-pan-broker-settled
+      name: Settled
+      gift: The unseen who keep accounts count this walker paid in full.
+      cost: They can never again ask credit of anyone on the road.
+  - id: salt-pan-broker-salt-blind
+    name: Salt-Blind
+    cost: The glare off the pan is still in their eyes; they misjudge distance in any bright light.
+    scar:
+      id: salt-pan-broker-glare-eyed
+      name: Glare-Eyed
+      gift: They see clearly into glare that blinds the others.
+      cost: After dark they are half blind.
+vignettes:
+  - id: salt-pan-broker-vignette-last-caravan
+    variant: salt-pan-broker-holds-the-last-caravan
+    picture:
+      id: vignette.salt-pan-broker-last-caravan
+      description: A knotted tally string stretched across the pan to a line of pale, roped camels.

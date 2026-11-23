@@ -1,0 +1,24 @@
+# DRAFT test content for the arbiter bake-off, not final.
+# The game's seven stances. The arbiter's worked example (arbiter/prompt_example.py) shows
+# `offer` and `watch` with these same descriptions, so change them together.
+- id: lead
+  name: Lead
+  description: goes first and sets the pace
+- id: shield
+  name: Shield
+  description: stands between the crew and harm
+- id: distract
+  name: Distract
+  description: draws its attention elsewhere
+- id: bargain
+  name: Bargain
+  description: offers terms and asks for terms
+- id: slip-past
+  name: Slip past
+  description: tries to get by unnoticed
+- id: watch
+  name: Watch
+  description: hangs back and reads what happens
+- id: offer
+  name: Offer
+  description: gives something freely

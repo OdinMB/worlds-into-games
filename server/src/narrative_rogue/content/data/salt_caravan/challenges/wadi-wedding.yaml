@@ -1,0 +1,179 @@
+# DRAFT test content for the arbiter bake-off, not final.
+id: wadi-wedding
+name: The Wedding in the Wadi
+kind: rite
+picture:
+  id: challenge.wadi-wedding.main
+  description: A dry riverbed at night strung with hanging lamps, a long carpet on the sand and a crowd of seated guests in lacy cut-out robes, gold on indigo.
+opening: >-
+  At night the road drops into a dry riverbed full of lamps. A wedding feast is laid out on a
+  long carpet across the sand, with music and a crowd of guests. A boy runs up the bank to say
+  that the hosts invite the caravan's crew to sit with them.
+signs:
+  - There is music, but nobody is playing it.
+  - The sand around the carpet is smooth; no guest has left a footprint.
+  - The bride sits veiled at the head of the carpet, waiting.
+stakes: >-
+  Refusing the invitation is an insult the wadi will not forget, and anyone who stays too long at
+  the feast may not be able to leave it; getting away from a feast gone wrong costs an item.
+success_gives: A wedding gift from the hosts, a spoil item, and the wadi counts the caravan as friends of the house.
+asks:
+  variants:
+    - id: wadi-wedding-asks-a-gift
+      facts: >-
+        The hosts want a wedding gift for the bride, put into her hands by a guest, and worth
+        something to whoever gives it.
+      why: >-
+        A gift is what makes a guest a guest at a wedding; one that costs the giver nothing says
+        they came to look, not to celebrate.
+      clues:
+        - id: wadi-wedding-clue-gift-pile
+          wording: Beside the bride's seat lies a heap of gifts, worn sandals and cracked cups among them, each plainly someone's own.
+    - id: wadi-wedding-asks-a-musician
+      facts: >-
+        The music with no players is fading, and the hosts want a musician from the caravan to play
+        on until first light, when the marriage is sealed.
+      why: >-
+        The music is the feast's memory of players long gone, and it is wearing thin; a living
+        player keeps the wedding going until dawn seals it.
+      clues:
+        - id: wadi-wedding-clue-empty-cushion
+          wording: A cushion at the head of the carpet is left empty, with a drum and a reed pipe lying on it untouched.
+    - id: wadi-wedding-asks-a-witness
+      facts: >-
+        The hosts want one living guest to stand beside the couple while the marriage terms are
+        spoken, and then to say aloud, in their own voice, that they heard every word.
+      why: >-
+        Among the unseen a marriage binds only by spoken words that a living ear has heard; with no
+        witness the bride is never married, and the feast never ends.
+      clues:
+        - id: wadi-wedding-clue-terms-repeated
+          wording: The same few sentences of marriage terms are said again and again at the head of the carpet, and nobody ever answers them.
+forbids:
+  variants:
+    - id: wadi-wedding-forbids-eating
+      facts: No guest may eat or drink anything at the feast, not a date, not a sip of water.
+      why: >-
+        Food from the hosts' hands makes a guest one of the household for good; whoever eats has
+        taken a place at the table and stays at it.
+      clues:
+        - id: wadi-wedding-clue-full-bowls
+          wording: The guests hold full bowls in their laps, and none of them has ever lifted a hand to eat.
+    - id: wadi-wedding-forbids-true-names
+      facts: No one may say a true name at the feast, their own or anyone else's.
+      why: >-
+        A name spoken at a wedding is written into the marriage as one of its parties, and whoever
+        is named is married into the house.
+      clues:
+        - id: wadi-wedding-clue-no-names
+          wording: The guests call each other only cousin and friend, never by name.
+    - id: wadi-wedding-forbids-carpet-edge
+      facts: >-
+        No one may step on the edge of the great carpet. Guests step over it, or onto it only when
+        a host leads them by the hand.
+      why: >-
+        The carpet's edge is the threshold of the hosts' house, and treading on it uninvited makes
+        a guest a trespasser.
+      clues:
+        - id: wadi-wedding-clue-unworn-fringe
+          wording: The carpet's fringe is bright and new, though its middle is worn to the threads.
+third:
+  name: Who is marrying
+  variants:
+    - id: wadi-wedding-groom-first-walker
+      facts: >-
+        The bride was promised to "the first traveller who walks into the wadi on her wedding
+        night", and the hosts mean to hold to those exact words.
+      why: >-
+        A promise among the unseen binds to its words, no more and no less, so whoever or whatever
+        comes down the bank first is the groom.
+      clues:
+        - id: wadi-wedding-clue-watching-the-path
+          wording: Every guest's head turns to the path down the bank whenever anything moves on it.
+    - id: wadi-wedding-groom-sandstorm
+      facts: >-
+        The bride is marrying the sandstorm that has followed the road for days. When the marriage
+        is sealed at dawn, the storm will settle in this wadi for good.
+      why: >-
+        The storm has scoured the road looking for a home, and a wedding gives it one; if the feast
+        fails, it goes on scouring.
+      clues:
+        - id: wadi-wedding-clue-red-horizon
+          wording: The sky down the wadi is red at night, and the lamps all lean toward it.
+    - id: wadi-wedding-groom-lost-brother
+      facts: >-
+        The groom is the little brother Selma lost on this road as a girl, grown up among the
+        unseen. He does not remember his sister, but he would know her voice.
+      why: >-
+        The unseen keep the children they find; a groom's kin must bless his wedding, and he has no
+        kin at the feast unless one walks in.
+      clues:
+        - id: wadi-wedding-clue-familiar-song
+          wording: The music with no players keeps coming back to a lullaby the caravan's water-carriers sing.
+condition_notes:
+  weather: >-
+    A scouring wind blows the lamps flat and the music thin, and the hosts grow anxious; in a dead
+    calm the music is loud and the lamps burn straight; in dust haze the feast looks farther off
+    than it is, and the carpet's edge is hard to see.
+  hour: >-
+    At dusk the feast is still being laid and the hosts are short of hands; in the dead of night
+    it is at its height; at grey dawn the marriage is about to be sealed and everything waits on
+    it.
+  state: >-
+    If a walker went ahead, they are already seated at the feast with a full bowl in their lap;
+    if another string is here, its drovers are dancing on the carpet; under a thin moon the hosts
+    say the crew may leave whenever they like, and do not say when that is.
+hooks:
+  - id: wadi-wedding-knows-selma
+    requirement: trait
+    required_id: selma-lost-brother
+    line: One of the hosts stops still when Selma speaks, and asks her to say something again.
+  - id: wadi-wedding-knows-the-lute
+    requirement: item
+    required_id: three-string-lute
+    line: The hosts know the three-string lute; it was played at a wedding in this wadi once before, and they want to hear it again.
+  - id: wadi-wedding-knows-salt-hunger
+    requirement: wound
+    required_id: salt-hunger
+    line: Every dish at the feast smells of salt to whoever has the salt-hunger, stronger than anything they have smelled.
+  - id: wadi-wedding-knows-nobody
+    requirement: nobody
+    line: The hosts invite the crew as they would any travellers; they know none of them.
+rumours:
+  - id: wadi-wedding-rumour-eat-nothing
+    wording: Never eat at a feast you did not see laid.
+    variant: wadi-wedding-forbids-eating
+  - id: wadi-wedding-rumour-need-a-witness
+    wording: The unseen marry by the spoken word, and they always need a living ear to hear it.
+    variant: wadi-wedding-asks-a-witness
+  - id: wadi-wedding-rumour-storm-bride
+    wording: They say the storms on this road are looking for a wife.
+    variant: wadi-wedding-groom-sandstorm
+wound_cards:
+  - id: wadi-wedding-half-married
+    name: Half-Married
+    cost: The hosts count them as family now; they hear the feast's music at night and walk toward it if nobody stops them.
+    scar:
+      id: wadi-wedding-in-law
+      name: In-Law of the Unseen
+      gift: The unseen treat them as kin by marriage and speak to them first, and kindly.
+      cost: They must accept any invitation to a feast, from anyone.
+  - id: wadi-wedding-danced-lame
+    name: Danced Lame
+    cost: Their feet are raw from dancing all night; they cannot stand still or walk far.
+    scar:
+      id: wadi-wedding-dancers-feet
+      name: Dancer's Feet
+      gift: They never tire walking to a beat.
+      cost: When music plays their feet move, and they cannot keep still or keep their place.
+vignettes:
+  - id: wadi-wedding-vignette-storm-groom
+    variant: wadi-wedding-groom-sandstorm
+    picture:
+      id: vignette.wadi-wedding-storm-groom
+      description: A veiled bride seated beside a tall twisting column of sand where the groom should be, every lamp leaning toward it.
+  - id: wadi-wedding-vignette-lost-brother
+    variant: wadi-wedding-groom-lost-brother
+    picture:
+      id: vignette.wadi-wedding-lost-brother
+      description: A young man in a groom's headcloth turning toward a woman with a water jar at the edge of the lamplight.

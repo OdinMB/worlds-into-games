@@ -1,0 +1,14 @@
+# Test fixture: throwaway wording in the Salt Caravan's voice. Tests rely on its ids and its
+# structure, never on its words.
+- id: salt-circle
+  name: Draw a Salt Circle
+  description: Salt is poured in a ring around the crew; inside it everyone is a guest and no one may be harmed.
+  picture:
+    id: rite.salt-circle
+    description: A ring of white salt on dark sand, with the crew seated inside it.
+- id: ask-leave-at-sunset
+  name: Ask Leave at Sunset
+  description: At sunset the crew ask aloud for the land's leave to cross it, each in their own name.
+  picture:
+    id: rite.ask-leave-at-sunset
+    description: Figures with raised hands facing a low sun across the dunes.

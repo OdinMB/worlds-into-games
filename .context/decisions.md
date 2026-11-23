@@ -1,0 +1,15 @@
+# Decision log
+
+The repository's architectural decisions, oldest first. Each decision lives in its own file under
+`.context/decisions/`; this index lists them by title. Unlike the rest of `.context/`, the log is a
+historical record: entries are appended and never rewritten. An accepted entry that no longer holds
+is superseded by a later one, and both stay, the older one marked as superseded.
+
+To add one: take the next free id, counting the ids listed here and the stub ids in every plan
+under `.plans/` and `.plans/completed/` (which is why an id can be missing from this list); create
+its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bottom of this list.
+
+- [ADR-0001 · The episode schema is static; encounter ids are checked and repaired by the server](decisions/0001-static-episode-schema.md)
+- [ADR-0002 · One arbiter call per encounter; the server repairs and clamps instead of re-rolling](decisions/0002-one-arbiter-call-per-encounter.md)
+- [ADR-0003 · Game content is YAML inside the package, one global id space, validated at load](decisions/0003-content-yaml-one-id-space.md)
+- [ADR-0004 · Clues and rumours point at part variants, and their truth is derived from the roll](decisions/0004-belief-truth-from-the-roll.md)

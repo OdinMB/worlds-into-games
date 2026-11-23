@@ -1,0 +1,172 @@
+# DRAFT test content for the arbiter bake-off, not final.
+id: stranger-at-the-fire
+name: The Stranger at the Fire
+kind: situation
+picture:
+  id: challenge.stranger-at-the-fire.main
+  description: A campfire ringed by seated crew silhouettes, and one standing figure at the very edge of the firelight with open hands, orange on indigo.
+opening: >-
+  The night before the next well, a stranger walks into the caravan's firelight out of the dark,
+  alone and on foot, with no camel and no water-skin. They stop at the edge of the light and ask,
+  politely, to sit by the fire and share the caravan's salt.
+signs:
+  - The stranger's feet are clean, though there is no water for a day in any direction.
+  - The camels shift and grumble while the stranger stands in the light.
+  - The stranger has asked and now waits; they will not sit until invited.
+stakes: Send the stranger on at dawn with the law of the guest kept on both sides, or the stranger takes their due from the caravan, which costs an item.
+success_gives: The stranger's parting gift, left by the ashes at dawn; a spoil item.
+asks:
+  variants:
+    - id: stranger-at-the-fire-asks-salt-shared
+      facts: The stranger wants salt from a crew member's own hand, eaten together at the fire.
+      why: >-
+        Salt shared is a truce for three days, and the stranger wants a truce with this caravan
+        before the road ahead, for reasons of their own.
+      clues:
+        - id: stranger-at-the-fire-clue-open-palm
+          wording: The stranger keeps one palm turned up, the way a guest waits for salt.
+    - id: stranger-at-the-fire-asks-no-questions
+      facts: The stranger wants only a place at the fire until dawn, and to be asked nothing at all.
+      why: >-
+        A questioned guest is a suspected guest, and the stranger has come to see whether this
+        caravan still keeps the old courtesy.
+      clues:
+        - id: stranger-at-the-fire-clue-turned-face
+          wording: When someone asked whether they had come far, the stranger looked away into the dark and did not answer.
+    - id: stranger-at-the-fire-asks-a-watch-kept
+      facts: >-
+        The stranger wants to sleep, and wants one of the crew to sit awake beside them until first
+        light.
+      why: >-
+        Something hunts the stranger in the dark, and a host who watches over a sleeping guest is a
+        wall the hunter may not cross.
+      clues:
+        - id: stranger-at-the-fire-clue-glancing-back
+          wording: The stranger keeps glancing back at the dark the way they came.
+forbids:
+  variants:
+    - id: stranger-at-the-fire-forbids-asking-names
+      facts: No one may ask the stranger's name, or where they come from, or where they are going.
+      why: >-
+        A host's question is a debt the guest must pay with the truth, and this guest cannot; a
+        guest made to lie at a host's fire curses it.
+      clues:
+        - id: stranger-at-the-fire-clue-carters-guest
+          wording: A carter at the last well said a night guest came to his fire once, and he never learned the man's name, and was glad of it.
+    - id: stranger-at-the-fire-forbids-refusing
+      facts: >-
+        Once the stranger has asked for something the crew have, salt, water, a blanket or a
+        place, nobody may refuse it or put a price on it.
+      why: >-
+        A guest's request at a fire is the law's oldest test, and a host who refuses one thing has
+        refused the guest.
+      clues:
+        - id: stranger-at-the-fire-clue-small-asks
+          wording: The stranger asks for small things one after another, and watches each answer.
+    - id: stranger-at-the-fire-forbids-iron-shown
+      facts: >-
+        No iron may be shown at the fire while the stranger sits there: no blade drawn, no needle
+        brought out, no spade laid where it can be seen.
+      why: Iron shown to a guest says the host fears them, and fear is an insult a guest may repay.
+      clues:
+        - id: stranger-at-the-fire-clue-eyes-on-belts
+          wording: The stranger's eyes keep going to the crew's belts and sashes.
+third:
+  name: What the stranger is
+  variants:
+    - id: stranger-at-the-fire-is-a-lost-drover
+      facts: >-
+        The stranger is a drover from a caravan the road took long ago, still walking to the city
+        to collect a share that nobody owes any more.
+      why: >-
+        They want a place in a living string as far as the gate; a host who gives them one carries
+        their unpaid share along with the cargo.
+      clues:
+        - id: stranger-at-the-fire-clue-old-knots
+          wording: The stranger's headcloth is tied in a way no drover has tied one for fifty years.
+    - id: stranger-at-the-fire-is-the-well-owner
+      facts: >-
+        The stranger is the unseen owner of the next well, come to see who will drink from it
+        tomorrow.
+      why: >-
+        An owner judges guests by how they treat a guest, so the welcome the caravan gives tonight
+        is the welcome it gets at the well.
+      clues:
+        - id: stranger-at-the-fire-clue-damp-hem
+          wording: The stranger's hem is damp, and smells of well water.
+    - id: stranger-at-the-fire-is-a-thief
+      facts: >-
+        The stranger is a living thief from the hills, alone and unarmed, after the cargo's
+        seals.
+      why: >-
+        Once the stranger has eaten the caravan's salt, the law of the guest forbids the crew to
+        harm them for three days, and the thief is counting on it.
+      clues:
+        - id: stranger-at-the-fire-clue-hill-dust
+          wording: There is red hill dust in the creases of the stranger's sandals.
+condition_notes:
+  weather: >-
+    A scouring wind drives sparks at the stranger, who flinches from them; in a dead calm every
+    word at the fire carries far into the dark; in dust haze the firelight ends an arm's length
+    out, and something can be heard walking just beyond it.
+  hour: >-
+    At dusk the stranger arrives with the last light behind them; in the dead of night they step
+    out of full dark; at grey dawn they ask only for breakfast and the road, and leave at sunrise.
+  state: >-
+    If a walker went ahead, the stranger is wearing that walker's headcloth; if another string is
+    here, the stranger walked past its fire to come to this one; under a thin moon the stranger
+    asks how many nights the caravan has left.
+hooks:
+  - id: stranger-at-the-fire-knows-nour
+    requirement: trait
+    required_id: nour-ledger-mind
+    line: The stranger's mark is on the caravan's oldest account as a share never paid out, and Nour recognises it.
+  - id: stranger-at-the-fire-knows-the-letter
+    requirement: item
+    required_id: letter-of-passage
+    line: The stranger asks to see the letter of passage, and points to a witness's mark on it as their own.
+  - id: stranger-at-the-fire-knows-a-rash-promise
+    requirement: wound
+    required_id: spoke-rashly
+    line: The stranger heard the rash promise one of the crew made to the unseen, and has come to ask for something.
+  - id: stranger-at-the-fire-knows-nobody
+    requirement: nobody
+    line: The stranger has never met anyone in this crew.
+rumours:
+  - id: stranger-at-the-fire-rumour-ask-nothing
+    wording: Never ask a night guest's name.
+    variant: stranger-at-the-fire-forbids-asking-names
+  - id: stranger-at-the-fire-rumour-owners-walk
+    wording: The owners of the wells walk the road at night to see how caravans treat a guest.
+    variant: stranger-at-the-fire-is-the-well-owner
+  - id: stranger-at-the-fire-rumour-hill-thieves
+    wording: Hill thieves walk into camps alone and ask for salt, so that nobody can lay a hand on them after.
+    variant: stranger-at-the-fire-is-a-thief
+wound_cards:
+  - id: stranger-at-the-fire-guest-cursed
+    name: Guest-Cursed
+    cost: A guest's curse sits on them; no host on the road will offer them salt, and hosts watch them closely.
+    scar:
+      id: stranger-at-the-fire-good-host
+      name: Good Host
+      gift: Strangers trust them on sight.
+      cost: They cannot turn away anyone who asks to sit with them.
+  - id: stranger-at-the-fire-sleepless
+    name: Sleepless
+    cost: They kept watch too long, and now they nod off wherever they sit down.
+    scar:
+      id: stranger-at-the-fire-night-eyes
+      name: Night Eyes
+      gift: They see well by starlight.
+      cost: They are slow and dull until noon.
+vignettes:
+  - id: stranger-at-the-fire-vignette-lost-drover
+    variant: stranger-at-the-fire-is-a-lost-drover
+    picture:
+      id: vignette.stranger-at-the-fire-lost-drover
+      description: The stranger seated among the crew with a drover's stick, casting no shadow in the firelight.
+  - id: stranger-at-the-fire-vignette-well-owner
+    variant: stranger-at-the-fire-is-the-well-owner
+    picture:
+      id: vignette.stranger-at-the-fire-well-owner
+      description: The stranger's outline grown tall above the fire, a coiled well rope at their feet.

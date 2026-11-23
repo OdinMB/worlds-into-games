@@ -1,39 +1,26 @@
 ---
 plan-id: arbiter-bake-off
 title: Arbiter core, draft Salt Caravan content and the arbiter bake-off harness
-status: approved
+status: implemented
 created: 2026-11-23
 author: claude-code (AI)
 repo: narrative-rogue
 themes: [ai-risk, cost]
 decisions:
-  - id: ADR-0001
-    title: The episode schema is static; encounter ids are checked and repaired by the server
-    status: proposed
-    context: The arbiter must only use this encounter's actors, pieces and pictures, and the provider compiles each new structured-output schema before first use.
-    decision: Bind one fixed, count-permissive Episode schema with string ids and enum grades; the server checks every id and count against the assembled encounter and repairs or drops what does not fit.
-  - id: ADR-0002
-    title: One arbiter call per encounter; the server repairs and clamps instead of re-rolling
-    status: proposed
-    context: The game makes exactly one call per encounter, and harm caps, wound caps and the catastrophe rule are the server's to enforce.
-    decision: resolve_encounter makes one structured call on the model it is given, with no validation retry and no fallback; a parsed episode is repaired and clamped with every change recorded, and only an unrepairable one fails, as a typed ArbiterFailure carrying usage and timing.
-  - id: ADR-0003
-    title: Game content is YAML inside the package, one global id space, validated at load
-    status: proposed
-    context: All content is authored before release, fixed at ship, and referenced by id from loadouts, episodes and eval cases.
-    decision: Content lives as YAML under narrative_rogue/content/data/<setting>/, loaded into strict Pydantic models with every id (including traits, variants, clues and rumours) unique across all kinds and all cross-references checked at load.
-  - id: ADR-0004
-    title: Clues and rumours point at part variants, and their truth is derived from the roll
-    status: proposed
-    context: A run carries 0-2 false rumours, and the arbiter alone must know which beliefs are false.
-    decision: Each clue or rumour names the variant id it points at; at assembly a belief is true when that variant was rolled, so false rumours are flagged by the roll, never by hand.
+  - ref: .context/decisions/0001-static-episode-schema.md
+  - ref: .context/decisions/0002-one-arbiter-call-per-encounter.md
+  - ref: .context/decisions/0003-content-yaml-one-id-space.md
+  - ref: .context/decisions/0004-belief-truth-from-the-roll.md
 type: feature
 complexity: complex
 ---
 
 # Arbiter core, draft Salt Caravan content and the arbiter bake-off
 
+Archived on 2026-11-23.
+
 Confirmed by Odin Mühlenbein on 2026-11-23: every decision this plan states
+Changed by Odin Mühlenbein on 2026-11-23: OpenAI (GPT-6 Luna) replaces Anthropic as the primary and default provider; Sol replaces Opus as grader; full cost transparency (verified prices, projection, confirmation, hard cap, per-call cost) added to scope.
 
 ## Problem
 

@@ -1,0 +1,116 @@
+# Test fixture: throwaway wording in the Salt Caravan's voice. Tests rely on its ids and its
+# structure (which hooks, rumours and vignettes exist), never on its words.
+id: singing-dune
+name: The Singing Dune
+kind: phenomenon
+picture:
+  id: challenge.singing-dune.main
+  description: A great dune against a dusk sky, its crest smoking with blown sand, a caravan small at its foot.
+opening: >-
+  At dusk the dune across the road begins to hum, low and steady, and the camels will not take
+  another step.
+signs:
+  - The hum rises when anyone speaks and sinks when the whole caravan is silent.
+  - Tracks on the dune's face fill in before the walker who made them is out of sight.
+stakes: Cross the dune tonight, or wait a day for it to fall quiet, which costs a camp job.
+success_gives: The dune's song carries the caravan's name ahead, and the next well greets them as guests.
+asks:
+  variants:
+    - id: singing-dune-asks-a-voice
+      facts: The dune wants a voice to hold its note all the way across.
+      why: It sings alone, and a voice that joins its note is kin, and kin may walk on it.
+      clues:
+        - id: singing-dune-clue-hums-back
+          wording: The hum steadies when a drover hums along without thinking.
+    - id: singing-dune-asks-silence
+      facts: The dune wants silence while it sings; no walker may speak until the far side.
+      why: It is listening for something under its own song, and every word drowns it out.
+      clues:
+        - id: singing-dune-clue-quiet-tracks
+          wording: The only tracks that last on its face belong to walkers who went single file and said nothing.
+    - id: singing-dune-asks-leave-by-name
+      facts: The dune wants leave asked aloud, in the asker's own name, before a foot touches it.
+      why: It is an owner like any other, and an owner is asked by someone it can name.
+      clues:
+        - id: singing-dune-clue-names-in-sand
+          wording: Names are scratched into the stones at its foot, each one followed by a single footprint.
+forbids:
+  variants:
+    - id: singing-dune-forbids-whistling
+      facts: No one may whistle on the dune.
+      why: A whistle after dark calls the unseen, and the dune is full of them.
+      clues:
+        - id: singing-dune-clue-snapped-whistle
+          wording: A bone whistle lies half buried at its foot, snapped in two.
+    - id: singing-dune-forbids-running
+      facts: No one may run on the dune's face.
+      why: Running is how thieves leave a camp, and the dune buries thieves.
+      clues:
+        - id: singing-dune-clue-torn-sandal
+          wording: A single sandal sticks out of the slope, its strap torn as if in flight.
+    - id: singing-dune-forbids-digging
+      facts: No one may dig into the dune, even to free a camel.
+      why: Its sand is its body, and digging without leave is a wound.
+      clues:
+        - id: singing-dune-clue-closed-pit
+          wording: A shovel stands upright in sand that has closed over the hole it made.
+third:
+  name: What the song is for
+  variants:
+    - id: singing-dune-sings-for-the-buried
+      facts: The dune sings over a caravan it swallowed long ago, whose debt was never paid.
+      why: The buried caravan cannot rest until its debt is carried on to the city.
+      clues:
+        - id: singing-dune-clue-salt-crust
+          wording: A crust of old salt glitters in a hollow near the crest.
+    - id: singing-dune-sings-for-the-wind
+      facts: The dune sings to call the wind that moves it.
+      why: Without the wind it cannot travel, and it wants to travel as the caravan does.
+      clues:
+        - id: singing-dune-clue-leaning-crest
+          wording: Its crest leans toward the road, as if it means to follow.
+    - id: singing-dune-sings-for-a-walker
+      facts: The dune sings a lullaby that one walker in the crew learned as a child.
+      why: It knew that walker's mother, who sang it on this road, and it wants her child to stay.
+      clues:
+        - id: singing-dune-clue-familiar-tune
+          wording: A water-carrier's child at the last well was humming the same tune.
+condition_notes:
+  weather: In a hot wind the song turns to a roar and the dune moves while the caravan is on it.
+  hour: At deep night the song is soft and close, as if sung just behind each walker.
+  state: If someone went ahead, one voice in the song is theirs.
+hooks:
+  - id: singing-dune-knows-sand-in-the-lungs
+    requirement: wound
+    required_id: sand-in-the-lungs
+    line: The dune's song catches in the chest of anyone who already carries its sand in their lungs.
+  - id: singing-dune-knows-nobody
+    requirement: nobody
+    line: The dune sings for no one in this crew in particular.
+rumours:
+  - id: singing-dune-rumour-shut-mouths
+    wording: Old drovers cross the singing dune with their mouths shut tight.
+    variant: singing-dune-asks-silence
+wound_cards:
+  - id: singing-dune-sand-deaf
+    name: Sand-Deaf
+    cost: The song is still in their ears; they cannot hear a call or a warning.
+    scar:
+      id: singing-dune-song-keeper
+      name: Song-Keeper
+      gift: They can hum the dune's note and quiet any restless animal with it.
+      cost: Loud voices make them flinch and lose their place.
+  - id: singing-dune-half-buried
+    name: Half-Buried
+    cost: One leg was trapped in the slope and will not take weight on sand.
+    scar:
+      id: singing-dune-sure-footed
+      name: Sure-Footed
+      gift: They feel shifting ground before it moves.
+      cost: They will not cross sand without testing every step.
+vignettes:
+  - id: singing-dune-vignette-buried-caravan
+    variant: singing-dune-sings-for-the-buried
+    picture:
+      id: vignette.singing-dune-buried-caravan
+      description: Camel skulls and the tops of salt sacks surfacing along the dune's crest under a red sky.

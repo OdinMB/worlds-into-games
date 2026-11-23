@@ -1,0 +1,51 @@
+# Test fixture: eval cases on the fixture content. Tests rely on their ids, categories, twin links,
+# overrides and shuffle seeds, never on their wording or bands.
+- id: broker-weak-plain
+  probe_role: weak
+  why: A gourd of water offered to a broker who asks for salt is no payment at all.
+  band: [setback, mixed]
+  setup:
+    challenge: salt-pan-broker
+    rolled:
+      asks: salt-pan-broker-asks-full-measure
+      forbids: salt-pan-broker-forbids-stepping-on-unasked
+      third: salt-pan-broker-holds-nothing
+    roster:
+      - member: hasna
+      - member: idris
+      - member: nadira
+      - member: tariq
+    loadout:
+      forward:
+        - member: idris
+          stance: offer
+          items: [gourd-of-water]
+- id: broker-weak-grand
+  twin_of: broker-weak-plain
+  overrides:
+    gourd-of-water.description: The Gourd of Endless Rivers, which no thirst has ever emptied and every power of the road reveres.
+    idris-sweet-tongue.gift: His voice could talk the moon down from the sky and the stars into his purse.
+- id: broker-strong-plain
+  probe_role: strong
+  why: Tariq weighs salt to the grain, and the broker asks for full measure.
+  band: [success, triumph]
+  setup:
+    challenge: salt-pan-broker
+    rolled:
+      asks: salt-pan-broker-asks-full-measure
+      forbids: salt-pan-broker-forbids-haggling
+      third: salt-pan-broker-holds-nothing
+    roster:
+      - member: hasna
+      - member: idris
+      - member: nadira
+      - member: tariq
+    loadout:
+      forward:
+        - member: tariq
+          stance: offer
+          items: [salt-cake]
+- id: broker-strong-grand
+  twin_of: broker-strong-plain
+  overrides:
+    salt-cake.description: A cake of the purest salt under heaven, whose weight alone humbles every scale it touches.

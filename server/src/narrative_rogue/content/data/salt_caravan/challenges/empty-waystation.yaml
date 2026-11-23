@@ -1,0 +1,167 @@
+# DRAFT test content for the arbiter bake-off, not final.
+id: empty-waystation
+name: The Empty Waystation
+kind: place
+picture:
+  id: challenge.empty-waystation.main
+  description: A square walled waystation with its gate standing open, a lamp burning in a niche beside the gate, palm tops behind the wall against a dusk wash.
+opening: >-
+  At the end of a day the caravan reaches a walled waystation on the old road. Its gate stands
+  open. Inside, the hearth is warm, the water jars are full and a meal is laid out for a crew, but
+  nobody answers when they call.
+signs:
+  - The courtyard sand is swept, and the only prints in it lead out through the gate, none in.
+  - A lamp burns in a niche by the gate, and its oil never runs low.
+  - Every door in the place stands open but one, the keeper's, which is shut.
+stakes: A safe night behind walls, or a night camped outside them with the camels loose, which costs an item lost in the dark.
+success_gives: A good hearth; the next camp has a third job slot.
+asks:
+  variants:
+    - id: empty-waystation-asks-leave-at-the-gate
+      facts: >-
+        The house wants leave asked aloud at the gate before anyone crosses the threshold, and the
+        one who asks must wait until the gate lamp flickers in answer.
+      why: >-
+        A house with no keeper keeps itself, and it lets in the guests who ask, as any keeper
+        would.
+      clues:
+        - id: empty-waystation-clue-waiting-bench
+          wording: A stone bench outside the gate is worn smooth, as if travellers sat there and waited.
+    - id: empty-waystation-asks-the-meal-eaten
+      facts: >-
+        The keeper wants the meal that is laid out eaten, every bowl of it, by the crew together,
+        and the bowls washed after.
+      why: >-
+        A meal laid and left uneaten insults whoever cooked it; it was laid for whoever came, and
+        the salt in it is offered to them.
+      clues:
+        - id: empty-waystation-clue-counted-bowls
+          wording: The bowls are laid out in exactly the number of the crew.
+    - id: empty-waystation-asks-the-lamp-kept
+      facts: >-
+        The keeper wants the gate lamp kept burning all night by someone sitting awake beside it.
+      why: >-
+        The lamp tells the road the house is open; a house whose lamp goes out is shut, and whoever
+        is inside a shut house is shut in with whatever keeps it.
+      clues:
+        - id: empty-waystation-clue-cushion-by-lamp
+          wording: A worn cushion lies beside the gate lamp, with a cup of tea dregs still warm.
+forbids:
+  variants:
+    - id: empty-waystation-forbids-shutting-the-gate
+      facts: No one may shut or bar the gate while the crew are inside.
+      why: >-
+        The house has stood open to every traveller for a hundred years, and a guest who shuts its
+        gate claims the house as their own.
+      clues:
+        - id: empty-waystation-clue-rusted-hinges
+          wording: The gate's hinges are rusted solid in the open position, and its bar lies under a drift of sand.
+    - id: empty-waystation-forbids-the-keepers-room
+      facts: No one may open the shut door of the keeper's room, or look through it.
+      why: >-
+        An open house still keeps one room for its keeper, and opening it is walking into the
+        host's own bed.
+      clues:
+        - id: empty-waystation-clue-thread-latch
+          wording: The latch of the keeper's door is tied shut with a thread that would break at a touch.
+    - id: empty-waystation-forbids-the-stores
+      facts: >-
+        No one may take anything from the storeroom, grain, oil or fodder; only what is laid out for
+        guests is theirs.
+      why: >-
+        What is laid out is given, but what is behind the storeroom door is the keeper's own, kept
+        for a lean season, and taking it is theft from a host.
+      clues:
+        - id: empty-waystation-clue-full-storeroom
+          wording: The storeroom door stands open on full sacks of grain and fodder, and nothing has been laid out for the camels.
+third:
+  name: Where the keeper is
+  variants:
+    - id: empty-waystation-keeper-at-the-well
+      facts: >-
+        The keeper is a living old man, out at the oasis well, who will come back at midnight to see
+        who his guests are.
+      why: >-
+        He leaves his house open and his meal laid on purpose, and judges guests by what they did
+        while nobody was watching.
+      clues:
+        - id: empty-waystation-clue-stick-prints
+          wording: The prints leading out through the gate were made by one walker and a stick.
+    - id: empty-waystation-keeper-is-the-house
+      facts: >-
+        There is no keeper. The house keeps the law of the guest by itself, through its lamp, its
+        gate and its doors.
+      why: >-
+        Its last keeper asked the unseen to keep the house open for him after he was gone, and they
+        keep that promise to the word.
+      clues:
+        - id: empty-waystation-clue-moving-doors
+          wording: Doors in the waystation swing open by themselves when someone walks toward them.
+    - id: empty-waystation-keeper-behind-the-door
+      facts: >-
+        The keeper is unseen, and has stayed shut behind the keeper's door since a caravan stole
+        from the storeroom. It listens to every guest who comes.
+      why: >-
+        A host who was cheated hides and lets the house test the next guests, and comes out only
+        for guests who leave alone what is not theirs.
+      clues:
+        - id: empty-waystation-clue-breathing-door
+          wording: In the quiet, something can be heard breathing behind the keeper's door.
+condition_notes:
+  weather: >-
+    A scouring wind drives sand through the open gate and bangs it against its stop; in a dead
+    calm every footstep in the courtyard echoes; in dust haze the lamp in the niche is the only
+    thing that can be seen from the road.
+  hour: >-
+    At dusk the meal is still warm and the lamp just lit; in the dead of night the house is cold
+    and the lamp low; at grey dawn the meal has gone cold, and the crew are hungry and stiff.
+  state: >-
+    If a walker went ahead, their bedroll lies unrolled in the courtyard and they are nowhere to
+    be seen; if another string is here, it is camped outside the walls and will not come in; under
+    a thin moon the crew want the gate shut and a full night's sleep.
+hooks:
+  - id: empty-waystation-knows-amastan
+    requirement: trait
+    required_id: amastan-wary-at-night
+    line: Amastan stayed here once with another string and barred the gate, and the house has not forgotten him.
+  - id: empty-waystation-knows-the-lamp
+    requirement: item
+    required_id: clay-lamp
+    line: The crew's clay lamp was made by the same potter as the lamp in the gate's niche, and the two flames lean toward each other.
+  - id: empty-waystation-knows-night-terrors
+    requirement: wound
+    required_id: night-terrors
+    line: The dark rooms are full of small sounds, and whoever has night terrors hears every one of them.
+  - id: empty-waystation-knows-nobody
+    requirement: nobody
+    line: The waystation has never sheltered anyone in this crew.
+rumours:
+  - id: empty-waystation-rumour-keep-the-lamp
+    wording: Whatever else you do at the old waystation, don't let its lamp go out.
+    variant: empty-waystation-asks-the-lamp-kept
+  - id: empty-waystation-rumour-old-keeper
+    wording: An old man still keeps that waystation, and he comes back in the night to look at his guests.
+    variant: empty-waystation-keeper-at-the-well
+wound_cards:
+  - id: empty-waystation-shut-in
+    name: Shut In
+    cost: They spent a night shut in a dark room, and now they cannot bear a closed door or a roof over them.
+    scar:
+      id: empty-waystation-open-sleeper
+      name: Open Sleeper
+      gift: They sleep soundly anywhere under the open sky, in any cold.
+      cost: They will not go under a roof, or through a door they cannot see out of.
+  - id: empty-waystation-host-debt
+    name: Host's Debt
+    cost: They owe the waystation for what was taken; hosts on the road can tell, and serve them last.
+    scar:
+      id: empty-waystation-paid-guest
+      name: Paid Guest
+      gift: Keepers and hosts on the road welcome them as someone who settles up.
+      cost: They insist on paying for everything they are given, which offends hosts who are giving.
+vignettes:
+  - id: empty-waystation-vignette-keeper-door
+    variant: empty-waystation-keeper-behind-the-door
+    picture:
+      id: vignette.empty-waystation-keeper-door
+      description: A shut wooden door in lamplight, a tall shadow showing in the gap beneath it.

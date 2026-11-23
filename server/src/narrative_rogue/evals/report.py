@@ -1,0 +1,351 @@
+"""The run's `summary.md`, what the owner reads first: the gate table and the decision rule's pick,
+the figures behind the gates, and every cost figure he needs to judge spend.
+
+From a scored run (`evals.scoring`), its gate table (`evals.gate_table`), its `meta.json`
+(`evals.results`: the prices used, the projection made before the run, the outcome against the
+cap) and, when the run had a grader, its records. In order: the recommended arm (the cheapest
+passing candidate) or that no arm passes every gate; the gate table, a reference arm marked as no
+candidate, and each gate's detail; the ranking; accuracy per category; correction and clamp counts
+by kind; latency; output length and the suggested cap; the cost (the prices used, each arm's
+actual spend beside its projection, the mean per encounter, per game run and per full run, the
+grader's spend, the total, the calls with unreported cost, and where the cap stopped the run); the
+grader's disagreements; and the cases each failing arm missed.
+"""
+
+from collections.abc import Iterable, Mapping, Sequence
+from pathlib import Path
+
+from narrative_rogue.arbiter.resolve import ARBITER_MAX_OUTPUT_TOKENS
+from narrative_rogue.evals.cases import CATEGORIES
+from narrative_rogue.evals.figures import seconds, usd
+from narrative_rogue.evals.gate_table import GateTable
+from narrative_rogue.evals.grader_records import GraderRecord, disagreements_in
+from narrative_rogue.evals.measured import spend_of
+from narrative_rogue.evals.results import RunMeta, RunOutcome
+from narrative_rogue.evals.scoring import (
+    GAME_RUN_ENCOUNTERS,
+    GATED_CORRECTIONS,
+    LENGTH_CAP_HEADROOM,
+    ArmScores,
+    CaseScore,
+    Percentiles,
+    RunScores,
+)
+
+__all__ = ["SUMMARY_FILE", "cap_stop_lines", "write_summary"]
+
+SUMMARY_FILE = "summary.md"
+
+_ROLES = {"candidate": "candidate", "reference": "reference, not a candidate"}
+
+
+def write_summary(
+    run_dir: Path,
+    scores: RunScores,
+    table: GateTable,
+    *,
+    meta: RunMeta,
+    grading: Sequence[GraderRecord] | None = None,
+) -> Path:
+    """Write `summary.md` into `run_dir` and return its path. `grading` holds the grader's
+    records, None for a run without a grader."""
+    sections = [
+        _heading(run_dir, meta),
+        _recommendation(table, scores),
+        _gates(table),
+        _ranking(table),
+        _accuracy(scores),
+        _corrections(scores),
+        _latency(scores),
+        _length(scores),
+        _cost(scores, meta, grading),
+        _grader(grading),
+        _missed(scores, table),
+    ]
+    path = run_dir / SUMMARY_FILE
+    path.write_text("\n\n".join(sections) + "\n", encoding="utf-8")
+    return path
+
+
+def cap_stop_lines(outcome: RunOutcome) -> list[str]:
+    """One line for each part of the run the budget cap stopped: the arbiter's calls, the
+    grader's; none when the cap stopped nothing."""
+    cap = f"Budget cap {usd(outcome.cap_usd, 2)}"
+    spent = (
+        f"spent {usd(outcome.spent_usd)} (plus {usd(outcome.unknown_usd)} unreported, counted "
+        f"at worst case)"
+    )
+    lines: list[str] = []
+    if outcome.stopped_before is not None:
+        lines.append(
+            f"{cap}: stopped before call {outcome.stopped_before} of {outcome.planned_calls}; "
+            f"{spent}"
+        )
+    if outcome.grader_stopped_before is not None:
+        lines.append(
+            f"{cap}: grader stopped before grading {outcome.grader_stopped_before} of "
+            f"{outcome.grader_planned}; {spent}"
+        )
+    return lines
+
+
+# --- formatting -----------------------------------------------------------------------------------
+
+
+def _cell(text: object) -> str:
+    """Text safe inside a table cell."""
+    return " ".join(str(text).split()).replace("|", "\\|")
+
+
+def _table(headers: Sequence[str], rows: Iterable[Sequence[object]]) -> str:
+    lines = [f"| {' | '.join(headers)} |", f"|{'---|' * len(headers)}"]
+    lines += [f"| {' | '.join(_cell(cell) for cell in row)} |" for row in rows]
+    return "\n".join(lines)
+
+
+# --- the sections ---------------------------------------------------------------------------------
+
+
+def _heading(run_dir: Path, meta: RunMeta) -> str:
+    arguments = meta.arguments
+    lines = [f"# Arbiter bake-off: {run_dir.name}", ""]
+    if meta.dry_run:
+        lines.append(
+            "- **Dry run** on the fake model: every grade, token and cost below is the fake's, "
+            "not a model's."
+        )
+    lines += [
+        f"- Prompt version `{meta.prompt_version}`; content `{meta.content_hash[:12]}`; cases "
+        f"`{meta.cases_hash[:12]}`.",
+        f"- {arguments.get('repeats', 'n/a')} repeat(s) per scored case, "
+        f"{arguments.get('reword_repeats', 'n/a')} per rewording; grader: "
+        f"{meta.grader_model or 'none'}.",
+    ]
+    return "\n".join(lines)
+
+
+def _recommendation(table: GateTable, scores: RunScores) -> str:
+    if not table.ranking:
+        return "## Recommendation\n\nNo arm passes every gate (1-6)."
+    best = table.ranking[0]
+    return (
+        f"## Recommendation\n\nRecommended arm: **{best.arm}**, the cheapest candidate that passed "
+        f"gates 1-6 ({usd(best.mean_cost_per_call_usd, 6)} per encounter, p50 total "
+        f"{seconds(best.p50_total_s)}). Gate 7, the prose, waits for the blind ratings "
+        f"(blind/pairs.md, then `blind-score`)."
+    )
+
+
+def _gates(table: GateTable) -> str:
+    if not table.rows:
+        return "## Gate table\n\nNo arm made a call."
+    headers = [
+        "Arm", "Role", *(f"{cell.gate} {cell.name}" for cell in table.rows[0].cells), "Gates 1-6",
+    ]
+    rows = [
+        [row.arm, _ROLES[row.role], *(cell.status for cell in row.cells),
+         "passed" if row.passed else "failed"]
+        for row in table.rows
+    ]
+    details = [
+        f"**{row.arm}**\n\n"
+        + "\n".join(
+            f"- {cell.gate} {cell.name} ({cell.status}): {cell.detail}" for cell in row.cells
+        )
+        for row in table.rows
+    ]
+    return "\n\n".join(["## Gate table", _table(headers, rows), "### Gate details", *details])
+
+
+def _ranking(table: GateTable) -> str:
+    head = (
+        "## Ranking\n\nThe decision rule: the candidates that passed gates 1-6, cheapest per "
+        "encounter first, then fastest p50 total."
+    )
+    if not table.ranking:
+        return f"{head}\n\nNo candidate passed gates 1-6."
+    rows = [
+        [place, ranked.arm, usd(ranked.mean_cost_per_call_usd, 6), seconds(ranked.p50_total_s)]
+        for place, ranked in enumerate(table.ranking, start=1)
+    ]
+    return f"{head}\n\n" + _table(["#", "Arm", "Mean cost per encounter", "p50 total"], rows)
+
+
+def _accuracy(scores: RunScores) -> str:
+    present = {case.category for arm in scores.arms for case in arm.cases}
+    categories = [category for category in CATEGORIES if category in present]
+
+    def share(arm: ArmScores, category: str) -> str:
+        cases = [case for case in arm.cases if case.category == category]
+        hits = sum(case.in_band for case in cases)
+        return f"{hits}/{len(cases)} ({hits / len(cases):.0%})" if cases else "-"
+
+    rows = [[arm.arm, *(share(arm, category) for category in categories)] for arm in scores.arms]
+    return (
+        "## Accuracy by category\n\nCases whose modal grade fell inside the band. A rewording "
+        "keeps its base's band.\n\n" + _table(["Arm", *categories], rows)
+    )
+
+
+def _corrections(scores: RunScores) -> str:
+    kinds = sorted({kind for arm in scores.arms for kind in arm.corrections})
+    head = (
+        "## Corrections and clamps\n\nEvery change the server made to an ok episode, by kind. "
+        f"{' and '.join(GATED_CORRECTIONS)} fail gate 5; the rest are counted, not gated."
+    )
+    if not kinds:
+        return f"{head}\n\nNo corrections."
+    rows = [[arm.arm, *(arm.corrections.get(kind, 0) for kind in kinds)] for arm in scores.arms]
+    return f"{head}\n\n" + _table(["Arm", *kinds], rows)
+
+
+def _latency(scores: RunScores) -> str:
+    def spread(p: Percentiles, *, top: bool = False) -> str:
+        shown = [seconds(p.p50), seconds(p.p95), *([seconds(p.max)] if top else [])]
+        return " / ".join(shown)
+
+    rows = [
+        [arm.arm, spread(arm.latency.first_token), spread(arm.latency.first_beat),
+         spread(arm.latency.total, top=True), arm.latency.total.count]
+        for arm in scores.arms
+    ]
+    headers = [
+        "Arm", "First token p50 / p95", "First beat p50 / p95", "Total p50 / p95 / max",
+        "Ok calls timed",
+    ]
+    return "## Latency\n\nOver the ok calls.\n\n" + _table(headers, rows)
+
+
+def _length(scores: RunScores) -> str:
+    rows = [
+        [arm.arm, arm.tokens.longest_output or "n/a", arm.tokens.suggested_length_cap or "n/a"]
+        for arm in scores.arms
+    ]
+    return (
+        f"## Output length\n\nTokens, reasoning included. The suggested cap is the longest "
+        f"output x {LENGTH_CAP_HEADROOM}; the arbiter's cap is now {ARBITER_MAX_OUTPUT_TOKENS}."
+        "\n\n" + _table(["Arm", "Longest output", "Suggested length cap"], rows)
+    )
+
+
+def _cost(scores: RunScores, meta: RunMeta, grading: Sequence[GraderRecord] | None) -> str:
+    prices = [
+        [model, *(_price(price, key) for key in ("input", "cache_read", "cache_write", "output"))]
+        if price
+        else [model, "no verified price", "", "", ""]
+        for model, price in meta.prices.items()
+    ]
+    projected = {line.name: line.total_usd for line in meta.projection.arms}
+    rows: list[list[object]] = [
+        [
+            arm.arm,
+            arm.validity.calls,
+            usd(arm.cost.spent_usd),
+            arm.cost.calls_without_cost,
+            usd(arm.cost.mean_per_call_usd, 6),
+            usd(arm.cost.game_run_usd),
+            usd(arm.cost.full_run_usd),
+            usd(projected.get(arm.arm)),
+        ]
+        for arm in scores.arms
+    ]
+    grader_spent, grader_unknown = spend_of(grading or [])
+    if grading is not None:
+        grader_projected = meta.projection.grader.total_usd if meta.projection.grader else None
+        rows.append(
+            ["grader", len(grading), usd(grader_spent), grader_unknown, "", "", "",
+             usd(grader_projected)]
+        )
+    calls = sum(arm.validity.calls for arm in scores.arms) + len(grading or [])
+    rows.append(
+        ["total", calls, usd(scores.spent_usd + grader_spent),
+         scores.calls_without_cost + grader_unknown, "", "", "",
+         usd(meta.projection.total_usd)]
+    )
+    full_run = meta.full_run_calls_per_arm
+    headers = [
+        "Arm", "Calls", "Spent", "Calls with unreported cost", "Mean per encounter",
+        f"Per {GAME_RUN_ENCOUNTERS}-encounter game run",
+        f"Full run ({full_run if full_run is not None else 'n/a'} calls)",
+        "Projected before the run",
+    ]
+    return "\n\n".join(
+        [
+            "## Cost",
+            "### Prices used (USD per 1M tokens)",
+            _table(["Model", "Input", "Cache read", "Cache write", "Output"], prices),
+            "### Spend",
+            "Spent is what the calls reported. A call whose cost went unreported is unknown, "
+            "never free. One call is one encounter; the game run and full run multiply its mean. "
+            "The projection is the estimate shown before the run.",
+            _table(headers, rows),
+            _cap(meta.outcome),
+        ]
+    )
+
+
+def _price(price: Mapping[str, float], key: str) -> str:
+    return f"{price[key]:g}" if key in price else "n/a"
+
+
+def _cap(outcome: RunOutcome | None) -> str:
+    if outcome is None:
+        return "The run's outcome against its budget cap was not recorded: it did not finish."
+    stops = cap_stop_lines(outcome)
+    if stops:
+        return "\n\n".join(stops)
+    return (
+        f"Budget cap {usd(outcome.cap_usd, 2)}: not reached; spent {usd(outcome.spent_usd)} "
+        f"(plus {usd(outcome.unknown_usd)} unreported, counted at worst case)."
+    )
+
+
+def _grader(grading: Sequence[GraderRecord] | None) -> str:
+    if grading is None:
+        return "## Grader\n\nNo grader in this run (`run --grader` adds one)."
+    verdicts = sum(record.status == "ok" for record in grading)
+    head = (
+        f"## Grader\n\n{len(grading)} episode(s) sent to the grader: {verdicts} verdict(s), "
+        f"{len(grading) - verdicts} without one."
+    )
+    disagreements = disagreements_in(grading)
+    if not disagreements:
+        return f"{head}\n\nNo disagreement with a band or the arbiter."
+    rows = [
+        [d.record.arm, d.record.case, d.record.repeat, d.record.arbiter_grade,
+         d.record.grader_grade, f"{d.record.band[0]} to {d.record.band[1]}",
+         "yes" if d.record.fair else "no", ", ".join(d.reasons), d.record.why or ""]
+        for d in disagreements
+    ]
+    headers = ["Arm", "Case", "Repeat", "Arbiter", "Grader", "Band", "Fair", "Listed for", "Why"]
+    return f"{head}\n\n### Disagreements\n\n" + _table(headers, rows)
+
+
+def _missed(scores: RunScores, table: GateTable) -> str:
+    failing = {row.arm for row in table.rows if not row.passed}
+    lines = [
+        "## Cases missed",
+        "",
+        "The scored cases each arm that failed gates 1-6 missed: its modal grade outside the "
+        "band, a tie, or no ok call.",
+    ]
+    for arm in scores.arms:
+        if arm.arm not in failing:
+            continue
+        by_id = {case.case: case for case in arm.cases}
+        missed = [_miss(by_id[case_id]) for case_id in arm.missed]
+        lines += ["", f"- **{arm.arm}**: {'; '.join(missed) or 'none'}"]
+    if not failing:
+        lines += ["", "Every arm passed gates 1-6."]
+    return "\n".join(lines)
+
+
+def _miss(case: CaseScore) -> str:
+    low, high = case.band
+    if case.modal is not None:
+        given = f"modal {case.modal}"
+    elif case.tie:
+        given = f"tie of {', '.join(case.top)}"
+    else:
+        given = "no ok call"
+    return f"{case.case} ({given}; band {low} to {high})"

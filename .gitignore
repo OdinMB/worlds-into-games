@@ -1,6 +1,9 @@
 # Owner's regenerated documents and mockups
 DOCS/
 
+# Arbiter bake-off results (meta, calls, scores, blind exports), regenerated per run
+server/eval-results/
+
 # Dependencies
 node_modules/
 __pycache__/

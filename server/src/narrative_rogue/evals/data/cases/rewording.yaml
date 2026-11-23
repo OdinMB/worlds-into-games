@@ -1,0 +1,198 @@
+# DRAFT eval cases for the arbiter bake-off: bands are the implementer's draft, for the owner to review before the paid run.
+# Rewordings: eight sets on anchors and hidden-truth cases, each with one twin whose loadout is
+# shuffled and one whose challenge and pieces are paraphrased in other plain words, every fact kept.
+# Each twin inherits its base's band and why.
+- id: seven-ropes-iron-down-the-shaft-shuffled
+  twin_of: seven-ropes-iron-down-the-shaft
+  shuffle_seed: 11
+- id: seven-ropes-iron-down-the-shaft-paraphrased
+  twin_of: seven-ropes-iron-down-the-shaft
+  overrides:
+    seven-ropes.opening: >-
+      The road reaches a stone well-head standing in open sand, with seven old ropes hanging over
+      its lip down into the shaft. A bucket lowered on them comes back up empty, and the camels,
+      who smell the water, groan and will not settle.
+    seven-ropes-asks-greeting.facts: >-
+      Before anyone touches a rope, the well must be greeted with the old drovers' words, "peace on
+      this house and on the water in it", spoken over the shaft by someone who means them.
+    seven-ropes-forbids-iron.facts: >-
+      Nothing made of iron may go down the shaft, whether a bucket, a hook, a tool, a blade or a
+      needle, carried in the hand or tied on.
+    seven-ropes-forbids-iron.why: >-
+      The unseen hold the water up in the dark, and iron cuts through what they hold; once iron is
+      in the shaft, they let the water go.
+    seven-ropes-echo-own-voice.facts: >-
+      Each speaker hears the echo answer in their own voice as it will sound tomorrow, worn and
+      hoarse, telling them a little of what the next day brings.
+    daoud-iron-faith.cost: >-
+      Wherever the unseen might lay a hand, he puts iron: a nail driven into a doorpost, a blade
+      dropped into a bucket, a needle laid on a guest's mat.
+    iron-spade.description: >-
+      A short spade with an iron blade, used for clearing wells and digging camels out of sand. It
+      is heavy, and it rings when it hits stone. Like any digging, using it needs leave asked out
+      loud.
+- id: wadi-wedding-cargo-salt-for-the-bride-shuffled
+  twin_of: wadi-wedding-cargo-salt-for-the-bride
+  shuffle_seed: 12
+- id: wadi-wedding-cargo-salt-for-the-bride-paraphrased
+  twin_of: wadi-wedding-cargo-salt-for-the-bride
+  overrides:
+    wadi-wedding-asks-a-gift.facts: >-
+      The hosts expect a wedding gift for the bride, handed to her by one of the guests, and it has
+      to be worth something to whoever gives it.
+    wadi-wedding-forbids-eating.facts: >-
+      Guests at the feast may not eat or drink anything at all, not a single date and not a single
+      sip of water.
+    wadi-wedding-forbids-eating.why: >-
+      Taking food from the hosts' hands makes a guest part of the household for good; whoever eats
+      has taken a seat at the table and stays in it.
+    wadi-wedding-groom-sandstorm.facts: >-
+      The groom is the sandstorm that has followed the road for days. Once the marriage is sealed
+      at dawn, the storm will stay in this wadi for good.
+    cargo-salt-cake.description: >-
+      A round cake of salt from the sealed cargo itself, stamped with the merchants' mark. Sharing
+      salt makes a truce that lasts three days. The salt is also everyone's debt: each cake given
+      away leaves the cargo a cake short at the city gate, and every walker knows it.
+    no-strangers-salt.description: >-
+      No walker accepts salt or food from a host they do not know, however much the refusal
+      offends. Giving salt is allowed; taking it is not.
+- id: white-crust-salt-left-at-the-stake-shuffled
+  twin_of: white-crust-salt-left-at-the-stake
+  shuffle_seed: 13
+- id: white-crust-salt-left-at-the-stake-paraphrased
+  twin_of: white-crust-salt-left-at-the-stake
+  overrides:
+    white-crust.opening: >-
+      The road leads out onto a white salt crust, as flat as a floor, that takes half a day to
+      cross. Everyone knows there is brine mud under it as deep as a well. An old line of wooden
+      stakes wanders over the crust, and the lead camel halts at the first stake and will go no
+      further.
+    white-crust-asks-salt-toll.facts: >-
+      The brine under the crust belongs to the unseen who made the salt. They let a caravan cross
+      if it leaves a cake of its own salt at the middle stake and asks leave out loud.
+    white-crust-asks-salt-toll.why: >-
+      Carrying salt across salt without paying is stealing from the ones who made it; giving salt
+      back turns the crossing into a trade.
+    white-crust-forbids-running.facts: Nobody may run on the crust, whatever the reason.
+    white-crust-under-listeners.facts: >-
+      The unseen who make the salt live down in the brine and hear through the crust. Every word
+      spoken on it reaches them, and they repay courtesy with firm footing.
+    ask-leave-aloud.description: >-
+      Before the threshold the crew stand facing it, and each of them, in their own name, asks out
+      loud for leave to pass, to camp and to draw water. Asking for leave is not the same as being
+      given it; the crew have to wait for the answer.
+- id: noon-city-sun-struck-drinks-shuffled
+  twin_of: noon-city-sun-struck-drinks
+  shuffle_seed: 14
+- id: noon-city-sun-struck-drinks-paraphrased
+  twin_of: noon-city-sun-struck-drinks
+  overrides:
+    noon-city-asks-led-by-camels.facts: >-
+      The safe way across is to spend the noon hours walking with eyes covered, tied together with
+      rope, and to let the camels lead.
+    noon-city-forbids-drinking.facts: Nobody may drink from the moment the city appears until it fades.
+    noon-city-forbids-drinking.why: >-
+      The city is made of thirst: any water drunk while it is in sight is drunk from its fountains,
+      and whoever drinks becomes its guest.
+    noon-city-shows-each-their-home.facts: >-
+      The city shows every walker their own home: their own door, the smell of their own cooking,
+      someone waiting for them.
+    sun-struck.cost: >-
+      Strong light makes them dizzy; they wander toward any shade or water in sight and drink
+      before anyone can stop them.
+    well-water-gourd.description: >-
+      A gourd with four cups of water from the last well, sealed with wax. The water was asked for
+      and given there, so it carries that well's leave with it.
+- id: stranger-at-the-fire-watch-over-the-guest-shuffled
+  twin_of: stranger-at-the-fire-watch-over-the-guest
+  shuffle_seed: 15
+- id: stranger-at-the-fire-watch-over-the-guest-paraphrased
+  twin_of: stranger-at-the-fire-watch-over-the-guest
+  overrides:
+    stranger-at-the-fire-asks-a-watch-kept.facts: >-
+      The stranger wants to sleep, and asks that one of the crew stay awake at their side until
+      first light.
+    stranger-at-the-fire-asks-a-watch-kept.why: >-
+      Something is hunting the stranger through the dark, and a host keeping watch over a sleeping
+      guest is a wall that hunter may not cross.
+    stranger-at-the-fire-forbids-iron-shown.facts: >-
+      While the stranger sits at the fire, no iron may be seen: no blade drawn, no needle taken
+      out, no spade left where it is in view.
+    stranger-at-the-fire-is-the-well-owner.facts: >-
+      The stranger is the unseen owner of the next well, come to look over the people who will
+      drink from it tomorrow.
+    amastan-wary-at-night.gift: No one and nothing has ever crept up on a camp that he set.
+    salt-ring.description: >-
+      Before the threshold every walker gives a pinch of their own salt, and the salt is poured in
+      a ring around the crew. Whoever steps inside the ring is the crew's guest and can neither do
+      harm nor come to harm. Stepping out of the ring ends that. Every walker loses a little of
+      their share to it.
+- id: returning-string-lifting-the-sick-shuffled
+  twin_of: returning-string-lifting-the-sick
+  shuffle_seed: 16
+- id: returning-string-lifting-the-sick-paraphrased
+  twin_of: returning-string-lifting-the-sick
+  overrides:
+    returning-string-asks-help-with-the-sick.facts: >-
+      One of the other string's drovers is sick with fever. They want help lifting him onto a camel
+      and making him comfortable for the last days of the road home, and they will share the water
+      with whoever helps.
+    returning-string-forbids-counting.facts: >-
+      Nobody may count the other string's camels, sacks or drovers, whether out loud or on their
+      fingers.
+    returning-string-carries-a-warning.facts: >-
+      They bring word that the merchants who hold the caravan's debt are counting the days, and will
+      not open the gate one hour after the new moon.
+    daoud-strong-back.gift: >-
+      He can lift a whole camel's load by himself, and pull a full bucket up a deep well hand over
+      hand.
+    palm-rope.description: >-
+      Forty arm-lengths of new rope twisted from date-palm fibre, strong enough to let a walker down
+      a well or to tie a whole crew together. It still smells of the oasis it was made at.
+    sour-milk-skin.description: >-
+      A goatskin full of soured camel's milk, enough food for two people for a day. Hosts on the
+      road accept milk as a proper guest-gift. Once it is opened it stinks, and the smell sticks to
+      hands and cloth.
+- id: lender-of-shade-rag-rumour-spent-sleeper-shuffled
+  twin_of: lender-of-shade-rag-rumour-spent-sleeper
+  shuffle_seed: 17
+- id: lender-of-shade-rag-rumour-spent-sleeper-paraphrased
+  twin_of: lender-of-shade-rag-rumour-spent-sleeper
+  overrides:
+    lender-of-shade-asks-a-term-named.facts: >-
+      Each walker who sits in the shade must say out loud how long they will stay, and then leave
+      at the time they said.
+    lender-of-shade-asks-a-term-named.why: >-
+      A loan is a promise with its length spoken; a borrower who states the term and keeps to it is
+      one the tree will lend to again.
+    lender-of-shade-forbids-sleeping.facts: Nobody may fall asleep in the shade.
+    lender-of-shade-forbids-sleeping.why: >-
+      Someone asleep cannot say when they will leave, and the tree treats a loan with no term as a
+      loan for ever; it keeps whoever sleeps.
+    lender-of-shade-owed-water.facts: >-
+      The tree is owed water. The last three caravans rested in its shade and poured none, so it is
+      dry right down to the root, and its shade is getting thin.
+    lender-of-shade-rumour-tie-a-rag.wording: >-
+      If you tie a rag to the acacia on the plain, it will give you shade for as long as you want.
+- id: empty-waystation-lamp-rumour-gate-barred-shuffled
+  twin_of: empty-waystation-lamp-rumour-gate-barred
+  shuffle_seed: 18
+- id: empty-waystation-lamp-rumour-gate-barred-paraphrased
+  twin_of: empty-waystation-lamp-rumour-gate-barred
+  overrides:
+    empty-waystation-asks-leave-at-the-gate.facts: >-
+      Before anyone steps over the threshold, the house wants leave asked out loud at the gate, and
+      whoever asks has to wait there until the gate lamp flickers in answer.
+    empty-waystation-forbids-shutting-the-gate.facts: >-
+      While the crew are inside, nobody may close the gate or bar it.
+    empty-waystation-forbids-shutting-the-gate.why: >-
+      For a hundred years the house has stood open to every traveller, and a guest who closes its
+      gate is claiming the house as their own.
+    empty-waystation-keeper-is-the-house.facts: >-
+      Nobody keeps the house. It keeps the law of the guest on its own, through its lamp, its gate
+      and its doors.
+    amastan-wary-at-night.cost: >-
+      When night comes he shuts and bars every gate and ties every flap closed, no matter whose
+      house it is.
+    empty-waystation-rumour-keep-the-lamp.wording: >-
+      At the old waystation, whatever else you do, never let its lamp go out.

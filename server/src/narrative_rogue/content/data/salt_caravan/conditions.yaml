@@ -1,0 +1,49 @@
+# DRAFT test content for the arbiter bake-off, not final.
+- id: scouring-wind
+  family: weather
+  name: Scouring Wind
+  description: >-
+    A hot wind off the flats drives sand into every fold of cloth. Voices are torn away and
+    tracks fill in behind the walker.
+- id: dead-calm
+  family: weather
+  name: Dead Calm
+  description: Not a breath of wind. Every sound carries a long way, and the heat sits still.
+- id: dust-haze
+  family: weather
+  name: Dust Haze
+  description: >-
+    Fine dust hangs in the air. Nothing is clear beyond a stone's throw, and the sun is a white
+    coin.
+- id: dusk
+  family: hour
+  name: Dusk
+  description: >-
+    The sun is down and the sky goes from saffron to indigo. The cold is coming, and the camels
+    want to kneel.
+- id: dead-of-night
+  family: hour
+  name: Dead of Night
+  description: The moon is down. There is only starlight, and the cold is at its worst.
+- id: grey-dawn
+  family: hour
+  name: Grey Dawn
+  description: The grey hour before sunrise, cold enough to see breath. Everyone is stiff and slow.
+- id: walker-gone-ahead
+  family: state
+  name: A Walker Gone Ahead
+  description: >-
+    A drover from the last well set out alone on this road yesterday, and nobody has seen him
+    since.
+- id: another-string-here
+  family: state
+  name: Another String Here
+  description: >-
+    Another caravan has reached this threshold first and is camped close by, watching how this
+    one does.
+- id: thin-moon
+  family: state
+  name: Thin Moon
+  description: >-
+    The moon is a thin rind. Few nights are left before the city gate closes, and the crew feel
+    every hour.

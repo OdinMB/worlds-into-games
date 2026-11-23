@@ -1,0 +1,55 @@
+# DRAFT test content for the arbiter bake-off, not final.
+- id: salt-ring
+  name: Draw a Salt Ring
+  description: >-
+    Before the threshold each walker gives a pinch of their own salt, and a ring of it is poured
+    around the crew. Anyone who steps inside the ring is a guest of the crew, and may neither harm
+    nor be harmed. Stepping out of it ends that. It costs every walker a little of their share.
+  picture:
+    id: rite.salt-ring
+    description: Seated crew outlines inside a ring of white salt on dark sand under an indigo sky.
+- id: ask-leave-aloud
+  name: Ask Leave Aloud
+  description: >-
+    Before the threshold the crew stand facing it and ask aloud, each in their own name, for
+    leave to pass, to camp and to draw water. Leave asked is not leave given; the answer has to be
+    waited for.
+  picture:
+    id: rite.ask-leave-aloud
+    description: Standing figures with raised open hands, facing a low sun across the dunes.
+- id: bury-a-loaf
+  name: Bury a Loaf
+  description: >-
+    A loaf of the crew's bread is buried at the roadside, with leave to dig asked first, so that
+    the road will feed them. The road counts it as a meal given, and the crew as its hosts for one
+    night.
+  picture:
+    id: rite.bury-a-loaf
+    description: A kneeling figure lowering a round loaf into a small hole beside a roadside cairn.
+- id: silent-hour
+  name: Keep the Silent Hour
+  description: >-
+    For the hour before the threshold nobody speaks; the crew go over the plan with hands and
+    nods. They arrive calm, and anything listening has heard nothing of them: no names, no plans,
+    no fears.
+  picture:
+    id: rite.silent-hour
+    description: Crew outlines sitting close together, one with a finger to the lips, hands sketching shapes.
+- id: count-the-shares
+  name: Count the Shares Aloud
+  description: >-
+    The crew sit in a ring, and each walker's share of the salt, and what each owes, is counted
+    aloud on the tally for everyone to hear. A walker who has heard their share said aloud is
+    bound to it and walks steadier for it. Anything listening learns what each of them is worth.
+  picture:
+    id: rite.count-the-shares
+    description: A ring of seated figures around a long knotted cord laid out on the sand.
+- id: smoke-the-robes
+  name: Smoke the Robes
+  description: >-
+    The crew hold their robes over a smouldering fire of camel dung and green wood until the cloth
+    reeks. The smoke hides a walker's own smell from anything that hunts by smell, and it calms
+    the camels. Any host smells it at once and knows the crew came ready for trouble.
+  picture:
+    id: rite.smoke-the-robes
+    description: Figures holding robes spread wide over a rising column of grey smoke.

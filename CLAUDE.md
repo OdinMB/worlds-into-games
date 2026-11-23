@@ -1,8 +1,9 @@
 # CLAUDE.md — narrative-rogue
 
 "Who Goes Through", a browser roguelike: the player leads a salt caravan's crew down a road of
-thresholds, fills a loadout from fixed slots, and an LLM arbiter (Claude Haiku 5.5, GPT-6 Luna as
-backup) judges each encounter and writes it as a storybook episode. All game content is generated
+thresholds, fills a loadout from fixed slots, and an LLM arbiter (GPT-6 Luna on OpenAI; Claude
+Haiku 5.5 is wired up only as an optional backup) judges each encounter and writes it as a
+storybook episode. All game content is generated
 before release and fixed at ship; encounter resolution is the only LLM work during a run. A solo
 hobby project, deployed on Render. The product decisions, and what is still a hypothesis, are in
 `concept/decisions.md`; read it before changing anything the player sees or the arbiter decides.
@@ -29,7 +30,8 @@ lint:    server/venv/Scripts/ruff check server/src server/tests
          npm run client:lint
 ```
 
-Type checks, the client build, autofix and relocking dependencies: `.context/development.md`.
+Type checks, the client build, autofix, relocking dependencies and the arbiter bake-off (dry
+run, paid runs, scoring): `.context/development.md`.
 
 ## Stack
 
@@ -44,7 +46,10 @@ Type checks, the client build, autofix and relocking dependencies: `.context/dev
 - `narrative_rogue/settings.py` is the only module that reads the environment; everything else
   takes a `Settings` value.
 - Every LLM call goes through `engine.llm.generate_structured()` with a Pydantic output model;
-  never a raw `.invoke()`. Model ids and effort live in `engine/llm.py` only.
+  never a raw `.invoke()`. Model ids and default efforts live in `engine/llm.py` only, prices in
+  `engine/cost.py`; the bake-off's arms in `evals/arms.py` name the effort labels they compare.
+- A price in `COST_PER_MILLION` comes only from the provider's official pricing page, with its
+  source and the date checked; a model without one is refused for any paid bake-off run.
 - Server packages: `api/` (FastAPI), `engine/` (LLM calls), `arbiter/` (encounter resolution:
   prompts, episode schema, validation, harm caps), `content/` (loading the fixed YAML game
   content), `evals/` (the judging harness).
@@ -59,7 +64,7 @@ Type checks, the client build, autofix and relocking dependencies: `.context/dev
 - `.context/deployment.md` — the Render services and what waits for the first deploy
 - `.context/python-logging.md` — logging conventions for server code
 - `.context/decisions.md` — the ADR log's index, with one file per decision in
-  `.context/decisions/`; read it before reversing an earlier choice (created with its first entry)
+  `.context/decisions/`; read it before reversing an earlier choice
 
 ## Plans and decisions
 

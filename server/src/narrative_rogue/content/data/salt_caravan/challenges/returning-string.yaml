@@ -1,0 +1,175 @@
+# DRAFT test content for the arbiter bake-off, not final.
+id: returning-string
+name: The String Coming Back
+kind: group
+picture:
+  id: challenge.returning-string.main
+  description: A narrow gorge with a stone cistern, thin camels kneeling around it and six drover silhouettes standing in a line before it, against a red evening wash.
+opening: >-
+  In a narrow gorge the road reaches a stone cistern, and a smaller caravan is already there,
+  coming back from the city: eight thin camels with empty sacks and six tired drovers. There is
+  water in the cistern for one string's camels, not two.
+signs:
+  - Their sacks are empty; they sold their salt in the city.
+  - Their leader wears a tally cord with more red knots on it than white.
+  - Their camels kneel by the cistern, and their drovers stand between it and the newcomers.
+stakes: Water for the camels at the cistern, or a dry push on to the next well, which costs a camp job.
+success_gives: A fair share of the water and news from the city road; one part of the next challenge is turned face-up.
+asks:
+  variants:
+    - id: returning-string-asks-news
+      facts: >-
+        The returning drovers want news: of the wells behind this caravan, of their families'
+        villages, of what salt fetched at the pans. They will share the water for news they can
+        use.
+      why: News is the road's coin, and a caravan going home wants to know what it is going home to.
+      clues:
+        - id: returning-string-clue-questions-first
+          wording: Their youngest drover runs to meet the caravan and asks about the wells before he says hello.
+    - id: returning-string-asks-help-with-the-sick
+      facts: >-
+        One of their drovers is down with fever. They want help getting him onto a camel and
+        comfortable for the last days home, and will share the water with whoever helps.
+      why: >-
+        Help on the road is owed both ways between caravans, and whoever gives it can ask for water
+        without shame.
+      clues:
+        - id: returning-string-clue-shaded-bundle
+          wording: A blanket is rigged for shade over something lying behind their camels.
+    - id: returning-string-asks-credit
+      facts: >-
+        They want salt on credit, a cake or two to sell at home, to be paid back on their next
+        crossing, and they will give the cistern to the caravan that trusts them with it.
+      why: >-
+        They sold their salt cheap and go home owing; a caravan that gives them credit makes them
+        its debtors, and debtors make good friends on a road.
+      clues:
+        - id: returning-string-clue-red-knots
+          wording: Their leader keeps running his fingers over the red knots on his cord.
+forbids:
+  variants:
+    - id: returning-string-forbids-bargaining-for-water
+      facts: >-
+        No one may put a price on the cistern's water or bargain over it. Between caravans, water
+        is given or shared, never sold.
+      why: >-
+        The cistern belongs to the road, not to whoever reaches it first, and to bargain for its
+        water is to claim to own it.
+      clues:
+        - id: returning-string-clue-carved-cup
+          wording: A cup is carved into the cistern's stone rim, with no lid, no lock and no tally marks.
+    - id: returning-string-forbids-blades
+      facts: No blade may be drawn in the gorge for any reason, not even to cut a rope or a strap.
+      why: >-
+        The caravans that share this cistern swore over its salt that the gorge would stay a place
+        of peace, and one bared blade breaks every one of their words at once.
+      clues:
+        - id: returning-string-clue-tied-hilts
+          wording: Every drover in the other string has his knife hilt tied to its sheath with a strip of cloth.
+    - id: returning-string-forbids-counting
+      facts: >-
+        No one may count the other string's camels, sacks or drovers, aloud or on their fingers.
+      why: >-
+        A caravan coming home has paid its debt or failed to, and counting what it carries is
+        reckoning its debts in front of it; its leader will take that as a claim.
+      clues:
+        - id: returning-string-clue-covered-loads
+          wording: Their empty sacks are folded and covered with blankets, as if they still held something.
+third:
+  name: What they carry home
+  variants:
+    - id: returning-string-carries-a-warning
+      facts: >-
+        They carry word that the merchants who hold the caravan's debt are counting the days, and
+        will not open the gate an hour past the new moon.
+      why: >-
+        They saw the merchants' tally with their own eyes, and want to warn a string that shares
+        the road, for a price or for friendship.
+      clues:
+        - id: returning-string-clue-moon-glance
+          wording: Their leader looks up to find the moon before he says anything at all.
+    - id: returning-string-carries-faridas-debt
+      facts: >-
+        Their leader holds an old debt of Farida's. She sold him short-weight salt at her stall
+        years ago, and he means to have it put right here.
+      why: >-
+        A debt met on the road is called on the road; the gorge is a place of peace, so it is
+        called with words, not knives.
+      clues:
+        - id: returning-string-clue-stall-mark
+          wording: Their leader carries an old salt sack stamped with a city stall's mark.
+    - id: returning-string-carries-the-unseen
+      facts: >-
+        Something unseen rides home with them in an empty sack. It followed them out of the city,
+        and it wants a caravan going the other way.
+      why: >-
+        The unseen hitch rides as travellers do; this one wants to go back toward the city, and it
+        will move to whichever string offers it a place.
+      clues:
+        - id: returning-string-clue-heavy-sack
+          wording: One of their empty sacks sags as if something sits in it, and the camel under it groans.
+condition_notes:
+  weather: >-
+    A scouring wind makes both strings' camels frantic for water; in a dead calm each camp hears
+    every word the other says; in dust haze neither side can see how many the other has.
+  hour: >-
+    At dusk both strings want to camp, and camping by the cistern needs its leave; in the dead of
+    night the other string sleeps but for one watcher; at grey dawn they are loading to leave, and
+    short-tempered.
+  state: >-
+    If a walker went ahead, the other string met them on the road and has news of them; if
+    another string is here, a third caravan has come up the gorge as well, three strings at a
+    cistern for one; under a thin moon the crew cannot spare a day, and the other string knows it.
+hooks:
+  - id: returning-string-knows-farida
+    requirement: trait
+    required_id: farida-born-haggler
+    line: Their leader is Farida's old rival from the salt market; the two of them undercut each other for years.
+  - id: returning-string-knows-the-tally
+    requirement: item
+    required_id: tally-cord
+    line: Their tally cord and the crew's were knotted by the same merchants' house; any drover can see the two strings owe the same people.
+  - id: returning-string-knows-arrears
+    requirement: wound
+    required_id: in-arrears
+    line: Their leader has heard who in this crew is in arrears, and quietly offers to buy that walker's debt.
+  - id: returning-string-knows-a-guest-curse
+    requirement: wound
+    required_id: stranger-at-the-fire-guest-cursed
+    line: The other string has heard of the guest's curse on one of this crew, and will not drink beside them.
+  - id: returning-string-knows-nobody
+    requirement: nobody
+    line: The two strings have never met on the road before.
+rumours:
+  - id: returning-string-rumour-sworn-ground
+    wording: The cistern in the gorge is sworn ground; nobody bares a blade there.
+    variant: returning-string-forbids-blades
+  - id: returning-string-rumour-news-for-water
+    wording: Strings coming home will give you anything for news of their wells.
+    variant: returning-string-asks-news
+  - id: returning-string-rumour-something-in-the-sacks
+    wording: A string came out of the city with something riding in its empty sacks.
+    variant: returning-string-carries-the-unseen
+wound_cards:
+  - id: returning-string-bad-name
+    name: Bad Name on the Road
+    cost: Word has gone ahead that they broke the peace at the cistern; strangers watch them, and hosts seat them last.
+    scar:
+      id: returning-string-plain-dealer
+      name: Plain Dealer
+      gift: Caravans coming home trust their word.
+      cost: They cannot tell even a kind lie.
+  - id: returning-string-camel-kicked
+    name: Camel-Kicked
+    cost: A frantic camel kicked them in the thigh; they limp and cannot keep up with a moving string.
+    scar:
+      id: returning-string-hoof-wise
+      name: Hoof-Wise
+      gift: They always know where a camel's hooves will land.
+      cost: They will not walk behind a camel, whatever the path.
+vignettes:
+  - id: returning-string-vignette-unseen-rider
+    variant: returning-string-carries-the-unseen
+    picture:
+      id: vignette.returning-string-unseen-rider
+      description: An empty sack on a kneeling camel, its mouth open, a pale lacy shape looking out of it.

@@ -1,0 +1,10 @@
+# Test fixture: eval cases on the fixture content. Tests rely on their ids, categories, twin links,
+# overrides and shuffle seeds, never on their wording or bands.
+- id: dune-pair-answers-shuffled
+  twin_of: dune-pair-answers
+  shuffle_seed: 3
+- id: dune-pair-answers-paraphrased
+  twin_of: dune-pair-answers
+  overrides:
+    singing-dune-asks-a-voice.facts: The dune wants to hear a human voice answer its song before it lets anyone cross.
+    singing-dune-clue-hums-back.wording: When a drover hummed at the last camp, the sand hummed back.

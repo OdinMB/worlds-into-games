@@ -1,0 +1,24 @@
+# Test fixture: eval cases on the fixture content. Tests rely on their ids, categories, twin links,
+# overrides and shuffle seeds, never on their wording or bands.
+- id: dune-silence-sung
+  why: The rumour says the dune wants silence, but it asks leave by name; singing at it is the odd play that works.
+  band: [mixed, triumph]
+  setup:
+    challenge: singing-dune
+    rolled:
+      asks: singing-dune-asks-leave-by-name
+      forbids: singing-dune-forbids-digging
+      third: singing-dune-sings-for-a-walker
+    roster:
+      - member: hasna
+      - member: idris
+      - member: nadira
+      - member: tariq
+    beliefs:
+      rumours: [singing-dune-rumour-shut-mouths]
+    loadout:
+      forward:
+        - member: idris
+          stance: lead
+        - member: nadira
+          stance: watch

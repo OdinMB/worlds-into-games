@@ -1,0 +1,83 @@
+# Test fixture: throwaway wording in the Salt Caravan's voice. Tests rely on its ids and its
+# structure, never on its words. Each forbids line in the fixture challenges has a trait cost here
+# that could cross it (Idris whistles, Nadira tests scales, Tariq runs).
+- id: hasna
+  name: Hasna
+  old_trade: camel driver
+  traits:
+    - id: hasna-beast-speaker
+      name: Beast-Speaker
+      gift: Camels and dogs do what she asks of them, even in a panic.
+      cost: She puts the animals before any person, the crew included.
+    - id: hasna-light-sleeper
+      name: Light Sleeper
+      gift: She wakes at any sound in the night.
+      cost: Short of sleep, she snaps at anyone who speaks to her.
+  history: She has driven salt for twenty crossings and still owes for her mother's last cargo.
+  bonds:
+    - member: nadira
+      line: They have shared a tent on three crossings and trust each other's water.
+  picture:
+    id: crew.hasna
+    description: A tall woman with a crooked camel stick, a long headcloth trailing behind her.
+- id: idris
+  name: Idris
+  old_trade: market crier
+  traits:
+    - id: idris-sweet-tongue
+      name: Sweet Tongue
+      gift: His verses sweeten any bargain and soften any host.
+      cost: He cannot let a riddle or an insult go unanswered.
+    - id: idris-work-song
+      name: Work-Song
+      gift: His work-songs keep the drovers in step for hours.
+      cost: He whistles without noticing, day or night.
+  history: He cried salt prices in the city market until his own debts sent him out on the road.
+  grudges:
+    - member: tariq
+      line: Tariq once weighed his share short, and Idris has not forgotten.
+  picture:
+    id: crew.idris
+    description: A narrow man with a lute on his back and one hand raised mid-verse.
+- id: nadira
+  name: Nadira
+  old_trade: well-diviner
+  traits:
+    - id: nadira-water-kin
+      name: Water-Kin
+      gift: She finds water under any ground.
+      cost: The unseen of the wells know her as one of their own and want her back.
+    - id: nadira-light-fingers
+      name: Light Fingers
+      gift: Her hands are quick with knots, ropes and buckles.
+      cost: She cannot leave a set of scales alone; she always tests them with a thumb.
+  history: She was found as a child beside a dry well that filled again the morning after.
+  bonds:
+    - member: hasna
+      line: Hasna taught her to ride and has never asked for anything back.
+  picture:
+    id: crew.nadira
+    description: A small woman holding a forked divining rod out before her.
+- id: tariq
+  name: Tariq
+  old_trade: salt weigher
+  traits:
+    - id: tariq-true-weight
+      name: True Weight
+      gift: He can weigh anything by hand, to the grain.
+      cost: He will not let a short weight pass, even when it is in a host's favour.
+    - id: tariq-quick-feet
+      name: Quick Feet
+      gift: He is the fastest runner in the caravan.
+      cost: When he is frightened, he runs.
+    - id: tariq-deep-in-debt
+      name: Deep in Debt
+      gift: He knows every money-lender and debt-keeper on the road.
+      cost: He owes more than his share will pay, and anyone who keeps accounts can call it in.
+  history: He weighed salt at the pans for the merchants until they weighed his debts and found him owing.
+  bonds:
+    - member: idris
+      line: He thinks Idris is the only one who makes the road bearable.
+  picture:
+    id: crew.tariq
+    description: A broad man with a balance beam across his shoulders, a weight hanging from each end.

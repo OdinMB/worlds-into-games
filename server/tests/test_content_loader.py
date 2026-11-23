@@ -1,0 +1,394 @@
+"""Loading a setting's content: the fixture loads with every piece reachable by its bare id, and
+every way of breaking a setting is refused with the file and the place inside it."""
+
+import shutil
+from collections.abc import Callable, Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, ContentError, load_content
+
+FIXTURE = Path(__file__).parent / "fixtures" / "content"
+BROKER = "challenges/salt-pan-broker.yaml"
+DUNE = "challenges/singing-dune.yaml"
+
+# Parsed YAML is untyped by nature.
+Yaml = Any
+Change = Callable[[Path], None]
+
+
+@pytest.fixture
+def setting(tmp_path: Path) -> Path:
+    """A writable copy of the fixture setting."""
+    root = tmp_path / "setting"
+    shutil.copytree(FIXTURE, root)
+    return root
+
+
+def in_yaml(name: str, change: Callable[[Yaml], None]) -> Change:
+    def apply(root: Path) -> None:
+        path = root / name
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        change(data)
+        path.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True), "utf-8")
+
+    return apply
+
+
+def put(*keys: str | int, value: object) -> Callable[[Yaml], None]:
+    def change(data: Yaml) -> None:
+        *parents, last = keys
+        for key in parents:
+            data = data[key]
+        data[last] = value
+
+    return change
+
+
+def drop(*keys: str | int) -> Callable[[Yaml], None]:
+    def change(data: Yaml) -> None:
+        *parents, last = keys
+        for key in parents:
+            data = data[key]
+        del data[last]
+
+    return change
+
+
+def write(name: str, text: str) -> Change:
+    def apply(root: Path) -> None:
+        (root / name).write_text(text, encoding="utf-8")
+
+    return apply
+
+
+def delete(name: str) -> Change:
+    return lambda root: (root / name).unlink()
+
+
+def refusal(root: Path) -> ContentError:
+    with pytest.raises(ContentError) as caught:
+        load_content(root)
+    return caught.value
+
+
+def places(error: ContentError) -> set[tuple[str, str]]:
+    return {(problem.file, problem.path) for problem in error.problems}
+
+
+def ids_in(data: Yaml, *, in_picture: bool = False) -> Iterator[str]:
+    """Every content id in parsed YAML: the `id` of any mapping not under a `picture` key."""
+    if isinstance(data, dict):
+        if "id" in data and not in_picture:
+            yield data["id"]
+        for key, value in data.items():
+            yield from ids_in(value, in_picture=key == "picture")
+    elif isinstance(data, list):
+        for value in data:
+            yield from ids_in(value)
+
+
+def pictures_in(data: Yaml) -> Iterator[tuple[str, str]]:
+    """Every (picture id, description) in parsed YAML: the mappings under a `picture` key."""
+    if isinstance(data, dict):
+        for key, value in data.items():
+            if key == "picture":
+                yield value["id"], value["description"]
+            else:
+                yield from pictures_in(value)
+    elif isinstance(data, list):
+        for value in data:
+            yield from pictures_in(value)
+
+
+def fixture_yaml() -> list[Yaml]:
+    return [yaml.safe_load(path.read_text(encoding="utf-8")) for path in FIXTURE.rglob("*.yaml")]
+
+
+# --- the fixture loads ---------------------------------------------------------------------------
+
+
+def test_every_id_in_the_files_is_found_by_its_bare_id() -> None:
+    content = load_content(FIXTURE)
+    ids = [piece_id for data in fixture_yaml() for piece_id in ids_in(data)]
+    assert len(ids) > 50
+    for piece_id in ids:
+        assert content.get(piece_id).id == piece_id
+
+
+def test_kind_lookups_hold_the_pieces_nested_in_challenges_crew_and_wound_cards() -> None:
+    content = load_content(FIXTURE)
+    assert set(content.challenges) == {path.stem for path in (FIXTURE / "challenges").iterdir()}
+    for challenge in content.challenges.values():
+        variants = [
+            variant
+            for slot in (challenge.asks, challenge.forbids, challenge.third)
+            for variant in slot.variants
+        ]
+        assert all(content.variants[variant.id] == variant for variant in variants)
+        assert all(content.clues[clue.id] == clue for v in variants for clue in v.clues)
+        assert all(content.hooks[hook.id] == hook for hook in challenge.hooks)
+        assert all(content.rumours[rumour.id] == rumour for rumour in challenge.rumours)
+        assert all(content.vignettes[vignette.id] == vignette for vignette in challenge.vignettes)
+        assert all(content.wound_cards[card.id] == card for card in challenge.wound_cards)
+    crew_traits = {trait.id for member in content.crew.values() for trait in member.traits}
+    scars = {card.scar.id for card in content.wound_cards.values()}
+    assert set(content.traits) == crew_traits | scars
+
+
+def test_owner_of_names_the_piece_each_piece_sits_in() -> None:
+    content = load_content(FIXTURE)
+    assert content.challenges
+    assert content.crew
+    for challenge in content.challenges.values():
+        variant = challenge.forbids.variants[1]
+        card = challenge.wound_cards[0]
+        assert content.owner_of(challenge.id) is None
+        assert content.owner_of(variant.id) == challenge.id
+        assert content.owner_of(variant.clues[0].id) == variant.id
+        assert content.owner_of(challenge.rumours[0].id) == challenge.id
+        assert content.owner_of(card.id) == challenge.id
+        assert content.owner_of(card.scar.id) == card.id
+    for member in content.crew.values():
+        assert content.owner_of(member.id) is None
+        assert content.owner_of(member.traits[-1].id) == member.id
+
+
+def test_generic_wound_cards_are_the_consequence_files_and_leave_out_the_challenges() -> None:
+    content = load_content(FIXTURE)
+    consequences = yaml.safe_load((FIXTURE / "consequences.yaml").read_text(encoding="utf-8"))
+    challenge_cards = {
+        card.id for challenge in content.challenges.values() for card in challenge.wound_cards
+    }
+    assert set(content.generic_wound_cards) == {card["id"] for card in consequences["wound_cards"]}
+    assert challenge_cards
+    assert not challenge_cards & set(content.generic_wound_cards)
+    assert set(content.wound_cards) == challenge_cards | set(content.generic_wound_cards)
+
+
+def test_every_picture_in_the_files_is_found_by_its_picture_id() -> None:
+    content = load_content(FIXTURE)
+    pictures = dict(picture for data in fixture_yaml() for picture in pictures_in(data))
+    assert len(pictures) > 15
+    assert {
+        picture_id: picture.description for picture_id, picture in content.pictures.items()
+    } == pictures
+
+
+def test_an_unknown_id_is_a_key_error_naming_it() -> None:
+    content = load_content(FIXTURE)
+    with pytest.raises(KeyError, match="no-such-piece"):
+        content.get("no-such-piece")
+
+
+def test_content_hash_follows_the_files_bytes(setting: Path) -> None:
+    original = load_content(FIXTURE).content_hash()
+    assert load_content(setting).content_hash() == original
+
+    stances = setting / "stances.yaml"
+    before = stances.read_bytes()
+    stances.write_bytes(before.replace(b"goes first", b"walks first"))
+    assert stances.read_bytes() != before
+    assert load_content(setting).content_hash() != original
+
+
+# --- a broken setting is refused ------------------------------------------------------------------
+
+BROKEN = [
+    pytest.param(
+        in_yaml(BROKER, drop("forbids", "variants", 2)),
+        BROKER,
+        "forbids.variants",
+        id="slot-with-two-variants",
+    ),
+    pytest.param(
+        in_yaml(BROKER, drop("condition_notes", "state")),
+        BROKER,
+        "condition_notes",
+        id="missing-condition-family-note",
+    ),
+    pytest.param(
+        in_yaml(BROKER, put("hooks", 0, "required_id", value="no-such-trait")),
+        BROKER,
+        "hooks[0].required_id",
+        id="hook-needs-a-trait-nobody-has",
+    ),
+    pytest.param(
+        in_yaml(BROKER, put("hooks", 1, "required_id", value="hasna-beast-speaker")),
+        BROKER,
+        "hooks[1].required_id",
+        id="hook-needs-an-item-but-names-a-trait",
+    ),
+    pytest.param(
+        in_yaml(DUNE, put("hooks", 0, "required_id", value="no-such-wound")),
+        DUNE,
+        "hooks[0].required_id",
+        id="hook-needs-a-wound-card-that-does-not-exist",
+    ),
+    pytest.param(
+        in_yaml(BROKER, put("hooks", 2, "required_id", value="hasna")),
+        BROKER,
+        "hooks[2]",
+        id="nobody-hook-names-someone",
+    ),
+    pytest.param(
+        in_yaml(BROKER, drop("hooks", 0, "required_id")),
+        BROKER,
+        "hooks[0]",
+        id="trait-hook-names-no-trait",
+    ),
+    pytest.param(
+        in_yaml(BROKER, put("rumours", 0, "variant", value="no-such-variant")),
+        BROKER,
+        "rumours[0].variant",
+        id="rumour-points-at-nothing",
+    ),
+    pytest.param(
+        in_yaml(BROKER, put("rumours", 0, "variant", value="singing-dune-asks-silence")),
+        BROKER,
+        "rumours[0].variant",
+        id="rumour-points-at-another-challenges-variant",
+    ),
+    pytest.param(
+        in_yaml(DUNE, put("vignettes", 0, "variant", value="no-such-variant")),
+        DUNE,
+        "vignettes[0].variant",
+        id="vignette-points-at-nothing",
+    ),
+    pytest.param(
+        in_yaml("crew.yaml", put(0, "bonds", 0, "member", value="no-such-member")),
+        "crew.yaml",
+        "[0].bonds[0].member",
+        id="bond-points-at-nobody",
+    ),
+    pytest.param(
+        in_yaml("crew.yaml", put(1, "grudges", 0, "member", value="no-such-member")),
+        "crew.yaml",
+        "[1].grudges[0].member",
+        id="grudge-points-at-nobody",
+    ),
+    pytest.param(
+        in_yaml("crew.yaml", put(1, "favourite_song", value="The Long Road")),
+        "crew.yaml",
+        "[1].favourite_song",
+        id="unknown-field",
+    ),
+    pytest.param(
+        in_yaml(BROKER, put("asks", "variants", 0, "hint", value="Bring salt.")),
+        BROKER,
+        "asks.variants[0].hint",
+        id="unknown-field-deep-in-a-challenge",
+    ),
+    pytest.param(
+        in_yaml("items.yaml", put(1, "picture", "id", value="item.iron-needle")),
+        "items.yaml",
+        "[1].picture.id",
+        id="picture-id-used-twice",
+    ),
+    pytest.param(
+        in_yaml("crew.yaml", put(0, "picture", "id", value="item.hasna")),
+        "crew.yaml",
+        "[0].picture",
+        id="picture-outside-its-kinds-namespace",
+    ),
+    pytest.param(
+        in_yaml("stances.yaml", put(4, "id", value="Slip_Past")),
+        "stances.yaml",
+        "[4].id",
+        id="id-not-kebab-case",
+    ),
+    pytest.param(
+        in_yaml(DUNE, put("id", value="humming-dune")),
+        DUNE,
+        "id",
+        id="challenge-file-not-named-after-its-id",
+    ),
+    pytest.param(write("moods.yaml", "- id: [unclosed\n"), "moods.yaml", "", id="not-yaml"),
+    pytest.param(
+        write("customs.yaml", "name: We pour the first water\n"),
+        "customs.yaml",
+        "",
+        id="list-file-holding-a-mapping",
+    ),
+    pytest.param(delete("rites.yaml"), "rites.yaml", "", id="missing-file"),
+    pytest.param(write("notes.yaml", "[]\n"), "notes.yaml", "", id="unknown-file"),
+]
+
+
+@pytest.mark.parametrize(("change", "file", "path"), BROKEN)
+def test_a_broken_setting_is_refused_naming_the_file_and_the_place(
+    setting: Path, change: Change, file: str, path: str
+) -> None:
+    change(setting)
+    error = refusal(setting)
+    assert places(error) == {(file, path)}
+    assert file in str(error)
+
+
+@pytest.mark.parametrize(
+    ("change", "place", "first_place"),
+    [
+        pytest.param(
+            in_yaml("items.yaml", put(0, "id", value="hasna-beast-speaker")),
+            ("items.yaml", "[0].id"),
+            ("crew.yaml", "[0].traits[0]"),
+            id="item-and-crew-trait",
+        ),
+        pytest.param(
+            in_yaml("stances.yaml", put(0, "id", value="singing-dune-clue-salt-crust")),
+            ("stances.yaml", "[0].id"),
+            (DUNE, "third.variants[0].clues[0]"),
+            id="stance-and-clue",
+        ),
+        pytest.param(
+            in_yaml(BROKER, put("rumours", 0, "id", value="rasping-voice")),
+            ("consequences.yaml", "wound_cards[0].scar.id"),
+            (BROKER, "rumours[0]"),
+            id="rumour-and-scar",
+        ),
+    ],
+)
+def test_an_id_used_by_two_kinds_is_refused_naming_both_places(
+    setting: Path, change: Change, place: tuple[str, str], first_place: tuple[str, str]
+) -> None:
+    change(setting)
+    error = refusal(setting)
+    assert places(error) == {place}
+    message = error.problems[0].message
+    assert first_place[0] in message
+    assert first_place[1] in message
+
+
+def test_shape_problems_in_several_files_are_reported_together(setting: Path) -> None:
+    in_yaml("crew.yaml", put(1, "favourite_song", value="The Long Road"))(setting)
+    in_yaml(DUNE, drop("asks", "variants", 0))(setting)
+    error = refusal(setting)
+    assert places(error) == {("crew.yaml", "[1].favourite_song"), (DUNE, "asks.variants")}
+    assert "crew.yaml" in str(error)
+    assert DUNE in str(error)
+
+
+def test_reference_problems_of_different_rules_are_reported_together(setting: Path) -> None:
+    in_yaml("items.yaml", put(0, "id", value="hasna-beast-speaker"))(setting)
+    in_yaml(BROKER, put("rumours", 0, "variant", value="no-such-variant"))(setting)
+    in_yaml("crew.yaml", put(0, "bonds", 0, "member", value="no-such-member"))(setting)
+    error = refusal(setting)
+    assert places(error) == {
+        ("items.yaml", "[0].id"),
+        (BROKER, "rumours[0].variant"),
+        ("crew.yaml", "[0].bonds[0].member"),
+    }
+
+
+# --- the shipped setting --------------------------------------------------------------------------
+
+
+@pytest.mark.skipif(
+    not DEFAULT_SETTING_DIR.exists(),
+    reason="the draft Salt Caravan content is written in a later phase of the bake-off plan",
+)
+def test_the_shipped_setting_loads() -> None:
+    assert load_content(DEFAULT_SETTING_DIR).challenges

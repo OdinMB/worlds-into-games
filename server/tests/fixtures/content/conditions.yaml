@@ -1,0 +1,23 @@
+# Test fixture: throwaway wording in the Salt Caravan's voice. Tests rely on its ids and its
+# structure, never on its words. Two conditions share the weather and hour families, so a setup
+# can name two of one family.
+- id: hot-wind
+  family: weather
+  name: Hot Wind
+  description: A dry wind off the pan, with sand in every fold of cloth.
+- id: still-air
+  family: weather
+  name: Still Air
+  description: Not a breath of wind, and every sound carries.
+- id: deep-night
+  family: hour
+  name: Deep Night
+  description: The hours after the moon is down, when only the stars give light.
+- id: first-light
+  family: hour
+  name: First Light
+  description: The grey hour before sunrise, cold enough to see breath.
+- id: someone-went-ahead
+  family: state
+  name: Someone Went Ahead
+  description: A walker from another caravan went this way a little earlier and did not come back.

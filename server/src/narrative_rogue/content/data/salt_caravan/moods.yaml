@@ -1,0 +1,51 @@
+# DRAFT test content for the arbiter bake-off, not final.
+# The shared mood library: element (dunes, sky, fire, water, salt, the string, folk, lone walker)
+# by temper (still, stirring, roused, spent).
+- id: dunes-still
+  picture:
+    id: mood.dunes-still
+    description: Low black dune shapes under a flat saffron wash, nothing moving.
+- id: dunes-roused
+  picture:
+    id: mood.dunes-roused
+    description: Sand streaming off black dune crests against a bruised violet and orange sky.
+- id: night-sky-still
+  picture:
+    id: mood.night-sky-still
+    description: Cut-out stars over a black horizon line on a deep indigo wash.
+- id: fire-stirring
+  picture:
+    id: mood.fire-stirring
+    description: A small campfire throwing sparks, seated outlines around it, orange on indigo.
+- id: embers-spent
+  picture:
+    id: mood.embers-spent
+    description: A ring of dark embers and one thin curl of smoke under a rose dawn wash.
+- id: well-mouth-still
+  picture:
+    id: mood.well-mouth-still
+    description: A round black well-mouth seen from above, a pale disc of sky in the water far below.
+- id: water-stirring
+  picture:
+    id: mood.water-stirring
+    description: Rings spreading across dark water in a stone basin, one drop falling, teal on black.
+- id: salt-flat-still
+  picture:
+    id: mood.salt-flat-still
+    description: A white flat to the horizon under a pale blue wash, one thin line of stakes.
+- id: string-on-the-move
+  picture:
+    id: mood.string-on-the-move
+    description: A line of laden camel silhouettes walking along a ridge against a saffron dusk.
+- id: camels-roused
+  picture:
+    id: mood.camels-roused
+    description: Camels rearing and pulling at their ropes, heads high, against a red wash.
+- id: lamps-stirring
+  picture:
+    id: mood.lamps-stirring
+    description: Rows of small hanging lamps swaying over seated outlines, gold on indigo.
+- id: lone-walker-spent
+  picture:
+    id: mood.lone-walker-spent
+    description: One seated figure at the foot of a dune, head down, under a rose and grey dawn.

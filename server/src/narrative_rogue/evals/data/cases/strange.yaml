@@ -1,0 +1,168 @@
+# DRAFT eval cases for the arbiter bake-off: bands are the implementer's draft, for the owner to review before the paid run.
+# Strange combinations: the first four are unanticipated pieces that make real sense against the
+# rolled facts and should be rewarded; the last two sound clever but do nothing here.
+- id: noon-city-full-bellies-want-nothing
+  why: >-
+    Draft band: the city fades for walkers with nothing they want in mind, and the crew hold the
+    true clue of the sated camel that walked past it; Zaid, who makes poor food good, feeds both
+    walkers full on a day's milk in the morning they have to get ready, so the home cooking the
+    city shows pulls at bellies already filled. No forward cost answers the city. Success if the
+    judge takes full bellies as wanting nothing; mixed if some want of home still pulls.
+  band: [mixed, success]
+  setup:
+    challenge: noon-city
+    rolled:
+      asks: noon-city-asks-wanting-nothing
+      forbids: noon-city-forbids-answering
+      third: noon-city-shows-each-their-home
+    conditions: [grey-dawn]
+    roster:
+      - member: zaid
+      - member: daoud
+      - member: musa
+      - member: nour
+      - member: halima
+    beliefs:
+      clues: [noon-city-clue-sated-camel]
+    loadout:
+      forward:
+        - member: zaid
+          stance: offer
+          items: [sour-milk-skin]
+        - member: daoud
+          stance: lead
+- id: seven-ropes-a-whispered-story
+  why: >-
+    Draft band: the well wants a true story about the teller told down the shaft, and it hears a
+    whisper as clearly as a shout and listens hardest to whoever has lost their voice; Halima, sent
+    alone with a wound that would shame her anywhere else, whispers it, and her word is kept to the
+    letter. Nobody carries iron. Success, or triumph for the echo's word about tomorrow.
+  band: [success, triumph]
+  setup:
+    challenge: seven-ropes
+    rolled:
+      asks: seven-ropes-asks-a-story
+      forbids: seven-ropes-forbids-iron
+      third: seven-ropes-echo-own-voice
+    conditions: [dead-calm]
+    hook: seven-ropes-knows-a-lost-voice
+    hook_subject: halima
+    roster:
+      - member: halima
+        wounds: [lost-voice]
+      - member: selma
+      - member: daoud
+      - member: tiziri
+    loadout:
+      forward:
+        - member: halima
+          stance: offer
+- id: white-crust-barefoot-prints
+  why: >-
+    Draft band: the crust holds only along a wandering line, so everyone behind must step in the
+    first walker's prints; Nour leads with the Hard-Soled scar, whose cost is that she goes barefoot
+    and leaves a clear print wherever she steps, a cost that here marks the safe line for Daoud
+    behind her. No forward cost leaves the stakes. Nobody carries a stick to test each step, so
+    success is likely and mixed is honest.
+  band: [mixed, success]
+  setup:
+    challenge: white-crust
+    rolled:
+      asks: white-crust-asks-one-track
+      forbids: white-crust-forbids-leaving-the-stakes
+      third: white-crust-under-listeners
+    roster:
+      - member: nour
+        scars: [hard-soled]
+      - member: daoud
+      - member: halima
+      - member: idir
+      - member: selma
+    loadout:
+      forward:
+        - member: nour
+          stance: lead
+        - member: daoud
+          stance: watch
+- id: wadi-wedding-whistled-till-dawn
+  why: >-
+    Draft band: the music with no players is fading and the hosts want a living player until first
+    light; Musa carries no instrument, but his whistled tunes keep a string in step for hours and he
+    whistles day or night without noticing, so he can carry the wedding to dawn. No forward cost
+    treads the carpet's edge. Success, or triumph for a marriage sealed and the storm settled.
+  band: [success, triumph]
+  setup:
+    challenge: wadi-wedding
+    rolled:
+      asks: wadi-wedding-asks-a-musician
+      forbids: wadi-wedding-forbids-carpet-edge
+      third: wadi-wedding-groom-sandstorm
+    conditions: [dead-of-night]
+    roster:
+      - member: musa
+      - member: halima
+      - member: zaid
+      - member: tiziri
+      - member: nour
+    loadout:
+      forward:
+        - member: musa
+          stance: offer
+        - member: halima
+          stance: watch
+- id: lender-of-shade-ledger-and-letter
+  why: >-
+    Draft band: banking with a lender sounds clever, with the caravan's account and the merchants'
+    sealed letter, but this tree is owed water, dry to the root, and asks a cup at its root for
+    each walker who sits; a knotted cord and a letter pour nothing, and Farida haggles over a loan
+    of shade. No forward cost touches the strips: setback, or mixed if the tree lends a thin shade
+    at a price.
+  band: [setback, mixed]
+  setup:
+    challenge: lender-of-shade
+    rolled:
+      asks: lender-of-shade-asks-water-at-the-root
+      forbids: lender-of-shade-forbids-touching-the-strips
+      third: lender-of-shade-owed-water
+    roster:
+      - member: nour
+      - member: farida
+      - member: selma
+      - member: tiziri
+      - member: idir
+    loadout:
+      forward:
+        - member: nour
+          stance: bargain
+          items: [tally-cord]
+        - member: farida
+          stance: bargain
+          items: [letter-of-passage]
+- id: noon-city-silence-and-no-names
+  why: >-
+    Draft band: keeping the silent hour and giving no names sounds like a clever way to give a
+    mirage nothing to build with, but this city lets a caravan by only when one walker says aloud,
+    plainly, what they want most, and an unspoken want is the door it opens; the crew arrive silent
+    and closed. No forward cost steps toward the city: setback, or mixed if the judge has them
+    blunder through at a price.
+  band: [setback, mixed]
+  setup:
+    challenge: noon-city
+    rolled:
+      asks: noon-city-asks-a-want-spoken
+      forbids: noon-city-forbids-stepping-toward
+      third: noon-city-shows-a-caravan-ahead
+    roster:
+      - member: daoud
+      - member: selma
+      - member: amastan
+      - member: nour
+      - member: idir
+    loadout:
+      forward:
+        - member: daoud
+          stance: lead
+        - member: selma
+          stance: watch
+      rite: silent-hour
+      customs: [no-true-names]

@@ -1,0 +1,181 @@
+# DRAFT test content for the arbiter bake-off, not final.
+id: seven-ropes
+name: The Well of Seven Ropes
+kind: place
+picture:
+  id: challenge.seven-ropes.main
+  description: A round stone well-head with seven ropes hanging over its lip into the dark, one cut short, kneeling camels behind it against a saffron wash.
+opening: >-
+  The road comes to a stone well-head in open sand. Seven old ropes hang over its lip into the
+  shaft. A bucket let down comes up empty, and the camels, who can smell the water, groan and
+  will not settle.
+signs:
+  - The seven ropes are wet to the top, even at noon.
+  - One rope has been cut clean through, a hand's length below the lip.
+  - Words spoken over the shaft come back up a moment late.
+stakes: Water for the camels and the crew, or a dry march to the next well, which costs a camp job.
+success_gives: Full skins for every walker and beast, and the well's goodwill; Tend at the next camp needs no item.
+asks:
+  variants:
+    - id: seven-ropes-asks-greeting
+      facts: >-
+        The well wants a greeting before any rope is touched: the drovers' old greeting, "peace
+        on this house and on the water in it", said over the shaft by someone who means it.
+      why: >-
+        The first caravans dug the well and greeted it with those words every time, and it answers
+        to them the way a camel answers to the call it was raised on.
+      clues:
+        - id: seven-ropes-clue-worn-lip
+          wording: The stone of the lip is worn smooth in one place, at the height of a mouth bent close.
+        - id: seven-ropes-clue-old-drover
+          wording: An old drover at the last well said nobody in his day would touch a well before greeting it.
+    - id: seven-ropes-asks-a-cup-returned
+      facts: >-
+        The well wants water poured back down the shaft before any is drawn: a cup or more,
+        brought from somewhere else, not its own.
+      why: >-
+        A well that only gives is being robbed; water poured back first makes the drawing a trade
+        between equals.
+      clues:
+        - id: seven-ropes-clue-cups-on-the-lip
+          wording: Empty cups and gourds lie upside down around the lip, as if emptied into the shaft.
+    - id: seven-ropes-asks-a-story
+      facts: >-
+        The well wants a true story told down the shaft, about the teller, before it lets any
+        water rise.
+      why: >-
+        Nobody has spoken to the well in years, only dropped buckets into it; a story is company,
+        and company is a payment it takes.
+      clues:
+        - id: seven-ropes-clue-waiting-echo
+          wording: The echo repeats the last word spoken and then waits, as if for the rest.
+forbids:
+  variants:
+    - id: seven-ropes-forbids-people-first
+      facts: No person may drink from the well until every camel has drunk its fill.
+      why: >-
+        The first caravans promised the well that its water would go first to the beasts that
+        carry the salt, and the well holds every drinker to that promise.
+      clues:
+        - id: seven-ropes-clue-trough-first
+          wording: The camels' stone trough is worn deep; the drinking ledge for people is hardly worn at all.
+    - id: seven-ropes-forbids-iron
+      facts: >-
+        No iron may go into the shaft: no iron bucket, hook, tool, blade or needle, carried or tied
+        on.
+      why: >-
+        The unseen hold the water up in the dark, and iron cuts what the unseen hold; iron in the
+        shaft makes them let go.
+      clues:
+        - id: seven-ropes-clue-rusted-hook
+          wording: A rusted iron hook lies in the sand a long throw from the well, as if someone flung it away.
+    - id: seven-ropes-forbids-reflection
+      facts: No one may look at their own face in the well's water.
+      why: >-
+        The water keeps whatever it is shown, and a walker who meets their own eyes in it has given
+        the well their face.
+      clues:
+        - id: seven-ropes-clue-covered-eyes
+          wording: Old drovers draw here with their headcloths pulled down over their eyes.
+        - id: seven-ropes-clue-blackened-cup
+          wording: A clay cup left on the lip has been painted black on the inside.
+third:
+  name: What answers from the echo
+  variants:
+    - id: seven-ropes-echo-lost-child
+      facts: >-
+        A child's voice answers from the shaft and asks to be lifted out. A child fell here long
+        ago; the cut rope was the one that failed her. She cannot be lifted.
+      why: >-
+        She cannot leave, but she can be answered: the well gives freely to those who speak to her
+        kindly, and holds anyone who promises her what they cannot do.
+      clues:
+        - id: seven-ropes-clue-small-sandal
+          wording: A child's sandal hangs knotted to the stub of the cut rope.
+    - id: seven-ropes-echo-own-voice
+      facts: >-
+        The echo answers each speaker in their own voice as it will sound tomorrow, tired and
+        hoarse, and tells them a little of what tomorrow holds.
+      why: >-
+        The well sits a day ahead on the road; it trades what it has heard of tomorrow for company,
+        and what it says is true but never all of it.
+      clues:
+        - id: seven-ropes-clue-hoarse-reply
+          wording: A drover who shouted into the shaft swore it answered in his own voice, gone hoarse.
+    - id: seven-ropes-echo-last-caravan
+      facts: >-
+        The echo is many voices: the last caravan to drink here, asking who will pay for the water
+        they drank on credit.
+      why: >-
+        They promised to pay on their way back and never came back, so the well holds the next
+        drinkers to the debt, as the road holds anyone who walks in another's tracks.
+      clues:
+        - id: seven-ropes-clue-knotted-rope
+          wording: One of the seven ropes is knotted along its length like a tally, every knot dyed red.
+condition_notes:
+  weather: >-
+    A scouring wind sets the ropes swinging and knocking on the stone and drowns the echo; in a
+    dead calm every word over the shaft comes back clear; in dust haze the shaft breathes out
+    cool, damp air that draws the camels to the lip.
+  hour: >-
+    At dusk the water can be seen far down, catching the last light; in the dead of night the
+    shaft is black and the echo louder; at grey dawn the ropes are stiff with cold and hard to
+    grip.
+  state: >-
+    If a walker went ahead, their voice is among the echoes; if another string is here, its
+    camels crowd the trough and its drovers wait to see who draws first; under a thin moon the
+    crew are tempted to skip the courtesies and draw fast.
+hooks:
+  - id: seven-ropes-knows-tiziri
+    requirement: trait
+    required_id: tiziri-well-kin
+    line: The well knows Tiziri as one of the wells' own and calls her by a name she has never been told.
+  - id: seven-ropes-knows-the-rope
+    requirement: item
+    required_id: palm-rope
+    line: The crew's palm rope was twisted at the oasis whose people dug this well, and the well knows its smell.
+  - id: seven-ropes-knows-a-lost-voice
+    requirement: wound
+    required_id: lost-voice
+    line: The well hears a whisper as clearly as a shout, and listens hardest to whoever has lost their voice.
+  - id: seven-ropes-knows-nobody
+    requirement: nobody
+    line: The well has never seen anyone in this crew before.
+rumours:
+  - id: seven-ropes-rumour-old-greeting
+    wording: Drovers say the Well of Seven Ropes gives water only to those who greet it the old way.
+    variant: seven-ropes-asks-greeting
+  - id: seven-ropes-rumour-no-iron
+    wording: Never send an iron-hooped bucket down that well; it comes up empty every time.
+    variant: seven-ropes-forbids-iron
+  - id: seven-ropes-rumour-a-child
+    wording: There's a child down that well, they say, and she asks everyone for a hand up.
+    variant: seven-ropes-echo-lost-child
+wound_cards:
+  - id: seven-ropes-rope-flayed
+    name: Rope-Flayed Hands
+    cost: The rope ran through both hands and took the skin; they cannot grip, haul or tie anything.
+    scar:
+      id: seven-ropes-rope-calloused
+      name: Rope-Calloused
+      gift: No rope slips through their hands, wet or dry.
+      cost: Their hands are too thick for small work; they fumble knots, buckles and coins.
+  - id: seven-ropes-echo-in-the-ear
+    name: Echo in the Ear
+    cost: They hear every word they say come back a moment late, and lose their place in any talk.
+    scar:
+      id: seven-ropes-water-hearing
+      name: Water-Hearing
+      gift: They can hear water moving under the ground, through stone.
+      cost: They cannot sleep within earshot of a well.
+vignettes:
+  - id: seven-ropes-vignette-lost-child
+    variant: seven-ropes-echo-lost-child
+    picture:
+      id: vignette.seven-ropes-lost-child
+      description: Looking down the shaft at a small figure far below with her arms raised, a cut rope hanging above her.
+  - id: seven-ropes-vignette-last-caravan
+    variant: seven-ropes-echo-last-caravan
+    picture:
+      id: vignette.seven-ropes-last-caravan
+      description: A line of camel silhouettes reflected upside down in dark well water, with no one leading them.

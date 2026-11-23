@@ -1,0 +1,173 @@
+# DRAFT test content for the arbiter bake-off, not final.
+id: noon-city
+name: The City at Noon
+kind: phenomenon
+picture:
+  id: challenge.noon-city.main
+  description: The outline of a walled city with an open gate floating above a white-hot gravel flat, a camel string small in the foreground.
+opening: >-
+  At noon on the gravel flat the city appears ahead: its walls, its gate standing open, the salt
+  market under its awnings, days before the caravan could reach it. The camels lift their heads
+  and pull toward it.
+signs:
+  - However long the caravan walks, the city stays exactly as far away.
+  - No two walkers describe its gate the same way.
+  - Its shadow falls toward the sun.
+stakes: Keep to the road through the noon hours, or wander after the city and lose a day finding the road again, which costs a camp job.
+success_gives: From the mirage's edge the crew see the true road ahead; one part of the next challenge is turned face-up.
+asks:
+  variants:
+    - id: noon-city-asks-wanting-nothing
+      facts: >-
+        The city fades for any walker who has nothing they want in mind as they walk: not water,
+        not home, not the end of the debt.
+      why: >-
+        A mirage is built out of wanting, and a walker who gives it nothing to build with sees only
+        gravel.
+      clues:
+        - id: noon-city-clue-sated-camel
+          wording: A camel that had just drunk its fill walked past the city without lifting its head.
+    - id: noon-city-asks-a-want-spoken
+      facts: >-
+        The city lets a caravan go by if one walker says aloud, plainly, what they want most, and
+        the others hear it.
+      why: >-
+        A want said aloud belongs to the whole crew and is carried by all of them; an unspoken one
+        is a door the city can open.
+      clues:
+        - id: noon-city-clue-shouted-wishes
+          wording: Old drovers cross this flat shouting what they want at the sky, then laughing at each other.
+    - id: noon-city-asks-led-by-camels
+      facts: >-
+        The safe way through is to walk the noon hours with eyes covered, roped together, and let
+        the camels lead.
+      why: >-
+        Camels see the mirage but want nothing in it; they follow the smell of the road, which the
+        city cannot fake.
+      clues:
+        - id: noon-city-clue-blind-string
+          wording: A string came off the flat yesterday with every drover's headcloth pulled down over his eyes.
+forbids:
+  variants:
+    - id: noon-city-forbids-stepping-toward
+      facts: No one may take a single step off the road toward the city.
+      why: >-
+        Each step toward a mirage is a step agreed to; the city counts it as a promise to arrive,
+        and the unseen hold walkers to their promises.
+      clues:
+        - id: noon-city-clue-turning-tracks
+          wording: Old tracks leave the road toward where the city stands and never come back to it.
+    - id: noon-city-forbids-answering
+      facts: >-
+        No one may call out to the city, or answer anything that calls from it, by word, song or
+        wave.
+      why: Calls from the city are invitations from the unseen, and an answer is an acceptance.
+      clues:
+        - id: noon-city-clue-hand-over-mouth
+          wording: A drover said he heard his name called from the city gate, and his partner clapped a hand over his mouth.
+    - id: noon-city-forbids-drinking
+      facts: No one may drink from the moment the city rises until it fades.
+      why: >-
+        The city is made of thirst; water drunk in its sight is drunk from its fountains, and
+        whoever drinks there is its guest.
+      clues:
+        - id: noon-city-clue-knotted-skins
+          wording: The water-skins of a string that crossed here were tied shut with knots that take a long time to open.
+third:
+  name: What the city shows
+  variants:
+    - id: noon-city-shows-the-debt-paid
+      facts: >-
+        The city shows its gate open and the merchants waiting under their awning with the
+        caravan's tally cut through: the debt paid, days early.
+      why: >-
+        It is built from the one want the whole crew share, so it pulls at everyone a little and at
+        nobody very hard.
+      clues:
+        - id: noon-city-clue-merchants-awning
+          wording: Everyone who has seen it here says the first thing they saw was the merchants' awning.
+    - id: noon-city-shows-each-their-home
+      facts: >-
+        The city shows each walker their own home: their door, the smell of the cooking, someone
+        waiting.
+      why: >-
+        Each walker's want is different, so the city opens a different gate for each, and pulls
+        hardest at whoever misses home most.
+      clues:
+        - id: noon-city-clue-green-or-blue
+          wording: Two drovers who saw it together quarrelled for a day over whether its gate was green or blue.
+    - id: noon-city-shows-a-caravan-ahead
+      facts: The city shows this caravan walking in through its gate a day ahead, with one walker fewer.
+      why: >-
+        A mirage shows what the crew fear as readily as what they want, and fear pulls as hard as
+        want.
+      clues:
+        - id: noon-city-clue-counted-twice
+          wording: A drover who saw his own string in the mirage counted it twice and would not say the number.
+condition_notes:
+  weather: >-
+    A scouring wind shakes the city like a reflection in a bucket and blows its market noise
+    toward the crew; in a dead calm the city is sharp enough to count its windows; in dust haze it
+    is only a bright glow, but its noise carries.
+  hour: >-
+    The city stands only through the noon hours. Arriving at dusk or by night, the crew hear its
+    market all night and meet it at the next noon, tired; arriving at grey dawn, they have the
+    morning to get ready.
+  state: >-
+    If a walker went ahead, their tracks turn off the road toward the city; if another string is
+    here, half its drovers have already started walking toward it; under a thin moon the gate it
+    shows is closing, and that pulls hardest of all.
+hooks:
+  - id: noon-city-knows-amastan
+    requirement: trait
+    required_id: amastan-star-reader
+    line: Amastan followed this city once, as a boy, and lost three days; it shows him the same gate it showed him then.
+  - id: noon-city-knows-the-mirror
+    requirement: item
+    required_id: brass-mirror
+    line: The crew's brass mirror was polished in the real city's market; held up toward the mirage, it shows a different gate from the one in front of them.
+  - id: noon-city-knows-the-sun-struck
+    requirement: wound
+    required_id: sun-struck
+    line: Whoever is sun-struck sees the city much closer than the others do, close enough to touch.
+  - id: noon-city-knows-nobody
+    requirement: nobody
+    line: The city has nothing of this crew's past to show; it works only with what they want today.
+rumours:
+  - id: noon-city-rumour-camels-tail
+    wording: Cover your eyes at noon on that flat and hold on to a camel's tail.
+    variant: noon-city-asks-led-by-camels
+  - id: noon-city-rumour-dont-drink
+    wording: Whatever you do on the gravel flat, don't drink while the city stands.
+    variant: noon-city-forbids-drinking
+  - id: noon-city-rumour-own-door
+    wording: The noon city shows every walker his own front door.
+    variant: noon-city-shows-each-their-home
+wound_cards:
+  - id: noon-city-half-there
+    name: Half There
+    cost: Part of them is still walking toward the city; they answer late and forget what they were told.
+    scar:
+      id: noon-city-true-horizon
+      name: True Horizon
+      gift: They can tell a real horizon from a false one at a glance.
+      cost: They trust nothing they see before noon has passed.
+  - id: noon-city-heartsick
+    name: Heartsick
+    cost: They want to go home so badly that they agree to any road that looks shorter.
+    scar:
+      id: noon-city-want-named
+      name: Want Named
+      gift: No mirage pulls at them any more.
+      cost: They say what they want aloud, whatever the company.
+vignettes:
+  - id: noon-city-vignette-caravan-ahead
+    variant: noon-city-shows-a-caravan-ahead
+    picture:
+      id: vignette.noon-city-caravan-ahead
+      description: A string of camel silhouettes walking into the floating city's gate, one rider fewer than the crew.
+  - id: noon-city-vignette-many-doors
+    variant: noon-city-shows-each-their-home
+    picture:
+      id: vignette.noon-city-many-doors
+      description: Several small doorways of different shapes floating in a row above the bright flat.
