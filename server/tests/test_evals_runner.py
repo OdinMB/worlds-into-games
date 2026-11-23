@@ -340,7 +340,7 @@ async def test_the_cap_stops_scheduling_new_calls_before_the_run_could_pass_it(
     limits = CallLimits(concurrency=concurrency, rpm=50, call_timeout_s=5.0, max_attempts=1)
 
     result = await run(
-        tmp_path, [ARMS["luna-low"], ARMS["luna-high"]], selected, guard=guard, repeats=3,
+        tmp_path, [ARMS["luna-low"], ARMS["luna-high"]], selected, guard=guard, repeats=6,
         limits=limits,
     )
 

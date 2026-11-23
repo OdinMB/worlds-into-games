@@ -50,8 +50,9 @@ __all__ = [
 ]
 
 # The cap on one episode's output tokens, reasoning included. Provisional until the bake-off sets
-# it from the longest output it measures.
-ARBITER_MAX_OUTPUT_TOKENS = 8000
+# it from the longest output it measures. Raised from 8000 after the smoke run (2026-11-23), where
+# Luna at high effort spent 7671 reasoning tokens and was cut off before writing the episode.
+ARBITER_MAX_OUTPUT_TOKENS = 16000
 
 # The call's own failures, and an episode that parsed but could not be repaired.
 FailureKind = CallFailureKind | Literal["rejected"]
