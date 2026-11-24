@@ -102,8 +102,8 @@
       name: Iron-Faith
       gift: He trusts iron to keep the unseen off, and he is never afraid of them.
       cost: >-
-        He puts iron on anything the unseen might touch: a nail in a doorpost, a blade in a
-        bucket, a needle on a guest's mat.
+        He puts whatever iron he carries on anything the unseen might touch: a doorpost, a
+        bucket, a guest's mat.
   history: >-
     He cut salt slabs at the pans for twelve years and has the scars on his forearms to show for
     it.
@@ -115,7 +115,7 @@
       line: Musa made a verse about his temper that every drover on the road can sing.
   picture:
     id: crew.daoud
-    description: A broad silhouette with a salt slab on one shoulder and a short blade at the belt.
+    description: A broad silhouette with a salt slab on one shoulder and scarred forearms.
 - id: selma
   name: Selma
   old_trade: water-carrier
