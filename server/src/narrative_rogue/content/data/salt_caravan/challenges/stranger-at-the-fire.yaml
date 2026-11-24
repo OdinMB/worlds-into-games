@@ -8,7 +8,7 @@ picture:
 opening: >-
   The night before the next well, a stranger walks into the caravan's firelight out of the dark,
   alone and on foot, with no camel and no water-skin. They stop at the edge of the light and ask,
-  politely, to sit by the fire and share the caravan's salt.
+  politely, to sit by the fire as a guest.
 signs:
   - The stranger's feet are clean, though there is no water for a day in any direction.
   - The camels shift and grumble while the stranger stands in the light.
@@ -99,8 +99,8 @@ third:
         The stranger is a living thief from the hills, alone and unarmed, after the cargo's
         seals.
       why: >-
-        Once the stranger has eaten the caravan's salt, the law of the guest forbids the crew to
-        harm them for three days, and the thief is counting on it.
+        Once the stranger has eaten salt from a crew member's hand, the law of the guest forbids
+        the crew to harm them for three days, and the thief is counting on it.
       clues:
         - id: stranger-at-the-fire-clue-hill-dust
           wording: There is red hill dust in the creases of the stranger's sandals.

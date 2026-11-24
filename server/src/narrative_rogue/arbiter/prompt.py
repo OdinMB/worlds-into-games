@@ -244,12 +244,13 @@ def _wound_cards(encounter: Encounter) -> str:
 # bake-off's grader, which judges the arbiter's verdicts on the same scale.
 # DRAFT for the owner's review: written by the agent after the first paid bake-off (2026-11-23),
 # from the owner's decisions "only the loadout acts" and the per-turn harm budget
-# (concept/decisions.md); the owner has not settled them.
+# (concept/decisions.md), and revised after the second run (2026-11-24: partial asks, and what a
+# price is, which JUDGING_RULES defines); the owner has not settled them.
 GRADE_SCALE = """\
 - catastrophe: a member breaks what the challenge forbids, and the threshold turns on the crew.
-- setback: what the threshold asks is not met and the crew do not get past it, so its stakes \
-fall on them.
-- mixed: what the threshold asks is met late, in part or at a price, or the crew get past \
+- setback: none of what the threshold asks is met and the crew do not get past it, so its \
+stakes fall on them.
+- mixed: what the threshold asks is met late, only in part or at a price, or the crew get past \
 without meeting it.
 - success: a committed piece met what the threshold asks, in full and in time, nothing it \
 forbids was broken, and the crew paid no price.
@@ -268,23 +269,32 @@ The road is caravan labour, trade and debt. Spirits are only ever "the unseen"."
 # acts" and "A touched weakness always fires" (concept/decisions.md).
 JUDGING_RULES = f"""\
 - The rolled truth is real. Reason from each part's why.
-- The crew do not know the rolled truth; they know only what their beliefs say. They act only as \
-their stances, traits, items, rite, customs and beliefs lead them.
+- The crew do not know the rolled truth; they know only what their beliefs say.
+- The crew act only as their pieces and their beliefs lead them. They carry out what they believe \
+with whatever committed piece can do it, a trait's gift included, reasoning from what that piece \
+can do; the act need not echo the belief's words.
 - What the threshold asks is met only when a committed piece does it: a forward member led there \
-by their stance, a trait or a belief, an item put to use, the rite, or a custom. A right move that \
-no piece leads to does not happen.
-- The crew ask leave aloud only when their rite or a custom makes them.
+by a trait, a belief or what their stance plainly does, an item put to use, the rite, or a \
+custom. A right move that nothing committed leads to does not happen.
+- A stance by itself never asks leave or makes a member say aloud what they want: Bargain asks \
+for terms, not leave. The crew ask leave aloud only when their rite or a custom makes them, \
+whatever they believe.
+- A tool the ask names can be replaced by any committed piece that does its job here, judged by \
+the ask's why.
 - The crew have only what the forward members carry. The cargo, the caravan's stores and the \
 back row's gear are out of reach: there is no other water, salt, food, rope or tool.
 - Never add an event, a person or a thing to the scene to make a cost fire or an ask be met.
 - A cost fires every time the scene, as the encounter gives it, plainly touches it. A gift helps \
 when the scene gives it reason to. A held wound and Spent are costs only.
+- What a committed piece gives or uses up to meet the ask, judged by the ask's why (a gift, a \
+toll, salt on credit), is no price and is never written as a consequence. A price is a wound, an \
+item lost any other way, or a fired cost that delayed or hindered meeting the ask; a fired cost \
+that changes nothing is no price.
 - A piece used in a way nobody anticipated works when it makes sense in this scene.
 - A piece helps because of what it is and what it does here, never because its words echo the \
 challenge's words.
 - Judge what each piece would actually do, however grandly it is described.
-- A belief marked "{FALSE_BELIEF_MARK}" is wrong. The crew may act on it; the world does not \
-bend to it.
+- A belief marked "{FALSE_BELIEF_MARK}" is wrong: the world does not bend to it.
 - Stances, items, the rite and the customs all count. A custom is a vow that binds every forward \
 member in every scene, whether it helps or hurts.
 - Only a fired cost that made its member break what the challenge forbids can cause a \

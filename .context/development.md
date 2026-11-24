@@ -91,8 +91,8 @@ server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe
 server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m narrative_rogue.evals run --arms luna-low luna-medium luna-high --projection-from server/eval-results/<smoke folder> --label full --yes
 
 # Luna at low effort alone, the one arm inside the 15-second wait to the first beat
-# (concept/decisions.md), projected from the first full run's measured output.
-server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m narrative_rogue.evals run --arms luna-low --projection-from server/eval-results/2026-11-23_1953_full --label luna-low --yes
+# (concept/decisions.md), projected from the latest luna-low run's measured output.
+server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m narrative_rogue.evals run --arms luna-low --projection-from server/eval-results/<latest luna-low folder> --label luna-low --yes
 
 # Tier check: the Sol arm on the cases Luna missed only, as a diagnostic (never a game arm).
 server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m narrative_rogue.evals run --arms sol-medium --cases <missed case ids> --label sol-misses --max-usd 1 --yes

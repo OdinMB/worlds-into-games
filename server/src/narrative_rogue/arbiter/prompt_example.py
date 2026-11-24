@@ -13,8 +13,9 @@ The episode is a mixed result chosen to show, once each: the ask met by a commit
 true clue led there, with water a forward member carries; a decisive piece lit where it acts and
 shown in close-up; a fired Spent that does not cross the forbids line, while the traits this
 scene does not touch stay quiet; one harm step in a mixed turn; the crew acting through a custom;
-a reveal vignette in turn 3; and a false rumour the world ignores. Keep it true to the prompt's
-rules: it is the one whole episode the model sees.
+a reveal vignette in turn 3; and a false rumour no committed piece can act on (nobody forward
+carries a stone of their own). Keep it true to the prompt's rules: it is the one whole episode
+the model sees.
 """
 
 from narrative_rogue.arbiter.encounter import Encounter
