@@ -14,3 +14,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0003 · Game content is YAML inside the package, one global id space, validated at load](decisions/0003-content-yaml-one-id-space.md)
 - [ADR-0004 · Clues and rumours point at part variants, and their truth is derived from the roll](decisions/0004-belief-truth-from-the-roll.md)
 - [ADR-0005 · Each turn ends with one authored consequence the arbiter picks and the server checks; there is no grade](decisions/0005-consequences-per-turn.md)
+- [ADR-0006 · The ask is met or unmet, steadiness counts an encounter's kinds in any order, and misplaced real ids are repaired](decisions/0006-met-or-unmet-steady-by-kinds.md)

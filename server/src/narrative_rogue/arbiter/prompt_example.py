@@ -11,17 +11,18 @@ correction.
 
 The consequence list holds one entry of each shape the arbiter must weigh: a core good and a core
 bad entry the scene does not earn, a core bad wound, a good entry on the rolled asks, and a grave
-`lost` on the rolled forbids that no fired cost crosses. The episode shows, once each: the ask met
-by a committed piece that a true clue led there, with water a forward member carries; that
-water-skin spent on the ask, so it leaves the loadout without being a bad consequence; the asks
-variant's good entry picked on the caravan, its target null, and told in its turn's story as the
-cairn speaks of the road; a decisive piece lit where it acts
-and shown in close-up; Spent firing in each turn its member acts in, without crossing the
-forbids, while the traits this scene does not touch stay quiet; the bad wound picked on the
-member whose Spent earned it; a turn that ends with none, the crew acting through a custom; a
-reveal vignette in turn 3; and a false rumour no committed piece can act on (nobody forward
-carries a stone of their own). Keep it true to the prompt's rules: it is the one whole episode
-the model sees.
+`lost` on the rolled forbids that no fired cost crosses. The episode shows, once each: every
+forward member acting in turn 1; the ask met in turn 1 by a committed piece that a true clue led
+there, with water a forward member carries, and met in every turn after; that water-skin spent on
+the ask, so it leaves the loadout without being a bad consequence; the asks variant's good entry
+picked on the turn the ask is met, on the caravan, its target null, and told in its turn's story
+as the cairn speaks of the road; a decisive piece lit where it acts and shown in close-up; Spent
+as slow and clumsy, never asleep, firing in each turn its member acts in, without crossing the
+forbids, while the traits this scene does not touch stay quiet; the bad wound picked on the turn
+the member whose Spent earned it falls against the stones; a turn that ends with none, the crew
+acting through a custom, its story telling no entry's outcome; a reveal vignette in turn 3; and a
+false rumour no committed piece can act on (nobody forward carries a stone of their own). Keep it
+true to the prompt's rules: it is the one whole episode the model sees.
 """
 
 from narrative_rogue.arbiter.encounter import Encounter
@@ -78,8 +79,8 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
                     "effect": "wound",
                     "name": "The cairn's cold settles in a walker's bones.",
                     "when": (
-                        "A walker sat or lay against the sweating stones, because the cairn "
-                        "drinks the warmth of whoever rests on it."
+                        "A walker fell or lay against the sweating stones, because the cairn "
+                        "drinks the warmth of whoever lies on it."
                     ),
                     "card": "ex-stone-chilled",
                 },
@@ -425,8 +426,8 @@ EXAMPLE_EPISODE = Episode.model_validate(
                 {
                     "piece": "ex-bilal",
                     "effect": "hinders",
-                    "reason": "Spent, he sat down against the sweating stones and dozed, and took "
-                    "their cold into his bones.",
+                    "reason": "Spent, slow and clumsy, he tripped and fell against the sweating "
+                    "stones, and took their cold into his bones.",
                 },
                 {
                     "piece": "ex-we-pay-our-water",
@@ -438,17 +439,18 @@ EXAMPLE_EPISODE = Episode.model_validate(
             "spent_on_ask": ("ex-water-skin",),
             "turns": (
                 {
-                    "summary": "Bilal, Spent, empties his water-skin slowly into the copper cup; "
-                    "Yusra drinks from it and pours the rest at the cairn's foot. The cairn takes "
-                    "it as a shared drink and, made a host, tells the crew of the road ahead.",
+                    "summary": "Bilal, Spent, fumbles his water-skin open and empties it slowly "
+                    "into the copper cup; Yusra drinks from it and pours the rest at the cairn's "
+                    "foot. The cairn takes it as a shared drink and, made a host, tells the crew "
+                    "of the road ahead.",
                     "acted": ("ex-bilal", "ex-water-skin", "ex-yusra", "ex-copper-cup"),
                     "fired": (
                         {
                             "member": "ex-bilal",
                             "source": "spent",
                             "crosses_forbids": False,
-                            "reason": "Slow with weariness, he takes a long while to empty the "
-                            "skin; he moves no stone.",
+                            "reason": "Slow and clumsy, he fumbles the skin's knot and takes a "
+                            "long while to empty it; he moves no stone.",
                         },
                     ),
                     "ask": "met",
@@ -458,24 +460,24 @@ EXAMPLE_EPISODE = Episode.model_validate(
                     "and a host tells its guests of the road.",
                 },
                 {
-                    "summary": "The cairn shows the last caravan's unpaid drinks. Bilal, Spent, "
-                    "sits down against the sweating stones and dozes, and their cold settles in "
-                    "his bones.",
+                    "summary": "The cairn shows the last caravan's unpaid drinks. Bilal, Spent and "
+                    "a step behind the others, trips over the upturned cups and falls against the "
+                    "sweating stones, and their cold settles in his bones.",
                     "acted": ("ex-bilal",),
                     "fired": (
                         {
                             "member": "ex-bilal",
                             "source": "spent",
                             "crosses_forbids": False,
-                            "reason": "Too tired to stand, he sits against the stones and dozes "
-                            "off; he moves none.",
+                            "reason": "Slow and clumsy, he trips over the cups and falls against "
+                            "the stones; he moves none.",
                         },
                     ),
                     "ask": "met",
                     "consequence": "ex-thirsty-cairn-cold-in-the-bones",
                     "target": "ex-bilal",
-                    "reason": "He rested against the sweating stones, and the cairn drinks the "
-                    "warmth of whoever rests on it.",
+                    "reason": "He fell against the sweating stones, and the cairn drinks the "
+                    "warmth of whoever lies on it.",
                 },
                 {
                     "summary": "Bound by their vow, the crew name the poured water as payment for "
@@ -492,7 +494,7 @@ EXAMPLE_EPISODE = Episode.model_validate(
             ),
             "deciding": (
                 "Yusra drank before she poured, so the cairn took it as a shared drink.",
-                "Bilal was too spent to stay off the cold stones.",
+                "Bilal, spent and clumsy, fell against the cold stones.",
                 "The crew's vow paid for their drink, so the old debt passed them by.",
             ),
         },
@@ -549,9 +551,9 @@ EXAMPLE_EPISODE = Episode.model_validate(
                     ),
                     _beat(
                         "ex-bilal",
-                        "sinks down against the stones",
-                        "Bilal sits where the shade should be and dozes off, and the stones' cold "
-                        "creeps into his bones.",
+                        "stumbles against the stones",
+                        "A step behind the others, Bilal catches his foot on the upturned cups "
+                        "and falls against the stones, and their cold creeps into his bones.",
                         ("crew.ex-bilal", "mood.ex-white-noon"),
                         target="ex-thirsty-cairn",
                         lights=("ex-bilal",),
@@ -573,7 +575,7 @@ EXAMPLE_EPISODE = Episode.model_validate(
                     _beat(
                         "ex-thirsty-cairn",
                         "lets them pass",
-                        "The camels rise, but the well below stays dry.",
+                        "The camels rise, and the crew walk on past the cairn.",
                         (_MAIN,),
                         target="crew",
                     ),
@@ -585,7 +587,7 @@ EXAMPLE_EPISODE = Episode.model_validate(
             "picture": "vignette.ex-thirsty-cairn-old-tally",
             "debrief": (
                 {"member": "ex-yusra", "line": "Half a cup. That is all it ever wanted."},
-                {"member": "ex-bilal", "line": "I was only resting my eyes."},
+                {"member": "ex-bilal", "line": "Those cups were not there a moment ago."},
             ),
         },
     }

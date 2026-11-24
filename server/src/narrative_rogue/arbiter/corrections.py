@@ -13,6 +13,7 @@ CorrectionKind = Literal[
     "invented_reference",
     "invented_liability",
     "liability_as_piece",
+    "misplaced_id",
     "invalid_consequence",
     "bad_picture",
     "shape",

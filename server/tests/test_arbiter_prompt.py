@@ -9,7 +9,7 @@ import pytest
 
 from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.arbiter.enforce import enforce
-from narrative_rogue.arbiter.episode import Episode
+from narrative_rogue.arbiter.episode import Ask, Episode
 from narrative_rogue.arbiter.prompt import FALSE_BELIEF_MARK, SYSTEM_PROMPT, render_encounter
 from narrative_rogue.arbiter.prompt_example import EXAMPLE_ENCOUNTER
 from narrative_rogue.content.library import Content
@@ -122,6 +122,15 @@ def test_the_worked_example_parses_as_an_episode() -> None:
 def test_the_worked_example_is_legal_for_its_encounter() -> None:
     result = enforce(example_episode(), EXAMPLE_ENCOUNTER)
     assert result.corrections == ()
+
+
+def test_the_worked_example_has_everyone_forward_act_in_turn_1_and_keeps_a_met_ask_met() -> None:
+    # The prompt's rules, which the one whole episode the model sees must follow.
+    turns = example_episode().judgement.turns
+    forward = {member.id for member in EXAMPLE_ENCOUNTER.forward}
+    assert forward <= set(turns[0].acted)
+    asks = [turn.ask for turn in turns]
+    assert asks == sorted(asks, key=lambda ask: ask == Ask.met)
 
 
 def ids_in(value: object) -> Iterator[str]:

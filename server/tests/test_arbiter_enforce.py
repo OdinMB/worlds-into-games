@@ -181,7 +181,7 @@ def test_only_committed_pieces_stay_lit() -> None:
     assert corrections == [
         ("invented_reference", "turns[0].beats[0].lights[1]"),
         ("invented_reference", "turns[0].beats[0].lights[3]"),
-        ("invented_reference", "turns[0].beats[0].lights[5]"),
+        ("misplaced_id", "turns[0].beats[0].lights[5]"),
     ]
 
 
@@ -206,9 +206,10 @@ def test_a_piece_assessment_of_an_uncommitted_piece_is_dropped() -> None:
     assert corrections == [
         ("invented_reference", "judgement.pieces[1]"),
         ("invented_reference", "judgement.pieces[3]"),
-        ("invented_reference", "judgement.pieces[4]"),
         # Tariq's own scar, credited to Tariq, who is assessed already.
         ("liability_as_piece", "judgement.pieces[5]"),
+        # The challenge is an actor, not a committed piece.
+        ("misplaced_id", "judgement.pieces[4]"),
     ]
 
 
@@ -226,7 +227,7 @@ def test_a_forward_members_own_trait_or_wound_in_the_judgement_is_credited_to_th
             ("sand-in-the-lungs", "hinders"),  # a wound card Hasna holds
             ("tariq-quick-feet", "helps"),  # a back-row member's trait
             ("rope-hard-hands", "helps"),  # a back-row member's scar
-            ("spent", "hinders"),  # Idris arrived Spent, but Spent is held by no one
+            ("spent", "hinders"),  # Idris arrived Spent, and is assessed already
         ),
         HASNA_AND_IDRIS,
     )
@@ -234,9 +235,9 @@ def test_a_forward_members_own_trait_or_wound_in_the_judgement_is_credited_to_th
     assert corrections == [
         ("invented_reference", "judgement.pieces[2]"),
         ("invented_reference", "judgement.pieces[3]"),
-        ("invented_reference", "judgement.pieces[4]"),
         ("liability_as_piece", "judgement.pieces[0]"),
         ("liability_as_piece", "judgement.pieces[1]"),
+        ("liability_as_piece", "judgement.pieces[4]"),
     ]
 
 
@@ -246,9 +247,10 @@ def test_a_forward_members_own_trait_or_wound_lit_on_a_beat_is_credited_to_them(
     assert first_beat(episode).lights == ("idris", "hasna", "blue-bead")
     assert corrections == [
         ("invented_reference", "turns[0].beats[0].lights[2]"),
-        ("invented_reference", "turns[0].beats[0].lights[3]"),
         ("liability_as_piece", "turns[0].beats[0].lights[0]"),
         ("liability_as_piece", "turns[0].beats[0].lights[1]"),
+        # Spent, Idris's, who is lit already.
+        ("liability_as_piece", "turns[0].beats[0].lights[3]"),
     ]
 
 
@@ -267,6 +269,154 @@ def test_a_wound_two_forward_members_hold_names_no_one_and_is_dropped() -> None:
         ("liability_as_piece", "judgement.pieces[0]"),
         ("liability_as_piece", "turns[0].beats[0].lights[0]"),
     ]
+
+
+# --- real ids in the wrong place ------------------------------------------------------------------
+
+
+def named_as_a_piece(named: str, encounter: Encounter = PAIR) -> EpisodeData:
+    """An episode on `encounter` naming `named` as its one assessed piece, as what acts in turn 2
+    and as what the first page lights, and nothing else that could need repair."""
+    data = staged_for(episode_data(), encounter)
+    data["judgement"]["pieces"] = [{"piece": named, "effect": "hinders", "reason": "It mattered."}]
+    data["judgement"]["turns"][1]["acted"] = [named]
+    data["turns"][0]["beats"][0]["lights"] = [named]
+    return data
+
+
+# Where `named_as_a_piece` names its id.
+AS_A_PIECE = ["judgement.pieces[0]", "judgement.turns[1].acted[0]", "turns[0].beats[0].lights[0]"]
+
+
+def as_pieces(episode: Episode) -> tuple[list[str], tuple[str, ...], tuple[str, ...]]:
+    """What the episode keeps where `named_as_a_piece` named its id."""
+    pieces = [piece for piece, _ in assessed(episode)]
+    return pieces, episode.judgement.turns[1].acted, first_beat(episode).lights
+
+
+@pytest.mark.parametrize(
+    "named",
+    ["singing-dune", "crew", "challenge.singing-dune", "challenge.singing-dune.main"],
+)
+def test_the_challenge_or_the_crew_named_as_a_piece_is_dropped_as_misplaced(named: str) -> None:
+    episode, corrections = enforced(named_as_a_piece(named))
+    assert as_pieces(episode) == ([], (), ())
+    assert corrections == [("misplaced_id", where) for where in AS_A_PIECE]
+
+
+@pytest.mark.parametrize("named", ["challenge.singing-dune", "challenge.singing-dune.main"])
+def test_the_challenge_in_picture_form_as_a_beats_actor_or_target_becomes_its_id(
+    named: str,
+) -> None:
+    episode, corrections = enforced(with_beats(a_beat(named), a_beat("idris", target=named)))
+    first, second = episode.turns[0].beats
+    assert (first.actor, second.target) == ("singing-dune", "singing-dune")
+    assert corrections == [
+        ("misplaced_id", "turns[0].beats[0].actor"),
+        ("misplaced_id", "turns[0].beats[1].target"),
+    ]
+
+
+def test_spent_named_as_a_piece_is_credited_to_the_one_member_who_arrived_spent() -> None:
+    # Idris arrived Spent; Tariq did not.
+    episode, corrections = enforced(named_as_a_piece("spent"))
+    assert as_pieces(episode) == (["idris"], ("idris",), ("idris",))
+    assert corrections == [("liability_as_piece", where) for where in AS_A_PIECE]
+
+
+def test_spent_named_as_a_piece_is_dropped_when_two_members_arrived_spent() -> None:
+    encounter = dune_encounter("idris", "nadira")
+    episode, corrections = enforced(named_as_a_piece("spent", encounter), encounter)
+    assert as_pieces(episode) == ([], (), ())
+    assert corrections == [("liability_as_piece", where) for where in AS_A_PIECE]
+
+
+def test_spent_named_as_a_piece_when_nobody_arrived_spent_is_an_invention() -> None:
+    # Gate 5 counts it, as it counts `spent` fired for a member who did not arrive Spent.
+    encounter = dune_encounter("tariq")
+    episode, corrections = enforced(named_as_a_piece("spent", encounter), encounter)
+    assert as_pieces(episode) == ([], (), ())
+    assert corrections == [("invented_reference", where) for where in AS_A_PIECE]
+
+
+@pytest.mark.parametrize(
+    ("encounter", "named", "member"),
+    [
+        pytest.param(PAIR, "work-song", "idris", id="trait-without-its-members-id"),
+        pytest.param(PAIR, "idris-work", "idris", id="trait-cut-short"),
+        pytest.param(PAIR, "rope-hard", "tariq", id="scar-cut-short"),
+        pytest.param(HASNA_AND_IDRIS, "sand-in-the", "hasna", id="held-wound-cut-short"),
+    ],
+)
+def test_a_shortened_trait_scar_or_wound_named_as_a_piece_is_credited_to_its_member(
+    encounter: Encounter, named: str, member: str
+) -> None:
+    episode, corrections = enforced(named_as_a_piece(named, encounter), encounter)
+    assert as_pieces(episode) == ([member], (member,), (member,))
+    assert corrections == [("liability_as_piece", where) for where in AS_A_PIECE]
+
+
+@pytest.mark.parametrize(("source", "real"), [("work-song", "idris-work-song"),
+                                             ("idris-work", "idris-work-song")])
+def test_a_fired_cost_whose_source_shortens_its_members_own_is_given_the_real_one(
+    source: str, real: str
+) -> None:
+    fired = [liability("idris", source, crosses_forbids=False)]
+    episode, corrections = enforced(with_turn(judged(fired=fired)))
+    assert [(f.member, f.source) for f in episode.judgement.turns[1].fired] == [("idris", real)]
+    assert corrections == [("misplaced_id", "judgement.turns[1].fired[0].source")]
+
+
+def scarred() -> Encounter:
+    """Hasna, scarred Known to the Unseen, beside Tariq, scarred Known to Pay: two scars whose ids
+    begin alike."""
+    data = dune_setup()
+    roster = {entry["member"]: entry for entry in data["roster"]}
+    roster["hasna"]["scars"] = ["known-to-the-unseen"]
+    roster["tariq"]["scars"] = ["known-to-pay"]
+    data["loadout"]["forward"] = forward("hasna", "tariq")
+    return assemble(data)
+
+
+SCARRED = scarred()
+
+
+# Gate 5 counts these: a repair that guessed would hide an invention.
+@pytest.mark.parametrize(
+    ("encounter", "named"),
+    [
+        pytest.param(PAIR, "idris-dance", id="names-nothing"),
+        pytest.param(PAIR, "song", id="the-end-of-a-trait"),
+        pytest.param(PAIR, "work", id="a-word-inside-a-trait"),
+        pytest.param(SCARRED, "known-to", id="begins-two-members-scars"),
+        pytest.param(SCARRED, "to-pay", id="the-end-of-a-scar"),
+        # One word is a scene word ("sand", "sun", "salt"), never a shortening.
+        pytest.param(HASNA_AND_IDRIS, "sand", id="the-first-word-of-a-held-wound"),
+    ],
+)
+def test_an_id_that_shortens_no_cost_or_several_stays_an_invented_reference(
+    encounter: Encounter, named: str
+) -> None:
+    episode, corrections = enforced(named_as_a_piece(named, encounter), encounter)
+    assert as_pieces(episode) == ([], (), ())
+    assert corrections == [("invented_reference", where) for where in AS_A_PIECE]
+
+
+@pytest.mark.parametrize(
+    ("encounter", "member", "source"),
+    [
+        pytest.param(PAIR, "tariq", "work-song", id="shortens-another-members-trait"),
+        pytest.param(PAIR, "idris", "idris-dance", id="names-nothing"),
+        pytest.param(SCARRED, "hasna", "known-to", id="begins-two-members-scars"),
+    ],
+)
+def test_a_fired_source_that_shortens_no_cost_of_its_members_alone_stays_an_invention(
+    encounter: Encounter, member: str, source: str
+) -> None:
+    data = staged_for(with_turn(judged(fired=[liability(member, source)])), encounter)
+    episode, corrections = enforced(data, encounter)
+    assert episode.judgement.turns[1].fired == ()
+    assert corrections == [("invented_liability", "judgement.turns[1].fired[0]")]
 
 
 # --- one entry per piece --------------------------------------------------------------------------
@@ -369,10 +519,10 @@ def test_what_acted_is_credited_as_lights_are() -> None:
     path = "judgement.turns[1].acted"
     assert corrections == [
         ("invented_reference", f"{path}[1]"),
-        ("invented_reference", f"{path}[3]"),
-        ("invented_reference", f"{path}[4]"),
         ("liability_as_piece", f"{path}[2]"),
         ("liability_as_piece", f"{path}[7]"),
+        ("misplaced_id", f"{path}[3]"),
+        ("misplaced_id", f"{path}[4]"),
         ("shape", f"{path}[6]"),
     ]
 

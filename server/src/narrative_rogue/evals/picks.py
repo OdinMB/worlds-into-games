@@ -14,8 +14,8 @@ accepts no other good entry. Its `kinds` are the kinds it names plus each named 
 the checks made on kinds alone (an anchor far from its expectation, the grader's verdict).
 
 The kinds run worst first, grave < bad < none < good (`KIND_ORDER`); a kind's rank is its place
-there. Grave against good is the one wide swing: two repeats that far apart on a turn are not the
-same judgement.
+there. Grave against good is the one wide swing: an anchor's modal kind that far from every kind
+its case expects on a turn is not a near miss (gate 1).
 """
 
 from collections.abc import Mapping, Sequence

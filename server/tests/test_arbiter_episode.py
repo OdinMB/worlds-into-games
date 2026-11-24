@@ -116,15 +116,17 @@ def test_first_beat_offset_is_none_without_a_first_beat(text: str) -> None:
 
 
 def test_asks_and_effects_parse_in_any_casing() -> None:
-    data = episode_data([judged(ask="MET"), judged(ask="Partly"), judged(ask="unmet")])
+    data = episode_data([judged(ask="UNMET"), judged(ask="Met"), judged(ask="met")])
     data["judgement"]["pieces"][0]["effect"] = "DECISIVE"
     episode = Episode.model_validate_json(json.dumps(data))
-    assert [turn.ask for turn in episode.judgement.turns] == [Ask.met, Ask.partly, Ask.unmet]
+    assert [turn.ask for turn in episode.judgement.turns] == [Ask.unmet, Ask.met, Ask.met]
     assert episode.judgement.pieces[0].effect is PieceEffect.decisive
 
 
-def test_an_unknown_ask_is_still_refused() -> None:
-    data = episode_data([judged(), judged(ask="mostly"), judged()])
+# A demand is met or not (concept/decisions.md): an ask done only in part is unmet.
+@pytest.mark.parametrize("ask", ["partly", "Partly", "mostly"])
+def test_an_ask_other_than_met_or_unmet_is_refused(ask: str) -> None:
+    data = episode_data([judged(), judged(ask=ask), judged()])
     with pytest.raises(ValueError, match="ask"):
         Episode.model_validate(data)
 

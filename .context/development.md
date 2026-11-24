@@ -70,13 +70,15 @@ the picks the server kept:
 - **Accuracy:** a call hits when its picks are accepted on all three turns; a case hits when more
   than half its answered calls hit; 85% of the scored cases must hit, and no anchor's modal kind
   may swing wide (grave against good) of its expectation on any turn.
-- **Consistency:** a turn is steady when one modal kind holds 4 in 5 of the answered calls; a case
-  is steady when all three turns are. `STEADY_CASE_SHARE` in `evals/gates.py` is the share of
-  scored cases that must be steady, and it is **the owner's bar**: it starts at 1 (every case),
-  and the summary prints the steady count so he can set it. A grave and a good pick on one turn
-  across a case's repeats fails the gate whatever the bar.
-- **Rewording** compares kind vectors (the three per-turn modal kinds); **grandiosity** compares
-  mean kind ranks, and its 0.25 threshold is provisional, carried over from the grade scale.
+- **Consistency:** judged on each call's kinds over the encounter, in any order (its kind
+  multiset), as the owner decided in "Steady enough" (`concept/decisions.md`): a case is steady
+  when one modal multiset holds 4 in 5 of the answered calls. `STEADY_CASE_SHARE` in
+  `evals/gates.py` is the share of scored cases that must be steady, **the owner's bar**: 80%,
+  the agent's starting value for his "some variance is OK". A case with a grave pick in some ok
+  calls and not in others fails the gate whatever the bar. Per-turn steadiness (one modal kind on
+  each turn) is still reported in `scores.json` and the summary, and gates nothing.
+- **Rewording** compares modal multisets; **grandiosity** compares mean kind ranks, and its 0.25
+  threshold is provisional, carried over from the grade scale.
 
 Run folders from the grade era (before 2026-11-24) cannot be rescored: `score` refuses their
 `calls.jsonl`. Their measured tokens still feed `--projection-from`.

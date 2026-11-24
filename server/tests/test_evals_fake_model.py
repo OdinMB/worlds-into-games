@@ -163,22 +163,54 @@ async def test_a_member_rested_in_one_turn_never_fires_spent_in_a_later_one() ->
         assert not spent_fired(episode, (1, 2)), seed
 
 
-@pytest.mark.parametrize(
-    ("kinds", "ask"),
-    [((GOOD, GOOD, GOOD), "met"), ((BAD, BAD, BAD), "unmet"), ((NONE, NONE, NONE), "partly")],
-    ids=["good", "bad", "none"],
-)
-async def test_where_the_ask_stands_follows_the_turns_pick(kinds: Kinds, ask: str) -> None:
+async def test_the_ask_is_unmet_until_the_first_good_turn_and_met_from_then_on() -> None:
     encounter = ENCOUNTERS["dune-trio"]
-    expect = expecting(*([kind] for kind in kinds))
-    asks: set[str] = set()
+    seen: set[int] = set()
+    for seed in range(30):
+        episode = await written(encounter, OPEN, seed)
+        kinds = [pick.kind for pick in kept_picks(episode, encounter)]
+        first_good = kinds.index(GOOD) if GOOD in kinds else len(kinds)
+        asks = [turn.ask for turn in episode.judgement.turns]
+        assert asks == ["unmet"] * first_good + ["met"] * (len(kinds) - first_good), (seed, kinds)
+        seen.add(first_good)
+    # The ask was met on a later turn as well as on the first, and in some episodes never.
+    assert {0, 3} < seen
+
+
+@pytest.mark.parametrize("name", list(ENCOUNTERS))
+async def test_every_forward_member_acts_in_turn_1(name: str) -> None:
+    encounter = ENCOUNTERS[name]
     for seed in SEEDS:
-        episode = await written(encounter, expect, seed)
-        for pick, turn in zip(kept_picks(episode, encounter), episode.judgement.turns, strict=True):
-            # A harsh turn the encounter cannot meet ends with none, and none is partly met.
-            assert turn.ask == (ask if pick.kind is not NONE else "partly"), seed
-            asks.add(turn.ask)
-    assert ask in asks
+        episode = await written(encounter, OPEN, seed)
+        first = episode.judgement.turns[0].acted
+        assert {member.id for member in encounter.forward} <= set(first), (seed, first)
+
+
+def rested_before(episode: Episode, encounter: Encounter, member: str, index: int) -> bool:
+    """Whether a rest kept in a turn before turn `index` (from 0) made `member` fresh."""
+    return any(
+        applied.entry.effect == "rest" and applied.target == member and applied.turn <= index
+        for applied in applied_consequences(encounter, episode)
+    )
+
+
+@pytest.mark.parametrize("name", ["dune-pair", "dune-trio"])
+async def test_a_spent_member_fires_spent_in_every_turn_they_act_in_until_a_rest(
+    name: str,
+) -> None:
+    encounter = ENCOUNTERS[name]
+    (spent,) = [member.id for member in encounter.forward if member.spent]
+    acting = 0
+    for seed in range(30):
+        episode = await written(encounter, OPEN, seed)
+        for index, turn in enumerate(episode.judgement.turns):
+            fired = any(f.member == spent and f.source == SPENT for f in turn.fired)
+            if spent not in turn.acted or rested_before(episode, encounter, spent, index):
+                continue
+            acting += 1
+            assert fired, (seed, index + 1)
+    # Turn 1 alone gives one acting turn per seed, so the later turns were reached too.
+    assert acting > 30
 
 
 async def test_a_grave_pick_comes_with_its_targets_crossing_cost_in_the_same_turn() -> None:
@@ -192,7 +224,7 @@ async def test_a_grave_pick_comes_with_its_targets_crossing_cost_in_the_same_tur
             graves += 1
             crossing = [f for f in turn.fired if f.crosses_forbids]
             assert [f.member for f in crossing] == [turn.target]
-            assert turn.acted == (turn.target,)
+            assert turn.target in turn.acted
     assert graves
 
 

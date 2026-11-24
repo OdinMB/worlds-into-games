@@ -8,11 +8,12 @@ unordered set is sorted first. Every id comes from the encounter and every count
 server's consequence rules, and the facts follow it, so `enforce` makes no correction and every
 pick stands:
 
-- `acted` is the pick's member, or else a forward member chosen by seed;
+- `acted` is the pick's member, or else a forward member chosen by seed; turn 1 adds every other
+  forward member, since every forward member acts in turn 1;
 - a grave pick fires a cost of its member's that crosses the forbids; a bad pick fires one of the
-  acting member's that does not, when they have one; and no `spent` fires for a member once a
-  rest has made them fresh;
-- the ask is met on a good turn, unmet on a bad or grave one, and partly met on a turn with none;
+  acting member's that does not, when they have one; a member who arrived Spent fires `spent` in
+  each turn they act in, and no longer once a kept rest has made them fresh;
+- the ask is unmet until the first good turn, and met from that turn on;
 - the pieces that acted in a good turn help and the others hinder, one of the helpers decisive
   when any turn is good.
 
@@ -23,7 +24,7 @@ grave pick without its cause, which the grave rule drops.
 import random
 from collections.abc import Sequence
 
-from narrative_rogue.arbiter.encounter import CREW_ACTOR, Encounter, ForwardMember
+from narrative_rogue.arbiter.encounter import CREW_ACTOR, SPENT, Encounter, ForwardMember
 from narrative_rogue.arbiter.episode import (
     Aftermath,
     Ask,
@@ -74,42 +75,42 @@ def write_episode(
 # --- the judgement --------------------------------------------------------------------------------
 
 
-# Where the ask stands at the end of a turn, by the kind of its pick.
-_ASK: dict[PickKind, Ask] = {
-    PickKind.good: Ask.met,
-    PickKind.none: Ask.partly,
-    PickKind.bad: Ask.unmet,
-    PickKind.grave: Ask.unmet,
-}
-
-
 def _judged_turns(
     encounter: Encounter, expect: Sequence[TurnExpectation], rng: random.Random
 ) -> list[tuple[TurnJudgement, PickKind]]:
     """Each turn's judgement and the kind of its pick, in turn order: the pick the ledger chooses
-    inside the turn's expectation, and the facts that follow from it."""
+    inside the turn's expectation, and the facts that follow from it. The ask is met from the
+    first good turn on, and stays met."""
     ledger = PickLedger(encounter)
     judged: list[tuple[TurnJudgement, PickKind]] = []
-    for expectation in expect:
+    met = False
+    for number, expectation in enumerate(expect, start=1):
         pick = ledger.choose(expectation, rng)
-        judged.append(_turn_judgement(encounter, ledger, pick, rng))
+        met = met or (pick is not None and pick.kind is PickKind.good)
+        judged.append(_turn_judgement(encounter, ledger, pick, number, met, rng))
         ledger.keep(pick)
     return judged
 
 
 def _turn_judgement(
-    encounter: Encounter, ledger: PickLedger, pick: FakePick | None, rng: random.Random
+    encounter: Encounter,
+    ledger: PickLedger,
+    pick: FakePick | None,
+    number: int,
+    met: bool,
+    rng: random.Random,
 ) -> tuple[TurnJudgement, PickKind]:
-    """One turn ending with `pick`, and its kind; the costs it fires read from `ledger` before
-    the pick is kept, so a rest's own turn may still fire Spent."""
+    """Turn `number` (1-3) ending with `pick`, and its kind; the costs it fires read from `ledger`
+    before the pick is kept, so a rest's own turn may still fire Spent."""
     kind = pick.kind if pick else PickKind.none
     member_target = pick.target if pick and pick.entry.falls_on == "member" else None
     actor = member_target or rng.choice(encounter.forward).id
+    acted = _acted(encounter, actor, number)
     judged = TurnJudgement(
         summary="The crew meet the threshold.",
-        acted=(actor,),
-        fired=_fired(ledger, actor, kind, rng),
-        ask=_ASK[kind],
+        acted=acted,
+        fired=_fired(ledger, actor, acted, kind, rng),
+        ask=Ask.met if met else Ask.unmet,
         consequence=pick.entry.id if pick else None,
         target=pick.target if pick else None,
         reason=f"The turn's facts earn {pick.entry.id}." if pick else "Nothing listed is earned.",
@@ -117,7 +118,39 @@ def _turn_judgement(
     return judged, kind
 
 
+def _acted(encounter: Encounter, actor: str, number: int) -> tuple[str, ...]:
+    """The members acting in turn `number`: the actor, and in turn 1 every other forward member
+    after them, in forward order."""
+    if number != 1:
+        return (actor,)
+    return (actor, *(member.id for member in encounter.forward if member.id != actor))
+
+
 def _fired(
+    ledger: PickLedger,
+    actor: str,
+    acted: Sequence[str],
+    kind: PickKind,
+    rng: random.Random,
+) -> tuple[FiredLiability, ...]:
+    """The pick's own cost (`_pick_cost`), then `spent` for each acting member still Spent whose
+    Spent that cost is not already."""
+    own = _pick_cost(ledger, actor, kind, rng)
+    named = {(liability.member, liability.source) for liability in own}
+    spent = tuple(
+        FiredLiability(
+            member=member,
+            source=SPENT,
+            crosses_forbids=False,
+            reason="Slow and clumsy, they lag a step behind the others.",
+        )
+        for member in acted
+        if SPENT in ledger.costs(member) and (member, SPENT) not in named
+    )
+    return (*own, *spent)
+
+
+def _pick_cost(
     ledger: PickLedger, member: str, kind: PickKind, rng: random.Random
 ) -> tuple[FiredLiability, ...]:
     """For a grave pick, a cost of its member's that crosses the forbids (the ledger picks a grave

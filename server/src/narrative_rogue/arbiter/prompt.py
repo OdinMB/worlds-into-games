@@ -71,7 +71,7 @@ def _challenge(encounter: Encounter) -> str:
     return _tagged(
         "challenge",
         (
-            f"{core.name}, a {core.kind}.",
+            f"{core.name}, a {core.kind}. Its actor id is `{core.id}`.",
             f"Opening: {core.opening}",
             "Always true:",
             *(f"- {sign}" for sign in core.signs),
@@ -152,9 +152,13 @@ def _member(member: ForwardMember) -> str:
             f"Spent: weary from last night's camp job, they stepped forward anyway. Its source "
             f"id is `{SPENT}`."
         )
-        # DRAFT for the owner: what Spent costs, in the agent's words (plan
-        # consequences-per-turn, 2026-11-24); the owner has not settled it.
-        lines.append("Cost: they are slow, and they doze off wherever they sit or lie still.")
+        # What Spent costs follows the owner's decision "Spent means slow and clumsy"
+        # (concept/decisions.md, 2026-11-24): a step late, drops things, no dozing. The wording
+        # is the agent's draft, for the owner's review.
+        lines.append(
+            "Cost: they are slow and clumsy, a step behind the others, and they drop what they "
+            "hold. They stay awake."
+        )
     lines += ["Traits:", *(_trait(trait) for trait in crew.traits)]
     if member.scars:
         lines += ["Scars:", *(_trait(scar) for scar in member.scars)]
@@ -261,12 +265,13 @@ The road is caravan labour, trade and debt. Spirits are only ever "the unseen"."
 
 # How an encounter is judged: shared with the bake-off's grader, which judges the arbiter's picks
 # by the same rules. What the crew can do and what is in the scene follow the owner's decisions
-# "Only the loadout acts" and "A touched weakness always fires", and what a turn ends with his
-# "Consequences per step, no grade" (concept/decisions.md).
+# "Only the loadout acts" and "A touched weakness always fires", what a turn ends with his
+# "Consequences per step, no grade", and where the ask stands his "A demand is met or not"
+# (concept/decisions.md).
 # DRAFT for the owner's review: the agent's wording, revised after each paid bake-off; the latest
-# revision (plan consequences-per-turn, 2026-11-24) merged the cost rule with what a cost acts
-# through, pinned that Spent fires until a rest ends it, and restated the price, grave and
-# each-turn rules for consequence picks. The owner has not settled them.
+# revision (after the 2026-11-24 luna-low run's grading) made the ask met or unmet, added when a
+# pick lands, had every forward member act in turn 1, and gave the stance and carried-item rules a
+# concrete case each. The owner has not settled them.
 JUDGING_RULES = f"""\
 - The rolled truth is real. Reason from each part's why.
 - The crew do not know the rolled truth; they know only what their beliefs say.
@@ -275,21 +280,24 @@ with whatever committed piece can do it, a trait's gift included, reasoning from
 can do; the act need not echo the belief's words.
 - What the threshold asks is met only when a committed piece does it: a forward member led there \
 by a trait, a belief or what their stance plainly does, an item put to use, the rite, or a \
-custom. A right move that nothing committed leads to does not happen.
-- A stance by itself never asks leave or makes a member say aloud what they want: Bargain asks \
-for terms, not leave. The crew ask leave aloud only when their rite or a custom makes them, \
-whatever they believe.
+custom. A right move that nothing committed leads to does not happen. What the threshold asks is \
+met from the turn a committed piece does it, and stays met; until then it is unmet. A piece that \
+does only part of it does not meet it.
+- A stance by itself never asks leave or makes a member say aloud what they want. Bargain asks \
+for terms, not leave: a member in Bargain names a price for the night; they do not ask to enter. \
+The crew ask leave aloud only when their rite or a custom makes them, whatever they believe.
 - A tool the ask names can be replaced by any committed piece that does its job here, judged by \
 the ask's why.
 - The crew have only what the forward members carry. The cargo, the caravan's stores and the \
 back row's gear are out of reach: there is no other water, salt, food, rope or tool.
 - Never add an event, a person or a thing to the scene to make a cost fire or an ask be met.
 - A cost fires every time the scene, as the encounter gives it, plainly touches it, and it acts \
-only through what its member is and carries: a cost that needs a thing nobody forward carries \
-does not fire. A gift helps when the scene gives it reason to. A held wound and Spent are costs \
-only.
-- Spent always fires while it lasts: list `{SPENT}` among the fired costs of each turn its member \
-acts in, until a `rest` pick on that member ends it.
+only through what its member is and carries: a cost that puts iron on things fires only through \
+iron its member carries, so with no blade carried there is no knife to lay on a door. A gift \
+helps when the scene gives it reason to. A held wound and Spent are costs only.
+- Every forward member acts in turn 1: list each in turn 1's acted, so a touched cost or Spent \
+fires from the first page. Spent fires in each turn its member acts in: list `{SPENT}` among that \
+turn's fired costs, until a `rest` pick on that member ends it.
 - What a committed piece gives or uses up to meet the ask, judged by the ask's why (a gift, a \
 toll, salt on credit), is spent, not lost: it goes in spent_on_ask and is never a bad \
 consequence.
@@ -302,8 +310,11 @@ challenge's words.
 member in every scene, whether it helps or hurts.
 - Only a fired cost that made its member break what the challenge forbids can bring a grave \
 consequence, and it falls on that member.
-- Each turn ends with at most one consequence from the encounter's list, the one whose `when` \
-this turn's facts earn, or none when none does; each entry at most once."""
+- Each turn ends with at most one consequence from the encounter's list, or none, and each entry \
+is picked at most once. When an entry's `when` holds, pick it, on the turn its fact first holds \
+or, if that turn has its pick, the next one left without a pick: the ask's entry on the turn the \
+ask is met, a grave entry on the turn its cost crosses the line. An entry about how the \
+encounter ends goes on turn 3, or, if turn 3 has its pick, on the latest turn left without one."""
 
 _INSTRUCTIONS = f"""\
 <role>
@@ -335,10 +346,11 @@ you picked in its entry's own words; the game decides whether it stands.
 
 <ids_and_pictures>
 - A beat's actor is a forward member's id, the challenge's id, or `crew` for the caravan as a \
-whole; the rite and the customs act through `crew`.
+whole; on a page, the rite and the customs act through `crew`.
 - The committed pieces are the forward members, the items they carry, the rite and the customs. \
-judgement.pieces and a beat's lights name only these; credit a trait, scar or wound through its \
-member's id.
+In judgement.pieces, acted and lights, name the rite and each custom by its own id, and credit a \
+trait, scar, wound or Spent through its member's id; the challenge's id and `crew` are only a \
+beat's actor or target.
 - lights marks the pieces that come into play on that page. Light every piece you judge decisive \
 on the page where it acts.
 - A beat's item is one its actor carries; `crew` may use any item a forward member carries, and \
@@ -356,7 +368,8 @@ hour or the weather. Reveal vignettes belong to turn 3 and the aftermath.
 
 <story>
 - The judgement's three turns and the story's three turns are the same turns: the story shows \
-what the judgement decided, consequences included.
+what the judgement decided. Each turn's story tells its picked consequence, if any, and no other \
+entry's outcome.
 - Each turn has 1 to 5 beats. Each beat is one page: one actor, one short action, one line.
 - Write plain, concrete lines in the voice of a story told at a caravan's fire.
 - The story, its titles included, never names a consequence's kind or id; it tells what happens.

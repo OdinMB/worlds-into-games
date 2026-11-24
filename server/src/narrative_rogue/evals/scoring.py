@@ -1,11 +1,12 @@
 """Turns a run's call records into the bake-off's scores (`evals.scores`), with gates 1-6 judged by
 `evals.gates`.
 
-Every figure is per arm. A case is scored turn by turn: the kinds its ok calls ended each turn with
-(`evals.modal`), and whether its expectation accepts each call's picks on all three turns
-(`evals.picks`); `evals.gates` says what of those makes a turn steady or wide and a case a hit. The
-scored set is every case but the rewordings. A run's cases are those it called for any arm, so a
-case one arm never reached (the budget cap stopped it first) is a miss for that arm.
+Every figure is per arm. A case is scored over the encounter and turn by turn: the kind multisets
+its ok calls ended the encounter with, the kinds they ended each turn with (`evals.modal`), and
+whether its expectation accepts each call's picks on all three turns (`evals.picks`);
+`evals.gates` says what of those makes a case steady, swing grave or hit, and a turn steady or
+wide. The scored set is every case but the rewordings. A run's cases are those it called for any
+arm, so a case one arm never reached (the budget cap stopped it first) is a miss for that arm.
 
 Reported without a gate: every correction kind counted, the consequence rules' drops included; the
 share of episodes with a decisive piece whose every decisive piece is lit on some beat; latency
@@ -35,13 +36,20 @@ from narrative_rogue.evals.gates import (
     case_hits,
     case_steady,
     gained_turns,
+    grave_swing,
     rewording_stable,
-    swung_wide,
+    steady_per_turn,
     turn_steady,
     wide_of_expectation,
 )
 from narrative_rogue.evals.measured import spend_of
-from narrative_rogue.evals.modal import Modal, group_calls, kind_vector, turn_modals
+from narrative_rogue.evals.modal import (
+    KindMultiset,
+    Modal,
+    group_calls,
+    multiset_modal,
+    turn_modals,
+)
 from narrative_rogue.evals.picks import KIND_ORDER, PickKind, TurnExpectation
 from narrative_rogue.evals.records import CallRecord
 from narrative_rogue.evals.scores import (
@@ -50,6 +58,7 @@ from narrative_rogue.evals.scores import (
     CostScores,
     GrandiosityPair,
     LatencyScores,
+    MultisetCount,
     Percentiles,
     RewordingSet,
     RunScores,
@@ -152,7 +161,9 @@ def _case_score(case: EvalCase, calls: Sequence[CallRecord]) -> CaseScore:
         for turn, (modal, expectation) in enumerate(zip(modals, case.expect, strict=True), 1)
     )
     accepted = sum(accepted_on_every_turn(picks, case.expect) for picks in judged)
-    levels = [call_level([pick.kind for pick in picks]) for picks in judged]
+    kinds = [tuple(pick.kind for pick in picks) for picks in judged]
+    levels = [call_level(call) for call in kinds]
+    encounter = multiset_modal(calls)
     return CaseScore(
         case=case.id,
         category=case.category,
@@ -164,12 +175,22 @@ def _case_score(case: EvalCase, calls: Sequence[CallRecord]) -> CaseScore:
         turns=turns,
         accepted=accepted,
         hit=case_hits(accepted, answered),
-        kind_vector=kind_vector(modals),
         mean_level=fmean(levels) if levels else None,
-        steady=case_steady(turns),
-        wide_swing=any(turn.wide_swing for turn in turns),
+        multisets=_most_frequent_first(encounter),
+        top_multisets=encounter.top,
+        modal_multiset=encounter.value,
+        agreement=encounter.count / answered if answered else None,
+        steady=case_steady(encounter.top, encounter.count, answered),
+        grave_swing=grave_swing(kinds),
+        steady_per_turn=steady_per_turn(turns),
         wide_of_expectation=any(turn.wide_of_expectation for turn in turns),
     )
+
+
+def _most_frequent_first(modal: Modal[KindMultiset]) -> tuple[MultisetCount, ...]:
+    """Each multiset given and its count, most frequent first, in the modal's order in a tie."""
+    ordered = sorted(modal.order, key=lambda multiset: -modal.counts[multiset])
+    return tuple(MultisetCount(kinds=m, count=modal.counts[m]) for m in ordered)
 
 
 def _turn_score(
@@ -183,7 +204,6 @@ def _turn_score(
         tie=modal.tie,
         agreement=modal.count / answered if answered else None,
         steady=turn_steady(modal.top, modal.count, answered),
-        wide_swing=swung_wide(modal.counts.keys()),
         wide_of_expectation=wide_of_expectation(modal.top, expectation.kinds),
     )
 
@@ -201,13 +221,15 @@ def _rewording_sets(
     for base in run_cases:
         if base.id not in reworded:
             continue
-        vectors = {member: scores[member].kind_vector for member in (base.id, *reworded[base.id])}
+        multisets = {
+            member: scores[member].modal_multiset for member in (base.id, *reworded[base.id])
+        }
         sets.append(
             RewordingSet(
                 base=base.id,
                 rewordings=tuple(reworded[base.id]),
-                kind_vectors=vectors,
-                stable=rewording_stable(list(vectors.values())),
+                multisets=multisets,
+                stable=rewording_stable(list(multisets.values())),
             )
         )
     return tuple(sets)

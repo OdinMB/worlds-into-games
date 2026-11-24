@@ -191,7 +191,7 @@ def judged(
     *,
     fired: Sequence[dict[str, Any]] = (),
     acted: Sequence[str] = (),
-    ask: str = "partly",
+    ask: str = "unmet",
 ) -> dict[str, Any]:
     """One turn of the judgement, ending with `consequence` on `target` (none by default)."""
     return {

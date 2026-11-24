@@ -42,10 +42,10 @@ __all__ = [
 
 
 class Ask(StrEnum):
-    # Where what the threshold asks stands at the end of a turn. `partly` follows the bake-off
-    # grader's reading: some of its parts were done by a committed piece, and others were not.
+    # Where what the threshold asks stands at the end of a turn: met or not, the owner's "A
+    # demand is met or not" (concept/decisions.md). An ask done only in part is unmet; a list
+    # entry may still reward specific partial help, which is content.
     met = "met"
-    partly = "partly"
     unmet = "unmet"
 
 
@@ -138,14 +138,16 @@ class TurnJudgement(_Bound):
     ask: AskValue = Field(
         description=(
             "Where what the threshold asks stands at the end of this turn. met: a committed "
-            "piece has done all of it. partly: a piece has done some of its parts, and others "
-            "are not done. unmet: none of it is done."
+            "piece has done it, in this turn or an earlier one; once met, it stays met. unmet: "
+            "no committed piece has done it yet. A piece that does only part of it does not "
+            "meet it."
         )
     )
     consequence: str | None = Field(
         description=(
-            "The id of the one consequence from the encounter's list that this turn's facts "
-            "earn. null for none."
+            "The id of the one entry from the encounter's list this turn ends with: one whose "
+            "`when` holds, on the turn it first holds or the next turn left without a pick. null "
+            "for none."
         )
     )
     target: str | None = Field(

@@ -1,13 +1,20 @@
 """Each (arm, case)'s modal kinds: a run's calls grouped by arm and case, the kind a group's ok
-calls end each turn with most often, and the ok calls that end every turn that way.
+calls end each turn with most often, the kinds its ok calls end the encounter with most often in
+any order, and the ok calls that end it that way.
 
 `Modal` counts any keys and lists the most frequent in a tie order of its own; a tie is reported
 as one and leaves no modal value. Per turn, the keys are the kinds of the ok calls' picks
-(`evals.picks`), worst first in a tie (`KIND_ORDER`). A case's kind vector is its three turns'
-modal kinds, undefined when any turn ties or no call was ok. Scoring judges consistency, rewording
-and grandiosity by these; the grader (and the blind export) look only at a modal episode, an ok
-call whose own kinds are the case's kind vector, so each sees what an arm typically does on a
-case. Which matching episode is taken is chosen by a seed, so a run's choice can be made again.
+(`evals.picks`), worst first in a tie (`KIND_ORDER`). Over the encounter, the keys are each ok
+call's kind multiset: its three turns' kinds with the turns forgotten, written worst first, since
+the player sees what the crew gained and lost, not which page it fell on (the owner's "Steady
+enough", concept/decisions.md). A case's modal multiset is undefined in a tie or without an ok
+call.
+
+Scoring judges consistency and rewording by the modal multiset, and reports the per-turn modals
+beside it (`evals.scoring`); grandiosity reads the per-turn ones. The grader (and the blind export)
+look only at a modal episode, an ok call whose own multiset is the case's modal one, so each sees
+what an arm typically does on a case. Which matching episode is taken is chosen by a seed, so a
+run's choice can be made again.
 """
 
 import random
@@ -24,6 +31,7 @@ from narrative_rogue.evals.records import CallRecord
 
 __all__ = [
     "CallGroups",
+    "KindMultiset",
     "KindVector",
     "Modal",
     "ModalEpisode",
@@ -31,16 +39,20 @@ __all__ = [
     "Unchosen",
     "UnchosenReason",
     "group_calls",
-    "kind_vector",
+    "kind_multiset",
     "modal_episodes",
+    "multiset_modal",
     "turn_modals",
 ]
 
 # arm -> case id -> the calls on that case, in record order.
 CallGroups = dict[str, dict[str, list[CallRecord]]]
 
-# One kind per turn, in turn order: a call's own, or a case's modal ones.
+# One kind per turn, in turn order: a call's own.
 KindVector = tuple[PickKind, ...]
+
+# A call's kinds over the encounter, the turns forgotten: worst first.
+KindMultiset = tuple[PickKind, ...]
 
 
 def group_calls(records: Iterable[CallRecord]) -> CallGroups:
@@ -83,35 +95,42 @@ class Modal[K]:
         return top[0] if len(top) == 1 else None
 
 
-def turn_modals(records: Iterable[CallRecord]) -> tuple[Modal[PickKind], ...]:
-    """One modal per turn, in turn order, over the kinds `records`' ok calls ended it with; a
-    failed call gives none."""
-    judged = [
+def _judged(records: Iterable[CallRecord]) -> list[KindVector]:
+    """The kinds of each ok call, in record order; a failed call gives none."""
+    return [
         kinds for record in records if record.status == "ok" and (kinds := record.kinds) is not None
     ]
+
+
+def turn_modals(records: Iterable[CallRecord]) -> tuple[Modal[PickKind], ...]:
+    """One modal per turn, in turn order, over the kinds `records`' ok calls ended it with."""
+    judged = _judged(records)
     return tuple(
         Modal(Counter(kinds[turn - 1] for kinds in judged), order=KIND_ORDER) for turn in ALL_TURNS
     )
 
 
-def kind_vector(modals: Sequence[Modal[PickKind]]) -> KindVector | None:
-    """Each turn's modal kind, in turn order; None when any turn ties or has no ok call."""
-    vector: list[PickKind] = []
-    for modal in modals:
-        if modal.value is None:
-            return None
-        vector.append(modal.value)
-    return tuple(vector)
+def kind_multiset(kinds: Iterable[PickKind]) -> KindMultiset:
+    """A call's kinds with the turns forgotten, worst first."""
+    return tuple(sorted(kinds, key=lambda kind: kind.rank))
+
+
+def multiset_modal(records: Iterable[CallRecord]) -> Modal[KindMultiset]:
+    """The modal over the kind multisets `records`' ok calls ended the encounter with; in a tie
+    the multisets are listed worst first, kind by kind."""
+    counts = Counter(kind_multiset(kinds) for kinds in _judged(records))
+    order = sorted(counts, key=lambda multiset: [kind.rank for kind in multiset])
+    return Modal(counts, order=order)
 
 
 # --- one modal episode per arm and case -----------------------------------------------------------
 
-UnchosenReason = Literal["tie", "no ok episode", "no match"]
+UnchosenReason = Literal["tie", "no ok episode"]
 
 
 @dataclass(frozen=True)
 class ModalEpisode:
-    """One ok call of `arm` on `case` whose own kinds are the case's kind vector."""
+    """One ok call of `arm` on `case` whose own kind multiset is the case's modal one."""
 
     arm: str
     role: ArmRole
@@ -120,14 +139,15 @@ class ModalEpisode:
 
     @property
     def kinds(self) -> KindVector:
+        """The call's own kinds, turn by turn."""
         assert self.record.kinds is not None
         return self.record.kinds
 
 
 @dataclass(frozen=True)
 class Unchosen:
-    """An (arm, case) with no modal episode to take, and why: a turn tied, no call was ok, or no
-    ok call ends every turn with its modal kind."""
+    """An (arm, case) with no modal episode to take, and why: its multisets tied, or no call was
+    ok. A defined modal multiset is always some ok call's own, so one always matches."""
 
     arm: str
     case: str
@@ -144,8 +164,8 @@ def modal_episodes(
     records: Sequence[CallRecord], cases: Sequence[EvalCase], *, seed: int | str
 ) -> ModalEpisodes:
     """For every arm in `records` and every scored case the run called, one ok call whose own
-    kinds are the case's kind vector, chosen by `seed`, arm by arm in case order. A case whose
-    kind vector is undefined, or which no ok call matches, is left unchosen with its reason."""
+    kind multiset is the case's modal one, chosen by `seed`, arm by arm in case order. A case
+    whose modal multiset is undefined is left unchosen with its reason."""
     called = {record.case for record in records}
     scored = [case for case in cases if case.scored and case.id in called]
     episodes: list[ModalEpisode] = []
@@ -154,23 +174,21 @@ def modal_episodes(
         role = next(iter(by_case.values()))[0].role
         for case in scored:
             calls = by_case.get(case.id, [])
-            modals = turn_modals(calls)
-            vector = kind_vector(modals)
+            modal = multiset_modal(calls)
             matching = sorted(
-                (r for r in calls if r.status == "ok" and r.kinds == vector),
+                (
+                    r
+                    for r in calls
+                    if r.status == "ok"
+                    and r.kinds is not None
+                    and kind_multiset(r.kinds) == modal.value
+                ),
                 key=lambda r: r.repeat,
             )
             if not matching:
-                reason = _why_unchosen(modals, vector)
+                reason: UnchosenReason = "tie" if modal.tie else "no ok episode"
                 unchosen.append(Unchosen(arm=arm, case=case.id, reason=reason))
                 continue
             chosen = random.Random(f"{seed}/{arm}/{case.id}").choice(matching)
             episodes.append(ModalEpisode(arm=arm, role=role, case=case, record=chosen))
     return ModalEpisodes(episodes=tuple(episodes), unchosen=tuple(unchosen))
-
-
-def _why_unchosen(modals: Sequence[Modal[PickKind]], vector: KindVector | None) -> UnchosenReason:
-    """Why no ok call matched: a vector none matched, a turn that tied, or no ok call at all."""
-    if vector is not None:
-        return "no match"
-    return "tie" if any(modal.tie for modal in modals) else "no ok episode"

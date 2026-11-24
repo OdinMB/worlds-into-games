@@ -22,6 +22,7 @@ __all__ = [
     "GateVerdict",
     "GrandiosityPair",
     "LatencyScores",
+    "MultisetCount",
     "Percentiles",
     "RewordingSet",
     "RunScores",
@@ -47,11 +48,10 @@ class GateVerdict(_Score):
 class TurnScore(_Score):
     """One turn of one arm's case, over its calls. `kinds` counts the kinds its ok calls ended
     the turn with; `top` holds the most frequent, worst first and several in a tie, and `modal`
-    the modal kind when there is exactly one. `agreement`, which steadiness is judged by, is the
-    modal kind's count over every call that reached the model. `steady` is a single modal kind
-    holding enough of those; `wide_swing` a grave and a good pick both among the ok calls; and
-    `wide_of_expectation` a modal kind (in a tie, any tied kind) wide of every kind the case
-    expects on this turn."""
+    the modal kind when there is exactly one. `agreement` is the modal kind's count over every
+    call that reached the model. `steady` is a single modal kind holding enough of those: a
+    reported figure that gates nothing. `wide_of_expectation` is a modal kind (in a tie, any tied
+    kind) wide of every kind the case expects on this turn."""
 
     turn: int
     kinds: dict[PickKind, int]
@@ -60,18 +60,31 @@ class TurnScore(_Score):
     tie: bool
     agreement: float | None
     steady: bool
-    wide_swing: bool
     wide_of_expectation: bool
+
+
+class MultisetCount(_Score):
+    """One kind multiset a case's ok calls ended the encounter with (its three turns' kinds in any
+    order, written worst first), and how many of them did."""
+
+    kinds: tuple[PickKind, ...]
+    count: int
 
 
 class CaseScore(_Score):
     """One arm on one case. `failed` counts the model's own failures and `errors` the transport
     errors; `expect` is the case's expectation as written, turn by turn. `accepted` counts the ok
     calls whose picks it accepts on all three turns, and `hit` is more than half of the answered
-    calls (ok and failed) accepted. `kind_vector` is the three turns' modal kinds, None when any
-    turn ties or no call is ok; `mean_level` the mean over the ok calls of each call's mean kind
-    rank. The case is `steady` when every turn is, and has a `wide_swing` or is
-    `wide_of_expectation` when any turn does or is."""
+    calls (ok and failed) accepted. `mean_level` is the mean over the ok calls of each call's mean
+    kind rank.
+
+    Over the encounter, the turns forgotten: `multisets` counts the kind multisets the ok calls
+    gave, most frequent first; `top_multisets` holds the most frequent, several in a tie, and
+    `modal_multiset` the modal one when there is exactly one. `agreement`, which gate 2 judges by,
+    is the most frequent multiset's count over every call that reached the model. The case is
+    `steady` when a single modal multiset holds enough of those, and has a `grave_swing` when
+    some of its ok calls hold a grave pick and others none. `steady_per_turn`, every turn steady,
+    is reported and gates nothing. It is `wide_of_expectation` when any turn is."""
 
     case: str
     category: Category
@@ -83,20 +96,24 @@ class CaseScore(_Score):
     turns: tuple[TurnScore, ...]
     accepted: int
     hit: bool
-    kind_vector: tuple[PickKind, ...] | None
     mean_level: float | None
+    multisets: tuple[MultisetCount, ...]
+    top_multisets: tuple[tuple[PickKind, ...], ...]
+    modal_multiset: tuple[PickKind, ...] | None
+    agreement: float | None
     steady: bool
-    wide_swing: bool
+    grave_swing: bool
+    steady_per_turn: bool
     wide_of_expectation: bool
 
 
 class RewordingSet(_Score):
-    """A base case and its rewordings, with each one's kind vector (None for a tied turn or no
+    """A base case and its rewordings, with each one's modal kind multiset (None for a tie or no
     ok call); stable when they all share one."""
 
     base: str
     rewordings: tuple[str, ...]
-    kind_vectors: dict[str, tuple[PickKind, ...] | None]
+    multisets: dict[str, tuple[PickKind, ...] | None]
     stable: bool
 
 

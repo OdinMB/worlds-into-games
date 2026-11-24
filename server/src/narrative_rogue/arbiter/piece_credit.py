@@ -1,11 +1,20 @@
 """Decides which committed piece each id an episode names as a piece stands for, in its judgement's
-pieces or a beat's lights, and keeps one entry per piece.
+pieces, a turn's acted or a beat's lights, and keeps one entry per piece.
 
-A committed piece stands as named. A forward member's own trait, scar or held wound card is no
-piece, but no invention either: it is part of what the member brought. Held by exactly one
-forward member, it is credited to that member; held by several, it names no one member and is
-dropped. Both are `liability_as_piece`, which gate 5 does not count. Any other id is dropped as
-`invented_reference`.
+A committed piece stands as named. Every other id is read as the first of these that fits it:
+
+- the challenge (by its id or in its picture's form) or `crew`: an actor, not a piece, so it is
+  dropped as `misplaced_id`;
+- `spent`: the state of the one forward member who arrived Spent, credited to them; with none or
+  several Spent, it names no one member and is dropped;
+- a forward member's own trait, scar or held wound card, held by exactly one forward member:
+  credited to that member; held by several, it names no one member and is dropped;
+- such an id shortened (`arbiter.near_ids`), matching exactly one forward member's: credited to
+  that member.
+
+Each of the last three is no piece but no invention either, since it is part of what the member
+brought: `liability_as_piece`. Gate 5 counts neither that nor `misplaced_id`. Any other id is
+dropped as `invented_reference`.
 
 After crediting, each piece keeps one entry: its first preferred one (for an assessment, its first
 decisive one, so the reveal page keeps its decisive piece), else its first. Every other entry for
@@ -13,11 +22,12 @@ the piece is dropped, as `liability_as_piece` if it was credited and as `shape` 
 directly. Each entry gets one correction at most, and the kept entries keep their order.
 """
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from narrative_rogue.arbiter.corrections import Correction, CorrectionKind
-from narrative_rogue.arbiter.encounter import Encounter
+from narrative_rogue.arbiter.encounter import CREW_ACTOR, SPENT, Encounter
+from narrative_rogue.arbiter.near_ids import challenge_in_picture_form, shortened_liability
 
 __all__ = ["Credit", "Named", "credit_pieces"]
 
@@ -78,24 +88,79 @@ def credit_pieces(
     return tuple(credits)
 
 
+# --- what a named id stands for -------------------------------------------------------------------
+
+type _Reading = Callable[[str, Encounter], _StandsFor | None]
+
+
 def _stands_for(named: str, encounter: Encounter) -> _StandsFor:
-    """The id itself if it is committed, else the one forward member who holds it, else none."""
+    """The id itself if it is committed, else the first reading that fits it, else none."""
     if named in encounter.committed_piece_ids:
         return _StandsFor(named)
+    for reading in _READINGS:
+        resolved = reading(named, encounter)
+        if resolved is not None:
+            return resolved
+    return _StandsFor(None, "invented_reference", f"dropped: {named!r} is not committed")
+
+
+def _as_an_actor(named: str, encounter: Encounter) -> _StandsFor | None:
+    """The challenge or the crew: an actor in a beat, never a committed piece."""
+    actor = named in (CREW_ACTOR, encounter.challenge.id) or challenge_in_picture_form(
+        named, encounter
+    )
+    if not actor:
+        return None
+    return _StandsFor(None, "misplaced_id", f"dropped: {named!r} is an actor, not a piece")
+
+
+def _as_spent(named: str, encounter: Encounter) -> _StandsFor | None:
+    """Spent, the state of whoever arrived Spent; with nobody Spent it names nothing, an
+    invention as a fired `spent` would be."""
+    if named != SPENT:
+        return None
+    spent = tuple(member.id for member in encounter.forward if member.spent)
+    if not spent:
+        return _StandsFor(
+            None, "invented_reference", f"dropped: no forward member arrived Spent for {named!r}"
+        )
+    return _one_members(named, spent, "arrived Spent")
+
+
+def _as_held(named: str, encounter: Encounter) -> _StandsFor | None:
+    """A trait, scar or wound card some forward member holds."""
     holders = encounter.holders_of(named)
-    if len(holders) == 1:
-        member = holders[0]
+    return _one_members(named, holders, "hold it") if holders else None
+
+
+def _as_shortened(named: str, encounter: Encounter) -> _StandsFor | None:
+    """One forward member's trait, scar or held wound card, shortened."""
+    match = shortened_liability(named, encounter)
+    if match is None:
+        return None
+    member, liability = match
+    return _StandsFor(
+        member, "liability_as_piece", f"credited to {member!r}: {named!r} shortens {liability!r}"
+    )
+
+
+def _one_members(named: str, members: Sequence[str], how: str) -> _StandsFor:
+    """Credited to the one member in `members`, or dropped when there are none or several."""
+    if len(members) == 1:
+        member = members[0]
         return _StandsFor(
             member, "liability_as_piece", f"credited to {member!r}: {named!r} is their own"
         )
-    if holders:
-        return _StandsFor(
-            None,
-            "liability_as_piece",
-            f"dropped: {named!r} is held by {', '.join(map(repr, holders))}, so it names no "
-            f"one member",
-        )
-    return _StandsFor(None, "invented_reference", f"dropped: {named!r} is not committed")
+    who = ", ".join(map(repr, members)) or "no forward member"
+    return _StandsFor(
+        None,
+        "liability_as_piece",
+        f"dropped: {who} {how}, so {named!r} names no one member",
+    )
+
+
+# In order: the first that fits an id that is no committed piece decides what it stands for.
+_READINGS: tuple[_Reading, ...] = (_as_an_actor, _as_spent, _as_held, _as_shortened)
 
 
 def _kept_positions(named: Sequence[Named], stands_for: Sequence[_StandsFor]) -> dict[str, int]:

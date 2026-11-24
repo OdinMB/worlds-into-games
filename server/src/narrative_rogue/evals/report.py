@@ -5,10 +5,13 @@ From a scored run (`evals.scoring`), its gate table (`evals.gate_table`), its `m
 (`evals.results`: the prices used, the projection made before the run, the outcome against the
 cap) and, when the run had a grader, its records. In order: the recommended arm (the cheapest
 passing candidate) or that no arm passes every gate; the gate table, a reference arm marked as no
-candidate, and each gate's detail (gate 2's counts the steady cases, for the owner choosing
-`STEADY_CASE_SHARE`); the ranking; accuracy per category, then per arm each case's expectation and
-modal kinds turn by turn, its calls accepted on every turn, each turn's agreement, and whether it
-hit and was steady; correction and clamp counts by kind; latency; output length, the suggested cap
+candidate, and each gate's detail (gate 2's counts the steady cases, for the owner tuning
+`STEADY_CASE_SHARE`, names the grave swings, and counts the cases steady per turn, a figure that
+gates nothing); the ranking; accuracy per category, then per arm each case's expectation and modal
+kinds turn by turn, each turn's agreement and whether every turn was steady (reported only), its
+modal kinds over the encounter in any order and their agreement, whether it was steady by them
+(gate 2), its calls accepted on every turn, and whether it hit; correction and clamp counts by
+kind; latency; output length, the suggested cap
 and the calls cut off at the cap; the cost (the prices used, each arm's actual spend beside its
 projection, the mean per encounter, per game run and per full run, the grader's spend, the total,
 the calls with unreported cost, and where the cap stopped the run); the grader's disagreements, in
@@ -117,8 +120,22 @@ def _modal(turn: TurnScore) -> str:
     return str(turn.modal) if turn.modal is not None else "-"
 
 
-def _agreement(turn: TurnScore) -> str:
-    return f"{turn.agreement:.0%}" if turn.agreement is not None else "-"
+def _agreement(score: TurnScore | CaseScore) -> str:
+    return f"{score.agreement:.0%}" if score.agreement is not None else "-"
+
+
+def _kinds_together(kinds: Sequence[str]) -> str:
+    """A kind multiset, worst first, joined so it does not read as turn by turn."""
+    return " + ".join(kinds)
+
+
+def _encounter_modal(case: CaseScore) -> str:
+    """A case's modal kind multiset, every tied one in a tie, or `-` without an ok call."""
+    if case.modal_multiset is not None:
+        return _kinds_together(case.modal_multiset)
+    if case.top_multisets:
+        return "tie: " + " / ".join(map(_kinds_together, case.top_multisets))
+    return "-"
 
 
 def _accepted(case: CaseScore) -> str:
@@ -217,20 +234,28 @@ def _accuracy(scores: RunScores) -> str:
 
 
 def _cases(arm: ArmScores) -> str:
-    """One arm's cases, turn by turn: what each expects, its modal kinds, its calls accepted on
-    every turn over those answered, each turn's agreement (the modal kind's share of the answered
-    calls), and whether it hit and was steady."""
+    """One arm's cases: what each expects turn by turn, its modal kinds and their agreement (the
+    modal kind's share of the answered calls) turn by turn, and whether every turn was steady,
+    which gates nothing; its modal kinds over the encounter in any order, their agreement, and
+    whether it was steady by them, which gate 2 judges; its calls accepted on every turn over
+    those answered, and whether it hit."""
     headers = [
-        "Case", "Category", "Expected (turn 1 / 2 / 3)", "Modal kinds", "Accepted", "Agreement",
-        "Hit", "Steady",
+        "Case", "Category", "Expected (turn 1 / 2 / 3)", "Modal kinds per turn",
+        "Agreement per turn", "Steady per turn (reported, not gating)",
+        "Modal kinds over the encounter", "Agreement", "Steady", "Accepted", "Hit",
     ]
     rows = [
         [case.case, case.category, _expected(case.expect), _per_turn(map(_modal, case.turns)),
-         _accepted(case), _per_turn(map(_agreement, case.turns)), _yes(case.hit),
-         _yes(case.steady)]
+         _per_turn(map(_agreement, case.turns)), _yes(case.steady_per_turn),
+         _encounter_modal(case), _agreement(case), _yes(case.steady), _accepted(case),
+         _yes(case.hit)]
         for case in arm.cases
     ]
-    return f"### Cases, {arm.arm}\n\n" + _table(headers, rows)
+    return (
+        f"### Cases, {arm.arm}\n\nSteady (gate 2): one set of kinds over the encounter, in any "
+        "order, in enough of the answered calls. Steady per turn is reported only.\n\n"
+        + _table(headers, rows)
+    )
 
 
 def _corrections(scores: RunScores) -> str:

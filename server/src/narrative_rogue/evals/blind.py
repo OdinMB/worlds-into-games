@@ -2,10 +2,11 @@
 read without knowing which arm wrote which, and the tally of his ratings.
 
 `export_blind_pairs` takes, for every arm and scored case, the one modal episode `evals.modal`
-chooses by seed, an ok call whose picks have the arm's modal kinds on every turn (the episode the
-grader saw, for the same seed). It walks the scored cases in seeded random order, taking for each
-an arm pairing not yet used on that case, and goes round again until it has the pairs asked for or
-no case has a pairing left. Which episode is A is random by seed. It writes `blind/`:
+chooses by seed, an ok call whose picks have the arm's modal kinds over the encounter, in any
+order (the episode the grader saw, for the same seed). It walks the scored cases in seeded random
+order, taking for each an arm pairing not yet used on that case, and goes round again until it has
+the pairs asked for or no case has a pairing left. Which episode is A is random by seed. It writes
+`blind/`:
 
 - `pairs.md`: each pair's scene, then A's and B's pages, pictures as their descriptions; it never
   names an arm or a model, nor the case;

@@ -9,13 +9,20 @@ change is one `Correction`, whose `where` is a path into the episode as the mode
   piece, a close-up or an item spent on the ask that is not a carried item, an assessed, acted
   or lit id that stands for no committed piece and a debrief line for someone not forward are
   cleared or dropped.
+- `misplaced_id`, which gate 5 does not count: a real id in the wrong form or field. The
+  challenge's id in its picture's form (`challenge.<id>`, `challenge.<id>.main`) as a beat's
+  actor or target is replaced by the id itself; the challenge or `crew` assessed, acted or lit
+  as a piece is dropped, being an actor (`arbiter.piece_credit`); a fired cost's source that
+  shortens one of its own member's traits, scars or held wounds, and no other forward member's,
+  is replaced by the real one (`arbiter.near_ids`).
 - `liability_as_piece`, which gate 5 does not count: a forward member's own trait, scar or held
-  wound card assessed, acted or lit as a piece is credited to that member, or dropped when
-  several forward members hold it; a credited entry for a piece that keeps another entry is
-  merged into that one (`arbiter.piece_credit`).
-- `invented_liability`: a fired cost whose member is not forward or lacks the source. (A `spent`
-  listed after a kept `rest` on its member is dropped by `arbiter.consequences`, which knows
-  which picks stand.)
+  wound card, or one of them shortened, assessed, acted or lit as a piece is credited to that
+  member, or dropped when several forward members hold it; so is `spent`, credited to the one
+  member who arrived Spent or dropped when none or several did; a credited entry for a piece
+  that keeps another entry is merged into that one (`arbiter.piece_credit`).
+- `invented_liability`: a fired cost whose member is not forward or lacks the source, after the
+  source repair above. (A `spent` listed after a kept `rest` on its member is dropped by
+  `arbiter.consequences`, which knows which picks stand.)
 - `invalid_consequence`: a turn's pick, cleared with its target, whose entry is not on the
   encounter's list, or whose target, for an entry on a member or an item, is not one
   `Encounter.targets_for` allows (a missing target included).
@@ -45,7 +52,7 @@ from dataclasses import dataclass
 
 from narrative_rogue.arbiter.consequences import clamp_consequences
 from narrative_rogue.arbiter.corrections import Correction, CorrectionKind
-from narrative_rogue.arbiter.encounter import ALL_TURNS, Encounter
+from narrative_rogue.arbiter.encounter import ALL_TURNS, SPENT, Encounter
 from narrative_rogue.arbiter.episode import (
     Aftermath,
     Beat,
@@ -57,6 +64,7 @@ from narrative_rogue.arbiter.episode import (
     Turn,
     TurnJudgement,
 )
+from narrative_rogue.arbiter.near_ids import challenge_in_picture_form, shortened_liability
 from narrative_rogue.arbiter.piece_credit import Credit, Named, credit_pieces
 from narrative_rogue.content.models import ConsequenceEntry
 
@@ -237,12 +245,13 @@ def _turn_judgement(
     spent_on_ask: frozenset[str],
     log: _Log,
 ) -> TurnJudgement:
-    """The turn with its acted pieces credited, its fired costs checked and its pick checked."""
+    """The turn with its acted pieces credited, its fired costs repaired and checked and its pick
+    checked."""
     path = f"judgement.turns[{index}]"
     named = [Named(piece) for piece in turn.acted]
     acted = log.credited(credit_pieces(named, f"{path}.acted", "acted", encounter))
     fired = _kept(
-        _indexed(turn.fired),
+        _with_real_sources(turn.fired, f"{path}.fired", encounter, log),
         f"{path}.fired",
         "invented_liability",
         lambda liability: _liability_problem(liability, encounter),
@@ -257,6 +266,37 @@ def _turn_judgement(
             "target": target,
         }
     )
+
+
+def _with_real_sources(
+    fired: Sequence[FiredLiability], path: str, encounter: Encounter, log: _Log
+) -> _Indexed[FiredLiability]:
+    """The fired costs in order, a source that shortens a real one of its own member's replaced by
+    that one."""
+    repaired: _Indexed[FiredLiability] = []
+    for position, liability in _indexed(fired):
+        real = _real_source(liability, encounter)
+        if real is not None:
+            log.add(
+                "misplaced_id",
+                f"{path}[{position}].source",
+                f"replaced by {real!r}: {liability.source!r} shortens it",
+            )
+            liability = liability.model_copy(update={"source": real})
+        repaired.append((position, liability))
+    return repaired
+
+
+def _real_source(liability: FiredLiability, encounter: Encounter) -> str | None:
+    """The member's own trait, scar or held wound a fired cost's unknown source shortens, when it
+    shortens that one and no other forward member's; None otherwise, and for a real id."""
+    source = liability.source
+    if source == SPENT or encounter.holders_of(source):
+        return None
+    match = shortened_liability(source, encounter)
+    if match is None or match[0] != liability.member:
+        return None
+    return match[1]
 
 
 def _liability_problem(liability: FiredLiability, encounter: Encounter) -> str | None:
@@ -316,8 +356,12 @@ def _target_problem(
 
 def _turn(turn: Turn, index: int, encounter: Encounter, log: _Log) -> Turn:
     path = f"turns[{index}]"
+    sent = [
+        (position, _with_challenge_id(beat, "actor", f"{path}.beats[{position}]", encounter, log))
+        for position, beat in _indexed(turn.beats)
+    ]
     beats = _kept(
-        _indexed(turn.beats),
+        sent,
         f"{path}.beats",
         "invented_reference",
         lambda beat: None
@@ -346,9 +390,28 @@ def _beat(beat: Beat, path: str, turn: int, encounter: Encounter, log: _Log) -> 
     )
 
 
+def _with_challenge_id(
+    beat: Beat, field: str, path: str, encounter: Encounter, log: _Log
+) -> Beat:
+    """The beat with its actor or target (`field`) given as the challenge's id where it names the
+    challenge in its picture's form."""
+    value = getattr(beat, field)
+    if value is None or not challenge_in_picture_form(value, encounter):
+        return beat
+    challenge = encounter.challenge.id
+    log.add(
+        "misplaced_id",
+        f"{path}.{field}",
+        f"replaced by {challenge!r}: {value!r} is the challenge's picture, not its id",
+    )
+    return beat.model_copy(update={field: challenge})
+
+
 def _beat_references(beat: Beat, path: str, encounter: Encounter, log: _Log) -> Beat:
-    """The beat with every id it names that is not the encounter's cleared or dropped, and its
-    lights credited and lit once each (`arbiter.piece_credit`)."""
+    """The beat with a target naming the challenge's picture given the challenge's id, every
+    other id it names that is not the encounter's cleared or dropped, and its lights credited
+    and lit once each (`arbiter.piece_credit`)."""
+    beat = _with_challenge_id(beat, "target", path, encounter, log)
     update: dict[str, object] = {}
     references: Sequence[tuple[str, frozenset[str], str]] = (
         ("item", encounter.items_usable_by(beat.actor), f"not usable by {beat.actor!r}"),

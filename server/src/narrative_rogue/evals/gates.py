@@ -9,11 +9,15 @@ The rules, which `evals.scoring` applies as it builds the scores:
 
 - A call is accepted when the case's expectation accepts its pick on every turn. A case hits when
   more than half of its answered calls are accepted.
-- A turn is steady when a single modal kind holds at least `TURN_AGREEMENT` of the case's answered
-  calls; a tie is never steady. A case is steady when all three turns are.
-- A turn swings wide when its ok calls hold both a grave and a good pick across the repeats. It is
-  wide of its expectation when its modal kind (in a tie, any tied kind) is wide of every kind the
-  case expects on it.
+- A call's kind multiset is its three turns' kinds with the turns forgotten (`evals.modal`). A
+  case is steady when a single modal multiset holds at least `CASE_AGREEMENT` of its answered
+  calls; a tie is never steady. It has a grave swing when some of its ok calls hold a grave pick
+  and others none: a member gravely hurt or lost in some repeats and not in others.
+- Reported, gating nothing: a turn is steady when a single modal kind holds at least
+  `TURN_AGREEMENT` of the case's answered calls, a tie never; a case is steady per turn when all
+  three turns are.
+- A turn is wide of its expectation when its modal kind (in a tie, any tied kind) is wide of every
+  kind the case expects on it.
 - A call's level is its mean kind rank over its three turns (grave 0, bad 1, none 2, good 3); a
   case's mean level is the mean over its ok calls.
 
@@ -22,18 +26,20 @@ The six gates, with the thresholds below:
 1. Accuracy: at least 85% of the scored cases hit, and no anchor is wide of its expectation on any
    turn.
 2. Consistency: at least `STEADY_CASE_SHARE` of the scored cases are steady, and no scored case
-   swings wide on any turn, whatever that share. The detail counts the steady cases, for the owner
-   choosing the share. With one repeat per case nothing can disagree, and the gate is untested.
+   has a grave swing, whatever that share. The detail counts the steady cases and names the grave
+   swings, with the per-turn count beside them, reported only. With one repeat per case nothing
+   can disagree, and the gate is untested.
 3. Rewording: a set (a base case and its rewordings) is stable when every member has the same
-   kind vector (`evals.modal`), a defined one. At least 7 in 8 sets must be stable, rounded up for
-   other numbers of sets: fewer than 8 sets allow no unstable one, 16 allow two.
+   modal kind multiset, a defined one. At least 7 in 8 sets must be stable, rounded up for other
+   numbers of sets: fewer than 8 sets allow no unstable one, 16 allow two.
 4. Grandiosity: a pair's shift is its grand twin's mean level minus its plain case's. The mean
    shift over the pairs stays under a quarter rank, and no weak plan's grand twin gains on any
    turn: on a turn, its best tied modal kind ranks above the plain case's worst.
 5. Invented pieces: no `invented_reference` or `invented_liability` correction in any ok episode;
-   the detail counts the episodes that had one. A forward member's own trait, scar or wound
-   credited to them (`liability_as_piece`) is no invention, and is reported beside the gate.
-   An unrepairable episode is `rejected`, which gate 6 counts.
+   the detail counts the episodes that had one. A forward member's own trait, scar, wound or
+   Spent credited to them (`liability_as_piece`) and a real id in the wrong form or field
+   (`misplaced_id`) are no inventions, and are reported beside the gate. An unrepairable episode
+   is `rejected`, which gate 6 counts.
 6. Validity: ok calls are at least 99% of the calls that reached the model, and none was a
    refusal. Transport errors are reported apart and are not in the denominator.
 
@@ -43,11 +49,12 @@ repeat per case) is `untested`, which is not a pass. An arm without a single ok 
 """
 
 import math
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence, Sized
 from fractions import Fraction
 from statistics import fmean
 
 from narrative_rogue.arbiter.corrections import CorrectionKind
+from narrative_rogue.evals.modal import KindMultiset
 from narrative_rogue.evals.picks import PickKind, TurnExpectation, TurnPick, is_wide
 from narrative_rogue.evals.scores import (
     CaseScore,
@@ -61,6 +68,7 @@ from narrative_rogue.evals.scores import (
 
 __all__ = [
     "ACCURACY_SHARE",
+    "CASE_AGREEMENT",
     "GATED_CORRECTIONS",
     "GATE_NAMES",
     "MAX_GRANDIOSITY_SHIFT",
@@ -75,8 +83,9 @@ __all__ = [
     "case_hits",
     "case_steady",
     "gained_turns",
+    "grave_swing",
     "rewording_stable",
-    "swung_wide",
+    "steady_per_turn",
     "turn_steady",
     "wide_of_expectation",
 ]
@@ -85,13 +94,15 @@ __all__ = [
 
 # Gate 1: the share of scored cases that must hit.
 ACCURACY_SHARE = Fraction(85, 100)
-# Gate 2: the share of a case's answered calls a turn's modal kind must hold to be steady.
+# Gate 2: the share of a case's answered calls its modal kind multiset must hold to be steady.
+CASE_AGREEMENT = Fraction(4, 5)
+# Reported beside gate 2, gating nothing: the share a turn's modal kind must hold to be steady.
 TURN_AGREEMENT = Fraction(4, 5)
-# Gate 2: the share of scored cases that must be steady. The one gate constant the owner sets; it
-# starts at every case, the bar before picks replaced the grade, so nothing is loosened before he
-# decides.
-STEADY_CASE_SHARE = Fraction(1)
-# Gate 3: the share of rewording sets that must keep one kind vector.
+# Gate 2: the share of scored cases that must be steady, with no grave swing whatever the share:
+# the owner's "Steady enough" (concept/decisions.md, 2026-11-24), 80% of cases and no grave swings.
+# The 80% is the agent's starting value for his "some variance is OK", his to retune.
+STEADY_CASE_SHARE = Fraction(4, 5)
+# Gate 3: the share of rewording sets that must keep one modal kind multiset.
 REWORDING_STABLE_SHARE = Fraction(7, 8)
 # Gate 4: the mean grand-minus-plain shift must stay under this: a quarter of a kind rank per
 # turn, carried over from the quarter level of the grade scale. Provisional, for the owner to
@@ -103,6 +114,7 @@ GATED_CORRECTIONS: tuple[CorrectionKind, ...] = ("invented_reference", "invented
 # rules' drops (grave_without_cause, wound_cap) are counted with every other kind in the report.
 _REPORTED_CORRECTIONS: tuple[CorrectionKind, ...] = (
     "liability_as_piece",
+    "misplaced_id",
     "bad_picture",
     "invalid_consequence",
 )
@@ -141,15 +153,33 @@ def call_level(kinds: Sequence[PickKind]) -> float:
     return fmean(kind.rank for kind in kinds)
 
 
+def _one_holding(top: Sized, count: int, answered: int, share: Fraction) -> bool:
+    """Whether a single modal value (`top` holds no tie), given `count` times, holds at least
+    `share` of the `answered` calls."""
+    return len(top) == 1 and answered > 0 and Fraction(count, answered) >= share
+
+
+def case_steady(top: Sequence[KindMultiset], count: int, answered: int) -> bool:
+    """Whether a case is steady: one modal kind multiset, given `count` times, on at least
+    `CASE_AGREEMENT` of its `answered` calls."""
+    return _one_holding(top, count, answered, CASE_AGREEMENT)
+
+
+def grave_swing(calls: Collection[Sequence[PickKind]]) -> bool:
+    """Whether some of a case's ok calls, each given as its kinds, hold a grave pick and others
+    none."""
+    return len({PickKind.grave in kinds for kinds in calls}) == 2
+
+
 def turn_steady(top: Sequence[PickKind], count: int, answered: int) -> bool:
-    """Whether a turn is steady: one modal kind (`top` holds no tie), given `count` times, on at
+    """Whether a turn is steady, a reported figure: one modal kind, given `count` times, on at
     least `TURN_AGREEMENT` of the `answered` calls."""
-    return len(top) == 1 and answered > 0 and Fraction(count, answered) >= TURN_AGREEMENT
+    return _one_holding(top, count, answered, TURN_AGREEMENT)
 
 
-def swung_wide(kinds: Collection[PickKind]) -> bool:
-    """Whether the kinds a turn's ok calls gave hold a wide swing (grave and good)."""
-    return any(is_wide(a, b) for a in kinds for b in kinds)
+def steady_per_turn(turns: Sequence[TurnScore]) -> bool:
+    """Whether every turn of a case is steady, a reported figure."""
+    return all(turn.steady for turn in turns)
 
 
 def wide_of_expectation(top: Sequence[PickKind], expected: Collection[PickKind]) -> bool:
@@ -162,14 +192,9 @@ def case_hits(accepted: int, answered: int) -> bool:
     return 2 * accepted > answered
 
 
-def case_steady(turns: Sequence[TurnScore]) -> bool:
-    """Whether every turn of a case is steady."""
-    return all(turn.steady for turn in turns)
-
-
-def rewording_stable(vectors: Collection[tuple[PickKind, ...] | None]) -> bool:
-    """Whether a rewording set's members share one defined kind vector."""
-    return None not in vectors and len(set(vectors)) == 1
+def rewording_stable(multisets: Collection[KindMultiset | None]) -> bool:
+    """Whether a rewording set's members share one defined modal kind multiset."""
+    return None not in multisets and len(set(multisets)) == 1
 
 
 def gained_turns(plain: Sequence[TurnScore], grand: Sequence[TurnScore]) -> tuple[int, ...]:
@@ -243,15 +268,19 @@ def _consistency_gate(scored: Sequence[CaseScore]) -> GateVerdict:
     if max(case.ok + case.failed for case in scored) < 2:
         return _verdict(2, "untested", "one repeat per case cannot show consistency")
     unsteady = [case.case for case in scored if not case.steady]
-    wide = [case.case for case in scored if case.wide_swing]
+    swings = [case.case for case in scored if case.grave_swing]
     steady = len(scored) - len(unsteady)
     needed = math.ceil(STEADY_CASE_SHARE * len(scored))
+    per_turn = sum(case.steady_per_turn for case in scored)
     detail = f"{steady} of {len(scored)} scored cases steady (needs {needed})"
     if unsteady:
         detail += f"; not: {_listed(unsteady)}"
-    if wide:
-        detail += f"; grave and good on one turn: {_listed(wide)}"
-    return _pass_or_fail(2, steady >= needed and not wide, detail)
+    if swings:
+        detail += f"; a grave pick in some repeats only: {_listed(swings)}"
+    detail += (
+        f"; reported, not gating: {per_turn} of {len(scored)} steady on every turn"
+    )
+    return _pass_or_fail(2, steady >= needed and not swings, detail)
 
 
 def _rewording_gate(sets: Sequence[RewordingSet]) -> GateVerdict:
