@@ -1,23 +1,39 @@
 // The game's paper cut-out illustrations, served from public/art/ and keyed by content id.
-// The source PNGs live in the style kit (.claude/skills/narrative-rogue-style/assets/paper/);
-// these are WebP copies of them. Content without art yet has no entry, so callers fall back.
+// They are WebP copies of the generated PNGs; the first set of those also serves as the style
+// kit's references (.claude/skills/narrative-rogue-style/assets/paper/). Content without art yet
+// has no entry, so callers fall back.
 
 const ART = '/art'
 
 /** Crew portraits, by crew id (content/data/salt_caravan/crew.yaml). */
 export const crewArt: Readonly<Record<string, string>> = {
+  amastan: `${ART}/crew/amastan.webp`,
+  daoud: `${ART}/crew/daoud.webp`,
   farida: `${ART}/crew/farida.webp`,
   halima: `${ART}/crew/halima.webp`,
+  idir: `${ART}/crew/idir.webp`,
   musa: `${ART}/crew/musa.webp`,
   nour: `${ART}/crew/nour.webp`,
   selma: `${ART}/crew/selma.webp`,
+  tiziri: `${ART}/crew/tiziri.webp`,
+  zaid: `${ART}/crew/zaid.webp`,
 }
 
 /** Loadout items, by item id (content/data/salt_caravan/items.yaml). */
 export const itemArt: Readonly<Record<string, string>> = {
+  'acacia-gum': `${ART}/items/acacia-gum.webp`,
+  'blue-beads': `${ART}/items/blue-beads.webp`,
+  'brass-mirror': `${ART}/items/brass-mirror.webp`,
   'cargo-salt-cake': `${ART}/items/cargo-salt-cake.webp`,
+  'clay-lamp': `${ART}/items/clay-lamp.webp`,
   'copper-camel-bell': `${ART}/items/copper-camel-bell.webp`,
+  'frame-drum': `${ART}/items/frame-drum.webp`,
+  'hem-needle': `${ART}/items/hem-needle.webp`,
+  'iron-spade': `${ART}/items/iron-spade.webp`,
+  'letter-of-passage': `${ART}/items/letter-of-passage.webp`,
   'palm-rope': `${ART}/items/palm-rope.webp`,
+  'purse-of-copper': `${ART}/items/purse-of-copper.webp`,
+  'sour-milk-skin': `${ART}/items/sour-milk-skin.webp`,
   'tally-cord': `${ART}/items/tally-cord.webp`,
   'three-string-lute': `${ART}/items/three-string-lute.webp`,
   'well-water-gourd': `${ART}/items/well-water-gourd.webp`,
@@ -30,7 +46,14 @@ export const traitArt: Readonly<Record<string, string>> = {
 
 /** Challenge pictures, by the challenge's picture id (picture.id in challenges/*.yaml). */
 export const challengeArt: Readonly<Record<string, string>> = {
+  'challenge.empty-waystation.main': `${ART}/challenges/challenge.empty-waystation.main.webp`,
   'challenge.lender-of-shade.main': `${ART}/challenges/challenge.lender-of-shade.main.webp`,
+  'challenge.noon-city.main': `${ART}/challenges/challenge.noon-city.main.webp`,
+  'challenge.returning-string.main': `${ART}/challenges/challenge.returning-string.main.webp`,
+  'challenge.seven-ropes.main': `${ART}/challenges/challenge.seven-ropes.main.webp`,
+  'challenge.stranger-at-the-fire.main': `${ART}/challenges/challenge.stranger-at-the-fire.main.webp`,
+  'challenge.wadi-wedding.main': `${ART}/challenges/challenge.wadi-wedding.main.webp`,
+  'challenge.white-crust.main': `${ART}/challenges/challenge.white-crust.main.webp`,
 }
 
 /**
