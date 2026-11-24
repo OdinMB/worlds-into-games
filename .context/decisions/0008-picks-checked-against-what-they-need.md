@@ -50,7 +50,12 @@ agent's.
   `when` begins "Only once what … is met" carries the first, every core price of an unmet ask the
   second. The consequence clamp drops, as `invalid_consequence`, a `met` pick on a turn whose
   recorded ask is unmet, and an `unmet-at-end` pick on a turn whose ask is met or in an episode
-  whose last turn's ask is met.
+  whose last turn's ask is met. One exception keeps the check in line with the prompt's placement
+  rule, which moves an entry about how the encounter ends back from a picked turn 3 to the latest
+  turn left without one: a `met` pick on an unmet turn stands when the last turn's ask is met and
+  every later turn has its pick. Two cases need it (`wadi-wedding-whistled-till-dawn`,
+  `stranger-at-the-fire-watch-over-the-guest`), whose asks are met only at first light and whose
+  tagged good falls on turn 2.
 - **A pick that shortens one entry is repaired.** An unknown pick whose words, two or more, are
   one entry id's words in order with some left out is replaced by that entry, as a
   `misplaced_id`. One that matches no entry or several stays an invalid pick.
@@ -74,6 +79,9 @@ shortened pick, and its `liability_as_piece` loses the merges). Neither is super
   Iron-Faith's list by hand, or the server will refuse crossings through it.
 - **Worse:** a judge that records the ask met too early keeps a `met` pick the story does not
   bear out. The check reads the episode's own record, not the story.
+- **Worse:** the exception reads only where the picks sit, not why: a `met` good picked on an
+  unmet turn ahead of picked later turns stands whenever the ask is met by the end, even when the
+  judge placed it early rather than moved it back.
 - **Worse:** the asks variants' own entries carry no `ask`, since their `when` is the ask itself;
   a pick of one on an unmet turn still stands.
 - **Revisit** if another cost needs a thing no item provides (Daoud's Short Temper reaches for a
@@ -91,5 +99,9 @@ shortened pick, and its `liability_as_piece` loses the merges). Neither is super
   change a server rule; an authored field is checked at load.
 - **Checking only the pick's own turn for an `unmet-at-end` price.** A price picked on turn 2 in
   an episode whose ask is met by turn 3 contradicts the end it names.
+- **Moving the ask's own entry to turn 2 instead, in the prompt and the two cases.** The ask's
+  own entry is the one whose fact holds at the end; putting it before the turn that meets the ask
+  tells the encounter's outcome before it happens, and the prompt would need a second placement
+  rule that ranks one end-of-encounter entry over another.
 - **Fuzzy matching for every unknown pick.** It would guess. Only words in order matching exactly
   one entry are repaired.

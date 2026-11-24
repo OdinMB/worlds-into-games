@@ -110,7 +110,8 @@ Effect = Literal[
 FallsOn = Literal["member", "item", "caravan"]
 # Where the encounter's ask must stand for an entry to be earned, which the server checks against
 # the turns' recorded ask (arbiter.consequences): `met` for a good earned only once the ask is met,
-# on a turn whose ask is met; `unmet-at-end` for the bad price of the ask still unmet by the end,
+# on a turn whose ask is met (or moved back from a picked last turn whose ask is met: the rule in
+# arbiter.consequences); `unmet-at-end` for the bad price of the ask still unmet by the end,
 # on a turn whose ask is unmet and with the last turn's unmet too.
 AskNeed = Literal["met", "unmet-at-end"]
 _ASK_SEVERITY: Mapping[AskNeed, Severity] = MappingProxyType(

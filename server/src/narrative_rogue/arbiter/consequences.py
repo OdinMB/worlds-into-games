@@ -14,9 +14,11 @@ every fired cost left is one its member could have fired. Turn by turn, in order
   in, and two entries may lay the same card), and any pick on a member already Lost by an
   earlier turn (taken by a grave `lost`, or wounded up to `WOUNDS_TO_LOSE`) are dropped.
 - The ask, as `invalid_consequence`: an entry that needs the ask met (`ConsequenceEntry.ask`)
-  stands only on a turn whose recorded ask is met, and one that is the price of the ask unmet at
-  the end only on a turn whose ask is unmet, with the last turn's unmet too. The 2026-11-24 15:33
-  luna-low run picked six such entries against its own recorded ask (ADR-0008).
+  stands only on a turn whose recorded ask is met, or on an earlier turn when the last turn's ask
+  is met and every later turn has its pick (the prompt moves an entry about how the encounter
+  ends back to the latest turn left without one); one that is the price of the ask unmet at the
+  end stands only on a turn whose ask is unmet, with the last turn's unmet too. The 2026-11-24
+  15:33 luna-low run picked six such entries against its own recorded ask (ADR-0008).
 - The grave rule: a grave pick stands only when the same turn's fired costs hold one of its
   target's that crosses the forbids. Otherwise it is dropped as `grave_without_cause`, and the
   turn ends with none: the server never puts another entry in its place.
@@ -78,10 +80,12 @@ def clamp_consequences(
     corrections: list[Correction] = []
     turns: list[TurnJudgement] = []
     final_ask = episode.judgement.turns[-1].ask
+    picked = [turn.consequence is not None for turn in episode.judgement.turns]
     for index, turn in enumerate(episode.judgement.turns):
         turn = _without_ended_spent(turn, index, standing, corrections)
         entry = _entry_of(turn, encounter)
-        refusal = _refusal(entry, turn, final_ask, standing) if entry else None
+        ask = _AskRecord(turn.ask, final_ask, later_turns_picked=all(picked[index + 1 :]))
+        refusal = _refusal(entry, turn, ask, standing) if entry else None
         if entry is None:
             turns.append(turn)
         elif refusal is not None:
@@ -166,14 +170,25 @@ def _without_ended_spent(
     return turn.model_copy(update={"fired": tuple(kept)})
 
 
+@dataclass(frozen=True)
+class _AskRecord:
+    """What the episode records about the ask around one turn: that turn's ask, the last turn's,
+    and whether every later turn ends with a pick, so that this turn is the latest one left
+    without one."""
+
+    turn: Ask
+    final: Ask
+    later_turns_picked: bool
+
+
 def _refusal(
-    entry: ConsequenceEntry, turn: TurnJudgement, final_ask: Ask, standing: "PickStanding"
+    entry: ConsequenceEntry, turn: TurnJudgement, ask: _AskRecord, standing: "PickStanding"
 ) -> tuple[CorrectionKind, str] | None:
     """Why a turn's pick may not stand, and as what, or None if it may: the ask it needs, what
     the standing refuses (once per encounter, then the wound caps), then the grave rule. A grave
     entry is never capped, so the grave rule still reads only picks that pass once per
     encounter."""
-    against_the_ask = _against_the_ask(entry, turn.ask, final_ask)
+    against_the_ask = _against_the_ask(entry, ask)
     if against_the_ask is not None:
         return "invalid_consequence", against_the_ask
     refusal = standing.refusal(entry, turn.target)
@@ -185,14 +200,18 @@ def _refusal(
     return refusal
 
 
-def _against_the_ask(entry: ConsequenceEntry, ask: Ask, final_ask: Ask) -> str | None:
+def _against_the_ask(entry: ConsequenceEntry, ask: _AskRecord) -> str | None:
     """Why the recorded ask rules this entry out, or None if it does not: one that needs the ask
-    met on a turn whose ask is unmet, or the price of the ask unmet at the end on a turn, or with
-    a last turn, whose ask is met."""
+    met on a turn whose ask is unmet, unless the ask is met by the last turn and every later turn
+    has its pick (the prompt's rule for an entry about how the encounter ends moves it back to the
+    latest turn left without one), or the price of the ask unmet at the end on a turn, or with a
+    last turn, whose ask is met."""
     match entry.ask:
-        case "met" if ask is not Ask.met:
+        case "met" if ask.turn is not Ask.met and not (
+            ask.final is Ask.met and ask.later_turns_picked
+        ):
             return "it needs the ask met, and this turn's ask is unmet"
-        case "unmet-at-end" if Ask.met in (ask, final_ask):
+        case "unmet-at-end" if Ask.met in (ask.turn, ask.final):
             return "it is the price of the ask unmet at the end, and the ask is met"
         case _:
             return None

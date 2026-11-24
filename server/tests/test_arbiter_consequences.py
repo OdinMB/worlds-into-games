@@ -174,6 +174,18 @@ ASKING = asking(PAIR)
             id="good-on-a-turn-whose-ask-is-unmet",
         ),
         pytest.param(
+            [judged(), judged(GIFT), judged(LULLED, "idris", ask="met")], True,
+            id="good-moved-back-from-a-picked-last-turn-whose-ask-is-met",
+        ),
+        pytest.param(
+            [judged(GIFT), judged(), judged(LULLED, "idris", ask="met")], False,
+            id="good-on-an-unmet-turn-before-one-left-without-a-pick",
+        ),
+        pytest.param(
+            [judged(), judged(GIFT), judged(LULLED, "idris")], False,
+            id="good-before-a-picked-last-turn-whose-ask-is-unmet",
+        ),
+        pytest.param(
             [judged(), judged(DRY), judged()], True, id="price-with-the-ask-unmet-to-the-end"
         ),
         pytest.param(
