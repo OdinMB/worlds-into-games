@@ -23,3 +23,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0012 · The engine runs every tier on one provider and keeps no backup model on another](decisions/0012-no-backup-model.md)
 - [ADR-0013 · The server keeps only guardrails, each stated to the arbiter; what a cost needs and when a line opens move to the evals](decisions/0013-guardrails-stated-deciders-measured.md)
 - [ADR-0014 · Gate 5 tolerates inventions in at most 2% of ok episodes, none of whose drop changed a gain or loss](decisions/0014-gate-5-tolerates-graceful-inventions.md)
+- [ADR-0015 · A real id in the wrong form, field or hands is misplaced, not invented; a beat naming a thing the scene lacks is dropped](decisions/0015-real-ids-misplaced-and-unheld-things-invented.md)

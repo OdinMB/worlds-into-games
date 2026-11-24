@@ -137,6 +137,10 @@ server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe
 # (concept/decisions.md), projected from the latest luna-low run's measured output.
 server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m narrative_rogue.evals run --arms luna-low --projection-from server/eval-results/<latest luna-low folder> --label luna-low --yes
 
+# Targeted rerun: chosen cases at more repeats, ids by spaces or commas. Name each rewording or
+# grandiosity twin by its own id; --reword-repeats sets the rewordings' calls.
+server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m narrative_rogue.evals run --arms luna-low --cases <case>,<case> --repeats 10 --reword-repeats 10 --projection-from server/eval-results/<latest luna-low folder> --label luna-low-targeted --yes
+
 # Tier check: the Sol arm on the cases Luna missed only, as a diagnostic (never a game arm).
 server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m narrative_rogue.evals run --arms sol-medium --cases <missed case ids> --label sol-misses --max-usd 1 --yes
 

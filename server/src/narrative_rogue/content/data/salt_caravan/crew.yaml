@@ -97,7 +97,7 @@
     - id: daoud-short-temper
       name: Short Temper
       gift: Nobody pushes the caravan around while he stands at the front.
-      cost: An insult to the crew, or a hand laid on the cargo, makes him reach for his salt-cutter's knife.
+      cost: An insult to the crew, or a hand laid on the cargo, makes him square up to whoever did it and reach for any blade he carries.
     - id: daoud-iron-faith
       name: Iron-Faith
       gift: He trusts iron to keep the unseen off, and he is never afraid of them.

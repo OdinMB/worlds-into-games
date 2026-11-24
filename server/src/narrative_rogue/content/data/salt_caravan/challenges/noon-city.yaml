@@ -41,9 +41,11 @@ consequences:
     effect: wound
     name: The walker the city pulled at keeps to the road, but comes away sick for home.
     when: >-
-      A forward member walked the noon hours wanting what the city showed them and kept to the
-      road against its pull, because a want the city has fed does not fade with the city, and it
-      goes on pulling at whoever carried it.
+      A forward member walked the noon hours wanting what the city showed them, a want nobody
+      forward had said aloud for the whole crew to carry, and kept to the road against its pull,
+      because a want the city has fed does not fade with the city, and it goes on pulling at
+      whoever carried it alone. A want said aloud and heard by the others pulls at none of them,
+      and a walker whose own scar keeps mirages from pulling at them is not pulled at all.
     card: noon-city-heartsick
 asks:
   variants:

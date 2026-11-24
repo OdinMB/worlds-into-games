@@ -10,11 +10,14 @@ A committed piece stands as named. Every other id is read as the first of these 
 - a forward member's own trait, scar or held wound card, held by exactly one forward member:
   credited to that member; held by several, it names no one member and is dropped;
 - such an id shortened (`arbiter.near_ids`), matching exactly one forward member's: credited to
-  that member.
+  that member;
+- a committed piece in the wrong form, by its picture's id or as a forward member's id joined to
+  an item they carry (`arbiter.near_ids.misplaced_piece`): a real id, dropped as `misplaced_id`
+  (ADR-0015).
 
-Each of the last three is no piece but no invention either, since it is part of what the member
-brought: `liability_as_piece`. Gate 5 counts neither that nor `misplaced_id`. Any other id is
-dropped as `invented_reference`.
+Spent and a liability, whole or shortened, are no piece but no invention either, since they are
+part of what the member brought: `liability_as_piece`. Gate 5 counts neither that nor
+`misplaced_id`. Any other id is dropped as `invented_reference`.
 
 After crediting, each piece keeps one entry: its first preferred one (for an assessment, its first
 decisive one, so the reveal page keeps its decisive piece), else its first. Every other entry for
@@ -29,7 +32,11 @@ from dataclasses import dataclass
 
 from narrative_rogue.arbiter.corrections import Correction, CorrectionKind
 from narrative_rogue.arbiter.encounter import CREW_ACTOR, SPENT, Encounter
-from narrative_rogue.arbiter.near_ids import challenge_in_picture_form, shortened_liability
+from narrative_rogue.arbiter.near_ids import (
+    challenge_in_picture_form,
+    misplaced_piece,
+    shortened_liability,
+)
 
 __all__ = ["Credit", "Named", "credit_pieces"]
 
@@ -146,6 +153,16 @@ def _as_shortened(named: str, encounter: Encounter) -> _StandsFor | None:
     )
 
 
+def _as_misplaced(named: str, encounter: Encounter) -> _StandsFor | None:
+    """A committed piece named in the wrong form: a real id, dropped as before, but no invention."""
+    piece = misplaced_piece(named, encounter)
+    if piece is None:
+        return None
+    return _StandsFor(
+        None, "misplaced_id", f"dropped: {named!r} names {piece!r} in the wrong form, not its id"
+    )
+
+
 def _one_members(named: str, members: Sequence[str], how: str) -> _StandsFor:
     """Credited to the one member in `members`, or dropped when there are none or several."""
     if len(members) == 1:
@@ -162,7 +179,13 @@ def _one_members(named: str, members: Sequence[str], how: str) -> _StandsFor:
 
 
 # In order: the first that fits an id that is no committed piece decides what it stands for.
-_READINGS: tuple[_Reading, ...] = (_as_an_actor, _as_spent, _as_held, _as_shortened)
+_READINGS: tuple[_Reading, ...] = (
+    _as_an_actor,
+    _as_spent,
+    _as_held,
+    _as_shortened,
+    _as_misplaced,
+)
 
 
 def _kept_positions(named: Sequence[Named], stands_for: Sequence[_StandsFor]) -> dict[str, int]:

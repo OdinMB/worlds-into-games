@@ -64,8 +64,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 def _run(args: argparse.Namespace) -> int:
     return run_command(
         RunOptions(
-            arms=args.arms,
-            cases=args.cases,
+            arms=_listed(args.arms),
+            cases=_listed(args.cases),
             repeats=args.repeats,
             reword_repeats=args.reword_repeats,
             grader=args.grader,
@@ -96,6 +96,14 @@ def _blind_score(args: argparse.Namespace) -> int:
 
 
 # --- the arguments --------------------------------------------------------------------------------
+
+
+def _listed(values: Sequence[str] | None) -> list[str] | None:
+    """The names given, split at commas as well as spaces (`--cases a,b c`); None for none."""
+    if values is None:
+        return None
+    names = [name.strip() for value in values for name in value.split(",")]
+    return [name for name in names if name] or None
 
 
 def _count(text: str) -> int:
@@ -138,11 +146,13 @@ def _parser() -> argparse.ArgumentParser:
     run.set_defaults(handler=_run)
     run.add_argument(
         "--arms", nargs="+", metavar="ARM",
-        help=f"arms to run (default: {' '.join(DEFAULT_ARMS)}; all: {' '.join(ARMS)})",
+        help=f"arms to run, by spaces or commas (default: {' '.join(DEFAULT_ARMS)}; all: "
+        f"{' '.join(ARMS)})",
     )
     run.add_argument(
         "--cases", nargs="+", metavar="CASE",
-        help=f"case ids or categories ({', '.join(CATEGORIES)}); default: every case",
+        help=f"case ids or categories ({', '.join(CATEGORIES)}), by spaces or commas; a "
+        "rewording or grandiosity twin is named by its own id; default: every case",
     )
     run.add_argument(
         "--repeats", type=_count, default=DEFAULT_REPEATS,

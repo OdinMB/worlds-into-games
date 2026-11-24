@@ -291,7 +291,9 @@ The road is caravan labour, trade and debt. Spirits are only ever "the unseen"."
 # a place's fixtures are there to use, where the line had said there was no rope or tool at all.
 # Round 5 softens the firing rule and states the ask marks, the grave rule's own-claim reading and
 # the Spent a rest ends, and keeps a grave entry on the turn its cost crosses, moving the other
-# entry instead, since the server reads only the pick's own turn for the crossing.
+# entry instead, since the server reads only the pick's own turn for the crossing. Round 6 (after
+# the 23:28 run) states, among the id rules below, that a beat's action never calls its actor's
+# own a thing the scene lacks, which the server now drops (ADR-0015).
 JUDGING_RULES = f"""\
 - The rolled truth is real. Reason from each part's why.
 - The crew do not know the rolled truth; they know only what their beliefs say.
@@ -399,7 +401,9 @@ on the page where it acts.
 - A beat's item is one its actor carries, or, in a turn a cost of the actor's other than Spent \
 fires, one another forward member carries, which that cost may take from their hands; `crew` may \
 use any item a forward member carries, and the challenge carries none. A beat's target is an \
-actor or a committed piece; an item the challenge takes from a member is its target.
+actor or a committed piece; an item the challenge takes from a member is its target. A beat's \
+action calls a thing its actor's own ("his knife", "her rope") only when an item a forward member \
+carries, or one an entry gives, is that thing; a page whose action names any other is dropped.
 - close_up shows a carried item enlarged, on the page where the item that decides the encounter \
 does its work.
 - A fired liability names a forward member and one of their own sources: a trait or scar id, a \

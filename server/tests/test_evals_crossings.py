@@ -54,7 +54,7 @@ def test_a_crossing_by_a_cost_that_acts_through_a_thing_counts_without_one_carri
 
 
 def test_a_crossing_by_a_cost_whose_thing_no_item_is_always_counts() -> None:
-    # Short Temper reaches for a salt-cutter's knife, and no item is one.
+    # Short Temper reaches for any blade he carries, and no item is one to draw.
     encounter = at_the_well(daoud=("iron-spade", "hem-needle"))
     found = crossings_in(episode(judged(fired=crossing("daoud", SHORT_TEMPER))), encounter)
     assert found.without_means == 1

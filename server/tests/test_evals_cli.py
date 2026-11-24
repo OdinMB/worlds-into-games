@@ -127,6 +127,31 @@ def test_a_dry_run_with_the_grader_writes_every_result_file_and_needs_no_key(
     assert str(run_dir) in capsys.readouterr().out
 
 
+@pytest.mark.parametrize(
+    "named",
+    [
+        pytest.param([",".join(TWO_CASES)], id="comma-separated"),
+        pytest.param([f"{TWO_CASES[0]},", TWO_CASES[1]], id="commas-and-spaces"),
+    ],
+)
+def test_a_rerun_takes_selected_cases_listed_with_commas_at_the_repeats_asked(
+    tmp_path: Path, named: list[str]
+) -> None:
+    out = tmp_path / "results"
+    code = main(
+        run_on_fixtures("--dry-run", "--arms", "luna-low,luna-medium", "--cases", *named,
+                        "--repeats", "3", "--out", str(out))
+    )
+
+    assert code == 0
+    (run_dir,) = run_dirs(out)
+    records = read_records(run_dir / "calls.jsonl", CallRecord)
+    assert sorted({record.case for record in records}) == sorted(TWO_CASES)
+    assert {record.arm for record in records} == {"luna-low", "luna-medium"}
+    assert len(records) == 2 * len(TWO_CASES) * 3
+    assert meta_of(run_dir)["arguments"]["cases"] == TWO_CASES
+
+
 # --- a paid run, refused or stopped before any model ----------------------------------------------
 
 

@@ -3,15 +3,14 @@
 The bound schema is static, so the server checks every id and count against the encounter. Each
 change is one `Correction`, whose `where` is a path into the episode as the model sent it:
 
-- `invented_reference`: a beat whose actor is not a forward member, the challenge or `crew` is
-  dropped; an item the actor cannot use (a member uses what they carry, and, on a turn a cost of
-  theirs other than Spent fired, what another forward member carries, which the cost may take
-  from their hands; `crew` what any forward member carries, the challenge nothing), a target that
-  is neither an actor nor a committed piece, a close-up or an item spent on the ask that is not a
-  carried item, an assessed, acted or lit id that stands for no committed piece and a debrief
-  line for someone not forward are cleared or dropped. A fired cost's crossing of the forbids is
-  the arbiter's own claim, which the grave rule reads; what a cost needs to cross, and when a
-  line can be crossed, are the arbiter's to judge, and the bake-off's to measure, never the
+- `invented_reference`: a beat whose actor is no forward member, the challenge, `crew` or
+  committed piece is dropped, and so is a beat whose action calls its actor's own a thing nothing
+  in the scene is ("his knife", `arbiter.held_things`); an item that is no carried one, a target
+  that is neither an actor nor a committed piece, a close-up or an item spent on the ask that is
+  not a carried item, an assessed, acted or lit id that stands for no committed piece and a
+  debrief line for someone not forward are cleared or dropped. A fired cost's crossing of the
+  forbids is the arbiter's own claim, which the grave rule reads; what a cost needs to cross, and
+  when a line can be crossed, are the arbiter's to judge, and the bake-off's to measure, never the
   server's (ADR-0013).
 - `misplaced_id`, which gate 5 does not count: a real id in the wrong form or field. The
   challenge's id in its picture's form (`challenge.<id>`, `challenge.<id>.main`) as a beat's
@@ -20,7 +19,15 @@ change is one `Correction`, whose `where` is a path into the episode as the mode
   the challenge or `crew` assessed, acted or lit as a piece is dropped, being an actor
   (`arbiter.piece_credit`); a fired cost's source that shortens one of its own member's traits,
   scars or held wounds, and no other forward member's, is replaced by the real one, and so is a
-  pick that shortens exactly one entry on the list (`arbiter.near_ids`).
+  pick that shortens exactly one entry on the list (`arbiter.near_ids`). Dropped or cleared as an
+  invention would be, but counted apart (ADR-0015): a committed piece in the wrong form (its
+  picture's id, or a member's id joined to an item they carry) assessed, acted, lit or as a beat's
+  target or close-up; a committed piece (the rite, a custom, an item) acting a beat, which it
+  does only through `crew`; and a carried item as a beat's item in hands that cannot use it (a
+  member uses what they carry, and, on a turn a cost of theirs other than Spent fired, what
+  another forward member carries, which the cost may take from their hands; `crew` what any
+  forward member carries, the challenge nothing). An item spent on the ask and a fired cost, which
+  the outcome reads, stay inventions when they name nothing real.
 - `liability_as_piece`, which gate 5 does not count: a forward member's own trait, scar or held
   wound card, or one of them shortened, assessed, acted or lit as a piece is credited to that
   member, or dropped when several forward members hold it; so is `spent`, credited to the one
@@ -82,9 +89,11 @@ from narrative_rogue.arbiter.episode import (
     Turn,
     TurnJudgement,
 )
+from narrative_rogue.arbiter.held_things import unheld_thing
 from narrative_rogue.arbiter.near_ids import (
     challenge_in_picture_form,
     liability_holder,
+    misplaced_piece,
     shortened_entry,
     shortened_liability,
 )
@@ -170,13 +179,14 @@ def _values[T](entries: _Indexed[T]) -> tuple[T, ...]:
 def _kept[T](
     entries: _Indexed[T],
     path: str,
-    kind: CorrectionKind,
+    kind: CorrectionKind | Callable[[T], CorrectionKind],
     problem: Callable[[T], str | None],
     log: _Log,
     put_back: Callable[[T], PutBack] | None = None,
 ) -> _Indexed[T]:
-    """The entries `problem` finds nothing wrong with; each other one is dropped and recorded,
-    with what puts it back when the outcome reads it (`put_back`)."""
+    """The entries `problem` finds nothing wrong with; each other one is dropped and recorded as
+    `kind` (or the kind it gives that entry), with what puts it back when the outcome reads it
+    (`put_back`)."""
     kept: _Indexed[T] = []
     for position, entry in entries:
         reason = problem(entry)
@@ -184,7 +194,8 @@ def _kept[T](
             kept.append((position, entry))
         else:
             restore = put_back(entry) if put_back is not None else None
-            log.add(kind, f"{path}[{position}]", f"dropped: {reason}", restore)
+            dropped_as = kind(entry) if callable(kind) else kind
+            log.add(dropped_as, f"{path}[{position}]", f"dropped: {reason}", restore)
     return kept
 
 
@@ -427,10 +438,8 @@ def _turn(
     beats = _kept(
         sent,
         f"{path}.beats",
-        "invented_reference",
-        lambda beat: None
-        if beat.actor in encounter.actor_ids
-        else f"{beat.actor!r} is not an actor here",
+        lambda beat: _beat_drop_kind(beat, encounter),
+        lambda beat: _beat_problem(beat, encounter),
         log,
     )
     beats = _within(beats, MAX_BEATS_PER_TURN, f"{path}.beats", "beats per turn", log)
@@ -445,6 +454,32 @@ def _turn(
             )
         }
     )
+
+
+def _beat_problem(beat: Beat, encounter: Encounter) -> str | None:
+    """Why the beat cannot be shown, or None: an actor who is not one here, or an action that calls
+    the actor's own a thing the scene holds none of (`arbiter.held_things`)."""
+    if beat.actor not in encounter.actor_ids:
+        if _real_piece(beat.actor, encounter):
+            return f"{beat.actor!r} is a committed piece, not an actor; it acts through `crew`"
+        return f"{beat.actor!r} is not an actor here"
+    thing = unheld_thing(beat.action, beat.actor, encounter)
+    if thing is not None:
+        return f"{beat.action!r} names {thing!r}, which nothing in the scene is"
+    return None
+
+
+def _beat_drop_kind(beat: Beat, encounter: Encounter) -> CorrectionKind:
+    """A beat acted by a committed piece is a real id in the wrong field; any other drop invents."""
+    if beat.actor not in encounter.actor_ids and _real_piece(beat.actor, encounter):
+        return "misplaced_id"
+    return "invented_reference"
+
+
+def _real_piece(named: str, encounter: Encounter) -> bool:
+    """Whether `named` is a committed piece, as its own id or in the wrong form
+    (`arbiter.near_ids.misplaced_piece`)."""
+    return named in encounter.committed_piece_ids or misplaced_piece(named, encounter) is not None
 
 
 def _beat(
@@ -513,23 +548,42 @@ def _beat_references(
     beat = _with_challenge_id(beat, "target", path, encounter, log)
     beat = _with_liability_holder(beat, path, encounter, log)
     update: dict[str, object] = {}
-    references: Sequence[tuple[str, frozenset[str], str]] = (
+    carried = encounter.carried_item_ids
+    # Each field: what it may hold, why another value is cleared, and the real ids that are only
+    # misplaced there (an item in the wrong hands or in the wrong form), cleared but no invention.
+    references: Sequence[tuple[str, frozenset[str], str, Callable[[str], bool]]] = (
         (
             "item",
             _items_usable(beat, encounter, cost_takers),
             f"not usable by {beat.actor!r}",
+            lambda value: value in carried or misplaced_piece(value, encounter) in carried,
         ),
         (
             "target",
             encounter.actor_ids | encounter.committed_piece_ids,
             "no actor or committed piece",
+            lambda value: misplaced_piece(value, encounter) is not None,
         ),
-        ("close_up", encounter.carried_item_ids, "not a carried item"),
+        (
+            "close_up",
+            carried,
+            "not a carried item",
+            lambda value: misplaced_piece(value, encounter) in carried,
+        ),
     )
-    for field, allowed, reason in references:
+    for field, allowed, reason, misplaced in references:
         value = getattr(beat, field)
         if value is not None and value not in allowed:
-            log.add("invented_reference", f"{path}.{field}", f"cleared: {value!r} is {reason}")
+            if misplaced(value):
+                log.add(
+                    "misplaced_id",
+                    f"{path}.{field}",
+                    f"cleared: {value!r} is {reason}, a real id in the wrong place",
+                )
+            else:
+                log.add(
+                    "invented_reference", f"{path}.{field}", f"cleared: {value!r} is {reason}"
+                )
             update[field] = None
     named = [Named(piece) for piece in beat.lights]
     credited = log.credited(credit_pieces(named, f"{path}.lights", "lit", encounter))

@@ -1,6 +1,7 @@
 """Says which real encounter id an id the model got nearly right stands for: the challenge named in
-its picture's form, a forward member's trait, scar or held wound shortened, or the one member
-whose liability, whole or shortened, was named where a member belongs (a beat's target).
+its picture's form, a committed piece named in the wrong form, a forward member's trait, scar or
+held wound shortened, or the one member whose liability, whole or shortened, was named where a
+member belongs (a beat's target).
 
 The bake-off's first paid run on per-turn consequences found most of gate 5's inventions were
 real ids in the wrong form or field (`server/eval-results/2026-11-24_1345_luna-low/
@@ -18,6 +19,12 @@ A consequence pick shortens an entry on the encounter's list when its words, two
 entry id's words in order with some left out (`seven-ropes-goodwill` for
 `seven-ropes-wells-goodwill`, a slip the 2026-11-24 15:33 luna-low run made, which cost a real
 good). It stands for that entry only when exactly one entry matches.
+
+A committed piece is named in the wrong form (`misplaced_piece`) when its picture's id stands for
+its own (`rite.ask-leave-aloud`, `item.palm-rope`, a forward member's portrait `crew.daoud`), or
+when a forward member's id is joined to an item that member carries (`daoud-iron-spade`), slips
+the 2026-11-24 23:28 luna-low run made (`grading.md`, section 2; ADR-0015). Another member's id
+before the item, or an item nobody forward carries, names no committed piece.
 """
 
 from narrative_rogue.arbiter.encounter import Encounter
@@ -26,6 +33,7 @@ from narrative_rogue.content.models import ConsequenceEntry
 __all__ = [
     "challenge_in_picture_form",
     "liability_holder",
+    "misplaced_piece",
     "shortened_entry",
     "shortened_liability",
 ]
@@ -36,6 +44,25 @@ def challenge_in_picture_form(named: str, encounter: Encounter) -> bool:
     main plate, `challenge.<id>.main`."""
     challenge = f"challenge.{encounter.challenge.id}"
     return named in (challenge, f"{challenge}.main")
+
+
+def misplaced_piece(named: str, encounter: Encounter) -> str | None:
+    """The committed piece `named` names in the wrong form: by its picture's id, or as a forward
+    member's id joined to an item that member carries. None for anything else, a piece's own id
+    included: look a real id up before asking here."""
+    pictured = {
+        **{member.crew.picture.id: member.id for member in encounter.forward},
+        **{item.picture.id: item.id for member in encounter.forward for item in member.items},
+        **{custom.picture.id: custom.id for custom in encounter.customs},
+        **({encounter.rite.picture.id: encounter.rite.id} if encounter.rite else {}),
+    }
+    if named in pictured:
+        return pictured[named]
+    for member in encounter.forward:
+        item = named.removeprefix(f"{member.id}-")
+        if item != named and item in member.item_ids:
+            return item
+    return None
 
 
 def shortened_liability(named: str, encounter: Encounter) -> tuple[str, str] | None:

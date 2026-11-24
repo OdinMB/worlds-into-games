@@ -124,8 +124,13 @@ def test_a_beat_whose_actor_is_not_in_the_encounter_is_dropped() -> None:
 @pytest.mark.parametrize(
     ("field", "bad", "good"),
     [
-        pytest.param("item", "salt-cake", "iron-needle", id="item-the-actor-does-not-carry"),
+        pytest.param("item", "gourd-of-water", "iron-needle", id="item-nobody-forward-carries"),
+        pytest.param("item", "item.gourd-of-water", "iron-needle", id="item-uncarried-as-picture"),
         pytest.param("target", "nadira", "singing-dune", id="target-in-the-back-row"),
+        pytest.param("target", "crew.nadira", "singing-dune", id="target-back-row-portrait"),
+        pytest.param(
+            "target", "rite.salt-circle", "ask-leave-at-sunset", id="target-uncommitted-rite"
+        ),
         pytest.param("target", "a-stranger", "salt-cake", id="target-invented"),
         pytest.param("target", "gourd-of-water", "ask-leave-at-sunset", id="target-the-rite"),
         pytest.param(
@@ -143,6 +148,132 @@ def test_an_invented_beat_reference_is_cleared_and_a_valid_one_kept(
     assert getattr(beats[0], field) is None
     assert getattr(beats[1], field) == good
     assert corrections == [("invented_reference", f"turns[0].beats[0].{field}")]
+
+
+@pytest.mark.parametrize(
+    ("actor", "field", "misplaced"),
+    [
+        # The 2026-11-24 23:28 run: Zaid using the palm rope Daoud carries (line 148).
+        pytest.param("idris", "item", "salt-cake", id="item-in-another-members-hands"),
+        # The same run's lines 55 and 178: the item the stranger takes, put in its item field.
+        pytest.param("singing-dune", "item", "blue-bead", id="carried-item-the-challenge-holds"),
+        pytest.param("idris", "item", "item.iron-needle", id="own-item-as-its-picture"),
+        pytest.param("idris", "item", "idris-iron-needle", id="own-item-with-member-prefix"),
+        pytest.param("idris", "target", "item.salt-cake", id="target-a-carried-item-as-picture"),
+        pytest.param("idris", "target", "rite.ask-leave-at-sunset", id="target-rite-as-picture"),
+        pytest.param("idris", "target", "crew.tariq", id="target-a-forward-portrait"),
+        pytest.param("idris", "close_up", "item.blue-bead", id="close-up-as-picture"),
+    ],
+)
+def test_a_real_id_in_the_wrong_hands_form_or_field_is_cleared_as_misplaced(
+    actor: str, field: str, misplaced: str
+) -> None:
+    # Cleared as before, but a real id the encounter holds, not an invention: gate 5 does not
+    # count it.
+    episode, corrections = enforced(with_beats(a_beat(actor, **{field: misplaced})))
+    assert getattr(first_beat(episode), field) is None
+    assert corrections == [("misplaced_id", f"turns[0].beats[0].{field}")]
+
+
+@pytest.mark.parametrize(
+    ("actor", "misplaced"),
+    [
+        # The 23:28 run's line 96: a custom acting a beat, which acts through `crew`.
+        pytest.param("we-pour-the-first-water", True, id="the-committed-custom"),
+        pytest.param("ask-leave-at-sunset", True, id="the-committed-rite"),
+        pytest.param("rite.ask-leave-at-sunset", True, id="the-rite-as-its-picture"),
+        pytest.param("blue-bead", True, id="a-carried-item"),
+        pytest.param("crew.idris", True, id="a-forward-members-portrait"),
+        pytest.param("we-eat-no-strangers-salt", False, id="a-custom-not-sworn"),
+        pytest.param("salt-circle", False, id="a-rite-not-performed"),
+        pytest.param("crew.nadira", False, id="a-back-row-portrait"),
+    ],
+)
+def test_a_committed_piece_acting_a_beat_is_dropped_as_misplaced_and_anything_else_invented(
+    actor: str, misplaced: bool
+) -> None:
+    episode, corrections = enforced(with_beats(a_beat("idris"), a_beat(actor)))
+    assert [b.actor for b in episode.turns[0].beats] == ["idris"]
+    kind = "misplaced_id" if misplaced else "invented_reference"
+    assert corrections == [(kind, "turns[0].beats[1]")]
+
+
+@pytest.mark.parametrize(
+    ("actor", "action"),
+    [
+        # The 23:28 run's lines 1, 11 and 97: Daoud laying a knife nobody carries.
+        pytest.param("idris", "lays his knife against the stake", id="a-knife-nobody-carries"),
+        pytest.param("idris", "reaches for his salt-cutter's knife", id="a-knife-after-a-word"),
+        pytest.param("tariq", "draws his own blade", id="a-blade-nobody-carries"),
+        pytest.param("tariq", "coils his rope at the crest", id="a-rope-nobody-carries"),
+        pytest.param("crew", "lay their knives down", id="the-crew-and-a-plural"),
+    ],
+)
+def test_a_beat_whose_action_gives_its_actor_a_thing_the_scene_lacks_is_dropped_as_invented(
+    actor: str, action: str
+) -> None:
+    result = enforce(
+        Episode.model_validate(with_beats(a_beat("idris"), a_beat(actor, action=action))), PAIR
+    )
+    assert [b.actor for b in result.episode.turns[0].beats] == ["idris"]
+    assert found(result.corrections) == [("invented_reference", "turns[0].beats[1]")]
+    # A beat is story: dropping it changes no gain or loss.
+    assert [c.moved_outcome for c in result.corrections] == [False]
+
+
+@pytest.mark.parametrize(
+    ("actor", "action"),
+    [
+        pytest.param("idris", "threads his needle", id="one-the-actor-carries"),
+        pytest.param("idris", "lifts his beads to the light", id="a-plural-the-actor-carries"),
+        pytest.param("tariq", "threads his needle", id="one-another-forward-member-carries"),
+        pytest.param("tariq", "breaks his cake of salt", id="one-the-actor-carries-too"),
+        pytest.param("idris", "lays his hand on the knife", id="a-thing-not-called-the-actors"),
+        pytest.param("idris", "draws his breath", id="no-carried-thing"),
+        pytest.param("singing-dune", "bares its blade of sand", id="the-challenges-own"),
+    ],
+)
+def test_a_beat_whose_action_names_a_thing_the_scene_holds_is_kept(actor: str, action: str) -> None:
+    episode, corrections = enforced(with_beats(a_beat(actor, action=action)))
+    assert first_beat(episode).action == action
+    assert corrections == []
+
+
+def test_a_thing_an_entry_on_the_list_gives_is_in_the_scene() -> None:
+    # The dune's core list gives a salt cake, which nobody forward carries here.
+    alone = dune_encounter("idris")
+    data = staged_for(episode_data(), alone)
+    action = "pockets his cake of salt"
+    data["turns"][2]["beats"] = [a_beat("idris", action=action, pictures=[MAIN])]
+    episode, corrections = enforced(data, alone)
+    assert episode.turns[2].beats[0].action == action
+    assert corrections == []
+
+
+@pytest.mark.parametrize(
+    ("named", "misplaced"),
+    [
+        # The 23:28 run's line 97: the rite named by its picture's id.
+        pytest.param("rite.ask-leave-at-sunset", True, id="the-rite-as-its-picture"),
+        pytest.param("custom.we-pour-the-first-water", True, id="the-custom-as-its-picture"),
+        pytest.param("item.salt-cake", True, id="a-carried-item-as-its-picture"),
+        pytest.param("crew.idris", True, id="a-forward-members-portrait"),
+        # The 23:28 run's line 107: `daoud-iron-spade` for the spade Daoud carries.
+        pytest.param("tariq-salt-cake", True, id="an-item-with-its-carriers-id"),
+        pytest.param("rite.salt-circle", False, id="a-rite-not-performed-as-picture"),
+        pytest.param("item.gourd-of-water", False, id="an-uncarried-item-as-picture"),
+        pytest.param("crew.nadira", False, id="a-back-row-portrait"),
+        pytest.param("idris-salt-cake", False, id="an-item-with-another-members-id"),
+        pytest.param("tariq-gourd-of-water", False, id="an-uncarried-item-with-a-members-id"),
+    ],
+)
+def test_a_real_piece_in_the_wrong_form_named_as_a_piece_is_dropped_as_misplaced(
+    named: str, misplaced: bool
+) -> None:
+    episode, corrections = enforced(named_as_a_piece(named))
+    assert as_pieces(episode) == ([], (), ())
+    kind = "misplaced_id" if misplaced else "invented_reference"
+    assert corrections == [(kind, where) for where in AS_A_PIECE]
 
 
 @pytest.mark.parametrize(
@@ -188,7 +319,8 @@ def test_a_member_whose_cost_fired_that_turn_may_handle_another_forward_members_
     data["judgement"]["turns"] = turns
     episode, corrections = enforced(data)
     assert first_beat(episode).item == ("blue-bead" if kept else None)
-    assert corrections == ([] if kept else [("invented_reference", "turns[0].beats[0].item")])
+    # Out of his hands it is cleared, but it is a real item in the wrong hands, no invention.
+    assert corrections == ([] if kept else [("misplaced_id", "turns[0].beats[0].item")])
 
 
 def test_a_fired_cost_never_brings_an_item_nobody_forward_carries_and_spent_takes_nothing() -> None:
@@ -203,7 +335,8 @@ def test_a_fired_cost_never_brings_an_item_nobody_forward_carries_and_spent_take
     assert [b.item for b in episode.turns[0].beats] == [None, None]
     assert corrections == [
         ("invented_reference", "turns[0].beats[0].item"),
-        ("invented_reference", "turns[0].beats[1].item"),
+        # Tariq carries the cake: in Spent Idris's hands it is misplaced, not invented.
+        ("misplaced_id", "turns[0].beats[1].item"),
     ]
 
 
@@ -219,7 +352,8 @@ def test_the_crew_may_use_any_carried_item_and_the_challenge_none() -> None:
     assert [b.item for b in episode.turns[0].beats] == ["salt-cake", "iron-needle", None, None]
     assert corrections == [
         ("invented_reference", "turns[0].beats[2].item"),
-        ("invented_reference", "turns[0].beats[3].item"),
+        # A carried item in the challenge's hands is a real one in the wrong field.
+        ("misplaced_id", "turns[0].beats[3].item"),
     ]
 
 
