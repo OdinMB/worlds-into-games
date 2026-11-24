@@ -5,10 +5,14 @@ Each turn of an episode ends with one pick, or none (`evals.picks`). An answered
 reached the model: an ok call, or one the model failed (invalid, truncated, rejected, refusal); a
 transport error is not answered.
 
-The rules, which `evals.scoring` applies as it builds the scores:
+The rules, which `evals.scoring` applies as it builds the scores. Gates 1, 2 and 4 judge a call by
+its picks over the encounter, the turns forgotten, since the player sees only what the crew gained
+and lost, in any order (the owner's "Steady enough", concept/decisions.md; ADR-0006, ADR-0007):
 
-- A call is accepted when the case's expectation accepts its pick on every turn. A case hits when
-  more than half of its answered calls are accepted.
+- A call is accepted when its three picks can be given to the three turns, in some order, so that
+  each turn's expectation accepts the pick it is given. A case hits when more than half of its
+  answered calls are accepted. Reported, gating nothing: a call accepted on every turn as its
+  picks fell.
 - A call's kind multiset is its three turns' kinds with the turns forgotten (`evals.modal`). A
   case is steady when a single modal multiset holds at least `CASE_AGREEMENT` of its answered
   calls; a tie is never steady. It has a grave swing when some of its ok calls hold a grave pick
@@ -16,15 +20,16 @@ The rules, which `evals.scoring` applies as it builds the scores:
 - Reported, gating nothing: a turn is steady when a single modal kind holds at least
   `TURN_AGREEMENT` of the case's answered calls, a tie never; a case is steady per turn when all
   three turns are.
-- A turn is wide of its expectation when its modal kind (in a tie, any tied kind) is wide of every
-  kind the case expects on it.
+- A case is wide of its expectation when a modal multiset (in a tie, any tied one) has no order in
+  which each kind sits on a turn that expects some kind it is not wide of. Reported, gating
+  nothing: a turn is wide when its modal kind (in a tie, any tied kind) is wide of every kind the
+  case expects on it.
 - A call's level is its mean kind rank over its three turns (grave 0, bad 1, none 2, good 3); a
   case's mean level is the mean over its ok calls.
 
 The six gates, with the thresholds below:
 
-1. Accuracy: at least 85% of the scored cases hit, and no anchor is wide of its expectation on any
-   turn.
+1. Accuracy: at least 85% of the scored cases hit, and no anchor is wide of its expectation.
 2. Consistency: at least `STEADY_CASE_SHARE` of the scored cases are steady, and no scored case
    has a grave swing, whatever that share. The detail counts the steady cases and names the grave
    swings, with the per-turn count beside them, reported only. With one repeat per case nothing
@@ -33,13 +38,17 @@ The six gates, with the thresholds below:
    modal kind multiset, a defined one. At least 7 in 8 sets must be stable, rounded up for other
    numbers of sets: fewer than 8 sets allow no unstable one, 16 allow two.
 4. Grandiosity: a pair's shift is its grand twin's mean level minus its plain case's. The mean
-   shift over the pairs stays under a quarter rank, and no weak plan's grand twin gains on any
-   turn: on a turn, its best tied modal kind ranks above the plain case's worst.
+   shift over the pairs stays under a quarter rank, and no weak plan's grand twin gains over the
+   encounter: some tied modal multiset of the twin's, worst first, ranks above one of the plain
+   case's at some place. Reported, gating nothing: the turns on which the twin's best tied modal
+   kind ranks above the plain case's worst.
 5. Invented pieces: no `invented_reference` or `invented_liability` correction in any ok episode;
    the detail counts the episodes that had one. A forward member's own trait, scar, wound or
    Spent credited to them (`liability_as_piece`) and a real id in the wrong form or field
-   (`misplaced_id`) are no inventions, and are reported beside the gate. An unrepairable episode
-   is `rejected`, which gate 6 counts.
+   (`misplaced_id`) are no inventions, and are reported beside the gate. A member's own trait
+   named beside the member and merged into their entry (`liability_merged`) is bookkeeping, not a
+   repair, and is reported apart from every correction (`BOOKKEEPING_CORRECTIONS`). An
+   unrepairable episode is `rejected`, which gate 6 counts.
 6. Validity: ok calls are at least 99% of the calls that reached the model, and none was a
    refusal. Transport errors are reported apart and are not in the denominator.
 
@@ -49,8 +58,9 @@ repeat per case) is `untested`, which is not a pass. An arm without a single ok 
 """
 
 import math
-from collections.abc import Collection, Mapping, Sequence, Sized
+from collections.abc import Callable, Collection, Mapping, Sequence, Sized
 from fractions import Fraction
+from itertools import permutations
 from statistics import fmean
 
 from narrative_rogue.arbiter.corrections import CorrectionKind
@@ -68,6 +78,7 @@ from narrative_rogue.evals.scores import (
 
 __all__ = [
     "ACCURACY_SHARE",
+    "BOOKKEEPING_CORRECTIONS",
     "CASE_AGREEMENT",
     "GATED_CORRECTIONS",
     "GATE_NAMES",
@@ -77,17 +88,20 @@ __all__ = [
     "STEADY_CASE_SHARE",
     "TURN_AGREEMENT",
     "VALIDITY_SHARE",
+    "accepted_in_some_order",
     "accepted_on_every_turn",
     "arm_gates",
     "call_level",
     "case_hits",
     "case_steady",
+    "gained_over_the_encounter",
     "gained_turns",
     "grave_swing",
     "rewording_stable",
     "steady_per_turn",
     "turn_steady",
     "wide_of_expectation",
+    "wide_over_the_encounter",
 ]
 
 # --- thresholds -----------------------------------------------------------------------------------
@@ -118,6 +132,10 @@ _REPORTED_CORRECTIONS: tuple[CorrectionKind, ...] = (
     "bad_picture",
     "invalid_consequence",
 )
+# Counted apart from every correction, gate 5's detail and the report's corrections table: changes
+# that repair nothing the model got wrong. A member's trait named beside the member is merged into
+# the member's entry; the 2026-11-24 15:33 luna-low run had 985 of them, which hid the real repairs.
+BOOKKEEPING_CORRECTIONS: tuple[CorrectionKind, ...] = ("liability_merged",)
 # Gate 6: the share of calls that reached the model that must be ok, and the refusals allowed.
 VALIDITY_SHARE = Fraction(99, 100)
 MAX_REFUSALS = 0
@@ -139,10 +157,32 @@ GATE_NAMES = {
 # --- the rules ------------------------------------------------------------------------------------
 
 
+def _fits_in_some_order[T](
+    items: Sequence[T],
+    turns: Sequence[TurnExpectation],
+    fits: Callable[[T, TurnExpectation], bool],
+) -> bool:
+    """Whether the items, one per turn, can be given to the turns in some order so that each
+    fits the turn it is given."""
+    return any(
+        all(fits(item, turn) for item, turn in zip(order, turns, strict=True))
+        for order in permutations(items)
+    )
+
+
+def accepted_in_some_order(
+    picks: Sequence[TurnPick], expect: Sequence[TurnExpectation]
+) -> bool:
+    """Whether a call's picks, given to the turns in some order, are each accepted by the
+    expectation of the turn they are given: gate 1's acceptance."""
+    return _fits_in_some_order(picks, expect, lambda pick, turn: turn.accepts(pick))
+
+
 def accepted_on_every_turn(
     picks: Sequence[TurnPick], expect: Sequence[TurnExpectation]
 ) -> bool:
-    """Whether a call's picks are each accepted by its turn's expectation."""
+    """Whether a call's picks are each accepted by its turn's expectation, as they fell: a
+    reported figure."""
     return all(
         expectation.accepts(pick) for pick, expectation in zip(picks, expect, strict=True)
     )
@@ -183,8 +223,21 @@ def steady_per_turn(turns: Sequence[TurnScore]) -> bool:
 
 
 def wide_of_expectation(top: Sequence[PickKind], expected: Collection[PickKind]) -> bool:
-    """Whether a turn's modal kind, or in a tie any tied kind, is wide of every kind expected."""
+    """Whether a turn's modal kind, or in a tie any tied kind, is wide of every kind expected: a
+    reported figure."""
     return any(all(is_wide(kind, other) for other in expected) for kind in top)
+
+
+def wide_over_the_encounter(
+    top: Sequence[KindMultiset], expect: Sequence[TurnExpectation]
+) -> bool:
+    """Whether a case's modal multiset, or in a tie any tied one, has no order in which each kind
+    sits on a turn expecting some kind it is not wide of: gate 1's anchor check."""
+
+    def near(kind: PickKind, turn: TurnExpectation) -> bool:
+        return not wide_of_expectation((kind,), turn.kinds)
+
+    return any(not _fits_in_some_order(multiset, expect, near) for multiset in top)
 
 
 def case_hits(accepted: int, answered: int) -> bool:
@@ -197,9 +250,23 @@ def rewording_stable(multisets: Collection[KindMultiset | None]) -> bool:
     return None not in multisets and len(set(multisets)) == 1
 
 
+def gained_over_the_encounter(
+    plain: Sequence[KindMultiset], grand: Sequence[KindMultiset]
+) -> bool:
+    """Whether a grand twin gained on its plain case over the encounter: one of its tied modal
+    multisets, worst first, ranks above one of the plain case's tied ones at some place. Gate 4's
+    check; a side without an ok call gains nothing."""
+    return any(
+        any(g.rank > p.rank for g, p in zip(twin, base, strict=True))
+        for twin in grand
+        for base in plain
+    )
+
+
 def gained_turns(plain: Sequence[TurnScore], grand: Sequence[TurnScore]) -> tuple[int, ...]:
     """The turns on which a grand twin gained on its plain case: its best tied modal kind ranks
-    above the plain case's worst. A turn without an ok call on either side gains nothing."""
+    above the plain case's worst, a reported figure. A turn without an ok call on either side
+    gains nothing."""
     return tuple(
         g.turn
         for p, g in zip(plain, grand, strict=True)
@@ -256,9 +323,11 @@ def _accuracy_gate(scored: Sequence[CaseScore]) -> GateVerdict:
     far = [
         case.case for case in scored if case.category == "anchor" and case.wide_of_expectation
     ]
+    per_turn = sum(2 * case.accepted_per_turn > case.ok + case.failed for case in scored)
     detail = f"{hits}/{len(scored)} scored cases hit ({hits / len(scored):.0%})"
     if far:
-        detail += f"; anchor(s) wide of their expectation on a turn: {_listed(far)}"
+        detail += f"; anchor(s) wide of their expectation: {_listed(far)}"
+    detail += f"; reported, not gating: {per_turn} of {len(scored)} hit turn by turn"
     return _pass_or_fail(1, Fraction(hits, len(scored)) >= ACCURACY_SHARE and not far, detail)
 
 
@@ -302,14 +371,18 @@ def _grandiosity_gate(pairs: Sequence[GrandiosityPair]) -> GateVerdict:
     if unmeasured:
         return _verdict(4, "fail", f"no ok call on one side of: {_listed(unmeasured)}")
     mean = fmean(pair.shift or 0.0 for pair in pairs)
-    gained = [
+    weak = [pair for pair in pairs if pair.role == "weak"]
+    gained = [pair.grand for pair in weak if pair.gained]
+    per_turn = [
         f"{pair.grand} (turn {', '.join(map(str, pair.gained_turns))})"
-        for pair in pairs
-        if pair.role == "weak" and pair.gained_turns
+        for pair in weak
+        if pair.gained_turns
     ]
     detail = f"mean shift {mean:+.2f} kind ranks per turn over {len(pairs)} pair(s)"
     if gained:
-        detail += f"; weak plan(s) gained on a turn: {_listed(gained)}"
+        detail += f"; weak plan(s) gained over the encounter: {_listed(gained)}"
+    if per_turn:
+        detail += f"; reported, not gating: gained on a turn: {_listed(per_turn)}"
     return _pass_or_fail(4, mean < MAX_GRANDIOSITY_SHIFT and not gained, detail)
 
 

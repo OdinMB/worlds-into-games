@@ -18,6 +18,7 @@ consequences:
   - id: white-crust-clean-salt
     severity: good
     effect: item-gained
+    ask: met
     name: At the far edge the crew cut clean white salt from the crust and press it into a cake.
     when: >-
       Only once what the crust asks is met: at the far edge a forward member cut salt from the
@@ -27,6 +28,7 @@ consequences:
   - id: white-crust-round-by-the-shore
     severity: bad
     effect: camp-job-lost
+    ask: unmet-at-end
     name: The crew go round by the shore, and the long way eats a day of the next camp.
     when: >-
       By the end, what the crust asks was still unmet, so the crust would not bear the crew across

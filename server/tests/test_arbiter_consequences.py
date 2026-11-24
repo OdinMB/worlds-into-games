@@ -24,6 +24,7 @@ from tests.arbiter_support import (
     SCRAPE,
     TOUCH,
     WIND_TAKES,
+    extra,
     fixture_content,
     judged,
     liability,
@@ -138,6 +139,64 @@ def test_a_grave_pick_without_its_targets_crossing_cost_that_turn_is_dropped_for
     assert result == [(None, None), (None, None), (None, None)]
     assert corrections == [("grave_without_cause", at(1))]
     assert members_lost(PAIR, episode) == ()
+
+
+# --- the ask a pick needs -------------------------------------------------------------------------
+
+GIFT, DRY = "dune-gift", "dune-dry-crossing"
+
+
+def asking(encounter: Encounter) -> Encounter:
+    """The encounter with a good that needs the ask met (`GIFT`) and a bad that is the price of
+    the ask still unmet at the end (`DRY`) on its list."""
+    entries = (
+        extra(GIFT, "good", "camp-job-gained", ask="met"),
+        extra(DRY, "bad", "camp-job-lost", ask="unmet-at-end"),
+    )
+    core = encounter.challenge.model_copy(
+        update={"consequences": (*encounter.challenge.consequences, *entries)}
+    )
+    return encounter.model_copy(update={"challenge": core})
+
+
+ASKING = asking(PAIR)
+
+
+@pytest.mark.parametrize(
+    ("turns", "stands"),
+    [
+        pytest.param(
+            [judged(GIFT, ask="met"), judged(ask="met"), judged(ask="met")], True,
+            id="good-on-a-turn-whose-ask-is-met",
+        ),
+        pytest.param(
+            [judged(GIFT), judged(ask="met"), judged(ask="met")], False,
+            id="good-on-a-turn-whose-ask-is-unmet",
+        ),
+        pytest.param(
+            [judged(), judged(DRY), judged()], True, id="price-with-the-ask-unmet-to-the-end"
+        ),
+        pytest.param(
+            [judged(), judged(DRY), judged(ask="met")], False,
+            id="price-with-the-ask-met-at-the-end",
+        ),
+        pytest.param(
+            [judged(ask="met"), judged(ask="met"), judged(DRY, ask="met")], False,
+            id="price-on-a-turn-whose-ask-is-met",
+        ),
+        pytest.param(
+            [judged(), judged(LULLED, "idris"), judged()], True, id="an-entry-that-needs-no-ask"
+        ),
+    ],
+)
+def test_a_pick_that_needs_the_ask_stands_only_when_the_recorded_ask_agrees(
+    turns: list[dict[str, Any]], stands: bool
+) -> None:
+    index = next(n for n, turn in enumerate(turns) if turn["consequence"] is not None)
+    result, corrections, _ = clamped(ASKING, *turns)
+    sent = (turns[index]["consequence"], turns[index]["target"])
+    assert result[index] == (sent if stands else (None, None))
+    assert corrections == ([] if stands else [("invalid_consequence", at(index))])
 
 
 def test_a_grave_lost_takes_a_member_without_a_wound_to_lost() -> None:

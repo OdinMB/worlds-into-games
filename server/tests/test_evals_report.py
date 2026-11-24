@@ -106,6 +106,19 @@ def test_the_summary_shows_each_cases_expectation_modal_kinds_and_accepted_calls
     assert has_line(consistency, numbers=[1, 3])
 
 
+def test_merges_are_counted_on_a_line_of_their_own_outside_the_corrections_table(
+    tmp_path: Path,
+) -> None:
+    corrections = ["liability_merged"] * 3 + ["misplaced_id"]
+    text = summary_of(tmp_path, clean_run("luna-low", corrections=corrections), CLEAN_CASES)
+    headers = [line for line in text.splitlines() if line.startswith("| Arm |")]
+    corrections_header = next(line for line in headers if "misplaced_id" in line)
+    assert "liability_merged" not in corrections_header
+    # Neither in the table nor in gate 5's detail, but on one line of its own, with its count.
+    assert lines_holding(text, words=["liability_merged"], numbers=[3]) == 1
+    assert not has_line(text, words=["5 invented pieces", "liability_merged"])
+
+
 def test_a_tied_turn_shows_every_tied_kind(tmp_path: Path) -> None:
     tied = case("a-tie", "anchor", EVERY_GOOD)
     records = repeats(tied, every(GOOD), (GOOD, NONE, GOOD))

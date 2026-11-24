@@ -13,6 +13,10 @@ every fired cost left is one its member could have fired. Turn by turn, in order
   its member took in an earlier turn (`Encounter.targets_for` checks only the cards held going
   in, and two entries may lay the same card), and any pick on a member already Lost by an
   earlier turn (taken by a grave `lost`, or wounded up to `WOUNDS_TO_LOSE`) are dropped.
+- The ask, as `invalid_consequence`: an entry that needs the ask met (`ConsequenceEntry.ask`)
+  stands only on a turn whose recorded ask is met, and one that is the price of the ask unmet at
+  the end only on a turn whose ask is unmet, with the last turn's unmet too. The 2026-11-24 15:33
+  luna-low run picked six such entries against its own recorded ask (ADR-0008).
 - The grave rule: a grave pick stands only when the same turn's fired costs hold one of its
   target's that crosses the forbids. Otherwise it is dropped as `grave_without_cause`, and the
   turn ends with none: the server never puts another entry in its place.
@@ -31,7 +35,7 @@ from dataclasses import dataclass
 
 from narrative_rogue.arbiter.corrections import Correction, CorrectionKind
 from narrative_rogue.arbiter.encounter import SPENT, Encounter
-from narrative_rogue.arbiter.episode import Episode, TurnJudgement
+from narrative_rogue.arbiter.episode import Ask, Episode, TurnJudgement
 from narrative_rogue.arbiter.setup import WOUNDS_TO_LOSE
 from narrative_rogue.content.models import ConsequenceEntry
 
@@ -73,10 +77,11 @@ def clamp_consequences(
     standing = PickStanding(encounter)
     corrections: list[Correction] = []
     turns: list[TurnJudgement] = []
+    final_ask = episode.judgement.turns[-1].ask
     for index, turn in enumerate(episode.judgement.turns):
         turn = _without_ended_spent(turn, index, standing, corrections)
         entry = _entry_of(turn, encounter)
-        refusal = _refusal(entry, turn, standing) if entry else None
+        refusal = _refusal(entry, turn, final_ask, standing) if entry else None
         if entry is None:
             turns.append(turn)
         elif refusal is not None:
@@ -162,11 +167,15 @@ def _without_ended_spent(
 
 
 def _refusal(
-    entry: ConsequenceEntry, turn: TurnJudgement, standing: "PickStanding"
+    entry: ConsequenceEntry, turn: TurnJudgement, final_ask: Ask, standing: "PickStanding"
 ) -> tuple[CorrectionKind, str] | None:
-    """Why a turn's pick may not stand, and as what, or None if it may: what the standing refuses
-    (once per encounter, then the wound caps), then the grave rule. A grave entry is never
-    capped, so the grave rule still reads only picks that pass once per encounter."""
+    """Why a turn's pick may not stand, and as what, or None if it may: the ask it needs, what
+    the standing refuses (once per encounter, then the wound caps), then the grave rule. A grave
+    entry is never capped, so the grave rule still reads only picks that pass once per
+    encounter."""
+    against_the_ask = _against_the_ask(entry, turn.ask, final_ask)
+    if against_the_ask is not None:
+        return "invalid_consequence", against_the_ask
     refusal = standing.refusal(entry, turn.target)
     if refusal is None and entry.severity == "grave" and not _has_cause(turn):
         return (
@@ -174,6 +183,19 @@ def _refusal(
             f"no fired cost of {turn.target!r}'s in this turn crosses the forbids",
         )
     return refusal
+
+
+def _against_the_ask(entry: ConsequenceEntry, ask: Ask, final_ask: Ask) -> str | None:
+    """Why the recorded ask rules this entry out, or None if it does not: one that needs the ask
+    met on a turn whose ask is unmet, or the price of the ask unmet at the end on a turn, or with
+    a last turn, whose ask is met."""
+    match entry.ask:
+        case "met" if ask is not Ask.met:
+            return "it needs the ask met, and this turn's ask is unmet"
+        case "unmet-at-end" if Ask.met in (ask, final_ask):
+            return "it is the price of the ask unmet at the end, and the ask is met"
+        case _:
+            return None
 
 
 def _has_cause(turn: TurnJudgement) -> bool:

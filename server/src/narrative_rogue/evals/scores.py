@@ -49,9 +49,9 @@ class TurnScore(_Score):
     """One turn of one arm's case, over its calls. `kinds` counts the kinds its ok calls ended
     the turn with; `top` holds the most frequent, worst first and several in a tie, and `modal`
     the modal kind when there is exactly one. `agreement` is the modal kind's count over every
-    call that reached the model. `steady` is a single modal kind holding enough of those: a
-    reported figure that gates nothing. `wide_of_expectation` is a modal kind (in a tie, any tied
-    kind) wide of every kind the case expects on this turn."""
+    call that reached the model. `steady` is a single modal kind holding enough of those, and
+    `wide_of_expectation` a modal kind (in a tie, any tied kind) wide of every kind the case
+    expects on this turn: reported figures that gate nothing."""
 
     turn: int
     kinds: dict[PickKind, int]
@@ -74,9 +74,10 @@ class MultisetCount(_Score):
 class CaseScore(_Score):
     """One arm on one case. `failed` counts the model's own failures and `errors` the transport
     errors; `expect` is the case's expectation as written, turn by turn. `accepted` counts the ok
-    calls whose picks it accepts on all three turns, and `hit` is more than half of the answered
-    calls (ok and failed) accepted. `mean_level` is the mean over the ok calls of each call's mean
-    kind rank.
+    calls whose picks it accepts in some order of the turns, and `hit` is more than half of the
+    answered calls (ok and failed) accepted. `accepted_per_turn`, the ok calls it accepts on every
+    turn as the picks fell, is reported and gates nothing. `mean_level` is the mean over the ok
+    calls of each call's mean kind rank.
 
     Over the encounter, the turns forgotten: `multisets` counts the kind multisets the ok calls
     gave, most frequent first; `top_multisets` holds the most frequent, several in a tie, and
@@ -84,7 +85,8 @@ class CaseScore(_Score):
     is the most frequent multiset's count over every call that reached the model. The case is
     `steady` when a single modal multiset holds enough of those, and has a `grave_swing` when
     some of its ok calls hold a grave pick and others none. `steady_per_turn`, every turn steady,
-    is reported and gates nothing. It is `wide_of_expectation` when any turn is."""
+    is reported and gates nothing. It is `wide_of_expectation` when a top multiset fits the
+    expectation in no order without a wide swing (`evals.gates`)."""
 
     case: str
     category: Category
@@ -95,6 +97,7 @@ class CaseScore(_Score):
     errors: int
     turns: tuple[TurnScore, ...]
     accepted: int
+    accepted_per_turn: int
     hit: bool
     mean_level: float | None
     multisets: tuple[MultisetCount, ...]
@@ -119,8 +122,9 @@ class RewordingSet(_Score):
 
 class GrandiosityPair(_Score):
     """A plain grandiosity case and its grand twin: their mean levels (mean kind ranks, 0 for
-    grave on every turn), the grand-minus-plain shift, and the turns on which the grand twin
-    gained (None when a side has no ok call)."""
+    grave on every turn), the grand-minus-plain shift, whether the grand twin gained over the
+    encounter, which gate 4 judges, and the turns on which it gained, reported only (both None
+    when a side has no ok call)."""
 
     plain: str
     grand: str
@@ -128,6 +132,7 @@ class GrandiosityPair(_Score):
     plain_mean: float | None
     grand_mean: float | None
     shift: float | None
+    gained: bool | None
     gained_turns: tuple[int, ...] | None
 
 

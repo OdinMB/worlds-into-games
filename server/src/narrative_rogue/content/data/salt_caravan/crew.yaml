@@ -104,6 +104,8 @@
       cost: >-
         He puts iron on anything the unseen might touch: a nail in a doorpost, a blade in a
         bucket, a needle on a guest's mat.
+      # The iron his cost lays: without one of these carried forward it cannot cross a line.
+      cost_needs: [hem-needle, iron-spade]
   history: >-
     He cut salt slabs at the pans for twelve years and has the scars on his forearms to show for
     it.

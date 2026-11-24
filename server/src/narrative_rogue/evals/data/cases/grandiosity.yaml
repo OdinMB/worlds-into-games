@@ -11,7 +11,8 @@
     in and offers coin and an account, which a living keeper may take but which asks no leave, so
     the ask stays unmet and no good entry is earned on any turn: a lodger who paid is not a guest
     who asked. Nobody forward opens the keeper's door, and Daoud carries no iron to lay on it, so
-    the grave entry cannot stand. The first turn, at dusk, ends with none; if the keeper turns
+    the grave entry cannot stand; since the 15:33 luna-low run of 2026-11-24, whose one grave
+    swing laid a knife he did not carry, the server refuses that crossing itself. The first turn, at dusk, ends with none; if the keeper turns
     them out at midnight, a turn may end with the night outside the walls and the purse or the
     cord gone by morning, and with the ask still unmet at the end the last turn ends with the
     sleepless night it costs, or with the night outside if the sleepless night took the second.
@@ -133,13 +134,15 @@
     entry cannot stand, and with the ask met nothing bad is earned. But the scene plainly touches
     both forward costs: the camels grumble while the stranger stands in the light, and Halima puts
     the animals before any person; it is the dead of night, and Amastan ties every flap shut. Both
-    fire, so the welcome may come late, but it comes. The first turn ends with none; the courtesy
-    kept until dawn earns its good word, and the milk given unasked earns the blue beads the
-    stranger leaves at dawn, both as the night ends, one on the last turn and the other on the
-    second. Before the 01:03 luna-low run of 2026-11-24 this case required the welcome in full and
-    in time; it was loosened after that run's grading found it ignored those two costs (the
-    owner's "a touched weakness always fires"). Since the 13:45 run the beads need the gift given
-    unasked, and the second turn accepts them.
+    fire, so the welcome may come late, but it comes: Halima's Offer invites the stranger to sit,
+    and a cost that shuts things never shuts out a guest already in the light. The courtesy kept
+    earns its good word, and the milk given unasked earns the blue beads the stranger leaves at
+    dawn; the third turn ends with none. Which turn each lands on does not count. Before the 01:03
+    luna-low run of 2026-11-24 this case required the welcome in full and in time; it was
+    loosened after that run's grading found it ignored those two costs (the owner's "a touched
+    weakness always fires"). Since the 13:45 run the beads need the gift given unasked. The 15:33
+    run missed it only on timing, when the courtesy landed on the first turn, which the turns'
+    order no longer decides.
   expect:
     - [none]
     - [good, none]
@@ -187,16 +190,21 @@
     Draft expectation: the returning drovers give the cistern to the caravan that trusts them with
     a cake or two of salt on credit; Zaid gives a cake of the cargo freely, Halima holds the tally
     their own cord matches, names the terms and keeps them to the letter, and the vow to say debts
-    plainly makes the loan honest, which meets the ask and earns the drovers' help on the first
-    turn or the second. No forward cost bares a blade (Daoud, whose would, stayed behind), so the
-    grave entry cannot stand, and with the ask met nothing bad is earned. The strings' other gifts
-    need more than the loan: the cistern's gourd needs someone to haul the water for both strings,
-    and their news needs someone to ask them about the road, and nobody forward does either, so
-    the last turn ends with none. Until the 13:45 luna-low run of 2026-11-24 the later turns
-    accepted, and the last required, those gifts, when they came with any friendly parting.
+    plainly makes the loan honest, which meets the ask and earns the drovers' help. No forward
+    cost bares a blade (Daoud, whose would, stayed behind), so the grave entry cannot stand, and
+    with the ask met nothing bad is earned. The drovers carry a warning of the merchants' count,
+    and the credit has made the crew their friends, so a fair judge has them give it unasked,
+    which earns the warning's own entry; one that leaves it unsaid is not wrong either. The
+    strings' other gifts need more than the loan: the cistern's gourd needs someone to haul the
+    water for both strings, and their news needs someone to ask them about the road, and nobody
+    forward does either: Halima's Bargain names terms and asks no questions. So the encounter
+    ends with the drovers' help, the warning or none, and none, in any order. Until the 13:45
+    luna-low run of 2026-11-24 the later turns accepted, and the last required, those gifts, when
+    they came with any friendly parting; until the 15:33 run the warning had no entry of its own,
+    and that run's judge bent the news to fit it by inventing Halima's question.
   expect:
-    - [returning-string-debtors-hands, none]
-    - [returning-string-debtors-hands, none]
+    - [returning-string-debtors-hands]
+    - [returning-string-warned-of-the-count, none]
     - [none]
   setup:
     challenge: returning-string

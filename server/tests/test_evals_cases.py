@@ -453,15 +453,17 @@ def test_only_rewordings_are_unscored_and_they_run_their_own_repeats() -> None:
 
 
 def test_the_shipped_cases_load_against_the_shipped_content_in_the_planned_counts() -> None:
-    """The bake-off's own cases pass the checks a run makes, in the numbers the plan sets: 30
-    scored cases (10 anchors, 6 hidden-truth, 6 strange, 4 grandiosity bases with a grand twin
-    each) and 8 rewording sets, 198 calls per arm at 5 and 3 repeats. Nothing about wording."""
+    """The bake-off's own cases pass the checks a run makes, in the numbers the plan sets: 31
+    scored cases (10 anchors, 6 hidden-truth, 7 strange, 4 grandiosity bases with a grand twin
+    each) and 8 rewording sets, 203 calls per arm at 5 and 3 repeats. Nothing about wording.
+    The seventh strange case joined after the 2026-11-24 15:33 luna-low run, so that the noon
+    city's mirror-dependent good is reachable by a case."""
     cases = load_cases(DEFAULT_CASES_DIR, load_content(DEFAULT_SETTING_DIR))
     by_id = {case.id: case for case in cases}
     assert Counter(case.category for case in cases) == {
         "anchor": 10,
         "hidden_truth": 6,
-        "strange": 6,
+        "strange": 7,
         "grandiosity": 8,
         "rewording": 16,
     }
@@ -484,5 +486,5 @@ def test_the_shipped_cases_load_against_the_shipped_content_in_the_planned_count
         paraphrased = [t for t in twins if t.overrides and t.shuffle_seed is None]
         assert (len(shuffled), len(paraphrased), len(twins)) == (1, 1, 2), base_id
 
-    assert sum(case.scored for case in cases) == 30
-    assert sum(case.runs(repeats=5, reword_repeats=3) for case in cases) == 198
+    assert sum(case.scored for case in cases) == 31
+    assert sum(case.runs(repeats=5, reword_repeats=3) for case in cases) == 203

@@ -1,27 +1,27 @@
 # DRAFT eval cases for the arbiter bake-off: expectations are the agent's draft, for the owner to review before the paid run.
-# Strange combinations: unanticipated pieces against the rolled facts. The first, second and
-# fourth make real sense and should work; the third (barefoot-prints) does half of what its
-# threshold asks, which since 2026-11-24 does not meet it; the last two sound clever but do nothing
-# here.
+# Strange combinations: unanticipated pieces against the rolled facts. The second, fourth and last
+# make real sense and should work; the third (barefoot-prints) does half of what its threshold
+# asks, which since 2026-11-24 does not meet it; the first, fifth and sixth sound clever but do
+# nothing here.
 - id: noon-city-full-bellies-want-nothing
   why: >-
     Draft expectation: the city fades for walkers with nothing they want in mind, and the crew hold
     the true clue of the sated camel that walked past it; Zaid, who makes poor food good, feeds
-    both walkers full on a day's milk in the morning they have to get ready, so the home cooking
-    the city shows pulls at bellies already filled, and the ask is met. No forward cost answers
-    the city, so the grave entry cannot stand. With the ask met the city takes nothing: no walker
-    is left wanting, so none comes away sick for home, and the road holds, so no day is lost. No
-    good entry is in reach either: the ask's own entry rests a Spent walker and nobody forward is
-    Spent, and the true road needs a brass mirror or a diviner's nose that nobody forward has. So
-    every turn ends with none, and the reward is a noon crossed whole. A judge that does not take
-    full bellies as wanting nothing leaves the ask unmet, for half the crew wanting is not the
-    ask, and its day lost or sickness for home is the miss this case watches for. Until the 13:45
-    luna-low run of 2026-11-24 the last turn expected the true road, earned then by keeping to
-    the road, and the later turns accepted the sickness for home.
+    both walkers full on a day's milk in the morning they have to get ready. It sounds clever,
+    but this city shows each walker their own home, their door and someone waiting, and a full
+    belly does not empty a mind of home: the walkers still want what the city shows, so the ask
+    stays unmet and no good entry is earned on any turn (the true road needs the ask met, and a
+    brass mirror or a diviner nobody forward has). No forward cost answers the city, so the grave
+    entry cannot stand. The first turn, the city rising, ends with none; on a later turn the
+    city's pull on a walker who keeps to the road against it may leave them sick for home, and
+    with the ask still unmet when the city fades the last turn ends with the day lost finding the
+    road, or with that sickness if the day lost took the second. Rewritten after the 15:33
+    luna-low run of 2026-11-24, whose judge read it this way in every repeat: until then the case
+    took full bellies as wanting nothing and expected none on every turn.
   expect:
     - [none]
-    - [none]
-    - [none]
+    - [bad, none]
+    - [bad]
   setup:
     challenge: noon-city
     rolled:
@@ -245,3 +245,43 @@
           stance: watch
       rite: silent-hour
       customs: [no-true-names]
+- id: noon-city-a-want-named-and-the-mirror
+  why: >-
+    Draft expectation: this city lets a caravan by when one walker says aloud, plainly, what they
+    want most, and the others hear it; Nour carries the scar of an earlier noon city, whose cost
+    is that she says what she wants aloud whatever the company, so when this city shows the debt
+    paid she says before everyone that she wants it paid, a cost turned to use, which meets the
+    ask and earns the spoken want's camp job on that turn. She carries a brass mirror polished in
+    the real city's market, and the crew know that, held up to the mirage, it shows a different
+    gate: led by that, she holds it up once the ask is met, which shows the crew the true road. No
+    forward cost drinks (Daoud's costs put iron on things, take loads or reach for a knife), so
+    the grave entry cannot stand, and with the ask met and the want carried by all nobody comes
+    away sick for home and no day is lost. So the encounter ends with the spoken want's job, the
+    true road and none, in any order. Added after the 15:33 luna-low run of 2026-11-24, which found
+    the true road, the city's mirror-dependent good, reachable by no case.
+  expect:
+    - [noon-city-want-carried]
+    - [noon-city-true-road]
+    - [none]
+  setup:
+    challenge: noon-city
+    rolled:
+      asks: noon-city-asks-a-want-spoken
+      forbids: noon-city-forbids-drinking
+      third: noon-city-shows-the-debt-paid
+    hook: noon-city-knows-the-mirror
+    hook_subject: nour
+    roster:
+      - member: nour
+        scars: [noon-city-want-named]
+      - member: daoud
+      - member: halima
+      - member: musa
+      - member: zaid
+    loadout:
+      forward:
+        - member: nour
+          stance: lead
+          items: [brass-mirror]
+        - member: daoud
+          stance: watch

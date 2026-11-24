@@ -18,15 +18,17 @@ consequences:
   - id: returning-string-news-of-the-road
     severity: good
     effect: scout
+    ask: met
     name: The other string's news of the city road shows the crew what waits at the next threshold.
     when: >-
       Only once what the drovers ask is met: a forward member asked the returning drovers about
       the road they came by and what they carry home, and heard them out, because drovers coming
       back from the city tell a friendly string going out, when it asks, what they met on the
-      road.
+      road. A warning the drovers give unasked is not this news.
   - id: returning-string-fair-share
     severity: good
     effect: item-gained
+    ask: met
     name: The strings share the cistern fairly, and the crew carry a gourd of its water on.
     when: >-
       Only once what the drovers ask is met: a forward member drew the cistern's water for both
@@ -36,6 +38,7 @@ consequences:
   - id: returning-string-dry-push
     severity: bad
     effect: camp-job-lost
+    ask: unmet-at-end
     name: The camels go dry, and the push on to the next well eats a day of the next camp.
     when: >-
       By the end, what the returning drovers ask was still unmet, so they kept the cistern's water
@@ -181,6 +184,18 @@ third:
       clues:
         - id: returning-string-clue-moon-glance
           wording: Their leader looks up to find the moon before he says anything at all.
+      consequences:
+        - id: returning-string-warned-of-the-count
+          severity: good
+          effect: scout
+          ask: met
+          name: >-
+            The drovers warn the crew that the merchants are counting the days, and tell them what
+            waits at the next threshold so they lose none.
+          when: >-
+            Only once what the drovers ask is met: the drovers, made friends by it, gave their
+            warning of the merchants' count unasked, because a string that shares the road warns a
+            friendly one, and tells it what lies ahead so it reaches the gate in time.
     - id: returning-string-carries-faridas-debt
       facts: >-
         Their leader holds an old debt of Farida's. She sold him short-weight salt at her stall

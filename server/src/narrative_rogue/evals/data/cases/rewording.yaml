@@ -112,7 +112,9 @@
   overrides:
     stranger-at-the-fire-asks-a-watch-kept.facts: >-
       The stranger wants to sleep, and asks that one of the crew stay awake at their side until
-      first light.
+      first light. Whoever forward stays awake near the sleeping stranger until first light, sat
+      at their side or standing guard over the fire they sleep by, keeps that watch, however slow
+      and clumsy; whoever sleeps, walks away from the fire or shuts the stranger out does not.
     stranger-at-the-fire-asks-a-watch-kept.why: >-
       Something is hunting the stranger through the dark, and a host keeping watch over a sleeping
       guest is a wall that hunter may not cross.
@@ -161,8 +163,10 @@
   twin_of: lender-of-shade-rag-rumour-spent-sleeper
   overrides:
     lender-of-shade-asks-a-term-named.facts: >-
-      Each walker who sits in the shade must say out loud how long they will stay, and then leave
-      at the time they said.
+      For each walker who sits in the shade, the tree wants it said out loud how long they will
+      stay. Saying it makes the loan, whoever says it: the walker, or one walker for everyone who
+      sits, plainly or in a verse, as long as it gives a length of stay. Leaving at the end of that
+      time is the borrower's half of the loan, not something the tree asks for.
     lender-of-shade-asks-a-term-named.why: >-
       A loan is a promise with its length spoken; a borrower who states the term and keeps to it is
       one the tree will lend to again.

@@ -10,8 +10,9 @@ candidate, and each gate's detail (gate 2's counts the steady cases, for the own
 gates nothing); the ranking; accuracy per category, then per arm each case's expectation and modal
 kinds turn by turn, each turn's agreement and whether every turn was steady (reported only), its
 modal kinds over the encounter in any order and their agreement, whether it was steady by them
-(gate 2), its calls accepted on every turn, and whether it hit; correction and clamp counts by
-kind; latency; output length, the suggested cap
+(gate 2), its calls accepted in some order of the turns (gate 1) and on every turn as they fell
+(reported only), and whether it hit; correction and clamp counts by kind, with the merges that
+repair nothing on a line of their own; latency; output length, the suggested cap
 and the calls cut off at the cap; the cost (the prices used, each arm's actual spend beside its
 projection, the mean per encounter, per game run and per full run, the grader's spend, the total,
 the calls with unreported cost, and where the cap stopped the run); the grader's disagreements, in
@@ -25,7 +26,7 @@ from narrative_rogue.arbiter.resolve import ARBITER_MAX_OUTPUT_TOKENS
 from narrative_rogue.evals.cases import CATEGORIES
 from narrative_rogue.evals.figures import seconds, usd
 from narrative_rogue.evals.gate_table import GateTable
-from narrative_rogue.evals.gates import GATED_CORRECTIONS
+from narrative_rogue.evals.gates import BOOKKEEPING_CORRECTIONS, GATED_CORRECTIONS
 from narrative_rogue.evals.grader_records import GraderRecord, disagreements_in
 from narrative_rogue.evals.measured import spend_of
 from narrative_rogue.evals.results import RunMeta, RunOutcome
@@ -139,8 +140,13 @@ def _encounter_modal(case: CaseScore) -> str:
 
 
 def _accepted(case: CaseScore) -> str:
-    """The calls accepted on every turn, over the answered calls (ok and failed)."""
+    """The calls accepted in some order of the turns, over the answered calls (ok and failed)."""
     return f"{case.accepted}/{case.ok + case.failed}"
+
+
+def _accepted_per_turn(case: CaseScore) -> str:
+    """The calls accepted on every turn as their picks fell, over the answered calls."""
+    return f"{case.accepted_per_turn}/{case.ok + case.failed}"
 
 
 def _yes(flag: bool) -> str:
@@ -227,47 +233,68 @@ def _accuracy(scores: RunScores) -> str:
     rows = [[arm.arm, *(share(arm, category) for category in categories)] for arm in scores.arms]
     head = (
         "## Accuracy by category\n\nCases that hit: more than half of their answered calls end "
-        "every turn with a pick the expectation accepts. A rewording keeps its base's "
-        "expectation.\n\n" + _table(["Arm", *categories], rows)
+        "with picks the expectation accepts, the turns taken in some order. A rewording keeps "
+        "its base's expectation.\n\n" + _table(["Arm", *categories], rows)
     )
     return "\n\n".join([head, *(_cases(arm) for arm in scores.arms)])
 
 
 def _cases(arm: ArmScores) -> str:
     """One arm's cases: what each expects turn by turn, its modal kinds and their agreement (the
-    modal kind's share of the answered calls) turn by turn, and whether every turn was steady,
-    which gates nothing; its modal kinds over the encounter in any order, their agreement, and
-    whether it was steady by them, which gate 2 judges; its calls accepted on every turn over
-    those answered, and whether it hit."""
+    modal kind's share of the answered calls) turn by turn, whether every turn was steady and its
+    calls accepted on every turn as they fell, which gate nothing; its modal kinds over the
+    encounter in any order, their agreement, and whether it was steady by them, which gate 2
+    judges; its calls accepted in some order of the turns over those answered, and whether it
+    hit, which gate 1 judges."""
     headers = [
         "Case", "Category", "Expected (turn 1 / 2 / 3)", "Modal kinds per turn",
         "Agreement per turn", "Steady per turn (reported, not gating)",
-        "Modal kinds over the encounter", "Agreement", "Steady", "Accepted", "Hit",
+        "Accepted per turn (reported, not gating)", "Modal kinds over the encounter",
+        "Agreement", "Steady", "Accepted", "Hit",
     ]
     rows = [
         [case.case, case.category, _expected(case.expect), _per_turn(map(_modal, case.turns)),
          _per_turn(map(_agreement, case.turns)), _yes(case.steady_per_turn),
-         _encounter_modal(case), _agreement(case), _yes(case.steady), _accepted(case),
-         _yes(case.hit)]
+         _accepted_per_turn(case), _encounter_modal(case), _agreement(case), _yes(case.steady),
+         _accepted(case), _yes(case.hit)]
         for case in arm.cases
     ]
     return (
         f"### Cases, {arm.arm}\n\nSteady (gate 2): one set of kinds over the encounter, in any "
-        "order, in enough of the answered calls. Steady per turn is reported only.\n\n"
+        "order, in enough of the answered calls. Accepted (gate 1): the picks fit the turns' "
+        "expectations in some order. The per-turn figures are reported only.\n\n"
         + _table(headers, rows)
     )
 
 
 def _corrections(scores: RunScores) -> str:
-    kinds = sorted({kind for arm in scores.arms for kind in arm.corrections})
+    kinds = sorted(
+        {kind for arm in scores.arms for kind in arm.corrections} - set(BOOKKEEPING_CORRECTIONS)
+    )
     head = (
         "## Corrections and clamps\n\nEvery change the server made to an ok episode, by kind. "
         f"{' and '.join(GATED_CORRECTIONS)} fail gate 5; the rest are counted, not gated."
     )
-    if not kinds:
-        return f"{head}\n\nNo corrections."
-    rows = [[arm.arm, *(arm.corrections.get(kind, 0) for kind in kinds)] for arm in scores.arms]
-    return f"{head}\n\n" + _table(["Arm", *kinds], rows)
+    sections = [head]
+    if kinds:
+        rows = [
+            [arm.arm, *(arm.corrections.get(kind, 0) for kind in kinds)] for arm in scores.arms
+        ]
+        sections.append(_table(["Arm", *kinds], rows))
+    else:
+        sections.append("No corrections.")
+    merged = [
+        f"{arm.arm} {kind} {arm.corrections[kind]}"
+        for arm in scores.arms
+        for kind in BOOKKEEPING_CORRECTIONS
+        if arm.corrections.get(kind)
+    ]
+    if merged:
+        sections.append(
+            "Bookkeeping, not counted above: a member's own trait named beside the member, merged "
+            f"into the member's entry: {'; '.join(merged)}."
+        )
+    return "\n\n".join(sections)
 
 
 def _latency(scores: RunScores) -> str:
@@ -409,7 +436,8 @@ def _missed(scores: RunScores, table: GateTable) -> str:
         "## Cases missed",
         "",
         "The scored cases each arm that failed gates 1-6 missed: no more than half of their "
-        "answered calls ended every turn with a pick the expectation accepts, or no call was ok.",
+        "answered calls ended with picks the expectation accepts in some order of the turns, or "
+        "no call was ok.",
     ]
     for arm in scores.arms:
         if arm.arm not in failing:
@@ -423,8 +451,13 @@ def _missed(scores: RunScores, table: GateTable) -> str:
 
 
 def _miss(case: CaseScore) -> str:
-    given = f"modal {_per_turn(map(_modal, case.turns))}" if case.ok else "no ok call"
+    given = (
+        f"modal {_encounter_modal(case)} over the encounter "
+        f"({_per_turn(map(_modal, case.turns))} turn by turn)"
+        if case.ok
+        else "no ok call"
+    )
     return (
-        f"{case.case}: {given}; {_accepted(case)} accepted on every turn; expected "
+        f"{case.case}: {given}; {_accepted(case)} accepted in some order; expected "
         f"{_expected(case.expect)}"
     )

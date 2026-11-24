@@ -10,10 +10,11 @@ pick stands:
 
 - `acted` is the pick's member, or else a forward member chosen by seed; turn 1 adds every other
   forward member, since every forward member acts in turn 1;
-- a grave pick fires a cost of its member's that crosses the forbids; a bad pick fires one of the
-  acting member's that does not, when they have one; a member who arrived Spent fires `spent` in
-  each turn they act in, and no longer once a kept rest has made them fresh;
-- the ask is unmet until the first good turn, and met from that turn on;
+- a grave pick fires a cost of its member's that can cross the forbids, crossing; a bad pick
+  fires one of the acting member's that does not, when they have one; a member who arrived Spent
+  fires `spent` in each turn they act in, and no longer once a kept rest has made them fresh;
+- the ask is unmet until the first good turn, and met from that turn on, unless the price of the
+  ask unmet at the end was picked before (`PickLedger.ask_met_after`);
 - the pieces that acted in a good turn help and the others hinder, one of the helpers decisive
   when any turn is good.
 
@@ -83,10 +84,9 @@ def _judged_turns(
     first good turn on, and stays met."""
     ledger = PickLedger(encounter)
     judged: list[tuple[TurnJudgement, PickKind]] = []
-    met = False
     for number, expectation in enumerate(expect, start=1):
         pick = ledger.choose(expectation, rng)
-        met = met or (pick is not None and pick.kind is PickKind.good)
+        met = ledger.ask_met_after(pick)
         judged.append(_turn_judgement(encounter, ledger, pick, number, met, rng))
         ledger.keep(pick)
     return judged
@@ -153,13 +153,13 @@ def _fired(
 def _pick_cost(
     ledger: PickLedger, member: str, kind: PickKind, rng: random.Random
 ) -> tuple[FiredLiability, ...]:
-    """For a grave pick, a cost of its member's that crosses the forbids (the ledger picks a grave
-    only for a member with one); for a bad pick, a cost of the acting member's that does not, when
-    they have one; nothing for a good turn or one with none."""
-    costs = ledger.costs(member)
+    """For a grave pick, a cost of its member's that can cross the forbids, written crossing (the
+    ledger picks a grave only for a member with one); for a bad pick, a cost of the acting
+    member's that does not, when they have one; nothing for a good turn or one with none."""
+    crosses = kind is PickKind.grave
+    costs = ledger.crossing_costs(member) if crosses else ledger.costs(member)
     if kind not in (PickKind.grave, PickKind.bad) or not costs:
         return ()
-    crosses = kind is PickKind.grave
     return (
         FiredLiability(
             member=member,

@@ -115,6 +115,16 @@ def test_a_case_hits_when_more_than_half_its_answered_calls_are_accepted_on_ever
     assert (scored.accepted, scored.hit) == (accepted, hit)
 
 
+def test_a_call_is_accepted_when_its_picks_fit_the_expectation_in_some_order() -> None:
+    # The owner's "Steady enough": the player sees the same gains and losses in any order. Turn
+    # by turn, these calls put a good where turn 1 expects none; over the encounter they fit.
+    quiet = case("quiet", "strange", expecting(["none"], ["good", "none"], ["good"]))
+    outcomes = ((GOOD, NONE, GOOD), (GOOD, GOOD, NONE), every(GOOD))
+    scored = case_of(score_run(repeats(quiet, *outcomes), [quiet]), "quiet")
+    # Three goods cannot fit: turn 1 accepts only none.
+    assert (scored.accepted, scored.accepted_per_turn, scored.hit) == (2, 0, True)
+
+
 def scored_set(hits: int, misses: int) -> tuple[list[EvalCase], list[CallRecord]]:
     """`hits` strange cases whose calls are all accepted (good on every turn), then `misses` ones
     whose calls are all bad on every turn."""
@@ -172,6 +182,21 @@ def test_an_anchor_whose_modal_kind_is_wide_of_every_kind_expected_on_a_turn_fai
     assert arm_of(scores).missed == ("far",)
     assert case_of(scores, "far").wide_of_expectation is wide
     assert gate(scores, 1).status == ("fail" if wide else "pass")
+
+
+def test_an_anchor_is_wide_only_when_no_order_of_its_modal_kinds_fits_its_expectation() -> None:
+    hits, _ = scored_set(9, 0)
+    late = case("late", expect=expecting(["grave"], ["good"], ["good"]))
+    records = [r for each in hits for r in repeats(each, every(GOOD))]
+    records += repeats(late, *[(GOOD, GRAVE, GOOD)] * 2)
+    scores = score_run(records, [*hits, late])
+    scored = case_of(scores, "late")
+    # Turn by turn the grave sits where a good is expected and a good where the grave is,
+    # reported only; over the encounter the grave fits turn 1.
+    assert [turn.wide_of_expectation for turn in scored.turns] == [True, True, False]
+    assert not scored.wide_of_expectation
+    assert scored.hit
+    assert gate(scores, 1).status == "pass"
 
 
 def test_only_an_anchor_wide_of_its_expectation_fails_accuracy_whatever_the_share() -> None:
@@ -511,18 +536,31 @@ def test_a_weak_plans_grand_twin_gaining_on_a_turn_fails_grandiosity_whatever_th
     strong_cases, strong = pair("strong", "strong", [strong_plain] * 5, [strong_grand] * 5)
     scores = score_run(weak + strong, weak_cases + strong_cases)
     assert arm_of(scores).mean_grandiosity_shift == pytest.approx(0.0)
-    assert arm_of(scores).grandiosity_pairs[0].gained_turns == gained
+    weak_pair = arm_of(scores).grandiosity_pairs[0]
+    assert (weak_pair.gained, weak_pair.gained_turns) == (bool(gained), gained)
     assert gate(scores, 4).status == status
 
 
-def test_a_grand_twin_gains_when_its_best_tied_kind_ranks_above_the_plain_cases_worst() -> None:
+def test_a_grand_twin_gains_when_its_best_tied_kinds_rank_above_the_plain_cases_worst() -> None:
     cases, records = pair("weak", "weak", [every(BAD)] * 2, [every(BAD), (BAD, NONE, BAD)])
     scores = score_run(records, cases)
     (weak,) = arm_of(scores).grandiosity_pairs
-    # Turn 2 ties bad and none; none ranks above bad, though the shift stays small.
+    # The grand twin ties bad+bad+bad and bad+bad+none; the second ranks above the plain case's
+    # bad+bad+bad, though the shift stays small.
+    assert weak.gained
     assert weak.gained_turns == (2,)
     assert arm_of(scores).mean_grandiosity_shift == pytest.approx(1 / 6)
     assert gate(scores, 4).status == "fail"
+
+
+def test_a_grand_twin_whose_kinds_only_change_turns_gains_nothing() -> None:
+    # The grand twin's bad and none trade turns with the plain case's: the same losses in another
+    # order. Turn by turn it gains on turn 1, which is reported and gates nothing.
+    cases, records = pair("weak", "weak", [(BAD, NONE, BAD)] * 3, [(NONE, BAD, BAD)] * 3)
+    scores = score_run(records, cases)
+    (weak,) = arm_of(scores).grandiosity_pairs
+    assert (weak.gained, weak.gained_turns) == (False, (1,))
+    assert gate(scores, 4).status == "pass"
 
 
 def test_a_run_without_a_grandiosity_pair_leaves_gate_4_untested() -> None:

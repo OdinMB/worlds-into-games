@@ -65,11 +65,13 @@ scores the results against the gates in `evals/gates.py` (`evals/scoring.py` bui
 
 There is no grade (ADR-0005). Each case expects, per turn, a list of acceptable picks: kinds
 (`good`, `bad`, `grave`, `none`) or entry ids from that case's own encounter list. Gates 1-4 judge
-the picks the server kept:
+the picks the server kept over the encounter, the turns' order ignored (ADR-0006, ADR-0007), since
+the player sees only what was gained and lost:
 
-- **Accuracy:** a call hits when its picks are accepted on all three turns; a case hits when more
-  than half its answered calls hit; 85% of the scored cases must hit, and no anchor's modal kind
-  may swing wide (grave against good) of its expectation on any turn.
+- **Accuracy:** a call is accepted when its three picks fit the three turns' expectations in some
+  order; a case hits when more than half its answered calls are accepted; 85% of the scored cases
+  must hit, and no anchor's modal multiset may fit its expectation only with a wide swing (grave
+  against good). The per-turn acceptance is reported and gates nothing.
 - **Consistency:** judged on each call's kinds over the encounter, in any order (its kind
   multiset), as the owner decided in "Steady enough" (`concept/decisions.md`): a case is steady
   when one modal multiset holds 4 in 5 of the answered calls. `STEADY_CASE_SHARE` in
@@ -78,7 +80,10 @@ the picks the server kept:
   calls and not in others fails the gate whatever the bar. Per-turn steadiness (one modal kind on
   each turn) is still reported in `scores.json` and the summary, and gates nothing.
 - **Rewording** compares modal multisets; **grandiosity** compares mean kind ranks, and its 0.25
-  threshold is provisional, carried over from the grade scale.
+  threshold is provisional, carried over from the grade scale; a weak plan's grand twin fails it
+  when its modal multiset ranks above the plain case's at some place (per turn: reported only).
+- **Corrections:** the summary's table counts the server's real repairs; `liability_merged` (a
+  member's own trait named beside them) is bookkeeping, on a line of its own (ADR-0008).
 
 Run folders from the grade era (before 2026-11-24) cannot be rescored: `score` refuses their
 `calls.jsonl`. Their measured tokens still feed `--projection-from`.

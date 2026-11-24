@@ -15,7 +15,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel
 
 from narrative_rogue.arbiter.consequences import applied_consequences
-from narrative_rogue.arbiter.encounter import SPENT, Encounter
+from narrative_rogue.arbiter.encounter import SPENT, Encounter, ForwardMember
 from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce
 from narrative_rogue.arbiter.episode import Episode, PieceEffect
 from narrative_rogue.content.models import Severity
@@ -24,15 +24,43 @@ from narrative_rogue.evals.cost import estimate_tokens
 from narrative_rogue.evals.fake_model import FAKE_MODEL_NAME, FakeArbiterChatModel, Fault
 from narrative_rogue.evals.grader_schema import GraderVerdict
 from narrative_rogue.evals.picks import KIND_ORDER, PickKind, TurnExpectation, TurnPick
-from tests.arbiter_support import assemble, broker_setup, dune_encounter, fixture_content
+from tests.arbiter_support import assemble, broker_setup, dune_encounter, extra, fixture_content
 from tests.evals_support import BAD, GOOD, GRAVE, NONE, Kinds, expecting
 
 CASES = Path(__file__).parent / "fixtures" / "cases"
+
+
+def asking_and_needing() -> Encounter:
+    """The dune pair with a good that needs the ask met and the price of the ask unmet at the end
+    on its list, and Idris's work-song acting only through brass scales nobody forward carries."""
+    encounter = dune_encounter()
+    entries = (
+        extra("dune-gift", "good", "camp-job-gained", ask="met"),
+        extra("dune-dry-crossing", "bad", "camp-job-lost", ask="unmet-at-end"),
+    )
+    core = encounter.challenge.model_copy(
+        update={"consequences": (*encounter.challenge.consequences, *entries)}
+    )
+
+    def needing(member: ForwardMember) -> ForwardMember:
+        traits = tuple(
+            trait.model_copy(update={"cost_needs": ("brass-scales",)})
+            if trait.id == "idris-work-song"
+            else trait
+            for trait in member.crew.traits
+        )
+        return member.model_copy(update={"crew": member.crew.model_copy(update={"traits": traits})})
+
+    forward = tuple(needing(member) for member in encounter.forward)
+    return encounter.model_copy(update={"challenge": core, "forward": forward})
+
+
 ENCOUNTERS = {
     "dune-pair": dune_encounter(),
     "dune-lone": dune_encounter("tariq"),
     "dune-trio": dune_encounter("hasna", "idris", "tariq"),
     "broker": assemble(broker_setup()),
+    "dune-asking-and-needing": asking_and_needing(),
 }
 EVERY_KIND = list(KIND_ORDER)
 # Expectations any encounter can meet only in part: every kind on every turn, and harm alone.

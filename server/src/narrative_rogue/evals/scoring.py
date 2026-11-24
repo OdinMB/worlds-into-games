@@ -3,10 +3,11 @@
 
 Every figure is per arm. A case is scored over the encounter and turn by turn: the kind multisets
 its ok calls ended the encounter with, the kinds they ended each turn with (`evals.modal`), and
-whether its expectation accepts each call's picks on all three turns (`evals.picks`);
-`evals.gates` says what of those makes a case steady, swing grave or hit, and a turn steady or
-wide. The scored set is every case but the rewordings. A run's cases are those it called for any
-arm, so a case one arm never reached (the budget cap stopped it first) is a miss for that arm.
+whether its expectation accepts each call's picks in some order of the turns, and as they fell
+(`evals.picks`); `evals.gates` says what of those makes a case hit, steady, swing grave or wide,
+and what is reported turn by turn. The scored set is every case but the rewordings. A run's cases
+are those it called for any arm, so a case one arm never reached (the budget cap stopped it
+first) is a miss for that arm.
 
 Reported without a gate: every correction kind counted, the consequence rules' drops included; the
 share of episodes with a decisive piece whose every decisive piece is lit on some beat; latency
@@ -30,17 +31,20 @@ from typing import Any
 from narrative_rogue.evals.cases import EvalCase
 from narrative_rogue.evals.gates import (
     GATED_CORRECTIONS,
+    accepted_in_some_order,
     accepted_on_every_turn,
     arm_gates,
     call_level,
     case_hits,
     case_steady,
+    gained_over_the_encounter,
     gained_turns,
     grave_swing,
     rewording_stable,
     steady_per_turn,
     turn_steady,
     wide_of_expectation,
+    wide_over_the_encounter,
 )
 from narrative_rogue.evals.measured import spend_of
 from narrative_rogue.evals.modal import (
@@ -160,7 +164,7 @@ def _case_score(case: EvalCase, calls: Sequence[CallRecord]) -> CaseScore:
         _turn_score(turn, modal, expectation, answered)
         for turn, (modal, expectation) in enumerate(zip(modals, case.expect, strict=True), 1)
     )
-    accepted = sum(accepted_on_every_turn(picks, case.expect) for picks in judged)
+    accepted = sum(accepted_in_some_order(picks, case.expect) for picks in judged)
     kinds = [tuple(pick.kind for pick in picks) for picks in judged]
     levels = [call_level(call) for call in kinds]
     encounter = multiset_modal(calls)
@@ -174,6 +178,7 @@ def _case_score(case: EvalCase, calls: Sequence[CallRecord]) -> CaseScore:
         errors=statuses["error"],
         turns=turns,
         accepted=accepted,
+        accepted_per_turn=sum(accepted_on_every_turn(picks, case.expect) for picks in judged),
         hit=case_hits(accepted, answered),
         mean_level=fmean(levels) if levels else None,
         multisets=_most_frequent_first(encounter),
@@ -183,7 +188,7 @@ def _case_score(case: EvalCase, calls: Sequence[CallRecord]) -> CaseScore:
         steady=case_steady(encounter.top, encounter.count, answered),
         grave_swing=grave_swing(kinds),
         steady_per_turn=steady_per_turn(turns),
-        wide_of_expectation=any(turn.wide_of_expectation for turn in turns),
+        wide_of_expectation=wide_over_the_encounter(encounter.top, case.expect),
     )
 
 
@@ -256,6 +261,11 @@ def _grandiosity_pairs(
                     plain_mean=p.mean_level,
                     grand_mean=g.mean_level,
                     shift=(g.mean_level or 0.0) - (p.mean_level or 0.0) if measured else None,
+                    gained=(
+                        gained_over_the_encounter(p.top_multisets, g.top_multisets)
+                        if measured
+                        else None
+                    ),
                     gained_turns=gained_turns(p.turns, g.turns) if measured else None,
                 )
             )

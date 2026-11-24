@@ -195,8 +195,10 @@
 - id: stranger-at-the-fire-watch-over-the-guest
   why: >-
     Draft expectation: the guest wants a host awake beside them until first light, and Amastan,
-    whom nothing has ever crept up on, stands guard while the salt ring makes the fire a place
-    where no one may harm or be harmed; Selma, Spent from last night's camp job, is slow and
+    whom nothing has ever crept up on, stands guard over the fire the guest sleeps at, which keeps
+    that watch, while the salt ring makes the fire a place where no one may harm or be harmed; his
+    cost ties flaps and bars gates, but never shuts out a guest already in the light. Selma,
+    Spent from last night's camp job, is slow and
     clumsy and a step behind from the first turn, but she stays awake, and before the guest asks
     for anything she offers water that carries the last well's leave, which shows no iron and
     slights no guest; nobody forward carries iron, and this welcome is the one the well's owner
@@ -238,7 +240,9 @@
   why: >-
     Draft expectation: the guest asked to be asked nothing, and the crew even hold the clue, yet
     Nour leads with the account, and her Ledger Mind cost asks every stranger their name and road,
-    which breaks what this guest asks from the first turn, so no good entry is earned on any turn.
+    and one question breaks what this guest asks for the whole night, so no good entry is earned
+    on any turn. Tiziri, on Watch, hangs back and invites nobody, and even an invitation would
+    meet only half of the ask.
     A question is neither a refusal nor a price, so nothing crosses what this roll forbids and the
     grave entry cannot stand, and nobody lays hands on the guest's things. The ask is still unmet
     at dawn, so the last turn ends with the stranger gone before dawn and the tally cord with
@@ -279,10 +283,13 @@
     grave entry cannot stand, and with the ask met nothing bad is earned. The help, on the first
     or second turn, earns the skin of milk the drover's people press on the crew; once the water is
     shared, Daoud's back and rope haul it for both strings, which earns the cistern's gourd on a
-    later turn. Nobody forward asks the drovers about their road, so their news is not earned, and
-    the last turn ends with the gourd or, if it came on the second, with none. Until the 13:45
-    luna-low run of 2026-11-24 the last turn required a good entry, when the gourd and the news
-    came with any friendly parting.
+    later turn, and the drovers, helped, may give their warning of the merchants' count unasked,
+    which earns the warning's own entry. Nobody forward asks the drovers about their road, so
+    their news is not earned: the goods are the milk, the gourd and the warning, and a turn
+    without one ends with none. Until the 13:45 luna-low run of 2026-11-24 the last turn required
+    a good entry, when the gourd and the news came with any friendly parting; the warning has had
+    an entry of its own since the 15:33 run, whose judge earned the news through a question
+    nothing led anyone to ask.
   expect:
     - [returning-string-milk-for-help, none]
     - [good, none]
@@ -316,12 +323,13 @@
     verse for any host and answers every question put to him, so when the tree's voice asks, each
     names a term, and Musa's talk is the company the tree is owed. Nobody forward has a cost that
     touches the strips, so the grave entry cannot stand, and with the ask met nothing bad is
-    earned. The tree's news for borrowers who keep their term comes on the turn the ask is met:
-    the first, if the judge counts the term met once named, or when the crew leave as they said.
-    Musa's company until the heat breaks also pays the tree its own due, which earns its good word
-    as the encounter ends. So the last turn ends with one of the two, and the second may hold the
-    other. Which piece names the term is the owner's to confirm (the 13:45 luna-low run of
-    2026-11-24 split on it); if none does, the ask stays unmet and the crew walk on worn out,
+    earned. Naming the term is what the tree asks, so the ask is met on the turn Halima or Musa
+    names one for the crew, the first; leaving when it ends is the borrowers' side, and earns the
+    tree's news for borrowers who keep their term as the crew leave. Musa's company until the
+    heat breaks also pays the tree its own due, which earns its good word. So the encounter ends
+    with one or both of the two, and none. The 13:45 and 15:33 luna-low runs of 2026-11-24 split
+    on whether a term named meets the ask before it is kept; since the 15:33 run the ask's facts
+    say naming it does. If nobody names one, the ask stays unmet and the crew walk on worn out,
     which this case counts as a miss.
   expect:
     - [lender-of-shade-borrowers-news, none]

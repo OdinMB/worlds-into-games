@@ -8,18 +8,21 @@ change is one `Correction`, whose `where` is a path into the episode as the mode
   member carries, the challenge nothing), a target that is neither an actor nor a committed
   piece, a close-up or an item spent on the ask that is not a carried item, an assessed, acted
   or lit id that stands for no committed piece and a debrief line for someone not forward are
-  cleared or dropped.
+  cleared or dropped; so is a fired cost's crossing of the forbids when the cost acts through a
+  thing no forward member carries (`arbiter.cost_means`), which the grave rule then reads.
 - `misplaced_id`, which gate 5 does not count: a real id in the wrong form or field. The
   challenge's id in its picture's form (`challenge.<id>`, `challenge.<id>.main`) as a beat's
   actor or target is replaced by the id itself; the challenge or `crew` assessed, acted or lit
   as a piece is dropped, being an actor (`arbiter.piece_credit`); a fired cost's source that
   shortens one of its own member's traits, scars or held wounds, and no other forward member's,
-  is replaced by the real one (`arbiter.near_ids`).
+  is replaced by the real one, and so is a pick that shortens exactly one entry on the list
+  (`arbiter.near_ids`).
 - `liability_as_piece`, which gate 5 does not count: a forward member's own trait, scar or held
   wound card, or one of them shortened, assessed, acted or lit as a piece is credited to that
   member, or dropped when several forward members hold it; so is `spent`, credited to the one
-  member who arrived Spent or dropped when none or several did; a credited entry for a piece
-  that keeps another entry is merged into that one (`arbiter.piece_credit`).
+  member who arrived Spent or dropped when none or several did. A credited entry for a piece
+  that keeps another entry is merged into that one as `liability_merged`, which the bake-off
+  counts apart from every repair (`arbiter.piece_credit`).
 - `invented_liability`: a fired cost whose member is not forward or lacks the source, after the
   source repair above. (A `spent` listed after a kept `rest` on its member is dropped by
   `arbiter.consequences`, which knows which picks stand.)
@@ -52,6 +55,7 @@ from dataclasses import dataclass
 
 from narrative_rogue.arbiter.consequences import clamp_consequences
 from narrative_rogue.arbiter.corrections import Correction, CorrectionKind
+from narrative_rogue.arbiter.cost_means import missing_means
 from narrative_rogue.arbiter.encounter import ALL_TURNS, SPENT, Encounter
 from narrative_rogue.arbiter.episode import (
     Aftermath,
@@ -64,7 +68,11 @@ from narrative_rogue.arbiter.episode import (
     Turn,
     TurnJudgement,
 )
-from narrative_rogue.arbiter.near_ids import challenge_in_picture_form, shortened_liability
+from narrative_rogue.arbiter.near_ids import (
+    challenge_in_picture_form,
+    shortened_entry,
+    shortened_liability,
+)
 from narrative_rogue.arbiter.piece_credit import Credit, Named, credit_pieces
 from narrative_rogue.content.models import ConsequenceEntry
 
@@ -261,11 +269,36 @@ def _turn_judgement(
     return turn.model_copy(
         update={
             "acted": tuple(piece for piece in acted if piece is not None),
-            "fired": _values(fired),
+            "fired": _with_means(fired, f"{path}.fired", encounter, log),
             "consequence": consequence,
             "target": target,
         }
     )
+
+
+def _with_means(
+    fired: _Indexed[FiredLiability], path: str, encounter: Encounter, log: _Log
+) -> tuple[FiredLiability, ...]:
+    """The fired costs, each crossing of the forbids cleared where its cost acts through a thing
+    no forward member carries (`arbiter.cost_means`): that crossing went through an invented
+    thing."""
+    checked: list[FiredLiability] = []
+    for position, liability in fired:
+        missing = (
+            missing_means(liability.member, liability.source, encounter)
+            if liability.crosses_forbids
+            else ()
+        )
+        if missing:
+            log.add(
+                "invented_reference",
+                f"{path}[{position}].crosses_forbids",
+                f"cleared: {liability.source!r} acts only through {' or '.join(missing)}, and no "
+                f"forward member carries one",
+            )
+            liability = liability.model_copy(update={"crosses_forbids": False})
+        checked.append(liability)
+    return tuple(checked)
 
 
 def _with_real_sources(
@@ -318,7 +351,9 @@ def _pick(
         if turn.target is not None:
             log.add("shape", f"{path}.target", f"cleared: {turn.target!r} has no pick to be")
         return None, None
-    entry = encounter.consequence(turn.consequence)
+    entry = encounter.consequence(turn.consequence) or _shortened_entry(
+        turn.consequence, f"{path}.consequence", encounter, log
+    )
     if entry is None:
         problem = f"{turn.consequence!r} is not on this encounter's consequence list"
         log.add("invalid_consequence", f"{path}.consequence", f"cleared with its target: {problem}")
@@ -336,6 +371,17 @@ def _pick(
         log.add("invalid_consequence", f"{path}.consequence", f"cleared with its target: {problem}")
         return None, None
     return entry.id, turn.target
+
+
+def _shortened_entry(
+    named: str, path: str, encounter: Encounter, log: _Log
+) -> ConsequenceEntry | None:
+    """The one entry on the list `named` shortens (`arbiter.near_ids`), recorded as a misplaced
+    real id; None when it shortens none or several."""
+    entry = shortened_entry(named, encounter)
+    if entry is not None:
+        log.add("misplaced_id", path, f"replaced by {entry.id!r}: {named!r} shortens it")
+    return entry
 
 
 def _target_problem(

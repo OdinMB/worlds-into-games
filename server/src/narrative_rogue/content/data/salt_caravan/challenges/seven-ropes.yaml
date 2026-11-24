@@ -18,6 +18,7 @@ consequences:
   - id: seven-ropes-wells-goodwill
     severity: good
     effect: tend-waived
+    ask: met
     name: The well's goodwill goes ahead on the road, and the next settlement asks no item for Tend.
     when: >-
       Only once what the well asks is met: a forward member also answered the voice that speaks
@@ -26,6 +27,7 @@ consequences:
   - id: seven-ropes-full-skins
     severity: good
     effect: item-gained
+    ask: met
     name: Every skin goes on full, and a gourd of the well's water besides.
     when: >-
       Only once what the well asks is met: the crew watered every camel before any walker drank,
@@ -35,6 +37,7 @@ consequences:
   - id: seven-ropes-dry-march
     severity: bad
     effect: camp-job-lost
+    ask: unmet-at-end
     name: The buckets come up empty, and the dry march to the next well eats a day of the next camp.
     when: >-
       By the end, what the well asks was still unmet, so every bucket came up empty, because a
@@ -75,7 +78,9 @@ asks:
     - id: seven-ropes-asks-a-cup-returned
       facts: >-
         The well wants water poured back down the shaft before any is drawn: a cup or more,
-        brought from somewhere else, not its own.
+        brought from somewhere else, not its own. Water poured out on the well's lip runs down the
+        shaft, so the first water of a skin poured out at the well-head counts, whatever it was
+        poured for; water poured away from the well does not.
       why: >-
         A well that only gives is being robbed; water poured back first makes the drawing a trade
         between equals.

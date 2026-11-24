@@ -1,9 +1,10 @@
 """The shape of every kind of game content, as strict models read from a setting's YAML.
 
 Field validation only: ids are kebab-case, counts are what the challenge model sets, each picture
-sits in its kind's namespace, each consequence entry fits its effect's rule in `EFFECTS`, and
-grave entries sit only on forbids variants. Whether ids are unique, references land and condition
-notes match the conditions is checked over the whole setting by `content.checks`.
+sits in its kind's namespace, each consequence entry fits its effect's rule in `EFFECTS` and the
+ask it needs fits its severity, and grave entries sit only on forbids variants. Whether ids are
+unique, references land and condition notes match the conditions is checked over the whole
+setting by `content.checks`.
 """
 
 import re
@@ -107,6 +108,14 @@ Effect = Literal[
 ]
 # What an effect falls on: a forward member, a carried item, or the caravan as a whole.
 FallsOn = Literal["member", "item", "caravan"]
+# Where the encounter's ask must stand for an entry to be earned, which the server checks against
+# the turns' recorded ask (arbiter.consequences): `met` for a good earned only once the ask is met,
+# on a turn whose ask is met; `unmet-at-end` for the bad price of the ask still unmet by the end,
+# on a turn whose ask is unmet and with the last turn's unmet too.
+AskNeed = Literal["met", "unmet-at-end"]
+_ASK_SEVERITY: Mapping[AskNeed, Severity] = MappingProxyType(
+    {"met": "good", "unmet-at-end": "bad"}
+)
 
 
 @dataclass(frozen=True)
@@ -141,7 +150,9 @@ EFFECTS: Mapping[Effect, EffectRule] = MappingProxyType(
 class ConsequenceEntry(_Strict):
     """One way a turn of an encounter can end: the story words the player sees (`name`), what in
     the scene earns it, for the arbiter (`when`), and an effect from `EFFECTS` the server applies,
-    with the wound card or item that effect needs."""
+    with the wound card or item that effect needs. `ask`, when set, is where the encounter's ask
+    must stand for the entry to be earned (`AskNeed`); a good it sets needs the ask met, a bad
+    it sets is the price of the ask unmet at the end."""
 
     id: Id
     severity: Severity
@@ -150,6 +161,7 @@ class ConsequenceEntry(_Strict):
     when: Text
     card: Id | None = None
     item: Id | None = None
+    ask: AskNeed | None = None
 
     @model_validator(mode="after")
     def _fits_its_effect(self) -> Self:
@@ -162,6 +174,15 @@ class ConsequenceEntry(_Strict):
                 raise ValueError(f"a '{self.effect}' entry needs the {field} it names")
             if rule.needs != field and named is not None:
                 raise ValueError(f"a '{self.effect}' entry names no {field}")
+        return self
+
+    @model_validator(mode="after")
+    def _ask_fits_its_severity(self) -> Self:
+        if self.ask is not None and _ASK_SEVERITY[self.ask] != self.severity:
+            raise ValueError(
+                f"an entry with ask '{self.ask}' is {_ASK_SEVERITY[self.ask]}, never "
+                f"{self.severity}"
+            )
         return self
 
     @property
@@ -231,12 +252,18 @@ class Rumour(_Strict):
 
 class Trait(_Strict):
     """A two-sided trait: what it gives, and what it costs when it fires. Crew traits and the
-    scars that tended wounds become are both traits."""
+    scars that tended wounds become are both traits.
+
+    `cost_needs` names the items a cost acts through, when it needs a thing (Iron-Faith puts iron
+    on things): only with one of them carried by a forward member can the cost cross what a
+    challenge forbids, and so bring a grave consequence (`arbiter.cost_means`). Empty for a cost
+    that needs no thing."""
 
     id: Id
     name: Text
     gift: Text
     cost: Text
+    cost_needs: tuple[Id, ...] = ()
 
 
 class WoundCard(_Strict):

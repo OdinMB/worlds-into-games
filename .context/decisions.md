@@ -15,3 +15,5 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0004 · Clues and rumours point at part variants, and their truth is derived from the roll](decisions/0004-belief-truth-from-the-roll.md)
 - [ADR-0005 · Each turn ends with one authored consequence the arbiter picks and the server checks; there is no grade](decisions/0005-consequences-per-turn.md)
 - [ADR-0006 · The ask is met or unmet, steadiness counts an encounter's kinds in any order, and misplaced real ids are repaired](decisions/0006-met-or-unmet-steady-by-kinds.md)
+- [ADR-0007 · Gates 1 and 4 judge a call's picks over the encounter, in any order of the turns](decisions/0007-accuracy-and-grandiosity-over-the-encounter.md)
+- [ADR-0008 · The server checks a crossing against the thing its cost needs and a pick against the recorded ask](decisions/0008-picks-checked-against-what-they-need.md)

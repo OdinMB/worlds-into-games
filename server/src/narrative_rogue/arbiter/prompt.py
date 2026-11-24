@@ -269,9 +269,10 @@ The road is caravan labour, trade and debt. Spirits are only ever "the unseen"."
 # "Consequences per step, no grade", and where the ask stands his "A demand is met or not"
 # (concept/decisions.md).
 # DRAFT for the owner's review: the agent's wording, revised after each paid bake-off; the latest
-# revision (after the 2026-11-24 luna-low run's grading) made the ask met or unmet, added when a
-# pick lands, had every forward member act in turn 1, and gave the stance and carried-item rules a
-# concrete case each. The owner has not settled them.
+# revision (after the 2026-11-24 15:33 luna-low run's grading) made an ask with several parts met
+# only in full, kept Watch from inviting or speaking, kept a cost from shutting out a guest in the
+# light, and made a spoken want need a piece that leads to it, with a case, since that run spoke
+# one in every repeat of a case whose pieces lead nobody to. The owner has not settled them.
 JUDGING_RULES = f"""\
 - The rolled truth is real. Reason from each part's why.
 - The crew do not know the rolled truth; they know only what their beliefs say.
@@ -281,11 +282,20 @@ can do; the act need not echo the belief's words.
 - What the threshold asks is met only when a committed piece does it: a forward member led there \
 by a trait, a belief or what their stance plainly does, an item put to use, the rite, or a \
 custom. A right move that nothing committed leads to does not happen. What the threshold asks is \
-met from the turn a committed piece does it, and stays met; until then it is unmet. A piece that \
-does only part of it does not meet it.
-- A stance by itself never asks leave or makes a member say aloud what they want. Bargain asks \
-for terms, not leave: a member in Bargain names a price for the night; they do not ask to enter. \
-The crew ask leave aloud only when their rite or a custom makes them, whatever they believe.
+met from the turn a committed piece does it, and stays met; until then it is unmet. An ask with \
+several parts is met only when every part holds; a piece that does only part of it does not meet \
+it.
+- A stance by itself never asks leave. Bargain asks for terms, not leave: a member in Bargain \
+names a price for the night; they do not ask to enter. The crew ask leave aloud only when their \
+rite or a custom makes them, whatever they believe.
+- A member on Watch hangs back: they never invite, greet or speak for the crew. Only a cost of \
+theirs that fires can make them speak.
+- No member says aloud what they want unless a committed piece leads them to it, a trait, scar or \
+wound whose cost speaks wants, the rite or a custom, however much the threshold wants a want \
+spoken: under a silent hour and a vow of no names, with no such piece, nobody forward says what \
+they want.
+- A cost never shuts out a guest already in the light: a cost that bars, ties or shuts acts on \
+the gates, doors and flaps the scene has, with the guest inside.
 - A tool the ask names can be replaced by any committed piece that does its job here, judged by \
 the ask's why.
 - The crew have only what the forward members carry. The cargo, the caravan's stores and the \

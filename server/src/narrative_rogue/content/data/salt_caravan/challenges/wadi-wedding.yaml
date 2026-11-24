@@ -20,6 +20,7 @@ consequences:
   - id: wadi-wedding-gift-from-the-house
     severity: good
     effect: item-gained
+    ask: met
     name: The hosts send the crew off with a frame drum from the feast, as friends of the house.
     when: >-
       Only once what the hosts ask is met: a forward member also blessed the bride and her groom
@@ -29,6 +30,7 @@ consequences:
   - id: wadi-wedding-fled-the-feast
     severity: bad
     effect: item-lost
+    ask: unmet-at-end
     name: The crew break away from the feast, and something a walker carried stays on the carpet.
     when: >-
       The crew sat at the feast, and by the end of the night what the hosts ask was still unmet,

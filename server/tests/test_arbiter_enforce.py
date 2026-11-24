@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from narrative_rogue.arbiter.corrections import Correction
-from narrative_rogue.arbiter.encounter import Encounter
+from narrative_rogue.arbiter.encounter import Encounter, ForwardMember
 from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce
 from narrative_rogue.arbiter.episode import Beat, Episode
 from tests.arbiter_support import (
@@ -206,8 +206,8 @@ def test_a_piece_assessment_of_an_uncommitted_piece_is_dropped() -> None:
     assert corrections == [
         ("invented_reference", "judgement.pieces[1]"),
         ("invented_reference", "judgement.pieces[3]"),
-        # Tariq's own scar, credited to Tariq, who is assessed already.
-        ("liability_as_piece", "judgement.pieces[5]"),
+        # Tariq's own scar, credited to Tariq, who is assessed already: merged into his entry.
+        ("liability_merged", "judgement.pieces[5]"),
         # The challenge is an actor, not a committed piece.
         ("misplaced_id", "judgement.pieces[4]"),
     ]
@@ -237,7 +237,7 @@ def test_a_forward_members_own_trait_or_wound_in_the_judgement_is_credited_to_th
         ("invented_reference", "judgement.pieces[3]"),
         ("liability_as_piece", "judgement.pieces[0]"),
         ("liability_as_piece", "judgement.pieces[1]"),
-        ("liability_as_piece", "judgement.pieces[4]"),
+        ("liability_merged", "judgement.pieces[4]"),
     ]
 
 
@@ -250,7 +250,7 @@ def test_a_forward_members_own_trait_or_wound_lit_on_a_beat_is_credited_to_them(
         ("liability_as_piece", "turns[0].beats[0].lights[0]"),
         ("liability_as_piece", "turns[0].beats[0].lights[1]"),
         # Spent, Idris's, who is lit already.
-        ("liability_as_piece", "turns[0].beats[0].lights[3]"),
+        ("liability_merged", "turns[0].beats[0].lights[3]"),
     ]
 
 
@@ -443,7 +443,7 @@ def test_each_piece_keeps_one_assessment_its_first_decisive_one_else_its_first()
     # direct duplicate trimmed.
     assert corrections == [
         ("liability_as_piece", "judgement.pieces[2]"),
-        ("liability_as_piece", "judgement.pieces[3]"),
+        ("liability_merged", "judgement.pieces[3]"),
         ("shape", "judgement.pieces[0]"),
         ("shape", "judgement.pieces[4]"),
         ("shape", "judgement.pieces[6]"),
@@ -455,8 +455,8 @@ def test_a_beat_lights_each_piece_once_where_it_is_first_named() -> None:
     episode, corrections = enforced(with_beats(a_beat(lights=lights)))
     assert first_beat(episode).lights == ("idris", "salt-cake", "tariq")
     assert corrections == [
-        ("liability_as_piece", "turns[0].beats[0].lights[1]"),
         ("liability_as_piece", "turns[0].beats[0].lights[4]"),
+        ("liability_merged", "turns[0].beats[0].lights[1]"),
         ("shape", "turns[0].beats[0].lights[3]"),
         ("shape", "turns[0].beats[0].lights[5]"),
     ]
@@ -519,8 +519,8 @@ def test_what_acted_is_credited_as_lights_are() -> None:
     path = "judgement.turns[1].acted"
     assert corrections == [
         ("invented_reference", f"{path}[1]"),
-        ("liability_as_piece", f"{path}[2]"),
         ("liability_as_piece", f"{path}[7]"),
+        ("liability_merged", f"{path}[2]"),
         ("misplaced_id", f"{path}[3]"),
         ("misplaced_id", f"{path}[4]"),
         ("shape", f"{path}[6]"),
@@ -584,6 +584,99 @@ def test_a_stray_target_is_cleared_and_the_pick_kept(
     turn = episode.judgement.turns[1]
     assert (turn.consequence, turn.target) == (kept, None)
     assert corrections == [("shape", "judgement.turns[1].target")]
+
+
+TAKEN = "singing-dune-whistler-taken"  # the grave entry of the rolled forbids, whistling
+
+
+@pytest.mark.parametrize(
+    ("named", "real"),
+    [
+        pytest.param("singing-dune-taken", TAKEN, id="a-word-dropped-from-the-middle"),
+        pytest.param("whistler-taken", TAKEN, id="the-challenges-prefix-dropped"),
+        pytest.param("singing-dune-name", "singing-dune-name-carried", id="cut-short"),
+    ],
+)
+def test_a_consequence_id_that_shortens_exactly_one_entry_is_repaired_as_misplaced(
+    named: str, real: str
+) -> None:
+    crossing = liability("idris", "idris-work-song")
+    target = "idris" if real == TAKEN else None
+    episode, corrections = enforced(with_turn(judged(named, target, fired=[crossing])))
+    turn = episode.judgement.turns[1]
+    assert (turn.consequence, turn.target) == (real, target)
+    assert corrections == [("misplaced_id", "judgement.turns[1].consequence")]
+
+
+@pytest.mark.parametrize(
+    "named",
+    [
+        pytest.param("singing-dune", id="shortens-several"),
+        pytest.param("lulled", id="a-single-word"),
+        pytest.param("singing-dune-whistler-gone", id="a-word-no-entry-has"),
+        pytest.param("taken-whistler", id="words-out-of-order"),
+    ],
+)
+def test_a_consequence_id_that_shortens_no_entry_or_several_stays_invalid(named: str) -> None:
+    episode, corrections = enforced(with_turn(judged(named, "idris")))
+    turn = episode.judgement.turns[1]
+    assert (turn.consequence, turn.target) == (None, None)
+    assert corrections == [("invalid_consequence", "judgement.turns[1].consequence")]
+
+
+def needing(encounter: Encounter, trait_id: str, *items: str) -> Encounter:
+    """The encounter with a forward member's trait `trait_id` acting only through `items`."""
+
+    def with_needs(member: ForwardMember) -> ForwardMember:
+        traits = tuple(
+            trait.model_copy(update={"cost_needs": items}) if trait.id == trait_id else trait
+            for trait in member.crew.traits
+        )
+        crew = member.crew.model_copy(update={"traits": traits})
+        return member.model_copy(update={"crew": crew})
+
+    return encounter.model_copy(
+        update={"forward": tuple(with_needs(member) for member in encounter.forward)}
+    )
+
+
+@pytest.mark.parametrize(
+    ("needs", "stands"),
+    [
+        pytest.param(("iron-needle",), True, id="its-member-carries-one"),
+        pytest.param(("brass-scales", "salt-cake"), True, id="another-forward-member-carries-one"),
+        pytest.param(("brass-scales", "gourd-of-water"), False, id="nobody-forward-carries-one"),
+    ],
+)
+def test_a_cost_that_works_through_a_thing_crosses_the_forbids_only_with_one_carried(
+    needs: tuple[str, ...], stands: bool
+) -> None:
+    # Idris carries the blue bead and the iron needle, Tariq the salt cake.
+    encounter = needing(PAIR, "idris-work-song", *needs)
+    crossing = liability("idris", "idris-work-song")
+    data = staged_for(with_turn(judged(TAKEN, "idris", fired=[crossing])), encounter)
+    episode, corrections = enforced(data, encounter)
+    turn = episode.judgement.turns[1]
+    # The cost still fires; without the thing it cannot cross, and so licenses no grave pick.
+    assert [(f.source, f.crosses_forbids) for f in turn.fired] == [("idris-work-song", stands)]
+    assert (turn.consequence, turn.target) == ((TAKEN, "idris") if stands else (None, None))
+    assert corrections == (
+        []
+        if stands
+        else [
+            ("grave_without_cause", "judgement.turns[1].consequence"),
+            ("invented_reference", "judgement.turns[1].fired[0].crosses_forbids"),
+        ]
+    )
+
+
+def test_a_cost_that_works_through_a_thing_and_does_not_cross_is_left_alone() -> None:
+    encounter = needing(PAIR, "idris-work-song", "brass-scales")
+    fired = [liability("idris", "idris-work-song", crosses_forbids=False)]
+    data = staged_for(with_turn(judged(fired=fired)), encounter)
+    episode, corrections = enforced(data, encounter)
+    assert episode.judgement.turns[1].fired[0].source == "idris-work-song"
+    assert corrections == []
 
 
 def test_a_spent_after_a_rest_is_dropped_on_the_way_through() -> None:

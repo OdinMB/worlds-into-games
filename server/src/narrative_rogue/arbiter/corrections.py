@@ -13,6 +13,9 @@ CorrectionKind = Literal[
     "invented_reference",
     "invented_liability",
     "liability_as_piece",
+    # a member's own trait, scar, wound or Spent named beside the member, merged into the entry
+    # the member keeps: bookkeeping, which the bake-off counts apart from every repair
+    "liability_merged",
     "misplaced_id",
     "invalid_consequence",
     "bad_picture",

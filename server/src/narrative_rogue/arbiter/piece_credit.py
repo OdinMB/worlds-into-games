@@ -18,8 +18,10 @@ dropped as `invented_reference`.
 
 After crediting, each piece keeps one entry: its first preferred one (for an assessment, its first
 decisive one, so the reveal page keeps its decisive piece), else its first. Every other entry for
-the piece is dropped, as `liability_as_piece` if it was credited and as `shape` if it was named
-directly. Each entry gets one correction at most, and the kept entries keep their order.
+the piece is dropped, as `liability_merged` if it was credited and as `shape` if it was named
+directly. A merge is the model naming a member and then that member's trait beside them, its
+habit in most episodes, so it repairs nothing and the bake-off counts it apart. Each entry gets
+one correction at most, and the kept entries keep their order.
 """
 
 from collections.abc import Callable, Sequence
@@ -77,7 +79,7 @@ def credit_pieces(
                 change = Correction("shape", where, f"trimmed: {piece!r} is {what} at {kept}")
             else:
                 change = Correction(
-                    "liability_as_piece",
+                    "liability_merged",
                     where,
                     f"merged: {entry.id!r} is credited to {piece!r}, who is {what} at {kept}",
                 )

@@ -12,11 +12,17 @@ A shortening is a forward member's liability id with that member's own id droppe
 words or more (`nour-ledger`). It stands for that liability only when exactly one forward
 member's liability matches it; two matches, from two members or from one, are a guess the server
 does not make.
+
+A consequence pick shortens an entry on the encounter's list when its words, two or more, are the
+entry id's words in order with some left out (`seven-ropes-goodwill` for
+`seven-ropes-wells-goodwill`, a slip the 2026-11-24 15:33 luna-low run made, which cost a real
+good). It stands for that entry only when exactly one entry matches.
 """
 
 from narrative_rogue.arbiter.encounter import Encounter
+from narrative_rogue.content.models import ConsequenceEntry
 
-__all__ = ["challenge_in_picture_form", "shortened_liability"]
+__all__ = ["challenge_in_picture_form", "shortened_entry", "shortened_liability"]
 
 
 def challenge_in_picture_form(named: str, encounter: Encounter) -> bool:
@@ -37,6 +43,24 @@ def shortened_liability(named: str, encounter: Encounter) -> tuple[str, str] | N
         if _shortens(named, liability, member.id)
     ]
     return matches[0] if len(matches) == 1 else None
+
+
+def shortened_entry(named: str, encounter: Encounter) -> ConsequenceEntry | None:
+    """The entry on the encounter's list whose id `named` shortens, when it shortens exactly one;
+    None for none or several, and for a single word. Look a real id up before asking here."""
+    words = named.split("-")
+    if len(words) < 2:
+        return None
+    matches = [
+        entry for entry in encounter.consequences if _words_in_order(words, entry.id.split("-"))
+    ]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _words_in_order(words: list[str], within: list[str]) -> bool:
+    """Whether `words` all appear in `within`, in the same order, others between them allowed."""
+    remaining = iter(within)
+    return all(word in remaining for word in words)
 
 
 def _shortens(named: str, liability: str, member_id: str) -> bool:

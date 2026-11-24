@@ -187,6 +187,18 @@ def test_owner_of_names_the_piece_each_piece_sits_in() -> None:
         assert content.owner_of(member.traits[-1].id) == member.id
 
 
+def test_a_cost_may_name_the_items_it_works_through_and_an_entry_the_ask_it_needs(
+    setting: Path,
+) -> None:
+    in_yaml("crew.yaml", put(1, "traits", 1, "cost_needs", value=["iron-needle"]))(setting)
+    in_yaml(DUNE, put("consequences", 0, "ask", value="met"))(setting)
+    in_yaml(DUNE, put("consequences", 2, "ask", value="unmet-at-end"))(setting)
+    content = load_content(setting)
+    assert content.traits["idris-work-song"].cost_needs == ("iron-needle",)
+    assert content.consequences["singing-dune-name-carried"].ask == "met"
+    assert content.consequences["singing-dune-day-lost"].ask == "unmet-at-end"
+
+
 def test_generic_wound_cards_are_the_wound_files_and_leave_out_the_challenges() -> None:
     content = load_content(FIXTURE)
     wounds = yaml.safe_load((FIXTURE / "wounds.yaml").read_text(encoding="utf-8"))
@@ -330,6 +342,30 @@ BROKEN = [
         BROKER,
         "asks.variants[0].consequences[0].item",
         id="entry-item-names-nothing",
+    ),
+    pytest.param(
+        in_yaml(DUNE, put("consequences", 0, "ask", value="unmet-at-end")),
+        DUNE,
+        "consequences[0]",
+        id="good-entry-as-the-price-of-an-unmet-ask",
+    ),
+    pytest.param(
+        in_yaml(DUNE, put("consequences", 2, "ask", value="met")),
+        DUNE,
+        "consequences[2]",
+        id="bad-entry-needing-the-ask-met",
+    ),
+    pytest.param(
+        in_yaml("crew.yaml", put(1, "traits", 1, "cost_needs", value=["no-such-item"])),
+        "crew.yaml",
+        "[1].traits[1].cost_needs[0]",
+        id="cost-needs-names-nothing",
+    ),
+    pytest.param(
+        in_yaml("crew.yaml", put(1, "traits", 1, "cost_needs", value=["salt-cake", "tariq"])),
+        "crew.yaml",
+        "[1].traits[1].cost_needs[1]",
+        id="cost-needs-names-a-crew-member",
     ),
     pytest.param(
         in_yaml(DUNE, put("consequences", 1, "item", value="sand-in-the-lungs")),

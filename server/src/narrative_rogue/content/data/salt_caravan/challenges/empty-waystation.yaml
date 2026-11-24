@@ -20,6 +20,7 @@ consequences:
   - id: empty-waystation-good-hearth
     severity: good
     effect: camp-job-gained
+    ask: met
     name: A good hearth and a sound night leave the crew strength for a third job at the next camp.
     when: >-
       Only once what the house asks is met: a forward member also thanked the keeper aloud,
@@ -30,6 +31,7 @@ consequences:
   - id: empty-waystation-unwelcome-night
     severity: bad
     effect: camp-job-lost
+    ask: unmet-at-end
     name: Unwelcome at the house, nobody sleeps that night, and the next camp has a job fewer.
     when: >-
       By the end of the night, what the house asks was still unmet, so the house never took the

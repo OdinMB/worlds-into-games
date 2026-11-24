@@ -20,6 +20,7 @@ consequences:
   - id: noon-city-true-road
     severity: good
     effect: scout
+    ask: met
     name: From the mirage's edge the crew see the true road, as far as the next threshold.
     when: >-
       Only once what the city asks is met: a forward member showed the crew the real road with
@@ -29,6 +30,7 @@ consequences:
   - id: noon-city-day-lost
     severity: bad
     effect: camp-job-lost
+    ask: unmet-at-end
     name: The crew lose a day finding the road again, and the next camp has a job fewer.
     when: >-
       By the end of the noon hours, what the city asks was still unmet, so its glare hid the road
