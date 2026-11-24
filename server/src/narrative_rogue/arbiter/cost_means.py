@@ -10,11 +10,23 @@ crossing through a knife nobody carried; `arbiter.enforce` clears such a crossin
 
 A wound card has no such list, and `spent` needs nothing. The bake-off's fake arbiter asks here too
 (`evals.fake_picks`), so that it never fires such a cost across the line.
+
+Some lines can be crossed only with what meeting the ask brings: at Seven Ropes nobody can drink
+before the camels until the well lets water rise. Such a forbids variant's grave entry needs the
+ask met on its own turn (`ask: met-this-turn`), so a crossing on a turn whose ask is unmet went
+through something the scene does not hold yet; the 17:01 luna-low run's one grave swing drank
+from a full bucket its own episode denied. `arbiter.enforce` clears that crossing too (ADR-0010).
 """
 
 from narrative_rogue.arbiter.encounter import Encounter
 
-__all__ = ["missing_means"]
+__all__ = ["crossing_needs_the_ask", "missing_means"]
+
+
+def crossing_needs_the_ask(encounter: Encounter) -> bool:
+    """Whether the rolled forbids line can be crossed only on a turn whose ask is met: its grave
+    entry needs the ask met on its own turn."""
+    return any(entry.ask == "met-this-turn" for entry in encounter.forbids.consequences)
 
 
 def missing_means(member_id: str, source: str, encounter: Encounter) -> tuple[str, ...]:

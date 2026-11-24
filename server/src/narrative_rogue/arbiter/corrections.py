@@ -20,12 +20,14 @@ CorrectionKind = Literal[
     "invalid_consequence",
     "bad_picture",
     "shape",
-    # consequences, which also records `invented_liability` for a `spent` listed after a kept
-    # `rest` on its member, and `invalid_consequence` for a pick that breaks once per encounter
-    # (an entry picked already, an item lost already, a second rest on a member already fresh, a
-    # wound card laid twice on one member, a member Lost already)
+    # consequences, which also records `invalid_consequence` for a pick that breaks once per
+    # encounter (an entry picked already, an item lost already, a second rest on a member already
+    # fresh, a wound card laid twice on one member, a member Lost already)
     "grave_without_cause",
     "wound_cap",
+    # a `spent` listed after a kept `rest` made its member fresh: a stale state, which the bake-off
+    # counts apart from the inventions (ADR-0011)
+    "stale_spent",
 ]
 
 

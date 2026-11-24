@@ -1,5 +1,6 @@
 """Says which real encounter id an id the model got nearly right stands for: the challenge named in
-its picture's form, or a forward member's trait, scar or held wound shortened.
+its picture's form, a forward member's trait, scar or held wound shortened, or the one member
+whose liability, whole or shortened, was named where a member belongs (a beat's target).
 
 The bake-off's first paid run on per-turn consequences found most of gate 5's inventions were
 real ids in the wrong form or field (`server/eval-results/2026-11-24_1345_luna-low/
@@ -22,7 +23,12 @@ good). It stands for that entry only when exactly one entry matches.
 from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.content.models import ConsequenceEntry
 
-__all__ = ["challenge_in_picture_form", "shortened_entry", "shortened_liability"]
+__all__ = [
+    "challenge_in_picture_form",
+    "liability_holder",
+    "shortened_entry",
+    "shortened_liability",
+]
 
 
 def challenge_in_picture_form(named: str, encounter: Encounter) -> bool:
@@ -43,6 +49,16 @@ def shortened_liability(named: str, encounter: Encounter) -> tuple[str, str] | N
         if _shortens(named, liability, member.id)
     ]
     return matches[0] if len(matches) == 1 else None
+
+
+def liability_holder(named: str, encounter: Encounter) -> str | None:
+    """The one forward member whose own trait, scar or held wound `named` is, or shortens; None
+    when it names none, or several members hold it."""
+    holders = encounter.holders_of(named)
+    if holders:
+        return holders[0] if len(holders) == 1 else None
+    match = shortened_liability(named, encounter)
+    return match[0] if match is not None else None
 
 
 def shortened_entry(named: str, encounter: Encounter) -> ConsequenceEntry | None:

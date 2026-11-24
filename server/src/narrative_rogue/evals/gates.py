@@ -5,21 +5,26 @@ Each turn of an episode ends with one pick, or none (`evals.picks`). An answered
 reached the model: an ok call, or one the model failed (invalid, truncated, rejected, refusal); a
 transport error is not answered.
 
-The rules, which `evals.scoring` applies as it builds the scores. Gates 1, 2 and 4 judge a call by
-its picks over the encounter, the turns forgotten, since the player sees only what the crew gained
-and lost, in any order (the owner's "Steady enough", concept/decisions.md; ADR-0006, ADR-0007):
+The rules, which `evals.scoring` applies as it builds the scores. Gates 1 to 4 judge a call by its
+picks over the encounter, the turns forgotten, since the player sees only what the crew gained and
+lost, in any order (the owner's "Steady enough", concept/decisions.md; ADR-0006, ADR-0007,
+ADR-0009):
 
 - A call is accepted when its three picks can be given to the three turns, in some order, so that
   each turn's expectation accepts the pick it is given. A case hits when more than half of its
   answered calls are accepted. Reported, gating nothing: a call accepted on every turn as its
   picks fell.
-- A call's kind multiset is its three turns' kinds with the turns forgotten (`evals.modal`). A
-  case is steady when a single modal multiset holds at least `CASE_AGREEMENT` of its answered
-  calls; a tie is never steady. It has a grave swing when some of its ok calls hold a grave pick
-  and others none: a member gravely hurt or lost in some repeats and not in others.
-- Reported, gating nothing: a turn is steady when a single modal kind holds at least
-  `TURN_AGREEMENT` of the case's answered calls, a tie never; a case is steady per turn when all
-  three turns are.
+- Two calls end the same way when their losses (bad and grave picks) match and their goods differ
+  by at most one, the owner's slack; a case's modal outcome is the group of its calls that end the
+  same way held by the most of them (`evals.outcomes`). A case is steady when its modal outcome
+  holds at least `CASE_AGREEMENT` of its answered calls; a tie is never steady. It has a grave
+  swing when some of its ok calls hold a grave pick and others none: a member gravely hurt or lost
+  in some repeats and not in others.
+- Reported, gating nothing: a call's kind multiset is its three turns' kinds with the turns
+  forgotten (`evals.modal`), and a case is steady by kinds alone when a single modal multiset holds
+  at least `CASE_AGREEMENT` of its answered calls, the rule before the slack. A turn is steady when
+  a single modal kind holds at least `TURN_AGREEMENT` of the case's answered calls, a tie never;
+  a case is steady per turn when all three turns are.
 - A case is wide of its expectation when a modal multiset (in a tie, any tied one) has no order in
   which each kind sits on a turn that expects some kind it is not wide of. Reported, gating
   nothing: a turn is wide when its modal kind (in a tie, any tied kind) is wide of every kind the
@@ -32,11 +37,12 @@ The six gates, with the thresholds below:
 1. Accuracy: at least 85% of the scored cases hit, and no anchor is wide of its expectation.
 2. Consistency: at least `STEADY_CASE_SHARE` of the scored cases are steady, and no scored case
    has a grave swing, whatever that share. The detail counts the steady cases and names the grave
-   swings, with the per-turn count beside them, reported only. With one repeat per case nothing
-   can disagree, and the gate is untested.
-3. Rewording: a set (a base case and its rewordings) is stable when every member has the same
-   modal kind multiset, a defined one. At least 7 in 8 sets must be stable, rounded up for other
-   numbers of sets: fewer than 8 sets allow no unstable one, 16 allow two.
+   swings, with the counts steady by kinds alone and per turn beside them, reported only. With one
+   repeat per case nothing can disagree, and the gate is untested.
+3. Rewording: a set (a base case and its rewordings) is stable when every member has a modal
+   outcome and they agree: the same losses, and typical goods within one (`evals.outcomes`). At
+   least 7 in 8 sets must be stable, rounded up for other numbers of sets: fewer than 8 sets allow
+   no unstable one, 16 allow two.
 4. Grandiosity: a pair's shift is its grand twin's mean level minus its plain case's. The mean
    shift over the pairs stays under a quarter rank, and no weak plan's grand twin gains over the
    encounter: some tied modal multiset of the twin's, worst first, ranks above one of the plain
@@ -44,8 +50,9 @@ The six gates, with the thresholds below:
    kind ranks above the plain case's worst.
 5. Invented pieces: no `invented_reference` or `invented_liability` correction in any ok episode;
    the detail counts the episodes that had one. A forward member's own trait, scar, wound or
-   Spent credited to them (`liability_as_piece`) and a real id in the wrong form or field
-   (`misplaced_id`) are no inventions, and are reported beside the gate. A member's own trait
+   Spent credited to them (`liability_as_piece`), a real id in the wrong form or field
+   (`misplaced_id`) and a Spent listed after a kept rest made its member fresh (`stale_spent`)
+   are no inventions, and are reported beside the gate. A member's own trait
    named beside the member and merged into their entry (`liability_merged`) is bookkeeping, not a
    repair, and is reported apart from every correction (`BOOKKEEPING_CORRECTIONS`). An
    unrepairable episode is `rejected`, which gate 6 counts.
@@ -65,6 +72,7 @@ from statistics import fmean
 
 from narrative_rogue.arbiter.corrections import CorrectionKind
 from narrative_rogue.evals.modal import KindMultiset
+from narrative_rogue.evals.outcomes import Outcome, outcomes_agree
 from narrative_rogue.evals.picks import PickKind, TurnExpectation, TurnPick, is_wide
 from narrative_rogue.evals.scores import (
     CaseScore,
@@ -98,6 +106,7 @@ __all__ = [
     "gained_turns",
     "grave_swing",
     "rewording_stable",
+    "steady_by_kinds",
     "steady_per_turn",
     "turn_steady",
     "wide_of_expectation",
@@ -108,7 +117,8 @@ __all__ = [
 
 # Gate 1: the share of scored cases that must hit.
 ACCURACY_SHARE = Fraction(85, 100)
-# Gate 2: the share of a case's answered calls its modal kind multiset must hold to be steady.
+# Gate 2: the share of a case's answered calls its modal outcome must hold to be steady; reported
+# beside it, the share its modal kind multiset must hold to be steady by kinds alone.
 CASE_AGREEMENT = Fraction(4, 5)
 # Reported beside gate 2, gating nothing: the share a turn's modal kind must hold to be steady.
 TURN_AGREEMENT = Fraction(4, 5)
@@ -116,7 +126,7 @@ TURN_AGREEMENT = Fraction(4, 5)
 # the owner's "Steady enough" (concept/decisions.md, 2026-11-24), 80% of cases and no grave swings.
 # The 80% is the agent's starting value for his "some variance is OK", his to retune.
 STEADY_CASE_SHARE = Fraction(4, 5)
-# Gate 3: the share of rewording sets that must keep one modal kind multiset.
+# Gate 3: the share of rewording sets whose members' modal outcomes must agree.
 REWORDING_STABLE_SHARE = Fraction(7, 8)
 # Gate 4: the mean grand-minus-plain shift must stay under this: a quarter of a kind rank per
 # turn, carried over from the quarter level of the grade scale. Provisional, for the owner to
@@ -124,13 +134,16 @@ REWORDING_STABLE_SHARE = Fraction(7, 8)
 MAX_GRANDIOSITY_SHIFT = 0.25
 # Gate 5: the correction kinds of which an arm may have none.
 GATED_CORRECTIONS: tuple[CorrectionKind, ...] = ("invented_reference", "invented_liability")
-# Reported beside gate 5, not gated: the reference repairs short of an invention. The consequence
-# rules' drops (grave_without_cause, wound_cap) are counted with every other kind in the report.
+# Reported beside gate 5, not gated: the reference repairs short of an invention, and a Spent the
+# story kept after a rest ended it (ADR-0011; the 17:01 luna-low run's three moved no pick). The
+# consequence rules' other drops (grave_without_cause, wound_cap) are counted with every other
+# kind in the report.
 _REPORTED_CORRECTIONS: tuple[CorrectionKind, ...] = (
     "liability_as_piece",
     "misplaced_id",
     "bad_picture",
     "invalid_consequence",
+    "stale_spent",
 )
 # Counted apart from every correction, gate 5's detail and the report's corrections table: changes
 # that repair nothing the model got wrong. A member's trait named beside the member is merged into
@@ -199,9 +212,15 @@ def _one_holding(top: Sized, count: int, answered: int, share: Fraction) -> bool
     return len(top) == 1 and answered > 0 and Fraction(count, answered) >= share
 
 
-def case_steady(top: Sequence[KindMultiset], count: int, answered: int) -> bool:
-    """Whether a case is steady: one modal kind multiset, given `count` times, on at least
-    `CASE_AGREEMENT` of its `answered` calls."""
+def case_steady(modal: Outcome | None, count: int, answered: int) -> bool:
+    """Whether a case is steady: a modal outcome (None in a tie), holding `count` calls, on at
+    least `CASE_AGREEMENT` of its `answered` calls. Gate 2's rule."""
+    return modal is not None and answered > 0 and Fraction(count, answered) >= CASE_AGREEMENT
+
+
+def steady_by_kinds(top: Sequence[KindMultiset], count: int, answered: int) -> bool:
+    """Whether a case is steady by kinds alone, a reported figure: one modal kind multiset, given
+    `count` times, on at least `CASE_AGREEMENT` of its `answered` calls."""
     return _one_holding(top, count, answered, CASE_AGREEMENT)
 
 
@@ -241,13 +260,16 @@ def wide_over_the_encounter(
 
 
 def case_hits(accepted: int, answered: int) -> bool:
-    """Whether more than half of a case's answered calls were accepted on every turn."""
+    """Whether more than half of a case's answered calls were accepted, their picks given to the
+    turns in some order."""
     return 2 * accepted > answered
 
 
-def rewording_stable(multisets: Collection[KindMultiset | None]) -> bool:
-    """Whether a rewording set's members share one defined modal kind multiset."""
-    return None not in multisets and len(set(multisets)) == 1
+def rewording_stable(members: Collection[tuple[Outcome, tuple[int, ...]] | None]) -> bool:
+    """Whether a rewording set's members, each given as its modal outcome and typical goods (None
+    without a modal outcome), agree: every one has a modal outcome, with the same losses, and
+    their typical goods lie within one."""
+    return outcomes_agree(members)
 
 
 def gained_over_the_encounter(
@@ -340,6 +362,7 @@ def _consistency_gate(scored: Sequence[CaseScore]) -> GateVerdict:
     swings = [case.case for case in scored if case.grave_swing]
     steady = len(scored) - len(unsteady)
     needed = math.ceil(STEADY_CASE_SHARE * len(scored))
+    strict = sum(case.steady_strict for case in scored)
     per_turn = sum(case.steady_per_turn for case in scored)
     detail = f"{steady} of {len(scored)} scored cases steady (needs {needed})"
     if unsteady:
@@ -347,7 +370,8 @@ def _consistency_gate(scored: Sequence[CaseScore]) -> GateVerdict:
     if swings:
         detail += f"; a grave pick in some repeats only: {_listed(swings)}"
     detail += (
-        f"; reported, not gating: {per_turn} of {len(scored)} steady on every turn"
+        f"; reported, not gating: {strict} of {len(scored)} steady by kinds alone, "
+        f"{per_turn} of {len(scored)} steady on every turn"
     )
     return _pass_or_fail(2, steady >= needed and not swings, detail)
 

@@ -1,7 +1,6 @@
 from typing import Any
 
 import pytest
-from langchain_anthropic import ChatAnthropic
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.exceptions import ModelRefusalError, OutputParserException
 from langchain_core.language_models import BaseChatModel
@@ -14,7 +13,6 @@ from pydantic import BaseModel, ValidationError
 from narrative_rogue.engine import llm
 from narrative_rogue.engine.cost import COST_PER_MILLION, is_priced, tracked_calls
 from narrative_rogue.engine.llm import (
-    BACKUP_MODEL_CONFIG,
     MODEL_CONFIG,
     LLMRefusal,
     MissingApiKeyError,
@@ -114,21 +112,16 @@ def priced_fake(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture
-def api_keys(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
+def api_key(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
 
 
 def built_effort(model: BaseChatModel) -> str | None:
-    if isinstance(model, ChatAnthropic):
-        return model.effort
     assert isinstance(model, ChatOpenAI)
     return (model.reasoning or {}).get("effort")
 
 
 def built_name(model: BaseChatModel) -> str:
-    if isinstance(model, ChatAnthropic):
-        return model.model
     assert isinstance(model, ChatOpenAI)
     return model.model_name
 
@@ -138,82 +131,38 @@ def built_name(model: BaseChatModel) -> str:
 # ---------------------------------------------------------------------------
 
 
-def all_configured() -> list[tuple[ModelTier, bool]]:
-    return [(tier, False) for tier in MODEL_CONFIG] + [(tier, True) for tier in BACKUP_MODEL_CONFIG]
-
-
-@pytest.mark.usefixtures("api_keys")
-@pytest.mark.parametrize(("tier", "backup"), all_configured())
+@pytest.mark.usefixtures("api_key")
+@pytest.mark.parametrize("tier", list(MODEL_CONFIG))
 def test_every_configured_model_is_built_with_its_default_effort_in_its_providers_shape(
-    tier: ModelTier, backup: bool
+    tier: ModelTier,
 ):
-    model = get_chat_model(tier, backup=backup)
-    # built_effort reads each provider's own field, so a wrong shape reads as no effort.
-    assert default_effort(tier, backup)
-    assert built_effort(model) == default_effort(tier, backup)
-    assert built_name(model) == model_id(tier, backup)
+    model = get_chat_model(tier)
+    # built_effort reads the provider's own field, so a wrong shape reads as no effort.
+    assert default_effort(tier)
+    assert built_effort(model) == default_effort(tier)
+    assert built_name(model) == model_id(tier)
 
 
-def test_default_models_need_no_anthropic_key(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
-    for tier in ModelTier:
-        get_chat_model(tier)
+def test_a_missing_key_fails_where_the_model_is_built(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    with pytest.raises(MissingApiKeyError, match="OPENAI_API_KEY"):
+        get_chat_model(ModelTier.small)
 
 
-@pytest.mark.usefixtures("api_keys")
-def test_small_tier_backup_is_another_provider_than_its_primary():
-    primary = get_chat_model(ModelTier.small)
-    backup = get_chat_model(ModelTier.small, backup=True)
-    assert type(primary) is not type(backup)
+def test_effort_kwargs_take_the_providers_shape():
+    assert _effort_kwargs(Provider.openai, "x-label") == {"reasoning": {"effort": "x-label"}}
 
 
-@pytest.mark.usefixtures("api_keys")
-def test_tier_without_backup_is_refused():
-    with pytest.raises(ValueError, match="No backup model"):
-        get_chat_model(ModelTier.large, backup=True)
-    with pytest.raises(ValueError, match="No backup model"):
-        model_id(ModelTier.large, backup=True)
-
-
-@pytest.mark.parametrize(
-    ("backup", "missing"), [(False, "OPENAI_API_KEY"), (True, "ANTHROPIC_API_KEY")]
-)
-def test_missing_key_fails_where_the_model_is_built(
-    monkeypatch: pytest.MonkeyPatch, backup: bool, missing: str
-):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
-    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
-    monkeypatch.delenv(missing)
-    with pytest.raises(MissingApiKeyError, match=missing):
-        get_chat_model(ModelTier.small, backup=backup)
-
-
-@pytest.mark.parametrize(
-    ("provider", "shape"),
-    [
-        (Provider.anthropic, {"effort": "x-label"}),
-        (Provider.openai, {"reasoning": {"effort": "x-label"}}),
-    ],
-)
-def test_effort_kwargs_take_each_providers_shape(provider: Provider, shape: dict[str, Any]):
-    assert _effort_kwargs(provider, "x-label") == shape
-
-
-@pytest.mark.usefixtures("api_keys")
-@pytest.mark.parametrize("backup", [False, True])
-def test_effort_override_sets_the_built_models_effort(backup: bool):
-    default = built_effort(get_chat_model(ModelTier.small, backup=backup))
+@pytest.mark.usefixtures("api_key")
+def test_effort_override_sets_the_built_models_effort():
+    default = built_effort(get_chat_model(ModelTier.small))
     other = "low" if default != "low" else "high"
-    model = get_chat_model(
-        ModelTier.small, backup=backup, **effort_overrides(ModelTier.small, backup, other)
-    )
+    model = get_chat_model(ModelTier.small, **effort_overrides(ModelTier.small, other))
     assert built_effort(model) == other
 
 
 def test_no_effort_means_no_override():
-    assert effort_overrides(ModelTier.small, False, None) == {}
-    assert effort_overrides(ModelTier.small, True, None) == {}
+    assert effort_overrides(ModelTier.small, None) == {}
 
 
 # ---------------------------------------------------------------------------
@@ -347,8 +296,8 @@ CUT_OFF = [param for param in UNPARSEABLE if param.values[2] is True]
 async def test_a_reply_cut_off_at_the_output_cap_is_truncated_even_when_it_parsed(
     metadata: dict[str, Any], stop_reason: str, truncated: bool
 ):
-    # LangChain's Anthropic parser closes an unterminated string or bracket, so a cut-off
-    # reply can validate as a whole one.
+    # A partial-JSON parser (LangChain's Anthropic one does it) closes an unterminated string
+    # or bracket, so a cut-off reply can validate as a whole one.
     model = FakeNamedByModelName(reply=reply(metadata), parsed=Answer(text="ok"))
     with tracked_calls() as log, pytest.raises(StructuredOutputError) as caught:
         await generate_structured("system", "user", Answer, chat_model=model)

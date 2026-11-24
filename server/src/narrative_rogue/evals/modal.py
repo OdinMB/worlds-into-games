@@ -1,6 +1,6 @@
 """Each (arm, case)'s modal kinds: a run's calls grouped by arm and case, the kind a group's ok
 calls end each turn with most often, the kinds its ok calls end the encounter with most often in
-any order, and the ok calls that end it that way.
+any order, and the one ok call per case the grader and the blind export read.
 
 `Modal` counts any keys and lists the most frequent in a tie order of its own; a tie is reported
 as one and leaves no modal value. Per turn, the keys are the kinds of the ok calls' picks
@@ -10,11 +10,12 @@ the player sees what the crew gained and lost, not which page it fell on (the ow
 enough", concept/decisions.md). A case's modal multiset is undefined in a tie or without an ok
 call.
 
-Scoring judges consistency and rewording by the modal multiset, and reports the per-turn modals
-beside it (`evals.scoring`); grandiosity reads the per-turn ones. The grader (and the blind export)
-look only at a modal episode, an ok call whose own multiset is the case's modal one, so each sees
-what an arm typically does on a case. Which matching episode is taken is chosen by a seed, so a
-run's choice can be made again.
+Scoring judges accuracy's anchor check and grandiosity by the modal multisets, reports the
+per-turn modals and steadiness by kinds alone beside them, and judges consistency and rewording
+by the case's modal outcome under the owner's one-gain slack (`evals.outcomes`). The grader (and
+the blind export) look only at a modal episode, an ok call that ends with the case's modal outcome
+and one of its typical good counts, so each sees what an arm typically does on a case. Which
+matching episode is taken is chosen by a seed, so a run's choice can be made again.
 """
 
 import random
@@ -26,6 +27,7 @@ from typing import Literal
 from narrative_rogue.arbiter.encounter import ALL_TURNS
 from narrative_rogue.evals.arms import ArmRole, in_registry_order
 from narrative_rogue.evals.cases import EvalCase
+from narrative_rogue.evals.outcomes import outcome_modal
 from narrative_rogue.evals.picks import KIND_ORDER, PickKind
 from narrative_rogue.evals.records import CallRecord
 
@@ -130,7 +132,8 @@ UnchosenReason = Literal["tie", "no ok episode"]
 
 @dataclass(frozen=True)
 class ModalEpisode:
-    """One ok call of `arm` on `case` whose own kind multiset is the case's modal one."""
+    """One ok call of `arm` on `case` that ends as the case typically does: with its modal
+    outcome's losses and one of its typical good counts."""
 
     arm: str
     role: ArmRole
@@ -146,8 +149,9 @@ class ModalEpisode:
 
 @dataclass(frozen=True)
 class Unchosen:
-    """An (arm, case) with no modal episode to take, and why: its multisets tied, or no call was
-    ok. A defined modal multiset is always some ok call's own, so one always matches."""
+    """An (arm, case) with no modal episode to take, and why: its outcomes tied, or no call was
+    ok. A defined modal outcome's typical goods are always some ok call's own, so one always
+    matches."""
 
     arm: str
     case: str
@@ -163,9 +167,9 @@ class ModalEpisodes:
 def modal_episodes(
     records: Sequence[CallRecord], cases: Sequence[EvalCase], *, seed: int | str
 ) -> ModalEpisodes:
-    """For every arm in `records` and every scored case the run called, one ok call whose own
-    kind multiset is the case's modal one, chosen by `seed`, arm by arm in case order. A case
-    whose modal multiset is undefined is left unchosen with its reason."""
+    """For every arm in `records` and every scored case the run called, one ok call that ends with
+    the case's modal outcome and one of its typical good counts, chosen by `seed`, arm by arm in
+    case order. A case whose modal outcome is undefined is left unchosen with its reason."""
     called = {record.case for record in records}
     scored = [case for case in cases if case.scored and case.id in called]
     episodes: list[ModalEpisode] = []
@@ -174,14 +178,12 @@ def modal_episodes(
         role = next(iter(by_case.values()))[0].role
         for case in scored:
             calls = by_case.get(case.id, [])
-            modal = multiset_modal(calls)
+            modal = outcome_modal(_judged(calls))
             matching = sorted(
                 (
                     r
                     for r in calls
-                    if r.status == "ok"
-                    and r.kinds is not None
-                    and kind_multiset(r.kinds) == modal.value
+                    if r.status == "ok" and r.kinds is not None and modal.typical_of(r.kinds)
                 ),
                 key=lambda r: r.repeat,
             )

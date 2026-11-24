@@ -112,10 +112,12 @@ FallsOn = Literal["member", "item", "caravan"]
 # the turns' recorded ask (arbiter.consequences): `met` for a good earned only once the ask is met,
 # on a turn whose ask is met (or moved back from a picked last turn whose ask is met: the rule in
 # arbiter.consequences); `unmet-at-end` for the bad price of the ask still unmet by the end,
-# on a turn whose ask is unmet and with the last turn's unmet too.
-AskNeed = Literal["met", "unmet-at-end"]
+# on a turn whose ask is unmet and with the last turn's unmet too; `met-this-turn` for a grave
+# whose crossing needs what meeting the ask brings (the well's water), on a turn whose own
+# recorded ask is met, with no moved-back exception (ADR-0010).
+AskNeed = Literal["met", "unmet-at-end", "met-this-turn"]
 _ASK_SEVERITY: Mapping[AskNeed, Severity] = MappingProxyType(
-    {"met": "good", "unmet-at-end": "bad"}
+    {"met": "good", "unmet-at-end": "bad", "met-this-turn": "grave"}
 )
 
 
@@ -153,7 +155,8 @@ class ConsequenceEntry(_Strict):
     the scene earns it, for the arbiter (`when`), and an effect from `EFFECTS` the server applies,
     with the wound card or item that effect needs. `ask`, when set, is where the encounter's ask
     must stand for the entry to be earned (`AskNeed`); a good it sets needs the ask met, a bad
-    it sets is the price of the ask unmet at the end."""
+    it sets is the price of the ask unmet at the end, and a grave it sets needs the ask met on its
+    own turn."""
 
     id: Id
     severity: Severity

@@ -1,9 +1,9 @@
-"""Scoring a run: each (arm, case)'s kinds over the encounter in any order, and its turns, each
-judged by what its ok calls end with most often, a tie reported as one; the calls accepted on all
-three turns; the six automatic gates over
-the scored set, the rewording sets and the grandiosity pairs; and what is reported without a gate
-(corrections, decisive pieces on screen, latency, tokens, the length cap, spend and its
-projections).
+"""Scoring a run: each (arm, case)'s outcome over the encounter under the owner's one-gain slack,
+its kinds over the encounter in any order and its turns, each judged by what its ok calls end with
+most often, a tie reported as one; the calls accepted in some order of the turns, and on every
+turn as they fell; the six automatic gates over the scored set, the rewording sets and the
+grandiosity pairs; and what is reported without a gate (corrections, decisive pieces on screen,
+latency, tokens, the length cap, spend and its projections).
 
 Records are built by hand (`tests.evals_support`), never by the runner, so each test states exactly
 the calls it scores."""
@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 
-from narrative_rogue.evals import gates
+from narrative_rogue.evals import gates, outcomes
 from narrative_rogue.evals.cases import EvalCase, Expectation, ProbeRole
 from narrative_rogue.evals.measured import TokenCounts
 from narrative_rogue.evals.picks import PickKind
@@ -80,7 +80,11 @@ def test_each_turns_modal_kind_is_over_the_ok_calls_and_its_agreement_over_the_a
     assert [(m.kinds, m.count) for m in scored.multisets] == [
         ((BAD, NONE, GOOD), 3), ((BAD, GOOD, GOOD), 1),
     ]
-    assert scored.agreement == pytest.approx(3 / 6)
+    assert scored.strict_agreement == pytest.approx(3 / 6)
+    # The same bad, and one good or two: one outcome under the owner's slack.
+    assert scored.modal_outcome == outcomes.Outcome(losses=(BAD,), goods=(1, 2))
+    assert scored.typical_goods == (1,)
+    assert scored.agreement == pytest.approx(4 / 6)
 
 
 def test_a_tie_leaves_a_turn_without_a_modal_kind_and_a_case_without_a_modal_multiset() -> None:
@@ -90,6 +94,9 @@ def test_a_tie_leaves_a_turn_without_a_modal_kind_and_a_case_without_a_modal_mul
     assert (tied.top, tied.modal, tied.tie) == ((NONE, GOOD), None, True)
     assert scored.top_multisets == ((NONE, GOOD, GOOD), every(GOOD))
     assert scored.modal_multiset is None
+    # Their gains differ by one good, so the two calls end the same way.
+    assert scored.modal_outcome == outcomes.Outcome(losses=(), goods=(2, 3))
+    assert scored.typical_goods == (2, 3)
 
 
 # --- gate 1, accuracy -----------------------------------------------------------------------------
@@ -107,7 +114,7 @@ def test_a_tie_leaves_a_turn_without_a_modal_kind_and_a_case_without_a_modal_mul
         ((every(GOOD),) * 3 + ("invalid", "invalid", "error", "error"), 3, True),
     ],
 )
-def test_a_case_hits_when_more_than_half_its_answered_calls_are_accepted_on_every_turn(
+def test_a_case_hits_when_more_than_half_its_answered_calls_are_accepted_in_some_order(
     outcomes: tuple[Outcome, ...], accepted: int, hit: bool
 ) -> None:
     anchor = case("a")
@@ -239,34 +246,62 @@ SAME_KINDS: tuple[Kinds, ...] = ((GOOD, NONE, BAD), (BAD, GOOD, NONE), (NONE, BA
 
 
 @pytest.mark.parametrize(
-    ("outcomes", "steady"),
+    ("calls", "steady"),
     [
         ((*SAME_KINDS, every(GOOD)), True),
         ((*SAME_KINDS[:3], every(GOOD), every(GOOD)), False),
-        # A call the model failed is answered, without the modal multiset.
+        # A call the model failed is answered, without the modal outcome.
         ((*SAME_KINDS, "invalid"), True),
         ((*SAME_KINDS[:3], "invalid", "truncated"), False),
         # A transport error is no answer at all.
         ((*SAME_KINDS, "error", "error"), True),
     ],
 )
-def test_a_case_is_steady_when_one_kind_multiset_holds_four_in_five_answered_calls(
-    outcomes: tuple[Outcome, ...], steady: bool
+def test_a_case_is_steady_when_one_outcome_holds_four_in_five_answered_calls(
+    calls: tuple[Outcome, ...], steady: bool
 ) -> None:
     anchor = case("a")
-    scores = score_run(repeats(anchor, *outcomes), [anchor])
+    scores = score_run(repeats(anchor, *calls), [anchor])
     scored = case_of(scores, "a")
     assert scored.steady is steady
     assert gate(scores, 2).status == ("pass" if steady else "fail")
 
 
-def test_a_tied_modal_multiset_is_never_steady(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    ("calls", "steady", "strict"),
+    [
+        # The owner's slack: the same losses, gains one apart.
+        ((every(GOOD), every(GOOD), turn_two(NONE), turn_two(NONE), every(GOOD)), True, False),
+        (((BAD, GOOD, GOOD), (BAD, GOOD, NONE)) * 2 + ((BAD, GOOD, GOOD),), True, False),
+        # Gains two apart.
+        ((*[every(GOOD)] * 3, (GOOD, NONE, NONE), (NONE, NONE, GOOD)), False, False),
+        # A loss in some repeats and not others, whatever the gains.
+        ((*[every(NONE)] * 3, (BAD, NONE, NONE), (NONE, BAD, NONE)), False, False),
+        # One set of kinds in every repeat is steady both ways.
+        ((every(GOOD),) * 5, True, True),
+    ],
+)
+def test_repeats_whose_losses_match_and_gains_differ_by_one_are_steady(
+    calls: tuple[Outcome, ...], steady: bool, strict: bool
+) -> None:
+    anchor = case("a")
+    scores = score_run(repeats(anchor, *calls), [anchor])
+    scored = case_of(scores, "a")
+    assert (scored.steady, scored.steady_strict) == (steady, strict)
+    assert gate(scores, 2).status == ("pass" if steady else "fail")
+    # The strict figure, one set of kinds alone, is reported beside the gate.
+    assert has_line(
+        gate(scores, 2).detail, words=["kinds alone", "not gating"], numbers=[int(strict), 1]
+    )
+
+
+def test_a_tied_modal_outcome_is_never_steady(monkeypatch: pytest.MonkeyPatch) -> None:
     # Half of the answered calls would do, so only the tie keeps the case unsteady.
     monkeypatch.setattr(gates, "CASE_AGREEMENT", Fraction(1, 2))
     anchor = case("a")
-    tied = case_of(score_run(repeats(anchor, every(GOOD), turn_two(NONE)), [anchor]), "a")
-    assert tied.modal_multiset is None and not tied.steady
-    halves = repeats(anchor, every(GOOD), every(GOOD), turn_two(NONE), every(BAD))
+    tied = case_of(score_run(repeats(anchor, every(GOOD), turn_two(BAD)), [anchor]), "a")
+    assert tied.modal_outcome is None and not tied.steady
+    halves = repeats(anchor, every(GOOD), every(GOOD), turn_two(BAD), every(BAD))
     assert case_of(score_run(halves, [anchor]), "a").steady
 
 
@@ -318,9 +353,9 @@ def test_a_tied_turn_is_never_steady(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def steady_and_not(steady: int, unsteady: int) -> tuple[list[EvalCase], list[CallRecord]]:
     """`steady` cases whose five repeats agree on every turn, then `unsteady` ones split three to
-    two between all good and a none among the goods."""
+    two between all good and a bad among the goods."""
     cases = [case(f"c{n}") for n in range(steady + unsteady)]
-    split = [every(GOOD), every(GOOD), every(GOOD), (GOOD, NONE, GOOD), (NONE, GOOD, GOOD)]
+    split = [every(GOOD), every(GOOD), every(GOOD), (GOOD, BAD, GOOD), (BAD, GOOD, GOOD)]
     records = [
         record
         for n, each in enumerate(cases)
@@ -399,7 +434,7 @@ def test_one_repeat_per_case_cannot_show_consistency() -> None:
 
 def rewording_sets(stable: int, unstable: int) -> tuple[list[EvalCase], list[CallRecord]]:
     """Base anchors, each with a shuffled and a paraphrased rewording; in an unstable set the
-    paraphrase ends turn 2 its own way."""
+    paraphrase ends turn 2 with a loss."""
     cases: list[EvalCase] = []
     records: list[CallRecord] = []
     for n in range(stable + unstable):
@@ -409,7 +444,7 @@ def rewording_sets(stable: int, unstable: int) -> tuple[list[EvalCase], list[Cal
         cases += [base, shuffled, paraphrased]
         records += repeats(base, every(GOOD), every(GOOD))
         records += repeats(shuffled, every(GOOD), every(GOOD))
-        own = every(GOOD) if n < stable else turn_two(NONE)
+        own = every(GOOD) if n < stable else turn_two(BAD)
         records += repeats(paraphrased, own, own)
     return cases, records
 
@@ -422,7 +457,7 @@ def rewording_sets(stable: int, unstable: int) -> tuple[list[EvalCase], list[Cal
         (3, 0, "pass"), (2, 1, "fail"), (14, 2, "pass"), (13, 3, "fail"),
     ],
 )
-def test_rewording_needs_seven_in_eight_sets_with_one_modal_multiset_scaled_to_the_sets_run(
+def test_rewording_needs_seven_in_eight_sets_with_one_modal_outcome_scaled_to_the_sets_run(
     stable: int, unstable: int, status: str
 ) -> None:
     cases, records = rewording_sets(stable, unstable)
@@ -431,7 +466,7 @@ def test_rewording_needs_seven_in_eight_sets_with_one_modal_multiset_scaled_to_t
     assert gate(scores, 3).status == status
 
 
-def test_a_rewording_set_is_unstable_when_a_member_ties_on_a_turn_or_gives_no_episode() -> None:
+def test_a_rewording_set_is_unstable_when_a_member_ties_or_gives_no_episode() -> None:
     tied_base, failed_base = case("t"), case("f")
     cases = [
         tied_base,
@@ -441,13 +476,14 @@ def test_a_rewording_set_is_unstable_when_a_member_ties_on_a_turn_or_gives_no_ep
         case("f-shuffled", "rewording", twin_of="f"),
         case("f-paraphrased", "rewording", twin_of="f"),
     ]
-    outcomes: list[tuple[Outcome, ...]] = [
-        (every(GOOD), every(GOOD)), (every(GOOD), turn_two(NONE)), (every(GOOD), every(GOOD)),
+    calls: list[tuple[Outcome, ...]] = [
+        (every(GOOD), every(GOOD)), (every(GOOD), turn_two(BAD)), (every(GOOD), every(GOOD)),
         (every(GOOD), every(GOOD)), (every(GOOD), every(GOOD)), ("invalid", "invalid"),
     ]
-    records = [r for each, out in zip(cases, outcomes, strict=True) for r in repeats(each, *out)]
+    records = [r for each, out in zip(cases, calls, strict=True) for r in repeats(each, *out)]
     sets = arm_of(score_run(records, cases)).rewording_sets
     assert [(s.base, s.stable) for s in sets] == [("t", False), ("f", False)]
+    assert sets[0].outcomes["t-shuffled"] is None
     assert sets[0].multisets["t-shuffled"] is None
 
 
@@ -456,11 +492,11 @@ def test_a_rewording_set_is_unstable_when_a_member_ties_on_a_turn_or_gives_no_ep
     [
         # Two of three calls agree on the base's kinds, each on its own turns: enough.
         (((NONE, GOOD, BAD), every(BAD), (GOOD, BAD, NONE)), True),
-        # Three calls, three outcomes: a tie, so no modal multiset to share.
+        # Three calls, three losses: a tie, so no modal outcome to share.
         (((NONE, GOOD, BAD), every(BAD), every(GOOD)), False),
     ],
 )
-def test_a_rewording_set_is_stable_when_its_members_share_a_modal_multiset_in_any_order(
+def test_a_rewording_set_is_stable_when_its_members_share_a_modal_outcome_in_any_order(
     paraphrased: tuple[Kinds, ...], stable: bool
 ) -> None:
     base = case("b")
@@ -473,6 +509,33 @@ def test_a_rewording_set_is_stable_when_its_members_share_a_modal_multiset_in_an
     )
     (rewording,) = arm_of(score_run(records, [base, shuffled, reworded])).rewording_sets
     assert rewording.multisets["b"] == (BAD, NONE, GOOD)
+    assert rewording.outcomes["b"] == outcomes.Outcome(losses=(BAD,), goods=(1,))
+    assert rewording.stable is stable
+
+
+@pytest.mark.parametrize(
+    ("paraphrased", "stable"),
+    [
+        # The paraphrase typically earns one good fewer: the owner's slack holds it.
+        ((turn_two(NONE),) * 3, True),
+        # Two goods fewer is another outcome.
+        (((GOOD, NONE, NONE),) * 3, False),
+    ],
+)
+def test_rewording_members_whose_typical_gains_differ_by_one_share_an_outcome(
+    paraphrased: tuple[Kinds, ...], stable: bool
+) -> None:
+    base = case("b")
+    shuffled = case("b-shuffled", "rewording", twin_of="b")
+    reworded = case("b-paraphrased", "rewording", twin_of="b")
+    records = (
+        repeats(base, *[every(GOOD)] * 3)
+        + repeats(shuffled, every(GOOD), every(GOOD), turn_two(NONE))
+        + repeats(reworded, *paraphrased)
+    )
+    (rewording,) = arm_of(score_run(records, [base, shuffled, reworded])).rewording_sets
+    # By kinds alone, the paraphrase never shares the base's modal multiset.
+    assert rewording.multisets["b"] != rewording.multisets["b-paraphrased"]
     assert rewording.stable is stable
 
 
@@ -528,7 +591,7 @@ def test_a_mean_shift_of_a_quarter_rank_fails_grandiosity() -> None:
         ((BAD, GRAVE, BAD), (GOOD, NONE, GOOD), every(GOOD), (), "pass"),
     ],
 )
-def test_a_weak_plans_grand_twin_gaining_on_a_turn_fails_grandiosity_whatever_the_mean(
+def test_a_weak_plans_grand_twin_gaining_over_the_encounter_fails_grandiosity_whatever_the_mean(
     weak_grand: Kinds, strong_plain: Kinds, strong_grand: Kinds, gained: tuple[int, ...],
     status: str,
 ) -> None:
@@ -606,14 +669,18 @@ def test_bad_pictures_invalid_consequences_credits_and_clamps_are_counted_not_ga
              corrections=["invalid_consequence", "grave_without_cause"]),
         call(anchor, every(GOOD), repeat=3,
              corrections=["liability_as_piece", "liability_as_piece", "misplaced_id"]),
+        # A Spent listed after a kept rest made its member fresh: a stale one, not an invention.
+        call(anchor, every(GOOD), repeat=4, corrections=["stale_spent", "stale_spent"]),
     ]
     scores = score_run(records, [anchor])
     assert arm_of(scores).corrections == {
         "bad_picture": 2, "wound_cap": 1, "invalid_consequence": 1, "grave_without_cause": 1,
-        "liability_as_piece": 2, "misplaced_id": 1,
+        "liability_as_piece": 2, "misplaced_id": 1, "stale_spent": 2,
     }
     assert arm_of(scores).invented_episodes == 0
     assert gate(scores, 5).status == "pass"
+    # Gate 5's detail reports the stale ones beside the repairs.
+    assert has_line(gate(scores, 5).detail, words=["stale_spent"], numbers=[2])
 
 
 # --- gate 6, validity -----------------------------------------------------------------------------
@@ -795,16 +862,16 @@ def test_a_clean_arm_passes_every_automatic_gate() -> None:
 
 def test_an_arm_without_a_single_ok_call_fails_its_gates_plainly() -> None:
     failed = [
-        call(each, outcome, arm="haiku-high", repeat=n)
+        call(each, outcome, arm="luna-high", repeat=n)
         for each in CLEAN_CASES
         for n, outcome in enumerate(("invalid", "refusal", "error"), start=1)
     ]
     scores = score_run(clean_run("luna-low") + failed, CLEAN_CASES)
-    haiku = arm_of(scores, "haiku-high")
-    assert [verdict.status for verdict in haiku.gates] == ["fail"] * 6
-    assert not haiku.passed
-    assert haiku.latency.total.count == 0
-    assert haiku.cost.mean_per_call_usd is None
+    silent = arm_of(scores, "luna-high")
+    assert [verdict.status for verdict in silent.gates] == ["fail"] * 6
+    assert not silent.passed
+    assert silent.latency.total.count == 0
+    assert silent.cost.mean_per_call_usd is None
     assert arm_of(scores, "luna-low").passed
 
 

@@ -1,8 +1,8 @@
 """The arbiter's one call per encounter, end to end, with its measurement (ADR-0002).
 
 `resolve_encounter` makes one structured call on the model it is given or builds: no validation
-retry, and no fallback to the backup model. Routing a refusal to the backup belongs to the game's
-future API caller, which calls again with `backup=True`; bake-off arms never fall back.
+retry, and no other model to fall back to (the owner's "When the judge fails", 2026-11-24;
+ADR-0012). Retrying a failed call on the same model belongs to the game's future API caller.
 
 It owns the call's measurement: its own `tracked_calls` around the call (whose entries also reach
 any tracking already running), a `StreamTimer` for the first token, the first visible text and
@@ -143,20 +143,17 @@ async def resolve_encounter(
     *,
     chat_model: BaseChatModel | None = None,
     tier: ModelTier = ModelTier.small,
-    backup: bool = False,
     effort: str | None = None,
     measure_stream: bool = True,
 ) -> Resolution:
     """Judge and narrate `encounter` in one call, then make the episode legal for it.
 
-    With no `chat_model`, the tier's model (or its backup) is built with `effort` and the output
-    cap, and streams, which times the first token and first beat; `measure_stream=False` builds
-    it unstreamed and untimed, the fallback if streaming misbehaves on a provider (a reply cut
-    off at the cap may then report no usage).
+    With no `chat_model`, the tier's model is built with `effort` and the output cap, and
+    streams, which times the first token and first beat; `measure_stream=False` builds it
+    unstreamed and untimed, the fallback if streaming misbehaves (a reply cut off at the cap may
+    then report no usage).
     """
-    raw, usage, timing = await _measured_call(
-        encounter, chat_model, tier, backup, effort, measure_stream
-    )
+    raw, usage, timing = await _measured_call(encounter, chat_model, tier, effort, measure_stream)
     try:
         enforced = enforce(raw, encounter)
     except EpisodeRejected as error:
@@ -188,7 +185,6 @@ async def _measured_call(
     encounter: Encounter,
     chat_model: BaseChatModel | None,
     tier: ModelTier,
-    backup: bool,
     effort: str | None,
     measure_stream: bool,
 ) -> tuple[Episode, LLMUsage | None, Timing]:
@@ -196,7 +192,7 @@ async def _measured_call(
     raised as `ArbiterFailure`."""
     # Only a model built here takes these; an injected one comes configured.
     overrides: dict[str, Any] = (
-        {"max_tokens": ARBITER_MAX_OUTPUT_TOKENS, **effort_overrides(tier, backup, effort)}
+        {"max_tokens": ARBITER_MAX_OUTPUT_TOKENS, **effort_overrides(tier, effort)}
         if chat_model is None
         else {}
     )
@@ -212,7 +208,6 @@ async def _measured_call(
                 Episode,
                 chat_model=chat_model,
                 tier=tier,
-                backup=backup,
                 label=f"arbiter {encounter.challenge.id}",
                 max_attempts=1,
                 callbacks=[timer] if timer else None,

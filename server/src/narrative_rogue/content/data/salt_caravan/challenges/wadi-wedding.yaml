@@ -81,11 +81,11 @@ asks:
         - id: wadi-wedding-living-music
           severity: good
           effect: rest
-          name: Living music carries the feast to dawn, and a spent walker who listens rises fresh.
+          name: Living music holds up the feast, and a spent walker who listens rests easy.
           when: >-
-            A musician from the caravan played on until first light and the marriage was sealed,
-            and a forward member arrived spent, because a feast held up by living music lets its
-            other guests rest easy.
+            From the turn a musician from the caravan takes up the feast's music, while they play,
+            a forward member who is not the one playing and who arrived spent rests as they
+            listen, because a feast held up by living music lets its other guests rest easy.
     - id: wadi-wedding-asks-a-witness
       facts: >-
         The hosts want one living guest to stand beside the couple while the marriage terms are

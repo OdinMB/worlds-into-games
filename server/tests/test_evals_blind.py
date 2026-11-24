@@ -30,12 +30,13 @@ from narrative_rogue.evals.fake_episode import write_episode
 from narrative_rogue.evals.fake_model import FAKE_MODEL_NAME
 from narrative_rogue.evals.records import CallRecord
 from tests.arbiter_support import fixture_content
-from tests.evals_support import GOOD, NONE, Kinds, Outcome, call, case, every, expecting
+from tests.evals_support import BAD, GOOD, NONE, Kinds, Outcome, call, case, every, expecting
 
 FIRST, SECOND = case("first"), case("second")
 REWORDED = case("first-shuffled", "rewording", twin_of="first")
-# The modal kinds of each arm's calls in `run_records`, and another kind vector one call gives.
-MODAL, OTHER = every(GOOD), (GOOD, NONE, GOOD)
+# The modal kinds of each arm's calls in `run_records`, and another outcome one call gives: a loss
+# the modal kinds lack, which no slack in the gains covers.
+MODAL, OTHER = every(GOOD), (GOOD, BAD, GOOD)
 
 
 def marker_of(arm: str, case_id: str, repeat: int) -> str:

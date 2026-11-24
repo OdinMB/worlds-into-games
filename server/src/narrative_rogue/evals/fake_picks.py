@@ -18,9 +18,10 @@ rule, so a rule retuned there reaches the fake too:
   the same turn (`crossing_costs`), so the server's grave rule keeps it;
 - the fake's own, for the ask (`ConsequenceEntry.ask`): it plans the ask met from the first turn
   that keeps a good, unless the price of the ask unmet at the end was kept before; so an entry
-  that needs the ask met is legal unless that price was kept, and the price only while the ask
-  is not met. The server checks the turns' recorded ask, which the fake writes from this plan
-  (`ask_met_after`).
+  that needs the ask met is legal unless that price was kept, a grave that needs it met on its
+  own turn only once an earlier good met it (the grave itself meets nothing), and the price only
+  while the ask is not met. The server checks the turns' recorded ask, which the fake writes from
+  this plan (`ask_met_after`).
 
 The ledger also says which costs may fire for a member now: their liability sources, without
 `spent` once a kept `rest` made them fresh (`PickStanding.rested_in`).
@@ -127,10 +128,13 @@ class PickLedger:
 
     def _ask_allows(self, entry: ConsequenceEntry) -> bool:
         """Whether the ask the fake plans lets this entry stand: one that needs the ask met
-        unless the price of it unmet was kept, that price only while the ask is not met."""
+        unless the price of it unmet was kept, a grave that needs it met on its own turn only once
+        it is met, that price only while the ask is not met."""
         match entry.ask:
             case "met":
                 return not self._unmet_price_kept
+            case "met-this-turn":
+                return self._ask_met
             case "unmet-at-end":
                 return not self._ask_met
             case _:

@@ -1,12 +1,11 @@
-"""The bound episode schema: what both providers are sent stays inside their structured-output
-limits, enum values read in any casing, and `first_beat_offset` finds where the first narrated
-beat ends in the streamed JSON."""
+"""The bound episode schema: what the provider is sent stays inside its structured-output limits,
+and inside the tighter union limit another provider sets, enum values read in any casing, and
+`first_beat_offset` finds where the first narrated beat ends in the streamed JSON."""
 
 import json
 from collections.abc import Callable, Iterator
 from typing import Any
 
-import anthropic
 import pytest
 from openai.lib._pydantic import to_strict_json_schema  # what the OpenAI SDK sends for a model
 
@@ -143,18 +142,18 @@ SIZE_CONSTRAINTS = {
     "exclusiveMinimum",
     "exclusiveMaximum",
 }
-MAX_ANY_OF = 16  # Anthropic: union-typed parameters per request
+# Anthropic's limit on union-typed parameters per request, kept so that another provider stays
+# possible at no cost (the arbiter runs on OpenAI alone, ADR-0012).
+MAX_ANY_OF = 16
 MAX_NESTING = 10  # OpenAI: object nesting levels
 
 Schema = dict[str, Any]
 
 PROVIDER_SCHEMAS: dict[str, Callable[[], Schema]] = {
-    # The source both providers' schemas are made from.
+    # The source the provider's schema is made from.
     "pydantic": Episode.model_json_schema,
-    # What langchain-anthropic sends as output_config.format (it calls transform_schema).
-    "anthropic": lambda: anthropic.transform_schema(Episode),
     # What the OpenAI SDK sends for a Pydantic response_format in strict mode. It marks every
-    # property required by itself, so the required check bites on the other two.
+    # property required by itself, so the required check bites on the source.
     "openai": lambda: to_strict_json_schema(Episode),
 }
 
@@ -192,7 +191,7 @@ def object_depth(node: Schema, root: Schema, refs: tuple[str, ...] = ()) -> int:
 
 
 @pytest.mark.parametrize("provider", list(PROVIDER_SCHEMAS))
-def test_the_bound_schema_stays_inside_both_providers_limits(provider: str) -> None:
+def test_the_bound_schema_stays_inside_the_providers_limits(provider: str) -> None:
     schema = PROVIDER_SCHEMAS[provider]()
     nodes = list(schema_nodes(schema))
     objects = [node for node in nodes if node.get("type") == "object"]

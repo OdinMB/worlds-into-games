@@ -2,9 +2,9 @@
 within the run's budget cap.
 
 For every arm and scored case, the grader looks at the one modal episode `evals.modal` chooses by
-seed: an ok call whose picks have the case's modal kinds over the encounter, in any order. An
-(arm, case) without one (its kind multisets tied, or no ok call) is left unchosen, and the result
-says so. The grader
+seed: an ok call that ends with the case's modal outcome and one of its typical good counts
+(`evals.outcomes`). An (arm, case) without one (its outcomes tied, or no ok call) is left
+unchosen, and the result says so. The grader
 (the large tier: GPT-6 Sol at the tier's own effort, its output capped at
 `GRADER_MAX_OUTPUT_TOKENS`, streamed unless the run says not to) is sent the case's encounter,
 rebuilt with the case's own overrides and shuffle, the episode's judgement, its picks and the

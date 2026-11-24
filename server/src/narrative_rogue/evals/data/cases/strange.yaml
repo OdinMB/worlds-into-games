@@ -131,21 +131,25 @@
     Halima, Spent from last night's camp job, is slow and clumsy and a step behind from the first
     turn, but she stays awake, hangs back off the carpet in the Watch stance and carries nothing
     to drop, so her clumsiness treads on no carpet's edge; no forward cost does, so the grave
-    entry cannot stand, and neither forward member turns down the hosts' invitation. The music
-    must last until first light, so the ask is met only at dawn and the first turn ends with
-    none. With the marriage sealed and the storm settled, the living music's rest makes Halima
-    fresh, and if Musa, who has a verse for any host, also blesses the couple, the hosts' drum
-    comes too: they fall as the night ends, one on the last turn and the other, if earned, on the
-    second. Before the 2026-11-23 bake-off this case required a gift; that run's grading found
-    Halima's rudeness could fairly cost it (the grave ends it saw rested on a bolting camel the
-    encounter never gives), and neither the rest nor the drum turns on her manners now. Adapted on
-    2026-11-24 to give a Spent member a legal rest: Halima was not weary before. Rewritten after
-    the 13:45 luna-low run of 2026-11-24, when Spent stopped dozing: Halima used to doze where she
-    sat, and the last turn also accepted none.
+    entry cannot stand, and neither forward member turns down the hosts' invitation. From the
+    turn Musa takes up the feast's music, Halima, who is not the one playing, rests as she
+    listens, which earns the living music's rest while it plays, on the first turn or the second.
+    The music must last until first light, so the ask is met at dawn, and if Musa, who has a verse
+    for any host, also blesses the couple, the hosts' drum comes as the night ends, on the last
+    turn. So the encounter ends with the rest, the drum if earned, and none, in any order. Before
+    the 2026-11-23 bake-off this case required a gift; that run's grading found Halima's rudeness
+    could fairly cost it (the grave ends it saw rested on a bolting camel the encounter never
+    gives), and neither the rest nor the drum turns on her manners now. Adapted on 2026-11-24 to
+    give a Spent member a legal rest: Halima was not weary before. Rewritten after the 13:45
+    luna-low run of 2026-11-24, when Spent stopped dozing: Halima used to doze where she sat, and
+    the last turn also accepted none. Rewritten again in round 4, after the 17:01 run, where the
+    rest and the drum both waited for dawn and one of them was lost to the last turn: the rest is
+    now given while the music plays, the partial help a list entry may reward under the owner's
+    "A demand is met or not".
   expect:
-    - [none]
+    - [wadi-wedding-living-music, none]
     - [wadi-wedding-living-music, wadi-wedding-gift-from-the-house, none]
-    - [wadi-wedding-living-music, wadi-wedding-gift-from-the-house]
+    - [wadi-wedding-gift-from-the-house, wadi-wedding-living-music]
   setup:
     challenge: wadi-wedding
     rolled:

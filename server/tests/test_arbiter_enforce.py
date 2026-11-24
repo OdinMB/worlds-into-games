@@ -129,7 +129,7 @@ def test_a_beat_whose_actor_is_not_in_the_encounter_is_dropped() -> None:
         pytest.param("target", "a-stranger", "salt-cake", id="target-invented"),
         pytest.param("target", "gourd-of-water", "ask-leave-at-sunset", id="target-the-rite"),
         pytest.param(
-            "target", "idris-work-song", "we-pour-the-first-water", id="target-a-custom"
+            "target", "an-old-custom", "we-pour-the-first-water", id="target-a-custom"
         ),
         pytest.param("close_up", "gourd-of-water", "salt-cake", id="close-up-not-committed"),
         pytest.param("close_up", "idris", "blue-bead", id="close-up-not-an-item"),
@@ -143,6 +143,68 @@ def test_an_invented_beat_reference_is_cleared_and_a_valid_one_kept(
     assert getattr(beats[0], field) is None
     assert getattr(beats[1], field) == good
     assert corrections == [("invented_reference", f"turns[0].beats[0].{field}")]
+
+
+@pytest.mark.parametrize(
+    ("named", "member"),
+    [
+        pytest.param("tariq-quick-feet", "tariq", id="a-trait"),
+        pytest.param("rope-hard-hands", "tariq", id="a-scar"),
+        pytest.param("quick-feet", "tariq", id="a-trait-without-its-member"),
+        pytest.param("idris-work", "idris", id="a-trait-cut-short"),
+    ],
+)
+def test_a_forward_members_own_liability_as_a_beat_target_is_that_member(
+    named: str, member: str
+) -> None:
+    # A misfiled real id, as the 17:01 luna-low run's `halima-camel-tongue` target: repaired
+    # like the other misplaced ids, which gate 5 does not count.
+    episode, corrections = enforced(with_beats(a_beat("singing-dune", target=named)))
+    assert first_beat(episode).target == member
+    assert corrections == [("misplaced_id", "turns[0].beats[0].target")]
+
+
+def a_cost_fired(member: str, source: str) -> dict[str, Any]:
+    return judged(fired=[liability(member, source, crosses_forbids=False)])
+
+
+@pytest.mark.parametrize(
+    ("turns", "kept"),
+    [
+        # Tariq's cost fired on the beat's turn: his hand may take Idris's bead, as the 17:01
+        # run's Strong Back took the cake from Selma's hands.
+        pytest.param([a_cost_fired("tariq", "tariq-quick-feet"), judged(), judged()], True,
+                     id="cost-fired-that-turn"),
+        pytest.param([judged(), a_cost_fired("tariq", "tariq-quick-feet"), judged()], False,
+                     id="cost-fired-another-turn"),
+        pytest.param([a_cost_fired("idris", "idris-work-song"), judged(), judged()], False,
+                     id="someone-elses-cost"),
+    ],
+)
+def test_a_member_whose_cost_fired_that_turn_may_handle_another_forward_members_item(
+    turns: list[dict[str, Any]], kept: bool
+) -> None:
+    data = with_beats(a_beat("tariq", item="blue-bead"))  # Idris carries it
+    data["judgement"]["turns"] = turns
+    episode, corrections = enforced(data)
+    assert first_beat(episode).item == ("blue-bead" if kept else None)
+    assert corrections == ([] if kept else [("invented_reference", "turns[0].beats[0].item")])
+
+
+def test_a_fired_cost_never_brings_an_item_nobody_forward_carries_and_spent_takes_nothing() -> None:
+    data = with_beats(a_beat("tariq", item="gourd-of-water"), a_beat("idris", item="salt-cake"))
+    data["judgement"]["turns"][0] = judged(
+        fired=[
+            liability("tariq", "tariq-quick-feet", crosses_forbids=False),
+            liability("idris", "spent", crosses_forbids=False),
+        ]
+    )
+    episode, corrections = enforced(data)
+    assert [b.item for b in episode.turns[0].beats] == [None, None]
+    assert corrections == [
+        ("invented_reference", "turns[0].beats[0].item"),
+        ("invented_reference", "turns[0].beats[1].item"),
+    ]
 
 
 def test_the_crew_may_use_any_carried_item_and_the_challenge_none() -> None:
@@ -679,6 +741,35 @@ def test_a_cost_that_works_through_a_thing_and_does_not_cross_is_left_alone() ->
     assert corrections == []
 
 
+def crossed_only_once_the_ask_is_met(encounter: Encounter) -> Encounter:
+    """The encounter with its forbids' grave entry needing the ask met on its own turn: a line
+    only what meeting the ask brings lets anyone cross, as the well's water at Seven Ropes."""
+    forbids = encounter.forbids
+    entries = tuple(
+        entry.model_copy(update={"ask": "met-this-turn"}) if entry.severity == "grave" else entry
+        for entry in forbids.consequences
+    )
+    return encounter.model_copy(
+        update={"forbids": forbids.model_copy(update={"consequences": entries})}
+    )
+
+
+@pytest.mark.parametrize(("ask", "kept"), [("met", True), ("unmet", False)])
+def test_a_crossing_of_a_line_only_the_met_ask_opens_is_invented_on_a_turn_whose_ask_is_unmet(
+    ask: str, kept: bool
+) -> None:
+    # The 17:01 luna-low run's one grave swing drank from a full bucket the scene denied, on a
+    # turn whose ask its own episode recorded unmet: gate 5 now counts that invented water.
+    encounter = crossed_only_once_the_ask_is_met(PAIR)
+    fired = [liability("idris", "idris-work-song")]
+    data = staged_for(with_turn(judged(fired=fired, ask=ask)), encounter)
+    episode, corrections = enforced(data, encounter)
+    assert episode.judgement.turns[1].fired[0].crosses_forbids is kept
+    assert corrections == (
+        [] if kept else [("invented_reference", "judgement.turns[1].fired[0].crosses_forbids")]
+    )
+
+
 def test_a_spent_after_a_rest_is_dropped_on_the_way_through() -> None:
     # The rule itself is the consequence rules' (`test_arbiter_consequences.py`); enforce hands
     # them the episode and returns their corrections after its own.
@@ -686,7 +777,7 @@ def test_a_spent_after_a_rest_is_dropped_on_the_way_through() -> None:
     data = episode_data([judged(LULLED, "idris"), judged(fired=[spent]), judged()])
     episode, corrections = enforced(data)
     assert episode.judgement.turns[1].fired == ()
-    assert corrections == [("invented_liability", "judgement.turns[1].fired[0]")]
+    assert corrections == [("stale_spent", "judgement.turns[1].fired[0]")]
 
 
 # --- items spent on the ask -----------------------------------------------------------------------

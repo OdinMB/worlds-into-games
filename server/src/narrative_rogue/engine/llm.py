@@ -5,7 +5,6 @@ from collections.abc import Callable, Mapping
 from enum import StrEnum
 from typing import Any, Literal, cast
 
-from langchain_anthropic import ChatAnthropic
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.exceptions import ModelRefusalError, OutputParserException
 from langchain_core.language_models import BaseChatModel
@@ -32,32 +31,32 @@ class ModelTier(StrEnum):
 
 
 class Provider(StrEnum):
-    anthropic = "anthropic"
+    """The providers a tier can run on. Another provider is a member here, its model's shape in
+    `_effort_kwargs` and its build in `get_chat_model`; none is a fallback for another."""
+
     openai = "openai"
 
 
 def _effort_kwargs(provider: Provider, effort: str) -> dict[str, Any]:
     """The model-constructor kwargs that set `effort` in the provider's own shape."""
-    if provider == Provider.anthropic:
-        # ChatAnthropic: `effort` sets output_config.effort (low, medium, high).
-        return {"effort": effort}
-    # ChatOpenAI: `reasoning` also routes the call to the Responses API
-    # (none, low, medium, high, xhigh, max).
-    return {"reasoning": {"effort": effort}}
+    match provider:
+        case Provider.openai:
+            # ChatOpenAI: `reasoning` also routes the call to the Responses API
+            # (none, low, medium, high, xhigh, max).
+            return {"reasoning": {"effort": effort}}
 
 
-# GPT-6 Luna on the small tier is the arbiter, the only in-run model work, and every default
-# path runs on OpenAI alone: nothing needs ANTHROPIC_API_KEY unless a caller asks for
-# backup=True (concept/decisions.md, "Q8 Locality" and "Arbiter model").
+# GPT-6 Luna on the small tier is the arbiter, the only in-run model work (concept/decisions.md,
+# "Q8 Locality" and "Arbiter model"). No tier has a backup on another provider: a failed call is
+# retried on the same model, by its caller ("When the judge fails", 2026-11-24; ADR-0012).
 #
 # OpenAI lists no dated snapshot for gpt-6-luna or gpt-6-sol (the model pages' "Snapshots"
 # sections name only the alias, checked 2026-11-23), so the aliases are used. When the model
 # behind an alias shifts, the arbiter bake-off's case set is the regression check.
 #
 # Effort is always set explicitly: get_chat_model builds each entry's effort into its provider's
-# shape (_effort_kwargs). The two providers' labels do not mean the same spend: at equal cost
-# Haiku low competes with Luna high. Every effort here is provisional until the arbiter bake-off
-# picks the cheapest setting that passes.
+# shape (_effort_kwargs). Every effort here is provisional until the arbiter bake-off picks the
+# cheapest setting that passes.
 MODEL_CONFIG: dict[ModelTier, dict[str, Any]] = {
     # The arbiter.
     ModelTier.small: {"provider": Provider.openai, "model": "gpt-6-luna", "effort": "high"},
@@ -67,46 +66,27 @@ MODEL_CONFIG: dict[ModelTier, dict[str, Any]] = {
     ModelTier.large: {"provider": Provider.openai, "model": "gpt-6-sol", "effort": "high"},
 }
 
-# The small tier's backup on the other provider, used only when a caller passes backup=True:
-# the bake-off's haiku arms, and later the game's API, which routes a refusal here by calling
-# again with backup=True. generate_structured never falls back on its own.
-BACKUP_MODEL_CONFIG: dict[ModelTier, dict[str, Any]] = {
-    ModelTier.small: {
-        "provider": Provider.anthropic,
-        "model": "claude-haiku-5-5",
-        "effort": "medium",
-    },
-}
+
+def model_id(tier: ModelTier) -> str:
+    """The model id a tier is built with, which is also its key for prices."""
+    return MODEL_CONFIG[tier]["model"]
 
 
-def _model_config(tier: ModelTier, backup: bool) -> dict[str, Any]:
-    if not backup:
-        return MODEL_CONFIG[tier]
-    if tier not in BACKUP_MODEL_CONFIG:
-        raise ValueError(f"No backup model configured for tier {tier}")
-    return BACKUP_MODEL_CONFIG[tier]
+def model_provider(tier: ModelTier) -> Provider:
+    """The provider a tier runs on."""
+    return MODEL_CONFIG[tier]["provider"]
 
 
-def model_id(tier: ModelTier, backup: bool = False) -> str:
-    """The model id a tier (or its backup) is built with, which is also its key for prices."""
-    return _model_config(tier, backup)["model"]
+def default_effort(tier: ModelTier) -> str:
+    """The effort label a tier is built with when none is given."""
+    return MODEL_CONFIG[tier]["effort"]
 
 
-def model_provider(tier: ModelTier, backup: bool = False) -> Provider:
-    """The provider a tier (or its backup) runs on."""
-    return _model_config(tier, backup)["provider"]
-
-
-def default_effort(tier: ModelTier, backup: bool = False) -> str:
-    """The effort label a tier (or its backup) is built with when none is given."""
-    return _model_config(tier, backup)["effort"]
-
-
-def effort_overrides(tier: ModelTier, backup: bool, effort: str | None) -> dict[str, Any]:
+def effort_overrides(tier: ModelTier, effort: str | None) -> dict[str, Any]:
     """get_chat_model overrides that set `effort` on this tier's model; none for None."""
     if effort is None:
         return {}
-    return _effort_kwargs(_model_config(tier, backup)["provider"], effort)
+    return _effort_kwargs(model_provider(tier), effort)
 
 
 # ---------------------------------------------------------------------------
@@ -115,8 +95,9 @@ def effort_overrides(tier: ModelTier, backup: bool, effort: str | None) -> dict[
 
 
 class LLMRefusal(Exception):
-    """The model declined to produce the output. Retrying the same request rarely helps; a
-    caller may call again with backup=True. `stop_reason` is `refusal` or `content_filter`."""
+    """The model declined to produce the output. Whether to try the same model again is the
+    caller's; there is no other model to call. `stop_reason` is `refusal` or
+    `content_filter`."""
 
     def __init__(self, output_name: str, stop_reason: str) -> None:
         super().__init__(f"Model refused to produce {output_name} (stop reason: {stop_reason})")
@@ -150,9 +131,10 @@ def failure_kind(error: LLMRefusal | StructuredOutputError) -> CallFailureKind:
     return "truncated" if error.truncated else "invalid"
 
 
-# Both integrations normalize the provider's stop reason into `normalized_finish_reason`:
-# Anthropic's `refusal` and OpenAI's refusal field become `refusal`, a content filter stays
-# `content_filter`, and every output-token limit becomes `length`.
+# LangChain's chat integrations normalize the provider's stop reason into
+# `normalized_finish_reason`: OpenAI's refusal field (and Anthropic's `refusal`) become
+# `refusal`, a content filter stays `content_filter`, and every output-token limit becomes
+# `length`. Reading only the normalized form keeps this module free of any one provider.
 _REFUSAL_REASONS = frozenset({"refusal", "content_filter"})
 
 
@@ -202,18 +184,12 @@ class MissingApiKeyError(RuntimeError):
     """The key a model's provider needs is not set, so the model cannot be built."""
 
 
-def get_chat_model(
-    tier: ModelTier = ModelTier.small,
-    *,
-    backup: bool = False,
-    **overrides: Any,
-) -> BaseChatModel:
+def get_chat_model(tier: ModelTier = ModelTier.small, **overrides: Any) -> BaseChatModel:
     """
     Get a configured chat model instance for the given tier.
 
     Args:
         tier: Model size tier (small/medium/large).
-        backup: Use the tier's backup model (another provider) instead of its primary.
         **overrides: Additional kwargs passed to the model constructor,
                      overriding tier defaults (e.g., effort_overrides(...), timeout).
 
@@ -223,28 +199,22 @@ def get_chat_model(
     Raises:
         MissingApiKeyError: The provider's key is not set.
     """
-    config = _model_config(tier, backup)
+    config = MODEL_CONFIG[tier]
     provider: Provider = config["provider"]
     kwargs = {**_effort_kwargs(provider, config["effort"]), **overrides}
     settings = get_settings()
-
-    if provider == Provider.anthropic:
-        if not settings.anthropic_api_key:
-            raise MissingApiKeyError("ANTHROPIC_API_KEY is not set")
-        return ChatAnthropic(
-            model_name=config["model"], api_key=SecretStr(settings.anthropic_api_key), **kwargs
-        )
-
-    if not settings.openai_api_key:
-        raise MissingApiKeyError("OPENAI_API_KEY is not set")
-    return ChatOpenAI(
-        model=config["model"], api_key=SecretStr(settings.openai_api_key), **kwargs
-    )
+    match provider:
+        case Provider.openai:
+            if not settings.openai_api_key:
+                raise MissingApiKeyError("OPENAI_API_KEY is not set")
+            return ChatOpenAI(
+                model=config["model"], api_key=SecretStr(settings.openai_api_key), **kwargs
+            )
 
 
 def _model_name_of(chat_model: BaseChatModel) -> str:
-    """The name a model's usage is logged and priced under: ChatOpenAI's `model_name`,
-    ChatAnthropic's `model`, or else the class name (never priced)."""
+    """The name a model's usage is logged and priced under: ChatOpenAI's `model_name`, another
+    integration's `model`, or else the class name (never priced)."""
     for attribute in ("model_name", "model"):
         name = getattr(chat_model, attribute, None)
         if isinstance(name, str) and name:
@@ -264,7 +234,6 @@ async def generate_structured[T: BaseModel](
     *,
     chat_model: BaseChatModel | None = None,
     tier: ModelTier = ModelTier.small,
-    backup: bool = False,
     label: str = "",
     validator: Callable[[T], str | None] | None = None,
     max_attempts: int = 1,
@@ -289,7 +258,6 @@ async def generate_structured[T: BaseModel](
         chat_model: Optional pre-configured model (for DI/testing). Its usage is tracked
                     under its own model name.
         tier: Model tier when constructing a default model.
-        backup: Use the tier's backup model instead of its primary.
         label: Human-readable label for cost tracking logs.
         validator: Optional callback — returns None if valid, or error string.
                    On failure, retries with correction context.
@@ -312,9 +280,7 @@ async def generate_structured[T: BaseModel](
         ValueError: The validator still failed after max_attempts.
     """
     if chat_model is None:
-        chat_model = get_chat_model(
-            tier, backup=backup, **{"streaming": stream, **model_overrides}
-        )
+        chat_model = get_chat_model(tier, **{"streaming": stream, **model_overrides})
     model_name = _model_name_of(chat_model)
     config: RunnableConfig | None = {"callbacks": callbacks} if callbacks else None
 
@@ -387,9 +353,9 @@ async def generate_structured[T: BaseModel](
             )
             raise LLMRefusal(output_model.__name__, refusal) from _as_cause(parsing_error)
 
-        # A reply cut off at the output cap is never used, even when it parsed: LangChain's
-        # Anthropic parser closes an unterminated string or bracket, so a cut-off reply can
-        # validate as a whole one.
+        # A reply cut off at the output cap is never used, even when it parsed: a partial-JSON
+        # parser (LangChain's Anthropic one does it) closes an unterminated string or bracket,
+        # so a cut-off reply can validate as a whole one.
         truncated = metadata.get("normalized_finish_reason") == "length"
         if parsed is None or truncated:
             stop_reason = _stop_reason(metadata)

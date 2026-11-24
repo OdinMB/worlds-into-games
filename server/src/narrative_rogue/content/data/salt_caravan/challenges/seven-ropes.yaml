@@ -28,11 +28,13 @@ consequences:
     severity: good
     effect: item-gained
     ask: met
-    name: Every skin goes on full, and a gourd of the well's water besides.
+    name: The camels drink deep at the trough, and the well sends a gourd of its water besides.
     when: >-
       Only once what the well asks is met: the crew watered every camel before any walker drank,
       because the first caravans promised this well's water to the beasts first, and a well whose
-      old promise is kept gives enough to carry away.
+      old promise is kept gives enough to carry away. The well's own ropes, bucket and stone
+      trough serve whoever it lets water rise for, and it sends its gift up in its own gourd, so
+      no carried bucket or skin is needed.
     item: well-water-gourd
   - id: seven-ropes-dry-march
     severity: bad
@@ -129,11 +131,13 @@ forbids:
         - id: seven-ropes-rope-snatched
           severity: grave
           effect: wound
+          ask: met-this-turn
           name: The rope tears through the hands of the walker who drank before the camels.
           when: >-
-            Only when a forward member's own fired cost made them drink before every camel had
-            drunk its fill; it falls on that member, because the well holds every drinker to the
-            first caravans' promise, and snatches its rope back from one who broke it.
+            Only once the well has let water rise, which it does only once what it asks is met,
+            and a forward member's own fired cost made them drink before every camel had drunk
+            its fill; it falls on that member, because the well holds every drinker to the first
+            caravans' promise, and snatches its rope back from one who broke it.
           card: seven-ropes-rope-flayed
     - id: seven-ropes-forbids-iron
       facts: >-

@@ -1,20 +1,17 @@
-"""`generate_structured` over the real ChatOpenAI (Responses API) and ChatAnthropic integrations,
-with canned HTTP replies in place of the providers: a reply cut off at the output cap is a
-`StructuredOutputError`, never an episode and never a transport error, and a streamed one has its
-usage tracked.
+"""`generate_structured` over the real ChatOpenAI integration (Responses API), with canned HTTP
+replies in place of the provider: a reply cut off at the output cap is a `StructuredOutputError`,
+never an episode and never a transport error, and a streamed one has its usage tracked.
 
-The fakes in test_engine_llm.py hand `generate_structured` a parse outcome; these run each
+The fakes in test_engine_llm.py hand `generate_structured` a parse outcome; these run the
 integration's own request, transport and parsing code, where a cut-off reply slips through: the
-OpenAI SDK parses it unstreamed and raises, and LangChain's Anthropic parser closes its JSON so it
-validates. The model is built by `generate_structured` itself, so its default streaming is what
-is tested. No test reaches a provider: every request is answered by a mock transport, httpx's for
-the OpenAI SDK and httpx2's for the Anthropic SDK, which runs on httpx2 (installed with it)."""
+OpenAI SDK parses it unstreamed and raises. The model is built by `generate_structured` itself, so
+its default streaming is what is tested. No test reaches the provider: every request is answered
+by httpx's mock transport."""
 
 import json
 from typing import Any
 
 import httpx
-import httpx2
 import pytest
 from pydantic import BaseModel, ValidationError
 
@@ -39,17 +36,16 @@ SSE_HEADERS = {"content-type": "text/event-stream"}
 
 
 @pytest.fixture(autouse=True)
-def placeholder_keys(monkeypatch: pytest.MonkeyPatch) -> None:
+def placeholder_key(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
 
 
 def event_stream(events: list[dict[str, Any]]) -> str:
-    """Server-sent events as both providers send them: each event's type, then its JSON."""
+    """Server-sent events as the provider sends them: each event's type, then its JSON."""
     return "".join(f"event: {event['type']}\ndata: {json.dumps(event)}\n\n" for event in events)
 
 
-def streams(request: httpx.Request | httpx2.Request) -> bool:
+def streams(request: httpx.Request) -> bool:
     return bool(json.loads(request.content).get("stream"))
 
 
@@ -149,91 +145,3 @@ async def test_an_openai_reply_cut_off_without_streaming_is_a_structured_output_
         )
     assert (caught.value.stop_reason, caught.value.truncated) == (None, False)
     assert isinstance(caught.value.__cause__, ValidationError)
-
-
-# --- Anthropic, Messages API ----------------------------------------------------------------------
-
-
-def anthropic_usage(output_tokens: int) -> dict[str, Any]:
-    return {
-        "input_tokens": INPUT_TOKENS,
-        "output_tokens": output_tokens,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 0,
-    }
-
-
-def anthropic_cut_off(request: httpx2.Request) -> httpx2.Response:
-    """A Messages API reply stopped at max_tokens partway through its JSON, streamed or whole as
-    the request asks."""
-    assert request.url.path.endswith("/messages")
-    message = {
-        "id": "msg_cut",
-        "type": "message",
-        "role": "assistant",
-        "model": model_id(ModelTier.small, backup=True),
-        "content": [{"type": "text", "text": CUT_OFF_JSON}],
-        "stop_reason": "max_tokens",
-        "stop_sequence": None,
-        "usage": anthropic_usage(OUTPUT_TOKENS),
-    }
-    if not streams(request):
-        return httpx2.Response(200, json=message)
-    half = len(CUT_OFF_JSON) // 2
-    started = {**message, "content": [], "stop_reason": None, "usage": anthropic_usage(1)}
-    events = event_stream(
-        [
-            {"type": "message_start", "message": started},
-            {
-                "type": "content_block_start",
-                "index": 0,
-                "content_block": {"type": "text", "text": ""},
-            },
-            *(
-                {
-                    "type": "content_block_delta",
-                    "index": 0,
-                    "delta": {"type": "text_delta", "text": text},
-                }
-                for text in (CUT_OFF_JSON[:half], CUT_OFF_JSON[half:])
-            ),
-            {"type": "content_block_stop", "index": 0},
-            # The final usage is cumulative, input included; LangChain reads it from here.
-            {
-                "type": "message_delta",
-                "delta": {"stop_reason": "max_tokens", "stop_sequence": None},
-                "usage": anthropic_usage(OUTPUT_TOKENS),
-            },
-            {"type": "message_stop"},
-        ]
-    )
-    return httpx2.Response(200, headers=SSE_HEADERS, text=events)
-
-
-@pytest.fixture
-def anthropic_transport(monkeypatch: pytest.MonkeyPatch) -> None:
-    """ChatAnthropic takes no client of ours: its async http client comes from this factory."""
-
-    def mocked(*, base_url: str | None, **kwargs: Any) -> httpx2.AsyncClient:
-        return httpx2.AsyncClient(
-            base_url=base_url or "https://api.anthropic.com",
-            transport=httpx2.MockTransport(anthropic_cut_off),
-        )
-
-    monkeypatch.setattr(
-        "langchain_anthropic.chat_models._get_default_async_httpx_client", mocked
-    )
-
-
-@pytest.mark.usefixtures("anthropic_transport")
-@pytest.mark.parametrize("stream", [True, False], ids=["streamed", "unstreamed"])
-async def test_an_anthropic_reply_cut_off_with_repairable_json_is_truncated(stream: bool):
-    # The fixture holds what the guard is for: JSON that validates once its string and object
-    # are closed, as LangChain's partial-JSON parser closes them.
-    assert Answer.model_validate(json.loads(CUT_OFF_JSON + '"}'))
-    with tracked_calls() as log, pytest.raises(StructuredOutputError) as caught:
-        await generate_structured("system", "user", Answer, backup=True, stream=stream)
-    assert (caught.value.stop_reason, caught.value.truncated) == ("max_tokens", True)
-    (usage,) = log
-    assert (usage.input_tokens, usage.output_tokens) == (INPUT_TOKENS, OUTPUT_TOKENS)
-    assert usage.cost_usd > 0

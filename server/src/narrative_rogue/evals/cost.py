@@ -91,7 +91,7 @@ def arbiter_input_tokens(encounter: Encounter) -> int:
 ARBITER_VISIBLE_TOKENS = 2000
 # The grader's visible verdict. Assumption.
 GRADER_VISIBLE_TOKENS = 300
-# Reasoning (thinking) tokens per call by provider and effort, billed as output on both providers.
+# Reasoning (thinking) tokens per call by provider and effort, billed as output.
 REASONING_TOKENS: Mapping[tuple[Provider, str], int] = MappingProxyType(
     {
         # Assumption, with no source.
@@ -99,9 +99,6 @@ REASONING_TOKENS: Mapping[tuple[Provider, str], int] = MappingProxyType(
         # Assumptions: the arbiter-models brief's inferred figures.
         (Provider.openai, "medium"): 400,
         (Provider.openai, "high"): 900,
-        (Provider.anthropic, "low"): 1000,
-        (Provider.anthropic, "medium"): 1750,
-        (Provider.anthropic, "high"): 3750,
     }
 )
 

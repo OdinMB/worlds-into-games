@@ -102,7 +102,6 @@ def write_meta(
                 "model": arm.model,
                 "role": arm.role,
                 "tier": arm.tier.value,
-                "backup": arm.backup,
                 "effort": arm.effort,
             }
             for arm in arms

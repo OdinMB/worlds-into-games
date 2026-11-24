@@ -6,12 +6,14 @@ From a scored run (`evals.scoring`), its gate table (`evals.gate_table`), its `m
 cap) and, when the run had a grader, its records. In order: the recommended arm (the cheapest
 passing candidate) or that no arm passes every gate; the gate table, a reference arm marked as no
 candidate, and each gate's detail (gate 2's counts the steady cases, for the owner tuning
-`STEADY_CASE_SHARE`, names the grave swings, and counts the cases steady per turn, a figure that
-gates nothing); the ranking; accuracy per category, then per arm each case's expectation and modal
-kinds turn by turn, each turn's agreement and whether every turn was steady (reported only), its
-modal kinds over the encounter in any order and their agreement, whether it was steady by them
-(gate 2), its calls accepted in some order of the turns (gate 1) and on every turn as they fell
-(reported only), and whether it hit; correction and clamp counts by kind, with the merges that
+`STEADY_CASE_SHARE`, names the grave swings, and counts the cases steady by kinds alone and per
+turn, figures that gate nothing); the ranking; accuracy per category, then per arm each case's
+expectation and modal kinds turn by turn, each turn's agreement and whether every turn was steady
+(reported only), its modal kinds over the encounter in any order and whether it was steady by
+them alone (reported only), its modal outcome under the owner's one-gain slack, its agreement and
+whether it was steady by it (gate 2), its calls accepted in some order of the turns (gate 1) and
+on every turn as they fell (reported only), and whether it hit; correction and clamp counts by
+kind, with the merges that
 repair nothing on a line of their own; latency; output length, the suggested cap
 and the calls cut off at the cap; the cost (the prices used, each arm's actual spend beside its
 projection, the mean per encounter, per game run and per full run, the grader's spend, the total,
@@ -139,6 +141,17 @@ def _encounter_modal(case: CaseScore) -> str:
     return "-"
 
 
+def _outcome(case: CaseScore) -> str:
+    """A case's modal outcome with its typical goods, every tied one in a tie, or `-` without an
+    ok call."""
+    if case.modal_outcome is not None:
+        typical = " or ".join(map(str, case.typical_goods))
+        return f"{case.modal_outcome.label} (typically {typical} good)"
+    if case.top_outcomes:
+        return "tie: " + " / ".join(outcome.label for outcome in case.top_outcomes)
+    return "-"
+
+
 def _accepted(case: CaseScore) -> str:
     """The calls accepted in some order of the turns, over the answered calls (ok and failed)."""
     return f"{case.accepted}/{case.ok + case.failed}"
@@ -243,26 +256,29 @@ def _cases(arm: ArmScores) -> str:
     """One arm's cases: what each expects turn by turn, its modal kinds and their agreement (the
     modal kind's share of the answered calls) turn by turn, whether every turn was steady and its
     calls accepted on every turn as they fell, which gate nothing; its modal kinds over the
-    encounter in any order, their agreement, and whether it was steady by them, which gate 2
-    judges; its calls accepted in some order of the turns over those answered, and whether it
-    hit, which gate 1 judges."""
+    encounter in any order and whether it was steady by them alone, which gate nothing; its modal
+    outcome under the owner's one-gain slack, its agreement and whether it was steady by it, which
+    gate 2 judges; its calls accepted in some order of the turns over those answered, and whether
+    it hit, which gate 1 judges."""
     headers = [
         "Case", "Category", "Expected (turn 1 / 2 / 3)", "Modal kinds per turn",
         "Agreement per turn", "Steady per turn (reported, not gating)",
         "Accepted per turn (reported, not gating)", "Modal kinds over the encounter",
-        "Agreement", "Steady", "Accepted", "Hit",
+        "Steady by kinds alone (reported, not gating)", "Modal outcome", "Agreement", "Steady",
+        "Accepted", "Hit",
     ]
     rows = [
         [case.case, case.category, _expected(case.expect), _per_turn(map(_modal, case.turns)),
          _per_turn(map(_agreement, case.turns)), _yes(case.steady_per_turn),
-         _accepted_per_turn(case), _encounter_modal(case), _agreement(case), _yes(case.steady),
-         _accepted(case), _yes(case.hit)]
+         _accepted_per_turn(case), _encounter_modal(case), _yes(case.steady_strict),
+         _outcome(case), _agreement(case), _yes(case.steady), _accepted(case), _yes(case.hit)]
         for case in arm.cases
     ]
     return (
-        f"### Cases, {arm.arm}\n\nSteady (gate 2): one set of kinds over the encounter, in any "
-        "order, in enough of the answered calls. Accepted (gate 1): the picks fit the turns' "
-        "expectations in some order. The per-turn figures are reported only.\n\n"
+        f"### Cases, {arm.arm}\n\nSteady (gate 2): one outcome over the encounter in enough of "
+        "the answered calls, where calls with the same losses and gains one apart end the same "
+        "way. Accepted (gate 1): the picks fit the turns' expectations in some order. The "
+        "per-turn figures and steadiness by kinds alone are reported only.\n\n"
         + _table(headers, rows)
     )
 

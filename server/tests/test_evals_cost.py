@@ -38,14 +38,12 @@ from tests.arbiter_support import fixture_content
 
 CASES = Path(__file__).parent / "fixtures" / "cases"
 LUNA = {"input": 1.0, "cache_read": 0.1, "cache_write": 1.25, "output": 10.0}
-HAIKU = {"input": 2.0, "cache_read": 0.2, "cache_write": 2.5, "output": 20.0}
 SOL = {"input": 3.0, "cache_read": 0.3, "cache_write": 3.75, "output": 30.0}
 
 
 @pytest.fixture
 def prices(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(COST_PER_MILLION, "gpt-6-luna", LUNA)
-    monkeypatch.setitem(COST_PER_MILLION, "claude-haiku-5-5", HAIKU)
     monkeypatch.setitem(COST_PER_MILLION, "gpt-6-sol", SOL)
 
 
@@ -93,15 +91,15 @@ def test_the_projection_multiplies_calls_by_tokens_at_each_models_price() -> Non
     selected = cases()
     calls, input_tokens = planned_input(selected, repeats=5, reword_repeats=3)
     assert any(not case.scored for case in selected) and any(case.scored for case in selected)
-    arms = [ARMS["luna-low"], ARMS["haiku-high"]]
+    arms = [ARMS["luna-low"], ARMS["sol-medium"]]
 
     projection = project_run_cost(
         arms, selected, fixture_content(), repeats=5, reword_repeats=3
     )
 
-    assert [line.name for line in projection.arms] == ["luna-low", "haiku-high"]
+    assert [line.name for line in projection.arms] == ["luna-low", "sol-medium"]
     assert projection.grader is None
-    for line, arm, price in zip(projection.arms, arms, (LUNA, HAIKU), strict=True):
+    for line, arm, price in zip(projection.arms, arms, (LUNA, SOL), strict=True):
         output = ARBITER_VISIBLE_TOKENS + REASONING_TOKENS[(arm.provider, arm.effort)]
         expected = (input_tokens * price["input"] + calls * output * price["output"]) / 1e6
         assert line.model == arm.model
@@ -158,7 +156,7 @@ def test_the_grader_line_is_priced_at_its_own_effort_and_counted_in_the_total() 
 
 @pytest.mark.usefixtures("prices")
 def test_an_effort_with_no_assumption_needs_a_measurement() -> None:
-    unassumed = Arm("luna-max", ModelTier.small, False, "max", "candidate")
+    unassumed = Arm("luna-max", ModelTier.small, "max", "candidate")
     with pytest.raises(ValueError, match="max"):
         project_run_cost([unassumed], cases(), fixture_content(), repeats=1, reword_repeats=1)
     measured = project_run_cost(

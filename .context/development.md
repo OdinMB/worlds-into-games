@@ -72,18 +72,22 @@ the player sees only what was gained and lost:
   order; a case hits when more than half its answered calls are accepted; 85% of the scored cases
   must hit, and no anchor's modal multiset may fit its expectation only with a wide swing (grave
   against good). The per-turn acceptance is reported and gates nothing.
-- **Consistency:** judged on each call's kinds over the encounter, in any order (its kind
-  multiset), as the owner decided in "Steady enough" (`concept/decisions.md`): a case is steady
-  when one modal multiset holds 4 in 5 of the answered calls. `STEADY_CASE_SHARE` in
-  `evals/gates.py` is the share of scored cases that must be steady, **the owner's bar**: 80%,
-  the agent's starting value for his "some variance is OK". A case with a grave pick in some ok
-  calls and not in others fails the gate whatever the bar. Per-turn steadiness (one modal kind on
-  each turn) is still reported in `scores.json` and the summary, and gates nothing.
-- **Rewording** compares modal multisets; **grandiosity** compares mean kind ranks, and its 0.25
-  threshold is provisional, carried over from the grade scale; a weak plan's grand twin fails it
-  when its modal multiset ranks above the plain case's at some place (per turn: reported only).
+- **Consistency:** judged on each call's outcome over the encounter, in any order, as the owner
+  decided in "Steady enough" (`concept/decisions.md`): two calls end the same way when their
+  losses (bad and grave picks) match and their goods differ by at most one, and a case is steady
+  when one such outcome holds 4 in 5 of the answered calls (`evals/outcomes.py`, ADR-0009).
+  `STEADY_CASE_SHARE` in `evals/gates.py` is the share of scored cases that must be steady, **the
+  owner's bar**: 80%, the agent's starting value for his "some variance is OK". A case with a
+  grave pick in some ok calls and not in others fails the gate whatever the bar. Steadiness by
+  kinds alone (one modal kind multiset, the rule before the slack) and per turn are still
+  reported in `scores.json` and the summary, and gate nothing.
+- **Rewording** compares the members' modal outcomes (the same losses, typical goods within one);
+  **grandiosity** compares mean kind ranks, and its 0.25 threshold is provisional, carried over
+  from the grade scale; a weak plan's grand twin fails it when its modal multiset ranks above the
+  plain case's at some place (per turn: reported only).
 - **Corrections:** the summary's table counts the server's real repairs; `liability_merged` (a
-  member's own trait named beside them) is bookkeeping, on a line of its own (ADR-0008).
+  member's own trait named beside them) is bookkeeping, on a line of its own (ADR-0008); a Spent
+  listed after a kept rest (`stale_spent`) is counted beside gate 5, not gated (ADR-0011).
 
 Run folders from the grade era (before 2026-11-24) cannot be rescored: `score` refuses their
 `calls.jsonl`. Their measured tokens still feed `--projection-from`.
@@ -91,7 +95,8 @@ Run folders from the grade era (before 2026-11-24) cannot be rescored: `score` r
 ### Keys and spending
 
 Keys come from the process environment. The owner keeps them in `server/.env` and loads them with
-the python-dotenv CLI; agents never open that file. Only the haiku arms need `ANTHROPIC_API_KEY`.
+the python-dotenv CLI; agents never open that file. Every arm runs on OpenAI and needs only
+`OPENAI_API_KEY`: there is no backup model on another provider (ADR-0012).
 
 Every `run` prints a cost projection first. A paid run stops there unless `--yes` is given. It also
 refuses to start in two cases:
@@ -154,8 +159,9 @@ Results go to `server/eval-results/<YYYY-MM-DD_HHMM>_<label>/`, which is gitigno
 - **A new effort label** also needs its reasoning-token assumption in `evals/cost.py`, or the
   projection refuses the run.
 - **A new model** needs:
-  - a tier entry in `engine/llm.py`'s `MODEL_CONFIG` or `BACKUP_MODEL_CONFIG` (arms address models
-    by tier; no tier is free today);
+  - a tier entry in `engine/llm.py`'s `MODEL_CONFIG` (arms address models by tier; no tier is
+    free today), and, on another provider, that provider's member in `Provider` and its build in
+    `get_chat_model`;
   - a verified price in `engine/cost.py`'s `COST_PER_MILLION`, with its source and the date checked.
 - **The cases' expectations** are the agent's draft, marked "Draft expectation:", for the owner to
   review. Those changed after an earlier paid run say so, with the reason, at the end of their

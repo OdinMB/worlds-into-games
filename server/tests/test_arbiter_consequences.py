@@ -211,6 +211,51 @@ def test_a_pick_that_needs_the_ask_stands_only_when_the_recorded_ask_agrees(
     assert corrections == ([] if stands else [("invalid_consequence", at(index))])
 
 
+def needing_the_ask_met_on_its_turn(encounter: Encounter) -> Encounter:
+    """The encounter with its grave entry `TAKEN` earned only on a turn whose ask is met."""
+    forbids = encounter.forbids
+    entries = tuple(
+        entry.model_copy(update={"ask": "met-this-turn"}) if entry.id == TAKEN else entry
+        for entry in forbids.consequences
+    )
+    return encounter.model_copy(
+        update={"forbids": forbids.model_copy(update={"consequences": entries})}
+    )
+
+
+GRAVE_NEEDS_THE_ASK = needing_the_ask_met_on_its_turn(PAIR)
+
+
+def crossing_turn(ask: str) -> dict[str, Any]:
+    """Idris's crossing and the grave pick it licenses, on a turn whose ask is `ask`."""
+    return judged(TAKEN, "idris", fired=crossing("idris"), ask=ask)
+
+
+@pytest.mark.parametrize(
+    ("turns", "stands"),
+    [
+        pytest.param(
+            [judged(ask="met"), crossing_turn("met"), judged(ask="met")], True,
+            id="on-a-turn-whose-ask-is-met",
+        ),
+        pytest.param([judged(), crossing_turn("unmet"), judged()], False, id="ask-never-met"),
+        # The moved-back exception a good that needs the ask met has is not this entry's: its
+        # crossing needs what the ask's meeting brings, on its own turn.
+        pytest.param(
+            [judged(), crossing_turn("unmet"), judged(LULLED, "idris", ask="met")], False,
+            id="before-a-picked-last-turn-whose-ask-is-met",
+        ),
+    ],
+)
+def test_a_grave_pick_that_needs_the_ask_met_stands_only_on_a_turn_whose_ask_is_met(
+    turns: list[dict[str, Any]], stands: bool
+) -> None:
+    result, corrections, episode = clamped(GRAVE_NEEDS_THE_ASK, *turns)
+    assert result[1] == ((TAKEN, "idris") if stands else (None, None))
+    assert corrections == ([] if stands else [("invalid_consequence", at(1))])
+    assert members_lost(GRAVE_NEEDS_THE_ASK, episode) == (("idris",) if stands else ())
+
+
 def test_a_grave_lost_takes_a_member_without_a_wound_to_lost() -> None:
     _, corrections, episode = clamped(PAIR, judged(), judged(), grave(TAKEN, "tariq"))
     assert corrections == []
@@ -394,9 +439,11 @@ def test_spent_after_a_rest_on_its_member_is_dropped_but_not_in_the_rests_own_tu
         [("idris", "idris-work-song")],
         [],
     ]
+    # A Spent the story kept after the rest ended it is a stale one, counted apart from the
+    # inventions: the 17:01 luna-low run's three such drops moved no pick.
     assert corrections == [
-        ("invented_liability", "judgement.turns[1].fired[0]"),
-        ("invented_liability", "judgement.turns[2].fired[0]"),
+        ("stale_spent", "judgement.turns[1].fired[0]"),
+        ("stale_spent", "judgement.turns[2].fired[0]"),
     ]
 
 
@@ -431,7 +478,7 @@ def test_spent_after_a_rest_cannot_bring_a_grave_consequence() -> None:
     assert result == [(LULLED, "idris"), (None, None), (None, None)]
     assert corrections == [
         ("grave_without_cause", at(1)),
-        ("invented_liability", "judgement.turns[1].fired[0]"),
+        ("stale_spent", "judgement.turns[1].fired[0]"),
     ]
 
 

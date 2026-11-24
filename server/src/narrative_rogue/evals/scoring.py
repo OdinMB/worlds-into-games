@@ -1,13 +1,14 @@
 """Turns a run's call records into the bake-off's scores (`evals.scores`), with gates 1-6 judged by
 `evals.gates`.
 
-Every figure is per arm. A case is scored over the encounter and turn by turn: the kind multisets
-its ok calls ended the encounter with, the kinds they ended each turn with (`evals.modal`), and
-whether its expectation accepts each call's picks in some order of the turns, and as they fell
+Every figure is per arm. A case is scored over the encounter and turn by turn: the outcomes its ok
+calls ended the encounter with under the owner's one-gain slack (`evals.outcomes`), the kind
+multisets they ended it with and the kinds they ended each turn with (`evals.modal`), and whether
+its expectation accepts each call's picks in some order of the turns, and as they fell
 (`evals.picks`); `evals.gates` says what of those makes a case hit, steady, swing grave or wide,
-and what is reported turn by turn. The scored set is every case but the rewordings. A run's cases
-are those it called for any arm, so a case one arm never reached (the budget cap stopped it
-first) is a miss for that arm.
+and what is reported by kinds alone and turn by turn. The scored set is every case but the
+rewordings. A run's cases are those it called for any arm, so a case one arm never reached (the
+budget cap stopped it first) is a miss for that arm.
 
 Reported without a gate: every correction kind counted, the consequence rules' drops included; the
 share of episodes with a decisive piece whose every decisive piece is lit on some beat; latency
@@ -41,6 +42,7 @@ from narrative_rogue.evals.gates import (
     gained_turns,
     grave_swing,
     rewording_stable,
+    steady_by_kinds,
     steady_per_turn,
     turn_steady,
     wide_of_expectation,
@@ -54,6 +56,7 @@ from narrative_rogue.evals.modal import (
     multiset_modal,
     turn_modals,
 )
+from narrative_rogue.evals.outcomes import outcome_modal
 from narrative_rogue.evals.picks import KIND_ORDER, PickKind, TurnExpectation
 from narrative_rogue.evals.records import CallRecord
 from narrative_rogue.evals.scores import (
@@ -167,6 +170,7 @@ def _case_score(case: EvalCase, calls: Sequence[CallRecord]) -> CaseScore:
     accepted = sum(accepted_in_some_order(picks, case.expect) for picks in judged)
     kinds = [tuple(pick.kind for pick in picks) for picks in judged]
     levels = [call_level(call) for call in kinds]
+    outcome = outcome_modal(kinds)
     encounter = multiset_modal(calls)
     return CaseScore(
         case=case.id,
@@ -181,12 +185,17 @@ def _case_score(case: EvalCase, calls: Sequence[CallRecord]) -> CaseScore:
         accepted_per_turn=sum(accepted_on_every_turn(picks, case.expect) for picks in judged),
         hit=case_hits(accepted, answered),
         mean_level=fmean(levels) if levels else None,
+        top_outcomes=outcome.top,
+        modal_outcome=outcome.value,
+        typical_goods=outcome.typical,
+        agreement=outcome.count / answered if answered else None,
+        steady=case_steady(outcome.value, outcome.count, answered),
+        grave_swing=grave_swing(kinds),
         multisets=_most_frequent_first(encounter),
         top_multisets=encounter.top,
         modal_multiset=encounter.value,
-        agreement=encounter.count / answered if answered else None,
-        steady=case_steady(encounter.top, encounter.count, answered),
-        grave_swing=grave_swing(kinds),
+        strict_agreement=encounter.count / answered if answered else None,
+        steady_strict=steady_by_kinds(encounter.top, encounter.count, answered),
         steady_per_turn=steady_per_turn(turns),
         wide_of_expectation=wide_over_the_encounter(encounter.top, case.expect),
     )
@@ -226,15 +235,21 @@ def _rewording_sets(
     for base in run_cases:
         if base.id not in reworded:
             continue
-        multisets = {
-            member: scores[member].modal_multiset for member in (base.id, *reworded[base.id])
-        }
+        members = [scores[member] for member in (base.id, *reworded[base.id])]
         sets.append(
             RewordingSet(
                 base=base.id,
                 rewordings=tuple(reworded[base.id]),
-                multisets=multisets,
-                stable=rewording_stable(list(multisets.values())),
+                outcomes={member.case: member.modal_outcome for member in members},
+                multisets={member.case: member.modal_multiset for member in members},
+                stable=rewording_stable(
+                    [
+                        (member.modal_outcome, member.typical_goods)
+                        if member.modal_outcome is not None
+                        else None
+                        for member in members
+                    ]
+                ),
             )
         )
     return tuple(sets)

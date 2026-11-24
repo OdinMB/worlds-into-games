@@ -178,8 +178,8 @@ async def run_bakeoff(
 def check_keys(arms: Sequence[Arm]) -> None:
     """Build each arm's model once, without calling it, so a missing key fails before any call
     (`MissingApiKeyError`)."""
-    for tier, backup in dict.fromkeys((arm.tier, arm.backup) for arm in arms):
-        get_chat_model(tier, backup=backup)
+    for tier in dict.fromkeys(arm.tier for arm in arms):
+        get_chat_model(tier)
 
 
 @dataclass
@@ -234,7 +234,6 @@ class _Run:
                     encounter,
                     chat_model=model,
                     tier=planned.arm.tier,
-                    backup=planned.arm.backup,
                     effort=planned.arm.effort,
                     measure_stream=self.measure_stream,
                 )

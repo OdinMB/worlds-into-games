@@ -117,3 +117,24 @@ def test_after_any_picks_the_server_kept_the_fake_holds_legal_exactly_what_it_wo
         compared, frontier = frontier, reached
     # The last round compared histories of two kept picks, so the rules had picks to read.
     assert compared and all(len(kept) == 2 for kept in compared)
+
+
+def test_a_grave_that_needs_the_ask_met_on_its_turn_is_legal_only_once_the_fake_met_it() -> None:
+    # The fake plans the ask met from its first good on, and writes that turn's ask as met; a
+    # grave pick is no good, so its own turn's ask is met only when an earlier good met it.
+    plain = listed_dune("idris", "tariq")
+    forbids = plain.forbids
+    taken = "singing-dune-whistler-taken"
+    entries = tuple(
+        entry.model_copy(update={"ask": "met-this-turn"}) if entry.id == taken else entry
+        for entry in forbids.consequences
+    )
+    encounter = plain.model_copy(
+        update={"forbids": forbids.model_copy(update={"consequences": entries})}
+    )
+    grave = next(entry for entry in encounter.consequences if entry.id == taken)
+    good = next(entry for entry in encounter.consequences if entry.severity == "good")
+    ledger = PickLedger(encounter)
+    assert ledger.targets(grave) == ()
+    ledger.keep(FakePick(entry=good, target=ledger.targets(good)[0]))
+    assert ledger.targets(grave) == ("idris", "tariq")

@@ -268,12 +268,13 @@ The road is caravan labour, trade and debt. Spirits are only ever "the unseen"."
 # "Only the loadout acts" and "A touched weakness always fires", what a turn ends with his
 # "Consequences per step, no grade", and where the ask stands his "A demand is met or not"
 # (concept/decisions.md).
-# DRAFT for the owner's review: the agent's wording, revised after each paid bake-off; the latest
-# revision (after the 2026-11-24 15:33 luna-low run's grading) made an ask with several parts met
+# DRAFT for the owner's review: the agent's wording, revised after each paid bake-off; the
+# revision after the 2026-11-24 15:33 luna-low run's grading made an ask with several parts met
 # only in full, kept Watch from inviting or speaking unless a cost, the rite or a custom leads,
 # kept a cost from shutting out a guest in the light, and made a spoken want need a piece that
 # leads to it, with a case, since that run spoke one in every repeat of a case whose pieces lead
-# nobody to. The owner has not settled them.
+# nobody to. The owner has not settled them. Round 4 (after the 17:01 run) states his own word that
+# a place's fixtures are there to use, where the line had said there was no rope or tool at all.
 JUDGING_RULES = f"""\
 - The rolled truth is real. Reason from each part's why.
 - The crew do not know the rolled truth; they know only what their beliefs say.
@@ -299,8 +300,10 @@ they want.
 the gates, doors and flaps the scene has, with the guest inside.
 - A tool the ask names can be replaced by any committed piece that does its job here, judged by \
 the ask's why.
-- The crew have only what the forward members carry. The cargo, the caravan's stores and the \
-back row's gear are out of reach: there is no other water, salt, food, rope or tool.
+- The crew have only what the forward members carry, and what the place itself holds. The cargo, \
+the caravan's stores and the back row's gear are out of reach: the caravan has no other water, \
+salt, food, rope or tool. A place's own fixtures, where the scene gives them, are there to use: \
+a well's ropes and bucket, a door, a fire.
 - Never add an event, a person or a thing to the scene to make a cost fire or an ask be met.
 - A cost fires every time the scene, as the encounter gives it, plainly touches it, and it acts \
 only through what its member is and carries: a cost that puts iron on things fires only through \

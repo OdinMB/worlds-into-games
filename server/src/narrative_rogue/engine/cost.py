@@ -27,9 +27,9 @@ __all__ = [
 
 # USD per million tokens, standard tier, from official list prices only. A model without a
 # verified price stays out: it is costed at 0.0 and can never run paid (is_priced). `input`
-# is the uncached rate. Reasoning and thinking tokens are billed as output on both providers
-# and are already inside LangChain's output_tokens. A prompt beyond an entry's scope is billed
-# at a higher rate than this table holds.
+# is the uncached rate. Reasoning and thinking tokens are billed as output and are already
+# inside LangChain's output_tokens. A prompt beyond an entry's scope is billed at a higher rate
+# than this table holds.
 COST_PER_MILLION: dict[str, dict[str, float]] = {
     # https://developers.openai.com/api/docs/pricing, checked 2026-11-23. Prompts up to 272K
     # input tokens; cache_write is the default 30-minute write tier.
@@ -37,14 +37,6 @@ COST_PER_MILLION: dict[str, dict[str, float]] = {
     # https://developers.openai.com/api/docs/pricing, checked 2026-11-23. Prompts up to 272K
     # input tokens; cache_write is the default 30-minute write tier.
     "gpt-6-sol": {"input": 2.00, "cache_read": 0.20, "cache_write": 2.50, "output": 10.00},
-    # https://platform.claude.com/docs/en/about-claude/pricing, checked 2026-11-23. Prompts up
-    # to 100K tokens; cache_write is the 5-minute cache write.
-    "claude-haiku-5-5": {
-        "input": 0.10,
-        "cache_read": 0.01,
-        "cache_write": 0.125,
-        "output": 0.50,
-    },
 }
 
 
@@ -61,8 +53,8 @@ def calculate_cost(
     cache_write_tokens: int = 0,
 ) -> float:
     """USD cost of one call. `input_tokens` is the total, cache reads and writes included, as
-    both providers' LangChain usage reports it, so each cached token is charged once, at its
-    cache rate. An unpriced model costs 0.0."""
+    LangChain's usage reports it, so each cached token is charged once, at its cache rate. An
+    unpriced model costs 0.0."""
     pricing = COST_PER_MILLION.get(model)
     if pricing is None:
         return 0.0
@@ -90,9 +82,10 @@ class LLMUsage:
     label: str
 
 
-# langchain_anthropic reports a cache write as `cache_creation`, or, when the API splits it by
-# lifetime, as these two counts with `cache_creation` set to 0. Both are priced at the 5-minute
-# write rate: nothing in this project writes 1-hour cache entries.
+# LangChain reports a cache write as `cache_creation`, or, for a provider that splits it by
+# lifetime (langchain_anthropic does), as these two counts with `cache_creation` set to 0. Both
+# are priced at the 5-minute write rate: nothing in this project writes 1-hour cache entries.
+# Kept so another provider's usage still reads right; it costs nothing.
 _CACHE_WRITES_BY_LIFETIME = ("ephemeral_5m_input_tokens", "ephemeral_1h_input_tokens")
 
 

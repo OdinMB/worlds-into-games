@@ -67,9 +67,8 @@ asks:
             road ahead with those they made it with.
     - id: stranger-at-the-fire-asks-no-questions
       facts: >-
-        The stranger wants only a place at the fire until dawn, and to be asked nothing at all.
-        The place is given when a forward member invites them to sit. One question put to them by
-        anyone forward, at any time before dawn, breaks it for the whole night.
+        The stranger wants only a place at the fire, and to be asked nothing at all. The place is
+        given when a forward member invites them to sit. A question from anyone forward breaks it.
       why: >-
         A questioned guest is a suspected guest, and the stranger has come to see whether this
         caravan still keeps the old courtesy.
@@ -82,9 +81,9 @@ asks:
           effect: tend-waived
           name: Word of the old courtesy goes ahead, and the next settlement asks no item for Tend.
           when: >-
-            The crew gave the stranger a place at the fire until dawn and asked them nothing at
-            all, because the stranger came to see whether the old courtesy is still kept, and
-            carries word of it to the hosts ahead.
+            From the turn a forward member invites the stranger to sit, with nobody forward having
+            asked them anything, because the stranger came to see whether the old courtesy is
+            still kept, and the welcome itself is the answer they carry to the hosts ahead.
     - id: stranger-at-the-fire-asks-a-watch-kept
       facts: >-
         The stranger wants to sleep, and wants one of the crew to sit awake beside them until first

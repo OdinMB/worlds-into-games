@@ -14,7 +14,7 @@ first deploy.
 - `narrative-rogue`: the client as a static site. It rewrites `/api/*` to the backend's public
   address and everything else to `index.html`; `NODE_VERSION` copies `.node-version`.
 
-Secrets (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `LANGSMITH_API_KEY`) and `LANGSMITH_TRACING` are
+Secrets (`OPENAI_API_KEY`, `LANGSMITH_API_KEY`) and `LANGSMITH_TRACING` are
 `sync: false`: Render asks for them once, when the blueprint is first created. A variable added to
 the blueprint later is set by hand on the service's Environment page.
 

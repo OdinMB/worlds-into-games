@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict
 
 from narrative_rogue.evals.arms import ArmRole
 from narrative_rogue.evals.cases import Category, ProbeRole
+from narrative_rogue.evals.outcomes import Outcome
 from narrative_rogue.evals.picks import PickKind
 
 __all__ = [
@@ -79,14 +80,21 @@ class CaseScore(_Score):
     turn as the picks fell, is reported and gates nothing. `mean_level` is the mean over the ok
     calls of each call's mean kind rank.
 
-    Over the encounter, the turns forgotten: `multisets` counts the kind multisets the ok calls
-    gave, most frequent first; `top_multisets` holds the most frequent, several in a tie, and
-    `modal_multiset` the modal one when there is exactly one. `agreement`, which gate 2 judges by,
-    is the most frequent multiset's count over every call that reached the model. The case is
-    `steady` when a single modal multiset holds enough of those, and has a `grave_swing` when
-    some of its ok calls hold a grave pick and others none. `steady_per_turn`, every turn steady,
-    is reported and gates nothing. It is `wide_of_expectation` when a top multiset fits the
-    expectation in no order without a wide swing (`evals.gates`)."""
+    Over the encounter, the turns forgotten, under the owner's one-gain slack (`evals.outcomes`),
+    which gates 2 and 3 judge by: `top_outcomes` holds the outcomes holding the most ok calls,
+    `modal_outcome` the modal one (None in a tie or without an ok call) and `typical_goods` the
+    good counts its calls give most often. `agreement` is the most ok calls one outcome holds,
+    over every call that reached the model. The case is `steady` when its modal outcome holds
+    enough of those, and has a `grave_swing` when some of its ok calls hold a grave pick and
+    others none.
+
+    By kinds alone: `multisets` counts the kind multisets the ok calls gave, most frequent first;
+    `top_multisets` holds the most frequent, several in a tie, and `modal_multiset` the modal one
+    when there is exactly one; gates 1 and 4 read them. `strict_agreement` is the most frequent
+    multiset's count over the answered calls, and `steady_strict` a single modal multiset holding
+    enough of them, the figure gate 2 judged by before the slack: reported, gating nothing, as is
+    `steady_per_turn`, every turn steady. The case is `wide_of_expectation` when a top multiset
+    fits the expectation in no order without a wide swing (`evals.gates`)."""
 
     case: str
     category: Category
@@ -100,22 +108,29 @@ class CaseScore(_Score):
     accepted_per_turn: int
     hit: bool
     mean_level: float | None
-    multisets: tuple[MultisetCount, ...]
-    top_multisets: tuple[tuple[PickKind, ...], ...]
-    modal_multiset: tuple[PickKind, ...] | None
+    top_outcomes: tuple[Outcome, ...]
+    modal_outcome: Outcome | None
+    typical_goods: tuple[int, ...]
     agreement: float | None
     steady: bool
     grave_swing: bool
+    multisets: tuple[MultisetCount, ...]
+    top_multisets: tuple[tuple[PickKind, ...], ...]
+    modal_multiset: tuple[PickKind, ...] | None
+    strict_agreement: float | None
+    steady_strict: bool
     steady_per_turn: bool
     wide_of_expectation: bool
 
 
 class RewordingSet(_Score):
-    """A base case and its rewordings, with each one's modal kind multiset (None for a tie or no
-    ok call); stable when they all share one."""
+    """A base case and its rewordings, with each one's modal outcome and, reported only, its
+    modal kind multiset (None for a tie or no ok call); stable when their modal outcomes agree:
+    the same losses and typical goods within one (`evals.outcomes`)."""
 
     base: str
     rewordings: tuple[str, ...]
+    outcomes: dict[str, Outcome | None]
     multisets: dict[str, tuple[PickKind, ...] | None]
     stable: bool
 

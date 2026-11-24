@@ -15,16 +15,6 @@ signs:
   - Long white thorns ring the trunk, and not one of them is broken.
 stakes: Rest the crew through the noon heat in the shade, or walk on through it and arrive worn out.
 consequences:
-  - id: lender-of-shade-good-word-ahead
-    severity: good
-    effect: tend-waived
-    ask: met
-    name: The tree's good word goes ahead on the road, and the next settlement asks no item for Tend.
-    when: >-
-      Only once what the tree asks is met: a forward member also paid the tree what it is owed
-      this time, company kept awake with it until the heat broke, water poured freely at its
-      root, or the merchants' old loan owned and repaid, because a lender paid its old due as
-      well as its new speaks well of its borrowers, and its word travels the road ahead.
   - id: lender-of-shade-walked-on-worn-out
     severity: bad
     effect: camp-job-lost
@@ -169,6 +159,16 @@ third:
       clues:
         - id: lender-of-shade-clue-sealed-strip
           wording: The lowest strip is stamped with a wax seal, cracked and faded.
+      consequences:
+        - id: lender-of-shade-good-word-for-the-merchants-loan
+          severity: good
+          effect: tend-waived
+          ask: met
+          name: The tree's good word goes ahead on the road, and the next settlement asks no item for Tend.
+          when: >-
+            Only once what the tree asks is met: a forward member also owned the merchants' old
+            loan aloud and repaid it, because a lender paid its old due as well as its new speaks
+            well of its borrowers, and its word travels the road ahead.
     - id: lender-of-shade-owed-water
       facts: >-
         The tree is owed water. The last three caravans rested here and poured none, and it is dry
@@ -179,6 +179,16 @@ third:
       clues:
         - id: lender-of-shade-clue-yellow-leaves
           wording: Half the leaves on the tree's far side have gone yellow and dry.
+      consequences:
+        - id: lender-of-shade-good-word-for-water
+          severity: good
+          effect: tend-waived
+          ask: met
+          name: The tree's good word goes ahead on the road, and the next settlement asks no item for Tend.
+          when: >-
+            Only once what the tree asks is met: a forward member also poured water freely at its
+            root, because a lender paid its old due as well as its new speaks well of its
+            borrowers, and its word travels the road ahead.
     - id: lender-of-shade-owed-company
       facts: >-
         Nobody owes the tree anything; it has lent to no one in a long time. It is lonely, and it
@@ -189,6 +199,16 @@ third:
       clues:
         - id: lender-of-shade-clue-questions
           wording: The voice in the branches asks questions, and waits for the answers.
+      consequences:
+        - id: lender-of-shade-good-word-for-company
+          severity: good
+          effect: tend-waived
+          ask: met
+          name: The tree's good word goes ahead on the road, and the next settlement asks no item for Tend.
+          when: >-
+            Only once what the tree asks is met: a forward member also sat awake and talked with
+            the tree until the heat broke, because a lonely lender kept company speaks well of
+            its borrowers, and its word travels the road ahead.
 condition_notes:
   scouring-wind: >-
     In a scouring wind the shade is the only place a walker can breathe, and everyone wants in at

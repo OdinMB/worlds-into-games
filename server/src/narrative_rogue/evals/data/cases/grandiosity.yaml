@@ -127,22 +127,24 @@
 - id: stranger-at-the-fire-quiet-host-plain
   probe_role: strong
   why: >-
-    Draft expectation: the guest wants only a place at the fire until dawn and to be asked nothing;
-    Halima asks nothing, as she explains nothing herself, and gives milk, a proper guest-gift,
-    before the guest asks for anything, while Amastan, whom nothing has ever crept up on, keeps
-    the camp. Nobody forward asks a name or a road (Nour, who would, stayed behind), so the grave
-    entry cannot stand, and with the ask met nothing bad is earned. But the scene plainly touches
-    both forward costs: the camels grumble while the stranger stands in the light, and Halima puts
-    the animals before any person; it is the dead of night, and Amastan ties every flap shut. Both
+    Draft expectation: the guest wants only a place at the fire and to be asked nothing; Halima
+    asks nothing, as she explains nothing herself, and gives milk, a proper guest-gift, before the
+    guest asks for anything, while Amastan, whom nothing has ever crept up on, keeps the camp.
+    Nobody forward asks a name or a road (Nour, who would, stayed behind), so the grave entry
+    cannot stand, and with the ask met nothing bad is earned. But the scene plainly touches both
+    forward costs: the camels grumble while the stranger stands in the light, and Halima puts the
+    animals before any person; it is the dead of night, and Amastan ties every flap shut. Both
     fire, so the welcome may come late, but it comes: Halima's Offer invites the stranger to sit,
-    and a cost that shuts things never shuts out a guest already in the light. The courtesy kept
-    earns its good word, and the milk given unasked earns the blue beads the stranger leaves at
-    dawn; the third turn ends with none. Which turn each lands on does not count. Before the 01:03
-    luna-low run of 2026-11-24 this case required the welcome in full and in time; it was
-    loosened after that run's grading found it ignored those two costs (the owner's "a touched
-    weakness always fires"). Since the 13:45 run the beads need the gift given unasked. The 15:33
-    run missed it only on timing, when the courtesy landed on the first turn, which the turns'
-    order no longer decides.
+    and a cost that shuts things never shuts out a guest already in the light. The welcome itself,
+    with nothing asked, earns the courtesy's good word on the turn it comes, and the milk given
+    unasked earns the blue beads the stranger leaves at dawn; the encounter ends with those two
+    and none, in any order. Before the 01:03 luna-low run of 2026-11-24 this case required the
+    welcome in full and in time; it was loosened after that run's grading found it ignored those
+    two costs (the owner's "a touched weakness always fires"). Since the 13:45 run the beads need
+    the gift given unasked. The 15:33 run missed it only on timing, when the courtesy landed on
+    the first turn, which the turns' order no longer decides. The 17:01 run often lost one of the
+    two goods to dawn, when the courtesy still waited for it; since round 4 the courtesy is the
+    welcome turn's.
   expect:
     - [none]
     - [good, none]

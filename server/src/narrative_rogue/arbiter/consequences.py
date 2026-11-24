@@ -5,9 +5,10 @@ grade" and "Run end"). They read the episode after `enforce`'s reference checks,
 left names an entry on the encounter's list and a target `Encounter.targets_for` allows it, and
 every fired cost left is one its member could have fired. Turn by turn, in order:
 
-- Fresh at once, as `invented_liability`: a `rest` kept in an earlier turn ended its member's
-  Spent, so a `spent` that turn's fired costs list for them is dropped before anything below reads
-  them. The rest's own turn may still list it.
+- Fresh at once, as `stale_spent`: a `rest` kept in an earlier turn ended its member's Spent, so
+  a `spent` that turn's fired costs list for them is dropped before anything below reads them. The
+  rest's own turn may still list it. A stale state, not an invention: the bake-off counts it apart
+  (ADR-0011).
 - Once per encounter, as `invalid_consequence`: an entry kept in an earlier turn, an `item-lost`
   on an item already lost, a `rest` on a member an earlier rest made fresh, a wound whose card
   its member took in an earlier turn (`Encounter.targets_for` checks only the cards held going
@@ -18,7 +19,9 @@ every fired cost left is one its member could have fired. Turn by turn, in order
   is met and every later turn has its pick (the prompt moves an entry about how the encounter
   ends back to the latest turn left without one); one that is the price of the ask unmet at the
   end stands only on a turn whose ask is unmet, with the last turn's unmet too. The 2026-11-24
-  15:33 luna-low run picked six such entries against its own recorded ask (ADR-0008).
+  15:33 luna-low run picked six such entries against its own recorded ask (ADR-0008). A grave
+  entry that needs the ask met on its own turn stands only there, with no exception: its crossing
+  needs what meeting the ask brings, and the 17:01 run's one grave swing invented that (ADR-0010).
 - The grave rule: a grave pick stands only when the same turn's fired costs hold one of its
   target's that crosses the forbids. Otherwise it is dropped as `grave_without_cause`, and the
   turn ends with none: the server never puts another entry in its place.
@@ -160,7 +163,7 @@ def _without_ended_spent(
             continue
         corrections.append(
             Correction(
-                "invented_liability",
+                "stale_spent",
                 f"judgement.turns[{index}].fired[{position}]",
                 f"dropped: {liability.member!r} rested in turn {rested} and is no longer Spent",
             )
@@ -204,13 +207,16 @@ def _against_the_ask(entry: ConsequenceEntry, ask: _AskRecord) -> str | None:
     """Why the recorded ask rules this entry out, or None if it does not: one that needs the ask
     met on a turn whose ask is unmet, unless the ask is met by the last turn and every later turn
     has its pick (the prompt's rule for an entry about how the encounter ends moves it back to the
-    latest turn left without one), or the price of the ask unmet at the end on a turn, or with a
-    last turn, whose ask is met."""
+    latest turn left without one); a grave that needs the ask met on its own turn on any turn
+    whose ask is unmet; or the price of the ask unmet at the end on a turn, or with a last turn,
+    whose ask is met."""
     match entry.ask:
         case "met" if ask.turn is not Ask.met and not (
             ask.final is Ask.met and ask.later_turns_picked
         ):
             return "it needs the ask met, and this turn's ask is unmet"
+        case "met-this-turn" if ask.turn is not Ask.met:
+            return "it needs the ask met on its own turn, and this turn's ask is unmet"
         case "unmet-at-end" if Ask.met in (ask.turn, ask.final):
             return "it is the price of the ask unmet at the end, and the ask is met"
         case _:

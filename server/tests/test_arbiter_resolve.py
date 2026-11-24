@@ -9,7 +9,6 @@ import json
 from typing import Any
 
 import pytest
-from langchain_anthropic import ChatAnthropic
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from langchain_core.messages.ai import UsageMetadata
@@ -275,15 +274,10 @@ async def test_a_refusal_never_falls_back_to_another_model(monkeypatch: pytest.M
 # --- the model it builds --------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(
-    ("backup", "model_class", "cap"),
-    [(False, ChatOpenAI, "max_output_tokens"), (True, ChatAnthropic, "max_tokens")],
-)
 async def test_a_model_built_for_the_call_caps_its_output_and_takes_the_effort(
-    monkeypatch: pytest.MonkeyPatch, backup: bool, model_class: type[BaseChatModel], cap: str
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
     built: list[BaseChatModel] = []
     real_get_chat_model = llm.get_chat_model
 
@@ -292,17 +286,13 @@ async def test_a_model_built_for_the_call_caps_its_output_and_takes_the_effort(
         return scripted()
 
     monkeypatch.setattr(llm, "get_chat_model", build_then_stand_in)
-    await resolve_encounter(PAIR, backup=backup, effort="low")
+    await resolve_encounter(PAIR, effort="low")
     (model,) = built
-    assert isinstance(model, model_class)
-    assert isinstance(model, ChatOpenAI | ChatAnthropic)
-    # What the integration would send: the Responses API's or Anthropic's own cap field.
+    assert isinstance(model, ChatOpenAI)
+    # What the integration would send: the Responses API's own cap field.
     payload = model._get_request_payload([HumanMessage("probe")])
-    assert payload[cap] == ARBITER_MAX_OUTPUT_TOKENS
-    if isinstance(model, ChatAnthropic):
-        assert model.effort == "low"
-    else:
-        assert (model.reasoning or {}).get("effort") == "low"
+    assert payload["max_output_tokens"] == ARBITER_MAX_OUTPUT_TOKENS
+    assert (model.reasoning or {}).get("effort") == "low"
 
 
 @pytest.mark.parametrize("measure_stream", [True, False])

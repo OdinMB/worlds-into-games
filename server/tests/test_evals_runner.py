@@ -375,7 +375,7 @@ async def test_a_paid_run_refuses_an_unpriced_model_before_any_call(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, arm: Arm
 ) -> None:
     # Every arm in the live registry resolves to a model through the engine's own lookup.
-    assert arm.model == model_id(arm.tier, arm.backup)
+    assert arm.model == model_id(arm.tier)
     monkeypatch.delitem(COST_PER_MILLION, arm.model, raising=False)
     # One unpriced arm among priced ones refuses the whole run.
     arms = list(dict.fromkeys([ARMS["luna-low"], arm]))

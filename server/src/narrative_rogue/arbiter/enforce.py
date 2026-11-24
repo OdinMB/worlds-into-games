@@ -4,19 +4,23 @@ The bound schema is static, so the server checks every id and count against the 
 change is one `Correction`, whose `where` is a path into the episode as the model sent it:
 
 - `invented_reference`: a beat whose actor is not a forward member, the challenge or `crew` is
-  dropped; an item the actor cannot use (a member uses what they carry, `crew` what any forward
-  member carries, the challenge nothing), a target that is neither an actor nor a committed
-  piece, a close-up or an item spent on the ask that is not a carried item, an assessed, acted
-  or lit id that stands for no committed piece and a debrief line for someone not forward are
-  cleared or dropped; so is a fired cost's crossing of the forbids when the cost acts through a
-  thing no forward member carries (`arbiter.cost_means`), which the grave rule then reads.
+  dropped; an item the actor cannot use (a member uses what they carry, and, on a turn a cost of
+  theirs other than Spent fired, what another forward member carries, which the cost may take
+  from their hands; `crew` what any forward member carries, the challenge nothing), a target that
+  is neither an actor nor a committed piece, a close-up or an item spent on the ask that is not a
+  carried item, an assessed, acted or lit id that stands for no committed piece and a debrief
+  line for someone not forward are cleared or dropped; so is a fired cost's crossing of the
+  forbids when the cost acts through a thing no forward member carries, or when the line can be
+  crossed only once the ask is met and the turn records it unmet (`arbiter.cost_means`), which
+  the grave rule then reads.
 - `misplaced_id`, which gate 5 does not count: a real id in the wrong form or field. The
   challenge's id in its picture's form (`challenge.<id>`, `challenge.<id>.main`) as a beat's
-  actor or target is replaced by the id itself; the challenge or `crew` assessed, acted or lit
-  as a piece is dropped, being an actor (`arbiter.piece_credit`); a fired cost's source that
-  shortens one of its own member's traits, scars or held wounds, and no other forward member's,
-  is replaced by the real one, and so is a pick that shortens exactly one entry on the list
-  (`arbiter.near_ids`).
+  actor or target is replaced by the id itself; a forward member's own trait, scar or held wound,
+  whole or shortened, as a beat's target is replaced by that member, when exactly one holds it;
+  the challenge or `crew` assessed, acted or lit as a piece is dropped, being an actor
+  (`arbiter.piece_credit`); a fired cost's source that shortens one of its own member's traits,
+  scars or held wounds, and no other forward member's, is replaced by the real one, and so is a
+  pick that shortens exactly one entry on the list (`arbiter.near_ids`).
 - `liability_as_piece`, which gate 5 does not count: a forward member's own trait, scar or held
   wound card, or one of them shortened, assessed, acted or lit as a piece is credited to that
   member, or dropped when several forward members hold it; so is `spent`, credited to the one
@@ -25,7 +29,7 @@ change is one `Correction`, whose `where` is a path into the episode as the mode
   counts apart from every repair (`arbiter.piece_credit`).
 - `invented_liability`: a fired cost whose member is not forward or lacks the source, after the
   source repair above. (A `spent` listed after a kept `rest` on its member is dropped by
-  `arbiter.consequences`, which knows which picks stand.)
+  `arbiter.consequences`, which knows which picks stand, as `stale_spent`.)
 - `invalid_consequence`: a turn's pick, cleared with its target, whose entry is not on the
   encounter's list, or whose target, for an entry on a member or an item, is not one
   `Encounter.targets_for` allows (a missing target included).
@@ -55,10 +59,11 @@ from dataclasses import dataclass
 
 from narrative_rogue.arbiter.consequences import clamp_consequences
 from narrative_rogue.arbiter.corrections import Correction, CorrectionKind
-from narrative_rogue.arbiter.cost_means import missing_means
+from narrative_rogue.arbiter.cost_means import crossing_needs_the_ask, missing_means
 from narrative_rogue.arbiter.encounter import ALL_TURNS, SPENT, Encounter
 from narrative_rogue.arbiter.episode import (
     Aftermath,
+    Ask,
     Beat,
     Episode,
     FiredLiability,
@@ -70,6 +75,7 @@ from narrative_rogue.arbiter.episode import (
 )
 from narrative_rogue.arbiter.near_ids import (
     challenge_in_picture_form,
+    liability_holder,
     shortened_entry,
     shortened_liability,
 )
@@ -102,9 +108,13 @@ def enforce(episode: Episode, encounter: Encounter) -> EnforcedEpisode:
     `EpisodeRejected`."""
     _require_every_turn(episode)
     log = _Log()
+    judgement = _judgement(episode.judgement, encounter, log)
     repaired = Episode(
-        judgement=_judgement(episode.judgement, encounter, log),
-        turns=tuple(_turn(turn, index, encounter, log) for index, turn in enumerate(episode.turns)),
+        judgement=judgement,
+        turns=tuple(
+            _turn(turn, index, encounter, _cost_takers(judgement.turns[index]), log)
+            for index, turn in enumerate(episode.turns)
+        ),
         aftermath=_aftermath(episode.aftermath, encounter, log),
     )
     clamped, clamps = clamp_consequences(repaired if log.corrections else episode, encounter)
@@ -269,7 +279,7 @@ def _turn_judgement(
     return turn.model_copy(
         update={
             "acted": tuple(piece for piece in acted if piece is not None),
-            "fired": _with_means(fired, f"{path}.fired", encounter, log),
+            "fired": _with_means(fired, f"{path}.fired", encounter, turn.ask, log),
             "consequence": consequence,
             "target": target,
         }
@@ -277,28 +287,41 @@ def _turn_judgement(
 
 
 def _with_means(
-    fired: _Indexed[FiredLiability], path: str, encounter: Encounter, log: _Log
+    fired: _Indexed[FiredLiability], path: str, encounter: Encounter, ask: Ask, log: _Log
 ) -> tuple[FiredLiability, ...]:
     """The fired costs, each crossing of the forbids cleared where its cost acts through a thing
-    no forward member carries (`arbiter.cost_means`): that crossing went through an invented
-    thing."""
+    no forward member carries, or where the line can be crossed only once the ask is met and this
+    turn's ask is unmet (`arbiter.cost_means`): that crossing went through an invented thing."""
+    unopened = ask is not Ask.met and crossing_needs_the_ask(encounter)
     checked: list[FiredLiability] = []
     for position, liability in fired:
-        missing = (
-            missing_means(liability.member, liability.source, encounter)
-            if liability.crosses_forbids
-            else ()
-        )
-        if missing:
-            log.add(
-                "invented_reference",
-                f"{path}[{position}].crosses_forbids",
-                f"cleared: {liability.source!r} acts only through {' or '.join(missing)}, and no "
-                f"forward member carries one",
-            )
+        problem = _crossing_problem(liability, encounter, unopened)
+        if problem is not None:
+            log.add("invented_reference", f"{path}[{position}].crosses_forbids", problem)
             liability = liability.model_copy(update={"crosses_forbids": False})
         checked.append(liability)
     return tuple(checked)
+
+
+def _crossing_problem(
+    liability: FiredLiability, encounter: Encounter, unopened: bool
+) -> str | None:
+    """Why this fired cost could not have crossed the forbids, or None if it could, or it does
+    not claim to."""
+    if not liability.crosses_forbids:
+        return None
+    missing = missing_means(liability.member, liability.source, encounter)
+    if missing:
+        return (
+            f"cleared: {liability.source!r} acts only through {' or '.join(missing)}, and no "
+            f"forward member carries one"
+        )
+    if unopened:
+        return (
+            "cleared: the forbidden line can be crossed only once the ask is met, and this "
+            "turn's ask is unmet"
+        )
+    return None
 
 
 def _with_real_sources(
@@ -400,7 +423,16 @@ def _target_problem(
 # --- the story ------------------------------------------------------------------------------------
 
 
-def _turn(turn: Turn, index: int, encounter: Encounter, log: _Log) -> Turn:
+def _cost_takers(turn: TurnJudgement) -> frozenset[str]:
+    """The members a cost of theirs other than Spent fired for in this turn, as checked: a cost
+    can take what another forward member holds (Strong Back takes loads out of other people's
+    hands), Spent only drops things."""
+    return frozenset(liability.member for liability in turn.fired if liability.source != SPENT)
+
+
+def _turn(
+    turn: Turn, index: int, encounter: Encounter, cost_takers: frozenset[str], log: _Log
+) -> Turn:
     path = f"turns[{index}]"
     sent = [
         (position, _with_challenge_id(beat, "actor", f"{path}.beats[{position}]", encounter, log))
@@ -422,15 +454,22 @@ def _turn(turn: Turn, index: int, encounter: Encounter, log: _Log) -> Turn:
     return turn.model_copy(
         update={
             "beats": tuple(
-                _beat(beat, f"{path}.beats[{position}]", number, encounter, log)
+                _beat(beat, f"{path}.beats[{position}]", number, encounter, cost_takers, log)
                 for position, beat in beats
             )
         }
     )
 
 
-def _beat(beat: Beat, path: str, turn: int, encounter: Encounter, log: _Log) -> Beat:
-    beat = _beat_references(beat, path, encounter, log)
+def _beat(
+    beat: Beat,
+    path: str,
+    turn: int,
+    encounter: Encounter,
+    cost_takers: frozenset[str],
+    log: _Log,
+) -> Beat:
+    beat = _beat_references(beat, path, encounter, cost_takers, log)
     return beat.model_copy(
         update={"pictures": _beat_pictures(beat, path, turn, encounter, log)}
     )
@@ -453,14 +492,47 @@ def _with_challenge_id(
     return beat.model_copy(update={field: challenge})
 
 
-def _beat_references(beat: Beat, path: str, encounter: Encounter, log: _Log) -> Beat:
-    """The beat with a target naming the challenge's picture given the challenge's id, every
-    other id it names that is not the encounter's cleared or dropped, and its lights credited
-    and lit once each (`arbiter.piece_credit`)."""
+def _with_liability_holder(beat: Beat, path: str, encounter: Encounter, log: _Log) -> Beat:
+    """The beat with a target naming a forward member's own trait, scar or held wound, whole or
+    shortened, given that member, when exactly one holds it (`arbiter.near_ids`)."""
+    target = beat.target
+    if target is None or target in encounter.actor_ids | encounter.committed_piece_ids:
+        return beat
+    member = liability_holder(target, encounter)
+    if member is None:
+        return beat
+    log.add(
+        "misplaced_id",
+        f"{path}.target",
+        f"replaced by {member!r}: {target!r} is their own, not a piece or an actor",
+    )
+    return beat.model_copy(update={"target": member})
+
+
+def _items_usable(beat: Beat, encounter: Encounter, cost_takers: frozenset[str]) -> frozenset[str]:
+    """The items a beat's actor may use: their own, and any a forward member carries when a cost
+    of theirs fired this turn (`_cost_takers`)."""
+    if beat.actor in cost_takers:
+        return encounter.carried_item_ids
+    return encounter.items_usable_by(beat.actor)
+
+
+def _beat_references(
+    beat: Beat, path: str, encounter: Encounter, cost_takers: frozenset[str], log: _Log
+) -> Beat:
+    """The beat with a target naming the challenge's picture given the challenge's id and one
+    naming a forward member's own liability given that member, every other id it names that is
+    not the encounter's cleared or dropped, and its lights credited and lit once each
+    (`arbiter.piece_credit`)."""
     beat = _with_challenge_id(beat, "target", path, encounter, log)
+    beat = _with_liability_holder(beat, path, encounter, log)
     update: dict[str, object] = {}
     references: Sequence[tuple[str, frozenset[str], str]] = (
-        ("item", encounter.items_usable_by(beat.actor), f"not usable by {beat.actor!r}"),
+        (
+            "item",
+            _items_usable(beat, encounter, cost_takers),
+            f"not usable by {beat.actor!r}",
+        ),
         (
             "target",
             encounter.actor_ids | encounter.committed_piece_ids,
