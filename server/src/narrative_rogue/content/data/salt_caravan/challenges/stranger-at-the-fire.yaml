@@ -22,25 +22,27 @@ consequences:
     effect: item-gained
     name: At dawn a string of blue beads lies by the ashes where the stranger sat.
     when: >-
-      The stranger left at dawn with the law of the guest kept on both sides, because a guest who
-      was treated as a guest pays for the night before going.
+      Only once what the stranger asks is met: the guest left at dawn having been given something
+      by a forward member freely, before they asked for it and besides what the stranger asks,
+      such as water, milk, food or a blanket, because a guest given more than they asked pays for
+      the night before going.
     item: blue-beads
   - id: stranger-at-the-fire-due-taken
     severity: bad
     effect: item-lost
     name: The stranger is gone before dawn, and so is something a walker carried.
     when: >-
-      The law of the guest was not kept on both sides through the night, because a guest who
-      leaves with it broken takes their due from the caravan on the way out.
+      By dawn, what the stranger asks was still unmet, so the law of the guest was broken on the
+      hosts' side, because a guest who leaves with it broken takes their due from the caravan on
+      the way out.
   - id: stranger-at-the-fire-due-from-a-share
     severity: bad
     effect: wound
     name: The slighted guest takes their due from one walker's share, and that walker owes the caravan for it.
     when: >-
-      A forward member slighted the guest at the fire, asking what the guest did not want asked
-      or pricing or refusing something the guest asked for, and the guest has since gone,
-      because a slighted guest takes their due on leaving, and takes it from the share of the
-      host who slighted them.
+      A forward member laid hands on the guest's things, picking up, tasting or taking what the
+      guest carries or was given, because a host who handles a guest's things slights them, and a
+      slighted guest takes their due from that host's own share.
     card: in-arrears
 asks:
   variants:
@@ -92,11 +94,11 @@ asks:
         - id: stranger-at-the-fire-walled-camp
           severity: good
           effect: rest
-          name: With the watch kept, nothing hunts the camp, and a spent walker wakes fresh.
+          name: With the watch kept, nothing hunts the camp, and a spent walker rests easy and rises fresh.
           when: >-
             A crew member sat awake beside the sleeping stranger until first light, and a forward
             member arrived spent, because a host who watches is a wall the hunter may not cross,
-            and the camp behind that wall sleeps sound.
+            and the camp behind that wall rests easy.
 forbids:
   variants:
     - id: stranger-at-the-fire-forbids-asking-names

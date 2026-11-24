@@ -20,24 +20,27 @@ consequences:
     effect: item-gained
     name: At the far edge the crew cut clean white salt from the crust and press it into a cake.
     when: >-
-      The whole crew crossed by the stakes and reached the far edge while the crust still held,
-      because walkers who cross whole have time to cut the clean salt every market prizes.
+      Only once what the crust asks is met: at the far edge a forward member cut salt from the
+      crust with a spade they carry, because a crust crossed on its own terms lets its walkers
+      take its salt, and clean white salt is what every market prizes.
     item: cargo-salt-cake
   - id: white-crust-round-by-the-shore
     severity: bad
     effect: camp-job-lost
     name: The crew go round by the shore, and the long way eats a day of the next camp.
     when: >-
-      The crew turned back from the crust or never set out on it, because the shore road round
-      the flat is a day longer, and that day comes out of the next camp.
+      By the end, what the crust asks was still unmet, so the crust would not bear the crew across
+      and they went round by the shore, because a crust crossed without what it asks gives way
+      under its walkers, and the shore road round the flat is a day longer, a day that comes out
+      of the next camp.
   - id: white-crust-split-sole
     severity: bad
     effect: wound
     name: The crust gives under a walker's foot, and its broken salt splits their sole.
     when: >-
-      The crew went out on the crust without doing what it asks, or did it only in part, and a
-      forward member's foot went through a soft place, because crust crossed in a way it does not
-      bear gives underfoot, and its broken edges cut like knives.
+      A forward member's foot went through a soft place in the crust, on a step nothing had made
+      safe, because the crust gives like stale bread in places, and its broken edges cut like
+      knives.
     card: torn-sole
 asks:
   variants:

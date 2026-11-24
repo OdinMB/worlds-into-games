@@ -22,15 +22,18 @@ consequences:
     effect: scout
     name: From the mirage's edge the crew see the true road, as far as the next threshold.
     when: >-
-      The crew kept to the road through the noon hours and came out with nobody pulled away,
-      because walkers who outlast the city stand where its glare ends and the real horizon shows.
+      Only once what the city asks is met: a forward member showed the crew the real road with
+      something the glare cannot fool, a brass mirror they carry held up to the city or a
+      diviner's nose for real water, because the city fakes only what eyes see, and walkers shown
+      the real horizon can read the road as far as the next threshold.
   - id: noon-city-day-lost
     severity: bad
     effect: camp-job-lost
     name: The crew lose a day finding the road again, and the next camp has a job fewer.
     when: >-
-      Walkers left the road after the city, or the crew lost the road in its glare, because a day
-      spent finding the road again is a day taken from the next camp.
+      By the end of the noon hours, what the city asks was still unmet, so its glare hid the road
+      until it faded, because a city not given what it asks keeps the road from the crew, and a
+      day spent finding it again is a day taken from the next camp.
   - id: noon-city-pull-stays
     severity: bad
     effect: wound

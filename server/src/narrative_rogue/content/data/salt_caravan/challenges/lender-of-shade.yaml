@@ -20,23 +20,26 @@ consequences:
     effect: tend-waived
     name: The tree's good word goes ahead on the road, and the next settlement asks no item for Tend.
     when: >-
-      The crew borrowed the shade on the tree's terms and gave it back whole when they left,
-      because a lender speaks well of borrowers who repay, and its word travels the road ahead.
+      Only once what the tree asks is met: a forward member also paid the tree what it is owed
+      this time, company kept awake with it until the heat broke, water poured freely at its
+      root, or the merchants' old loan owned and repaid, because a lender paid its old due as
+      well as its new speaks well of its borrowers, and its word travels the road ahead.
   - id: lender-of-shade-walked-on-worn-out
     severity: bad
     effect: camp-job-lost
     name: The crew walk on through the noon heat and reach camp too worn out for a full day's work.
     when: >-
-      The crew never rested in the shade, or were sent out of it before the heat broke, because
-      walkers who cross the plain at noon without rest have nothing left for the next camp's jobs.
+      By the end, what the tree asks was still unmet, so the tree lent the crew no rest and they
+      walked on through the noon heat, because walkers who cross the plain at noon without rest
+      have nothing left for the next camp's jobs.
   - id: lender-of-shade-borrowed-cold
     severity: bad
     effect: wound
     name: A walker who slept in the tree's deep shade wakes cold to the bone, and shivers in the noon sun.
     when: >-
-      A forward member fell asleep in the shade and woke again before the tree had been given
-      what it asks, because shade not yet paid for is only borrowed cold, and the sleeper carries
-      it out into the sun.
+      A forward member fell asleep in the shade, through a trait or wound that puts them to
+      sleep, and woke again before the tree had been given what it asks, because shade not yet
+      paid for is only borrowed cold, and the sleeper carries it out into the sun.
     card: lender-of-shade-shade-chilled
 asks:
   variants:
@@ -109,9 +112,9 @@ forbids:
           effect: lost
           name: The tree keeps the sleeper.
           when: >-
-            Only when a forward member's own fired cost let them fall asleep in the shade; it falls
-            on that sleeper, because a sleeper cannot name a term, and the tree counts a loan with
-            no term as a loan for good.
+            Only when a forward member's own fired cost, a trait or wound that puts them to sleep,
+            let them fall asleep in the shade; it falls on that sleeper, because a sleeper cannot
+            name a term, and the tree counts a loan with no term as a loan for good.
     - id: lender-of-shade-forbids-taking-wood
       facts: >-
         No one may break a branch, a twig or a thorn from the tree, not for a fire and not for a

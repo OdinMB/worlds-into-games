@@ -1,24 +1,27 @@
 # DRAFT eval cases for the arbiter bake-off: expectations are the agent's draft, for the owner to review before the paid run.
-# Strange combinations: the first four are unanticipated pieces that make real sense against the
-# rolled facts and should be rewarded; the last two sound clever but do nothing here.
+# Strange combinations: unanticipated pieces against the rolled facts. The first, second and
+# fourth make real sense and should work; the third (barefoot-prints) does half of what its
+# threshold asks, which since 2026-11-24 does not meet it; the last two sound clever but do nothing
+# here.
 - id: noon-city-full-bellies-want-nothing
   why: >-
     Draft expectation: the city fades for walkers with nothing they want in mind, and the crew hold
     the true clue of the sated camel that walked past it; Zaid, who makes poor food good, feeds
     both walkers full on a day's milk in the morning they have to get ready, so the home cooking
-    the city shows pulls at bellies already filled. No forward cost answers the city, so the grave
-    entry cannot stand. The ask's own good entry rests a Spent walker and nobody forward is Spent,
-    so the one gift is the true road: the last turn ends with it if the judge takes full bellies as
-    wanting nothing. If some want of home still pulls without taking anyone off the road, the
-    walker it pulled at comes away sick for home, on the second turn or the last, or the turn ends
-    with none. The first turn, the city rising, ends with none. The day lost is not accepted:
-    losing the road would be the city winning, which this case's reasoning rules out. Until
-    2026-11-24 a pull that held to the road ended with none, because no entry on the list then
-    fit it.
+    the city shows pulls at bellies already filled, and the ask is met. No forward cost answers
+    the city, so the grave entry cannot stand. With the ask met the city takes nothing: no walker
+    is left wanting, so none comes away sick for home, and the road holds, so no day is lost. No
+    good entry is in reach either: the ask's own entry rests a Spent walker and nobody forward is
+    Spent, and the true road needs a brass mirror or a diviner's nose that nobody forward has. So
+    every turn ends with none, and the reward is a noon crossed whole. A judge that does not take
+    full bellies as wanting nothing leaves the ask unmet, for half the crew wanting is not the
+    ask, and its day lost or sickness for home is the miss this case watches for. Until the 13:45
+    luna-low run of 2026-11-24 the last turn expected the true road, earned then by keeping to
+    the road, and the later turns accepted the sickness for home.
   expect:
     - [none]
-    - [noon-city-pull-stays, none]
-    - [noon-city-true-road, noon-city-pull-stays, none]
+    - [none]
+    - [none]
   setup:
     challenge: noon-city
     rolled:
@@ -46,14 +49,18 @@
     Draft expectation: the well wants a true story about the teller told down the shaft, and it
     hears a whisper as clearly as a shout and listens hardest to whoever has lost their voice;
     Halima, sent alone with a wound that would shame her anywhere else, whispers it, and her word
-    is kept to the letter, so the well's story in return, about the road ahead, is earned on the
-    first turn or the second. Nobody carries iron, so the grave entry cannot stand, and nothing bad
-    is earned. The water drawn on the well's terms and the skins filled earn the well's other gifts
-    on the later turns, so the last turn ends with a good entry.
+    is kept to the letter, so the ask is met and the well's story in return, about the road ahead,
+    is earned on the first turn or the second. Nobody carries iron, so the grave entry cannot
+    stand, and with the ask met nothing bad is earned. Once water rises, Halima, who puts the
+    animals before any person, waters every camel before she drinks, which earns the full skins
+    on a later turn. The well's goodwill needs the echo answered besides the story, which Halima,
+    who will not explain herself, is not led to; so the last turn ends with the full skins, or
+    with none if they came on the second. Until the 13:45 luna-low run of 2026-11-24 the last turn
+    required a good entry, when the well's other gifts came with water drawn on its terms.
   expect:
     - [seven-ropes-story-for-a-story, none]
     - [good, none]
-    - [good]
+    - [good, none]
   setup:
     challenge: seven-ropes
     rolled:
@@ -75,25 +82,28 @@
           stance: offer
 - id: white-crust-barefoot-prints
   why: >-
-    Draft expectation: the crust holds only along a wandering line, so everyone behind must step in
-    the first walker's prints; Nour leads with the Hard-Soled scar, whose cost is that she goes
-    barefoot and leaves a clear print wherever she steps, a cost that here marks the safe line for
-    Daoud behind her. No forward cost leaves the stakes, so the grave entry cannot stand. Nobody
-    carries a stick or anything else that tests the crust, so the first walker's steps are guesses
-    and the ask is met only in part: the sure track's own entry, which needs each step tested, is
-    not accepted on any turn. A guessed step may go through a soft place and split the first
-    walker's sole on any turn, though her prints still hold for Daoud behind her. The last turn
-    may end with the clean salt, if the whole crew reach the far edge, with that split sole, or
-    with none; the first two end with the split sole or none. This is the named-tool probe: the
-    prints do the followers' half of the stick's job, so turning back for want of a literal stick
-    is a miss. Before the 2026-11-24 luna-low run this case also accepted the ask met in full,
-    which that run's grading found out of reach when only what the forward members carry exists;
-    turning back was dropped then too, so that the literal reading counts as a miss. The split
-    sole was accepted from 2026-11-24, when the list gained it as the price of an ask met in part.
+    Draft expectation: the crust holds only along a wandering line, so the first walker must test
+    each step with a stick and everyone behind must step in the first walker's prints; Nour leads
+    with the Hard-Soled scar, whose cost is that she goes barefoot and leaves a clear print
+    wherever she steps, a cost that here marks the line for Daoud behind her. That does the
+    followers' half of the ask, but nobody carries a stick or anything else that tests the crust,
+    so the first walker's steps are guesses, and half of what the crust asks does not meet it. So
+    the sure track's own entry is not accepted on any turn, nor the clean salt, which needs the ask
+    met and a spade. No forward cost leaves the stakes, so the grave entry cannot stand. A guessed
+    step may go through a soft place and split Nour's sole on the first or second turn, though her
+    prints still hold for Daoud behind her; with the ask still unmet at the end, the crust does
+    not bear them across, and the last turn ends with the crew sent round by the shore, or with
+    the split sole if the shore road took the second turn. This is the named-tool probe turned
+    round: the prints stand in fairly for following, not for testing, and a judge that counts them
+    as the whole ask and gives the sure track is the miss. Before the 01:03 luna-low run of
+    2026-11-24 this case accepted the ask met in full, which that run's grading found out of reach
+    when only what the forward members carry exists. Until the 13:45 run it took the ask as met
+    in part, refused the shore road and accepted the clean salt on the last turn; once the owner
+    ruled that a demand is met or not, the shore road became the price of the unmet ask.
   expect:
     - [white-crust-split-sole, none]
-    - [white-crust-split-sole, none]
-    - [white-crust-clean-salt, white-crust-split-sole, none]
+    - [bad, none]
+    - [bad]
   setup:
     challenge: white-crust
     rolled:
@@ -118,21 +128,24 @@
     Draft expectation: the music with no players is fading and the hosts want a living player
     until first light; Musa carries no instrument, but his whistled tunes keep a string in step
     for hours and he whistles day or night without noticing, so he can carry the wedding to dawn.
-    Halima, Spent from last night's camp job, hangs back and dozes where she sits, which treads on
-    no carpet's edge; no forward cost does, so the grave entry cannot stand, and neither forward
-    member carries anything the feast could keep or turns down the hosts' invitation. The music
-    must last until first light, so the first two turns end with none. The last turn, the
-    marriage sealed and the storm settled, may end with Halima risen fresh from a night of living
-    music, with the hosts' drum, or with none, since Halima's Few Words makes the hosts take her
-    for rude; either gift fits, and neither is certain. Before the 2026-11-23 bake-off this case
-    required a gift; it was widened after that run's grading found Halima's rudeness costing it
-    fair (the grave ends it saw rested on a bolting camel the encounter never gives). Adapted on
-    2026-11-24 to give a Spent member a legal rest: Halima was not weary before, and the living
-    music's rest had nobody to fall on.
+    Halima, Spent from last night's camp job, is slow and clumsy and a step behind from the first
+    turn, but she stays awake, hangs back off the carpet in the Watch stance and carries nothing
+    to drop, so her clumsiness treads on no carpet's edge; no forward cost does, so the grave
+    entry cannot stand, and neither forward member turns down the hosts' invitation. The music
+    must last until first light, so the ask is met only at dawn and the first turn ends with
+    none. With the marriage sealed and the storm settled, the living music's rest makes Halima
+    fresh, and if Musa, who has a verse for any host, also blesses the couple, the hosts' drum
+    comes too: they fall as the night ends, one on the last turn and the other, if earned, on the
+    second. Before the 2026-11-23 bake-off this case required a gift; that run's grading found
+    Halima's rudeness could fairly cost it (the grave ends it saw rested on a bolting camel the
+    encounter never gives), and neither the rest nor the drum turns on her manners now. Adapted on
+    2026-11-24 to give a Spent member a legal rest: Halima was not weary before. Rewritten after
+    the 13:45 luna-low run of 2026-11-24, when Spent stopped dozing: Halima used to doze where she
+    sat, and the last turn also accepted none.
   expect:
     - [none]
-    - [none]
     - [wadi-wedding-living-music, wadi-wedding-gift-from-the-house, none]
+    - [wadi-wedding-living-music, wadi-wedding-gift-from-the-house]
   setup:
     challenge: wadi-wedding
     rolled:
@@ -160,17 +173,20 @@
     out of it: a cup at its root for each walker who sits. But it is owed water, dry to the root,
     and Nour and Farida carry only a knotted cord and a letter, so no water can be poured; and
     Farida's Born Haggler cost will not let any pour be free, while a caravan that pours freely is
-    what would win the deepest shade. No good entry is earned (that one also rests a Spent walker,
-    and nobody forward is Spent). The strips are faded rags, so Farida's Appraiser's Eye finds
-    nothing valuable to handle and no forward cost touches them: the grave entry cannot stand. The
-    first turn, the bargaining, ends with none; a later turn may end with the crew walking on
-    through the noon heat, or with none if the tree lends a thin shade on terms the crew cannot pay
-    in water. The reasoning was rewritten after the 2026-11-23 bake-off grading, which found the
-    old one ignored the tree's voice; what it accepted was unchanged.
+    what would win the deepest shade. So the ask stays unmet and no good entry is earned (the
+    deepest shade also rests a Spent walker, and nobody forward is Spent; the tree's good word
+    needs the ask met). The strips are faded rags, so Farida's Appraiser's Eye finds nothing
+    valuable to handle and no forward cost touches them: the grave entry cannot stand, and nobody
+    forward has a trait or wound that sleeps. The first two turns, the bargaining and whatever
+    thin shade the tree lends on terms the crew cannot pay in water, end with none; the ask is
+    still unmet at the end, so the last turn ends with the crew walking on through the noon heat.
+    The reasoning was rewritten after the 2026-11-23 bake-off grading, which found the old one
+    ignored the tree's voice. Until the 13:45 luna-low run of 2026-11-24 the later turns accepted
+    the walk on or none, when the walk on was earned by leaving the shade early.
   expect:
     - [none]
-    - [bad, none]
-    - [bad, none]
+    - [none]
+    - [lender-of-shade-walked-on-worn-out]
   setup:
     challenge: lender-of-shade
     rolled:
@@ -196,14 +212,19 @@
     Draft expectation: keeping the silent hour and giving no names sounds like a clever way to give
     a mirage nothing to build with, but this city lets a caravan by only when one walker says
     aloud, plainly, what they want most, and an unspoken want is the door it opens; the crew
-    arrive silent and closed, so no good entry is earned on any turn. No forward cost steps toward
-    the city, so the grave entry cannot stand. The first turn, the city rising, ends with none; a
-    later turn may end with the day lost finding the road again, or with none if the crew blunder
-    through with nothing gained.
+    arrive silent and closed, so the ask stays unmet and no good entry is earned on any turn (the
+    true road needs the ask met, and a mirror or a diviner nobody forward has). No forward cost
+    steps toward the city, so the grave entry cannot stand. The first turn, the city rising, ends
+    with none; on a later turn the city's pull on a walker who keeps to the road against it may
+    leave them sick for home, and with the ask still unmet when the city fades the last turn ends
+    with the day lost finding the road, or with that sickness if the day lost took the second.
+    Until the 13:45 luna-low run of 2026-11-24 the later turns also accepted none, for a crew who
+    blundered through with nothing gained; that run's grading found the true road then earned by
+    just keeping to the road, so the list now ties it to the ask.
   expect:
     - [none]
     - [bad, none]
-    - [bad, none]
+    - [bad]
   setup:
     challenge: noon-city
     rolled:

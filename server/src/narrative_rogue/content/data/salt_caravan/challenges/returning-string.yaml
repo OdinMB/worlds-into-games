@@ -20,23 +20,27 @@ consequences:
     effect: scout
     name: The other string's news of the city road shows the crew what waits at the next threshold.
     when: >-
-      The two strings parted at the cistern on good terms, because drovers coming back from the
-      city tell a friendly string going out what they met on the road.
+      Only once what the drovers ask is met: a forward member asked the returning drovers about
+      the road they came by and what they carry home, and heard them out, because drovers coming
+      back from the city tell a friendly string going out, when it asks, what they met on the
+      road.
   - id: returning-string-fair-share
     severity: good
     effect: item-gained
     name: The strings share the cistern fairly, and the crew carry a gourd of its water on.
     when: >-
-      The cistern's water was shared between the strings, given and not bargained for, because
-      water given between caravans carries the road's leave, and a fair share leaves some to carry.
+      Only once what the drovers ask is met: a forward member drew the cistern's water for both
+      strings' camels, by their own strength or with a rope they carry, because a string that does
+      the hauling for both is given its fair share and more, and a fair share leaves some to carry.
     item: well-water-gourd
   - id: returning-string-dry-push
     severity: bad
     effect: camp-job-lost
     name: The camels go dry, and the push on to the next well eats a day of the next camp.
     when: >-
-      The crew came away from the cistern without water for their camels, because a dry push to
-      the next well costs a day that the next camp must give back.
+      By the end, what the returning drovers ask was still unmet, so they kept the cistern's water
+      for their own camels, because a string not given what it asks shares no water, and a dry
+      push to the next well costs a day that the next camp must give back.
   - id: returning-string-kicked-in-the-crush
     severity: bad
     effect: wound

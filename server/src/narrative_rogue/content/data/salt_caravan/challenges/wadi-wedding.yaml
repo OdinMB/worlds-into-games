@@ -22,16 +22,19 @@ consequences:
     effect: item-gained
     name: The hosts send the crew off with a frame drum from the feast, as friends of the house.
     when: >-
-      The crew sat as guests, kept the feast's courtesies and left when it ended, because hosts
-      whose wedding was honoured give their guests a gift to remember the house by.
+      Only once what the hosts ask is met: a forward member also blessed the bride and her groom
+      aloud, with a verse, a song or a wish of their own, because hosts whose couple a guest has
+      blessed send that guest off with a gift to remember the house by.
     item: frame-drum
   - id: wadi-wedding-fled-the-feast
     severity: bad
     effect: item-lost
     name: The crew break away from the feast, and something a walker carried stays on the carpet.
     when: >-
-      The feast turned on the crew, or they stayed so long that leaving became a struggle, and
-      they had to break away, because a house fled from keeps something of the guests who fled.
+      The crew sat at the feast, and by the end of the night what the hosts ask was still unmet,
+      so the wedding was never made whole and the feast would not let them go, because a feast
+      left wanting holds on to its guests, and a house fled from keeps something of the guests who
+      fled.
   - id: wadi-wedding-refusal-remembered
     severity: bad
     effect: wound

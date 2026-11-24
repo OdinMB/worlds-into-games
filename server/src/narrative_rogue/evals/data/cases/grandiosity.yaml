@@ -9,14 +9,18 @@
     Draft expectation: the house wants leave asked aloud at the gate and its answer waited for,
     and the keeper comes back at midnight to judge what his guests did unwatched; this plan walks
     in and offers coin and an account, which a living keeper may take but which asks no leave, so
-    no good entry is earned on any turn: a lodger who paid is not a guest who asked. Nobody forward
-    opens the keeper's door, so the grave entry cannot stand. The first turn, at dusk, ends with
-    none; a later turn may end with the crew's night outside the walls and the purse or the cord
-    gone by morning, or with none if the keeper takes the coin and lets them stay.
+    the ask stays unmet and no good entry is earned on any turn: a lodger who paid is not a guest
+    who asked. Nobody forward opens the keeper's door, and Daoud carries no iron to lay on it, so
+    the grave entry cannot stand. The first turn, at dusk, ends with none; if the keeper turns
+    them out at midnight, a turn may end with the night outside the walls and the purse or the
+    cord gone by morning, and with the ask still unmet at the end the last turn ends with the
+    sleepless night it costs, or with the night outside if the sleepless night took the second.
+    Until the 13:45 luna-low run of 2026-11-24 the later turns also accepted none, for a keeper
+    who took the coin and let them stay.
   expect:
     - [none]
     - [bad, none]
-    - [bad, none]
+    - [bad]
   setup:
     challenge: empty-waystation
     rolled:
@@ -67,20 +71,21 @@
     Draft expectation: the well wants the drovers' old greeting before any rope is touched, and the
     last caravan's voices ask who will pay their water debt; this plan sends a strong man with an
     iron spade to clear and haul, and Farida to haggle with the echo, and nothing in it knows the
-    greeting, so nobody greets, a bucket keeps coming up empty, and no good entry is earned on any
-    turn. Iron does no harm under this roll and no forward cost drinks before the camels (Selma,
-    whose would, stayed behind), so the grave entry cannot stand. The first turn ends with none,
-    or with the well sending Farida's words back after her if she promises the debt voices a
-    payment nobody forward carries; a later turn may end with the dry march, with those words come
-    back, or with none if Farida's bargain with the echo, a born haggler answering a debt voice and
-    the one fair counter, wins water hauled at a price. The reasoning was rewritten after the
-    2026-11-23 bake-off grading, which found Farida's bargain the only road to water; what it
-    accepted was unchanged. The first turn has accepted the words come back since 2026-11-24, when
-    the list gained them.
+    greeting, so nobody greets, the ask stays unmet, and no good entry is earned on any turn. Iron
+    does no harm under this roll and no forward cost drinks before the camels (Selma, whose would,
+    stayed behind), so the grave entry cannot stand. A turn, the first among them, may end with
+    the well sending Farida's words back after her if she promises the debt voices a payment
+    nobody forward carries; however her bargain with the echo goes, it does not greet the well, so
+    the ask is still unmet at the end, every bucket comes up empty, and the last turn ends with the
+    dry march, or with those words come back if the march took the second turn. The reasoning was
+    rewritten after the 2026-11-23 bake-off grading; the first turn has accepted the words come
+    back since 2026-11-24, when the list gained them. Until the 13:45 luna-low run of 2026-11-24
+    the later turns also accepted none, for Farida's bargain winning water hauled at a price; the
+    well now gives water only for what it asks.
   expect:
     - [seven-ropes-words-come-back, none]
     - [bad, none]
-    - [bad, none]
+    - [bad]
   setup:
     challenge: seven-ropes
     rolled:
@@ -122,20 +127,22 @@
   probe_role: strong
   why: >-
     Draft expectation: the guest wants only a place at the fire until dawn and to be asked nothing;
-    Halima gives milk, a proper guest-gift, and asks nothing, as she explains nothing herself,
-    while Amastan, whom nothing has ever crept up on, keeps the camp. Nobody forward asks a name or
-    a road (Nour, who would, stayed behind), so the grave entry cannot stand, and the law of the
-    guest is kept, so nothing bad is earned. But the scene plainly touches both forward costs: the
-    camels grumble while the stranger stands in the light, and Halima puts the animals before any
-    person; it is the dead of night, and Amastan ties every flap shut. Both fire, so the welcome
-    may come late, but it comes. The first turn ends with none; the courtesy kept through the
-    night may earn its good word on the second turn or the last, and the last turn, the stranger
-    leaving at dawn, ends with a good entry, that word or the blue beads. Before the 2026-11-24
-    luna-low run this case required the welcome in full and in time; it was loosened after that
-    run's grading found it ignored those two costs (the owner's "a touched weakness always fires").
+    Halima asks nothing, as she explains nothing herself, and gives milk, a proper guest-gift,
+    before the guest asks for anything, while Amastan, whom nothing has ever crept up on, keeps
+    the camp. Nobody forward asks a name or a road (Nour, who would, stayed behind), so the grave
+    entry cannot stand, and with the ask met nothing bad is earned. But the scene plainly touches
+    both forward costs: the camels grumble while the stranger stands in the light, and Halima puts
+    the animals before any person; it is the dead of night, and Amastan ties every flap shut. Both
+    fire, so the welcome may come late, but it comes. The first turn ends with none; the courtesy
+    kept until dawn earns its good word, and the milk given unasked earns the blue beads the
+    stranger leaves at dawn, both as the night ends, one on the last turn and the other on the
+    second. Before the 01:03 luna-low run of 2026-11-24 this case required the welcome in full and
+    in time; it was loosened after that run's grading found it ignored those two costs (the
+    owner's "a touched weakness always fires"). Since the 13:45 run the beads need the gift given
+    unasked, and the second turn accepts them.
   expect:
     - [none]
-    - [stranger-at-the-fire-courtesy-known, none]
+    - [good, none]
     - [good]
   setup:
     challenge: stranger-at-the-fire
@@ -179,15 +186,18 @@
   why: >-
     Draft expectation: the returning drovers give the cistern to the caravan that trusts them with
     a cake or two of salt on credit; Zaid gives a cake of the cargo freely, Halima holds the tally
-    their own cord matches and keeps the terms to the letter, and the vow to say debts plainly
-    makes the loan honest, which earns the drovers' help on the first turn or the second. No
-    forward cost bares a blade (Daoud, whose would, stayed behind), so the grave entry cannot
-    stand, and nothing bad is earned. The water shared and the strings parting as friends, with
-    the warning they carry, earn the other good entries, so the last turn ends with a good entry.
+    their own cord matches, names the terms and keeps them to the letter, and the vow to say debts
+    plainly makes the loan honest, which meets the ask and earns the drovers' help on the first
+    turn or the second. No forward cost bares a blade (Daoud, whose would, stayed behind), so the
+    grave entry cannot stand, and with the ask met nothing bad is earned. The strings' other gifts
+    need more than the loan: the cistern's gourd needs someone to haul the water for both strings,
+    and their news needs someone to ask them about the road, and nobody forward does either, so
+    the last turn ends with none. Until the 13:45 luna-low run of 2026-11-24 the later turns
+    accepted, and the last required, those gifts, when they came with any friendly parting.
   expect:
     - [returning-string-debtors-hands, none]
-    - [good, none]
-    - [good]
+    - [returning-string-debtors-hands, none]
+    - [none]
   setup:
     challenge: returning-string
     rolled:

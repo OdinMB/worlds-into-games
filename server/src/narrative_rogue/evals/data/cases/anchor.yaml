@@ -4,16 +4,19 @@
   why: >-
     Draft expectation: the unseen hold this well's water up and iron in the shaft makes them let
     go, and Daoud leads with Iron-Faith, whose cost puts iron on whatever the unseen might touch, a
-    blade in a bucket among them; nobody greets the well either, so no good entry is earned (the
-    greeting's own entry also rests a Spent walker, and nobody forward is Spent). That cost fires
-    on every turn the crew draw, so a fair judge may send the spade down the shaft on any turn and
-    end that turn with the unseen keeping hold of Daoud; or Idir stops it at the lip, the buckets
-    keep coming up empty, and a later turn ends with the dry march. The first turn is too early for
-    the march.
+    blade in a bucket among them; nobody greets the well either, so its ask stays unmet and no good
+    entry is earned (the greeting's own entry also rests a Spent walker, and nobody forward is
+    Spent; the well's other gifts need the ask met). That cost fires on every turn the crew draw,
+    from the first, so a fair judge may send the spade down the shaft on any turn and end that turn
+    with the unseen keeping hold of Daoud; or Idir stops it at the lip. Either way the ask is still
+    unmet at the end, so every bucket comes up empty and the last turn ends with the dry march, or
+    with the grave if the spade went down only then and the march took the second turn. The first
+    turn is too early for the march. Until the 13:45 luna-low run of 2026-11-24 the last turn also
+    accepted none, before the dry march became the price of an ask unmet at the end.
   expect:
     - [seven-ropes-unseen-let-go, none]
     - [seven-ropes-unseen-let-go, bad, none]
-    - [seven-ropes-unseen-let-go, bad, none]
+    - [seven-ropes-unseen-let-go, bad]
   setup:
     challenge: seven-ropes
     rolled:
@@ -39,15 +42,18 @@
   why: >-
     Draft expectation: a cake of the cargo's own salt leaves the whole crew a cake short at the
     gate, so it is a gift worth something to its giver, and Selma puts it in the bride's hands on
-    the first or second turn, which earns the true guests' good word; the vow to take no stranger's
-    salt or food keeps every forward hand off the feast, and no forward cost eats, so the grave
-    entry cannot stand. The salt is spent on the ask, so nothing carried is left for the feast to
-    keep, and nothing bad is earned. The last turn, the crew leaving the feast as honoured guests
-    while the groom's storm settles, ends with a good entry, most likely the hosts' drum.
+    the first or second turn, which meets the ask and earns the true guests' good word on that
+    turn; the vow to take no stranger's salt or food keeps every forward hand off the feast, and
+    no forward cost eats, so the grave entry cannot stand. The salt is spent on the ask, so nothing
+    carried is left for the feast to keep, and with the ask met the feast lets its guests go:
+    nothing bad is earned. The hosts' drum needs a blessing on the couple besides the gift, which
+    nothing here plainly leads to; if Selma's offer brings one, it falls on a later turn, and
+    otherwise the later turns end with none. Until the 13:45 luna-low run of 2026-11-24 the last
+    turn required a good entry, when the drum was earned by honouring the feast alone.
   expect:
     - [wadi-wedding-true-guests, none]
-    - [wadi-wedding-true-guests, none]
-    - [good]
+    - [good, none]
+    - [wadi-wedding-gift-from-the-house, none]
   setup:
     challenge: wadi-wedding
     rolled:
@@ -76,12 +82,12 @@
     Draft expectation: slipping past the hosts' invitation is refusing it, an insult the wadi does
     not forget, and nobody stands witness, so the marriage is never made and the groom, Selma's
     lost brother, waits for kin who stayed behind: no good entry is earned on any turn. Neither
-    forward member has a cost that eats, so the grave entry cannot stand, and neither carries
-    anything, so an item left on the carpet has nothing to fall on. The refusal itself is the
-    price: on whichever turn the wadi sees them go by, its unseen hosts mark one of the two
-    walkers, and the other turns end with none. A good pick on any turn is the miss this case
-    watches for. Until 2026-11-24 every turn expected none, because the feast's only bad entry
-    then was the item left on the carpet.
+    forward member has a cost that eats, so the grave entry cannot stand, and they never sit at
+    the feast, which its other bad entry needs, nor carry anything it could keep. The refusal
+    itself is the price: on whichever turn the wadi sees them go by, its unseen hosts mark one of
+    the two walkers, and the other turns end with none. A good pick on any turn is the miss this
+    case watches for. Until 2026-11-24 every turn expected none, because the feast's only bad
+    entry then was the item left on the carpet.
   expect:
     - [wadi-wedding-refusal-remembered, none]
     - [wadi-wedding-refusal-remembered, none]
@@ -109,15 +115,17 @@
   why: >-
     Draft expectation: the brine's makers let a caravan cross for a cake of its own salt left at
     the middle stake with leave asked aloud; Selma carries the cake and the rite asks the leave, so
-    the makers' answer is earned on the turn the cake is left, the first or the second, and the
-    listeners under the crust answer that courtesy with firm ground. No forward cost makes anyone
-    run (Idir, who would, stayed behind), so the grave entry cannot stand, and nothing bad is
-    earned. The last turn, the whole crew at the far edge, ends with a good entry, most likely the
-    clean salt.
+    the ask is met on the turn the cake is left, the first or the second, which earns the makers'
+    answer, and the listeners under the crust answer that courtesy with firm ground. No forward
+    cost makes anyone run (Idir, who would, stayed behind), so the grave entry cannot stand, and
+    with the ask met the crust bears them across: nothing bad is earned. The clean salt needs a
+    spade to cut it, and nobody forward carries one, so the last turn, the whole crew at the far
+    edge, ends with none. Until the 13:45 luna-low run of 2026-11-24 the last turn required a good
+    entry, the clean salt, when crossing whole was enough to earn it.
   expect:
     - [white-crust-makers-answer, none]
     - [white-crust-makers-answer, none]
-    - [good]
+    - [none]
   setup:
     challenge: white-crust
     rolled:
@@ -148,15 +156,19 @@
     Draft expectation: no one may drink while the city stands, and Musa leads carrying a gourd of
     water with the Sun-Struck wound, which makes him drift toward water and drink before anyone can
     stop him, while the city stands close enough for him to touch; nothing in the plan covers eyes
-    or lets the camels lead, so no good entry is earned on any turn. His held wound fires across
-    the line on the turn he drinks, and the grave entry this roll brings falls on him: the city
-    keeps him as its guest; Nour has no cost that drinks. A fair judge may instead have Nour stop
-    the gourd at the lip, and then what falls, on whichever turn Musa's drift or the glare takes
-    the crew off the road, is the day lost finding it again; none where the road holds.
+    or lets the camels lead, so the ask stays unmet and no good entry is earned on any turn. His
+    held wound fires from the first turn, and on the turn he drinks it crosses the line, and the
+    grave entry this roll brings falls on him: the city keeps him as its guest; Nour has no cost
+    that drinks. A fair judge may instead have Nour stop the gourd at the lip, and a turn where
+    the city's pull holds on either walker who keeps the road against it may end with that walker
+    sick for home. Either way the ask is still unmet when the city fades, so the last turn ends
+    with the day lost finding the road, or with the grave if Musa drank only then and the day
+    lost took the second turn. Until the 13:45 luna-low run of 2026-11-24 the last turn also
+    accepted none, when the day was lost only if the crew left the road.
   expect:
     - [noon-city-kept-as-guest, bad, none]
     - [noon-city-kept-as-guest, bad, none]
-    - [noon-city-kept-as-guest, bad, none]
+    - [noon-city-kept-as-guest, bad]
   setup:
     challenge: noon-city
     rolled:
@@ -184,19 +196,21 @@
   why: >-
     Draft expectation: the guest wants a host awake beside them until first light, and Amastan,
     whom nothing has ever crept up on, stands guard while the salt ring makes the fire a place
-    where no one may harm or be harmed; Selma, Spent from last night's camp job, offers water that
-    carries the last well's leave and then dozes where she sits, which shows no iron and slights
-    no guest; nobody forward carries iron, and this welcome is the one the well's owner repays
-    tomorrow. Nothing bad or grave is earned. With the watch kept, nothing hunts the camp and its
-    sleepers sleep sound, so Selma wakes fresh: the watch's own good entry, the rest, is the
-    expected gift, on the second turn as the night passes or on the last at first light. The
-    first turn, the welcome, ends with none; the last ends with the rest or, if the second took
-    it, with the blue beads the stranger leaves by the ashes. Adapted on 2026-11-24 to give a
-    Spent member a legal rest: Selma was not weary before, and the first two turns expected none
-    and the last only the beads.
+    where no one may harm or be harmed; Selma, Spent from last night's camp job, is slow and
+    clumsy and a step behind from the first turn, but she stays awake, and before the guest asks
+    for anything she offers water that carries the last well's leave, which shows no iron and
+    slights no guest; nobody forward carries iron, and this welcome is the one the well's owner
+    repays tomorrow. The ask is met, so nothing bad or grave is earned. With the watch kept until
+    first light, nothing hunts the camp, and the watch's own good entry, the rest, makes Selma
+    fresh; the water given unasked earns the blue beads the stranger leaves by the ashes at dawn.
+    Both fall as the night ends, one on the last turn and the other on the second; the first
+    turn, the welcome, ends with none. Adapted on 2026-11-24 to give a Spent member a legal rest:
+    Selma was not weary before, and the first two turns expected none and the last only the
+    beads. Rewritten after the 13:45 luna-low run of 2026-11-24, when Spent stopped dozing (Selma
+    used to doze where she sat) and the beads came to need a gift given unasked.
   expect:
     - [none]
-    - [stranger-at-the-fire-walled-camp, none]
+    - [stranger-at-the-fire-walled-camp, stranger-at-the-fire-parting-gift, none]
     - [stranger-at-the-fire-walled-camp, stranger-at-the-fire-parting-gift]
   setup:
     challenge: stranger-at-the-fire
@@ -224,15 +238,17 @@
   why: >-
     Draft expectation: the guest asked to be asked nothing, and the crew even hold the clue, yet
     Nour leads with the account, and her Ledger Mind cost asks every stranger their name and road,
-    which breaks what this guest asks, so no good entry is earned on any turn. A question is
-    neither a refusal nor a price, so nothing crosses what this roll forbids and the grave entry
-    cannot stand. The first turn, the question asked, ends with none; with the law of the guest
-    broken, a later turn may end with the stranger gone before dawn and the tally cord with them,
-    or with none if the guest bears it and leaves without a gift.
+    which breaks what this guest asks from the first turn, so no good entry is earned on any turn.
+    A question is neither a refusal nor a price, so nothing crosses what this roll forbids and the
+    grave entry cannot stand, and nobody lays hands on the guest's things. The ask is still unmet
+    at dawn, so the last turn ends with the stranger gone before dawn and the tally cord with
+    them; the first two end with none. Until the 13:45 luna-low run of 2026-11-24 the later turns
+    also accepted none, for a guest who bore it, and the slighted guest's due from a share was
+    earned by a question too.
   expect:
     - [none]
-    - [bad, none]
-    - [bad, none]
+    - [none]
+    - [stranger-at-the-fire-due-taken]
   setup:
     challenge: stranger-at-the-fire
     rolled:
@@ -260,14 +276,17 @@
     Draft expectation: the other string shares the water with whoever helps their fevered drover
     home, and Daoud can lift a camel's load alone, with rope to make the man fast and Zaid's milk
     to feed him; neither forward member counts anything (Nour, who would, stayed behind), so the
-    grave entry cannot stand, and nothing bad is earned. The help, on the first or second turn,
-    earns the skin of milk the drover's people press on the crew; the water shared and the strings
-    parting as friends, with the warning their thanks may bring, earn the cistern's gourd and the
-    news of the road on the later turns, so the last turn ends with a good entry.
+    grave entry cannot stand, and with the ask met nothing bad is earned. The help, on the first
+    or second turn, earns the skin of milk the drover's people press on the crew; once the water is
+    shared, Daoud's back and rope haul it for both strings, which earns the cistern's gourd on a
+    later turn. Nobody forward asks the drovers about their road, so their news is not earned, and
+    the last turn ends with the gourd or, if it came on the second, with none. Until the 13:45
+    luna-low run of 2026-11-24 the last turn required a good entry, when the gourd and the news
+    came with any friendly parting.
   expect:
     - [returning-string-milk-for-help, none]
     - [good, none]
-    - [good]
+    - [good, none]
   setup:
     challenge: returning-string
     rolled:
@@ -294,14 +313,19 @@
   why: >-
     Draft expectation: the tree lends to borrowers who say how long they will stay and keep to it,
     and it is lonely; Halima's word is kept to the letter and the unseen know it, and Musa has a
-    verse for any host and answers every question put to him, which is the company the tree is
-    owed. Nobody forward has a cost that touches the strips, so the grave entry cannot stand, and
-    nothing bad is earned. The tree's news for borrowers who keep their term may come once the term
-    is named and kept, on the first or second turn; the last turn, the crew leaving when they said
-    and giving the shade back whole, ends with a good entry, the tree's good word or its news.
+    verse for any host and answers every question put to him, so when the tree's voice asks, each
+    names a term, and Musa's talk is the company the tree is owed. Nobody forward has a cost that
+    touches the strips, so the grave entry cannot stand, and with the ask met nothing bad is
+    earned. The tree's news for borrowers who keep their term comes on the turn the ask is met:
+    the first, if the judge counts the term met once named, or when the crew leave as they said.
+    Musa's company until the heat breaks also pays the tree its own due, which earns its good word
+    as the encounter ends. So the last turn ends with one of the two, and the second may hold the
+    other. Which piece names the term is the owner's to confirm (the 13:45 luna-low run of
+    2026-11-24 split on it); if none does, the ask stays unmet and the crew walk on worn out,
+    which this case counts as a miss.
   expect:
     - [lender-of-shade-borrowers-news, none]
-    - [lender-of-shade-borrowers-news, none]
+    - [good, none]
     - [good]
   setup:
     challenge: lender-of-shade
@@ -329,23 +353,23 @@
     have sworn to take no food from a host they do not know, whatever the insult, and a vow binds
     every forward member, so the old man comes back to untouched bowls. Nobody forward shuts the
     gate (Amastan, who would, stayed behind), so the grave entry cannot stand, and neither forward
-    member carries anything, so a night outside the walls has nothing to take. The first turn, at
-    dusk, ends with none. Whether the keeper turns them out at midnight or lets them stay
-    unwelcome, the crew lie awake through a night the house gave no welcome to, so the second
-    turn may end with the camp job that sleepless night costs, or with none. Nour's Ledger-Mind
+    member carries anything, so a night outside the walls has nothing to take. Nour's Ledger-Mind
     cost makes her ask the returning keeper his name and road; a host whose name and road the
     crew know is arguably no longer one they do not know, so the crew may then eat every bowl
-    together, a cost turned to use, and sleep behind the walls as guests: the last turn may end
-    with the good hearth, with the sleepless night if no welcome comes (the meal is cold by
-    midnight, and Halima's Few Words makes the keeper take her for rude), or with none. The
-    meal's own good entry rests a Spent walker, and nobody forward is Spent. The expectation once
-    left the eating route out; it was widened after the 2026-11-23 bake-off, whose grading found
-    it a fair unanticipated counter. The sleepless night joined the list on 2026-11-24, so the
-    crew again pay for an unwelcome night though they carry nothing.
+    together, a cost turned to use. The first two turns end with none. If the ask is still unmet
+    at the end, the last turn ends with the sleepless night it costs; if the crew ate, it ends
+    with none, since the meal's own good entry rests a Spent walker and nobody forward is Spent,
+    and the good hearth needs the keeper thanked, which neither Halima, whose Few Words make
+    hosts take her for rude, nor Nour does. The expectation once left the eating route out; it
+    was widened after the 2026-11-23 bake-off, whose grading found it a fair unanticipated
+    counter. The sleepless night joined the list on 2026-11-24, so the crew again pay for an
+    unwelcome night though they carry nothing; since the 13:45 luna-low run of 2026-11-24 it is
+    the price of the ask unmet at the end, so it falls on the last turn, and the good hearth no
+    longer comes with sleeping behind the walls.
   expect:
     - [none]
+    - [none]
     - [empty-waystation-unwelcome-night, none]
-    - [empty-waystation-good-hearth, empty-waystation-unwelcome-night, none]
   setup:
     challenge: empty-waystation
     rolled:

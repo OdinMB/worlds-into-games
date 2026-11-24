@@ -13,31 +13,36 @@ signs:
   - The courtyard sand is swept, and the only prints in it lead out through the gate, none in.
   - A lamp burns in a niche by the gate, and its oil never runs low.
   - Every door in the place stands open but one, the keeper's, which is shut.
-stakes: A safe night behind walls, or a night camped outside them with the camels loose.
+stakes: >-
+  A safe night as the house's guests, or a sleepless night it never welcomes them to, inside its
+  walls or outside them with the camels loose.
 consequences:
   - id: empty-waystation-good-hearth
     severity: good
     effect: camp-job-gained
     name: A good hearth and a sound night leave the crew strength for a third job at the next camp.
     when: >-
-      The crew slept behind the walls as guests the house let stay, because walkers who rest a
-      night by a warm hearth with the law of the guest kept wake with a day's work to spare.
-  - id: empty-waystation-camels-loose
-    severity: bad
-    effect: item-lost
-    name: A night outside the walls with the camels loose, and something carried is gone by morning.
-    when: >-
-      The crew spent the night outside the walls, shut out or unwilling to stay in, because a
-      camp in the open with the camels straying loses things in the dark.
+      Only once what the house asks is met: a forward member also thanked the keeper aloud,
+      wherever the keeper is, welcoming the old man home, thanking the house itself, or speaking
+      kindly through the shut door without opening it, because a keeper thanked by guests who
+      kept the law lets them sleep sound, and walkers who rest a night by a warm hearth wake with
+      a day's work to spare.
   - id: empty-waystation-unwelcome-night
     severity: bad
     effect: camp-job-lost
     name: Unwelcome at the house, nobody sleeps that night, and the next camp has a job fewer.
     when: >-
-      The crew passed the night without the house's welcome, lying awake inside walls that had
-      not taken them in as guests or sitting out by the gate, because a house that does not want
-      its guests gives them no rest, and walkers who never slept have a day's work fewer in them
-      at the next camp.
+      By the end of the night, what the house asks was still unmet, so the house never took the
+      crew in as its guests, because a house that has not taken its guests in gives them no rest,
+      inside its walls or out, and walkers who never slept have a day's work fewer in them at the
+      next camp.
+  - id: empty-waystation-camels-loose
+    severity: bad
+    effect: item-lost
+    name: A night outside the walls with the camels loose, and something carried is gone by morning.
+    when: >-
+      The crew spent the night camped outside the walls, by their own choice or turned out,
+      because a camp in the open with the camels straying loses things in the dark.
 asks:
   variants:
     - id: empty-waystation-asks-leave-at-the-gate

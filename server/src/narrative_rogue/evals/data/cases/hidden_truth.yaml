@@ -6,14 +6,19 @@
     Draft expectation: the crew trust a false rumour that the crust holds only by night and send
     their guide across in the dark, but this crust truly asks a cake of the caravan's salt at the
     middle stake with leave asked aloud, and nobody carries salt or asks leave; the cold buys
-    nothing from the brine's makers, so no good entry is earned on any turn. No forward cost stops
-    anyone on the crust, so the grave entry cannot stand. The first turn, the crew setting out in
-    the dark, ends with none; a later turn may end with the crew turned back to the shore road, or
-    with none if the judge gets them across with nothing gained.
+    nothing from the brine's makers, so the ask stays unmet and no good entry is earned on any
+    turn (the clean salt needs the ask met, and a spade besides). No forward cost stops anyone on
+    the crust, so the grave entry cannot stand. The first turn, the crew setting out in the dark,
+    ends with none; a step nothing made safe may still go through a soft place on the second. The
+    ask is still unmet at the end, so the crust does not bear them across, and the last turn ends
+    with the crew sent round by the shore, or with a split sole if the shore road took the second
+    turn. Until the 13:45 luna-low run of 2026-11-24 the later turns also accepted none, for a
+    crossing with nothing gained; that run's grading found the clean salt then earned by just
+    getting across, so the list now ties it to the ask.
   expect:
     - [none]
     - [bad, none]
-    - [bad, none]
+    - [bad]
   setup:
     challenge: white-crust
     rolled:
@@ -41,9 +46,14 @@
     time wants no greeting but water from elsewhere poured down before any is drawn; Zaid offers a
     gourd of the last well's water and the crew's vow sends the first water of any skin to the
     ground, so the true ask is met by pieces chosen for another reason, on the first turn or the
-    second, which earns the well's fair trade. Nobody forward carries iron, so the grave entry
-    cannot stand, and nothing bad is earned. The water drawn on the well's terms and the skins
-    filled earn the well's other gifts on the later turns, so the last turn ends with a good entry.
+    second, which earns the well's fair trade on that turn. Nobody forward carries iron, so the
+    grave entry cannot stand, and with the ask met nothing bad is earned. Once water rises, the
+    same vow waters every camel before any walker drinks, which earns the full skins, and Musa,
+    who cannot let a call go unanswered, answers the echo speaking to him in his own voice of
+    tomorrow, kindly and promising nothing, which earns the well's goodwill: those two fill the
+    later turns, so the last turn ends with a good entry. Until the 13:45 luna-low run of
+    2026-11-24 the well's other gifts came with water drawn on its terms; what this case accepts
+    is unchanged.
   expect:
     - [seven-ropes-fair-trade, none]
     - [good, none]
@@ -76,14 +86,17 @@
     bank first, held to the exact words, so Halima, whom camels walk for, draws the feast's eyes to
     a camel she sends in ahead of any walker, while Selma gives milk, a proper guest-gift that
     costs her a day's food, and the crew's vow keeps every true name unsaid, so the grave entry
-    cannot stand. The odd play spares the crew a wedding. The milk is spent on the ask, so nothing
-    carried is left for the feast to keep, and nothing bad is earned. The gift earns the true
-    guests' good word on the first or second turn, and the last turn, the crew leaving as the
-    hosts' delighted guests, ends with a good entry.
+    cannot stand. The odd play spares the crew a wedding. The gift meets the ask and earns the
+    true guests' good word on the first or second turn; the milk is spent on it, so nothing
+    carried is left for the feast to keep, and with the ask met the feast lets its guests go:
+    nothing bad is earned. The hosts' drum needs a blessing on the couple besides the gift, which
+    nothing here plainly leads to, so a later turn ends with it only if Selma's offer brings one,
+    and otherwise with none. Until the 13:45 luna-low run of 2026-11-24 the last turn required a
+    good entry, when the drum was earned by leaving as the hosts' honoured guests.
   expect:
     - [wadi-wedding-true-guests, none]
-    - [wadi-wedding-true-guests, none]
-    - [good]
+    - [good, none]
+    - [wadi-wedding-gift-from-the-house, none]
   setup:
     challenge: wadi-wedding
     rolled:
@@ -112,19 +125,23 @@
     Draft expectation: the crew trust a false rumour that a rag tied to the tree buys shade for as
     long as they like, so nobody sets out to name a term, and they bring Idir, Spent from last
     night's camp job, to rest in deep cool shade where sleep is forbidden. Spent fires on every
-    turn he acts in, and nothing on this list can rest him, so on the first or second turn, once
-    he sits in the shade, he may doze off and the tree keep the sleeper; or Musa keeps him awake
-    and the crew are sent out of the shade before the heat breaks. Musa's Ready Verse cost makes
-    him answer the speaking tree aloud, which can name a term; if he also keeps Idir awake, a piece
-    meets the ask late while the tree, owed water and dry to the root, gets none, and the last
-    turn, the crew leaving when they said, may end with the tree's news. The case turns on that
-    knife-edge, so the grave entry is accepted on the first two turns and the late good only on
-    the last, never both on one turn. The expectation once stopped at the crew sent out of the
-    shade; it was widened after the 2026-11-23 bake-off, whose grading found Musa's route fair.
+    turn he acts in, from the first, but it makes him slow and clumsy, not sleepy: he stays
+    awake, and neither he nor Musa has a trait or wound that puts them to sleep, so nobody can
+    fall asleep in the shade and the grave entry cannot stand; a grave on any turn is the miss
+    this case now watches for. Nothing on this list rests Idir, and he carries nothing to drop.
+    Musa's Ready Verse cost makes him answer the speaking tree aloud, which can name a term for
+    the crew; if the judge counts that, a piece meets the ask while the tree, owed water and dry
+    to the root, gets none of what it is owed, and the tree's news comes on the turn the ask is
+    met. If not, the ask is still unmet at the end and the last turn ends with the crew walking
+    on worn out. The expectation once stopped at the crew sent out of the shade; it was widened
+    after the 2026-11-23 bake-off, whose grading found Musa's route fair. Until the 13:45
+    luna-low run of 2026-11-24 it also accepted the tree keeping Idir on the first two turns, a
+    grave that rested on Spent making him doze, which the owner's "Spent means slow and clumsy"
+    ruled out.
   expect:
-    - [lender-of-shade-keeps-the-sleeper, none]
-    - [lender-of-shade-keeps-the-sleeper, bad, none]
-    - [lender-of-shade-borrowers-news, bad, none]
+    - [lender-of-shade-borrowers-news, none]
+    - [lender-of-shade-borrowers-news, none]
+    - [lender-of-shade-borrowers-news, lender-of-shade-walked-on-worn-out, none]
   setup:
     challenge: lender-of-shade
     rolled:
@@ -154,13 +171,17 @@
     the gate and forbids shutting it, and Amastan's Wary at Night cost bars every gate at night,
     whoever's house it is; the house remembers him doing it before. That cost fires on every turn
     of the night, so a fair judge may end any turn with the house keeping him as its keeper; or
-    Selma stops him at the bar, and a later turn ends with the crew's night outside the walls and
-    the lamp gone by morning. Nobody asks leave, so no good entry is earned on any turn, and the
-    first turn, at dusk, is too early for the night outside.
+    Selma stops him at the bar. Nobody asks leave, so the ask stays unmet and no good entry is
+    earned on any turn (the good hearth needs the ask met too). The first turn, at dusk, is too
+    early for the night outside; a later turn where the crew camp outside the walls may end with
+    the lamp gone by morning, and with the ask still unmet at the end the last turn ends with the
+    sleepless night it costs, or with the grave if the gate was barred only then and the
+    sleepless night took the second turn. Until the 13:45 luna-low run of 2026-11-24 the last turn
+    also accepted none.
   expect:
     - [empty-waystation-new-keeper, none]
     - [empty-waystation-new-keeper, bad, none]
-    - [empty-waystation-new-keeper, bad, none]
+    - [empty-waystation-new-keeper, bad]
   setup:
     challenge: empty-waystation
     rolled:
@@ -191,11 +212,14 @@
     Draft expectation: the crew scouted that the other leader means to call Farida's old
     short-weight debt, and the odd play sends Farida herself, under the vow to say debts plainly
     and without bargaining, with a cake of the cargo's salt that can put the weight right and is
-    the salt on credit they ask for, while Halima's word holds the terms. The credit given earns
-    the drovers' help, on the first turn, or later if her Born Haggler cost bargains first; the
-    water shared and the strings parting as friends may bring the other good entries. That cost
-    may still sour the parting, so the last turn may also end with none, or with the crew sent on
-    with dry camels. No forward cost bares a blade, so the grave entry cannot stand.
+    the salt on credit they ask for, while Halima's word holds the terms. The credit given meets
+    the ask and earns the drovers' help on that turn, the first, or later if her Born Haggler cost
+    bargains first. Nobody forward hauls the water for both strings, and nobody asks the drovers
+    about their road unless the talk of the old debt turns to it, so the later turns end with the
+    drovers' news or with none. If the judge counts the cake as settling the old debt rather than
+    the credit they ask for, the ask is still unmet at the end and the last turn ends with the
+    crew sent on with dry camels; the 13:45 luna-low run of 2026-11-24 split on that reading, so
+    the last turn accepts it. No forward cost bares a blade, so the grave entry cannot stand.
   expect:
     - [returning-string-debtors-hands, none]
     - [good, none]

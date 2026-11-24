@@ -20,23 +20,26 @@ consequences:
     effect: tend-waived
     name: The well's goodwill goes ahead on the road, and the next settlement asks no item for Tend.
     when: >-
-      Water rose and was drawn on the well's terms, because a well greeted and repaid as it asks
-      speaks well of its drinkers to every water ahead.
+      Only once what the well asks is met: a forward member also answered the voice that speaks
+      from the echo, kindly and promising it nothing they could not keep, because a well whose
+      echo is answered like a guest speaks well of its drinkers to every water ahead.
   - id: seven-ropes-full-skins
     severity: good
     effect: item-gained
     name: Every skin goes on full, and a gourd of the well's water besides.
     when: >-
-      The camels drank their fill and the crew drew more than they needed, because a well that
-      gives freely gives enough to carry away.
+      Only once what the well asks is met: the crew watered every camel before any walker drank,
+      because the first caravans promised this well's water to the beasts first, and a well whose
+      old promise is kept gives enough to carry away.
     item: well-water-gourd
   - id: seven-ropes-dry-march
     severity: bad
     effect: camp-job-lost
     name: The buckets come up empty, and the dry march to the next well eats a day of the next camp.
     when: >-
-      The well gave no water, or the crew could not draw it, because a caravan that leaves a well
-      dry must march on to the next, and that day comes out of the next camp.
+      By the end, what the well asks was still unmet, so every bucket came up empty, because a
+      well not given its due gives no water, and a caravan that leaves a well dry must march on to
+      the next, and that day comes out of the next camp.
   - id: seven-ropes-words-come-back
     severity: bad
     effect: wound
