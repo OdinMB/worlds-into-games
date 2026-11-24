@@ -177,10 +177,12 @@ third:
     - id: returning-string-carries-a-warning
       facts: >-
         They carry word that the merchants who hold the caravan's debt are counting the days, and
-        will not open the gate an hour past the new moon.
+        will not open the gate an hour past the new moon. A string that meets what they ask is
+        their friend from then on, and they give it the warning unasked; to any other they say
+        nothing of it.
       why: >-
         They saw the merchants' tally with their own eyes, and want to warn a string that shares
-        the road, for a price or for friendship.
+        the road and has dealt with them as a friend.
       clues:
         - id: returning-string-clue-moon-glance
           wording: Their leader looks up to find the moon before he says anything at all.

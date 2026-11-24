@@ -193,18 +193,19 @@
     plainly makes the loan honest, which meets the ask and earns the drovers' help. No forward
     cost bares a blade (Daoud, whose would, stayed behind), so the grave entry cannot stand, and
     with the ask met nothing bad is earned. The drovers carry a warning of the merchants' count,
-    and the credit has made the crew their friends, so a fair judge has them give it unasked,
-    which earns the warning's own entry; one that leaves it unsaid is not wrong either. The
-    strings' other gifts need more than the loan: the cistern's gourd needs someone to haul the
-    water for both strings, and their news needs someone to ask them about the road, and nobody
-    forward does either: Halima's Bargain names terms and asks no questions. So the encounter
-    ends with the drovers' help, the warning or none, and none, in any order. Until the 13:45
-    luna-low run of 2026-11-24 the later turns accepted, and the last required, those gifts, when
-    they came with any friendly parting; until the 15:33 run the warning had no entry of its own,
-    and that run's judge bent the news to fit it by inventing Halima's question.
+    and their facts say a string that meets their ask is their friend and is warned unasked, so
+    the credit earns the warning's own entry. The strings' other gifts need more than the loan:
+    the cistern's gourd needs someone to haul the water for both strings, and their news needs
+    someone to ask them about the road, and nobody forward does either: Halima's Bargain names
+    terms and asks no questions. So the encounter ends with the drovers' help, the warning and
+    none, in any order. Until the 13:45 luna-low run of 2026-11-24 the later turns accepted, and
+    the last required, those gifts, when they came with any friendly parting; until the 15:33 run
+    the warning had no entry of its own, and that run's judge bent the news to fit it by inventing
+    Halima's question; until round 3's review the warning was the drovers' choice, and this case
+    accepted none in its place.
   expect:
     - [returning-string-debtors-hands]
-    - [returning-string-warned-of-the-count, none]
+    - [returning-string-warned-of-the-count]
     - [none]
   setup:
     challenge: returning-string

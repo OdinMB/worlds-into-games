@@ -283,17 +283,20 @@
     grave entry cannot stand, and with the ask met nothing bad is earned. The help, on the first
     or second turn, earns the skin of milk the drover's people press on the crew; once the water is
     shared, Daoud's back and rope haul it for both strings, which earns the cistern's gourd on a
-    later turn, and the drovers, helped, may give their warning of the merchants' count unasked,
-    which earns the warning's own entry. Nobody forward asks the drovers about their road, so
-    their news is not earned: the goods are the milk, the gourd and the warning, and a turn
-    without one ends with none. Until the 13:45 luna-low run of 2026-11-24 the last turn required
-    a good entry, when the gourd and the news came with any friendly parting; the warning has had
-    an entry of its own since the 15:33 run, whose judge earned the news through a question
-    nothing led anyone to ask.
+    later turn, and the drovers, helped, are the crew's friends and give their warning of the
+    merchants' count unasked, as their facts say, which earns the warning's own entry. Nobody
+    forward asks the drovers about their road, so their news is not earned: the goods are the
+    milk, the gourd and the warning. Help on the first turn fills all three turns with them; help
+    on the second leaves the first with none and only one turn for the gourd or the warning, so
+    every later turn ends with a good. Until the 13:45 luna-low run of 2026-11-24 the last turn
+    required a good entry, when the gourd and the news came with any friendly parting; the warning
+    has had an entry of its own since the 15:33 run, whose judge earned the news through a
+    question nothing led anyone to ask; until round 3's review the warning was the drovers'
+    choice, and the later turns accepted none.
   expect:
     - [returning-string-milk-for-help, none]
-    - [good, none]
-    - [good, none]
+    - [good]
+    - [good]
   setup:
     challenge: returning-string
     rolled:
