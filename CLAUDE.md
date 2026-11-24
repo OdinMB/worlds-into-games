@@ -1,8 +1,8 @@
 # CLAUDE.md — narrative-rogue
 
 "Who Goes Through", a browser roguelike: the player leads a salt caravan's crew down a road of
-thresholds, fills a loadout from fixed slots, and an LLM arbiter (GPT-6 Luna on OpenAI; Claude
-Haiku 5.5 is wired up only as an optional backup) judges each encounter and writes it as a
+thresholds, fills a loadout from fixed slots, and an LLM arbiter (GPT-6 Luna on OpenAI, with no
+fallback to another provider: the Claude Haiku 5.5 wiring left in `engine/` is to be removed) judges each encounter and writes it as a
 storybook episode. All game content is generated
 before release and fixed at ship; encounter resolution is the only LLM work during a run. A solo
 hobby project, deployed on Render. The product decisions, and what is still a hypothesis, are in
