@@ -270,9 +270,10 @@ The road is caravan labour, trade and debt. Spirits are only ever "the unseen"."
 # (concept/decisions.md).
 # DRAFT for the owner's review: the agent's wording, revised after each paid bake-off; the latest
 # revision (after the 2026-11-24 15:33 luna-low run's grading) made an ask with several parts met
-# only in full, kept Watch from inviting or speaking, kept a cost from shutting out a guest in the
-# light, and made a spoken want need a piece that leads to it, with a case, since that run spoke
-# one in every repeat of a case whose pieces lead nobody to. The owner has not settled them.
+# only in full, kept Watch from inviting or speaking unless a cost, the rite or a custom leads,
+# kept a cost from shutting out a guest in the light, and made a spoken want need a piece that
+# leads to it, with a case, since that run spoke one in every repeat of a case whose pieces lead
+# nobody to. The owner has not settled them.
 JUDGING_RULES = f"""\
 - The rolled truth is real. Reason from each part's why.
 - The crew do not know the rolled truth; they know only what their beliefs say.
@@ -289,7 +290,7 @@ it.
 names a price for the night; they do not ask to enter. The crew ask leave aloud only when their \
 rite or a custom makes them, whatever they believe.
 - A member on Watch hangs back: they never invite, greet or speak for the crew. Only a cost of \
-theirs that fires can make them speak.
+theirs that fires, the rite or a custom can make them speak.
 - No member says aloud what they want unless a committed piece leads them to it, a trait, scar or \
 wound whose cost speaks wants, the rite or a custom, however much the threshold wants a want \
 spoken: under a silent hour and a vow of no names, with no such piece, nobody forward says what \
