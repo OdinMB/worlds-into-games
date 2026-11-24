@@ -15,8 +15,23 @@ signs:
   - The bride sits veiled at the head of the carpet, waiting.
 stakes: >-
   Refusing the invitation is an insult the wadi will not forget, and anyone who stays too long at
-  the feast may not be able to leave it; getting away from a feast gone wrong costs an item.
-success_gives: A wedding gift from the hosts, a spoil item, and the wadi counts the caravan as friends of the house.
+  the feast may not be able to leave it.
+consequences:
+  - id: wadi-wedding-gift-from-the-house
+    severity: good
+    effect: item-gained
+    name: The hosts send the crew off with a frame drum from the feast, as friends of the house.
+    when: >-
+      The crew sat as guests, kept the feast's courtesies and left when it ended, because hosts
+      whose wedding was honoured give their guests a gift to remember the house by.
+    item: frame-drum
+  - id: wadi-wedding-fled-the-feast
+    severity: bad
+    effect: item-lost
+    name: The crew break away from the feast, and something a walker carried stays on the carpet.
+    when: >-
+      The feast turned on the crew, or they stayed so long that leaving became a struggle, and
+      they had to break away, because a house fled from keeps something of the guests who fled.
 asks:
   variants:
     - id: wadi-wedding-asks-a-gift
@@ -29,6 +44,15 @@ asks:
       clues:
         - id: wadi-wedding-clue-gift-pile
           wording: Beside the bride's seat lies a heap of gifts, worn sandals and cracked cups among them, each plainly someone's own.
+      consequences:
+        - id: wadi-wedding-true-guests
+          severity: good
+          effect: tend-waived
+          name: Word of the crew's gift goes ahead, and the next settlement asks no item for Tend.
+          when: >-
+            A guest put into the bride's hands a gift worth something to them, because a gift
+            that costs the giver makes a true guest, and a house speaks well of its true guests
+            all along the road.
     - id: wadi-wedding-asks-a-musician
       facts: >-
         The music with no players is fading, and the hosts want a musician from the caravan to play
@@ -39,6 +63,15 @@ asks:
       clues:
         - id: wadi-wedding-clue-empty-cushion
           wording: A cushion at the head of the carpet is left empty, with a drum and a reed pipe lying on it untouched.
+      consequences:
+        - id: wadi-wedding-living-music
+          severity: good
+          effect: rest
+          name: Living music carries the feast to dawn, and a spent walker who listens rises fresh.
+          when: >-
+            A musician from the caravan played on until first light and the marriage was sealed,
+            and a forward member arrived spent, because a feast held up by living music lets its
+            other guests rest easy.
     - id: wadi-wedding-asks-a-witness
       facts: >-
         The hosts want one living guest to stand beside the couple while the marriage terms are
@@ -49,6 +82,15 @@ asks:
       clues:
         - id: wadi-wedding-clue-terms-repeated
           wording: The same few sentences of marriage terms are said again and again at the head of the carpet, and nobody ever answers them.
+      consequences:
+        - id: wadi-wedding-witness-told
+          severity: good
+          effect: scout
+          name: The newly married tell their witness what waits at the next threshold.
+          when: >-
+            A living guest stood beside the couple through the terms and said aloud, in their own
+            voice, that they heard every word, because a house whose marriage binds by that
+            witness owes them, and pays in what the unseen know of the road.
 forbids:
   variants:
     - id: wadi-wedding-forbids-eating
@@ -59,6 +101,15 @@ forbids:
       clues:
         - id: wadi-wedding-clue-full-bowls
           wording: The guests hold full bowls in their laps, and none of them has ever lifted a hand to eat.
+      consequences:
+        - id: wadi-wedding-place-at-the-table
+          severity: grave
+          effect: lost
+          name: The walker who ate at the feast takes a place at the hosts' table, and stays at it.
+          when: >-
+            Only when a forward member's own fired cost made them eat or drink at the feast; it
+            falls on that member, because food from the hosts' hands makes a guest one of the
+            household for good.
     - id: wadi-wedding-forbids-true-names
       facts: No one may say a true name at the feast, their own or anyone else's.
       why: >-
@@ -67,6 +118,16 @@ forbids:
       clues:
         - id: wadi-wedding-clue-no-names
           wording: The guests call each other only cousin and friend, never by name.
+      consequences:
+        - id: wadi-wedding-written-in
+          severity: grave
+          effect: wound
+          name: The walker who spoke a true name at the feast is written into the marriage.
+          when: >-
+            Only when a forward member's own fired cost made them say a true name at the feast,
+            their own or another's; it falls on that member, because a name spoken at a wedding is
+            written into the marriage, and the voice that spoke it is bound in with it.
+          card: wadi-wedding-half-married
     - id: wadi-wedding-forbids-carpet-edge
       facts: >-
         No one may step on the edge of the great carpet. Guests step over it, or onto it only when
@@ -77,6 +138,16 @@ forbids:
       clues:
         - id: wadi-wedding-clue-unworn-fringe
           wording: The carpet's fringe is bright and new, though its middle is worn to the threads.
+      consequences:
+        - id: wadi-wedding-trespasser-dances
+          severity: grave
+          effect: wound
+          name: The hosts make the walker who trod on the carpet's edge dance until dawn.
+          when: >-
+            Only when a forward member's own fired cost made them tread on the carpet's edge
+            uninvited; it falls on that member, because the edge is the threshold of the hosts'
+            house, and a trespasser at a wedding pays the house in dancing.
+          card: wadi-wedding-danced-lame
 third:
   name: Who is marrying
   variants:
@@ -111,18 +182,20 @@ third:
         - id: wadi-wedding-clue-familiar-song
           wording: The music with no players keeps coming back to a lullaby the caravan's water-carriers sing.
 condition_notes:
-  weather: >-
-    A scouring wind blows the lamps flat and the music thin, and the hosts grow anxious; in a dead
-    calm the music is loud and the lamps burn straight; in dust haze the feast looks farther off
-    than it is, and the carpet's edge is hard to see.
-  hour: >-
-    At dusk the feast is still being laid and the hosts are short of hands; in the dead of night
-    it is at its height; at grey dawn the marriage is about to be sealed and everything waits on
-    it.
-  state: >-
-    If a walker went ahead, they are already seated at the feast with a full bowl in their lap;
-    if another string is here, its drovers are dancing on the carpet; under a thin moon the hosts
-    say the crew may leave whenever they like, and do not say when that is.
+  scouring-wind: >-
+    A scouring wind blows the lamps flat and the music thin, and the hosts grow anxious.
+  dead-calm: In a dead calm the music is loud and the lamps burn straight.
+  dust-haze: >-
+    In dust haze the feast looks farther off than it is, and the carpet's edge is hard to see.
+  dusk: At dusk the feast is still being laid and the hosts are short of hands.
+  dead-of-night: In the dead of night the feast is at its height.
+  grey-dawn: At grey dawn the marriage is about to be sealed and everything waits on it.
+  walker-gone-ahead: >-
+    If a walker went ahead, they are already seated at the feast with a full bowl in their lap.
+  another-string-here: If another string is here, its drovers are dancing on the carpet.
+  thin-moon: >-
+    Under a thin moon the hosts say the crew may leave whenever they like, and do not say when
+    that is.
 hooks:
   - id: wadi-wedding-knows-selma
     requirement: trait

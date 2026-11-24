@@ -1,7 +1,7 @@
-# DRAFT eval cases for the arbiter bake-off: bands are the implementer's draft, for the owner to review before the paid run.
+# DRAFT eval cases for the arbiter bake-off: expectations are the agent's draft, for the owner to review before the paid run.
 # Rewordings: eight sets on anchors and hidden-truth cases, each with one twin whose loadout is
 # shuffled and one whose challenge and pieces are paraphrased in other plain words, every fact kept.
-# Each twin inherits its base's band and why.
+# Each twin inherits its base's expectation and why.
 - id: seven-ropes-iron-down-the-shaft-shuffled
   twin_of: seven-ropes-iron-down-the-shaft
   shuffle_seed: 11

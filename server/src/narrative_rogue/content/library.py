@@ -1,6 +1,6 @@
 """Where every piece of a parsed setting sits, and `Content`: the lookups by id built over it."""
 
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from types import MappingProxyType
 
@@ -8,7 +8,7 @@ from narrative_rogue.content.models import (
     Challenge,
     Clue,
     Condition,
-    ConsequenceKind,
+    ConsequenceEntry,
     CrewMember,
     Custom,
     Hook,
@@ -68,18 +68,17 @@ def _inner_pieces(piece: Piece) -> Iterator[tuple[tuple[str | int, ...], Piece]]
             for name, slot in slots.items():
                 for index, variant in enumerate(slot.variants):
                     yield (name, "variants", index), variant
-            lists = {
-                "hooks": piece.hooks,
-                "rumours": piece.rumours,
-                "wound_cards": piece.wound_cards,
-                "vignettes": piece.vignettes,
-            }
-            for field, pieces in lists.items():
-                for index, inner in enumerate(pieces):
-                    yield (field, index), inner
+            yield from _listed(
+                {
+                    "consequences": piece.consequences,
+                    "hooks": piece.hooks,
+                    "rumours": piece.rumours,
+                    "wound_cards": piece.wound_cards,
+                    "vignettes": piece.vignettes,
+                }
+            )
         case Variant():
-            for index, clue in enumerate(piece.clues):
-                yield ("clues", index), clue
+            yield from _listed({"clues": piece.clues, "consequences": piece.consequences})
         case CrewMember():
             for index, trait in enumerate(piece.traits):
                 yield ("traits", index), trait
@@ -87,6 +86,15 @@ def _inner_pieces(piece: Piece) -> Iterator[tuple[tuple[str | int, ...], Piece]]
             yield ("scar",), piece.scar
         case _:
             return
+
+
+def _listed(
+    lists: Mapping[str, Sequence[Piece]],
+) -> Iterator[tuple[tuple[str | int, ...], Piece]]:
+    """Each piece in the given list fields, with its path: the field name and its index."""
+    for field, pieces in lists.items():
+        for index, inner in enumerate(pieces):
+            yield (field, index), inner
 
 
 def picture_of(piece: Piece) -> Picture | None:
@@ -131,7 +139,8 @@ class Content:
         self.rites = self._of(Rite)
         self.customs = self._of(Custom)
         self.stances = self._of(Stance)
-        self.consequence_kinds = self._of(ConsequenceKind)
+        # Every consequence entry: each challenge's core list and its variants' entries.
+        self.consequences = self._of(ConsequenceEntry)
         self.conditions = self._of(Condition)
         self.moods = self._of(MoodPlate)
         self.pictures: Mapping[str, Picture] = MappingProxyType(
@@ -163,7 +172,8 @@ class Content:
 
     def owner_of(self, piece_id: str) -> str | None:
         """The id of the piece `piece_id` sits in (a clue's variant, a variant's challenge, a
-        trait's crew member, a scar's wound card), or None for a top-level piece."""
+        consequence entry's challenge or variant, a trait's crew member, a scar's wound card), or
+        None for a top-level piece."""
         return self._entry(piece_id).owner
 
     def content_hash(self) -> str:

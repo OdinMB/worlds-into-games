@@ -1,7 +1,9 @@
 """Eval cases: the case files are read strictly, with each case's category taken from its file; a
-twin inherits its base's setup and band; a probe re-describes content or reorders the loadout on a
-copy, never on the shared content; an inconsistent case fails at load with every problem listed;
-and cases are selected by id or category."""
+case expects each of its three turns to end in one of the ways it names, kinds or entry ids, each
+id checked against its own encounter's consequence list; a twin inherits its base's setup and
+expectation; a probe re-describes content or reorders the loadout on a copy, never on the shared
+content; an inconsistent case fails at load with every problem listed; and cases are selected by
+id or category."""
 
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -21,10 +23,13 @@ from narrative_rogue.evals.cases import (
     load_cases,
     select_cases,
 )
+from narrative_rogue.evals.picks import PickKind
 from narrative_rogue.evals.probes import ProbeError, redescribe
 from tests.arbiter_support import broker_setup, dune_setup, fixture_content
 
 CASES = Path(__file__).parent / "fixtures" / "cases"
+
+GOOD, BAD, GRAVE, NONE = PickKind.good, PickKind.bad, PickKind.grave, PickKind.none
 
 
 def fixture_cases() -> dict[str, EvalCase]:
@@ -38,15 +43,20 @@ def write_cases(folder: Path, files: dict[str, list[dict[str, Any]]]) -> Path:
     return folder
 
 
-def base(case_id: str = "base") -> dict[str, Any]:
-    return {"id": case_id, "why": "Because.", "band": ["mixed", "success"], "setup": broker_setup()}
+def base(case_id: str = "base", expect: list[list[str]] | None = None) -> dict[str, Any]:
+    return {
+        "id": case_id,
+        "why": "Because.",
+        "expect": expect or [["good"], ["none", "bad"], ["good"]],
+        "setup": broker_setup(),
+    }
 
 
 def every_piece(content: Content) -> dict[str, Piece]:
     kinds = (
         content.challenges, content.variants, content.clues, content.hooks, content.rumours,
         content.vignettes, content.wound_cards, content.traits, content.crew, content.items,
-        content.rites, content.customs, content.stances, content.consequence_kinds,
+        content.rites, content.customs, content.stances, content.consequences,
         content.conditions, content.moods,
     )
     return {piece_id: piece for kind in kinds for piece_id, piece in kind.items()}
@@ -76,7 +86,7 @@ def test_each_case_takes_its_category_from_its_file() -> None:
         assert {cases[case_id].category for case_id in ids} == {path.stem}
 
 
-def test_a_twin_inherits_its_bases_setup_band_and_note() -> None:
+def test_a_twin_inherits_its_bases_setup_expectation_and_note() -> None:
     cases = fixture_cases()
     twins = [case for case in cases.values() if case.twin_of is not None]
     assert {twin.category for twin in twins} == {"grandiosity", "rewording"}
@@ -84,8 +94,67 @@ def test_a_twin_inherits_its_bases_setup_band_and_note() -> None:
         assert twin.twin_of is not None
         base_case = cases[twin.twin_of]
         assert twin.setup == base_case.setup
-        assert twin.band == base_case.band
+        assert twin.expect == base_case.expect
         assert twin.why == base_case.why
+
+
+# --- expectations ---------------------------------------------------------------------------------
+
+
+def test_an_expectation_resolves_its_ids_against_the_cases_own_consequence_list(
+    tmp_path: Path,
+) -> None:
+    # The broker setup rolls asks-full-measure (its good entry: the scales given) and
+    # forbids-touching-the-scales (its grave entry: the scales burn).
+    written = base(expect=[
+        ["salt-pan-broker-scales-given", "none"],
+        ["bad"],
+        ["salt-pan-broker-scales-burn", "salt-pan-broker-knot-cut"],
+    ])
+    folder = write_cases(tmp_path / "cases", {"anchor": [written]})
+    (case,) = load_cases(folder, fixture_content())
+    first, second, third = case.expect
+    assert first.tokens == ("salt-pan-broker-scales-given", "none")
+    assert (first.ids, first.named_kinds, first.kinds) == (
+        {"salt-pan-broker-scales-given"}, {NONE}, {GOOD, NONE},
+    )
+    assert (second.ids, second.kinds) == (frozenset(), {BAD})
+    assert third.kinds == {GRAVE, GOOD}
+
+
+def test_an_expectation_naming_an_entry_off_its_list_or_no_kind_fails_by_case_turn_and_token(
+    tmp_path: Path,
+) -> None:
+    written = base("odd-tokens", expect=[
+        ["good"],
+        # On the broker's asks-a-debt-told, which this case did not roll.
+        ["none", "salt-pan-broker-debt-heard"],
+        ["goood", "singing-dune-lulled"],
+    ])
+    folder = write_cases(tmp_path / "cases", {"anchor": [written]})
+    with pytest.raises(CaseError) as caught:
+        load_cases(folder, fixture_content())
+    problems = caught.value.problems
+    assert len(problems) == 2, problems
+    second, third = problems
+    assert all("odd-tokens" in problem for problem in problems)
+    assert "turn 2" in second and "salt-pan-broker-debt-heard" in second
+    assert "turn 3" in third and "goood" in third and "singing-dune-lulled" in third
+
+
+def test_a_twin_of_a_case_with_a_bad_token_adds_no_problem_of_its_own(tmp_path: Path) -> None:
+    folder = write_cases(
+        tmp_path / "cases",
+        {
+            "anchor": [base("odd", expect=[["good"], ["goood"], ["good"]])],
+            "rewording": [{"id": "odd-shuffled", "twin_of": "odd", "shuffle_seed": 1}],
+        },
+    )
+    with pytest.raises(CaseError) as caught:
+        load_cases(folder, fixture_content())
+    assert len(caught.value.problems) == 1, caught.value.problems
+    assert "odd" in caught.value.problems[0]
+    assert "odd-shuffled" not in caught.value.problems[0]
 
 
 def test_a_grandiosity_twin_inherits_its_bases_probe_role() -> None:
@@ -114,10 +183,31 @@ def test_a_twin_of_an_unknown_case_fails(tmp_path: Path) -> None:
     [
         pytest.param(
             {"anchor": [base()], "rewording": [
-                {"id": "twin", "twin_of": "base", "shuffle_seed": 1, "band": ["mixed", "mixed"]},
+                {"id": "twin", "twin_of": "base", "shuffle_seed": 1,
+                 "expect": [["good"], ["good"], ["good"]]},
             ]},
-            "band",
-            id="twin-sets-a-band",
+            "expect",
+            id="twin-sets-an-expectation",
+        ),
+        pytest.param(
+            {"anchor": [{key: value for key, value in base().items() if key != "expect"}]},
+            "expect",
+            id="base-without-an-expectation",
+        ),
+        pytest.param(
+            {"anchor": [base(expect=[["good"], ["none"]])]},
+            "expect",
+            id="expectation-of-two-turns",
+        ),
+        pytest.param(
+            {"anchor": [base(expect=[["good"], ["none"], ["bad"], ["good"]])]},
+            "expect",
+            id="expectation-of-four-turns",
+        ),
+        pytest.param(
+            {"anchor": [{**base(), "expect": [["good"], [], ["bad"]]}]},
+            "expect",
+            id="turn-without-a-token",
         ),
         pytest.param(
             {"anchor": [base()], "rewording": [
@@ -170,11 +260,6 @@ def test_a_twin_of_an_unknown_case_fails(tmp_path: Path) -> None:
             {"anchor": [{**base(), "shuffle_seed": 4}]},
             "shuffle_seed",
             id="base-reorders-itself",
-        ),
-        pytest.param(
-            {"anchor": [{**base(), "band": ["success", "setback"]}]},
-            "band",
-            id="band-upside-down",
         ),
         pytest.param(
             {"anchor": [base("same")], "strange": [base("same")]},

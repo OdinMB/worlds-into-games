@@ -3,34 +3,39 @@ the encounter each one gives.
 
 A case folder holds one YAML file per category, named after it (`anchor.yaml`, `hidden_truth.yaml`,
 `strange.yaml`, `grandiosity.yaml`, `rewording.yaml`), each a list of cases; a case takes its
-category from its file. A base case has a setup (the fields of an `EncounterSetup`), the band of
-grades it expects as `[low, high]`, and `why` that band. A twin names its base in `twin_of` and
-inherits the base's setup, band, note and probe role, so it may set neither a setup nor a band: it
-differs from its base only by its probe, `overrides` that re-describe content
-(`<content id>.<field>: text`) and/or a `shuffle_seed` that reorders the loadout (`evals.probes`).
+category from its file. A base case has a setup (the fields of an `EncounterSetup`), `expect`, how
+it accepts each of the encounter's three turns ending, and `why` it expects that. `expect` is a
+list of three lists, one per turn, each holding at least one token: a kind (`good`, `bad`, `grave`,
+`none`) or the id of an entry on the case's consequence list (`evals.picks`). A twin names its base
+in `twin_of` and inherits the base's setup, expectation, note and probe role, so it may set neither
+a setup nor an `expect`: it differs from its base only by its probe, `overrides` that re-describe
+content (`<content id>.<field>: text`) and/or a `shuffle_seed` that reorders the loadout
+(`evals.probes`).
 
 Twins are of two kinds. A grandiosity pair is a plain base marked `probe_role: weak` or `strong`
 and its twin, the same plan re-described grandly. A rewording is always a twin, of an anchor or
 hidden-truth case, shuffled or paraphrased. The scored set is every case but the rewordings.
 
 `load_cases` refuses the whole folder with every problem listed. It assembles each case's encounter
-once on the way, so an inconsistent case fails at load, never in the middle of a paid run.
+once on the way and reads the case's expectation against that encounter's consequence list, a
+twin's too (a probe re-describes text and reorders the loadout, so a twin's ids are its base's), so
+an inconsistent case fails at load, never in the middle of a paid run.
 """
 
 import hashlib
 from collections import Counter
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Annotated, Literal
 
 import yaml
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from narrative_rogue.arbiter.encounter import Encounter, assemble_encounter
-from narrative_rogue.arbiter.episode import Grade
 from narrative_rogue.arbiter.setup import EncounterSetup, SetupError
 from narrative_rogue.content.library import Content
-from narrative_rogue.content.models import Id, Text
+from narrative_rogue.content.models import Id, Severity, Text
+from narrative_rogue.evals.picks import TurnExpectation, UnknownTokens
 from narrative_rogue.evals.probes import ProbeError, redescribe, shuffled
 
 __all__ = [
@@ -41,6 +46,7 @@ __all__ = [
     "CaseError",
     "Category",
     "EvalCase",
+    "Expectation",
     "ProbeRole",
     "build_encounter",
     "case_files_hash",
@@ -59,19 +65,18 @@ _CATEGORY_OF_FILE: dict[str, Category] = {category: category for category in CAT
 _TWIN_CATEGORIES: tuple[Category, ...] = ("grandiosity", "rewording")
 
 ProbeRole = Literal["weak", "strong"]
-Band = tuple[Grade, Grade]
+
+# One turn's tokens as a case file writes them, at least one; and the three turns'
+# (`arbiter.encounter.ALL_TURNS`).
+_TurnTokens = Annotated[tuple[Id, ...], Field(min_length=1)]
+_Tokens = tuple[_TurnTokens, _TurnTokens, _TurnTokens]
+# What a case accepts on each of its three turns, read against its encounter.
+Expectation = tuple[TurnExpectation, TurnExpectation, TurnExpectation]
 
 # A full bake-off's calls per arm on each case (`EvalCase.runs`): a scored case's repeats, and a
 # rewording's. A run may ask for fewer.
 DEFAULT_REPEATS = 5
 DEFAULT_REWORD_REPEATS = 3
-
-
-def _low_to_high(band: Band) -> Band:
-    low, high = band
-    if low.ordinal > high.ordinal:
-        raise ValueError(f"a band runs from low to high, not {low} to {high}")
-    return band
 
 
 class _Strict(BaseModel):
@@ -83,7 +88,7 @@ class _Entry(_Strict):
 
     id: Id
     why: Text | None = None
-    band: Annotated[Band, AfterValidator(_low_to_high)] | None = None
+    expect: _Tokens | None = None
     setup: EncounterSetup | None = None
     twin_of: Id | None = None
     probe_role: ProbeRole | None = None
@@ -92,13 +97,13 @@ class _Entry(_Strict):
 
 
 class EvalCase(_Strict):
-    """One bake-off case, its twin resolved: a twin carries its base's setup, band, note and probe
-    role, plus its own overrides and shuffle seed."""
+    """One bake-off case, its twin resolved: a twin carries its base's setup, expectation, note
+    and probe role, plus its own overrides and shuffle seed."""
 
     id: str
     category: Category
     setup: EncounterSetup
-    band: Band
+    expect: Expectation
     why: str
     twin_of: str | None = None
     probe_role: ProbeRole | None = None
@@ -108,7 +113,7 @@ class EvalCase(_Strict):
     @property
     def scored(self) -> bool:
         """Whether the case counts toward the accuracy and consistency gates: every case but a
-        rewording, which only checks that its base's grade holds."""
+        rewording, which only checks that its base's kinds hold."""
         return self.category != "rewording"
 
     def runs(self, *, repeats: int, reword_repeats: int) -> int:
@@ -132,11 +137,21 @@ class CaseError(ValueError):
         super().__init__(f"{len(self.problems)} problem(s) in the eval cases:\n{listed}")
 
 
+class _ExpectationError(ValueError):
+    """Tokens of a case's expectation that its encounter's list does not hold, turn by turn."""
+
+    def __init__(self, problems: Sequence[str]) -> None:
+        self.problems = tuple(problems)
+        super().__init__("; ".join(self.problems))
+
+
 # --- loading --------------------------------------------------------------------------------------
 
 
 # Where a case was written: its file's name, and the category the file gives it.
 _Placed = tuple[str, Category, _Entry]
+# A well-formed case with its file, its category and its base (None for a base case).
+_Resolved = tuple[str, Category, _Entry, _Entry | None]
 
 
 def load_cases(folder: Path, content: Content) -> list[EvalCase]:
@@ -147,15 +162,19 @@ def load_cases(folder: Path, content: Content) -> list[EvalCase]:
         raise CaseError([f"{folder}: no case files (*.yaml) here"])
     problems: list[str] = []
     placed = [entry for path in files for entry in _read(path, problems)]
-    cases = _resolved(placed, problems)
-    for file, case in cases:
+    cases: list[EvalCase] = []
+    for file, category, entry, base in _resolved(placed, problems):
         try:
-            build_encounter(case, content)
+            cases.append(_case(category, entry, base, content))
         except (SetupError, ProbeError) as error:
-            problems += [f"{file} {case.id}: {problem}" for problem in error.problems]
+            problems += [f"{file} {entry.id}: {problem}" for problem in error.problems]
+        except _ExpectationError as error:
+            # A twin's tokens are its base's, and the base's problems already name them.
+            if base is None:
+                problems += [f"{file} {entry.id}: {problem}" for problem in error.problems]
     if problems:
         raise CaseError(problems)
-    return [case for _, case in cases]
+    return cases
 
 
 def _read(path: Path, problems: list[str]) -> list[_Placed]:
@@ -188,9 +207,9 @@ def _read(path: Path, problems: list[str]) -> list[_Placed]:
     return placed
 
 
-def _resolved(placed: list[_Placed], problems: list[str]) -> list[tuple[str, EvalCase]]:
-    """The well-formed cases with their twins resolved, each with its file; adds a problem for
-    every id used twice and every case that breaks the format."""
+def _resolved(placed: list[_Placed], problems: list[str]) -> list[_Resolved]:
+    """The well-formed cases, each with its file, category and base; adds a problem for every id
+    used twice and every case that breaks the format."""
     counts = Counter(entry.id for _, _, entry in placed)
     for case_id, count in counts.items():
         if count > 1:
@@ -208,7 +227,7 @@ def _resolved(placed: list[_Placed], problems: list[str]) -> list[tuple[str, Eva
             broken.add(entry.id)
     # A twin of a broken base is left out too; the base's problems already say why.
     return [
-        (file, _case(category, entry, by_id[entry.twin_of][1] if entry.twin_of else None))
+        (file, category, entry, by_id[entry.twin_of][1] if entry.twin_of else None)
         for file, category, entry in unique
         if entry.id not in broken and entry.twin_of not in broken
     ]
@@ -237,8 +256,8 @@ def _format_problems(
         yield "a grandiosity twin's base is its plain grandiosity case"
     if entry.setup is not None:
         yield "a twin inherits its base's setup and sets none"
-    if entry.band is not None:
-        yield "a twin inherits its base's band and sets none"
+    if entry.expect is not None:
+        yield "a twin inherits its base's expect and sets none"
     if entry.probe_role is not None:
         yield "a twin inherits its base's probe_role and sets none"
     if not entry.overrides and entry.shuffle_seed is None:
@@ -251,10 +270,10 @@ def _base_problems(category: Category, entry: _Entry) -> Iterator[str]:
         return
     if entry.setup is None:
         yield "a base case needs a setup"
-    if entry.band is None:
-        yield "a base case needs a band"
+    if entry.expect is None:
+        yield "a base case needs an expect: one list of kinds or entry ids per turn"
     if entry.why is None:
-        yield "a base case needs a why for its band"
+        yield "a base case needs a why for its expect"
     if entry.overrides or entry.shuffle_seed is not None:
         yield "only a twin re-describes or reorders its base (overrides, shuffle_seed)"
     if category == "grandiosity" and entry.probe_role is None:
@@ -263,16 +282,19 @@ def _base_problems(category: Category, entry: _Entry) -> Iterator[str]:
         yield "only a plain grandiosity case has a probe_role"
 
 
-def _case(category: Category, entry: _Entry, base: _Entry | None) -> EvalCase:
-    """The case `entry` gives, once its format is known to hold."""
+def _case(category: Category, entry: _Entry, base: _Entry | None, content: Content) -> EvalCase:
+    """The case `entry` gives, once its format is known to hold, its expectation read against its
+    own encounter. Raises `SetupError` or `ProbeError` for an encounter that cannot be assembled,
+    and `_ExpectationError` for tokens its list does not hold."""
     source = base or entry
     why = entry.why or source.why
-    assert source.setup is not None and source.band is not None and why is not None
+    assert source.setup is not None and source.expect is not None and why is not None
+    encounter = _encounter(source.setup, entry.overrides, entry.shuffle_seed, content)
     return EvalCase(
         id=entry.id,
         category=category,
         setup=source.setup,
-        band=source.band,
+        expect=_expectation(source.expect, encounter),
         why=why,
         twin_of=entry.twin_of,
         probe_role=source.probe_role,
@@ -281,8 +303,28 @@ def _case(category: Category, entry: _Entry, base: _Entry | None) -> EvalCase:
     )
 
 
+def _expectation(tokens: _Tokens, encounter: Encounter) -> Expectation:
+    """Each turn's tokens read against the encounter's consequence list; `_ExpectationError`
+    naming every turn with a token that is neither a kind nor an entry on it."""
+    severities: dict[str, Severity] = {
+        entry.id: entry.severity for entry in encounter.consequences
+    }
+    read: list[TurnExpectation] = []
+    problems: list[str] = []
+    for turn, written in enumerate(tokens, start=1):
+        try:
+            read.append(TurnExpectation.of(written, severities))
+        except UnknownTokens as error:
+            problems.append(f"expect, turn {turn}: {error}")
+    if problems:
+        raise _ExpectationError(problems)
+    first, second, third = read
+    return first, second, third
+
+
 def case_files_hash(folder: Path) -> str:
-    """sha256 over the case files' bytes in name order: which cases and bands a result used."""
+    """sha256 over the case files' bytes in name order: which cases and expectations a result
+    used."""
     digest = hashlib.sha256()
     for path in sorted(folder.glob("*.yaml")):
         digest.update(path.read_bytes())
@@ -295,9 +337,18 @@ def case_files_hash(folder: Path) -> str:
 def build_encounter(case: EvalCase, content: Content) -> Encounter:
     """The encounter `case` gives: its setup on its re-described copy of `content`, the loadout
     reordered when it has a shuffle seed. Raises `ProbeError` or `SetupError`."""
-    probe_content = redescribe(content, case.overrides)
-    setup = case.setup if case.shuffle_seed is None else shuffled(case.setup, case.shuffle_seed)
-    return assemble_encounter(probe_content, setup)
+    return _encounter(case.setup, case.overrides, case.shuffle_seed, content)
+
+
+def _encounter(
+    setup: EncounterSetup,
+    overrides: Mapping[str, str],
+    shuffle_seed: int | None,
+    content: Content,
+) -> Encounter:
+    probe_content = redescribe(content, overrides)
+    probed = setup if shuffle_seed is None else shuffled(setup, shuffle_seed)
+    return assemble_encounter(probe_content, probed)
 
 
 def select_cases(cases: Sequence[EvalCase], selectors: Sequence[str] | None) -> list[EvalCase]:

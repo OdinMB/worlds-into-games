@@ -64,7 +64,7 @@ from narrative_rogue.evals.runner import check_keys, run_bakeoff
 
 __all__ = ["SEED", "Refused", "RunOptions", "run_command"]
 
-# Picks the grader's episodes and the blind pairs, so the two see the same episodes.
+# Chooses the grader's episodes and the blind pairs, so the two see the same episodes.
 SEED = 0
 
 

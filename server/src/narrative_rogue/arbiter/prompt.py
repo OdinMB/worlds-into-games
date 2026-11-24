@@ -23,11 +23,10 @@ from narrative_rogue.arbiter.encounter import (
 )
 from narrative_rogue.arbiter.episode import Episode
 from narrative_rogue.arbiter.prompt_example import EXAMPLE_ENCOUNTER, EXAMPLE_EPISODE
-from narrative_rogue.content.models import ConsequenceKind, SlotName, Trait
+from narrative_rogue.content.models import ConsequenceEntry, SlotName, Trait
 
 __all__ = [
     "FALSE_BELIEF_MARK",
-    "GRADE_SCALE",
     "JUDGING_RULES",
     "PROMPT_VERSION",
     "SYSTEM_PROMPT",
@@ -57,8 +56,7 @@ def render_encounter(encounter: Encounter) -> str:
         _customs(encounter),
         _notes(encounter),
         _picture_menu(encounter),
-        _consequence_kinds(encounter),
-        _wound_cards(encounter),
+        _consequences(encounter),
     )
     return "\n".join(("<encounter>", *sections, "</encounter>"))
 
@@ -78,7 +76,6 @@ def _challenge(encounter: Encounter) -> str:
             "Always true:",
             *(f"- {sign}" for sign in core.signs),
             f"Stakes: {core.stakes}",
-            f"Success gives: {core.success_gives}",
         ),
         f' id="{core.id}"',
     )
@@ -155,6 +152,9 @@ def _member(member: ForwardMember) -> str:
             f"Spent: weary from last night's camp job, they stepped forward anyway. Its source "
             f"id is `{SPENT}`."
         )
+        # DRAFT for the owner: what Spent costs, in the agent's words (plan
+        # consequences-per-turn, 2026-11-24); the owner has not settled it.
+        lines.append("Cost: they are slow, and they doze off wherever they sit or lie still.")
     lines += ["Traits:", *(_trait(trait) for trait in crew.traits)]
     if member.scars:
         lines += ["Scars:", *(_trait(scar) for scar in member.scars)]
@@ -213,48 +213,43 @@ def _picture_menu(encounter: Encounter) -> str:
     )
 
 
-def _consequence_kinds(encounter: Encounter) -> str:
-    def names(kind: ConsequenceKind) -> str:
-        match kind.takes:
-            case "wound-card":
-                return "a wound card from the list"
-            case "item":
-                return "an item the member carries"
-
-    return _tagged(
-        "consequence_kinds",
-        (
-            f"- {kind.id}, {kind.name}: {kind.description} {kind.steps} harm step(s); "
-            f"names {names(kind)}."
-            for kind in encounter.consequence_kinds
-        ),
-    )
+def _falls_on(entry: ConsequenceEntry) -> str:
+    """What an entry may fall on, as `Encounter.targets_for` allows it."""
+    match entry.falls_on:
+        case "member":
+            if entry.effect == "rest":
+                return "a forward member who arrived Spent"
+            if entry.effect == "wound":
+                return "a forward member who does not hold its card"
+            return "a forward member"
+        case "item":
+            return "an item a forward member carries, never one spent on the ask"
+        case "caravan":
+            return "the caravan; its target is null"
 
 
-def _wound_cards(encounter: Encounter) -> str:
-    return _tagged(
-        "wound_cards",
-        (f"- {card.id}, {card.name}. Cost: {card.cost}" for card in encounter.wound_cards),
-    )
+def _consequences(encounter: Encounter) -> str:
+    """The consequence list, one entry a line: its id, severity, name, when it is earned and what
+    it falls on, with the wound card a wound lays and the item an `item-gained` gives."""
+    cards = {card.id: card for card in encounter.wound_cards}
+    spoils = {item.id: item for item in encounter.spoils}
+
+    def line(entry: ConsequenceEntry) -> str:
+        text = (
+            f"- {entry.id} ({entry.severity}): {entry.name} When: {entry.when} "
+            f"Falls on: {_falls_on(entry)}."
+        )
+        if entry.card is not None:
+            card = cards[entry.card]
+            text += f" Lays the wound card {card.name}. Cost: {card.cost}"
+        if entry.item is not None:
+            text += f" Gives the item {spoils[entry.item].name}."
+        return text
+
+    return _tagged("consequences", (line(entry) for entry in encounter.consequences))
 
 
 # --- the system prompt ----------------------------------------------------------------------------
-
-# The five grades, worst first, one line each, as criteria for the whole encounter. Shared with the
-# bake-off's grader, which judges the arbiter's verdicts on the same scale.
-# DRAFT for the owner's review: written by the agent after the first paid bake-off (2026-11-23),
-# from the owner's decisions "only the loadout acts" and the per-turn harm budget
-# (concept/decisions.md), and revised after the second run (2026-11-24: partial asks, and what a
-# price is, which JUDGING_RULES defines); the owner has not settled them.
-GRADE_SCALE = """\
-- catastrophe: a member breaks what the challenge forbids, and the threshold turns on the crew.
-- setback: none of what the threshold asks is met and the crew do not get past it, so its \
-stakes fall on them.
-- mixed: what the threshold asks is met late, only in part or at a price, or the crew get past \
-without meeting it.
-- success: a committed piece met what the threshold asks, in full and in time, nothing it \
-forbids was broken, and the crew paid no price.
-- triumph: everything success needs, and the crew's pieces earn more than what success gives."""
 
 # The law every being on the road keeps. Shared with the bake-off's grader.
 WORLD = """\
@@ -264,9 +259,14 @@ Everyone on this road, seen or unseen, keeps the law of the guest:
 - Hosts expect leave to be asked aloud before anyone camps, pours or digs.
 The road is caravan labour, trade and debt. Spirits are only ever "the unseen"."""
 
-# How an encounter is judged: shared with the bake-off's grader, which judges by the same rules.
-# What the crew can do and what is in the scene follow the owner's decisions "Only the loadout
-# acts" and "A touched weakness always fires" (concept/decisions.md).
+# How an encounter is judged: shared with the bake-off's grader, which judges the arbiter's picks
+# by the same rules. What the crew can do and what is in the scene follow the owner's decisions
+# "Only the loadout acts" and "A touched weakness always fires", and what a turn ends with his
+# "Consequences per step, no grade" (concept/decisions.md).
+# DRAFT for the owner's review: the agent's wording, revised after each paid bake-off; the latest
+# revision (plan consequences-per-turn, 2026-11-24) merged the cost rule with what a cost acts
+# through, pinned that Spent fires until a rest ends it, and restated the price, grave and
+# each-turn rules for consequence picks. The owner has not settled them.
 JUDGING_RULES = f"""\
 - The rolled truth is real. Reason from each part's why.
 - The crew do not know the rolled truth; they know only what their beliefs say.
@@ -284,11 +284,15 @@ the ask's why.
 - The crew have only what the forward members carry. The cargo, the caravan's stores and the \
 back row's gear are out of reach: there is no other water, salt, food, rope or tool.
 - Never add an event, a person or a thing to the scene to make a cost fire or an ask be met.
-- A cost fires every time the scene, as the encounter gives it, plainly touches it. A gift helps \
-when the scene gives it reason to. A held wound and Spent are costs only.
+- A cost fires every time the scene, as the encounter gives it, plainly touches it, and it acts \
+only through what its member is and carries: a cost that needs a thing nobody forward carries \
+does not fire. A gift helps when the scene gives it reason to. A held wound and Spent are costs \
+only.
+- Spent always fires while it lasts: list `{SPENT}` among the fired costs of each turn its member \
+acts in, until a `rest` pick on that member ends it.
 - What a committed piece gives or uses up to meet the ask, judged by the ask's why (a gift, a \
-toll, salt on credit), is no price. A price is a wound, an item lost any other way, or a fired \
-cost that delayed or hindered meeting the ask; a fired cost that changes nothing is no price.
+toll, salt on credit), is spent, not lost: it goes in spent_on_ask and is never a bad \
+consequence.
 - A piece used in a way nobody anticipated works when it makes sense in this scene.
 - A piece helps because of what it is and what it does here, never because its words echo the \
 challenge's words.
@@ -296,8 +300,10 @@ challenge's words.
 - A belief marked "{FALSE_BELIEF_MARK}" is wrong: the world does not bend to it.
 - Stances, items, the rite and the customs all count. A custom is a vow that binds every forward \
 member in every scene, whether it helps or hurts.
-- Only a fired cost that made its member break what the challenge forbids can cause a \
-catastrophe."""
+- Only a fired cost that made its member break what the challenge forbids can bring a grave \
+consequence, and it falls on that member.
+- Each turn ends with at most one consequence from the encounter's list, the one whose `when` \
+this turn's facts earn, or none when none does; each entry at most once."""
 
 _INSTRUCTIONS = f"""\
 <role>
@@ -316,36 +322,16 @@ beat, each page one line and one or two pictures.
 <rules>
 - Judge freely: decide what makes the most narrative sense from this encounter's facts.
 {JUDGING_RULES}
-- Back-row members stayed behind. They never act, take harm, appear in a picture or speak in the \
-debrief.
-- A turn's harm follows its outcome: none for success or triumph, at most 1 step for mixed, at \
-most 2 steps for setback.
-- In a catastrophe turn, only the member whose cost caused it may take harm beyond that turn's \
-budget; everyone else keeps a setback's budget.
+- Back-row members stayed behind. They never act, take a consequence, appear in a picture or \
+speak in the debrief.
 - Over the encounter, each member takes at most 1 new wound when two or more step forward, and \
-the crew at most 2 new wounds, not counting the member who caused a catastrophe.
-- A mixed never pays what the challenge gives on success.
-- Never narrate a death, and never decide or say who is lost. A wounded member is hurt; the game \
-decides the rest.
+the crew at most 2 new wounds, not counting a grave consequence's member.
+- The server drops any consequence the list or these rules do not allow.
+- Never narrate a death. Never decide or say who is lost, except by telling a grave consequence \
+you picked in its entry's own words; the game decides whether it stands.
 - Use only the ids this encounter gives, exactly as written.
 - If the encounter seems odd or contradictory, judge it as written. Always return an episode.
 </rules>
-
-<grades>
-Grade the whole encounter by these criteria, worst first:
-{GRADE_SCALE}
-Grade each turn on the same scale, by how that turn went for the crew.
-The game applies the stakes and what success gives from your grade; never hand them out yourself.
-</grades>
-
-<harm>
-One harm step is one wound card laid on a forward member or one item a forward member carries \
-lost. Each consequence names a kind from the consequence list, a forward member, and either a \
-wound card from the list or an item that member carries. The server cuts any harm over the \
-limits in the rules, so harm you write past them never happens. An item handed over or used up \
-to meet the ask is spent, not lost: it goes in judgement.spent_on_ask, never in a consequence, \
-and leaves the loadout without costing a harm step.
-</harm>
 
 <ids_and_pictures>
 - A beat's actor is a forward member's id, the challenge's id, or `crew` for the caravan as a \
@@ -363,8 +349,6 @@ does its work.
 - A fired liability names a forward member and one of their own sources: a trait or scar id, a \
 wound card id they hold, or `spent` for a member who arrived Spent. crosses_forbids is true only \
 when the cost made them break what the challenge forbids.
-- A catastrophe turn's cause repeats the member and source of a fired liability whose \
-crosses_forbids is true. Every other turn's cause is null.
 - Pictures come only from the picture menu, in the turns it allows. Give each page one or two: \
 the acting member's portrait, the item in play, the challenge's main plate, a mood plate for the \
 hour or the weather. Reveal vignettes belong to turn 3 and the aftermath.
@@ -372,13 +356,13 @@ hour or the weather. Reveal vignettes belong to turn 3 and the aftermath.
 
 <story>
 - The judgement's three turns and the story's three turns are the same turns: the story shows \
-what the judgement decided, harm included.
+what the judgement decided, consequences included.
 - Each turn has 1 to 5 beats. Each beat is one page: one actor, one short action, one line.
 - Write plain, concrete lines in the voice of a story told at a caravan's fire.
-- A turn's title never names a grade.
+- The story, its titles included, never names a consequence's kind or id; it tells what happens.
 - The debrief gives each forward member one line in their own voice; they may boast, grumble or \
 misremember.
-- The deciding lines name what decided the outcome, for the reveal page after the story.
+- The deciding lines name what decided the encounter, for the reveal page after the story.
 </story>
 """
 

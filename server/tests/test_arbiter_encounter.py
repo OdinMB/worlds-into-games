@@ -7,7 +7,13 @@ from typing import Any
 
 import pytest
 
-from narrative_rogue.arbiter.encounter import CREW_ACTOR, Encounter, SetupError
+from narrative_rogue.arbiter.encounter import (
+    CREW_ACTOR,
+    Encounter,
+    EncounterSetup,
+    SetupError,
+    assemble_encounter,
+)
 from narrative_rogue.content.models import SLOT_NAMES
 from tests.arbiter_support import (
     SetupData,
@@ -243,32 +249,116 @@ def test_without_a_rite_the_committed_pieces_have_none() -> None:
     }
 
 
-# --- what the arbiter may hand out ----------------------------------------------------------------
+# --- the consequence list -------------------------------------------------------------------------
+
+DUNE_CORE = [
+    "singing-dune-name-carried",
+    "singing-dune-salt-unburied",
+    "singing-dune-day-lost",
+    "singing-dune-sand-swallowed",
+]
 
 
-def test_the_valid_wound_cards_are_the_generic_ones_and_this_challenges_two() -> None:
+def test_the_list_holds_the_core_entries_then_the_rolled_variants_own_only() -> None:
     encounter = dune_encounter()
-    own = {card.id for card in CONTENT.challenges["singing-dune"].wound_cards}
-    other = {card.id for card in CONTENT.challenges["salt-pan-broker"].wound_cards}
-    assert len(own) == 2
-    assert encounter.wound_card_ids == set(CONTENT.generic_wound_cards) | own
-    assert not encounter.wound_card_ids & other
+    # Asks a voice brings its rest, forbids whistling its grave; the rolled third has none.
+    assert [entry.id for entry in encounter.consequences] == [
+        *DUNE_CORE,
+        "singing-dune-lulled",
+        "singing-dune-whistler-taken",
+    ]
+    assert encounter.consequence("singing-dune-lulled") == CONTENT.consequences[
+        "singing-dune-lulled"
+    ]
+    # An entry of a variant that was not rolled is not on this encounter's list.
+    assert encounter.consequence("singing-dune-runner-buried") is None
+
+    data = dune_setup()
+    data["rolled"]["asks"] = "singing-dune-asks-silence"  # no entries of its own
+    data["rolled"]["forbids"] = "singing-dune-forbids-running"
+    assert [entry.id for entry in assemble(data).consequences] == [
+        *DUNE_CORE,
+        "singing-dune-runner-buried",
+    ]
 
 
-def test_the_consequence_kinds_are_copied_in() -> None:
+def test_wound_cards_and_spoils_hold_only_what_the_lists_entries_name() -> None:
     encounter = dune_encounter()
-    assert {kind.id for kind in encounter.consequence_kinds} == set(CONTENT.consequence_kinds)
-    for kind_id, kind in CONTENT.consequence_kinds.items():
-        assert encounter.consequence_kind(kind_id) == kind
-    assert encounter.consequence_kind("no-such-kind") is None
+    assert encounter.wound_cards == (CONTENT.wound_cards["sand-in-the-lungs"],)
+    assert encounter.spoils == (CONTENT.items["salt-cake"],)
+
+    # Forbids running lays the challenge's own card; the other generic cards stay out.
+    data = dune_setup()
+    data["rolled"]["forbids"] = "singing-dune-forbids-running"
+    assert [card.id for card in assemble(data).wound_cards] == [
+        "sand-in-the-lungs",
+        "singing-dune-half-buried",
+    ]
+    # A list without an item-gained entry gives nothing.
+    broker = broker_setup()
+    broker["rolled"]["asks"] = "salt-pan-broker-asks-a-debt-told"
+    assert assemble(broker).spoils == ()
 
 
-def test_only_the_active_conditions_bring_their_challenge_notes() -> None:
+def test_a_card_or_item_two_entries_name_is_listed_once_in_list_order() -> None:
+    dune = CONTENT.challenges["singing-dune"]
+    again = (
+        CONTENT.consequences["singing-dune-sand-swallowed"].model_copy(
+            update={"id": "singing-dune-sand-swallowed-again"}
+        ),
+        CONTENT.consequences["singing-dune-salt-unburied"].model_copy(
+            update={"id": "singing-dune-salt-unburied-again"}
+        ),
+    )
+    doubled = CONTENT.with_replaced(
+        [dune.model_copy(update={"consequences": (*dune.consequences, *again)})]
+    )
+    encounter = assemble_encounter(doubled, EncounterSetup.model_validate(dune_setup()))
+    assert [card.id for card in encounter.wound_cards] == ["sand-in-the-lungs"]
+    assert [item.id for item in encounter.spoils] == ["salt-cake"]
+
+
+# Hasna (holds sand-in-the-lungs), Idris (arrived Spent) and Tariq step forward; Nadira stays back.
+TRIO = dune_encounter("hasna", "idris", "tariq")
+
+
+@pytest.mark.parametrize(
+    ("entry_id", "targets"),
+    [
+        pytest.param("singing-dune-whistler-taken", {"hasna", "idris", "tariq"}, id="lost"),
+        pytest.param("singing-dune-lulled", {"idris"}, id="rest-only-on-the-spent"),
+        pytest.param(
+            "singing-dune-sand-swallowed", {"idris", "tariq"}, id="wound-not-on-its-cards-holder"
+        ),
+        pytest.param("singing-dune-name-carried", set(), id="caravan"),
+        pytest.param("singing-dune-salt-unburied", set(), id="item-gained-is-the-caravans"),
+    ],
+)
+def test_a_member_entry_falls_on_forward_members_and_a_caravan_entry_on_none(
+    entry_id: str, targets: set[str]
+) -> None:
+    assert TRIO.targets_for(CONTENT.consequences[entry_id], frozenset()) == targets
+
+
+def test_an_item_entry_falls_on_the_carried_items_not_those_spent_on_the_ask() -> None:
+    data = broker_setup()
+    data["loadout"]["forward"][0]["items"] = ["brass-scales", "blue-bead"]
+    data["loadout"]["forward"][1]["items"] = ["salt-cake"]
+    encounter = assemble(data)
+    long_road = CONTENT.consequences["salt-pan-broker-long-road"]
+    carried = {"brass-scales", "blue-bead", "salt-cake"}
+    assert encounter.targets_for(long_road, frozenset()) == carried
+    assert encounter.targets_for(long_road, frozenset({"blue-bead", "salt-cake"})) == {
+        "brass-scales"
+    }
+
+
+def test_each_active_condition_brings_its_own_note() -> None:
     encounter = dune_encounter()
     notes = CONTENT.challenges["singing-dune"].condition_notes
     assert {(c.condition.id, c.note) for c in encounter.conditions} == {
-        ("hot-wind", notes["weather"]),
-        ("deep-night", notes["hour"]),
+        ("hot-wind", notes["hot-wind"]),
+        ("deep-night", notes["deep-night"]),
     }
 
 

@@ -1,5 +1,5 @@
 # Test fixture: eval cases on the fixture content. Tests rely on their ids, categories, twin links,
-# overrides and shuffle seeds, never on their wording or bands.
+# overrides and shuffle seeds, never on their wording or expectations.
 - id: dune-pair-answers-shuffled
   twin_of: dune-pair-answers
   shuffle_seed: 3

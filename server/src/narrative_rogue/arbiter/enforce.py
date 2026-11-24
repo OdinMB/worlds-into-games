@@ -6,43 +6,49 @@ change is one `Correction`, whose `where` is a path into the episode as the mode
 - `invented_reference`: a beat whose actor is not a forward member, the challenge or `crew` is
   dropped; an item the actor cannot use (a member uses what they carry, `crew` what any forward
   member carries, the challenge nothing), a target that is neither an actor nor a committed
-  piece, a close-up or an item spent on the ask that is not a carried item, an assessed or lit
-  id that stands for no committed piece and a debrief line for someone not forward are cleared
-  or dropped.
+  piece, a close-up or an item spent on the ask that is not a carried item, an assessed, acted
+  or lit id that stands for no committed piece and a debrief line for someone not forward are
+  cleared or dropped.
 - `liability_as_piece`, which gate 5 does not count: a forward member's own trait, scar or held
-  wound card assessed or lit as a piece is credited to that member, or dropped when several
-  forward members hold it; a credited entry for a piece that keeps another entry is merged into
-  that one (`arbiter.piece_credit`).
-- `invented_liability`: a fired liability whose member is not forward or lacks the source.
-- `invalid_consequence`: a consequence whose kind or wound card is not the encounter's, whose
-  member is not forward, or whose item that member does not carry or spent on the ask.
+  wound card assessed, acted or lit as a piece is credited to that member, or dropped when
+  several forward members hold it; a credited entry for a piece that keeps another entry is
+  merged into that one (`arbiter.piece_credit`).
+- `invented_liability`: a fired cost whose member is not forward or lacks the source. (A `spent`
+  listed after a kept `rest` on its member is dropped by `arbiter.consequences`, which knows
+  which picks stand.)
+- `invalid_consequence`: a turn's pick, cleared with its target, whose entry is not on the
+  encounter's list, or whose target, for an entry on a member or an item, is not one
+  `Encounter.targets_for` allows (a missing target included).
 - `bad_picture`: a picture off the menu or outside its turns falls back to the actor's portrait
   for a member, else to the main plate (the challenge, `crew`, the aftermath); a fallback
   already on the page is not shown twice.
 - `shape`: beats beyond 5 a turn (counted after dropping), pictures beyond 2 a page, deciding
   lines beyond 3, a member's second debrief line, an item spent on the ask a second time and a
   piece named directly a second time (an assessment keeps its first decisive entry, a page its
-  first light) are trimmed; a page without a picture gets the fallback.
+  first light, a turn its first acting) are trimmed; a target on an entry that falls on the
+  caravan, or beside no pick, is cleared and the pick kept; a page without a picture gets the
+  fallback.
 
-Items spent on the ask keep the order sent. They leave the loadout but are no harm, so `harm`
-never counts them (`arbiter.inventory`).
+Items spent on the ask keep the order sent. They leave the loadout but are never a bad
+consequence: `targets_for` leaves them out of what an `item-lost` may fall on
+(`arbiter.inventory`).
 
 Each entry the model sent gets one correction at most for what it names as a piece.
 
-Harm is clamped last, by `arbiter.harm`, whose corrections follow enforce's. Two shapes cannot be
-repaired and raise `EpisodeRejected`: other than 3 turns, judged or narrated, and a turn left
-without beats.
+The picks are clamped last, by `arbiter.consequences`, whose corrections follow enforce's. Two
+shapes cannot be repaired and raise `EpisodeRejected`: other than 3 turns, judged or narrated,
+and a turn left without beats.
 """
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from narrative_rogue.arbiter.consequences import clamp_consequences
 from narrative_rogue.arbiter.corrections import Correction, CorrectionKind
 from narrative_rogue.arbiter.encounter import ALL_TURNS, Encounter
 from narrative_rogue.arbiter.episode import (
     Aftermath,
     Beat,
-    Consequence,
     Episode,
     FiredLiability,
     Judgement,
@@ -51,8 +57,8 @@ from narrative_rogue.arbiter.episode import (
     Turn,
     TurnJudgement,
 )
-from narrative_rogue.arbiter.harm import clamp_harm
 from narrative_rogue.arbiter.piece_credit import Credit, Named, credit_pieces
+from narrative_rogue.content.models import ConsequenceEntry
 
 __all__ = ["Correction", "EnforcedEpisode", "EpisodeRejected", "enforce"]
 
@@ -69,14 +75,15 @@ class EpisodeRejected(Exception):
 @dataclass(frozen=True)
 class EnforcedEpisode:
     """The episode as the game may show it, and every change made to get there: enforce's own in
-    the order made, then harm's."""
+    the order made, then the consequence rules'."""
 
     episode: Episode
     corrections: tuple[Correction, ...]
 
 
 def enforce(episode: Episode, encounter: Encounter) -> EnforcedEpisode:
-    """The episode repaired for `encounter` and clamped by the harm rules, or `EpisodeRejected`."""
+    """The episode repaired for `encounter` and clamped by the consequence rules, or
+    `EpisodeRejected`."""
     _require_every_turn(episode)
     log = _Log()
     repaired = Episode(
@@ -84,8 +91,8 @@ def enforce(episode: Episode, encounter: Encounter) -> EnforcedEpisode:
         turns=tuple(_turn(turn, index, encounter, log) for index, turn in enumerate(episode.turns)),
         aftermath=_aftermath(episode.aftermath, encounter, log),
     )
-    clamped, harm = clamp_harm(repaired if log.corrections else episode, encounter)
-    return EnforcedEpisode(clamped, (*log.corrections, *harm))
+    clamped, clamps = clamp_consequences(repaired if log.corrections else episode, encounter)
+    return EnforcedEpisode(clamped, (*log.corrections, *clamps))
 
 
 class _Log:
@@ -174,13 +181,6 @@ def _require_every_turn(episode: Episode) -> None:
 def _judgement(judgement: Judgement, encounter: Encounter, log: _Log) -> Judgement:
     pieces = _assessments(judgement.pieces, encounter, log)
     spent = _spent_on_ask(judgement.spent_on_ask, encounter, log)
-    liabilities = _kept(
-        _indexed(judgement.fired_liabilities),
-        "judgement.fired_liabilities",
-        "invented_liability",
-        lambda liability: _liability_problem(liability, encounter),
-        log,
-    )
     turns = tuple(
         _turn_judgement(turn, index, encounter, frozenset(spent), log)
         for index, turn in enumerate(judgement.turns)
@@ -196,7 +196,6 @@ def _judgement(judgement: Judgement, encounter: Encounter, log: _Log) -> Judgeme
         update={
             "pieces": pieces,
             "spent_on_ask": spent,
-            "fired_liabilities": _values(liabilities),
             "turns": turns,
             "deciding": _values(deciding),
         }
@@ -232,16 +231,32 @@ def _spent_on_ask(spent: Sequence[str], encounter: Encounter, log: _Log) -> tupl
 
 
 def _turn_judgement(
-    turn: TurnJudgement, index: int, encounter: Encounter, spent: frozenset[str], log: _Log
+    turn: TurnJudgement,
+    index: int,
+    encounter: Encounter,
+    spent_on_ask: frozenset[str],
+    log: _Log,
 ) -> TurnJudgement:
-    consequences = _kept(
-        _indexed(turn.consequences),
-        f"judgement.turns[{index}].consequences",
-        "invalid_consequence",
-        lambda consequence: _consequence_problem(consequence, encounter, spent),
+    """The turn with its acted pieces credited, its fired costs checked and its pick checked."""
+    path = f"judgement.turns[{index}]"
+    named = [Named(piece) for piece in turn.acted]
+    acted = log.credited(credit_pieces(named, f"{path}.acted", "acted", encounter))
+    fired = _kept(
+        _indexed(turn.fired),
+        f"{path}.fired",
+        "invented_liability",
+        lambda liability: _liability_problem(liability, encounter),
         log,
     )
-    return turn.model_copy(update={"consequences": _values(consequences)})
+    consequence, target = _pick(turn, path, encounter, spent_on_ask, log)
+    return turn.model_copy(
+        update={
+            "acted": tuple(piece for piece in acted if piece is not None),
+            "fired": _values(fired),
+            "consequence": consequence,
+            "target": target,
+        }
+    )
 
 
 def _liability_problem(liability: FiredLiability, encounter: Encounter) -> str | None:
@@ -253,26 +268,46 @@ def _liability_problem(liability: FiredLiability, encounter: Encounter) -> str |
     return None
 
 
-def _consequence_problem(
-    consequence: Consequence, encounter: Encounter, spent: frozenset[str]
+def _pick(
+    turn: TurnJudgement, path: str, encounter: Encounter, spent_on_ask: frozenset[str], log: _Log
+) -> tuple[str | None, str | None]:
+    """The turn's consequence and target as checked: an entry off the encounter's list, or a
+    member or item entry without a target it may fall on, is cleared with its target; a target
+    where none belongs (beside no pick, or on a caravan entry) is cleared alone."""
+    if turn.consequence is None:
+        if turn.target is not None:
+            log.add("shape", f"{path}.target", f"cleared: {turn.target!r} has no pick to be")
+        return None, None
+    entry = encounter.consequence(turn.consequence)
+    if entry is None:
+        problem = f"{turn.consequence!r} is not on this encounter's consequence list"
+        log.add("invalid_consequence", f"{path}.consequence", f"cleared with its target: {problem}")
+        return None, None
+    if entry.falls_on == "caravan":
+        if turn.target is not None:
+            log.add(
+                "shape",
+                f"{path}.target",
+                f"cleared: {entry.id!r} falls on the caravan, so it takes no target",
+            )
+        return entry.id, None
+    problem = _target_problem(entry, turn.target, encounter, spent_on_ask)
+    if problem is not None:
+        log.add("invalid_consequence", f"{path}.consequence", f"cleared with its target: {problem}")
+        return None, None
+    return entry.id, turn.target
+
+
+def _target_problem(
+    entry: ConsequenceEntry, target: str | None, encounter: Encounter, spent_on_ask: frozenset[str]
 ) -> str | None:
-    """Why the encounter cannot hand out this harm, or None if it can. An item spent on the ask
-    is no harm, so a consequence that loses it is refused."""
-    kind = encounter.consequence_kind(consequence.kind)
-    if kind is None:
-        return f"{consequence.kind!r} is not a consequence kind of this encounter"
-    if consequence.member not in encounter.forward_ids:
-        return f"{consequence.member!r} did not step forward"
-    named = consequence.card_or_item
-    match kind.takes:
-        case "wound-card":
-            if named not in encounter.wound_card_ids:
-                return f"{named!r} is not a wound card of this encounter"
-        case "item":
-            if named not in encounter.items_of(consequence.member):
-                return f"{consequence.member!r} does not carry {named!r}"
-            if named in spent:
-                return f"{named!r} is spent on the ask, not lost"
+    """Why a member or item entry cannot fall on this target, or None if it can: the target must
+    be one `Encounter.targets_for` allows. An item spent on the ask is not among them, so a bad
+    consequence never takes it."""
+    if target is None:
+        return f"{entry.id!r} falls on a {entry.falls_on}, but names none"
+    if target not in encounter.targets_for(entry, spent_on_ask):
+        return f"{entry.id!r} cannot fall on {target!r}"
     return None
 
 

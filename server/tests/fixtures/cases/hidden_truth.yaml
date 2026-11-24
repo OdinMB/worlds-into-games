@@ -1,8 +1,12 @@
 # Test fixture: eval cases on the fixture content. Tests rely on their ids, categories, twin links,
-# overrides and shuffle seeds, never on their wording or bands.
+# overrides and shuffle seeds, never on their wording or expectations. Every token names a kind or
+# an entry on the case's own consequence list, so the fake arbiter can satisfy it.
 - id: dune-silence-sung
   why: The rumour says the dune wants silence, but it asks leave by name; singing at it is the odd play that works.
-  band: [mixed, triumph]
+  expect:
+    - [none, good]
+    - [singing-dune-leave-given, none]
+    - [good, none]
   setup:
     challenge: singing-dune
     rolled:

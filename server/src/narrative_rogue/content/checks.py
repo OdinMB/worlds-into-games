@@ -1,5 +1,6 @@
-"""The rules a setting keeps as a whole: one id space across every kind, unique picture ids, and
-every reference landing on a piece of the kind it names."""
+"""The rules a setting keeps as a whole: one id space across every kind, unique picture ids, every
+reference landing on a piece of the kind it names, and each challenge's condition notes matching
+the setting's conditions one to one."""
 
 import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
@@ -7,6 +8,9 @@ from dataclasses import dataclass
 
 from narrative_rogue.content.library import Entry, extend_path, picture_of
 from narrative_rogue.content.models import (
+    Challenge,
+    Condition,
+    ConsequenceEntry,
     CrewMember,
     Hook,
     Item,
@@ -46,6 +50,7 @@ def find_problems(entries: Sequence[Entry]) -> list[Problem]:
         *_reused_ids(entries),
         *_reused_pictures(entries),
         *(problem for entry in entries for problem in _dangling_references(entry, first_by_id)),
+        *_unmatched_condition_notes(entries),
     ]
 
 
@@ -84,6 +89,31 @@ def _repeats(keyed: Iterable[tuple[str, Entry]]) -> Iterator[tuple[str, Entry, E
             first[key] = entry
 
 
+def _unmatched_condition_notes(entries: Sequence[Entry]) -> Iterator[Problem]:
+    """Per challenge, each condition of the setting it has no note for, and each note it keys by
+    something that is no condition."""
+    conditions = [entry.piece.id for entry in entries if isinstance(entry.piece, Condition)]
+    for entry in entries:
+        if not isinstance(entry.piece, Challenge):
+            continue
+        notes = entry.piece.condition_notes
+        for condition_id in conditions:
+            if condition_id not in notes:
+                yield Problem(
+                    entry.file,
+                    extend_path(entry.path, "condition_notes"),
+                    f"has no note for the condition {condition_id!r}; a challenge has one note "
+                    f"per condition",
+                )
+        for key in notes:
+            if key not in conditions:
+                yield Problem(
+                    entry.file,
+                    extend_path(entry.path, "condition_notes", key),
+                    f"{key!r} is not a condition, so it takes no note",
+                )
+
+
 def _dangling_references(entry: Entry, by_id: Mapping[str, Entry]) -> Iterator[Problem]:
     match entry.piece:
         case Hook(requirement="trait" | "item" | "wound" as requirement, required_id=str(target)):
@@ -93,6 +123,10 @@ def _dangling_references(entry: Entry, by_id: Mapping[str, Entry]) -> Iterator[P
         case CrewMember(bonds=bonds, grudges=grudges):
             yield from _ties_to_nobody(entry, "bonds", bonds, by_id)
             yield from _ties_to_nobody(entry, "grudges", grudges, by_id)
+        case ConsequenceEntry(card=str(card)):
+            yield from _card_out_of_reach(entry, card, by_id)
+        case ConsequenceEntry(item=str(item)):
+            yield from _not_an_item(entry, item, by_id)
         case _:
             return
 
@@ -126,6 +160,39 @@ def _not_own_variant(entry: Entry, target: str, by_id: Mapping[str, Entry]) -> I
         extend_path(entry.path, "variant"),
         f"{target!r} is not a variant of the challenge {entry.owner!r}",
     )
+
+
+def _card_out_of_reach(entry: Entry, card: str, by_id: Mapping[str, Entry]) -> Iterator[Problem]:
+    """A problem unless `card` is a generic wound card or one of the entry's challenge's own."""
+    challenge = _challenge_of(entry, by_id)
+    found = by_id.get(card)
+    if (
+        found is not None
+        and isinstance(found.piece, WoundCard)
+        and found.owner in (None, challenge)
+    ):
+        return
+    yield Problem(
+        entry.file,
+        extend_path(entry.path, "card"),
+        f"{card!r} is neither a generic wound card nor a wound card of the challenge {challenge!r}",
+    )
+
+
+def _challenge_of(entry: Entry, by_id: Mapping[str, Entry]) -> str | None:
+    """The challenge a consequence entry belongs to: its owner, or, for an entry on a variant,
+    the variant's owner."""
+    owner = by_id.get(entry.owner) if entry.owner is not None else None
+    if owner is not None and isinstance(owner.piece, Variant):
+        return owner.owner
+    return entry.owner
+
+
+def _not_an_item(entry: Entry, item: str, by_id: Mapping[str, Entry]) -> Iterator[Problem]:
+    found = by_id.get(item)
+    if found is not None and isinstance(found.piece, Item):
+        return
+    yield Problem(entry.file, extend_path(entry.path, "item"), f"{item!r} is not an item")
 
 
 def _ties_to_nobody(

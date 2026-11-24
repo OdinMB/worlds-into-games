@@ -1,85 +1,61 @@
-"""Writes a legal episode for an encounter without a model, graded inside a band: what the fake
-arbiter answers, so a dry run exercises the real resolution path end to end.
+"""Writes a legal episode for an encounter without a model, each turn ending inside a case's
+expectation where it legally can: what the fake arbiter answers, so a dry run exercises the real
+resolution path end to end.
 
 Seeded through the `random.Random` passed in, and deterministic: everything drawn from an
-unordered set is sorted first. Every id comes from the encounter, every count is inside
-`enforce`'s limits, and the harm fits each turn's budget and the wound caps, so `enforce` makes
-no correction and the grade stays where it was drawn. Two faults turn the episode into the shapes
-the server must handle: one it cannot repair, and one over the harm budget.
+unordered set is sorted first. Every id comes from the encounter and every count is inside
+`enforce`'s limits. Each turn's pick is the fake's ledger's (`evals.fake_picks`), legal under the
+server's consequence rules, and the facts follow it, so `enforce` makes no correction and every
+pick stands:
+
+- `acted` is the pick's member, or else a forward member chosen by seed;
+- a grave pick fires a cost of its member's that crosses the forbids; a bad pick fires one of the
+  acting member's that does not, when they have one; and no `spent` fires for a member once a
+  rest has made them fresh;
+- the ask is met on a good turn, unmet on a bad or grave one, and partly met on a turn with none;
+- the pieces that acted in a good turn help and the others hinder, one of the helpers decisive
+  when any turn is good.
+
+Two faults turn the episode into shapes the server must handle: one it cannot repair, and one
+grave pick without its cause, which the grave rule drops.
 """
 
 import random
-from collections import Counter
+from collections.abc import Sequence
 
 from narrative_rogue.arbiter.encounter import CREW_ACTOR, Encounter, ForwardMember
 from narrative_rogue.arbiter.episode import (
     Aftermath,
+    Ask,
     Beat,
-    Cause,
-    Consequence,
     DebriefLine,
     Episode,
     FiredLiability,
-    Grade,
     Judgement,
     PieceEffect,
     PieceJudgement,
     Turn,
     TurnJudgement,
 )
-from narrative_rogue.arbiter.harm import (
-    MAX_NEW_WOUNDS_FOR_CREW,
-    MAX_NEW_WOUNDS_PER_MEMBER,
-    TURN_HARM_BUDGET,
-)
-from narrative_rogue.content.models import ConsequenceKind
+from narrative_rogue.evals.fake_picks import FakePick, PickLedger
+from narrative_rogue.evals.picks import PickKind, TurnExpectation
 
-__all__ = ["grades_in", "with_harm_over_budget", "with_invented_actor", "write_episode"]
+__all__ = ["with_invented_actor", "with_uncaused_grave", "write_episode"]
 
-# What each piece may have done, by the overall grade; success and triumph also get one decisive.
-_EFFECTS: dict[Grade, tuple[PieceEffect, ...]] = {
-    Grade.triumph: (PieceEffect.helps, PieceEffect.neutral),
-    Grade.success: (PieceEffect.helps, PieceEffect.neutral),
-    Grade.mixed: (PieceEffect.helps, PieceEffect.neutral, PieceEffect.hinders),
-    Grade.setback: (PieceEffect.neutral, PieceEffect.hinders),
-    Grade.catastrophe: (PieceEffect.hinders, PieceEffect.backfires),
-}
 _BEATS_PER_TURN = (1, 3)
 
 
-def grades_in(band: tuple[Grade, Grade]) -> list[Grade]:
-    """The grades from `band`'s low to its high end, worst first."""
-    low, high = band
-    return [grade for grade in Grade if low.ordinal <= grade.ordinal <= high.ordinal]
-
-
 def write_episode(
-    encounter: Encounter, band: tuple[Grade, Grade], rng: random.Random
+    encounter: Encounter, expect: Sequence[TurnExpectation], rng: random.Random
 ) -> Episode:
-    """A legal episode for `encounter` whose grade is drawn from `band`."""
-    grade = rng.choice(grades_in(band))
-    member = rng.choice(encounter.forward)
-    liabilities = _liabilities(encounter, member, grade, rng)
-    # A catastrophe is caused by its only fired liability, which crosses the forbids line.
-    cited = member if grade is Grade.catastrophe else None
-    cause = Cause(member=member.id, source=liabilities[0].source) if cited else None
-    harm = _Harm(encounter, rng)
-    turns = tuple(
-        TurnJudgement(
-            outcome=outcome,
-            summary=f"A {outcome} turn for the crew.",
-            cause=cause if outcome is Grade.catastrophe else None,
-            consequences=harm.for_turn(outcome, cited),
-        )
-        for outcome in _outcomes(grade, rng)
-    )
+    """A legal episode for `encounter` whose turns end inside `expect`, one expectation per turn,
+    wherever a pick there is legal, and with none where none is."""
+    judged = _judged_turns(encounter, expect, rng)
     judgement = Judgement(
-        pieces=_pieces(encounter, grade, rng),
+        pieces=_pieces(encounter, judged, rng),
         spent_on_ask=(),
-        fired_liabilities=tuple(liabilities),
-        turns=turns,
-        grade=grade,
-        deciding=(f"The crew's choices made it a {grade}.",),
+        turns=tuple(turn for turn, _ in judged),
+        deciding=("The crew's choices decided how each turn ended.",),
     )
     return Episode(
         judgement=judgement,
@@ -98,129 +74,94 @@ def write_episode(
 # --- the judgement --------------------------------------------------------------------------------
 
 
-def _outcomes(grade: Grade, rng: random.Random) -> tuple[Grade, Grade, Grade]:
-    """Three turn outcomes ending on the overall grade; only a catastrophe has a catastrophe
-    turn."""
-    if grade is Grade.catastrophe:
-        earlier: list[Grade] = [Grade.setback, Grade.mixed]
-    else:
-        earlier = [
-            other
-            for other in Grade
-            if other is not Grade.catastrophe and abs(other.ordinal - grade.ordinal) <= 1
-        ]
-    return (rng.choice(earlier), rng.choice(earlier), grade)
+# Where the ask stands at the end of a turn, by the kind of its pick.
+_ASK: dict[PickKind, Ask] = {
+    PickKind.good: Ask.met,
+    PickKind.none: Ask.partly,
+    PickKind.bad: Ask.unmet,
+    PickKind.grave: Ask.unmet,
+}
 
 
-def _liabilities(
-    encounter: Encounter, member: ForwardMember, grade: Grade, rng: random.Random
-) -> list[FiredLiability]:
-    """For a catastrophe, the member's one cost that crossed the forbids line; for a mixed or
-    worse, sometimes a cost of theirs that fired without crossing it."""
-    if grade is Grade.catastrophe:
-        crosses = True
-    elif grade.ordinal <= Grade.mixed.ordinal and rng.random() < 0.5:
-        crosses = False
-    else:
-        return []
-    return [
+def _judged_turns(
+    encounter: Encounter, expect: Sequence[TurnExpectation], rng: random.Random
+) -> list[tuple[TurnJudgement, PickKind]]:
+    """Each turn's judgement and the kind of its pick, in turn order: the pick the ledger chooses
+    inside the turn's expectation, and the facts that follow from it."""
+    ledger = PickLedger(encounter)
+    judged: list[tuple[TurnJudgement, PickKind]] = []
+    for expectation in expect:
+        pick = ledger.choose(expectation, rng)
+        judged.append(_turn_judgement(encounter, ledger, pick, rng))
+        ledger.keep(pick)
+    return judged
+
+
+def _turn_judgement(
+    encounter: Encounter, ledger: PickLedger, pick: FakePick | None, rng: random.Random
+) -> tuple[TurnJudgement, PickKind]:
+    """One turn ending with `pick`, and its kind; the costs it fires read from `ledger` before
+    the pick is kept, so a rest's own turn may still fire Spent."""
+    kind = pick.kind if pick else PickKind.none
+    member_target = pick.target if pick and pick.entry.falls_on == "member" else None
+    actor = member_target or rng.choice(encounter.forward).id
+    judged = TurnJudgement(
+        summary="The crew meet the threshold.",
+        acted=(actor,),
+        fired=_fired(ledger, actor, kind, rng),
+        ask=_ASK[kind],
+        consequence=pick.entry.id if pick else None,
+        target=pick.target if pick else None,
+        reason=f"The turn's facts earn {pick.entry.id}." if pick else "Nothing listed is earned.",
+    )
+    return judged, kind
+
+
+def _fired(
+    ledger: PickLedger, member: str, kind: PickKind, rng: random.Random
+) -> tuple[FiredLiability, ...]:
+    """For a grave pick, a cost of its member's that crosses the forbids (the ledger picks a grave
+    only for a member with one); for a bad pick, a cost of the acting member's that does not, when
+    they have one; nothing for a good turn or one with none."""
+    costs = ledger.costs(member)
+    if kind not in (PickKind.grave, PickKind.bad) or not costs:
+        return ()
+    crosses = kind is PickKind.grave
+    return (
         FiredLiability(
-            member=member.id,
-            source=rng.choice(sorted(encounter.liability_sources(member.id))),
+            member=member,
+            source=rng.choice(costs),
             crosses_forbids=crosses,
-            reason=f"{member.crew.name}'s cost fired.",
-        )
-    ]
+            reason="The cost made them break what is forbidden." if crosses else "A cost fired.",
+        ),
+    )
 
 
-def _pieces(encounter: Encounter, grade: Grade, rng: random.Random) -> tuple[PieceJudgement, ...]:
+def _pieces(
+    encounter: Encounter, judged: Sequence[tuple[TurnJudgement, PickKind]], rng: random.Random
+) -> tuple[PieceJudgement, ...]:
+    """Every committed piece: those that acted in a good turn help, one of them decisive, and the
+    others hinder."""
     committed = [
         *(member.id for member in encounter.forward),
         *(item.id for member in encounter.forward for item in member.items),
         *([encounter.rite.id] if encounter.rite else []),
         *(custom.id for custom in encounter.customs),
     ]
-    effects = [rng.choice(_EFFECTS[grade]) for _ in committed]
-    if grade.ordinal >= Grade.success.ordinal:
-        effects[rng.randrange(len(committed))] = PieceEffect.decisive
-    return tuple(
-        PieceJudgement(piece=piece, effect=effect, reason=f"It was {effect} here.")
-        for piece, effect in zip(committed, effects, strict=True)
+    helping = sorted(
+        {piece for turn, kind in judged if kind is PickKind.good for piece in turn.acted}
     )
+    decisive = rng.choice(helping) if helping else None
 
+    def effect(piece: str) -> PieceEffect:
+        if piece == decisive:
+            return PieceEffect.decisive
+        return PieceEffect.helps if piece in helping else PieceEffect.hinders
 
-class _Harm:
-    """Hands out harm that fits each turn's budget and the encounter's wound caps."""
-
-    def __init__(self, encounter: Encounter, rng: random.Random) -> None:
-        self._encounter = encounter
-        self._rng = rng
-        self._wound = _kind(encounter, "wound-card")
-        self._item = _kind(encounter, "item")
-        self._lost: set[str] = set()
-        self._wounds: Counter[str] = Counter()
-
-    def for_turn(self, outcome: Grade, cited: ForwardMember | None) -> tuple[Consequence, ...]:
-        if outcome is Grade.catastrophe:
-            # The cited member's harm is outside every limit; others take none in this turn.
-            wound = self._wound_on(cited) if cited else None
-            return (wound,) if wound else ()
-        budget = TURN_HARM_BUDGET[outcome]
-        wanted = self._rng.randint(0, budget)
-        used = 0
-        taken: list[Consequence] = []
-        while used < wanted:
-            options = self._options(budget - used)
-            if not options:
-                break
-            consequence, steps = self._rng.choice(options)
-            self._take(consequence)
-            taken.append(consequence)
-            used += steps
-        return tuple(taken)
-
-    def _options(self, room: int) -> list[tuple[Consequence, int]]:
-        options: list[tuple[Consequence, int]] = []
-        for member in self._encounter.forward:
-            item_kind = self._item
-            if item_kind and item_kind.steps <= room:
-                options += [
-                    (
-                        Consequence(kind=item_kind.id, member=member.id, card_or_item=item.id),
-                        item_kind.steps,
-                    )
-                    for item in member.items
-                    if item.id not in self._lost
-                ]
-            wound = self._wound_on(member)
-            if wound and self._wound and self._wound.steps <= room and self._wound_fits(member.id):
-                options.append((wound, self._wound.steps))
-        return options
-
-    def _wound_fits(self, member: str) -> bool:
-        if not self._encounter.short_handed and self._wounds[member] >= MAX_NEW_WOUNDS_PER_MEMBER:
-            return False
-        return self._wounds.total() < MAX_NEW_WOUNDS_FOR_CREW
-
-    def _wound_on(self, member: ForwardMember) -> Consequence | None:
-        """A wound card for `member`, one they do not hold where there is one; None when the
-        encounter hands out no wounds."""
-        cards = [card.id for card in self._encounter.wound_cards]
-        if self._wound is None or not cards:
-            return None
-        fresh = [card for card in cards if card not in member.wound_ids]
-        card = self._rng.choice(fresh or cards)
-        return Consequence(kind=self._wound.id, member=member.id, card_or_item=card)
-
-    def _take(self, consequence: Consequence) -> None:
-        if self._item and consequence.kind == self._item.id:
-            self._lost.add(consequence.card_or_item)
-        else:
-            self._wounds[consequence.member] += 1
-
-
-def _kind(encounter: Encounter, takes: str) -> ConsequenceKind | None:
-    return next((kind for kind in encounter.consequence_kinds if kind.takes == takes), None)
+    return tuple(
+        PieceJudgement(piece=piece, effect=effect(piece), reason=f"It {effect(piece)} here.")
+        for piece in committed
+    )
 
 
 # --- the story ------------------------------------------------------------------------------------
@@ -314,20 +255,29 @@ def with_invented_actor(episode: Episode, encounter: Encounter) -> Episode:
     return episode.model_copy(update={"turns": tuple(turns)})
 
 
-def with_harm_over_budget(episode: Episode, encounter: Encounter) -> Episode:
-    """The episode with its first turn judged a success that still does harm, which the server's
-    harm rules must cut."""
-    member = encounter.forward[0]
-    wound, item = _kind(encounter, "wound-card"), _kind(encounter, "item")
-    if wound and encounter.wound_cards:
-        kind, named = wound.id, encounter.wound_cards[0].id
-    elif item and member.items:
-        kind, named = item.id, member.items[0].id
-    else:
-        raise ValueError("the encounter offers no harm to put over budget")
-    judged = list(episode.judgement.turns)
-    harm = Consequence(kind=kind, member=member.id, card_or_item=named)
-    judged[0] = judged[0].model_copy(update={"outcome": Grade.success, "consequences": (harm,)})
-    return episode.model_copy(
-        update={"judgement": episode.judgement.model_copy(update={"turns": tuple(judged)})}
+def with_uncaused_grave(episode: Episode, encounter: Encounter) -> Episode:
+    """The episode with its first turn ending on a grave entry from the list, on a target the
+    entry may fall on, but without a cost of that target's crossing the forbids in that turn: the
+    server's grave rule must drop it. The first turn has no earlier pick for it to clash with,
+    and the later turns only gain room from its drop."""
+    spent = frozenset(episode.judgement.spent_on_ask)
+    grave = next(
+        (
+            (entry, target)
+            for entry in encounter.consequences
+            if entry.severity == "grave"
+            for target in sorted(encounter.targets_for(entry, spent))
+        ),
+        None,
     )
+    if grave is None:
+        raise ValueError("the encounter has no grave entry with a target to pick without cause")
+    entry, target = grave
+    turns = list(episode.judgement.turns)
+    first = turns[0]
+    uncaused = tuple(f for f in first.fired if not (f.member == target and f.crosses_forbids))
+    turns[0] = first.model_copy(
+        update={"consequence": entry.id, "target": target, "fired": uncaused}
+    )
+    judgement = episode.judgement.model_copy(update={"turns": tuple(turns)})
+    return episode.model_copy(update={"judgement": judgement})

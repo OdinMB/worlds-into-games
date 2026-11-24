@@ -33,7 +33,7 @@ from narrative_rogue.engine.cost import calculate_cost, is_priced
 from narrative_rogue.engine.llm import Provider
 from narrative_rogue.evals.arms import Arm
 from narrative_rogue.evals.cases import EvalCase, build_encounter
-from narrative_rogue.evals.measured import MeasuredCall
+from narrative_rogue.evals.measured import CallTokens, MeasuredCall
 
 __all__ = [
     "ARBITER_VISIBLE_TOKENS",
@@ -243,7 +243,7 @@ def _line(
     )
 
 
-def mean_output(records: Iterable[MeasuredCall]) -> float | None:
+def mean_output(records: Iterable[MeasuredCall | CallTokens]) -> float | None:
     """The mean output tokens per call over `records`' calls that reported tokens. Only calls
     made on the model they name count, so a dry run's fake replies never stand in for it; None
     without one."""
@@ -255,9 +255,9 @@ def mean_output(records: Iterable[MeasuredCall]) -> float | None:
     return fmean(outputs) if outputs else None
 
 
-def measured_output_means(records: Iterable[MeasuredCall]) -> dict[str, float]:
+def measured_output_means(records: Iterable[MeasuredCall | CallTokens]) -> dict[str, float]:
     """Each arm's `mean_output`, for the arms that have one."""
-    by_arm: dict[str, list[MeasuredCall]] = {}
+    by_arm: dict[str, list[MeasuredCall | CallTokens]] = {}
     for record in records:
         by_arm.setdefault(record.arm, []).append(record)
     return {arm: mean for arm, calls in by_arm.items() if (mean := mean_output(calls)) is not None}

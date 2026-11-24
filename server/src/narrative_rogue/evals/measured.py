@@ -9,7 +9,9 @@ measured: the tries it took, the error that ended it, and the tokens and cost it
 None means it went unreported, never that it was free.
 
 A run keeps each kind of record in a file of JSON lines, one record per line (`append_record`,
-`read_records`), and `spend_of` gives what any of them reported they cost.
+`read_records`), and `spend_of` gives what any of them reported they cost. `CallTokens` reads any
+such line for what projecting a new run needs of it alone (its arm, its models and its tokens),
+ignoring every other key, so a line in a format the strict records no longer take still projects.
 """
 
 import math
@@ -24,6 +26,7 @@ from narrative_rogue.evals.arms import ArmRole
 from narrative_rogue.evals.cases import Category
 
 __all__ = [
+    "CallTokens",
     "CaseCall",
     "MeasuredCall",
     "RecordModel",
@@ -88,13 +91,26 @@ class MeasuredCall(CaseCall):
     cost_usd: float | None = None
 
 
+class CallTokens(BaseModel):
+    """Any record of a model call, read for its tokens alone: the arm, the model the call names
+    and the model actually called, and the tokens it reported (None: unreported). Every other key
+    is ignored."""
+
+    model_config = ConfigDict(extra="ignore", frozen=True)
+
+    arm: str
+    model: str
+    called_model: str
+    tokens: TokenCounts | None = None
+
+
 def append_record(path: Path, record: MeasuredCall) -> None:
     """Add `record` to the end of `path` as one JSON line, written through when this returns."""
     with path.open("a", encoding="utf-8") as lines:
         lines.write(record.model_dump_json() + "\n")
 
 
-def read_records[R: MeasuredCall](path: Path, kind: type[R]) -> list[R]:
+def read_records[R: BaseModel](path: Path, kind: type[R]) -> list[R]:
     """Every record in the JSON-lines file `path`, in file order, each a `kind`; `ValueError`
     naming a line that is none."""
     records: list[R] = []

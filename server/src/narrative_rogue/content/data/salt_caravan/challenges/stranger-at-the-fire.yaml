@@ -13,8 +13,25 @@ signs:
   - The stranger's feet are clean, though there is no water for a day in any direction.
   - The camels shift and grumble while the stranger stands in the light.
   - The stranger has asked and now waits; they will not sit until invited.
-stakes: Send the stranger on at dawn with the law of the guest kept on both sides, or the stranger takes their due from the caravan, which costs an item.
-success_gives: The stranger's parting gift, left by the ashes at dawn; a spoil item.
+stakes: >-
+  Send the stranger on at dawn with the law of the guest kept on both sides, or the stranger takes
+  their due from the caravan.
+consequences:
+  - id: stranger-at-the-fire-parting-gift
+    severity: good
+    effect: item-gained
+    name: At dawn a string of blue beads lies by the ashes where the stranger sat.
+    when: >-
+      The stranger left at dawn with the law of the guest kept on both sides, because a guest who
+      was treated as a guest pays for the night before going.
+    item: blue-beads
+  - id: stranger-at-the-fire-due-taken
+    severity: bad
+    effect: item-lost
+    name: The stranger is gone before dawn, and so is something a walker carried.
+    when: >-
+      The law of the guest was not kept on both sides through the night, because a guest who
+      leaves with it broken takes their due from the caravan on the way out.
 asks:
   variants:
     - id: stranger-at-the-fire-asks-salt-shared
@@ -25,6 +42,15 @@ asks:
       clues:
         - id: stranger-at-the-fire-clue-open-palm
           wording: The stranger keeps one palm turned up, the way a guest waits for salt.
+      consequences:
+        - id: stranger-at-the-fire-truce-road
+          severity: good
+          effect: scout
+          name: Bound by the salt, the stranger tells the crew what waits at the next threshold.
+          when: >-
+            A crew member gave the stranger salt from their own hand and the two ate it together
+            at the fire, because salt shared is a three-day truce, and the stranger shares the
+            road ahead with those they made it with.
     - id: stranger-at-the-fire-asks-no-questions
       facts: The stranger wants only a place at the fire until dawn, and to be asked nothing at all.
       why: >-
@@ -33,6 +59,15 @@ asks:
       clues:
         - id: stranger-at-the-fire-clue-turned-face
           wording: When someone asked whether they had come far, the stranger looked away into the dark and did not answer.
+      consequences:
+        - id: stranger-at-the-fire-courtesy-known
+          severity: good
+          effect: tend-waived
+          name: Word of the old courtesy goes ahead, and the next settlement asks no item for Tend.
+          when: >-
+            The crew gave the stranger a place at the fire until dawn and asked them nothing at
+            all, because the stranger came to see whether the old courtesy is still kept, and
+            carries word of it to the hosts ahead.
     - id: stranger-at-the-fire-asks-a-watch-kept
       facts: >-
         The stranger wants to sleep, and wants one of the crew to sit awake beside them until first
@@ -43,6 +78,15 @@ asks:
       clues:
         - id: stranger-at-the-fire-clue-glancing-back
           wording: The stranger keeps glancing back at the dark the way they came.
+      consequences:
+        - id: stranger-at-the-fire-walled-camp
+          severity: good
+          effect: rest
+          name: With the watch kept, nothing hunts the camp, and a spent walker wakes fresh.
+          when: >-
+            A crew member sat awake beside the sleeping stranger until first light, and a forward
+            member arrived spent, because a host who watches is a wall the hunter may not cross,
+            and the camp behind that wall sleeps sound.
 forbids:
   variants:
     - id: stranger-at-the-fire-forbids-asking-names
@@ -53,6 +97,16 @@ forbids:
       clues:
         - id: stranger-at-the-fire-clue-carters-guest
           wording: A carter at the last well said a night guest came to his fire once, and he never learned the man's name, and was glad of it.
+      consequences:
+        - id: stranger-at-the-fire-lie-becomes-curse
+          severity: grave
+          effect: wound
+          name: Made to lie, the stranger curses the walker who asked.
+          when: >-
+            Only when a forward member's own fired cost made them ask the stranger's name, or
+            where they came from or were going; it falls on that member, because this guest cannot
+            pay a host's question with the truth, and a guest made to lie curses the one who asked.
+          card: stranger-at-the-fire-guest-cursed
     - id: stranger-at-the-fire-forbids-refusing
       facts: >-
         Once the stranger has asked for something the crew have, salt, water, a blanket or a
@@ -63,6 +117,17 @@ forbids:
       clues:
         - id: stranger-at-the-fire-clue-small-asks
           wording: The stranger asks for small things one after another, and watches each answer.
+      consequences:
+        - id: stranger-at-the-fire-refuser-hungers
+          severity: grave
+          effect: wound
+          name: The walker who refused a guest is left craving what they would not give.
+          when: >-
+            Only when a forward member's own fired cost made them refuse the stranger something
+            asked for, or put a price on it; it falls on that member, because a host who refuses
+            one thing has refused the guest, and a refused guest leaves the refuser hungry for what
+            they held back.
+          card: salt-hunger
     - id: stranger-at-the-fire-forbids-iron-shown
       facts: >-
         No iron may be shown at the fire while the stranger sits there: no blade drawn, no needle
@@ -71,6 +136,16 @@ forbids:
       clues:
         - id: stranger-at-the-fire-clue-eyes-on-belts
           wording: The stranger's eyes keep going to the crew's belts and sashes.
+      consequences:
+        - id: stranger-at-the-fire-fear-repaid
+          severity: grave
+          effect: wound
+          name: The guest repays fear with fear, and the walker who showed iron dreads the dark.
+          when: >-
+            Only when a forward member's own fired cost made them draw, bring out or lay down iron
+            where the stranger could see it; it falls on that member, because iron shown to a
+            guest says the host fears them, and a guest may repay that insult in kind.
+          card: night-terrors
 third:
   name: What the stranger is
   variants:
@@ -105,17 +180,19 @@ third:
         - id: stranger-at-the-fire-clue-hill-dust
           wording: There is red hill dust in the creases of the stranger's sandals.
 condition_notes:
-  weather: >-
-    A scouring wind drives sparks at the stranger, who flinches from them; in a dead calm every
-    word at the fire carries far into the dark; in dust haze the firelight ends an arm's length
-    out, and something can be heard walking just beyond it.
-  hour: >-
-    At dusk the stranger arrives with the last light behind them; in the dead of night they step
-    out of full dark; at grey dawn they ask only for breakfast and the road, and leave at sunrise.
-  state: >-
-    If a walker went ahead, the stranger is wearing that walker's headcloth; if another string is
-    here, the stranger walked past its fire to come to this one; under a thin moon the stranger
-    asks how many nights the caravan has left.
+  scouring-wind: A scouring wind drives sparks at the stranger, who flinches from them.
+  dead-calm: In a dead calm every word at the fire carries far into the dark.
+  dust-haze: >-
+    In dust haze the firelight ends an arm's length out, and something can be heard walking just
+    beyond it.
+  dusk: At dusk the stranger arrives with the last light behind them.
+  dead-of-night: In the dead of night the stranger steps out of full dark.
+  grey-dawn: >-
+    At grey dawn the stranger asks only for breakfast and the road, and leaves at sunrise.
+  walker-gone-ahead: If a walker went ahead, the stranger is wearing that walker's headcloth.
+  another-string-here: >-
+    If another string is here, the stranger walked past its fire to come to this one.
+  thin-moon: Under a thin moon the stranger asks how many nights the caravan has left.
 hooks:
   - id: stranger-at-the-fire-knows-nour
     requirement: trait

@@ -2,19 +2,24 @@
 episode for it.
 
 The encounter is built as the real model and rendered by `render_encounter`, so the example's
-input reads exactly like a real user message. Its challenge, crew, items, custom, condition,
-wound cards and pictures exist only here (`ex-` ids). Its stances and consequence kinds are
-copies of the shipped content's (`stances.yaml`, `consequences.yaml`), held equal to it by
-`test_arbiter_prompt.py`, so a content edit fails a test until the copy here follows it. That
-test file also checks that the episode, as the prompt shows it, parses and passes `enforce`
-against this encounter without a correction.
+input reads exactly like a real user message. Its challenge, consequence entries, crew, items,
+custom, condition, wound card and pictures exist only here (`ex-` ids). Its stances are copies
+of the shipped content's (`stances.yaml`), held equal to it by `test_arbiter_prompt.py`, so a
+content edit fails a test until the copy here follows it. That test file also checks that the
+episode, as the prompt shows it, parses and passes `enforce` against this encounter without a
+correction.
 
-The episode is a mixed result chosen to show, once each: the ask met by a committed piece that a
-true clue led there, with water a forward member carries; that water-skin spent on the ask, so it
-leaves the loadout without being a harm; a decisive piece lit where it acts and shown in
-close-up; a fired Spent that does not cross the forbids line, while the traits this scene does
-not touch stay quiet; one wound in a mixed turn as the price; the crew acting through a custom;
-a reveal vignette in turn 3; and a false rumour no committed piece can act on (nobody forward
+The consequence list holds one entry of each shape the arbiter must weigh: a core good and a core
+bad entry the scene does not earn, a core bad wound, a good entry on the rolled asks, and a grave
+`lost` on the rolled forbids that no fired cost crosses. The episode shows, once each: the ask met
+by a committed piece that a true clue led there, with water a forward member carries; that
+water-skin spent on the ask, so it leaves the loadout without being a bad consequence; the asks
+variant's good entry picked on the caravan, its target null, and told in its turn's story as the
+cairn speaks of the road; a decisive piece lit where it acts
+and shown in close-up; Spent firing in each turn its member acts in, without crossing the
+forbids, while the traits this scene does not touch stay quiet; the bad wound picked on the
+member whose Spent earned it; a turn that ends with none, the crew acting through a custom; a
+reveal vignette in turn 3; and a false rumour no committed piece can act on (nobody forward
 carries a stone of their own). Keep it true to the prompt's rules: it is the one whole episode
 the model sees.
 """
@@ -44,8 +49,41 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
                 "Every cup left at the cairn's foot is turned upside down.",
                 "The stones are cool to the touch at noon.",
             ),
-            "stakes": "Pass the cairn today, or go round by the dunes, which costs an item.",
-            "success_gives": "The dry well gives one night's water.",
+            "stakes": "Pass the cairn today, or go round by the dunes.",
+            "consequences": (
+                {
+                    "id": "ex-thirsty-cairn-well-fills",
+                    "severity": "good",
+                    "effect": "camp-job-gained",
+                    "name": "The dry well fills overnight, and the next camp has water to spare.",
+                    "when": (
+                        "The crew poured out more water than they drank, because the well "
+                        "gives back twice what it is given."
+                    ),
+                },
+                {
+                    "id": "ex-thirsty-cairn-round-by-the-dunes",
+                    "severity": "bad",
+                    "effect": "item-lost",
+                    "name": "The crew go round by the dunes, and the sand swallows something "
+                    "a walker carried.",
+                    "when": (
+                        "The cairn was not made a host, because a cairn that is no host lets "
+                        "nobody pass."
+                    ),
+                },
+                {
+                    "id": "ex-thirsty-cairn-cold-in-the-bones",
+                    "severity": "bad",
+                    "effect": "wound",
+                    "name": "The cairn's cold settles in a walker's bones.",
+                    "when": (
+                        "A walker sat or lay against the sweating stones, because the cairn "
+                        "drinks the warmth of whoever rests on it."
+                    ),
+                    "card": "ex-stone-chilled",
+                },
+            ),
             "third_slot_name": "What the cairn remembers",
         },
         "asks": {
@@ -64,6 +102,19 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
                     "wording": "Every cup at its foot is upturned, as if someone drank and poured.",
                 },
             ),
+            "consequences": (
+                {
+                    "id": "ex-thirsty-cairn-road-told",
+                    "severity": "good",
+                    "effect": "scout",
+                    "name": "The cairn, made a host, tells its guests what waits at the next "
+                    "threshold.",
+                    "when": (
+                        "Someone poured at its foot and drank from the same cup, because a host "
+                        "tells its guests of the road."
+                    ),
+                },
+            ),
         },
         "forbids": {
             "id": "ex-thirsty-cairn-forbids-moving-stones",
@@ -73,6 +124,19 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
                 {
                     "id": "ex-thirsty-cairn-clue-fallen-stone",
                     "wording": "One stone lies apart from the cairn on scorched sand.",
+                },
+            ),
+            "consequences": (
+                {
+                    "id": "ex-thirsty-cairn-stone-kept",
+                    "severity": "grave",
+                    "effect": "lost",
+                    "name": "The cairn keeps the walker who moved its stone, in the stone's "
+                    "place.",
+                    "when": (
+                        "A walker's cost made them move a stone of the cairn, because a broken "
+                        "promise is paid for by the one who broke it."
+                    ),
                 },
             ),
         },
@@ -294,34 +358,7 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
                 "turns": _ANY_TURN,
             },
         ),
-        "consequence_kinds": (
-            {
-                "id": "wound",
-                "name": "Wound",
-                "description": "A named wound card laid on a forward member.",
-                "steps": 1,
-                "takes": "wound-card",
-            },
-            {
-                "id": "item-lost",
-                "name": "Item lost",
-                "description": "An item a forward member carried is gone.",
-                "steps": 1,
-                "takes": "item",
-            },
-        ),
         "wound_cards": (
-            {
-                "id": "ex-cracked-lips",
-                "name": "Cracked Lips",
-                "cost": "Every word hurts; they say as little as they can.",
-                "scar": {
-                    "id": "ex-salt-scarred-lips",
-                    "name": "Salt-Scarred Lips",
-                    "gift": "They can go a day without water and not complain.",
-                    "cost": "They mumble, and strangers mishear them.",
-                },
-            },
             {
                 "id": "ex-stone-chilled",
                 "name": "Stone-Chilled",
@@ -334,6 +371,7 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
                 },
             },
         ),
+        "spoils": (),
     }
 )
 
@@ -387,8 +425,8 @@ EXAMPLE_EPISODE = Episode.model_validate(
                 {
                     "piece": "ex-bilal",
                     "effect": "hinders",
-                    "reason": "Spent, he sat against the sweating stones and took their cold into "
-                    "his bones.",
+                    "reason": "Spent, he sat down against the sweating stones and dozed, and took "
+                    "their cold into his bones.",
                 },
                 {
                     "piece": "ex-we-pay-our-water",
@@ -398,46 +436,60 @@ EXAMPLE_EPISODE = Episode.model_validate(
                 },
             ),
             "spent_on_ask": ("ex-water-skin",),
-            "fired_liabilities": (
-                {
-                    "member": "ex-bilal",
-                    "source": "spent",
-                    "crosses_forbids": False,
-                    "reason": "Too tired to stand, he leaned on the stones; he moved none.",
-                },
-            ),
             "turns": (
                 {
-                    "outcome": "success",
-                    "summary": "Bilal empties his water-skin into the copper cup; Yusra drinks "
-                    "from it and pours the rest at the cairn's foot, and the cairn takes it as a "
-                    "shared drink.",
-                    "cause": None,
-                    "consequences": (),
-                },
-                {
-                    "outcome": "mixed",
-                    "summary": "The cairn shows the last caravan's unpaid drinks. Bilal, Spent, "
-                    "sits against the sweating stones, and their cold settles in his bones.",
-                    "cause": None,
-                    "consequences": (
+                    "summary": "Bilal, Spent, empties his water-skin slowly into the copper cup; "
+                    "Yusra drinks from it and pours the rest at the cairn's foot. The cairn takes "
+                    "it as a shared drink and, made a host, tells the crew of the road ahead.",
+                    "acted": ("ex-bilal", "ex-water-skin", "ex-yusra", "ex-copper-cup"),
+                    "fired": (
                         {
-                            "kind": "wound",
                             "member": "ex-bilal",
-                            "card_or_item": "ex-stone-chilled",
+                            "source": "spent",
+                            "crosses_forbids": False,
+                            "reason": "Slow with weariness, he takes a long while to empty the "
+                            "skin; he moves no stone.",
                         },
                     ),
+                    "ask": "met",
+                    "consequence": "ex-thirsty-cairn-road-told",
+                    "target": None,
+                    "reason": "Yusra drank from the cup she poured from, so the cairn is a host, "
+                    "and a host tells its guests of the road.",
                 },
                 {
-                    "outcome": "mixed",
+                    "summary": "The cairn shows the last caravan's unpaid drinks. Bilal, Spent, "
+                    "sits down against the sweating stones and dozes, and their cold settles in "
+                    "his bones.",
+                    "acted": ("ex-bilal",),
+                    "fired": (
+                        {
+                            "member": "ex-bilal",
+                            "source": "spent",
+                            "crosses_forbids": False,
+                            "reason": "Too tired to stand, he sits against the stones and dozes "
+                            "off; he moves none.",
+                        },
+                    ),
+                    "ask": "met",
+                    "consequence": "ex-thirsty-cairn-cold-in-the-bones",
+                    "target": "ex-bilal",
+                    "reason": "He rested against the sweating stones, and the cairn drinks the "
+                    "warmth of whoever rests on it.",
+                },
+                {
                     "summary": "Bound by their vow, the crew name the poured water as payment for "
                     "what they drank, and the old debt passes them by. The cairn lets them pass, "
                     "but its well stays dry.",
-                    "cause": None,
-                    "consequences": (),
+                    "acted": ("ex-we-pay-our-water",),
+                    "fired": (),
+                    "ask": "met",
+                    "consequence": None,
+                    "target": None,
+                    "reason": "Settling the old debt is no gain on the list, and the crew poured "
+                    "no more than they drank, so the well does not fill.",
                 },
             ),
-            "grade": "mixed",
             "deciding": (
                 "Yusra drank before she poured, so the cairn took it as a shared drink.",
                 "Bilal was too spent to stay off the cold stones.",
@@ -456,9 +508,9 @@ EXAMPLE_EPISODE = Episode.model_validate(
                     ),
                     _beat(
                         "ex-bilal",
-                        "empties his skin into the cup",
-                        "Bilal tips his water-skin over Yusra's copper cup until the last drop is "
-                        "gone.",
+                        "empties his skin into the cup, slowly",
+                        "Bilal tips his water-skin over Yusra's copper cup, so slowly that the sun "
+                        "moves, until the last drop is gone.",
                         ("crew.ex-bilal", "item.ex-water-skin"),
                         target="ex-copper-cup",
                         item="ex-water-skin",
@@ -475,6 +527,14 @@ EXAMPLE_EPISODE = Episode.model_validate(
                         lights=("ex-yusra", "ex-copper-cup"),
                         close_up="ex-copper-cup",
                     ),
+                    _beat(
+                        "ex-thirsty-cairn",
+                        "speaks of the road",
+                        "The stones drink, and a voice like water over gravel tells its guests "
+                        "what waits at the next threshold.",
+                        (_MAIN,),
+                        target="crew",
+                    ),
                 ),
             },
             {
@@ -490,8 +550,8 @@ EXAMPLE_EPISODE = Episode.model_validate(
                     _beat(
                         "ex-bilal",
                         "sinks down against the stones",
-                        "Bilal sits where the shade should be, and the stones' cold creeps into "
-                        "his bones.",
+                        "Bilal sits where the shade should be and dozes off, and the stones' cold "
+                        "creeps into his bones.",
                         ("crew.ex-bilal", "mood.ex-white-noon"),
                         target="ex-thirsty-cairn",
                         lights=("ex-bilal",),

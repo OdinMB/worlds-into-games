@@ -29,13 +29,14 @@ from narrative_rogue.evals.cases import (
 from narrative_rogue.evals.cli import main
 from narrative_rogue.evals.cost import project_run_cost
 from narrative_rogue.evals.fake_model import FAKE_MODEL_NAME
+from narrative_rogue.evals.gates import GATE_NAMES, accepted_on_every_turn
 from narrative_rogue.evals.grader import GRADER_EFFORT, GRADER_MODEL
-from narrative_rogue.evals.grader_records import GraderRecord
+from narrative_rogue.evals.grader_records import GraderRecord, disagreements_in
 from narrative_rogue.evals.measured import TokenCounts, append_record, read_records
 from narrative_rogue.evals.records import CallRecord
-from narrative_rogue.evals.scoring import GATE_NAMES, RunScores
+from narrative_rogue.evals.scores import RunScores
 from narrative_rogue.settings import Settings
-from tests.evals_support import MIX, SUC, call, case, has_line
+from tests.evals_support import GOOD, call, case, every, has_line
 
 FIXTURES = Path(__file__).parent / "fixtures"
 TWO_CASES = ["dune-pair-answers", "broker-full-measure"]
@@ -100,13 +101,24 @@ def test_a_dry_run_with_the_grader_writes_every_result_file_and_needs_no_key(
     records = read_records(run_dir / "calls.jsonl", CallRecord)
     assert len(records) == len(DEFAULT_ARMS) * len(TWO_CASES) * 2
     assert {record.called_model for record in records} == {FAKE_MODEL_NAME}
+    # The fake was handed each case's expectation, and the fixture cases' can be met.
+    expect = {
+        each.id: each.expect
+        for each in load_cases(FIXTURES / "cases", load_content(FIXTURES / "content"))
+    }
+    for record in records:
+        assert record.status == "ok" and record.picks is not None
+        assert accepted_on_every_turn(record.picks, expect[record.case])
     scores = RunScores.model_validate_json((run_dir / "scores.json").read_text(encoding="utf-8"))
     assert [arm.arm for arm in scores.arms] == list(DEFAULT_ARMS)
+    assert all(case.hit for arm in scores.arms for case in arm.cases)
     summary = (run_dir / "summary.md").read_text(encoding="utf-8")
-    for name in (*DEFAULT_ARMS, *GATE_NAMES.values()):
+    for name in (*DEFAULT_ARMS, *GATE_NAMES.values(), *TWO_CASES):
         assert name in summary
     graded = read_records(run_dir / "grader.jsonl", GraderRecord)
     assert graded and {record.called_model for record in graded} == {FAKE_MODEL_NAME}
+    assert {record.status for record in graded} == {"ok"}
+    assert disagreements_in(graded) == []
     meta = meta_of(run_dir)
     assert meta["dry_run"] is True
     assert meta["projection"]
@@ -224,15 +236,17 @@ def graded(called_model: str, output: int) -> GraderRecord:
     return GraderRecord(
         arm="luna-low", role="candidate", case="broker-full-measure", category="anchor",
         repeat=1, model=GRADER_MODEL, called_model=called_model, effort=GRADER_EFFORT,
-        status="ok", attempts=1, arbiter_grade=SUC, band=(MIX, SUC), grader_grade=SUC,
-        fair=True, why="Fits.", error=None, tokens=tokens(output), cost_usd=0.01,
+        status="ok", attempts=1, arbiter_kinds=every(GOOD),
+        expect=(("good",), ("good",), ("good",)), expected_kinds=((GOOD,), (GOOD,), (GOOD,)),
+        grader_kinds=every(GOOD), fair=True, why="Fits.", error=None, tokens=tokens(output),
+        cost_usd=0.01,
     )
 
 
 def test_a_projection_from_a_dry_run_keeps_the_assumptions(tmp_path: Path) -> None:
     source = tmp_path / "earlier"
     source.mkdir()
-    faked = call(case("broker-full-measure"), SUC, arm="luna-low").model_copy(
+    faked = call(case("broker-full-measure"), every(GOOD), arm="luna-low").model_copy(
         update={"called_model": FAKE_MODEL_NAME, "tokens": tokens(1234)}
     )
     append_record(source / "calls.jsonl", faked)
@@ -249,7 +263,7 @@ def test_a_projection_from_a_dry_run_keeps_the_assumptions(tmp_path: Path) -> No
 def test_a_projection_from_a_real_run_takes_its_measured_output(tmp_path: Path) -> None:
     source = tmp_path / "earlier"
     source.mkdir()
-    real = call(case("broker-full-measure"), SUC, arm="luna-low")
+    real = call(case("broker-full-measure"), every(GOOD), arm="luna-low")
     assert real.called_model == real.model == ARMS["luna-low"].model
     append_record(source / "calls.jsonl", real.model_copy(update={"tokens": tokens(1234)}))
     append_record(source / "grader.jsonl", graded(GRADER_MODEL, 777))

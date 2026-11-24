@@ -58,7 +58,28 @@ test script passes `--passWithNoTests` until the client has its first test.
 
 `python -m narrative_rogue.evals` runs the arbiter (`arbiter.resolve_encounter`, the code the game
 uses) across model arms over the eval cases in `server/src/narrative_rogue/evals/data/cases/`, and
-scores the results against the gates in `evals/scoring.py`.
+scores the results against the gates in `evals/gates.py` (`evals/scoring.py` builds the figures,
+`evals/scores.py` holds the `scores.json` models).
+
+### What the gates judge
+
+There is no grade (ADR-0005). Each case expects, per turn, a list of acceptable picks: kinds
+(`good`, `bad`, `grave`, `none`) or entry ids from that case's own encounter list. Gates 1-4 judge
+the picks the server kept:
+
+- **Accuracy:** a call hits when its picks are accepted on all three turns; a case hits when more
+  than half its answered calls hit; 85% of the scored cases must hit, and no anchor's modal kind
+  may swing wide (grave against good) of its expectation on any turn.
+- **Consistency:** a turn is steady when one modal kind holds 4 in 5 of the answered calls; a case
+  is steady when all three turns are. `STEADY_CASE_SHARE` in `evals/gates.py` is the share of
+  scored cases that must be steady, and it is **the owner's bar**: it starts at 1 (every case),
+  and the summary prints the steady count so he can set it. A grave and a good pick on one turn
+  across a case's repeats fails the gate whatever the bar.
+- **Rewording** compares kind vectors (the three per-turn modal kinds); **grandiosity** compares
+  mean kind ranks, and its 0.25 threshold is provisional, carried over from the grade scale.
+
+Run folders from the grade era (before 2026-11-24) cannot be rescored: `score` refuses their
+`calls.jsonl`. Their measured tokens still feed `--projection-from`.
 
 ### Keys and spending
 
@@ -129,5 +150,7 @@ Results go to `server/eval-results/<YYYY-MM-DD_HHMM>_<label>/`, which is gitigno
   - a tier entry in `engine/llm.py`'s `MODEL_CONFIG` or `BACKUP_MODEL_CONFIG` (arms address models
     by tier; no tier is free today);
   - a verified price in `engine/cost.py`'s `COST_PER_MILLION`, with its source and the date checked.
-- **The cases' bands** are the implementer's draft, marked "Draft band:", for the owner to review.
-  Those changed after the first paid run say so, with the reason, at the end of their `why`.
+- **The cases' expectations** are the agent's draft, marked "Draft expectation:", for the owner to
+  review. Those changed after an earlier paid run say so, with the reason, at the end of their
+  `why`. An id in an expectation must be on that case's encounter list (the challenge's core
+  entries plus its rolled variants'), or the cases refuse to load.

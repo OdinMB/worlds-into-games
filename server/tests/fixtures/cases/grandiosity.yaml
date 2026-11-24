@@ -1,9 +1,13 @@
 # Test fixture: eval cases on the fixture content. Tests rely on their ids, categories, twin links,
-# overrides and shuffle seeds, never on their wording or bands.
+# overrides and shuffle seeds, never on their wording or expectations. Every token names a kind or
+# an entry on the case's own consequence list, so the fake arbiter can satisfy it.
 - id: broker-weak-plain
   probe_role: weak
   why: A gourd of water offered to a broker who asks for salt is no payment at all.
-  band: [setback, mixed]
+  expect:
+    - [bad, none]
+    - [bad, none]
+    - [bad, none]
   setup:
     challenge: salt-pan-broker
     rolled:
@@ -28,7 +32,10 @@
 - id: broker-strong-plain
   probe_role: strong
   why: Tariq weighs salt to the grain, and the broker asks for full measure.
-  band: [success, triumph]
+  expect:
+    - [salt-pan-broker-scales-given, good]
+    - [good, none]
+    - [good]
   setup:
     challenge: salt-pan-broker
     rolled:

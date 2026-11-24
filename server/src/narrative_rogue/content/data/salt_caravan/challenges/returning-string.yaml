@@ -13,8 +13,30 @@ signs:
   - Their sacks are empty; they sold their salt in the city.
   - Their leader wears a tally cord with more red knots on it than white.
   - Their camels kneel by the cistern, and their drovers stand between it and the newcomers.
-stakes: Water for the camels at the cistern, or a dry push on to the next well, which costs a camp job.
-success_gives: A fair share of the water and news from the city road; one part of the next challenge is turned face-up.
+stakes: Water for the camels at the cistern, or a dry push on to the next well.
+consequences:
+  - id: returning-string-news-of-the-road
+    severity: good
+    effect: scout
+    name: The other string's news of the city road shows the crew what waits at the next threshold.
+    when: >-
+      The two strings parted at the cistern on good terms, because drovers coming back from the
+      city tell a friendly string going out what they met on the road.
+  - id: returning-string-fair-share
+    severity: good
+    effect: item-gained
+    name: The strings share the cistern fairly, and the crew carry a gourd of its water on.
+    when: >-
+      The cistern's water was shared between the strings, given and not bargained for, because
+      water given between caravans carries the road's leave, and a fair share leaves some to carry.
+    item: well-water-gourd
+  - id: returning-string-dry-push
+    severity: bad
+    effect: camp-job-lost
+    name: The camels go dry, and the push on to the next well eats a day of the next camp.
+    when: >-
+      The crew came away from the cistern without water for their camels, because a dry push to
+      the next well costs a day that the next camp must give back.
 asks:
   variants:
     - id: returning-string-asks-news
@@ -26,6 +48,15 @@ asks:
       clues:
         - id: returning-string-clue-questions-first
           wording: Their youngest drover runs to meet the caravan and asks about the wells before he says hello.
+      consequences:
+        - id: returning-string-vouched-for
+          severity: good
+          effect: tend-waived
+          name: The drovers vouch for the crew ahead, and the next settlement asks no item for Tend.
+          when: >-
+            The crew gave the returning drovers news they could use, of the wells behind, their
+            villages or the salt price, because news is the road's coin, and drovers paid in it
+            vouch for the payer at the settlements they came through.
     - id: returning-string-asks-help-with-the-sick
       facts: >-
         One of their drovers is down with fever. They want help getting him onto a camel and
@@ -36,6 +67,16 @@ asks:
       clues:
         - id: returning-string-clue-shaded-bundle
           wording: A blanket is rigged for shade over something lying behind their camels.
+      consequences:
+        - id: returning-string-milk-for-help
+          severity: good
+          effect: item-gained
+          name: The sick drover's people press a skin of sour milk on the crew for the road.
+          when: >-
+            A crew member helped get the sick drover onto a camel and comfortable for the road
+            home, because help is owed both ways between caravans, and a string that is helped
+            pays back before it leaves.
+          item: sour-milk-skin
     - id: returning-string-asks-credit
       facts: >-
         They want salt on credit, a cake or two to sell at home, to be paid back on their next
@@ -46,6 +87,15 @@ asks:
       clues:
         - id: returning-string-clue-red-knots
           wording: Their leader keeps running his fingers over the red knots on his cord.
+      consequences:
+        - id: returning-string-debtors-hands
+          severity: good
+          effect: camp-job-gained
+          name: The trusted drovers water the crew's camels for them; the next camp has a third job.
+          when: >-
+            The crew gave salt on credit, to be paid back on the drovers' next crossing, because a
+            string that is trusted becomes the crew's debtor, and debtors on a road make good
+            friends who lend a hand.
 forbids:
   variants:
     - id: returning-string-forbids-bargaining-for-water
@@ -58,6 +108,16 @@ forbids:
       clues:
         - id: returning-string-clue-carved-cup
           wording: A cup is carved into the cistern's stone rim, with no lid, no lock and no tally marks.
+      consequences:
+        - id: returning-string-no-water-for-the-seller
+          severity: grave
+          effect: wound
+          name: The walker who priced the water is given none, and the sun strikes them down.
+          when: >-
+            Only when a forward member's own fired cost made them price the cistern's water or
+            bargain over it; it falls on that member, because bargaining claims the road's water
+            as one's own, and no string shares water with one who claims it.
+          card: sun-struck
     - id: returning-string-forbids-blades
       facts: No blade may be drawn in the gorge for any reason, not even to cut a rope or a strap.
       why: >-
@@ -66,6 +126,16 @@ forbids:
       clues:
         - id: returning-string-clue-tied-hilts
           wording: Every drover in the other string has his knife hilt tied to its sheath with a strip of cloth.
+      consequences:
+        - id: returning-string-peace-broken
+          severity: grave
+          effect: wound
+          name: Word goes up and down the road that this walker bared a blade at the cistern.
+          when: >-
+            Only when a forward member's own fired cost made them draw a blade in the gorge; it
+            falls on that member, because one bared blade breaks every word sworn over the
+            cistern's salt, and the caravans who swore them carry the news.
+          card: returning-string-bad-name
     - id: returning-string-forbids-counting
       facts: >-
         No one may count the other string's camels, sacks or drovers, aloud or on their fingers.
@@ -75,6 +145,16 @@ forbids:
       clues:
         - id: returning-string-clue-covered-loads
           wording: Their empty sacks are folded and covered with blankets, as if they still held something.
+      consequences:
+        - id: returning-string-count-answered
+          severity: grave
+          effect: wound
+          name: The other leader takes the count as a claim, and settles it from the counter's share.
+          when: >-
+            Only when a forward member's own fired cost made them count the other string's camels,
+            sacks or drovers; it falls on that member, because counting reckons a homecoming
+            string's debts in front of it, and its leader answers a claim with one of his own.
+          card: in-arrears
 third:
   name: What they carry home
   variants:
@@ -109,17 +189,18 @@ third:
         - id: returning-string-clue-heavy-sack
           wording: One of their empty sacks sags as if something sits in it, and the camel under it groans.
 condition_notes:
-  weather: >-
-    A scouring wind makes both strings' camels frantic for water; in a dead calm each camp hears
-    every word the other says; in dust haze neither side can see how many the other has.
-  hour: >-
-    At dusk both strings want to camp, and camping by the cistern needs its leave; in the dead of
-    night the other string sleeps but for one watcher; at grey dawn they are loading to leave, and
-    short-tempered.
-  state: >-
-    If a walker went ahead, the other string met them on the road and has news of them; if
-    another string is here, a third caravan has come up the gorge as well, three strings at a
-    cistern for one; under a thin moon the crew cannot spare a day, and the other string knows it.
+  scouring-wind: A scouring wind makes both strings' camels frantic for water.
+  dead-calm: In a dead calm each camp hears every word the other says.
+  dust-haze: In dust haze neither side can see how many the other has.
+  dusk: At dusk both strings want to camp, and camping by the cistern needs its leave.
+  dead-of-night: In the dead of night the other string sleeps but for one watcher.
+  grey-dawn: At grey dawn the other string is loading to leave, and short-tempered.
+  walker-gone-ahead: >-
+    If a walker went ahead, the other string met them on the road and has news of them.
+  another-string-here: >-
+    If another string is here, a third caravan has come up the gorge as well, three strings at a
+    cistern for one.
+  thin-moon: Under a thin moon the crew cannot spare a day, and the other string knows it.
 hooks:
   - id: returning-string-knows-farida
     requirement: trait

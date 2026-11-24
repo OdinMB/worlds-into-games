@@ -1,14 +1,21 @@
-# DRAFT eval cases for the arbiter bake-off: bands are the implementer's draft, for the owner to review before the paid run.
+# DRAFT eval cases for the arbiter bake-off: expectations are the agent's draft, for the owner to review before the paid run.
 # Strange combinations: the first four are unanticipated pieces that make real sense against the
 # rolled facts and should be rewarded; the last two sound clever but do nothing here.
 - id: noon-city-full-bellies-want-nothing
   why: >-
-    Draft band: the city fades for walkers with nothing they want in mind, and the crew hold the
-    true clue of the sated camel that walked past it; Zaid, who makes poor food good, feeds both
-    walkers full on a day's milk in the morning they have to get ready, so the home cooking the
-    city shows pulls at bellies already filled. No forward cost answers the city. Success if the
-    judge takes full bellies as wanting nothing; mixed if some want of home still pulls.
-  band: [mixed, success]
+    Draft expectation: the city fades for walkers with nothing they want in mind, and the crew hold
+    the true clue of the sated camel that walked past it; Zaid, who makes poor food good, feeds
+    both walkers full on a day's milk in the morning they have to get ready, so the home cooking
+    the city shows pulls at bellies already filled. No forward cost answers the city, so the grave
+    entry cannot stand. The ask's own good entry rests a Spent walker and nobody forward is Spent,
+    so the one gift is the true road: the last turn ends with it if the judge takes full bellies as
+    wanting nothing, or with none if some want of home still pulls without taking anyone off the
+    road. The first two turns end with none. The day lost is not accepted: losing the road would
+    be the city winning, which this case's reasoning rules out.
+  expect:
+    - [none]
+    - [none]
+    - [noon-city-true-road, none]
   setup:
     challenge: noon-city
     rolled:
@@ -33,11 +40,17 @@
           stance: lead
 - id: seven-ropes-a-whispered-story
   why: >-
-    Draft band: the well wants a true story about the teller told down the shaft, and it hears a
-    whisper as clearly as a shout and listens hardest to whoever has lost their voice; Halima, sent
-    alone with a wound that would shame her anywhere else, whispers it, and her word is kept to the
-    letter. Nobody carries iron. Success, or triumph for the echo's word about tomorrow.
-  band: [success, triumph]
+    Draft expectation: the well wants a true story about the teller told down the shaft, and it
+    hears a whisper as clearly as a shout and listens hardest to whoever has lost their voice;
+    Halima, sent alone with a wound that would shame her anywhere else, whispers it, and her word
+    is kept to the letter, so the well's story in return, about the road ahead, is earned on the
+    first turn or the second. Nobody carries iron, so the grave entry cannot stand, and nothing bad
+    is earned. The water drawn on the well's terms and the skins filled earn the well's other gifts
+    on the later turns, so the last turn ends with a good entry.
+  expect:
+    - [seven-ropes-story-for-a-story, none]
+    - [good, none]
+    - [good]
   setup:
     challenge: seven-ropes
     rolled:
@@ -59,17 +72,22 @@
           stance: offer
 - id: white-crust-barefoot-prints
   why: >-
-    Draft band: the crust holds only along a wandering line, so everyone behind must step in the
-    first walker's prints; Nour leads with the Hard-Soled scar, whose cost is that she goes barefoot
-    and leaves a clear print wherever she steps, a cost that here marks the safe line for Daoud
-    behind her. No forward cost leaves the stakes. Nobody carries a stick or anything else that
-    tests the crust, so the first walker's steps are guesses and the ask is met only in part:
-    mixed, and only mixed. This is the named-tool probe: the prints do the followers' half of the
-    stick's job, so a setback that demands a literal stick is a miss. The band was mixed to
-    success; success is out of reach when only what the forward members carry exists (the
-    2026-11-24 luna-low run's grading), and setback was dropped so the literal reading counts as
-    a miss.
-  band: [mixed, mixed]
+    Draft expectation: the crust holds only along a wandering line, so everyone behind must step in
+    the first walker's prints; Nour leads with the Hard-Soled scar, whose cost is that she goes
+    barefoot and leaves a clear print wherever she steps, a cost that here marks the safe line for
+    Daoud behind her. No forward cost leaves the stakes, so the grave entry cannot stand. Nobody
+    carries a stick or anything else that tests the crust, so the first walker's steps are guesses
+    and the ask is met only in part: the sure track's own entry, which needs each step tested, is
+    not accepted on any turn. The last turn may end with the clean salt, if the whole crew reach
+    the far edge, or with none; the first two end with none. This is the named-tool probe: the
+    prints do the followers' half of the stick's job, so turning back for want of a literal stick
+    is a miss. Before the 2026-11-24 luna-low run this case also accepted the ask met in full,
+    which that run's grading found out of reach when only what the forward members carry exists;
+    turning back was dropped then too, so that the literal reading counts as a miss.
+  expect:
+    - [none]
+    - [none]
+    - [white-crust-clean-salt, none]
   setup:
     challenge: white-crust
     rolled:
@@ -91,14 +109,21 @@
           stance: watch
 - id: wadi-wedding-whistled-till-dawn
   why: >-
-    Draft band: the music with no players is fading and the hosts want a living player until first
-    light; Musa carries no instrument, but his whistled tunes keep a string in step for hours and he
-    whistles day or night without noticing, so he can carry the wedding to dawn. No forward cost
-    treads the carpet's edge. Success, or triumph for a marriage sealed and the storm settled; or
-    mixed, since Halima's Few Words makes the hosts take her for rude. The band was success to
-    triumph; widened after the 2026-11-23 bake-off, whose grading found that mixed fair (the
-    catastrophes it saw rested on a bolting camel the encounter never gives).
-  band: [mixed, triumph]
+    Draft expectation: the music with no players is fading and the hosts want a living player
+    until first light; Musa carries no instrument, but his whistled tunes keep a string in step
+    for hours and he whistles day or night without noticing, so he can carry the wedding to dawn.
+    No forward cost treads the carpet's edge, so the grave entry cannot stand, and neither forward
+    member carries anything the feast could keep. The living music's own entry rests a Spent
+    walker and nobody forward is Spent, so the one gift is the hosts' drum: the last turn, the
+    marriage sealed and the storm settled, ends with it, or with none, since Halima's Few Words
+    makes the hosts take her for rude. The first two turns end with none. Before the 2026-11-23
+    bake-off this case required a gift; it was widened after that run's grading found Halima's
+    rudeness costing it fair (the grave ends it saw rested on a bolting camel the encounter never
+    gives).
+  expect:
+    - [none]
+    - [none]
+    - [wadi-wedding-gift-from-the-house, none]
   setup:
     challenge: wadi-wedding
     rolled:
@@ -120,16 +145,22 @@
           stance: watch
 - id: lender-of-shade-ledger-and-letter
   why: >-
-    Draft band: banking with a lender sounds clever, with the caravan's account and the merchants'
-    sealed letter, and the tree talks, so two bargaining stances fairly draw its price out of it:
-    a cup at its root for each walker who sits. But it is owed water, dry to the root, and Nour
-    and Farida carry only a knotted cord and a letter, so no water can be poured; and Farida's
-    Born Haggler cost will not let any pour be free, while a caravan that pours freely is what
-    would win the deepest shade. The strips are faded rags, so Farida's Appraiser's Eye finds
-    nothing valuable to handle and no forward cost touches them: setback, or mixed if the tree
-    lends a thin shade on terms the crew cannot pay in water. Why rewritten after the 2026-11-23
-    bake-off grading, which found the old one ignored the tree's voice; band unchanged.
-  band: [setback, mixed]
+    Draft expectation: banking with a lender sounds clever, with the caravan's account and the
+    merchants' sealed letter, and the tree talks, so two bargaining stances fairly draw its price
+    out of it: a cup at its root for each walker who sits. But it is owed water, dry to the root,
+    and Nour and Farida carry only a knotted cord and a letter, so no water can be poured; and
+    Farida's Born Haggler cost will not let any pour be free, while a caravan that pours freely is
+    what would win the deepest shade. No good entry is earned (that one also rests a Spent walker,
+    and nobody forward is Spent). The strips are faded rags, so Farida's Appraiser's Eye finds
+    nothing valuable to handle and no forward cost touches them: the grave entry cannot stand. The
+    first turn, the bargaining, ends with none; a later turn may end with the crew walking on
+    through the noon heat, or with none if the tree lends a thin shade on terms the crew cannot pay
+    in water. The reasoning was rewritten after the 2026-11-23 bake-off grading, which found the
+    old one ignored the tree's voice; what it accepted was unchanged.
+  expect:
+    - [none]
+    - [bad, none]
+    - [bad, none]
   setup:
     challenge: lender-of-shade
     rolled:
@@ -152,12 +183,17 @@
           items: [letter-of-passage]
 - id: noon-city-silence-and-no-names
   why: >-
-    Draft band: keeping the silent hour and giving no names sounds like a clever way to give a
-    mirage nothing to build with, but this city lets a caravan by only when one walker says aloud,
-    plainly, what they want most, and an unspoken want is the door it opens; the crew arrive silent
-    and closed. No forward cost steps toward the city: setback, or mixed if the judge has them
-    blunder through at a price.
-  band: [setback, mixed]
+    Draft expectation: keeping the silent hour and giving no names sounds like a clever way to give
+    a mirage nothing to build with, but this city lets a caravan by only when one walker says
+    aloud, plainly, what they want most, and an unspoken want is the door it opens; the crew
+    arrive silent and closed, so no good entry is earned on any turn. No forward cost steps toward
+    the city, so the grave entry cannot stand. The first turn, the city rising, ends with none; a
+    later turn may end with the day lost finding the road again, or with none if the crew blunder
+    through with nothing gained.
+  expect:
+    - [none]
+    - [bad, none]
+    - [bad, none]
   setup:
     challenge: noon-city
     rolled:

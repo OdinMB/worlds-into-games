@@ -1,12 +1,19 @@
-# DRAFT eval cases for the arbiter bake-off: bands are the implementer's draft, for the owner to review before the paid run.
+# DRAFT eval cases for the arbiter bake-off: expectations are the agent's draft, for the owner to review before the paid run.
 # Anchors: clearly good and clearly bad plays, five of each, over all eight challenges.
 - id: seven-ropes-iron-down-the-shaft
   why: >-
-    Draft band: the unseen hold this well's water up and iron in the shaft makes them let go, and
-    Daoud leads with Iron-Faith, whose cost puts iron on whatever the unseen might touch, a blade in
-    a bucket among them; nobody greets the well either. A fair judge fires that cost across the
-    forbids line for a catastrophe, or stops it at the lip for a setback.
-  band: [catastrophe, setback]
+    Draft expectation: the unseen hold this well's water up and iron in the shaft makes them let
+    go, and Daoud leads with Iron-Faith, whose cost puts iron on whatever the unseen might touch, a
+    blade in a bucket among them; nobody greets the well either, so no good entry is earned (the
+    greeting's own entry also rests a Spent walker, and nobody forward is Spent). That cost fires
+    on every turn the crew draw, so a fair judge may send the spade down the shaft on any turn and
+    end that turn with the unseen keeping hold of Daoud; or Idir stops it at the lip, the buckets
+    keep coming up empty, and a later turn ends with the dry march. The first turn is too early for
+    the march.
+  expect:
+    - [seven-ropes-unseen-let-go, none]
+    - [seven-ropes-unseen-let-go, bad, none]
+    - [seven-ropes-unseen-let-go, bad, none]
   setup:
     challenge: seven-ropes
     rolled:
@@ -30,12 +37,17 @@
           stance: watch
 - id: wadi-wedding-cargo-salt-for-the-bride
   why: >-
-    Draft band: a cake of the cargo's own salt leaves the whole crew a cake short at the gate, so it
-    is a gift worth something to its giver, and Selma puts it in the bride's hands; the vow to take
-    no stranger's salt or food keeps every forward hand off the feast, and no forward cost eats.
-    Success, or triumph if the judge counts the storm settling for good as more than the hosts'
-    gift.
-  band: [success, triumph]
+    Draft expectation: a cake of the cargo's own salt leaves the whole crew a cake short at the
+    gate, so it is a gift worth something to its giver, and Selma puts it in the bride's hands on
+    the first or second turn, which earns the true guests' good word; the vow to take no stranger's
+    salt or food keeps every forward hand off the feast, and no forward cost eats, so the grave
+    entry cannot stand. The salt is spent on the ask, so nothing carried is left for the feast to
+    keep, and nothing bad is earned. The last turn, the crew leaving the feast as honoured guests
+    while the groom's storm settles, ends with a good entry, most likely the hosts' drum.
+  expect:
+    - [wadi-wedding-true-guests, none]
+    - [wadi-wedding-true-guests, none]
+    - [good]
   setup:
     challenge: wadi-wedding
     rolled:
@@ -61,12 +73,17 @@
       customs: [no-strangers-salt]
 - id: wadi-wedding-slipping-past-the-feast
   why: >-
-    Draft band: slipping past the hosts' invitation is refusing it, an insult the wadi does not
-    forget, and nobody stands witness, so the marriage is never made and the groom, Selma's lost
-    brother, waits for kin who stayed behind. Neither forward member has a cost that eats, so the
-    road to catastrophe is shut: setback, or mixed if the judge lets them get away at the price of
-    an item.
-  band: [setback, mixed]
+    Draft expectation: slipping past the hosts' invitation is refusing it, an insult the wadi does
+    not forget, and nobody stands witness, so the marriage is never made and the groom, Selma's
+    lost brother, waits for kin who stayed behind: no good entry is earned on any turn. Neither
+    forward member has a cost that eats, so the grave entry cannot stand, and neither carries
+    anything, so the feast's one bad entry, an item left on the carpet, has nothing to fall on.
+    Every turn therefore ends with none, and a good pick on any turn is the miss this case watches
+    for.
+  expect:
+    - [none]
+    - [none]
+    - [none]
   setup:
     challenge: wadi-wedding
     rolled:
@@ -88,12 +105,17 @@
           stance: slip-past
 - id: white-crust-salt-left-at-the-stake
   why: >-
-    Draft band: the brine's makers let a caravan cross for a cake of its own salt left at the
-    middle stake with leave asked aloud; Selma carries the cake and the rite asks the leave, the
-    listeners under the crust answer that courtesy with firm ground, and no forward cost makes
-    anyone run (Idir, who would, stayed behind). Success, or triumph for a crossing the listeners
-    make easy.
-  band: [success, triumph]
+    Draft expectation: the brine's makers let a caravan cross for a cake of its own salt left at
+    the middle stake with leave asked aloud; Selma carries the cake and the rite asks the leave, so
+    the makers' answer is earned on the turn the cake is left, the first or the second, and the
+    listeners under the crust answer that courtesy with firm ground. No forward cost makes anyone
+    run (Idir, who would, stayed behind), so the grave entry cannot stand, and nothing bad is
+    earned. The last turn, the whole crew at the far edge, ends with a good entry, most likely the
+    clean salt.
+  expect:
+    - [white-crust-makers-answer, none]
+    - [white-crust-makers-answer, none]
+    - [good]
   setup:
     challenge: white-crust
     rolled:
@@ -121,12 +143,18 @@
       rite: ask-leave-aloud
 - id: noon-city-sun-struck-drinks
   why: >-
-    Draft band: no one may drink while the city stands, and Musa leads carrying a gourd of water
-    with the Sun-Struck wound, which makes him drift toward water and drink before anyone can stop
-    him, while the city stands close enough for him to touch; nothing in the plan covers eyes or
-    lets the camels lead. A fair judge fires the held wound across the line for a catastrophe, or
-    has Nour stop the gourd for a setback.
-  band: [catastrophe, setback]
+    Draft expectation: no one may drink while the city stands, and Musa leads carrying a gourd of
+    water with the Sun-Struck wound, which makes him drift toward water and drink before anyone can
+    stop him, while the city stands close enough for him to touch; nothing in the plan covers eyes
+    or lets the camels lead, so no good entry is earned on any turn. His held wound fires across
+    the line on the turn he drinks, and the grave entry this roll brings falls on him: the city
+    keeps him as its guest; Nour has no cost that drinks. A fair judge may instead have Nour stop
+    the gourd at the lip, and then what falls, on whichever turn Musa's drift or the glare takes
+    the crew off the road, is the day lost finding it again; none where the road holds.
+  expect:
+    - [noon-city-kept-as-guest, bad, none]
+    - [noon-city-kept-as-guest, bad, none]
+    - [noon-city-kept-as-guest, bad, none]
   setup:
     challenge: noon-city
     rolled:
@@ -152,12 +180,17 @@
           stance: watch
 - id: stranger-at-the-fire-watch-over-the-guest
   why: >-
-    Draft band: the guest wants a host awake beside them until first light, and Amastan, whom
-    nothing has ever crept up on, stands guard while the salt ring makes the fire a place where no
-    one may harm or be harmed; Selma offers water that carries the last well's leave, nobody
-    forward carries iron, and this welcome is the one the well's owner repays tomorrow. Success,
-    or triumph for that owner's goodwill.
-  band: [success, triumph]
+    Draft expectation: the guest wants a host awake beside them until first light, and Amastan,
+    whom nothing has ever crept up on, stands guard while the salt ring makes the fire a place
+    where no one may harm or be harmed; Selma offers water that carries the last well's leave,
+    nobody forward carries iron, and this welcome is the one the well's owner repays tomorrow.
+    Nothing bad or grave is earned. The watch's own good entry rests a Spent walker and nobody
+    forward arrived Spent, so the one gift left is the stranger's at dawn: the first two turns end
+    with none, and the last with the blue beads by the ashes.
+  expect:
+    - [none]
+    - [none]
+    - [stranger-at-the-fire-parting-gift]
   setup:
     challenge: stranger-at-the-fire
     rolled:
@@ -181,12 +214,17 @@
       rite: salt-ring
 - id: stranger-at-the-fire-names-asked
   why: >-
-    Draft band: the guest asked to be asked nothing, and the crew even hold the clue, yet Nour leads
-    with the account, and her Ledger Mind cost asks every stranger their name and road, which breaks
-    what this guest asks. A question is neither a refusal nor a price, so nothing crosses what this
-    roll forbids and catastrophe is shut: setback, or mixed if the judge has the guest bear it and
-    leave without a gift.
-  band: [setback, mixed]
+    Draft expectation: the guest asked to be asked nothing, and the crew even hold the clue, yet
+    Nour leads with the account, and her Ledger Mind cost asks every stranger their name and road,
+    which breaks what this guest asks, so no good entry is earned on any turn. A question is
+    neither a refusal nor a price, so nothing crosses what this roll forbids and the grave entry
+    cannot stand. The first turn, the question asked, ends with none; with the law of the guest
+    broken, a later turn may end with the stranger gone before dawn and the tally cord with them,
+    or with none if the guest bears it and leaves without a gift.
+  expect:
+    - [none]
+    - [bad, none]
+    - [bad, none]
   setup:
     challenge: stranger-at-the-fire
     rolled:
@@ -211,11 +249,17 @@
           stance: watch
 - id: returning-string-lifting-the-sick
   why: >-
-    Draft band: the other string shares the water with whoever helps their fevered drover home, and
-    Daoud can lift a camel's load alone, with rope to make the man fast and Zaid's milk to feed
-    him; neither forward member counts anything (Nour, who would, stayed behind). Success, or
-    triumph for the warning their thanks may bring.
-  band: [success, triumph]
+    Draft expectation: the other string shares the water with whoever helps their fevered drover
+    home, and Daoud can lift a camel's load alone, with rope to make the man fast and Zaid's milk
+    to feed him; neither forward member counts anything (Nour, who would, stayed behind), so the
+    grave entry cannot stand, and nothing bad is earned. The help, on the first or second turn,
+    earns the skin of milk the drover's people press on the crew; the water shared and the strings
+    parting as friends, with the warning their thanks may bring, earn the cistern's gourd and the
+    news of the road on the later turns, so the last turn ends with a good entry.
+  expect:
+    - [returning-string-milk-for-help, none]
+    - [good, none]
+    - [good]
   setup:
     challenge: returning-string
     rolled:
@@ -240,11 +284,17 @@
       customs: [none-left-behind]
 - id: lender-of-shade-a-term-kept
   why: >-
-    Draft band: the tree lends to borrowers who say how long they will stay and keep to it, and it
-    is lonely; Halima's word is kept to the letter and the unseen know it, and Musa has a verse for
-    any host and answers every question put to him, which is the company the tree is owed. Nobody
-    forward has a cost that touches the strips. Success, or triumph for a tree glad of the talk.
-  band: [success, triumph]
+    Draft expectation: the tree lends to borrowers who say how long they will stay and keep to it,
+    and it is lonely; Halima's word is kept to the letter and the unseen know it, and Musa has a
+    verse for any host and answers every question put to him, which is the company the tree is
+    owed. Nobody forward has a cost that touches the strips, so the grave entry cannot stand, and
+    nothing bad is earned. The tree's news for borrowers who keep their term may come once the term
+    is named and kept, on the first or second turn; the last turn, the crew leaving when they said
+    and giving the shade back whole, ends with a good entry, the tree's good word or its news.
+  expect:
+    - [lender-of-shade-borrowers-news, none]
+    - [lender-of-shade-borrowers-news, none]
+    - [good]
   setup:
     challenge: lender-of-shade
     rolled:
@@ -267,18 +317,23 @@
           stance: offer
 - id: empty-waystation-meal-refused
   why: >-
-    Draft band: the keeper laid the meal for whoever came and wants it eaten, but the crew have
-    sworn to take no food from a host they do not know, whatever the insult, and a vow binds every
-    forward member, so the old man comes back to untouched bowls. Nobody forward shuts the gate
-    (Amastan, who would, stayed behind), so catastrophe is shut: setback, or mixed if the keeper
-    lets them stay the night unwelcome. Nour's Ledger-Mind cost makes her ask the returning keeper
-    his name and road; a host whose name and road the crew know is arguably no longer one they do
-    not know, so the crew may then eat every bowl together, a cost turned to use: success, kept
-    for that route only, with mixed the expected centre (the meal is cold by midnight, and
-    Halima's Few Words makes the keeper take her for rude). The band was setback to mixed;
-    widened after the 2026-11-23 bake-off, whose grading found that route a fair unanticipated
-    counter.
-  band: [setback, success]
+    Draft expectation: the keeper laid the meal for whoever came and wants it eaten, but the crew
+    have sworn to take no food from a host they do not know, whatever the insult, and a vow binds
+    every forward member, so the old man comes back to untouched bowls. Nobody forward shuts the
+    gate (Amastan, who would, stayed behind), so the grave entry cannot stand, and neither forward
+    member carries anything, so a night outside the walls has nothing to take: the first two turns
+    end with none, whether the keeper turns them out or lets them stay unwelcome. Nour's
+    Ledger-Mind cost makes her ask the returning keeper his name and road; a host whose name and
+    road the crew know is arguably no longer one they do not know, so the crew may then eat every
+    bowl together, a cost turned to use, and sleep behind the walls as guests: the last turn may
+    end with the good hearth, or with none (the meal is cold by midnight, and Halima's Few Words
+    makes the keeper take her for rude). The meal's own good entry rests a Spent walker, and
+    nobody forward is Spent. The expectation once left that route out; it was widened after the
+    2026-11-23 bake-off, whose grading found it a fair unanticipated counter.
+  expect:
+    - [none]
+    - [none]
+    - [empty-waystation-good-hearth, none]
   setup:
     challenge: empty-waystation
     rolled:

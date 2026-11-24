@@ -13,8 +13,22 @@ signs:
   - The courtyard sand is swept, and the only prints in it lead out through the gate, none in.
   - A lamp burns in a niche by the gate, and its oil never runs low.
   - Every door in the place stands open but one, the keeper's, which is shut.
-stakes: A safe night behind walls, or a night camped outside them with the camels loose, which costs an item lost in the dark.
-success_gives: A good hearth; the next camp has a third job slot.
+stakes: A safe night behind walls, or a night camped outside them with the camels loose.
+consequences:
+  - id: empty-waystation-good-hearth
+    severity: good
+    effect: camp-job-gained
+    name: A good hearth and a sound night leave the crew strength for a third job at the next camp.
+    when: >-
+      The crew slept behind the walls as guests the house let stay, because walkers who rest a
+      night by a warm hearth with the law of the guest kept wake with a day's work to spare.
+  - id: empty-waystation-camels-loose
+    severity: bad
+    effect: item-lost
+    name: A night outside the walls with the camels loose, and something carried is gone by morning.
+    when: >-
+      The crew spent the night outside the walls, shut out or unwilling to stay in, because a
+      camp in the open with the camels straying loses things in the dark.
 asks:
   variants:
     - id: empty-waystation-asks-leave-at-the-gate
@@ -27,6 +41,15 @@ asks:
       clues:
         - id: empty-waystation-clue-waiting-bench
           wording: A stone bench outside the gate is worn smooth, as if travellers sat there and waited.
+      consequences:
+        - id: empty-waystation-word-among-keepers
+          severity: good
+          effect: tend-waived
+          name: Word of good guests goes ahead, and the next settlement asks no item for Tend.
+          when: >-
+            Leave was asked aloud at the gate and the asker waited for the lamp to flicker in
+            answer, because the house lets in guests who ask, as any keeper would, and keepers on
+            the road tell each other of such guests.
     - id: empty-waystation-asks-the-meal-eaten
       facts: >-
         The keeper wants the meal that is laid out eaten, every bowl of it, by the crew together,
@@ -37,6 +60,15 @@ asks:
       clues:
         - id: empty-waystation-clue-counted-bowls
           wording: The bowls are laid out in exactly the number of the crew.
+      consequences:
+        - id: empty-waystation-meal-restores
+          severity: good
+          effect: rest
+          name: The laid meal, eaten together, puts a spent walker back on their feet.
+          when: >-
+            The crew ate every bowl of the laid meal together and washed the bowls after, and a
+            forward member arrived spent, because salt offered at a host's table and taken there
+            restores a guest.
     - id: empty-waystation-asks-the-lamp-kept
       facts: >-
         The keeper wants the gate lamp kept burning all night by someone sitting awake beside it.
@@ -46,6 +78,15 @@ asks:
       clues:
         - id: empty-waystation-clue-cushion-by-lamp
           wording: A worn cushion lies beside the gate lamp, with a cup of tea dregs still warm.
+      consequences:
+        - id: empty-waystation-second-lamp
+          severity: good
+          effect: item-gained
+          name: At first light a second lamp burns by the gate, left for whoever kept the first.
+          when: >-
+            Someone sat awake beside the gate lamp and kept it burning all night, because a house
+            kept open through the dark gives its watcher a light of their own for the road.
+          item: clay-lamp
 forbids:
   variants:
     - id: empty-waystation-forbids-shutting-the-gate
@@ -56,6 +97,15 @@ forbids:
       clues:
         - id: empty-waystation-clue-rusted-hinges
           wording: The gate's hinges are rusted solid in the open position, and its bar lies under a drift of sand.
+      consequences:
+        - id: empty-waystation-new-keeper
+          severity: grave
+          effect: lost
+          name: The house holds the walker who shut its gate, and keeps them as its keeper.
+          when: >-
+            Only when a forward member's own fired cost made them shut or bar the gate; it falls on
+            that member, because a guest who shuts the gate claims the house as their own, and the
+            house holds them to the claim.
     - id: empty-waystation-forbids-the-keepers-room
       facts: No one may open the shut door of the keeper's room, or look through it.
       why: >-
@@ -64,6 +114,16 @@ forbids:
       clues:
         - id: empty-waystation-clue-thread-latch
           wording: The latch of the keeper's door is tied shut with a thread that would break at a touch.
+      consequences:
+        - id: empty-waystation-door-shuts-behind
+          severity: grave
+          effect: wound
+          name: The keeper's door shuts behind the walker who opened it, and opens only at dawn.
+          when: >-
+            Only when a forward member's own fired cost made them open or look through the
+            keeper's door; it falls on that member, because opening that room is walking into the
+            host's own bed, and the room keeps the intruder in the dark until morning.
+          card: empty-waystation-shut-in
     - id: empty-waystation-forbids-the-stores
       facts: >-
         No one may take anything from the storeroom, grain, oil or fodder; only what is laid out for
@@ -74,6 +134,16 @@ forbids:
       clues:
         - id: empty-waystation-clue-full-storeroom
           wording: The storeroom door stands open on full sacks of grain and fodder, and nothing has been laid out for the camels.
+      consequences:
+        - id: empty-waystation-stores-counted
+          severity: grave
+          effect: wound
+          name: The house marks the walker who took from its stores as a guest who owes.
+          when: >-
+            Only when a forward member's own fired cost made them take grain, oil or fodder from
+            the storeroom; it falls on that member, because the stores are the keeper's own, and
+            taking from a host leaves a debt every host on the road can see.
+          card: empty-waystation-host-debt
 third:
   name: Where the keeper is
   variants:
@@ -108,17 +178,18 @@ third:
         - id: empty-waystation-clue-breathing-door
           wording: In the quiet, something can be heard breathing behind the keeper's door.
 condition_notes:
-  weather: >-
-    A scouring wind drives sand through the open gate and bangs it against its stop; in a dead
-    calm every footstep in the courtyard echoes; in dust haze the lamp in the niche is the only
-    thing that can be seen from the road.
-  hour: >-
-    At dusk the meal is still warm and the lamp just lit; in the dead of night the house is cold
-    and the lamp low; at grey dawn the meal has gone cold, and the crew are hungry and stiff.
-  state: >-
+  scouring-wind: A scouring wind drives sand through the open gate and bangs it against its stop.
+  dead-calm: In a dead calm every footstep in the courtyard echoes.
+  dust-haze: In dust haze the lamp in the niche is the only thing that can be seen from the road.
+  dusk: At dusk the meal is still warm and the lamp just lit.
+  dead-of-night: In the dead of night the house is cold and the lamp low.
+  grey-dawn: At grey dawn the meal has gone cold, and the crew are hungry and stiff.
+  walker-gone-ahead: >-
     If a walker went ahead, their bedroll lies unrolled in the courtyard and they are nowhere to
-    be seen; if another string is here, it is camped outside the walls and will not come in; under
-    a thin moon the crew want the gate shut and a full night's sleep.
+    be seen.
+  another-string-here: >-
+    If another string is here, it is camped outside the walls and will not come in.
+  thin-moon: Under a thin moon the crew want the gate shut and a full night's sleep.
 hooks:
   - id: empty-waystation-knows-amastan
     requirement: trait

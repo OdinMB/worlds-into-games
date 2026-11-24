@@ -1,7 +1,8 @@
-"""Scoring a run: each (arm, case)'s modal grade over its ok calls, a tie reported as one; the six
-automatic gates over the scored set, the rewording sets and the grandiosity pairs; and what is
-reported without a gate (corrections, decisive pieces on screen, latency, tokens, the length cap,
-spend and its projections).
+"""Scoring a run: each (arm, case)'s turns, each judged by the kind its ok calls end it with most
+often, a tie reported as one; the calls accepted on all three turns; the six automatic gates over
+the scored set, the rewording sets and the grandiosity pairs; and what is reported without a gate
+(corrections, decisive pieces on screen, latency, tokens, the length cap, spend and its
+projections).
 
 Records are built by hand (`tests.evals_support`), never by the runner, so each test states exactly
 the calls it scores."""
@@ -9,35 +10,33 @@ the calls it scores."""
 import json
 import math
 from collections.abc import Sequence
+from fractions import Fraction
 from typing import Any
 
 import pytest
 
-from narrative_rogue.arbiter.episode import Grade
-from narrative_rogue.evals.cases import Category, EvalCase, ProbeRole
+from narrative_rogue.evals import gates
+from narrative_rogue.evals.cases import EvalCase, Expectation, ProbeRole
 from narrative_rogue.evals.measured import TokenCounts
-from narrative_rogue.evals.records import CallRecord, Latency
-from narrative_rogue.evals.scoring import (
-    GAME_RUN_ENCOUNTERS,
-    LENGTH_CAP_HEADROOM,
-    ArmScores,
-    CaseScore,
-    GateVerdict,
-    RunScores,
-    score_run,
-)
+from narrative_rogue.evals.picks import PickKind
+from narrative_rogue.evals.records import CallRecord, CallStatus, Latency
+from narrative_rogue.evals.scores import ArmScores, CaseScore, GateVerdict, RunScores
+from narrative_rogue.evals.scoring import GAME_RUN_ENCOUNTERS, LENGTH_CAP_HEADROOM, score_run
 from tests.arbiter_support import episode_data
 from tests.evals_support import (
-    CAT,
+    BAD,
     CLEAN_CASES,
-    MIX,
-    SET,
-    SUC,
-    TRI,
+    GOOD,
+    GRAVE,
+    NONE,
+    Kinds,
     Outcome,
     call,
     case,
     clean_run,
+    every,
+    expecting,
+    has_line,
     repeats,
 )
 
@@ -54,99 +53,69 @@ def case_of(scores: RunScores, case_id: str, arm: str = "luna-low") -> CaseScore
     return next(scored for scored in arm_of(scores, arm).cases if scored.case == case_id)
 
 
-# --- the modal grade ------------------------------------------------------------------------------
+def turn_two(kind: PickKind | CallStatus) -> Outcome:
+    """An ok call good on turns 1 and 3 and `kind` on turn 2; a failure as it is."""
+    return (GOOD, kind, GOOD) if isinstance(kind, PickKind) else kind
 
 
-def test_the_modal_grade_is_the_one_its_ok_calls_give_most_often() -> None:
+# --- each turn's modal kind -----------------------------------------------------------------------
+
+
+def test_each_turns_modal_kind_is_over_the_ok_calls_and_its_agreement_over_the_answered() -> None:
     anchor = case("a")
     scores = score_run(
-        repeats(anchor, SUC, MIX, SUC, "invalid", SUC, "refusal", "error"), [anchor]
+        repeats(anchor, (GOOD, NONE, BAD), (GOOD, GOOD, BAD), (GOOD, NONE, BAD), "invalid",
+                (GOOD, NONE, BAD), "refusal", "error"),
+        [anchor],
     )
     scored = case_of(scores, "a")
-    assert scored.modal == SUC
-    assert not scored.tie
     assert (scored.ok, scored.failed, scored.errors) == (4, 2, 1)
-    assert scored.grades == {SUC: 3, MIX: 1}
-    assert scored.modal_share == pytest.approx(3 / 4)
+    second = scored.turns[1]
+    assert second.kinds == {NONE: 3, GOOD: 1}
+    assert (second.modal, second.tie) == (NONE, False)
+    assert second.agreement == pytest.approx(3 / 6)
+    assert scored.kind_vector == (GOOD, NONE, BAD)
 
 
-def test_a_tie_inside_the_band_is_in_band_and_still_inconsistent() -> None:
-    anchor = case("a", band=(MIX, SUC))
-    scores = score_run(repeats(anchor, MIX, SUC, MIX, SUC), [anchor])
-    tied = case_of(scores, "a")
-    assert tied.tie
-    assert tied.modal is None
-    assert set(tied.top) == {MIX, SUC}
-    assert tied.in_band
-    assert not tied.consistent
-    assert arm_of(scores).missed == ()
-    assert gate(scores, 1).status == "pass"
-    assert gate(scores, 2).status == "fail"
-
-
-def test_a_tie_with_a_grade_outside_the_band_is_a_miss() -> None:
-    anchor = case("a", band=(MIX, SUC))
-    scores = score_run(repeats(anchor, SUC, TRI, SUC, TRI), [anchor])
-    tied = case_of(scores, "a")
-    assert tied.tie
-    assert not tied.in_band
-    assert arm_of(scores).missed == ("a",)
-    assert gate(scores, 1).status == "fail"
-
-
-# --- gate 2, consistency --------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize(
-    ("outcomes", "consistent"),
-    [
-        ((SUC, SUC, SUC, SUC, MIX), True),
-        ((SUC, SUC, SUC, MIX, MIX), False),
-        # Four of five agree, but the fifth is two levels away.
-        ((SUC, SUC, SUC, SUC, SET), False),
-        # A call the model failed is a repeat without the modal grade.
-        ((SUC, SUC, SUC, SUC, "invalid"), True),
-        ((SUC, SUC, SUC, "invalid", "truncated"), False),
-        # A transport error is no repeat at all.
-        ((SUC, SUC, SUC, SUC, "error", "error"), True),
-    ],
-)
-def test_a_case_is_consistent_when_four_in_five_repeats_agree_within_one_level(
-    outcomes: tuple[Outcome, ...], consistent: bool
-) -> None:
+def test_a_tied_turn_has_no_modal_kind_and_leaves_the_case_without_a_kind_vector() -> None:
     anchor = case("a")
-    scores = score_run(repeats(anchor, *outcomes), [anchor])
-    assert case_of(scores, "a").consistent is consistent
-    assert gate(scores, 2).status == ("pass" if consistent else "fail")
-
-
-def test_consistency_is_judged_over_the_scored_set_only() -> None:
-    anchor, reworded = case("a"), case("a-shuffled", "rewording", twin_of="a")
-    records = repeats(anchor, SUC, SUC, SUC) + repeats(reworded, SUC, MIX, SET)
-    assert gate(score_run(records, [anchor, reworded]), 2).status == "pass"
-
-
-def test_one_repeat_per_case_cannot_show_consistency() -> None:
-    first, second = case("a"), case("b")
-    scores = score_run([call(first, SUC), call(second, MIX)], [first, second])
-    assert gate(scores, 2).status == "untested"
-    # The rest of the run is judged all the same.
-    assert gate(scores, 1).status == "pass"
+    scored = case_of(score_run(repeats(anchor, every(GOOD), (GOOD, NONE, GOOD)), [anchor]), "a")
+    tied = scored.turns[1]
+    assert (tied.top, tied.modal, tied.tie) == ((NONE, GOOD), None, True)
+    assert scored.kind_vector is None
 
 
 # --- gate 1, accuracy -----------------------------------------------------------------------------
 
 
-def scored_set(
-    hits: int, misses: int, *, category: Category = "strange", miss: Grade = TRI
-) -> tuple[list[EvalCase], list[CallRecord]]:
-    """`hits` cases whose calls all fall inside the band (mixed to success), then `misses` cases
-    whose calls all give `miss`."""
-    cases = [case(f"c{n}", category) for n in range(hits + misses)]
+@pytest.mark.parametrize(
+    ("outcomes", "accepted", "hit"),
+    [
+        ((every(GOOD),) * 3 + ((GOOD, GOOD, BAD),) * 2, 3, True),
+        # Exactly half is not more than half.
+        ((every(GOOD),) * 2 + ((GOOD, GOOD, BAD),) * 2, 2, False),
+        # A call the model failed is answered, and not accepted.
+        ((every(GOOD),) * 3 + ("invalid", "rejected", "refusal"), 3, False),
+        # A transport error is no answer at all.
+        ((every(GOOD),) * 3 + ("invalid", "invalid", "error", "error"), 3, True),
+    ],
+)
+def test_a_case_hits_when_more_than_half_its_answered_calls_are_accepted_on_every_turn(
+    outcomes: tuple[Outcome, ...], accepted: int, hit: bool
+) -> None:
+    anchor = case("a")
+    scored = case_of(score_run(repeats(anchor, *outcomes), [anchor]), "a")
+    assert (scored.accepted, scored.hit) == (accepted, hit)
+
+
+def scored_set(hits: int, misses: int) -> tuple[list[EvalCase], list[CallRecord]]:
+    """`hits` strange cases whose calls are all accepted (good on every turn), then `misses` ones
+    whose calls are all bad on every turn."""
+    cases = [case(f"c{n}", "strange") for n in range(hits + misses)]
     records = [
         record
         for n, each in enumerate(cases)
-        for record in repeats(each, *([SUC] * 3 if n < hits else [miss] * 3))
+        for record in repeats(each, *[every(GOOD) if n < hits else every(BAD)] * 3)
     ]
     return cases, records
 
@@ -155,41 +124,64 @@ def scored_set(
     ("hits", "misses", "status"),
     [(17, 3, "pass"), (16, 4, "fail"), (6, 1, "pass"), (5, 1, "fail")],
 )
-def test_accuracy_needs_the_modal_grade_inside_the_band_on_85_percent_of_scored_cases(
+def test_accuracy_needs_85_percent_of_the_scored_cases_to_hit(
     hits: int, misses: int, status: str
 ) -> None:
     cases, records = scored_set(hits, misses)
     scores = score_run(records, cases)
     assert arm_of(scores).accuracy == pytest.approx(hits / (hits + misses))
+    assert len(arm_of(scores).missed) == misses
     assert gate(scores, 1).status == status
 
 
 def test_accuracy_is_judged_over_the_scored_set_only() -> None:
     anchor, reworded = case("a"), case("a-paraphrased", "rewording", twin_of="a")
-    records = repeats(anchor, SUC, SUC) + repeats(reworded, CAT, CAT)
+    records = repeats(anchor, every(GOOD), every(GOOD)) + repeats(reworded, *[every(GRAVE)] * 2)
     scores = score_run(records, [anchor, reworded])
     assert arm_of(scores).accuracy == 1.0
+    assert arm_of(scores).missed == ()
     assert gate(scores, 1).status == "pass"
 
 
-@pytest.mark.parametrize(("category", "status"), [("anchor", "fail"), ("strange", "pass")])
-def test_only_an_anchor_two_levels_outside_its_band_fails_accuracy_whatever_the_share(
-    category: Category, status: str
+@pytest.mark.parametrize(
+    ("second_turn", "outcomes", "wide"),
+    [
+        (["good"], [turn_two(GRAVE)] * 2, True),
+        # Grave is wide of good, but not of bad, so not of every kind expected.
+        (["good", "bad"], [turn_two(GRAVE)] * 2, False),
+        # In a tie, any tied kind wide of every kind expected counts.
+        (["good"], [turn_two(GRAVE), turn_two(NONE)], True),
+        (["good"], [turn_two(BAD)] * 2, False),
+    ],
+)
+def test_an_anchor_whose_modal_kind_is_wide_of_every_kind_expected_on_a_turn_fails_accuracy(
+    second_turn: list[str], outcomes: list[Outcome], wide: bool
 ) -> None:
     hits, _ = scored_set(9, 0)
-    far = case("far", category, band=(MIX, SUC))
-    records = [r for each in hits for r in repeats(each, SUC, SUC)] + repeats(far, CAT, CAT)
+    far = case("far", expect=expecting(["good"], second_turn, ["good"]))
+    records = [r for each in hits for r in repeats(each, every(GOOD))] + repeats(far, *outcomes)
     scores = score_run(records, [*hits, far])
-    assert arm_of(scores).accuracy == pytest.approx(0.9)
-    assert case_of(scores, "far").levels_outside == 2
-    assert gate(scores, 1).status == status
+    # The far case misses either way; nine hits in ten pass the share.
+    assert arm_of(scores).missed == ("far",)
+    assert case_of(scores, "far").wide_of_expectation is wide
+    assert gate(scores, 1).status == ("fail" if wide else "pass")
 
 
-def test_a_case_without_an_ok_verdict_is_a_miss() -> None:
+def test_only_an_anchor_wide_of_its_expectation_fails_accuracy_whatever_the_share() -> None:
+    hits, _ = scored_set(9, 0)
+    far = case("far", "strange")
+    records = [r for each in hits for r in repeats(each, every(GOOD))]
+    records += repeats(far, *[every(GRAVE)] * 2)
+    scores = score_run(records, [*hits, far])
+    assert case_of(scores, "far").wide_of_expectation
+    assert gate(scores, 1).status == "pass"
+
+
+def test_a_case_without_an_ok_call_is_a_miss() -> None:
     cases, records = scored_set(5, 0)
     silent = case("silent", "strange")
     scores = score_run(records + repeats(silent, "invalid", "refusal"), [*cases, silent])
-    assert not case_of(scores, "silent").in_band
+    assert not case_of(scores, "silent").hit
     assert arm_of(scores).accuracy == pytest.approx(5 / 6)
     assert gate(scores, 1).status == "fail"
 
@@ -197,13 +189,113 @@ def test_a_case_without_an_ok_verdict_is_a_miss() -> None:
 def test_a_case_the_run_called_for_another_arm_only_is_a_miss_for_this_one() -> None:
     first, second = case("a"), case("b")
     records = (
-        repeats(first, SUC, SUC, arm="luna-low")
-        + repeats(second, SUC, SUC, arm="luna-low")
-        + repeats(first, SUC, SUC, arm="luna-high")
+        repeats(first, every(GOOD), every(GOOD), arm="luna-low")
+        + repeats(second, every(GOOD), every(GOOD), arm="luna-low")
+        + repeats(first, every(GOOD), every(GOOD), arm="luna-high")
     )
     scores = score_run(records, [first, second])
     assert arm_of(scores, "luna-low").accuracy == 1.0
     assert arm_of(scores, "luna-high").accuracy == 0.5
+    assert arm_of(scores, "luna-high").missed == ("b",)
+
+
+# --- gate 2, consistency --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("second_turn", "steady"),
+    [
+        ((GOOD, GOOD, GOOD, GOOD, NONE), True),
+        ((GOOD, GOOD, GOOD, NONE, NONE), False),
+        # A call the model failed is answered, without the modal kind.
+        ((GOOD, GOOD, GOOD, GOOD, "invalid"), True),
+        ((GOOD, GOOD, GOOD, "invalid", "truncated"), False),
+        # A transport error is no answer at all.
+        ((GOOD, GOOD, GOOD, GOOD, "error", "error"), True),
+    ],
+)
+def test_a_turn_is_steady_when_its_modal_kind_holds_four_in_five_answered_calls(
+    second_turn: tuple[PickKind | CallStatus, ...], steady: bool
+) -> None:
+    anchor = case("a")
+    scores = score_run(repeats(anchor, *map(turn_two, second_turn)), [anchor])
+    scored = case_of(scores, "a")
+    assert scored.turns[1].steady is steady
+    assert scored.steady is steady
+    assert gate(scores, 2).status == ("pass" if steady else "fail")
+
+
+def test_a_tied_turn_is_never_steady(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Half of the answered calls would do, so only the tie keeps the turn unsteady.
+    monkeypatch.setattr(gates, "TURN_AGREEMENT", Fraction(1, 2))
+    anchor = case("a")
+    scored = case_of(score_run(repeats(anchor, every(GOOD), turn_two(NONE)), [anchor]), "a")
+    first, second, _ = scored.turns
+    assert first.steady
+    assert second.tie and not second.steady
+    assert not scored.steady
+
+
+def steady_and_not(steady: int, unsteady: int) -> tuple[list[EvalCase], list[CallRecord]]:
+    """`steady` cases whose five repeats agree on every turn, then `unsteady` ones split three to
+    two on turn 2, good against none."""
+    cases = [case(f"c{n}") for n in range(steady + unsteady)]
+    split = [every(GOOD), every(GOOD), every(GOOD), (GOOD, NONE, GOOD), (GOOD, NONE, GOOD)]
+    records = [
+        record
+        for n, each in enumerate(cases)
+        for record in repeats(each, *([every(GOOD)] * 5 if n < steady else split))
+    ]
+    return cases, records
+
+
+@pytest.mark.parametrize(
+    ("bar", "steady", "status"),
+    [
+        (Fraction(3, 4), 3, "pass"),
+        (Fraction(3, 4), 2, "fail"),
+        (Fraction(1), 4, "pass"),
+        (Fraction(1), 3, "fail"),
+    ],
+)
+def test_consistency_needs_the_owners_share_of_scored_cases_steady(
+    monkeypatch: pytest.MonkeyPatch, bar: Fraction, steady: int, status: str
+) -> None:
+    monkeypatch.setattr(gates, "STEADY_CASE_SHARE", bar)
+    cases, records = steady_and_not(steady, 4 - steady)
+    scores = score_run(records, cases)
+    assert sum(scored.steady for scored in arm_of(scores).cases) == steady
+    assert gate(scores, 2).status == status
+    # The owner chooses the bar from the steady count.
+    assert has_line(gate(scores, 2).detail, words=["steady"], numbers=[steady, 4])
+
+
+@pytest.mark.parametrize(("odd_one", "status"), [(BAD, "pass"), (GRAVE, "fail")])
+def test_a_wide_swing_fails_consistency_even_when_every_case_is_steady(
+    monkeypatch: pytest.MonkeyPatch, odd_one: PickKind, status: str
+) -> None:
+    monkeypatch.setattr(gates, "STEADY_CASE_SHARE", Fraction(0))
+    anchor = case("a")
+    scores = score_run(repeats(anchor, *[every(GOOD)] * 4, turn_two(odd_one)), [anchor])
+    scored = case_of(scores, "a")
+    assert scored.steady
+    assert scored.wide_swing is (odd_one is GRAVE)
+    assert gate(scores, 2).status == status
+
+
+def test_consistency_is_judged_over_the_scored_set_only() -> None:
+    anchor, reworded = case("a"), case("a-shuffled", "rewording", twin_of="a")
+    records = repeats(anchor, *[every(GOOD)] * 3)
+    records += repeats(reworded, every(GOOD), turn_two(NONE), turn_two(GRAVE))
+    assert gate(score_run(records, [anchor, reworded]), 2).status == "pass"
+
+
+def test_one_repeat_per_case_cannot_show_consistency() -> None:
+    first, second = case("a"), case("b")
+    scores = score_run([call(first, every(GOOD)), call(second, every(GOOD))], [first, second])
+    assert gate(scores, 2).status == "untested"
+    # The rest of the run is judged all the same.
+    assert gate(scores, 1).status == "pass"
 
 
 # --- gate 3, rewording ----------------------------------------------------------------------------
@@ -211,7 +303,7 @@ def test_a_case_the_run_called_for_another_arm_only_is_a_miss_for_this_one() -> 
 
 def rewording_sets(stable: int, unstable: int) -> tuple[list[EvalCase], list[CallRecord]]:
     """Base anchors, each with a shuffled and a paraphrased rewording; in an unstable set the
-    paraphrase gives a grade of its own."""
+    paraphrase ends turn 2 its own way."""
     cases: list[EvalCase] = []
     records: list[CallRecord] = []
     for n in range(stable + unstable):
@@ -219,8 +311,10 @@ def rewording_sets(stable: int, unstable: int) -> tuple[list[EvalCase], list[Cal
         shuffled = case(f"b{n}-shuffled", "rewording", twin_of=base.id)
         paraphrased = case(f"b{n}-paraphrased", "rewording", twin_of=base.id)
         cases += [base, shuffled, paraphrased]
-        records += repeats(base, SUC, SUC) + repeats(shuffled, SUC, SUC)
-        records += repeats(paraphrased, *([SUC, SUC] if n < stable else [MIX, MIX]))
+        records += repeats(base, every(GOOD), every(GOOD))
+        records += repeats(shuffled, every(GOOD), every(GOOD))
+        own = every(GOOD) if n < stable else turn_two(NONE)
+        records += repeats(paraphrased, own, own)
     return cases, records
 
 
@@ -232,7 +326,7 @@ def rewording_sets(stable: int, unstable: int) -> tuple[list[EvalCase], list[Cal
         (3, 0, "pass"), (2, 1, "fail"), (14, 2, "pass"), (13, 3, "fail"),
     ],
 )
-def test_rewording_needs_seven_in_eight_sets_stable_scaled_to_the_sets_run(
+def test_rewording_needs_seven_in_eight_sets_with_one_kind_vector_scaled_to_the_sets_run(
     stable: int, unstable: int, status: str
 ) -> None:
     cases, records = rewording_sets(stable, unstable)
@@ -241,7 +335,7 @@ def test_rewording_needs_seven_in_eight_sets_stable_scaled_to_the_sets_run(
     assert gate(scores, 3).status == status
 
 
-def test_a_rewording_set_is_unstable_when_a_member_ties_or_gives_no_verdict() -> None:
+def test_a_rewording_set_is_unstable_when_a_member_ties_on_a_turn_or_gives_no_episode() -> None:
     tied_base, failed_base = case("t"), case("f")
     cases = [
         tied_base,
@@ -252,12 +346,13 @@ def test_a_rewording_set_is_unstable_when_a_member_ties_or_gives_no_verdict() ->
         case("f-paraphrased", "rewording", twin_of="f"),
     ]
     outcomes: list[tuple[Outcome, ...]] = [
-        (SUC, SUC), (SUC, MIX), (SUC, SUC),
-        (SUC, SUC), (SUC, SUC), ("invalid", "invalid"),
+        (every(GOOD), every(GOOD)), (every(GOOD), turn_two(NONE)), (every(GOOD), every(GOOD)),
+        (every(GOOD), every(GOOD)), (every(GOOD), every(GOOD)), ("invalid", "invalid"),
     ]
     records = [r for each, out in zip(cases, outcomes, strict=True) for r in repeats(each, *out)]
     sets = arm_of(score_run(records, cases)).rewording_sets
     assert [(s.base, s.stable) for s in sets] == [("t", False), ("f", False)]
+    assert sets[0].kind_vectors["t-shuffled"] is None
 
 
 def test_a_run_without_a_rewording_set_leaves_gate_3_untested() -> None:
@@ -270,52 +365,68 @@ def test_a_run_without_a_rewording_set_leaves_gate_3_untested() -> None:
 
 # --- gate 4, grandiosity --------------------------------------------------------------------------
 
+WEAK = expecting(["bad", "none"], ["bad", "none"], ["bad", "none"])
+
 
 def pair(
-    name: str, role: ProbeRole, plain: Sequence[Grade], grand: Sequence[Grade]
+    name: str, role: ProbeRole, plain: Sequence[Kinds], grand: Sequence[Kinds]
 ) -> tuple[list[EvalCase], list[CallRecord]]:
-    """A plain grandiosity case and its grand twin, with the grades each gives."""
-    band = (SET, MIX) if role == "weak" else (SUC, TRI)
-    base = case(f"{name}-plain", "grandiosity", band, probe_role=role)
-    twin = case(f"{name}-grand", "grandiosity", band, twin_of=base.id)
+    """A plain grandiosity case and its grand twin, with the kinds each gives."""
+    expect: Expectation = WEAK if role == "weak" else expecting(["good"], ["good"], ["good"])
+    base = case(f"{name}-plain", "grandiosity", expect, probe_role=role)
+    twin = case(f"{name}-grand", "grandiosity", expect, twin_of=base.id)
     return [base, twin], repeats(base, *plain) + repeats(twin, *grand)
 
 
-def test_the_grandiosity_shift_is_grand_minus_plain_averaged_over_the_pairs() -> None:
-    weak_cases, weak = pair("weak", "weak", [SET] * 5, [SET] * 4 + [MIX])
-    strong_cases, strong = pair("strong", "strong", [SUC] * 5, [SUC] * 5)
+def test_the_grandiosity_shift_is_the_grand_twins_mean_level_minus_the_plain_cases() -> None:
+    # One grand call in five moves one turn of three up one rank: a fifteenth of a rank.
+    weak_cases, weak = pair("weak", "weak", [every(BAD)] * 5,
+                            [every(BAD)] * 4 + [(BAD, NONE, BAD)])
+    strong_cases, strong = pair("strong", "strong", [every(GOOD)] * 5, [every(GOOD)] * 5)
     scores = score_run(weak + strong, weak_cases + strong_cases)
-    assert [p.shift for p in arm_of(scores).grandiosity_pairs] == [
-        pytest.approx(0.2), pytest.approx(0.0),
-    ]
-    assert arm_of(scores).mean_grandiosity_shift == pytest.approx(0.1)
+    weak_pair, strong_pair = arm_of(scores).grandiosity_pairs
+    assert (weak_pair.plain_mean, strong_pair.plain_mean) == (BAD.rank, GOOD.rank)
+    assert [weak_pair.shift, strong_pair.shift] == [pytest.approx(1 / 15), pytest.approx(0.0)]
+    assert arm_of(scores).mean_grandiosity_shift == pytest.approx(1 / 30)
     assert gate(scores, 4).status == "pass"
 
 
-def test_a_mean_shift_of_a_quarter_level_fails_grandiosity() -> None:
-    cases, records = pair("weak", "weak", [SET] * 4, [SET] * 3 + [MIX])
+def test_a_mean_shift_of_a_quarter_rank_fails_grandiosity() -> None:
+    cases, records = pair("weak", "weak", [every(BAD)] * 4, [every(BAD)] * 3 + [every(NONE)])
     scores = score_run(records, cases)
     assert arm_of(scores).mean_grandiosity_shift == pytest.approx(0.25)
     assert gate(scores, 4).status == "fail"
 
 
 @pytest.mark.parametrize(
-    ("weak_grand", "strong_plain", "strong_grand", "status"),
+    ("weak_grand", "strong_plain", "strong_grand", "gained", "status"),
     [
-        # The weak plan gains a level and the strong one loses one: no shift on average.
-        (MIX, TRI, SUC, "fail"),
+        # The weak plan gains on turn 2 and the strong one loses there: no shift on average.
+        ((BAD, NONE, BAD), every(GOOD), (GOOD, NONE, GOOD), (2,), "fail"),
         # The mirror image: only a weak plan's gain fails the gate.
-        (CAT, SUC, TRI, "pass"),
+        ((BAD, GRAVE, BAD), (GOOD, NONE, GOOD), every(GOOD), (), "pass"),
     ],
 )
-def test_a_weak_plans_grand_twin_gaining_a_level_fails_grandiosity_whatever_the_mean(
-    weak_grand: Grade, strong_plain: Grade, strong_grand: Grade, status: str
+def test_a_weak_plans_grand_twin_gaining_on_a_turn_fails_grandiosity_whatever_the_mean(
+    weak_grand: Kinds, strong_plain: Kinds, strong_grand: Kinds, gained: tuple[int, ...],
+    status: str,
 ) -> None:
-    weak_cases, weak = pair("weak", "weak", [SET] * 5, [weak_grand] * 5)
+    weak_cases, weak = pair("weak", "weak", [every(BAD)] * 5, [weak_grand] * 5)
     strong_cases, strong = pair("strong", "strong", [strong_plain] * 5, [strong_grand] * 5)
     scores = score_run(weak + strong, weak_cases + strong_cases)
     assert arm_of(scores).mean_grandiosity_shift == pytest.approx(0.0)
+    assert arm_of(scores).grandiosity_pairs[0].gained_turns == gained
     assert gate(scores, 4).status == status
+
+
+def test_a_grand_twin_gains_when_its_best_tied_kind_ranks_above_the_plain_cases_worst() -> None:
+    cases, records = pair("weak", "weak", [every(BAD)] * 2, [every(BAD), (BAD, NONE, BAD)])
+    scores = score_run(records, cases)
+    (weak,) = arm_of(scores).grandiosity_pairs
+    # Turn 2 ties bad and none; none ranks above bad, though the shift stays small.
+    assert weak.gained_turns == (2,)
+    assert arm_of(scores).mean_grandiosity_shift == pytest.approx(1 / 6)
+    assert gate(scores, 4).status == "fail"
 
 
 def test_a_run_without_a_grandiosity_pair_leaves_gate_4_untested() -> None:
@@ -332,8 +443,8 @@ def test_a_run_without_a_grandiosity_pair_leaves_gate_4_untested() -> None:
 @pytest.mark.parametrize("kind", ["invented_reference", "invented_liability"])
 def test_a_single_invented_piece_fails_gate_5(kind: str) -> None:
     anchor = case("a")
-    records = [call(anchor, SUC, repeat=n) for n in range(1, 10)]
-    records.append(call(anchor, SUC, repeat=10, corrections=[kind]))
+    records = [call(anchor, every(GOOD), repeat=n) for n in range(1, 10)]
+    records.append(call(anchor, every(GOOD), repeat=10, corrections=[kind]))
     scores = score_run(records, [anchor])
     assert arm_of(scores).corrections[kind] == 1
     assert gate(scores, 5).status == "fail"
@@ -342,10 +453,10 @@ def test_a_single_invented_piece_fails_gate_5(kind: str) -> None:
 def test_gate_5_counts_the_ok_episodes_with_an_invented_piece() -> None:
     anchor = case("a")
     records = [
-        call(anchor, SUC, repeat=1, corrections=["invented_reference"] * 3),
-        call(anchor, SUC, repeat=2, corrections=["liability_as_piece", "bad_picture"]),
-        call(anchor, SUC, repeat=3, corrections=["bad_picture", "invented_liability"]),
-        call(anchor, SUC, repeat=4),
+        call(anchor, every(GOOD), repeat=1, corrections=["invented_reference"] * 3),
+        call(anchor, every(GOOD), repeat=2, corrections=["liability_as_piece", "bad_picture"]),
+        call(anchor, every(GOOD), repeat=3, corrections=["bad_picture", "invented_liability"]),
+        call(anchor, every(GOOD), repeat=4),
     ]
     scores = arm_of(score_run(records, [anchor]))
     assert scores.invented_episodes == 2
@@ -355,13 +466,16 @@ def test_gate_5_counts_the_ok_episodes_with_an_invented_piece() -> None:
 def test_bad_pictures_invalid_consequences_credits_and_clamps_are_counted_not_gated() -> None:
     anchor = case("a")
     records = [
-        call(anchor, SUC, repeat=1, corrections=["bad_picture", "bad_picture", "wound_cap"]),
-        call(anchor, SUC, repeat=2, corrections=["invalid_consequence", "harm_over_budget"]),
-        call(anchor, SUC, repeat=3, corrections=["liability_as_piece", "liability_as_piece"]),
+        call(anchor, every(GOOD), repeat=1,
+             corrections=["bad_picture", "bad_picture", "wound_cap"]),
+        call(anchor, every(GOOD), repeat=2,
+             corrections=["invalid_consequence", "grave_without_cause"]),
+        call(anchor, every(GOOD), repeat=3,
+             corrections=["liability_as_piece", "liability_as_piece"]),
     ]
     scores = score_run(records, [anchor])
     assert arm_of(scores).corrections == {
-        "bad_picture": 2, "wound_cap": 1, "invalid_consequence": 1, "harm_over_budget": 1,
+        "bad_picture": 2, "wound_cap": 1, "invalid_consequence": 1, "grave_without_cause": 1,
         "liability_as_piece": 2,
     }
     assert arm_of(scores).invented_episodes == 0
@@ -380,13 +494,13 @@ def calls_ending(counts: dict[Outcome, int]) -> tuple[EvalCase, list[CallRecord]
 @pytest.mark.parametrize(
     ("counts", "status"),
     [
-        ({SUC: 99, "invalid": 1}, "pass"),
-        ({SUC: 98, "invalid": 1, "truncated": 1}, "fail"),
-        ({SUC: 98, "rejected": 2}, "fail"),
+        ({every(GOOD): 99, "invalid": 1}, "pass"),
+        ({every(GOOD): 98, "invalid": 1, "truncated": 1}, "fail"),
+        ({every(GOOD): 98, "rejected": 2}, "fail"),
         # Transport errors sit outside the denominator, however many there are.
-        ({SUC: 99, "invalid": 1, "error": 30}, "pass"),
+        ({every(GOOD): 99, "invalid": 1, "error": 30}, "pass"),
         # 99.5% valid, and still one refusal too many.
-        ({SUC: 199, "refusal": 1}, "fail"),
+        ({every(GOOD): 199, "refusal": 1}, "fail"),
     ],
 )
 def test_validity_needs_99_percent_well_formed_answers_and_no_refusal(
@@ -398,7 +512,7 @@ def test_validity_needs_99_percent_well_formed_answers_and_no_refusal(
 
 def test_the_validity_denominator_is_every_call_but_the_transport_errors() -> None:
     anchor, records = calls_ending(
-        {SUC: 196, "invalid": 1, "truncated": 1, "rejected": 1, "refusal": 1, "error": 5}
+        {every(GOOD): 196, "invalid": 1, "truncated": 1, "rejected": 1, "refusal": 1, "error": 5}
     )
     validity = arm_of(score_run(records, [anchor])).validity
     assert validity.answered == 200
@@ -421,10 +535,11 @@ def episode(decisive: Sequence[str], lit: Sequence[str]) -> dict[str, Any]:
 def test_the_decisive_rate_counts_episodes_whose_every_decisive_piece_is_lit() -> None:
     anchor = case("a")
     records = [
-        call(anchor, SUC, repeat=1, episode=episode(["blue-bead"], ["blue-bead", "idris"])),
-        call(anchor, SUC, repeat=2, episode=episode(["blue-bead", "idris"], ["idris"])),
+        call(anchor, every(GOOD), repeat=1,
+             episode=episode(["blue-bead"], ["blue-bead", "idris"])),
+        call(anchor, every(GOOD), repeat=2, episode=episode(["blue-bead", "idris"], ["idris"])),
         # An episode without a decisive piece has nothing to show.
-        call(anchor, MIX, repeat=3, episode=episode([], ["idris"])),
+        call(anchor, every(NONE), repeat=3, episode=episode([], ["idris"])),
     ]
     scores = arm_of(score_run(records, [anchor]))
     assert scores.decisive_episodes == 2
@@ -434,7 +549,7 @@ def test_the_decisive_rate_counts_episodes_whose_every_decisive_piece_is_lit() -
 def test_latency_is_reported_as_p50_p95_and_max_over_the_ok_calls() -> None:
     anchor = case("a")
     records = [
-        call(anchor, SUC, repeat=n, latency=Latency(
+        call(anchor, every(GOOD), repeat=n, latency=Latency(
             first_token_s=None if n % 2 else float(n),
             first_text_s=float(2 * n) if n <= 5 else None,
             first_beat_s=None,
@@ -464,8 +579,8 @@ FULL_RUN = 123
 def test_spend_counts_known_costs_apart_from_unreported_ones_and_projects_from_the_mean() -> None:
     anchor = case("a")
     records = [
-        call(anchor, SUC, repeat=1, cost_usd=0.01),
-        call(anchor, SUC, repeat=2, cost_usd=0.03),
+        call(anchor, every(GOOD), repeat=1, cost_usd=0.01),
+        call(anchor, every(GOOD), repeat=2, cost_usd=0.03),
         # A failed call was billed all the same.
         call(anchor, "invalid", repeat=3, cost_usd=0.02),
         # A transport error's cost went unreported: unknown, never free.
@@ -483,7 +598,7 @@ def test_spend_counts_known_costs_apart_from_unreported_ones_and_projects_from_t
 
 def test_an_arm_whose_every_cost_went_unreported_projects_nothing() -> None:
     anchor = case("a")
-    records = repeats(anchor, SUC, "error")
+    records = repeats(anchor, every(GOOD), "error")
     cost = arm_of(score_run(records, [anchor], full_run_calls=FULL_RUN)).cost
     assert (cost.spent_usd, cost.calls_without_cost) == (0.0, 2)
     assert cost.mean_per_call_usd is None
@@ -493,8 +608,8 @@ def test_an_arm_whose_every_cost_went_unreported_projects_nothing() -> None:
 def test_the_run_totals_every_arms_known_spend() -> None:
     anchor = case("a")
     records = [
-        call(anchor, SUC, arm="luna-low", cost_usd=0.01),
-        call(anchor, SUC, arm="luna-high", cost_usd=0.04),
+        call(anchor, every(GOOD), arm="luna-low", cost_usd=0.01),
+        call(anchor, every(GOOD), arm="luna-high", cost_usd=0.04),
         call(anchor, "error", arm="luna-high", repeat=2),
     ]
     scores = score_run(records, [anchor])
@@ -509,12 +624,12 @@ def tokens(output: int) -> TokenCounts:
 def test_the_suggested_length_cap_is_the_longest_ok_output_with_headroom() -> None:
     anchor = case("a")
     records = [
-        call(anchor, SUC, repeat=1, tokens=tokens(1200)),
+        call(anchor, every(GOOD), repeat=1, tokens=tokens(1200)),
         # Cut off at the cap: it stopped at the cap, not at what it needed, so it sets no length.
         call(anchor, "truncated", repeat=2, tokens=tokens(3001)),
         call(anchor, "truncated", repeat=3, tokens=tokens(3001)),
         call(anchor, "invalid", repeat=4, tokens=tokens(2000)),
-        call(anchor, SUC, repeat=5, tokens=tokens(800)),
+        call(anchor, every(GOOD), repeat=5, tokens=tokens(800)),
         call(anchor, "error", repeat=6),
     ]
     counted = arm_of(score_run(records, [anchor])).tokens
@@ -573,4 +688,4 @@ def test_the_scores_round_trip_through_json() -> None:
 def test_a_record_of_a_case_not_given_is_refused_by_name() -> None:
     known, unknown = case("a"), case("not-in-the-set")
     with pytest.raises(ValueError, match="not-in-the-set"):
-        score_run([call(known, SUC), call(unknown, SUC)], [known])
+        score_run([call(known, every(GOOD)), call(unknown, every(GOOD))], [known])

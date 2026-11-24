@@ -1,11 +1,11 @@
-"""The bake-off's gate table and its decision rule, from a scored run (`evals.scoring`).
+"""The bake-off's gate table and its decision rule, from a scored run (`evals.scores`).
 
-Each arm gets a row of all nine gates: gates 1-6 as scoring judged them (pass, fail or untested);
-gate 7, the owner's blind judgement of the prose, pending (beside it, how often every decisive
-piece was lit on screen); gates 8 (latency) and 9 (cost and output length) reported, never passed
-or failed. The decision rule ranks the candidate arms that passed gates 1-6, cheapest mean cost per
-call first, then fastest p50 total latency (always measured, unlike the first beat, which needs a
-streamed call). A reference arm is in the table but never ranked.
+Each arm gets a row of all nine gates: gates 1-6 as `evals.gates` judged them (pass, fail or
+untested); gate 7, the owner's blind judgement of the prose, pending (beside it, how often every
+decisive piece was lit on screen); gates 8 (latency) and 9 (cost and output length) reported,
+never passed or failed. The decision rule ranks the candidate arms that passed gates 1-6, cheapest
+mean cost per call first, then fastest p50 total latency (always measured, unlike the first beat,
+which needs a streamed call). A reference arm is in the table but never ranked.
 """
 
 from typing import Literal
@@ -14,11 +14,13 @@ from pydantic import BaseModel, ConfigDict
 
 from narrative_rogue.evals.arms import ArmRole
 from narrative_rogue.evals.figures import seconds, usd
-from narrative_rogue.evals.scoring import GAME_RUN_ENCOUNTERS, GATE_NAMES, ArmScores, RunScores
+from narrative_rogue.evals.gates import GATE_NAMES
+from narrative_rogue.evals.scores import ArmScores, RunScores
+from narrative_rogue.evals.scoring import GAME_RUN_ENCOUNTERS
 
 __all__ = ["CellStatus", "GateCell", "GateRow", "GateTable", "RankedArm", "gate_table"]
 
-# A gate verdict's own statuses (`scoring.GateStatus`), and the two for gates 7-9.
+# A gate verdict's own statuses (`scores.GateStatus`), and the two for gates 7-9.
 CellStatus = Literal["pass", "fail", "untested", "pending owner", "reported"]
 
 

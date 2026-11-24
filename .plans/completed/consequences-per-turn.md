@@ -1,22 +1,20 @@
 ---
 plan-id: consequences-per-turn
 title: Replace the arbiter's graded outcome with one authored consequence per turn, and restate the bake-off around it
-status: approved
+status: implemented
 created: 2026-11-24
 author: claude-code (AI)
 repo: narrative-rogue
 themes: [ai-risk]
 decisions:
-  - id: ADR-0005
-    title: Each turn ends with one authored consequence the arbiter picks and the server checks; there is no grade
-    status: proposed
-    context: Bake-off round 3 showed repeats splitting on the five-level grade more than on the facts, and the owner dropped the grade (concept/decisions.md, 2026-11-24).
-    decision: Consequence entries are authored per challenge and per part variant, typed good/bad/grave with a closed table of effects the server applies; the arbiter records per-turn facts and picks one entry or none; the server drops invalid picks and grave picks without a crossing cost in the same turn, and keeps the wound caps.
+  - ref: .context/decisions/0005-consequences-per-turn.md
 type: feature
 complexity: complex
 ---
 
 # One consequence per turn, no grade
+
+Archived on 2026-11-24.
 
 Confirmed by Odin Mühlenbein on 2026-11-24: every decision this plan states, with `rest` changed
 by him to "fresh at once" (see the effect table).
@@ -587,8 +585,10 @@ notes or the prompt's rule text: they are static content.
 
 ## Out of Scope
 
-- **The run engine** that applies `rest`, `scout`, `item-gained`, `tend-waived` and the camp jobs.
-  The `Resolution` exposes them; nothing applies them yet.
+- **The run engine** that applies `scout`, `item-gained`, `tend-waived` and the camp jobs. The
+  `Resolution` exposes them; nothing applies them yet. (`rest` needs no run engine: with the
+  owner's "fresh at once" it takes effect inside the encounter, where the server drops a `spent`
+  listed after a kept rest. Reconciled at implementation, 2026-11-24.)
 - **The client's aftermath page.**
 - **A server check that Spent fired.** It stays a prompt rule, and the bake-off shows whether it
   holds.

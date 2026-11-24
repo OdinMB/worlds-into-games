@@ -1,11 +1,11 @@
 """The blind prose comparison (gate 7): pairs of two arms' episodes on one case for the owner to
 read without knowing which arm wrote which, and the tally of his ratings.
 
-`export_blind_pairs` takes, for every arm and scored case, the one ok episode carrying the arm's
-modal grade that `evals.modal` picks by seed (the episode the grader saw, for the same seed). It
-walks the scored cases in seeded random order, taking for each an arm pairing not yet used on that
-case, and goes round again until it has the pairs asked for or no case has a pairing left. Which
-episode is A is random by seed. It writes `blind/`:
+`export_blind_pairs` takes, for every arm and scored case, the one modal episode `evals.modal`
+chooses by seed, an ok call whose picks have the arm's modal kinds on every turn (the episode the
+grader saw, for the same seed). It walks the scored cases in seeded random order, taking for each
+an arm pairing not yet used on that case, and goes round again until it has the pairs asked for or
+no case has a pairing left. Which episode is A is random by seed. It writes `blind/`:
 
 - `pairs.md`: each pair's scene, then A's and B's pages, pictures as their descriptions; it never
   names an arm or a model, nor the case;
@@ -37,7 +37,7 @@ from loguru import logger
 from narrative_rogue.content.library import Content
 from narrative_rogue.evals.arms import in_registry_order
 from narrative_rogue.evals.cases import EvalCase, build_encounter
-from narrative_rogue.evals.modal import ModalPick, pick_modal_calls
+from narrative_rogue.evals.modal import ModalEpisode, modal_episodes
 from narrative_rogue.evals.pages import episode_pages, scene
 from narrative_rogue.evals.records import CallRecord
 
@@ -77,8 +77,8 @@ _SIDES: tuple[Side, Side] = ("a", "b")
 class _Pair:
     id: str
     case: EvalCase
-    a: ModalPick
-    b: ModalPick
+    a: ModalEpisode
+    b: ModalEpisode
 
 
 def export_blind_pairs(
@@ -92,8 +92,8 @@ def export_blind_pairs(
 ) -> Path:
     """Write up to `pairs` blind pairs of the run `records` hold into `run_dir/blind/`, chosen and
     ordered by `seed`; return that folder."""
-    picks = pick_modal_calls(records, cases, seed=seed).picks
-    chosen = _choose(picks, cases, pairs, random.Random(f"blind/{seed}"))
+    episodes = modal_episodes(records, cases, seed=seed).episodes
+    chosen = _choose(episodes, cases, pairs, random.Random(f"blind/{seed}"))
     blind = run_dir / BLIND_DIR
     blind.mkdir(parents=True, exist_ok=True)
     (blind / PAIRS_FILE).write_text(_pages(chosen, content), encoding="utf-8")
@@ -107,13 +107,13 @@ def export_blind_pairs(
 
 
 def _choose(
-    picks: Sequence[ModalPick], cases: Sequence[EvalCase], count: int, rng: random.Random
+    episodes: Sequence[ModalEpisode], cases: Sequence[EvalCase], count: int, rng: random.Random
 ) -> list[_Pair]:
     """Round after round over the cases in a seeded order, one unused arm pairing per case per
     round, until `count` pairs or none is left; each pair's sides in seeded order."""
-    by_case: dict[str, list[ModalPick]] = {}
-    for pick in picks:
-        by_case.setdefault(pick.case.id, []).append(pick)
+    by_case: dict[str, list[ModalEpisode]] = {}
+    for episode in episodes:
+        by_case.setdefault(episode.case.id, []).append(episode)
     order = [case.id for case in cases if len(by_case.get(case.id, [])) >= 2]
     rng.shuffle(order)
     unused = {case_id: list(combinations(by_case[case_id], 2)) for case_id in order}
@@ -131,8 +131,8 @@ def _choose(
 
 
 def _key(chosen: Sequence[_Pair], seed: int) -> dict[str, Any]:
-    def side(pick: ModalPick) -> dict[str, Any]:
-        return {"arm": pick.arm, "model": pick.record.model, "repeat": pick.record.repeat}
+    def side(episode: ModalEpisode) -> dict[str, Any]:
+        return {"arm": episode.arm, "model": episode.record.model, "repeat": episode.record.repeat}
 
     return {
         "seed": seed,
@@ -160,9 +160,9 @@ def _pages(chosen: Sequence[_Pair], content: Content) -> str:
     for pair in chosen:
         encounter = encounters[pair.case.id]
         lines += ["", "---", "", f"## Pair {pair.id}", "", *scene(encounter)]
-        for label, pick in (("A", pair.a), ("B", pair.b)):
+        for label, side in (("A", pair.a), ("B", pair.b)):
             lines += ["", f"### {pair.id} {label}", ""]
-            lines += episode_pages(pick.record.episode or {}, encounter)
+            lines += episode_pages(side.record.episode or {}, encounter)
     return "\n".join(lines) + "\n"
 
 

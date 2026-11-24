@@ -3,7 +3,8 @@
 Every call goes through the same `arbiter.resolve_encounter` the game uses. A paid run builds each
 arm's real model, and refuses before any call when an arm's model has no verified price or its
 provider's key is missing. A dry run swaps only the chat model, for a `FakeArbiterChatModel` built
-per call from the encounter, the case's band and a seed from (arm, case, repeat), and needs no key.
+per call from the encounter, the case's expectation and a seed from (arm, case, repeat), and needs
+no key.
 
 Calls run concurrently, held per provider to `concurrency` at a time and, in a paid run, to `rpm`
 per minute. Each attempt reserves its worst case with the `SpendGuard` first; once the guard
@@ -107,11 +108,11 @@ FakeModels = Callable[[PlannedCall, Encounter], FakeArbiterChatModel]
 
 
 def fake_model_for(call: PlannedCall, encounter: Encounter) -> FakeArbiterChatModel:
-    """The dry run's stand-in for one call: an episode inside the case's band, the same one for
-    the same arm, case and repeat."""
+    """The dry run's stand-in for one call: an episode whose turns end inside the case's
+    expectation, the same one for the same arm, case and repeat."""
     return FakeArbiterChatModel(
         encounter=encounter,
-        band=call.case.band,
+        expect=call.case.expect,
         seed=f"{call.arm.name}/{call.case.id}/{call.repeat}",
     )
 

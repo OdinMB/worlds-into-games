@@ -1,6 +1,7 @@
 """An episode as the storybook's pages in plain text, for a person to read: the scene the player
 committed to, then who acts and what is said beat by beat, each picture's one-line description in
-its place, the aftermath, and the reveal page.
+its place, the aftermath, and the reveal page, which names each turn's pick by its entry's name and
+kind on the encounter's list (or none), what decided the encounter, and its decisive pieces.
 
 Ids become the names the encounter gives them; an id it does not know stays as it is. Read from a
 recorded episode's JSON (`records.CallRecord.episode`), which outlives schema changes.
@@ -10,6 +11,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from narrative_rogue.arbiter.encounter import CREW_ACTOR, Encounter
+from narrative_rogue.content.models import ConsequenceEntry
 
 __all__ = ["episode_pages", "scene"]
 
@@ -64,10 +66,31 @@ def episode_pages(episode: _Json, encounter: Encounter) -> list[str]:
         for piece in _list(judgement.get("pieces"))
         if piece.get("effect") == "decisive"
     ]
-    lines += ["", "#### Reveal", "", f"- Grade: {judgement.get('grade')}"]
+    entries = {entry.id: entry for entry in encounter.consequences}
+    lines += ["", "#### Reveal", ""]
+    lines += [
+        f"- Turn {number}: {_pick(turn, entries, name)}"
+        for number, turn in enumerate(_list(judgement.get("turns")), start=1)
+    ]
     lines += [f"- Deciding: {line}" for line in judgement.get("deciding") or []]
     lines.append(f"- Decisive: {', '.join(decisive) or 'none named'}")
     return lines
+
+
+def _pick(
+    turn: _Json, entries: Mapping[str, ConsequenceEntry], name: Callable[[object], str]
+) -> str:
+    """A judged turn's pick: its entry's name and kind, with what it falls on, or none. An entry
+    the encounter does not list keeps its id."""
+    picked = turn.get("consequence")
+    if not picked:
+        return "none"
+    entry = entries.get(str(picked))
+    if entry is None:
+        return str(picked)
+    target = turn.get("target")
+    on = f", on {name(target)}" if target else ""
+    return f"{entry.name} ({entry.severity}{on})"
 
 
 def _names(encounter: Encounter) -> dict[str, str]:

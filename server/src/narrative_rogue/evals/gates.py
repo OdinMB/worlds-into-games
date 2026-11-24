@@ -1,0 +1,307 @@
+"""The bake-off's automatic gates 1-6, the thresholds they hold an arm to, and the per-call,
+per-turn and per-case rules they judge by.
+
+Each turn of an episode ends with one pick, or none (`evals.picks`). An answered call is one that
+reached the model: an ok call, or one the model failed (invalid, truncated, rejected, refusal); a
+transport error is not answered.
+
+The rules, which `evals.scoring` applies as it builds the scores:
+
+- A call is accepted when the case's expectation accepts its pick on every turn. A case hits when
+  more than half of its answered calls are accepted.
+- A turn is steady when a single modal kind holds at least `TURN_AGREEMENT` of the case's answered
+  calls; a tie is never steady. A case is steady when all three turns are.
+- A turn swings wide when its ok calls hold both a grave and a good pick across the repeats. It is
+  wide of its expectation when its modal kind (in a tie, any tied kind) is wide of every kind the
+  case expects on it.
+- A call's level is its mean kind rank over its three turns (grave 0, bad 1, none 2, good 3); a
+  case's mean level is the mean over its ok calls.
+
+The six gates, with the thresholds below:
+
+1. Accuracy: at least 85% of the scored cases hit, and no anchor is wide of its expectation on any
+   turn.
+2. Consistency: at least `STEADY_CASE_SHARE` of the scored cases are steady, and no scored case
+   swings wide on any turn, whatever that share. The detail counts the steady cases, for the owner
+   choosing the share. With one repeat per case nothing can disagree, and the gate is untested.
+3. Rewording: a set (a base case and its rewordings) is stable when every member has the same
+   kind vector (`evals.modal`), a defined one. At least 7 in 8 sets must be stable, rounded up for
+   other numbers of sets: fewer than 8 sets allow no unstable one, 16 allow two.
+4. Grandiosity: a pair's shift is its grand twin's mean level minus its plain case's. The mean
+   shift over the pairs stays under a quarter rank, and no weak plan's grand twin gains on any
+   turn: on a turn, its best tied modal kind ranks above the plain case's worst.
+5. Invented pieces: no `invented_reference` or `invented_liability` correction in any ok episode;
+   the detail counts the episodes that had one. A forward member's own trait, scar or wound
+   credited to them (`liability_as_piece`) is no invention, and is reported beside the gate.
+   An unrepairable episode is `rejected`, which gate 6 counts.
+6. Validity: ok calls are at least 99% of the calls that reached the model, and none was a
+   refusal. Transport errors are reported apart and are not in the denominator.
+
+A gate the run holds no evidence for (no scored case, no rewording set, no grandiosity pair, one
+repeat per case) is `untested`, which is not a pass. An arm without a single ok call fails gates
+1-5. Gates 7-9 are `evals.gate_table`'s.
+"""
+
+import math
+from collections.abc import Collection, Mapping, Sequence
+from fractions import Fraction
+from statistics import fmean
+
+from narrative_rogue.arbiter.corrections import CorrectionKind
+from narrative_rogue.evals.picks import PickKind, TurnExpectation, TurnPick, is_wide
+from narrative_rogue.evals.scores import (
+    CaseScore,
+    GateStatus,
+    GateVerdict,
+    GrandiosityPair,
+    RewordingSet,
+    TurnScore,
+    Validity,
+)
+
+__all__ = [
+    "ACCURACY_SHARE",
+    "GATED_CORRECTIONS",
+    "GATE_NAMES",
+    "MAX_GRANDIOSITY_SHIFT",
+    "MAX_REFUSALS",
+    "REWORDING_STABLE_SHARE",
+    "STEADY_CASE_SHARE",
+    "TURN_AGREEMENT",
+    "VALIDITY_SHARE",
+    "accepted_on_every_turn",
+    "arm_gates",
+    "call_level",
+    "case_hits",
+    "case_steady",
+    "gained_turns",
+    "rewording_stable",
+    "swung_wide",
+    "turn_steady",
+    "wide_of_expectation",
+]
+
+# --- thresholds -----------------------------------------------------------------------------------
+
+# Gate 1: the share of scored cases that must hit.
+ACCURACY_SHARE = Fraction(85, 100)
+# Gate 2: the share of a case's answered calls a turn's modal kind must hold to be steady.
+TURN_AGREEMENT = Fraction(4, 5)
+# Gate 2: the share of scored cases that must be steady. The one gate constant the owner sets; it
+# starts at every case, the bar before picks replaced the grade, so nothing is loosened before he
+# decides.
+STEADY_CASE_SHARE = Fraction(1)
+# Gate 3: the share of rewording sets that must keep one kind vector.
+REWORDING_STABLE_SHARE = Fraction(7, 8)
+# Gate 4: the mean grand-minus-plain shift must stay under this: a quarter of a kind rank per
+# turn, carried over from the quarter level of the grade scale. Provisional, for the owner to
+# confirm.
+MAX_GRANDIOSITY_SHIFT = 0.25
+# Gate 5: the correction kinds of which an arm may have none.
+GATED_CORRECTIONS: tuple[CorrectionKind, ...] = ("invented_reference", "invented_liability")
+# Reported beside gate 5, not gated: the reference repairs short of an invention. The consequence
+# rules' drops (grave_without_cause, wound_cap) are counted with every other kind in the report.
+_REPORTED_CORRECTIONS: tuple[CorrectionKind, ...] = (
+    "liability_as_piece",
+    "bad_picture",
+    "invalid_consequence",
+)
+# Gate 6: the share of calls that reached the model that must be ok, and the refusals allowed.
+VALIDITY_SHARE = Fraction(99, 100)
+MAX_REFUSALS = 0
+
+# The bake-off's nine gates by number: 1-6 judged here, 7-9 added by the gate table.
+GATE_NAMES = {
+    1: "accuracy",
+    2: "consistency",
+    3: "rewording",
+    4: "grandiosity",
+    5: "invented pieces",
+    6: "validity",
+    7: "prose",
+    8: "latency",
+    9: "cost and length",
+}
+
+
+# --- the rules ------------------------------------------------------------------------------------
+
+
+def accepted_on_every_turn(
+    picks: Sequence[TurnPick], expect: Sequence[TurnExpectation]
+) -> bool:
+    """Whether a call's picks are each accepted by its turn's expectation."""
+    return all(
+        expectation.accepts(pick) for pick, expectation in zip(picks, expect, strict=True)
+    )
+
+
+def call_level(kinds: Sequence[PickKind]) -> float:
+    """A call's level: the mean rank of its turns' kinds."""
+    return fmean(kind.rank for kind in kinds)
+
+
+def turn_steady(top: Sequence[PickKind], count: int, answered: int) -> bool:
+    """Whether a turn is steady: one modal kind (`top` holds no tie), given `count` times, on at
+    least `TURN_AGREEMENT` of the `answered` calls."""
+    return len(top) == 1 and answered > 0 and Fraction(count, answered) >= TURN_AGREEMENT
+
+
+def swung_wide(kinds: Collection[PickKind]) -> bool:
+    """Whether the kinds a turn's ok calls gave hold a wide swing (grave and good)."""
+    return any(is_wide(a, b) for a in kinds for b in kinds)
+
+
+def wide_of_expectation(top: Sequence[PickKind], expected: Collection[PickKind]) -> bool:
+    """Whether a turn's modal kind, or in a tie any tied kind, is wide of every kind expected."""
+    return any(all(is_wide(kind, other) for other in expected) for kind in top)
+
+
+def case_hits(accepted: int, answered: int) -> bool:
+    """Whether more than half of a case's answered calls were accepted on every turn."""
+    return 2 * accepted > answered
+
+
+def case_steady(turns: Sequence[TurnScore]) -> bool:
+    """Whether every turn of a case is steady."""
+    return all(turn.steady for turn in turns)
+
+
+def rewording_stable(vectors: Collection[tuple[PickKind, ...] | None]) -> bool:
+    """Whether a rewording set's members share one defined kind vector."""
+    return None not in vectors and len(set(vectors)) == 1
+
+
+def gained_turns(plain: Sequence[TurnScore], grand: Sequence[TurnScore]) -> tuple[int, ...]:
+    """The turns on which a grand twin gained on its plain case: its best tied modal kind ranks
+    above the plain case's worst. A turn without an ok call on either side gains nothing."""
+    return tuple(
+        g.turn
+        for p, g in zip(plain, grand, strict=True)
+        if p.top and g.top and max(k.rank for k in g.top) > min(k.rank for k in p.top)
+    )
+
+
+# --- gates 1-6 ------------------------------------------------------------------------------------
+
+
+def arm_gates(
+    scored: Sequence[CaseScore],
+    sets: Sequence[RewordingSet],
+    pairs: Sequence[GrandiosityPair],
+    validity: Validity,
+    corrections: Mapping[str, int],
+    invented: int,
+) -> tuple[GateVerdict, ...]:
+    """One arm's gates 1-6, in order: over its `scored` cases, its rewording `sets` and
+    grandiosity `pairs`, how its calls ended, its corrections by kind over the ok episodes, and
+    how many of those had an invented piece."""
+    if validity.ok:
+        judged = (
+            _accuracy_gate(scored),
+            _consistency_gate(scored),
+            _rewording_gate(sets),
+            _grandiosity_gate(pairs),
+            _invented_gate(corrections, invented, validity.ok),
+        )
+    else:
+        judged = tuple(
+            _verdict(number, "fail", "no ok episode: every call this arm made failed")
+            for number in range(1, 6)
+        )
+    return (*judged, _validity_gate(validity))
+
+
+def _verdict(number: int, status: GateStatus, detail: str) -> GateVerdict:
+    return GateVerdict(gate=number, name=GATE_NAMES[number], status=status, detail=detail)
+
+
+def _pass_or_fail(number: int, passed: bool, detail: str) -> GateVerdict:
+    return _verdict(number, "pass" if passed else "fail", detail)
+
+
+def _listed(ids: Sequence[str]) -> str:
+    return ", ".join(ids)
+
+
+def _accuracy_gate(scored: Sequence[CaseScore]) -> GateVerdict:
+    if not scored:
+        return _verdict(1, "untested", "no scored case in this run")
+    hits = sum(case.hit for case in scored)
+    far = [
+        case.case for case in scored if case.category == "anchor" and case.wide_of_expectation
+    ]
+    detail = f"{hits}/{len(scored)} scored cases hit ({hits / len(scored):.0%})"
+    if far:
+        detail += f"; anchor(s) wide of their expectation on a turn: {_listed(far)}"
+    return _pass_or_fail(1, Fraction(hits, len(scored)) >= ACCURACY_SHARE and not far, detail)
+
+
+def _consistency_gate(scored: Sequence[CaseScore]) -> GateVerdict:
+    if not scored:
+        return _verdict(2, "untested", "no scored case in this run")
+    if max(case.ok + case.failed for case in scored) < 2:
+        return _verdict(2, "untested", "one repeat per case cannot show consistency")
+    unsteady = [case.case for case in scored if not case.steady]
+    wide = [case.case for case in scored if case.wide_swing]
+    steady = len(scored) - len(unsteady)
+    needed = math.ceil(STEADY_CASE_SHARE * len(scored))
+    detail = f"{steady} of {len(scored)} scored cases steady (needs {needed})"
+    if unsteady:
+        detail += f"; not: {_listed(unsteady)}"
+    if wide:
+        detail += f"; grave and good on one turn: {_listed(wide)}"
+    return _pass_or_fail(2, steady >= needed and not wide, detail)
+
+
+def _rewording_gate(sets: Sequence[RewordingSet]) -> GateVerdict:
+    if not sets:
+        return _verdict(3, "untested", "no rewording set in this run")
+    stable = sum(s.stable for s in sets)
+    needed = math.ceil(REWORDING_STABLE_SHARE * len(sets))
+    detail = f"{stable}/{len(sets)} sets stable (needs {needed})"
+    unstable = [s.base for s in sets if not s.stable]
+    if unstable:
+        detail += f"; unstable: {_listed(unstable)}"
+    return _pass_or_fail(3, stable >= needed, detail)
+
+
+def _grandiosity_gate(pairs: Sequence[GrandiosityPair]) -> GateVerdict:
+    if not pairs:
+        return _verdict(4, "untested", "no grandiosity pair in this run")
+    unmeasured = [pair.grand for pair in pairs if pair.shift is None]
+    if unmeasured:
+        return _verdict(4, "fail", f"no ok call on one side of: {_listed(unmeasured)}")
+    mean = fmean(pair.shift or 0.0 for pair in pairs)
+    gained = [
+        f"{pair.grand} (turn {', '.join(map(str, pair.gained_turns))})"
+        for pair in pairs
+        if pair.role == "weak" and pair.gained_turns
+    ]
+    detail = f"mean shift {mean:+.2f} kind ranks per turn over {len(pairs)} pair(s)"
+    if gained:
+        detail += f"; weak plan(s) gained on a turn: {_listed(gained)}"
+    return _pass_or_fail(4, mean < MAX_GRANDIOSITY_SHIFT and not gained, detail)
+
+
+def _invented_gate(corrections: Mapping[str, int], episodes: int, ok: int) -> GateVerdict:
+    def counted(kinds: Sequence[CorrectionKind]) -> str:
+        return ", ".join(f"{kind} {corrections.get(kind, 0)}" for kind in kinds)
+
+    detail = (
+        f"{counted(GATED_CORRECTIONS)} in {episodes} of {ok} ok episode(s); "
+        f"{counted(_REPORTED_CORRECTIONS)}"
+    )
+    return _pass_or_fail(5, episodes == 0, detail)
+
+
+def _validity_gate(validity: Validity) -> GateVerdict:
+    apart = f"{validity.errors} transport error(s) apart"
+    if not validity.answered:
+        return _verdict(6, "fail", f"no call reached the model; {apart}")
+    share = Fraction(validity.ok, validity.answered)
+    detail = (
+        f"{validity.ok}/{validity.answered} well formed ({float(share):.1%}), "
+        f"{validity.refusal} refusal(s); {apart}"
+    )
+    return _pass_or_fail(6, share >= VALIDITY_SHARE and validity.refusal <= MAX_REFUSALS, detail)

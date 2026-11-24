@@ -29,7 +29,9 @@ from narrative_rogue.evals.cost import (
     worst_case_usd,
 )
 from narrative_rogue.evals.fake_model import FAKE_MODEL_NAME, FakeArbiterChatModel, Fault
+from narrative_rogue.evals.gates import accepted_on_every_turn
 from narrative_rogue.evals.measured import read_records
+from narrative_rogue.evals.picks import PickKind, TurnPick
 from narrative_rogue.evals.records import CallRecord
 from narrative_rogue.evals.runner import (
     PlannedCall,
@@ -135,9 +137,9 @@ def faulty(faults: dict[int, Fault | type[FakeArbiterChatModel]]) -> Any:
     def build(call: PlannedCall, encounter: Encounter) -> FakeArbiterChatModel:
         fault = faults.get(call.repeat)
         if isinstance(fault, type):
-            return fault(encounter=encounter, band=call.case.band, seed=call.repeat)
+            return fault(encounter=encounter, expect=call.case.expect, seed=call.repeat)
         return FakeArbiterChatModel(
-            encounter=encounter, band=call.case.band, seed=call.repeat, fault=fault
+            encounter=encounter, expect=call.case.expect, seed=call.repeat, fault=fault
         )
 
     return build
@@ -171,13 +173,13 @@ def test_calls_are_planned_repeat_by_repeat_so_a_capped_run_covers_every_arm_ali
     ]
 
 
-def test_the_dry_runs_fake_answers_the_cases_band_with_a_seed_per_arm_case_and_repeat() -> None:
+def test_the_dry_runs_fake_meets_the_cases_expectation_seeded_per_arm_case_and_repeat() -> None:
     arms = [ARMS["luna-low"], ARMS["luna-high"]]
     selected = cases("broker-full-measure", "broker-lone-scales")
     plan = plan_calls(arms, selected, repeats=2, reword_repeats=1)
     content = fixture_content()
     fakes = [fake_model_for(call, build_encounter(call.case, content)) for call in plan]
-    assert all(fake.band == call.case.band for fake, call in zip(fakes, plan, strict=True))
+    assert all(fake.expect == call.case.expect for fake, call in zip(fakes, plan, strict=True))
     assert len({fake.seed for fake in fakes}) == len(plan)
     again = fake_model_for(plan[0], build_encounter(plan[0].case, content))
     assert again.seed == fakes[0].seed
@@ -203,8 +205,9 @@ async def test_a_dry_run_calls_every_chosen_arm_on_the_fake_with_no_keys(tmp_pat
         assert (record.model, record.role, record.effort) == (arm.model, arm.role, arm.effort)
         case = next(case for case in selected if case.id == record.case)
         assert record.category == case.category
-        assert record.grade is not None
-        assert case.band[0].ordinal <= record.grade.ordinal <= case.band[1].ordinal
+        # The fixture cases' expectations can be met, so the fake meets them on every turn.
+        assert record.picks is not None
+        assert accepted_on_every_turn(record.picks, case.expect), record.picks
 
 
 async def test_a_dry_run_is_not_held_to_the_providers_rate_limit(tmp_path: Path) -> None:
@@ -250,8 +253,8 @@ async def test_each_way_a_call_can_end_is_classified(tmp_path: Path) -> None:
         1: "ok", 2: "refusal", 3: "invalid", 4: "truncated", 5: "rejected", 6: "error",
     }
     ok, refusal, _, truncated, rejected, error = (by_repeat[n] for n in range(1, 7))
-    assert ok.grade is not None and ok.episode is not None and ok.raw_episode is not None
-    assert all(by_repeat[n].grade is None and by_repeat[n].episode is None for n in range(2, 7))
+    assert ok.picks is not None and ok.episode is not None and ok.raw_episode is not None
+    assert all(by_repeat[n].picks is None and by_repeat[n].episode is None for n in range(2, 7))
     assert refusal.stop_reason == "refusal"
     assert truncated.stop_reason == "max_output_tokens"
     assert rejected.raw_episode is not None
@@ -264,18 +267,21 @@ async def test_each_way_a_call_can_end_is_classified(tmp_path: Path) -> None:
     assert all(by_repeat[n].attempts == 1 for n in range(1, 6))
 
 
-async def test_an_episode_clamped_by_the_harm_rules_is_ok_with_its_corrections(
+async def test_a_grave_pick_the_consequence_rules_drop_is_ok_and_recorded_as_none(
     tmp_path: Path,
 ) -> None:
     result = await run(
         tmp_path, [ARMS["luna-low"]], cases("dune-pair-answers"), repeats=3,
-        fakes=faulty({1: "over_budget", 2: "over_budget", 3: "over_budget"}),
+        fakes=faulty({1: "uncaused_grave", 2: "uncaused_grave", 3: "uncaused_grave"}),
     )
     assert len(result.records) == 3
     for record in result.records:
         assert record.status == "ok"
-        assert "harm_over_budget" in {correction.kind for correction in record.corrections}
+        assert [c.kind for c in record.corrections] == ["grave_without_cause"]
         assert record.episode != record.raw_episode
+        # The record keeps the picks as the server kept them: the dropped grave is none.
+        assert record.picks is not None
+        assert record.picks[0] == TurnPick(entry=None, kind=PickKind.none)
 
 
 @pytest.mark.usefixtures("priced_fake")

@@ -13,8 +13,22 @@ signs:
   - The shade does not move with the sun; it lies in the same place all day.
   - Strips of cloth are tied to the low branches, each faded to a different colour.
   - Long white thorns ring the trunk, and not one of them is broken.
-stakes: Rest the crew through the noon heat in the shade, or walk on through it and arrive worn out, which costs a camp job.
-success_gives: The tree's good word goes ahead on the road; the next settlement asks no item for Tend.
+stakes: Rest the crew through the noon heat in the shade, or walk on through it and arrive worn out.
+consequences:
+  - id: lender-of-shade-good-word-ahead
+    severity: good
+    effect: tend-waived
+    name: The tree's good word goes ahead on the road, and the next settlement asks no item for Tend.
+    when: >-
+      The crew borrowed the shade on the tree's terms and gave it back whole when they left,
+      because a lender speaks well of borrowers who repay, and its word travels the road ahead.
+  - id: lender-of-shade-walked-on-worn-out
+    severity: bad
+    effect: camp-job-lost
+    name: The crew walk on through the noon heat and reach camp too worn out for a full day's work.
+    when: >-
+      The crew never rested in the shade, or were sent out of it before the heat broke, because
+      walkers who cross the plain at noon without rest have nothing left for the next camp's jobs.
 asks:
   variants:
     - id: lender-of-shade-asks-a-strip-of-cloth
@@ -27,12 +41,30 @@ asks:
       clues:
         - id: lender-of-shade-clue-torn-edges
           wording: Every strip on the branches has a torn edge, not a cut one.
+      consequences:
+        - id: lender-of-shade-gum-for-a-borrower
+          severity: good
+          effect: item-gained
+          name: The tree lets a lump of amber gum fall into a marked borrower's lap.
+          when: >-
+            Every walker who sat tied a torn strip of their own clothes to a branch first, because
+            a borrower who leaves a mark has promised to repay, and the tree gives freely to those
+            it can trust.
+          item: acacia-gum
     - id: lender-of-shade-asks-water-at-the-root
       facts: The tree wants water poured at its root, a cup for each walker who sits in its shade.
       why: Shade is water the tree drank and turned into leaves, so a cup for a seat is a fair trade.
       clues:
         - id: lender-of-shade-clue-dark-ring
           wording: The sand around the trunk has a dark ring in it, as if water was often poured there.
+      consequences:
+        - id: lender-of-shade-deepest-shade
+          severity: good
+          effect: rest
+          name: Watered at the root, the shade goes deep, and a spent walker rises from it fresh.
+          when: >-
+            A cup was poured at the root for each walker who sat, and a forward member arrived
+            spent, because shade is water the tree drank, and a fair trade buys it at its deepest.
     - id: lender-of-shade-asks-a-term-named
       facts: >-
         The tree wants each walker who sits to say aloud how long they will stay, and to leave when
@@ -43,6 +75,15 @@ asks:
       clues:
         - id: lender-of-shade-clue-scratched-marks
           wording: Short lines are scratched into the bark at sitting height, row after row, each row crossed through.
+      consequences:
+        - id: lender-of-shade-borrowers-news
+          severity: good
+          effect: scout
+          name: The tree tells borrowers who kept their word what waits at the next threshold.
+          when: >-
+            Each walker who sat named aloud how long they would stay and left when they said,
+            because a borrower who keeps a term is one the tree lends to again, and it lends what
+            it has heard from every string that rested under it.
 forbids:
   variants:
     - id: lender-of-shade-forbids-sleeping
@@ -53,6 +94,15 @@ forbids:
       clues:
         - id: lender-of-shade-clue-pinched-awake
           wording: Old drovers resting under it pinch each other awake whenever an eye closes.
+      consequences:
+        - id: lender-of-shade-keeps-the-sleeper
+          severity: grave
+          effect: lost
+          name: The tree keeps the sleeper.
+          when: >-
+            Only when a forward member's own fired cost let them fall asleep in the shade; it falls
+            on that sleeper, because a sleeper cannot name a term, and the tree counts a loan with
+            no term as a loan for good.
     - id: lender-of-shade-forbids-taking-wood
       facts: >-
         No one may break a branch, a twig or a thorn from the tree, not for a fire and not for a
@@ -63,6 +113,16 @@ forbids:
       clues:
         - id: lender-of-shade-clue-no-twigs
           wording: There is not one fallen twig under the tree, though acacias drop them everywhere.
+      consequences:
+        - id: lender-of-shade-thiefs-thorn
+          severity: grave
+          effect: wound
+          name: A white thorn breaks off deep in the palm of the hand that took from the tree.
+          when: >-
+            Only when a forward member's own fired cost made them break a branch, twig or thorn
+            from the tree; it falls on that member, because wood taken without asking is stolen,
+            and the tree marks its thieves.
+          card: lender-of-shade-thorn-in-the-palm
     - id: lender-of-shade-forbids-touching-the-strips
       facts: No one may touch, untie or move the cloth strips on the branches.
       why: >-
@@ -71,6 +131,16 @@ forbids:
       clues:
         - id: lender-of-shade-clue-high-strips
           wording: Strips hang even from the highest branches, where nobody could reach to take them down.
+      consequences:
+        - id: lender-of-shade-shadow-taken
+          severity: grave
+          effect: wound
+          name: The walker who untied a strip pays in shade, and their shadow falls wrong ever after.
+          when: >-
+            Only when a forward member's own fired cost made them touch, untie or move a strip; it
+            falls on that member, because forgiving another's debt is theft from the lender, and a
+            lender of shade collects in shade.
+          card: wrong-shadow
 third:
   name: What the tree is owed
   variants:
@@ -104,18 +174,20 @@ third:
         - id: lender-of-shade-clue-questions
           wording: The voice in the branches asks questions, and waits for the answers.
 condition_notes:
-  weather: >-
+  scouring-wind: >-
     In a scouring wind the shade is the only place a walker can breathe, and everyone wants in at
-    once; in a dead calm the voice in the branches is clear and slow; in dust haze the shade is
-    the only dark thing in a white world.
-  hour: >-
-    At dusk the shade has nothing left to lend and the tree asks for its loans back; in the dead of
-    night the tree sleeps and its strips stir on their own; at grey dawn its shade is longest and
-    it is generous.
-  state: >-
-    If a walker went ahead, they are lying in the shade asleep, and shouting does not wake them;
-    if another string is here, it is resting in the shade already and will make room only if
-    asked; under a thin moon the crew are tempted to skip the rest altogether.
+    once.
+  dead-calm: In a dead calm the voice in the branches is clear and slow.
+  dust-haze: In dust haze the shade is the only dark thing in a white world.
+  dusk: At dusk the shade has nothing left to lend, and the tree asks for its loans back.
+  dead-of-night: In the dead of night the tree sleeps, and its strips stir on their own.
+  grey-dawn: At grey dawn the tree's shade is longest, and it is generous.
+  walker-gone-ahead: >-
+    If a walker went ahead, they are lying in the shade asleep, and shouting does not wake them.
+  another-string-here: >-
+    If another string is here, it is resting in the shade already and will make room only if
+    asked.
+  thin-moon: Under a thin moon the crew are tempted to skip the rest altogether.
 hooks:
   - id: lender-of-shade-knows-zaid
     requirement: trait

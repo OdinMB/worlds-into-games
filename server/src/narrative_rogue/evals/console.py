@@ -17,7 +17,7 @@ from narrative_rogue.evals.grader_records import GraderRecord
 from narrative_rogue.evals.measured import spend_of
 from narrative_rogue.evals.report import SUMMARY_FILE, cap_stop_lines
 from narrative_rogue.evals.results import RunOutcome
-from narrative_rogue.evals.scoring import RunScores
+from narrative_rogue.evals.scores import RunScores
 
 __all__ = ["projection_lines", "spend_lines"]
 

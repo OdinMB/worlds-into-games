@@ -1,20 +1,22 @@
 """The bake-off's optional second grader: a larger model's review of each arm's typical verdict,
 within the run's budget cap.
 
-For every arm and scored case, one ok episode carrying the modal grade is picked by seed
-(`evals.modal`); a tie or a case without an ok episode is skipped, and the result says so. The
-grader (the large tier: GPT-6 Sol at the tier's own effort, its output capped at
+For every arm and scored case, the grader looks at the one modal episode `evals.modal` chooses by
+seed: an ok call whose picks have the case's modal kinds on every turn. An (arm, case) without one
+(a tied turn, no ok call, no call matching) is left unchosen, and the result says so. The grader
+(the large tier: GPT-6 Sol at the tier's own effort, its output capped at
 `GRADER_MAX_OUTPUT_TOKENS`, streamed unless the run says not to) is sent the case's encounter,
-rebuilt with the case's own overrides and shuffle, and the episode's judgement
-(`evals.grader_prompt`); it answers with a `GraderVerdict`.
+rebuilt with the case's own overrides and shuffle, the episode's judgement, its picks and the
+case's expectation (`evals.grader_prompt`); it answers with a `GraderVerdict`, one kind per turn.
+A verdict with any other number of kinds is recorded as `invalid`, its kinds as given.
 
 Every grader call goes through the run's `SpendGuard`, the one the arbiter's calls used, so both
 count against one cap: each attempt reserves its worst case and settles to what it reported it
-cost (`evals.capped_call`). Once the guard refuses, no further grader call is made, and the picks
-not graded are returned. A paid grading refuses before any call when the grader's model has no
-verified price or its provider's key is missing; a dry run asks the fake model, which returns the
-judged grade, called fair. Each grading is appended to grader.jsonl as it finishes
-(`evals.grader_records`).
+cost (`evals.capped_call`). Once the guard refuses, no further grader call is made, and the
+episodes not graded are returned. A paid grading refuses before any call when the grader's model
+has no verified price or its provider's key is missing; a dry run asks the fake model, which
+returns the episode's own kinds, called fair. Each grading is appended to grader.jsonl as it
+finishes (`evals.grader_records`).
 """
 
 import asyncio
@@ -58,7 +60,8 @@ from narrative_rogue.evals.grader_prompt import GRADER_SYSTEM_PROMPT, grader_mes
 from narrative_rogue.evals.grader_records import GraderRecord, GraderStatus
 from narrative_rogue.evals.grader_schema import GraderVerdict
 from narrative_rogue.evals.measured import append_record, token_counts
-from narrative_rogue.evals.modal import ModalPick, Unpicked, pick_modal_calls
+from narrative_rogue.evals.modal import ModalEpisode, Unchosen, modal_episodes
+from narrative_rogue.evals.picks import KIND_ORDER
 from narrative_rogue.evals.records import CallRecord
 
 __all__ = [
@@ -110,31 +113,32 @@ def grader_calls(arms: Sequence[Arm], cases: Sequence[EvalCase], content: Conten
     )
 
 
-# Who builds a dry run's grader for each pick.
-FakeGraders = Callable[[ModalPick, Encounter], BaseChatModel]
+# Who builds a dry run's grader for each modal episode.
+FakeGraders = Callable[[ModalEpisode, Encounter], BaseChatModel]
 
 
-def fake_grader_for(pick: ModalPick, encounter: Encounter) -> FakeArbiterChatModel:
-    """The dry run's grader for one pick: the fake, which returns the judged grade, called fair."""
+def fake_grader_for(episode: ModalEpisode, encounter: Encounter) -> FakeArbiterChatModel:
+    """The dry run's grader for one modal episode: the fake, which returns the episode's own
+    kinds, called fair."""
     return FakeArbiterChatModel(
         encounter=encounter,
-        band=pick.case.band,
-        seed=f"grader/{pick.arm}/{pick.case.id}",
-        judged_grade=pick.grade,
+        expect=episode.case.expect,
+        seed=f"grader/{episode.arm}/{episode.case.id}",
+        judged_kinds=episode.kinds,
     )
 
 
 @dataclass(frozen=True)
 class GradingResult:
     """What a grading did: how many episodes it planned to grade; the records of those it graded,
-    in the order they were picked; the (arm, case)s without an episode to pick; the picks the
+    in the order they were chosen; the (arm, case)s without a modal episode; the episodes the
     budget cap stopped; and the place of the first one stopped (the N of "stopped before grading
     N of M"), or None."""
 
     planned: int
     records: tuple[GraderRecord, ...]
-    unpicked: tuple[Unpicked, ...]
-    not_graded: tuple[ModalPick, ...]
+    unchosen: tuple[Unchosen, ...]
+    not_graded: tuple[ModalEpisode, ...]
     stopped_before: int | None
 
 
@@ -157,19 +161,19 @@ async def grade_modal_verdicts(
     A paid grading raises `UnpricedModelError` or `MissingApiKeyError` before any
     call or file. Pass the run's own `guard`, so the grader's spend counts against the same cap.
     A paid grading's calls stream unless `stream` is False (the run's `--no-stream`).
-    `fake_graders` builds a dry run's grader per pick (tests swap in others); a paid grading never
-    uses it.
+    `fake_graders` builds a dry run's grader per modal episode (tests swap in others); a paid
+    grading never uses it.
     """
     if not dry_run:
         require_priced([GRADER_MODEL])
         # Built once without a call, so a missing key fails before any call.
         get_chat_model(GRADER_TIER)
-    picked = pick_modal_calls(records, cases, seed=seed)
-    encounters = {
-        pick.case.id: build_encounter(pick.case, content) for pick in picked.picks
-    }
+    chosen = modal_episodes(records, cases, seed=seed)
+    episodes = chosen.episodes
+    encounters = {episode.case.id: build_encounter(episode.case, content) for episode in episodes}
     messages = [
-        grader_message(pick.case, encounters[pick.case.id], pick.record) for pick in picked.picks
+        grader_message(episode.case, encounters[episode.case.id], episode.record)
+        for episode in episodes
     ]
     grading = _Grading(
         guard=guard,
@@ -177,31 +181,29 @@ async def grade_modal_verdicts(
         called_model=FAKE_MODEL_NAME if dry_run else GRADER_MODEL,
         limits=limits,
         limiter=limits.limiter(dry_run=dry_run),
-        models=(lambda pick: fake_graders(pick, encounters[pick.case.id])) if dry_run else None,
+        models=(lambda e: fake_graders(e, encounters[e.case.id])) if dry_run else None,
         stream=stream,
     )
     grader_path.parent.mkdir(parents=True, exist_ok=True)
     grader_path.touch()
     logger.info(
-        "Grader {}: {} episode(s) to grade, {} (arm, case) skipped (a tie or no ok episode)",
-        "dry run" if dry_run else GRADER_MODEL, len(picked.picks), len(picked.unpicked),
+        "Grader {}: {} episode(s) to grade, {} (arm, case) without a modal episode",
+        "dry run" if dry_run else GRADER_MODEL, len(episodes), len(chosen.unchosen),
     )
-    to_grade = zip(picked.picks, messages, strict=True)
-    outcomes = await asyncio.gather(*(grading.grade(pick, message) for pick, message in to_grade))
+    to_grade = zip(episodes, messages, strict=True)
+    outcomes = await asyncio.gather(*(grading.grade(e, message) for e, message in to_grade))
     graded = tuple(record for record in outcomes if record is not None)
-    not_graded = tuple(
-        pick for pick, record in zip(picked.picks, outcomes, strict=True) if record is None
-    )
+    not_graded = tuple(e for e, record in zip(episodes, outcomes, strict=True) if record is None)
     stopped_before = len(graded) + 1 if not_graded else None
     if stopped_before is not None:
         logger.warning(
             "Budget cap ${:.2f}: grader stopped before grading {} of {}; spent ${:.4f}",
-            guard.cap_usd, stopped_before, len(picked.picks), guard.spent_usd,
+            guard.cap_usd, stopped_before, len(episodes), guard.spent_usd,
         )
     return GradingResult(
-        planned=len(picked.picks),
+        planned=len(episodes),
         records=graded,
-        unpicked=picked.unpicked,
+        unchosen=chosen.unchosen,
         not_graded=not_graded,
         stopped_before=stopped_before,
     )
@@ -226,19 +228,20 @@ class _Grading:
     called_model: str
     limits: CallLimits
     limiter: SlidingWindowLimiter
-    # A dry run's grader per pick; None builds the real grader model per call.
-    models: Callable[[ModalPick], BaseChatModel] | None
+    # A dry run's grader per modal episode; None builds the real grader model per call.
+    models: Callable[[ModalEpisode], BaseChatModel] | None
     # Whether a grader model built per call streams.
     stream: bool
 
-    async def grade(self, pick: ModalPick, message: str) -> GraderRecord | None:
-        """Grade one pick unless the cap has stopped the grading; its record, or None."""
+    async def grade(self, episode: ModalEpisode, message: str) -> GraderRecord | None:
+        """Grade one modal episode unless the cap has stopped the grading; its record, or
+        None."""
         # Once stopped, a call is not made, and does not wait for the rate limit to say so.
         if self.guard.stopped:
             return None
         async with self.limiter:
-            model = self.models(pick) if self.models else None
-            name = f"grader {pick.arm} {pick.case.id}"
+            model = self.models(episode) if self.models else None
+            name = f"grader {episode.arm} {episode.case.id}"
             capped = await call_within_cap(
                 self.guard,
                 worst_case_usd(
@@ -251,11 +254,13 @@ class _Grading:
             )
         if capped.outcome is None:
             return None
-        record = _record(pick, self.called_model, capped.outcome, capped.attempts)
+        record = _record(episode, self.called_model, capped.outcome, capped.attempts)
         append_record(self.path, record)
         logger.info(
             "Grader {} {}: arbiter {}, grader {} ({}), fair {}",
-            pick.arm, pick.case.id, pick.grade, record.grader_grade, record.status, record.fair,
+            episode.arm, episode.case.id, list(episode.kinds),
+            list(record.grader_kinds) if record.grader_kinds is not None else None,
+            record.status, record.fair,
         )
         return record
 
@@ -267,7 +272,8 @@ def _reported_cost(answer: _Answer) -> float | None:
 async def _ask(message: str, model: BaseChatModel | None, label: str, *, stream: bool) -> _Answer:
     """One grader call with its own `tracked_calls` around it (whose entries also reach any
     tracking already running); a refusal or an unreadable or cut-off reply is an answer without
-    a verdict. Transport errors propagate."""
+    a verdict, and a verdict without one kind per turn an invalid one, kept as given. Transport
+    errors propagate."""
     # Only a model built here takes the cap; an injected one comes configured.
     overrides: dict[str, Any] = {"max_tokens": GRADER_MAX_OUTPUT_TOKENS} if model is None else {}
     verdict: GraderVerdict | None = None
@@ -288,37 +294,44 @@ async def _ask(message: str, model: BaseChatModel | None, label: str, *, stream:
             )
         except (LLMRefusal, StructuredOutputError) as failed:
             status, error = failure_kind(failed), str(failed)
+    if verdict is not None and not verdict.has_every_turn:
+        status = "invalid"
+        error = f"the verdict gives {len(verdict.kinds)} kind(s), not one per turn"
     return _Answer(verdict=verdict, status=status, error=error, usage=calls[-1] if calls else None)
 
 
 def _record(
-    pick: ModalPick, called_model: str, outcome: _Answer | Exception, attempts: int
+    episode: ModalEpisode, called_model: str, outcome: _Answer | Exception, attempts: int
 ) -> GraderRecord:
     """The record of one grading, from how its call ended."""
+    expect = episode.case.expect
     common: dict[str, Any] = {
-        "arm": pick.arm,
-        "role": pick.role,
-        "case": pick.case.id,
-        "category": pick.case.category,
-        "repeat": pick.record.repeat,
+        "arm": episode.arm,
+        "role": episode.role,
+        "case": episode.case.id,
+        "category": episode.case.category,
+        "repeat": episode.record.repeat,
         "model": GRADER_MODEL,
         "called_model": called_model,
         "effort": GRADER_EFFORT,
         "attempts": attempts,
-        "arbiter_grade": pick.grade,
-        "band": pick.case.band,
+        "arbiter_kinds": episode.kinds,
+        "expect": tuple(turn.tokens for turn in expect),
+        "expected_kinds": tuple(
+            tuple(kind for kind in KIND_ORDER if kind in turn.kinds) for turn in expect
+        ),
     }
     if isinstance(outcome, Exception):
         # A transport error or timeout that outlasted its retries, or the cap refusing a retry.
         return GraderRecord(
-            **common, status="error", grader_grade=None, fair=None, why=None,
+            **common, status="error", grader_kinds=None, fair=None, why=None,
             error=f"{type(outcome).__name__}: {outcome}",
         )
     verdict, usage = outcome.verdict, outcome.usage
     return GraderRecord(
         **common,
         status=outcome.status,
-        grader_grade=verdict.grade if verdict else None,
+        grader_kinds=verdict.kinds if verdict else None,
         fair=verdict.fair if verdict else None,
         why=verdict.why if verdict else None,
         error=outcome.error,

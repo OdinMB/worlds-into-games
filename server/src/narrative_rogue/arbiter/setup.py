@@ -26,7 +26,7 @@ MAX_FORWARD = 3
 MAX_ITEMS_PER_MEMBER = 2
 
 # A member holding this many unscarred wounds is Lost: assembly refuses a Lost member, and after
-# an encounter `arbiter.harm.members_lost` applies the same count to held plus new wounds.
+# an encounter `arbiter.consequences.members_lost` applies the same count to held plus new wounds.
 WOUNDS_TO_LOSE = 2
 
 

@@ -1,8 +1,8 @@
-"""The blind prose comparison: each pair sets two arms' modal-grade episodes of one scored case side
-by side, every arm pairing of a case once, case by case in seeded order and around again until the
-count is reached; the seed fixes which side is A; the pages never name an arm or a model, and the
-key maps each side back; the owner's filled ratings are tallied per arm, and a rating that names
-no pair or is malformed is refused with a clear message.
+"""The blind prose comparison: each pair sets two arms' modal episodes (`evals.modal`) of one scored
+case side by side, every arm pairing of a case once, case by case in seeded order and around again
+until the count is reached; the seed fixes which side is A; the pages never name an arm or a
+model, and the key maps each side back; the owner's filled ratings are tallied per arm, and a
+rating that names no pair or is malformed is refused with a clear message.
 
 Records are made by hand. Each episode carries a marker in its epilogue naming its call by the
 arm's place in the registry, so a test can tell which episode a page shows without the page ever
@@ -18,7 +18,6 @@ from typing import Any
 
 import pytest
 
-from narrative_rogue.arbiter.episode import Grade
 from narrative_rogue.evals.arms import ARMS
 from narrative_rogue.evals.blind import (
     RATING_COLUMNS,
@@ -31,10 +30,12 @@ from narrative_rogue.evals.fake_episode import write_episode
 from narrative_rogue.evals.fake_model import FAKE_MODEL_NAME
 from narrative_rogue.evals.records import CallRecord
 from tests.arbiter_support import fixture_content
-from tests.evals_support import MIX, SET, SUC, Outcome, call, case
+from tests.evals_support import GOOD, NONE, Kinds, Outcome, call, case, every, expecting
 
 FIRST, SECOND = case("first"), case("second")
 REWORDED = case("first-shuffled", "rewording", twin_of="first")
+# The modal kinds of each arm's calls in `run_records`, and another kind vector one call gives.
+MODAL, OTHER = every(GOOD), (GOOD, NONE, GOOD)
 
 
 def marker_of(arm: str, case_id: str, repeat: int) -> str:
@@ -42,9 +43,10 @@ def marker_of(arm: str, case_id: str, repeat: int) -> str:
     return f"<<{list(ARMS).index(arm)}/{case_id}/{repeat}>>"
 
 
-def episode(of: EvalCase, grade: Grade, marker: str) -> dict[str, Any]:
+def episode(of: EvalCase, kinds: Kinds, marker: str) -> dict[str, Any]:
+    expect = expecting(*([kind] for kind in kinds))
     data = write_episode(
-        build_encounter(of, fixture_content()), (grade, grade), random.Random(marker)
+        build_encounter(of, fixture_content()), expect, random.Random(marker)
     ).model_dump(mode="json")
     data["aftermath"]["epilogue"] = f"The road goes on {marker}."
     return data
@@ -52,25 +54,26 @@ def episode(of: EvalCase, grade: Grade, marker: str) -> dict[str, Any]:
 
 def arm_calls(arm: str, of: EvalCase, *outcomes: Outcome) -> list[CallRecord]:
     """One call of `arm` per outcome on `of`, on the arm's own model; each ok call holds an
-    episode of its grade, marked."""
+    episode ending its turns with its kinds, marked."""
     model = ARMS[arm].model
     records: list[CallRecord] = []
     for repeat, outcome in enumerate(outcomes, start=1):
         record = call(of, outcome, arm=arm, role=ARMS[arm].role, repeat=repeat)
         update: dict[str, Any] = {"model": model, "called_model": model}
-        if isinstance(outcome, Grade):
+        if isinstance(outcome, tuple):
             update["episode"] = episode(of, outcome, marker_of(arm, of.id, repeat))
         records.append(record.model_copy(update=update))
     return records
 
 
 def run_records(arms: Sequence[str], cases: Sequence[EvalCase]) -> list[CallRecord]:
-    """Each arm on each case: two ok calls at the modal grade, one ok call at another, a failure."""
+    """Each arm on each case: two ok calls with the modal kinds, one ok call with others, a
+    failure."""
     return [
         record
         for arm in arms
         for of in cases
-        for record in arm_calls(arm, of, SUC, MIX, SUC, "invalid")
+        for record in arm_calls(arm, of, MODAL, OTHER, MODAL, "invalid")
     ]
 
 
@@ -107,11 +110,12 @@ def test_each_pair_sets_two_arms_modal_episodes_of_one_scored_case_side_by_side(
     made = {(r.arm, r.case, r.repeat): r for r in records}
     for pair in pairs:
         assert pair["a"]["arm"] != pair["b"]["arm"]
-        # A rewording only checks its base's grade; it is never set against another arm.
+        # A rewording only checks its base's kinds; it is never set against another arm.
         assert pair["case"] in {"first", "second"}
         for side in (pair["a"], pair["b"]):
             shown = made[(side["arm"], pair["case"], side["repeat"])]
-            assert (shown.status, shown.grade) == ("ok", SUC)
+            # Only a modal episode is shown.
+            assert (shown.status, shown.kinds) == ("ok", MODAL)
             assert side["model"] == ARMS[side["arm"]].model
     assert len({pairing(pair) for pair in pairs}) == 6
     # The page shows exactly the episodes the key names, and no other.
@@ -143,11 +147,11 @@ def test_the_pairs_go_round_the_cases_until_the_count_and_never_repeat_a_pairing
 
 def test_a_case_without_two_arms_holding_a_modal_episode_gives_no_pair(tmp_path: Path) -> None:
     records = (
-        arm_calls("luna-low", FIRST, SUC, SUC)
-        # A tie leaves luna-high without a modal episode on the first case.
-        + arm_calls("luna-high", FIRST, SUC, MIX)
-        + arm_calls("luna-low", SECOND, MIX)
-        + arm_calls("luna-high", SECOND, SET, SET)
+        arm_calls("luna-low", FIRST, MODAL, MODAL)
+        # A tied turn leaves luna-high without a modal episode on the first case.
+        + arm_calls("luna-high", FIRST, MODAL, OTHER)
+        + arm_calls("luna-low", SECOND, OTHER)
+        + arm_calls("luna-high", SECOND, every(NONE), every(NONE))
     )
     pairs = key_of(export(tmp_path, records, [FIRST, SECOND], pairs=10))
     assert [pair["case"] for pair in pairs] == ["second"]

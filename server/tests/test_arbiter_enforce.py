@@ -1,6 +1,7 @@
 """Making a parsed episode legal for its encounter: invented references are dropped or cleared,
-invalid liabilities and consequences removed, bad pictures fall back, the shape is trimmed, harm
-is clamped last, and the two unrepairable shapes are rejected. Every change is one correction."""
+invalid fired costs and consequence picks removed, bad pictures fall back, the shape is trimmed,
+the consequence rules clamp last, and the two unrepairable shapes are rejected. Every change is
+one correction."""
 
 from typing import Any
 
@@ -9,27 +10,36 @@ import pytest
 from narrative_rogue.arbiter.corrections import Correction
 from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce
-from narrative_rogue.arbiter.episode import Beat, Episode, Grade
+from narrative_rogue.arbiter.episode import Beat, Episode
 from tests.arbiter_support import (
     EpisodeData,
     assemble,
     beat,
+    broker_setup,
     dune_encounter,
     dune_setup,
     episode_data,
     forward,
-    item_lost,
     judged,
     liability,
     make_episode,
-    wound,
+    staged_for,
 )
 
 # Idris (weary, so Spent; carries the blue bead and the iron needle) and Tariq (carries the salt
 # cake; carries the scar rope-hard-hands). The rite is ask-leave-at-sunset and the custom
 # we-pour-the-first-water. Hasna and Nadira stay in the back row. The third rolled variant has a
-# vignette, allowed in turn 3 only.
+# vignette, allowed in turn 3 only. The list: the dune's core entries (among them a bad wound
+# laying sand-in-the-lungs, and day-lost on the caravan), the rest `lulled` from the asks, and
+# the grave `whistler-taken` from the forbids.
 PAIR = dune_encounter()
+# Nadira (carries the brass scales) and Hasna (carries nothing); the broker's core list has an
+# item-lost, `long-road`.
+BROKER = assemble(broker_setup())
+
+LULLED = "singing-dune-lulled"
+SWALLOWED = "singing-dune-sand-swallowed"
+DAY_LOST = "singing-dune-day-lost"
 
 MAIN = "challenge.singing-dune.main"
 VIGNETTE = "vignette.singing-dune-buried-caravan"
@@ -81,6 +91,11 @@ def test_a_legal_episode_comes_back_unchanged() -> None:
         ),
     )
     data["turns"][2]["beats"] = [a_beat("tariq", pictures=[TARIQ, VIGNETTE])]
+    data["judgement"]["turns"] = [
+        judged(LULLED, "idris", fired=[liability("idris", "spent", crosses_forbids=False)]),
+        judged(DAY_LOST, acted=["tariq", "salt-cake"]),
+        judged(SWALLOWED, "tariq", acted=["tariq", "we-pour-the-first-water"]),
+    ]
     episode = Episode.model_validate(data)
     result = enforce(episode, PAIR)
     assert result.episode == episode
@@ -307,11 +322,18 @@ def test_a_debrief_line_for_someone_not_forward_is_dropped() -> None:
     assert corrections == [("invented_reference", "aftermath.debrief[1]")]
 
 
-# --- liabilities and consequences -----------------------------------------------------------------
+# --- what a turn says happened --------------------------------------------------------------------
 
 
-def test_a_fired_liability_the_member_could_not_have_is_removed() -> None:
-    liabilities = [
+def with_turn(turn: dict[str, Any], index: int = 1, spent: tuple[str, ...] = ()) -> EpisodeData:
+    """An episode whose judged turn `index` is `turn`, the others ending with none."""
+    turns = [judged(), judged(), judged()]
+    turns[index] = turn
+    return episode_data(turns, spent=spent)
+
+
+def test_a_fired_cost_the_member_could_not_have_is_dropped() -> None:
+    fired = [
         liability("idris", "spent"),  # weary and forward: Spent
         liability("nadira", "nadira-light-fingers"),  # back row
         liability("idris", "idris-work-song"),
@@ -320,35 +342,108 @@ def test_a_fired_liability_the_member_could_not_have_is_removed() -> None:
         liability("tariq", "spent"),  # not weary
         liability("tariq", "sand-in-the-lungs"),  # a wound Tariq does not hold
     ]
-    episode, corrections = enforced(episode_data(liabilities=liabilities))
-    assert [(f.member, f.source) for f in episode.judgement.fired_liabilities] == [
+    episode, corrections = enforced(with_turn(judged(fired=fired)))
+    assert [(f.member, f.source) for f in episode.judgement.turns[1].fired] == [
         ("idris", "spent"),
         ("idris", "idris-work-song"),
         ("tariq", "rope-hard-hands"),
     ]
     assert corrections == [
-        ("invented_liability", f"judgement.fired_liabilities[{index}]") for index in (1, 3, 5, 6)
+        ("invented_liability", f"judgement.turns[1].fired[{index}]") for index in (1, 3, 5, 6)
     ]
 
 
-def test_an_invalid_consequence_is_removed_before_harm_is_counted() -> None:
-    consequences = [
-        {"kind": "exile", "member": "idris", "card_or_item": "cracked-hands"},  # unknown kind
-        wound("idris", "salt-pan-broker-owed"),  # another challenge's card
-        wound("idris", "blue-bead"),  # an item where a card belongs
-        wound("nadira"),  # back row
-        item_lost("idris", "salt-cake"),  # Tariq carries it
-        item_lost("tariq", "cracked-hands"),  # a card where an item belongs
-        item_lost("tariq", "salt-cake"),
+def test_what_acted_is_credited_as_lights_are() -> None:
+    acted = [
+        "idris",
+        "nadira",  # back row
+        "idris-work-song",  # Idris's own trait, and Idris acted already
+        "singing-dune",  # the challenge is no committed piece
+        "crew",  # nor is the caravan as a whole
+        "salt-cake",
+        "salt-cake",  # named a second time
+        "tariq-quick-feet",  # Tariq's own trait: credited to him
     ]
-    data = episode_data([judged("mixed"), judged("mixed", *consequences), judged("mixed")])
-    episode, corrections = enforced(data)
-    # The one valid harm fits the mixed turn's budget, since the invalid ones used none of it.
-    kept = [(c.kind, c.member, c.card_or_item) for c in episode.judgement.turns[1].consequences]
-    assert kept == [("item-lost", "tariq", "salt-cake")]
+    episode, corrections = enforced(with_turn(judged(acted=acted)))
+    assert episode.judgement.turns[1].acted == ("idris", "salt-cake", "tariq")
+    path = "judgement.turns[1].acted"
     assert corrections == [
-        ("invalid_consequence", f"judgement.turns[1].consequences[{index}]") for index in range(6)
+        ("invented_reference", f"{path}[1]"),
+        ("invented_reference", f"{path}[3]"),
+        ("invented_reference", f"{path}[4]"),
+        ("liability_as_piece", f"{path}[2]"),
+        ("liability_as_piece", f"{path}[7]"),
+        ("shape", f"{path}[6]"),
     ]
+
+
+# --- the consequence a turn ends with -------------------------------------------------------------
+
+# Hasna, holding sand-in-the-lungs, beside Idris.
+HASNA_AND_IDRIS = dune_encounter("hasna", "idris")
+
+
+@pytest.mark.parametrize(
+    ("encounter", "consequence", "target", "spent"),
+    [
+        pytest.param(PAIR, "no-such-entry", None, (), id="unknown-entry"),
+        pytest.param(
+            PAIR, "singing-dune-runner-buried", "idris", (), id="entry-of-a-variant-not-rolled"
+        ),
+        pytest.param(PAIR, "salt-pan-broker-knotted", "idris", (), id="another-challenges-entry"),
+        pytest.param(PAIR, SWALLOWED, None, (), id="member-entry-without-a-target"),
+        pytest.param(PAIR, SWALLOWED, "blue-bead", (), id="item-on-a-member-entry"),
+        pytest.param(PAIR, SWALLOWED, "nadira", (), id="member-in-the-back-row"),
+        pytest.param(PAIR, LULLED, "tariq", (), id="rest-on-a-member-not-spent"),
+        pytest.param(HASNA_AND_IDRIS, SWALLOWED, "hasna", (), id="wound-on-its-cards-holder"),
+        pytest.param(BROKER, "salt-pan-broker-long-road", None, (), id="item-entry-without-one"),
+        pytest.param(BROKER, "salt-pan-broker-long-road", "nadira", (), id="member-on-an-item"),
+        pytest.param(
+            BROKER, "salt-pan-broker-long-road", "salt-cake", (), id="item-nobody-carries"
+        ),
+        pytest.param(
+            BROKER,
+            "salt-pan-broker-long-road",
+            "brass-scales",
+            ("brass-scales",),
+            id="item-spent-on-the-ask",
+        ),
+    ],
+)
+def test_a_pick_its_encounter_does_not_allow_is_cleared_with_its_target(
+    encounter: Encounter, consequence: str, target: str | None, spent: tuple[str, ...]
+) -> None:
+    data = staged_for(with_turn(judged(consequence, target), spent=spent), encounter)
+    episode, corrections = enforced(data, encounter)
+    turn = episode.judgement.turns[1]
+    assert (turn.consequence, turn.target) == (None, None)
+    assert corrections == [("invalid_consequence", "judgement.turns[1].consequence")]
+
+
+@pytest.mark.parametrize(
+    ("consequence", "kept"),
+    [
+        pytest.param(DAY_LOST, DAY_LOST, id="on-a-caravan-entry"),
+        pytest.param(None, None, id="beside-no-pick"),
+    ],
+)
+def test_a_stray_target_is_cleared_and_the_pick_kept(
+    consequence: str | None, kept: str | None
+) -> None:
+    episode, corrections = enforced(with_turn(judged(consequence, "idris")))
+    turn = episode.judgement.turns[1]
+    assert (turn.consequence, turn.target) == (kept, None)
+    assert corrections == [("shape", "judgement.turns[1].target")]
+
+
+def test_a_spent_after_a_rest_is_dropped_on_the_way_through() -> None:
+    # The rule itself is the consequence rules' (`test_arbiter_consequences.py`); enforce hands
+    # them the episode and returns their corrections after its own.
+    spent = liability("idris", "spent", crosses_forbids=False)
+    data = episode_data([judged(LULLED, "idris"), judged(fired=[spent]), judged()])
+    episode, corrections = enforced(data)
+    assert episode.judgement.turns[1].fired == ()
+    assert corrections == [("invented_liability", "judgement.turns[1].fired[0]")]
 
 
 # --- items spent on the ask -----------------------------------------------------------------------
@@ -383,32 +478,15 @@ def test_an_item_carried_by_someone_who_stayed_back_cannot_be_spent() -> None:
     assert found(result.corrections) == [("invented_reference", "judgement.spent_on_ask[1]")]
 
 
-def test_items_spent_on_the_ask_are_no_harm_and_leave_a_success_as_it_was() -> None:
-    # Every carried item spent, more than even a setback's budget, in turns that allow no harm.
+def test_items_spent_on_the_ask_leave_the_episode_as_it_was() -> None:
+    # Every carried item spent, and every turn ending with a good consequence.
     episode = make_episode(
-        [judged("success"), judged("success"), judged("success")],
-        grade="success",
+        [judged(LULLED, "idris"), judged("singing-dune-name-carried"), judged()],
         spent=["blue-bead", "iron-needle", "salt-cake"],
     )
     result = enforce(episode, PAIR)
     assert result.corrections == ()
     assert result.episode == episode
-    assert result.episode.judgement.grade is Grade.success
-
-
-def test_an_item_spent_on_the_ask_and_also_lost_as_harm_takes_no_harm_step() -> None:
-    # The salt cake is spent, so its loss is no harm; the mixed turn's one step goes to the wound.
-    lost, hurt = item_lost("tariq", "salt-cake"), wound("idris", "cracked-hands")
-    episode = make_episode(
-        [judged("mixed"), judged("mixed", lost, hurt), judged("mixed")], spent=["salt-cake"]
-    )
-    result = enforce(episode, PAIR)
-    kept = result.episode.judgement.turns[1].consequences
-    assert [(c.kind, c.card_or_item) for c in kept] == [("wound", "cracked-hands")]
-    assert found(result.corrections) == [
-        ("invalid_consequence", "judgement.turns[1].consequences[0]")
-    ]
-    assert result.episode.judgement.spent_on_ask == ("salt-cake",)
 
 
 # --- pictures -------------------------------------------------------------------------------------
@@ -509,26 +587,32 @@ def test_a_members_second_debrief_line_is_dropped() -> None:
     assert corrections == [("shape", "aftermath.debrief[2]")]
 
 
-# --- harm, after the reference checks -------------------------------------------------------------
+# --- the consequence rules, after the reference checks --------------------------------------------
 
 
-def test_harm_is_clamped_after_enforces_own_corrections() -> None:
+def test_the_consequence_rules_clamp_after_enforces_own_corrections() -> None:
     data = episode_data(
         [
-            judged("success", wound("nadira"), item_lost("idris", "blue-bead")),
-            judged("mixed"),
-            judged("mixed"),
+            judged(SWALLOWED, "nadira"),
+            # Idris has no quick feet to cross with, so the grave pick is left without a cause.
+            judged(
+                "singing-dune-whistler-taken",
+                "idris",
+                fired=[liability("idris", "tariq-quick-feet")],
+            ),
+            judged(),
         ]
     )
     data["turns"][0]["beats"].append(a_beat("a-stranger"))
     result = enforce(Episode.model_validate(data), PAIR)
-    assert result.episode.judgement.turns[0].consequences == ()
-    # enforce's corrections first, in the order it made them, then harm's.
+    assert [turn.consequence for turn in result.episode.judgement.turns] == [None, None, None]
+    # enforce's corrections first, in the order it made them, then the consequence rules'.
     assert [(c.kind, c.where) for c in result.corrections] == [
-        ("invalid_consequence", "judgement.turns[0].consequences[0]"),
+        ("invalid_consequence", "judgement.turns[0].consequence"),
+        ("invented_liability", "judgement.turns[1].fired[0]"),
         ("invented_reference", "turns[0].beats[1]"),
-        # harm reads the episode enforce handed it, where the loss is now the first harm.
-        ("harm_over_budget", "judgement.turns[0].consequences[0]"),
+        # The rules read the episode enforce handed them, where the fired cost is gone.
+        ("grave_without_cause", "judgement.turns[1].consequence"),
     ]
 
 
@@ -543,7 +627,7 @@ def test_an_episode_without_exactly_three_turns_is_rejected(
     judged_turns: int, narrated_turns: int
 ) -> None:
     data = episode_data()
-    data["judgement"]["turns"] = [judged("mixed")] * judged_turns
+    data["judgement"]["turns"] = [judged()] * judged_turns
     data["turns"] = [{"title": "A turn", "beats": [beat()]}] * narrated_turns
     with pytest.raises(EpisodeRejected, match="3 turns"):
         enforce(Episode.model_validate(data), PAIR)

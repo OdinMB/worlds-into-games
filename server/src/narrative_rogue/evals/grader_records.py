@@ -2,23 +2,26 @@
 it, one record per line, and the verdicts the owner should look at.
 
 A record is a measured call (`evals.measured`) on the episode it graded (arm, case, repeat), with
-the grader's own model and effort. It adds the arbiter's grade and the case's band, and how the
-grader call ended: `ok` with the grader's own grade, whether it calls the arbiter's verdict fair,
-and why; or `refusal`, `invalid` (unparseable), `truncated` or `error` (a transport error or
-timeout that outlasted its retries). Every grader call that reached the model records its tokens
-and cost, failed ones included; a cost of None means it went unreported, never that it was free.
-The file is written and read with `evals.measured`'s `append_record` and `read_records`.
+the grader's own model and effort. It adds the kinds of the arbiter's three picks, and the case's
+expectation, both as written (the tokens per turn) and as the kinds each turn accepts (the named
+kinds with each named entry's severity), so a record can be judged without the case. Then how the
+grader call ended: `ok` with the kind the grader would pick on each turn, whether it calls the
+arbiter's picks fair, and why; `invalid` for a verdict that did not give one kind per turn (kept
+as given) or did not parse; or `refusal`, `truncated` or `error` (a transport error or timeout that
+outlasted its retries). Every grader call that reached the model records its tokens and cost,
+failed ones included; a cost of None means it went unreported, never that it was free. The file is
+written and read with `evals.measured`'s `append_record` and `read_records`.
 
-A verdict disagrees when the grader's grade is outside the case's band, when it calls the
-arbiter's verdict unfair, or when its grade differs from the arbiter's.
+A verdict disagrees when one of the grader's kinds is not among those its turn's expectation
+accepts, when it calls the arbiter's picks unfair, or when its kinds differ from the arbiter's.
 """
 
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Literal
 
-from narrative_rogue.arbiter.episode import Grade
 from narrative_rogue.evals.measured import MeasuredCall
+from narrative_rogue.evals.picks import PickKind
 
 __all__ = [
     "GRADER_FILE",
@@ -34,22 +37,28 @@ GRADER_FILE = "grader.jsonl"
 
 GraderStatus = Literal["ok", "refusal", "invalid", "truncated", "error"]
 
+# What one turn's expectation holds: its tokens as written, or the kinds it accepts.
+_Tokens = tuple[str, ...]
+_Kinds = tuple[PickKind, ...]
+
 
 class GraderRecord(MeasuredCall):
     """One graded episode. `model` is the grader's model, `called_model` the one actually called
-    (the fake in a dry run)."""
+    (the fake in a dry run). `expect` is the case's expectation as written, turn by turn, and
+    `expected_kinds` the kinds each turn accepts, worst first."""
 
     status: GraderStatus
-    arbiter_grade: Grade
-    band: tuple[Grade, Grade]
-    grader_grade: Grade | None
+    arbiter_kinds: tuple[PickKind, PickKind, PickKind]
+    expect: tuple[_Tokens, _Tokens, _Tokens]
+    expected_kinds: tuple[_Kinds, _Kinds, _Kinds]
+    grader_kinds: tuple[PickKind, ...] | None
     fair: bool | None
     why: str | None
 
 
 # --- disagreements --------------------------------------------------------------------------------
 
-DisagreementReason = Literal["outside band", "unfair", "differs from arbiter"]
+DisagreementReason = Literal["outside expectation", "unfair", "differs from arbiter"]
 
 
 @dataclass(frozen=True)
@@ -61,23 +70,25 @@ class Disagreement:
 
 
 def _reasons(record: GraderRecord) -> tuple[DisagreementReason, ...]:
-    grade = record.grader_grade
-    if record.status != "ok" or grade is None:
+    kinds = record.grader_kinds
+    if record.status != "ok" or kinds is None:
         return ()
-    low, high = record.band
     reasons: list[DisagreementReason] = []
-    if not low.ordinal <= grade.ordinal <= high.ordinal:
-        reasons.append("outside band")
+    if any(
+        kind not in accepted for kind, accepted in zip(kinds, record.expected_kinds, strict=True)
+    ):
+        reasons.append("outside expectation")
     if record.fair is False:
         reasons.append("unfair")
-    if grade != record.arbiter_grade:
+    if kinds != record.arbiter_kinds:
         reasons.append("differs from arbiter")
     return tuple(reasons)
 
 
 def disagreements_in(records: Iterable[GraderRecord]) -> list[Disagreement]:
-    """The graded episodes where the grader disagrees with the band or the arbiter, in order. A
-    grader call that failed gave no verdict to disagree with."""
+    """The graded episodes where the grader disagrees with the expectation or the arbiter, in
+    order. A grader call that failed, or gave no kind per turn, gave no verdict to disagree
+    with."""
     return [
         Disagreement(record=record, reasons=reasons)
         for record in records

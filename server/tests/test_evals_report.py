@@ -1,24 +1,42 @@
-"""The run's summary.md: beside the gate table, every cost figure the owner needs to judge spend
-(the prices used, each arm's actual spend beside its pre-run projection, the mean per encounter,
-per game run and per full run, the grader's spend, the total, the calls with unreported cost),
-and, when the budget cap stopped the run, where it stopped and what had been spent.
+"""The run's summary.md: beside the gate table, each case's expectation turn by turn, its modal
+kinds and how many of its calls were accepted on every turn, the cases a failing arm missed, the
+grader's disagreements in kinds, and every cost figure the owner needs to judge spend (the prices
+used, each arm's actual spend beside its pre-run projection, the mean per encounter, per game run
+and per full run, the grader's spend, the total, the calls with unreported cost), and, when the
+budget cap stopped the run, where it stopped and what had been spent.
 
-The assertions look for numbers on one line, never for wording."""
+The assertions look for figures, ids and kinds on one line, never for wording."""
 
 import math
+import re
+from collections.abc import Sequence
 from pathlib import Path
 
-from narrative_rogue.arbiter.episode import Grade
 from narrative_rogue.engine.cost import COST_PER_MILLION
 from narrative_rogue.evals.arms import ARMS
+from narrative_rogue.evals.cases import EvalCase
 from narrative_rogue.evals.cost import CostLine, CostProjection
 from narrative_rogue.evals.gate_table import gate_table
 from narrative_rogue.evals.grader import GRADER_EFFORT, GRADER_MODEL
 from narrative_rogue.evals.grader_records import GraderRecord
+from narrative_rogue.evals.records import CallRecord
 from narrative_rogue.evals.report import write_summary
 from narrative_rogue.evals.results import RunOutcome, read_meta, record_outcome, write_meta
 from narrative_rogue.evals.scoring import GAME_RUN_ENCOUNTERS, score_run
-from tests.evals_support import CLEAN_CASES, MIX, SET, SUC, clean_run, has_line
+from tests.evals_support import (
+    CLEAN_CASES,
+    EVERY_GOOD,
+    GOOD,
+    GRAVE,
+    NONE,
+    Kinds,
+    case,
+    clean_run,
+    every,
+    expecting,
+    has_line,
+    repeats,
+)
 
 CAP = 1.25
 # A full bake-off's calls per arm, as the run's meta.json records them.
@@ -29,13 +47,70 @@ def projected(name: str, model: str, total: float) -> CostLine:
     return CostLine(name, model, True, 10, 5000.0, 2200.0, "assumed", total / 10, total)
 
 
-def graded(cost: float, grader_grade: Grade, case: str = "anchor") -> GraderRecord:
+def graded(cost: float, grader_kinds: Kinds, case: str = "anchor") -> GraderRecord:
     return GraderRecord(
         arm="luna-low", role="candidate", case=case, category="anchor", repeat=1,
         model=GRADER_MODEL, called_model=GRADER_MODEL, effort=GRADER_EFFORT, status="ok",
-        attempts=1, arbiter_grade=SUC, band=(MIX, SUC), grader_grade=grader_grade, fair=True,
+        attempts=1, arbiter_kinds=every(GOOD), expect=(("good",), ("good",), ("good",)),
+        expected_kinds=((GOOD,), (GOOD,), (GOOD,)), grader_kinds=grader_kinds, fair=True,
         why="Fits the facts.", error=None, tokens=None, cost_usd=cost,
     )
+
+
+def lines_holding(text: str, *, words: Sequence[str], numbers: Sequence[float]) -> int:
+    """How many lines of `text` hold every word and every number (`has_line`, counted)."""
+    return sum(
+        has_line(line, words=words, numbers=numbers) for line in text.splitlines()
+    )
+
+
+def summary_of(run_dir: Path, records: Sequence[CallRecord], cases: Sequence[EvalCase]) -> str:
+    """The summary of a dry run of luna-low over `cases`, written into `run_dir`."""
+    scores = score_run(records, cases, full_run_calls=FULL_RUN)
+    write_meta(
+        run_dir, dry_run=True, arms=[ARMS["luna-low"]], grader_model=None,
+        prompt_version="v1", content_hash="c", cases_hash="k", arguments={},
+        full_run_calls_per_arm=FULL_RUN,
+        projection=CostProjection(arms=(), grader=None, total_usd=0.0),
+    )
+    path = write_summary(run_dir, scores, gate_table(scores), meta=read_meta(run_dir))
+    return path.read_text(encoding="utf-8")
+
+
+def test_the_summary_shows_each_cases_expectation_modal_kinds_and_accepted_calls(
+    tmp_path: Path,
+) -> None:
+    hit = case("a-hit")
+    missed = case("a-miss", "strange", expecting(["bad", "none"], ["bad"], ["bad", "none"]))
+    steady = case("all-steady", "strange")
+    records = (
+        # Two of three calls good on every turn; turn 2 agrees on two calls in three.
+        repeats(hit, every(GOOD), every(GOOD), (GOOD, NONE, GOOD))
+        + repeats(missed, every(GOOD), every(GOOD), "invalid")
+        + repeats(steady, every(GOOD), every(GOOD), every(GOOD))
+    )
+
+    text = summary_of(tmp_path, records, [hit, missed, steady])
+
+    # Each case's row: its expectation and its modal kinds turn by turn, its calls accepted on
+    # every turn over those answered, and each turn's agreement.
+    assert lines_holding(text, words=["a-hit", "good"], numbers=[2, 3, 100, 67]) == 1
+    assert lines_holding(text, words=["a-miss", "bad", "none", "good"], numbers=[0, 3, 67]) == 1
+    assert lines_holding(text, words=["all-steady", "good"], numbers=[3, 3, 100]) == 1
+    # The arm fails gates 1 and 2, so the case it missed is listed again with its figures, and
+    # the cases it hit are not.
+    assert lines_holding(text, words=["a-miss", "bad", "good"], numbers=[0, 3]) == 2
+    assert lines_holding(text, words=["a-hit", "good"], numbers=[2, 3]) == 1
+    # Gate 2's detail counts the steady cases for the owner setting the bar: one of three.
+    (consistency,) = [line for line in text.splitlines() if re.search(r"\b2 consistency \(", line)]
+    assert has_line(consistency, numbers=[1, 3])
+
+
+def test_a_tied_turn_shows_every_tied_kind(tmp_path: Path) -> None:
+    tied = case("a-tie", "anchor", EVERY_GOOD)
+    records = repeats(tied, every(GOOD), (GOOD, NONE, GOOD))
+    text = summary_of(tmp_path, records, [tied])
+    assert lines_holding(text, words=["a-tie", "none", "good"], numbers=[1, 2, 50]) >= 1
 
 
 def test_the_summary_sets_each_arms_spend_beside_its_projection_and_says_where_the_cap_stopped(
@@ -70,7 +145,7 @@ def test_the_summary_sets_each_arms_spend_beside_its_projection_and_says_where_t
             stopped_before=31, grader_planned=6, grader_graded=2, grader_stopped_before=3,
         ),
     )
-    grading = [graded(0.12, SUC), graded(0.08, SET, case="weak-plain")]
+    grading = [graded(0.12, every(GOOD)), graded(0.08, (GOOD, GRAVE, GOOD), case="weak-plain")]
 
     path = write_summary(
         tmp_path, scores, gate_table(scores), meta=read_meta(tmp_path), grading=grading
@@ -98,5 +173,5 @@ def test_the_summary_sets_each_arms_spend_beside_its_projection_and_says_where_t
     # Where the cap stopped the arbiter and the grader, and what had been spent and held.
     assert has_line(text, numbers=[CAP, 31, 40, 0.98, 0.123])
     assert has_line(text, numbers=[CAP, 3, 6, 0.98, 0.123])
-    # The grader's disagreement with the band is listed with its case.
-    assert has_line(text, words=["luna-low", "weak-plain", "setback"])
+    # The grader's disagreement with the expectation is listed with its case and its kinds.
+    assert has_line(text, words=["luna-low", "weak-plain", "grave"])

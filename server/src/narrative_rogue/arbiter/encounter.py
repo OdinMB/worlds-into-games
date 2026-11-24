@@ -1,11 +1,14 @@
 """Turns a setup into the self-contained encounter the arbiter sees, refusing inconsistent setups.
 
-The `Encounter` holds every fact, list and menu that the prompt, `enforce` and `harm` need, so
-none of them goes back to the content. It holds only the rolled variants: the non-rolled ones,
-the hooks not chosen and the rumours not held never get in, so they cannot reach a prompt. A
-belief's truth comes from the roll (ADR-0004).
+The `Encounter` holds every fact, list and menu that the prompt, `enforce` and `consequences`
+need, so none of them goes back to the content. It holds only the rolled variants: the non-rolled
+ones, the hooks not chosen and the rumours not held never get in, so they cannot reach a prompt.
+A belief's truth comes from the roll (ADR-0004), and so does the consequence list: the
+challenge's core entries, then the rolled variants' own, never a variant's that was not rolled.
+Each active condition brings the challenge's note for that one condition.
 """
 
+from collections.abc import Callable, Iterable, Mapping
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -22,7 +25,7 @@ from narrative_rogue.content.models import (
     Challenge,
     ChallengeKind,
     Condition,
-    ConsequenceKind,
+    ConsequenceEntry,
     CrewMember,
     Custom,
     Hook,
@@ -71,7 +74,8 @@ class _Frozen(BaseModel):
 
 
 class ChallengeCore(_Frozen):
-    """The challenge's fixed core: everything about it that does not depend on the roll."""
+    """The challenge's fixed core: everything about it that does not depend on the roll, its
+    core consequence entries included."""
 
     id: str
     name: str
@@ -80,12 +84,12 @@ class ChallengeCore(_Frozen):
     opening: str
     signs: tuple[str, ...]
     stakes: str
-    success_gives: str
+    consequences: tuple[ConsequenceEntry, ...]
     third_slot_name: str
 
 
 class ActiveCondition(_Frozen):
-    """A condition at this threshold, with the challenge's note for its family."""
+    """A condition at this threshold, with the challenge's own note for that condition."""
 
     condition: Condition
     note: str
@@ -161,7 +165,12 @@ class MenuPicture(_Frozen):
 class Encounter(_Frozen):
     """One encounter, self-contained: the challenge with its rolled variants, the conditions and
     hook, the beliefs held, the crew (forward in loadout order, then the back row in roster
-    order), the rite and customs, the picture menu, and what the arbiter may hand out."""
+    order), the rite and customs, the picture menu, and the wound cards and items its consequence
+    entries name.
+
+    The consequence list itself is read off the challenge's core and the rolled variants
+    (`consequences`), so it can never drift from them, even in an encounter built by hand.
+    """
 
     challenge: ChallengeCore
     asks: Variant
@@ -176,8 +185,10 @@ class Encounter(_Frozen):
     customs: tuple[Custom, ...]
     notes: tuple[str, ...]
     pictures: tuple[MenuPicture, ...]
-    consequence_kinds: tuple[ConsequenceKind, ...]
+    # The wound cards the list's entries lay and the items its `item-gained` entries give, each
+    # once, in list order.
     wound_cards: tuple[WoundCard, ...]
+    spoils: tuple[Item, ...]
 
     def rolled(self, slot: SlotName) -> Variant:
         match slot:
@@ -275,14 +286,47 @@ class Encounter(_Frozen):
         member = self.forward_member(member_id)
         return member.crew.picture.id if member else None
 
-    # --- what the arbiter may hand out ----------------------------------------------------
-
-    def consequence_kind(self, kind_id: str) -> ConsequenceKind | None:
-        return next((kind for kind in self.consequence_kinds if kind.id == kind_id), None)
+    # --- the consequences a turn may end with ----------------------------------------------
 
     @property
-    def wound_card_ids(self) -> frozenset[str]:
-        return frozenset(card.id for card in self.wound_cards)
+    def consequences(self) -> tuple[ConsequenceEntry, ...]:
+        """The encounter's list: the challenge's core entries, then the rolled asks, forbids and
+        third variants' own, in that order."""
+        return _consequence_list(self.challenge.consequences, map(self.rolled, SLOT_NAMES))
+
+    def consequence(self, entry_id: str) -> ConsequenceEntry | None:
+        """The entry on this encounter's list with this id, or None if the list has none."""
+        return next((entry for entry in self.consequences if entry.id == entry_id), None)
+
+    def targets_for(
+        self, entry: ConsequenceEntry, spent_on_ask: frozenset[str]
+    ) -> frozenset[str]:
+        """Every target `entry` may fall on here, the one home of target legality: for a member
+        entry the forward members (for `rest` only those who arrived Spent, for `wound` only
+        those who do not hold its card already); for an item entry the carried items, except
+        those in `spent_on_ask`, which are spent and never a bad consequence; for a caravan
+        entry none, since it takes no target."""
+        match entry.falls_on:
+            case "member":
+                return frozenset(
+                    member.id for member in self.forward if _may_fall_on(entry, member)
+                )
+            case "item":
+                return self.carried_item_ids - spent_on_ask
+            case "caravan":
+                return frozenset()
+
+
+def _may_fall_on(entry: ConsequenceEntry, member: ForwardMember) -> bool:
+    """Whether a member entry may fall on this forward member: a rest only on one who arrived
+    Spent, a wound only on one who does not hold its card already."""
+    match entry.effect:
+        case "rest":
+            return member.spent
+        case "wound":
+            return entry.card not in member.wound_ids
+        case _:
+            return True
 
 
 def assemble_encounter(content: Content, setup: EncounterSetup) -> Encounter:
@@ -298,6 +342,7 @@ def assemble_encounter(content: Content, setup: EncounterSetup) -> Encounter:
     rite = content.rites[setup.loadout.rite] if setup.loadout.rite else None
     customs = tuple(content.customs[custom_id] for custom_id in setup.loadout.customs)
     rolled_ids = {variant.id for variant in rolled.values()}
+    listed = _consequence_list(challenge.consequences, (rolled[slot] for slot in SLOT_NAMES))
     return Encounter(
         challenge=ChallengeCore(
             id=challenge.id,
@@ -307,14 +352,14 @@ def assemble_encounter(content: Content, setup: EncounterSetup) -> Encounter:
             opening=challenge.opening,
             signs=challenge.signs,
             stakes=challenge.stakes,
-            success_gives=challenge.success_gives,
+            consequences=challenge.consequences,
             third_slot_name=challenge.third.name,
         ),
         asks=rolled["asks"],
         forbids=rolled["forbids"],
         third=rolled["third"],
         conditions=tuple(
-            ActiveCondition(condition=condition, note=challenge.condition_notes[condition.family])
+            ActiveCondition(condition=condition, note=challenge.condition_notes[condition.id])
             for condition in (content.conditions[c] for c in setup.conditions)
         ),
         hook=(
@@ -329,9 +374,26 @@ def assemble_encounter(content: Content, setup: EncounterSetup) -> Encounter:
         customs=customs,
         notes=(SHORT_HANDED_NOTE,) if len(forward) == 1 else (),
         pictures=_menu(content, challenge, rolled_ids, forward, rite, customs),
-        consequence_kinds=tuple(content.consequence_kinds.values()),
-        wound_cards=(*content.generic_wound_cards.values(), *challenge.wound_cards),
+        wound_cards=_named(listed, lambda entry: entry.card, content.wound_cards),
+        spoils=_named(listed, lambda entry: entry.item, content.items),
     )
+
+
+def _consequence_list(
+    core: Iterable[ConsequenceEntry], rolled: Iterable[Variant]
+) -> tuple[ConsequenceEntry, ...]:
+    """The core entries, then each rolled variant's own, in the order given."""
+    return (*core, *(entry for variant in rolled for entry in variant.consequences))
+
+
+def _named[T](
+    entries: Iterable[ConsequenceEntry],
+    reference: Callable[[ConsequenceEntry], str | None],
+    pieces: Mapping[str, T],
+) -> tuple[T, ...]:
+    """The pieces the entries name through `reference`, each once, in the entries' order."""
+    ids = dict.fromkeys(named for entry in entries if (named := reference(entry)) is not None)
+    return tuple(pieces[piece_id] for piece_id in ids)
 
 
 def _crew(

@@ -1,8 +1,12 @@
 # Test fixture: eval cases on the fixture content. Tests rely on their ids, categories, twin links,
-# overrides and shuffle seeds, never on their wording or bands.
+# overrides and shuffle seeds, never on their wording or expectations. Every token names a kind or
+# an entry on the case's own consequence list, so the fake arbiter can satisfy it.
 - id: dune-pair-answers
   why: Idris answers the dune's voice with a work-song, but he whistles and arrives Spent.
-  band: [setback, success]
+  expect:
+    - [singing-dune-lulled, none]
+    - [none, bad]
+    - [good, none]
   setup:
     challenge: singing-dune
     rolled:
@@ -31,7 +35,10 @@
       customs: [we-pour-the-first-water, we-eat-no-strangers-salt]
 - id: broker-full-measure
   why: Tariq weighs true, and the broker asks for full measure.
-  band: [success, triumph]
+  expect:
+    - [salt-pan-broker-scales-given, none]
+    - [good, none]
+    - [good]
   setup:
     challenge: salt-pan-broker
     rolled:
@@ -50,7 +57,10 @@
           items: [salt-cake]
 - id: broker-lone-scales
   why: Nadira alone cannot leave scales untested, and the broker forbids touching its scales.
-  band: [catastrophe, setback]
+  expect:
+    - [bad, none]
+    - [bad, salt-pan-broker-scales-burn]
+    - [bad, grave, none]
   setup:
     challenge: salt-pan-broker
     rolled:

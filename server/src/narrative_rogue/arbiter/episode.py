@@ -1,5 +1,9 @@
 """The bound output schema of the arbiter's one call, and reading its JSON as it streams.
 
+A turn is one of the encounter's three steps (the owner's word): what happened in it, the costs
+that fired, where the ask stands, and the one consequence from the encounter's list it ends with,
+or none. There is no grade.
+
 The schema is static (ADR-0001): ids are plain strings, and `enforce` checks every id and count
 against the encounter. Both providers' structured-output limits shape it:
 
@@ -23,14 +27,11 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, WithJsonSche
 
 __all__ = [
     "Aftermath",
+    "Ask",
     "Beat",
-    "Cause",
-    "Consequence",
     "DebriefLine",
     "Episode",
     "FiredLiability",
-    "Grade",
-    "GradeValue",
     "Judgement",
     "PieceEffect",
     "PieceJudgement",
@@ -40,18 +41,12 @@ __all__ = [
 ]
 
 
-class Grade(StrEnum):
-    # The five-grade scale, worst first; the declaration order is the scale.
-    catastrophe = "catastrophe"
-    setback = "setback"
-    mixed = "mixed"
-    success = "success"
-    triumph = "triumph"
-
-    @property
-    def ordinal(self) -> int:
-        """0 for catastrophe up to 4 for triumph: the scale's levels, one apart."""
-        return list(Grade).index(self)
+class Ask(StrEnum):
+    # Where what the threshold asks stands at the end of a turn. `partly` follows the bake-off
+    # grader's reading: some of its parts were done by a committed piece, and others were not.
+    met = "met"
+    partly = "partly"
+    unmet = "unmet"
 
 
 class PieceEffect(StrEnum):
@@ -68,10 +63,10 @@ def _lowercase(value: object) -> object:
 
 # Enum fields are inlined as {"type": "string", "enum": [...]} rather than a $ref to a $defs
 # entry: Anthropic's transform keeps only the $ref and drops a field's description beside it.
-GradeValue = Annotated[
-    Grade,
+AskValue = Annotated[
+    Ask,
     BeforeValidator(_lowercase),
-    WithJsonSchema({"type": "string", "enum": [grade.value for grade in Grade]}),
+    WithJsonSchema({"type": "string", "enum": [ask.value for ask in Ask]}),
 ]
 EffectValue = Annotated[
     PieceEffect,
@@ -81,8 +76,9 @@ EffectValue = Annotated[
 
 
 # Every bound model forbids extra keys (additionalProperties: false) and is immutable; `enforce`
-# and `harm` build repaired copies. Fields with a nested model as their type carry no description:
-# Anthropic drops a description beside a $ref, so the nested class's docstring says it instead.
+# and `consequences` build repaired copies. Fields with a nested model as their type carry no
+# description: Anthropic drops a description beside a $ref, so the nested class's docstring says it
+# instead.
 class _Bound(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -96,7 +92,7 @@ class PieceJudgement(_Bound):
     piece: str = Field(description="The piece's id, exactly as the encounter gives it.")
     effect: EffectValue = Field(
         description=(
-            "decisive: the outcome turned on it. helps or hinders: it pushed the outcome one "
+            "decisive: the encounter turned on it. helps or hinders: it pushed the outcome one "
             "way. neutral: it made no difference. backfires: it worked against the crew."
         )
     )
@@ -116,54 +112,50 @@ class FiredLiability(_Bound):
     crosses_forbids: bool = Field(
         description=(
             "true only if this cost made the member break what the challenge forbids. Only such "
-            "a cost can cause a catastrophe."
+            "a cost can bring a grave consequence."
         )
     )
     reason: str = Field(description="One sentence on how it fired here.")
 
 
-class Cause(_Bound):
-    """The fired liability that caused a catastrophe: the member and source of an entry in
-    fired_liabilities whose crosses_forbids is true."""
-
-    member: str = Field(description="The member of that fired liability.")
-    source: str = Field(description="The source of that fired liability.")
-
-
-# One id field for what the harm names keeps the union-typed fields few; the kind says whether
-# it is a wound card or an item.
-class Consequence(_Bound):
-    """One harm to a forward member."""
-
-    kind: str = Field(description="A consequence kind id from the encounter's list.")
-    member: str = Field(description="The forward member who takes the harm.")
-    card_or_item: str = Field(
-        description=(
-            "For a kind that takes a wound card: a wound card id from the encounter's list. For "
-            "a kind that takes an item: the id of an item this member carries."
-        )
-    )
-
-
+# The facts come before the pick, so the model decides the consequence from them.
 class TurnJudgement(_Bound):
-    """Your verdict on one turn."""
+    """Your verdict on one turn: what happened, then the one consequence it ends with, or none."""
 
-    outcome: GradeValue = Field(
-        description=(
-            "How this turn went for the crew. catastrophe only when a fired liability that "
-            "crosses the forbids line caused it."
-        )
-    )
     summary: str = Field(description="One or two sentences on what happens in this turn and why.")
-    cause: Cause | None = Field(
-        description="For a catastrophe: the fired liability that caused it. null otherwise."
-    )
-    consequences: tuple[Consequence, ...] = Field(
+    acted: tuple[str, ...] = Field(
         description=(
-            "The harm this turn does, within its harm budget: none for success or triumph, at "
-            "most 1 step for mixed, at most 2 for setback. Empty if none."
+            "The ids of the committed pieces that act in this turn: forward members, the items "
+            "they carry, the rite, the customs. Never the challenge or `crew`. Empty if none."
         )
     )
+    fired: tuple[FiredLiability, ...] = Field(
+        description=(
+            "Every cost that fires in this turn: a forward member's trait cost, a wound they "
+            "hold, or `spent` for a member who arrived Spent. Empty if none fired."
+        )
+    )
+    ask: AskValue = Field(
+        description=(
+            "Where what the threshold asks stands at the end of this turn. met: a committed "
+            "piece has done all of it. partly: a piece has done some of its parts, and others "
+            "are not done. unmet: none of it is done."
+        )
+    )
+    consequence: str | None = Field(
+        description=(
+            "The id of the one consequence from the encounter's list that this turn's facts "
+            "earn. null for none."
+        )
+    )
+    target: str | None = Field(
+        description=(
+            "What the consequence falls on: a forward member's id for one that falls on a "
+            "member, the id of a carried item for one that falls on an item. null for one that "
+            "falls on the caravan, and when no consequence is picked."
+        )
+    )
+    reason: str = Field(description="One line on why this consequence, or why none.")
 
 
 class Judgement(_Bound):
@@ -180,19 +172,12 @@ class Judgement(_Bound):
         description=(
             "The ids of carried items that forward members handed over or used up to meet what "
             "the threshold asks: a gift, a toll, water poured. They leave the crew's loadout but "
-            "are no harm: never list one as a consequence. Empty if none."
-        )
-    )
-    fired_liabilities: tuple[FiredLiability, ...] = Field(
-        description=(
-            "Every cost that fired: a forward member's trait cost, a wound they hold, or `spent` "
-            "for a member who arrived Spent. Empty if none fired."
+            "are spent, not lost: never a consequence's target. Empty if none."
         )
     )
     turns: tuple[TurnJudgement, ...] = Field(
         description="Exactly 3 entries, one per turn, in order."
     )
-    grade: GradeValue = Field(description="The overall result of the encounter for the crew.")
     deciding: tuple[str, ...] = Field(
         description=(
             "Up to 3 short lines for the reveal page, each naming something that decided the "
@@ -245,7 +230,9 @@ class Beat(_Bound):
 class Turn(_Bound):
     """One turn of the story, telling the judgement's turn of the same number."""
 
-    title: str = Field(description="A short chapter title. Never name a grade.")
+    title: str = Field(
+        description="A short chapter title. It never names a consequence's kind."
+    )
     beats: tuple[Beat, ...] = Field(description="1 to 5 beats, in the order they happen.")
 
 

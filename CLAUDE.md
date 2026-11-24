@@ -51,9 +51,9 @@ run, paid runs, scoring): `.context/development.md`.
 - A price in `COST_PER_MILLION` comes only from the provider's official pricing page, with its
   source and the date checked; a model without one is refused for any paid bake-off run.
 - Server packages: `api/` (FastAPI), `engine/` (LLM calls), `arbiter/` (encounter resolution:
-  prompts, episode schema, validation, harm caps), `content/` (loading the fixed YAML game
+  prompts, episode schema, validation, consequence caps), `content/` (loading the fixed YAML game
   content), `evals/` (the judging harness).
-- The server, not the arbiter, enforces harm caps and decides who is lost.
+- The server, not the arbiter, enforces the consequence caps and decides who is lost.
 - Logging is Loguru with `{}` placeholders (`.context/python-logging.md`).
 
 ## Deeper context

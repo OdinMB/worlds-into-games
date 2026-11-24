@@ -7,8 +7,12 @@ future API caller, which calls again with `backup=True`; bake-off arms never fal
 It owns the call's measurement: its own `tracked_calls` around the call (whose entries also reach
 any tracking already running), a `StreamTimer` for the first token, the first visible text and
 the estimated first beat, and the call's wall-clock total. The parsed episode then goes through
-`enforce` (references, shape, harm), and the enforced one through `members_lost` and
-`items_gone`.
+`enforce` (references, shape, the consequence rules), and the enforced one through
+`applied_consequences`, `members_lost` and `items_gone`.
+
+The game's aftermath list, what the crew gained and lost, is the applied consequences' names plus
+the items spent on the ask. The arbiter writes no such list, so a pick the server dropped can
+never appear in it.
 
 A refusal, an unreadable or truncated reply and an unrepairable episode are raised as
 `ArbiterFailure`, which carries the call's usage and timing, so a failed call's spend still
@@ -22,11 +26,15 @@ from typing import Any, Literal
 from langchain_core.language_models import BaseChatModel
 from loguru import logger
 
+from narrative_rogue.arbiter.consequences import (
+    AppliedConsequence,
+    applied_consequences,
+    members_lost,
+)
 from narrative_rogue.arbiter.corrections import Correction
 from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce
-from narrative_rogue.arbiter.episode import Episode, first_beat_offset
-from narrative_rogue.arbiter.harm import members_lost
+from narrative_rogue.arbiter.episode import Episode, TurnJudgement, first_beat_offset
 from narrative_rogue.arbiter.inventory import items_gone
 from narrative_rogue.arbiter.prompt import SYSTEM_PROMPT, render_encounter
 from narrative_rogue.engine.cost import LLMUsage, tracked_calls
@@ -75,12 +83,13 @@ class Timing:
 @dataclass(frozen=True)
 class Resolution:
     """One resolved encounter: the episode as parsed and as the game may show it, every change
-    made between the two, who is Lost, which carried items leave the loadout, and the call's
-    usage and timing."""
+    made between the two, the consequences that stand (one per kept pick, in turn order), who is
+    Lost, which carried items leave the loadout, and the call's usage and timing."""
 
     raw_episode: Episode
     episode: Episode
     corrections: tuple[Correction, ...]
+    consequences: tuple[AppliedConsequence, ...]
     members_lost: tuple[str, ...]
     items_gone: tuple[str, ...]
     # None only when the model reported no usage; its cost is then unknown, not zero.
@@ -165,6 +174,7 @@ async def resolve_encounter(
         raw_episode=raw,
         episode=enforced.episode,
         corrections=enforced.corrections,
+        consequences=applied_consequences(encounter, enforced.episode),
         members_lost=members_lost(encounter, enforced.episode),
         items_gone=items_gone(encounter, enforced.episode),
         usage=usage,
@@ -243,17 +253,24 @@ def _seconds(value: float | None) -> str:
     return "n/a" if value is None else f"{value:.2f}s"
 
 
+def _pick(turn: TurnJudgement) -> str:
+    """A turn's pick for the log: the entry id with its target, the entry id alone, or none."""
+    if turn.consequence is None:
+        return "none"
+    return f"{turn.consequence} on {turn.target}" if turn.target else turn.consequence
+
+
 def _log_resolution(resolution: Resolution, encounter: Encounter) -> None:
     usage, timing = resolution.usage, resolution.timing
     if usage is None:
         logger.warning("Arbiter call on {} reported no usage; its cost is unknown",
                        encounter.challenge.id)
     logger.info(
-        "Arbiter [{}] {}: {}, {} correction(s), lost {}, items gone {}, ${:.6f}; first token {}, "
-        "first text {}, first beat {}, total {}",
+        "Arbiter [{}] {}: picks {}, {} correction(s), lost {}, items gone {}, ${:.6f}; first "
+        "token {}, first text {}, first beat {}, total {}",
         usage.model if usage else "unknown model",
         encounter.challenge.id,
-        resolution.episode.judgement.grade,
+        [_pick(turn) for turn in resolution.episode.judgement.turns],
         len(resolution.corrections),
         list(resolution.members_lost),
         list(resolution.items_gone),

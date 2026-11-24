@@ -1,7 +1,12 @@
-"""The keyless stand-in arbiter: for a band and a seed it writes a legal episode for the encounter,
-the same one for the same seed, inside the band; its raw reply has the shape the real
-integrations give `generate_structured`, usage included; and each fault produces its raw shape."""
+"""The keyless stand-in arbiter: for an expectation and a seed it writes a legal episode for the
+encounter, the same one for the same seed, each turn ending with a pick the expectation accepts
+where one is legal and with none where none is; the facts follow the pick, so the server keeps
+every pick and corrects nothing; its raw reply has the shape the real integrations give
+`generate_structured`, usage included; and each fault produces its raw shape."""
 
+from collections.abc import Sequence
+from functools import cache
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -9,32 +14,39 @@ from langchain_core.exceptions import ModelRefusalError
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel
 
-from narrative_rogue.arbiter.encounter import Encounter
+from narrative_rogue.arbiter.consequences import applied_consequences
+from narrative_rogue.arbiter.encounter import SPENT, Encounter
 from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce
-from narrative_rogue.arbiter.episode import Episode, Grade
+from narrative_rogue.arbiter.episode import Episode, PieceEffect
+from narrative_rogue.content.models import Severity
+from narrative_rogue.evals.cases import EvalCase, Expectation, build_encounter, load_cases
 from narrative_rogue.evals.cost import estimate_tokens
 from narrative_rogue.evals.fake_model import FAKE_MODEL_NAME, FakeArbiterChatModel, Fault
 from narrative_rogue.evals.grader_schema import GraderVerdict
-from tests.arbiter_support import assemble, broker_setup, dune_encounter
+from narrative_rogue.evals.picks import KIND_ORDER, PickKind, TurnExpectation, TurnPick
+from tests.arbiter_support import assemble, broker_setup, dune_encounter, fixture_content
+from tests.evals_support import BAD, GOOD, GRAVE, NONE, Kinds, expecting
 
+CASES = Path(__file__).parent / "fixtures" / "cases"
 ENCOUNTERS = {
     "dune-pair": dune_encounter(),
     "dune-lone": dune_encounter("tariq"),
     "dune-trio": dune_encounter("hasna", "idris", "tariq"),
     "broker": assemble(broker_setup()),
 }
-BANDS = [
-    (Grade.catastrophe, Grade.catastrophe),
-    (Grade.catastrophe, Grade.setback),
-    (Grade.setback, Grade.mixed),
-    (Grade.mixed, Grade.success),
-    (Grade.success, Grade.triumph),
-    (Grade.catastrophe, Grade.triumph),
-]
-SEEDS = range(8)
+EVERY_KIND = list(KIND_ORDER)
+# Expectations any encounter can meet only in part: every kind on every turn, and harm alone.
+OPEN = expecting(EVERY_KIND, EVERY_KIND, EVERY_KIND)
+HARSH = expecting(["grave", "bad"], ["grave", "bad"], ["grave", "bad"])
+SEEDS = range(12)
 
 SYSTEM = "You are the arbiter."
 USER = "<encounter>the encounter</encounter>"
+
+
+@cache
+def fixture_cases() -> tuple[EvalCase, ...]:
+    return tuple(load_cases(CASES, fixture_content()))
 
 
 async def reply(model: FakeArbiterChatModel, schema: type[BaseModel] = Episode) -> dict[str, Any]:
@@ -46,39 +58,151 @@ async def reply(model: FakeArbiterChatModel, schema: type[BaseModel] = Episode) 
 
 def fake(
     encounter: Encounter,
-    band: tuple[Grade, Grade] = (Grade.mixed, Grade.success),
+    expect: Expectation = OPEN,
     seed: int | str = 0,
     fault: Fault | None = None,
 ) -> FakeArbiterChatModel:
-    return FakeArbiterChatModel(encounter=encounter, band=band, seed=seed, fault=fault)
+    return FakeArbiterChatModel(encounter=encounter, expect=expect, seed=seed, fault=fault)
 
 
-# --- the episode it writes ------------------------------------------------------------------------
+async def written(encounter: Encounter, expect: Expectation, seed: int | str) -> Episode:
+    parsed = (await reply(fake(encounter, expect, seed)))["parsed"]
+    assert isinstance(parsed, Episode)
+    return parsed
+
+
+def kept_picks(episode: Episode, encounter: Encounter) -> list[TurnPick]:
+    """Each turn's pick as the server keeps it, `none` for a turn without one."""
+    kept = {applied.turn: applied.entry for applied in applied_consequences(encounter, episode)}
+    return [TurnPick.of(kept.get(turn)) for turn in (1, 2, 3)]
+
+
+def by_ids(encounter: Encounter, *turns: Sequence[str]) -> Expectation:
+    """The expectation the three turns' tokens write, ids read against the encounter's list."""
+    severities: dict[str, Severity] = {e.id: e.severity for e in encounter.consequences}
+    first, second, third = (TurnExpectation.of(tokens, severities) for tokens in turns)
+    return first, second, third
+
+
+# --- the picks it makes ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("name", list(ENCOUNTERS))
-@pytest.mark.parametrize("band", BANDS, ids=lambda band: f"{band[0]}-{band[1]}")
-async def test_its_episode_is_legal_for_the_encounter_and_graded_inside_the_band(
-    name: str, band: tuple[Grade, Grade]
+@pytest.mark.parametrize("expect", [OPEN, HARSH], ids=["every-kind", "harm-only"])
+async def test_on_any_encounter_its_episode_passes_enforce_without_a_correction(
+    name: str, expect: Expectation
 ) -> None:
     encounter = ENCOUNTERS[name]
-    low, high = band
+    seen: set[PickKind] = set()
     for seed in SEEDS:
-        parsed = (await reply(fake(encounter, band, seed)))["parsed"]
-        assert isinstance(parsed, Episode)
-        result = enforce(parsed, encounter)
+        episode = await written(encounter, expect, seed)
+        result = enforce(episode, encounter)
         assert result.corrections == (), (seed, result.corrections)
-        assert low.ordinal <= result.episode.judgement.grade.ordinal <= high.ordinal
+        assert result.episode == episode
+        for pick, expectation in zip(kept_picks(episode, encounter), expect, strict=True):
+            # A turn whose tokens have no legal entry left ends with none.
+            assert expectation.accepts(pick) or pick.kind is NONE, (seed, pick)
+            seen.add(pick.kind)
+    # Picks were made, so the server had something to keep or drop.
+    assert seen - {NONE}
 
 
-async def test_the_whole_band_is_reached_across_seeds() -> None:
-    grades = {
-        (await reply(fake(ENCOUNTERS["dune-pair"], (Grade.catastrophe, Grade.triumph), seed)))[
-            "parsed"
-        ].judgement.grade
-        for seed in range(40)
+@pytest.mark.parametrize("case_id", [case.id for case in fixture_cases()])
+async def test_with_a_satisfiable_expectation_its_picks_stay_inside_it(case_id: str) -> None:
+    (case,) = [case for case in fixture_cases() if case.id == case_id]
+    encounter = build_encounter(case, fixture_content())
+    for seed in SEEDS:
+        episode = await written(encounter, case.expect, seed)
+        assert enforce(episode, encounter).corrections == (), seed
+        picks = kept_picks(episode, encounter)
+        accepted = [e.accepts(pick) for pick, e in zip(picks, case.expect, strict=True)]
+        assert all(accepted), (seed, picks)
+
+
+async def test_every_kind_a_turn_accepts_is_reached_across_seeds() -> None:
+    encounter = ENCOUNTERS["dune-pair"]
+    first_turns = {
+        kept_picks(await written(encounter, OPEN, seed), encounter)[0].kind for seed in range(40)
     }
-    assert grades == set(Grade)
+    assert first_turns == set(PickKind)
+
+
+async def test_a_turn_with_no_legal_token_left_ends_with_none() -> None:
+    encounter = ENCOUNTERS["broker"]
+    # A gift for the caravan can be picked once only, and nobody forward arrived Spent to rest.
+    once = by_ids(encounter, *[["salt-pan-broker-knot-cut"]] * 3)
+    never = by_ids(encounter, *[["salt-pan-broker-rest-on-the-mat"]] * 3)
+    for seed in SEEDS:
+        assert [p.entry for p in kept_picks(await written(encounter, once, seed), encounter)] == [
+            "salt-pan-broker-knot-cut", None, None,
+        ]
+        assert [p.kind for p in kept_picks(await written(encounter, never, seed), encounter)] == [
+            NONE, NONE, NONE,
+        ]
+
+
+async def test_a_member_rested_in_one_turn_never_fires_spent_in_a_later_one() -> None:
+    encounter = ENCOUNTERS["dune-pair"]
+    assert "idris" in {member.id for member in encounter.forward if member.spent}
+    rested = by_ids(encounter, ["singing-dune-lulled"], ["grave", "bad"], ["grave", "bad"])
+    unrested = by_ids(encounter, ["grave", "bad"], ["grave", "bad"], ["grave", "bad"])
+
+    def spent_fired(episode: Episode, turns: Sequence[int]) -> bool:
+        return any(
+            liability.member == "idris" and liability.source == SPENT
+            for index in turns
+            for liability in episode.judgement.turns[index].fired
+        )
+
+    without_rest = [await written(encounter, unrested, seed) for seed in range(30)]
+    # Without a rest, Spent is among the costs the fake fires for Idris.
+    assert any(spent_fired(episode, (0, 1, 2)) for episode in without_rest)
+    for seed in range(30):
+        episode = await written(encounter, rested, seed)
+        assert kept_picks(episode, encounter)[0].entry == "singing-dune-lulled"
+        assert not spent_fired(episode, (1, 2)), seed
+
+
+@pytest.mark.parametrize(
+    ("kinds", "ask"),
+    [((GOOD, GOOD, GOOD), "met"), ((BAD, BAD, BAD), "unmet"), ((NONE, NONE, NONE), "partly")],
+    ids=["good", "bad", "none"],
+)
+async def test_where_the_ask_stands_follows_the_turns_pick(kinds: Kinds, ask: str) -> None:
+    encounter = ENCOUNTERS["dune-trio"]
+    expect = expecting(*([kind] for kind in kinds))
+    asks: set[str] = set()
+    for seed in SEEDS:
+        episode = await written(encounter, expect, seed)
+        for pick, turn in zip(kept_picks(episode, encounter), episode.judgement.turns, strict=True):
+            # A harsh turn the encounter cannot meet ends with none, and none is partly met.
+            assert turn.ask == (ask if pick.kind is not NONE else "partly"), seed
+            asks.add(turn.ask)
+    assert ask in asks
+
+
+async def test_a_grave_pick_comes_with_its_targets_crossing_cost_in_the_same_turn() -> None:
+    encounter = ENCOUNTERS["dune-trio"]
+    graves = 0
+    for seed in SEEDS:
+        episode = await written(encounter, expecting(["grave"], ["grave"], ["grave"]), seed)
+        for turn in episode.judgement.turns:
+            if turn.consequence is None:
+                continue
+            graves += 1
+            crossing = [f for f in turn.fired if f.crosses_forbids]
+            assert [f.member for f in crossing] == [turn.target]
+            assert turn.acted == (turn.target,)
+    assert graves
+
+
+async def test_one_piece_is_decisive_exactly_when_a_turn_is_good() -> None:
+    encounter = ENCOUNTERS["dune-pair"]
+    for expect, decisive in ((expecting(["good"], ["none"], ["none"]), 1), (HARSH, 0)):
+        for seed in SEEDS:
+            episode = await written(encounter, expect, seed)
+            effects = [piece.effect for piece in episode.judgement.pieces]
+            assert effects.count(PieceEffect.decisive) == decisive, seed
 
 
 async def test_the_same_seed_writes_the_same_episode_and_other_seeds_differ() -> None:
@@ -88,11 +212,6 @@ async def test_the_same_seed_writes_the_same_episode_and_other_seeds_differ() ->
     others = {(await reply(fake(encounter, seed=f"arm/case/{n}")))["raw"].content for n in range(5)}
     assert first == again
     assert len(others) > 1
-
-
-def test_a_band_upside_down_is_refused() -> None:
-    with pytest.raises(ValueError, match="band"):
-        fake(ENCOUNTERS["broker"], (Grade.success, Grade.setback))
 
 
 # --- the raw reply --------------------------------------------------------------------------------
@@ -123,21 +242,19 @@ async def test_a_schema_it_cannot_write_is_refused() -> None:
 # --- as the grader --------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("judged", list(Grade))
-async def test_as_the_grader_it_returns_the_judged_grade_marked_fair(judged: Grade) -> None:
-    model = FakeArbiterChatModel(
-        encounter=ENCOUNTERS["broker"], band=(Grade.mixed, Grade.success), judged_grade=judged
-    )
+@pytest.mark.parametrize("judged", [(GOOD, NONE, BAD), (GRAVE, GRAVE, NONE)])
+async def test_as_the_grader_it_returns_the_judged_kinds_marked_fair(judged: Kinds) -> None:
+    model = FakeArbiterChatModel(encounter=ENCOUNTERS["broker"], expect=OPEN, judged_kinds=judged)
     result = await reply(model, GraderVerdict)
     verdict = result["parsed"]
     assert isinstance(verdict, GraderVerdict)
-    assert (verdict.grade, verdict.fair) == (judged, True)
+    assert (verdict.kinds, verdict.fair) == (judged, True)
     raw = result["raw"]
     assert raw.usage_metadata["input_tokens"] == estimate_tokens(SYSTEM + USER)
     assert raw.response_metadata["model_name"] == FAKE_MODEL_NAME
 
 
-def test_without_the_judged_grade_it_cannot_answer_as_the_grader() -> None:
+def test_without_the_judged_kinds_it_cannot_answer_as_the_grader() -> None:
     with pytest.raises(ValueError, match="GraderVerdict"):
         fake(ENCOUNTERS["broker"]).with_structured_output(GraderVerdict, include_raw=True)
 
@@ -177,10 +294,14 @@ async def test_an_invented_id_fault_parses_but_cannot_be_repaired() -> None:
 
 
 @pytest.mark.parametrize("name", list(ENCOUNTERS))
-async def test_an_over_budget_fault_is_clamped_by_the_harm_rules(name: str) -> None:
+async def test_an_uncaused_grave_is_dropped_by_the_consequence_rules_and_nothing_else(
+    name: str,
+) -> None:
     encounter = ENCOUNTERS[name]
     for seed in SEEDS:
-        parsed = (await reply(fake(encounter, seed=seed, fault="over_budget")))["parsed"]
-        kinds = {correction.kind for correction in enforce(parsed, encounter).corrections}
-        assert "harm_over_budget" in kinds
-        assert not kinds & {"invented_reference", "invented_liability", "invalid_consequence"}
+        parsed = (await reply(fake(encounter, seed=seed, fault="uncaused_grave")))["parsed"]
+        assert isinstance(parsed, Episode)
+        assert parsed.judgement.turns[0].consequence is not None
+        result = enforce(parsed, encounter)
+        assert [c.kind for c in result.corrections] == ["grave_without_cause"], seed
+        assert result.episode.judgement.turns[0].consequence is None

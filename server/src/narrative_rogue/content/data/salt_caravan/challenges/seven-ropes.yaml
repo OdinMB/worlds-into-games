@@ -13,8 +13,30 @@ signs:
   - The seven ropes are wet to the top, even at noon.
   - One rope has been cut clean through, a hand's length below the lip.
   - Words spoken over the shaft come back up a moment late.
-stakes: Water for the camels and the crew, or a dry march to the next well, which costs a camp job.
-success_gives: Full skins for every walker and beast, and the well's goodwill; Tend at the next camp needs no item.
+stakes: Water for the camels and the crew, or a dry march to the next well.
+consequences:
+  - id: seven-ropes-wells-goodwill
+    severity: good
+    effect: tend-waived
+    name: The well's goodwill goes ahead on the road, and the next settlement asks no item for Tend.
+    when: >-
+      Water rose and was drawn on the well's terms, because a well greeted and repaid as it asks
+      speaks well of its drinkers to every water ahead.
+  - id: seven-ropes-full-skins
+    severity: good
+    effect: item-gained
+    name: Every skin goes on full, and a gourd of the well's water besides.
+    when: >-
+      The camels drank their fill and the crew drew more than they needed, because a well that
+      gives freely gives enough to carry away.
+    item: well-water-gourd
+  - id: seven-ropes-dry-march
+    severity: bad
+    effect: camp-job-lost
+    name: The buckets come up empty, and the dry march to the next well eats a day of the next camp.
+    when: >-
+      The well gave no water, or the crew could not draw it, because a caravan that leaves a well
+      dry must march on to the next, and that day comes out of the next camp.
 asks:
   variants:
     - id: seven-ropes-asks-greeting
@@ -29,6 +51,15 @@ asks:
           wording: The stone of the lip is worn smooth in one place, at the height of a mouth bent close.
         - id: seven-ropes-clue-old-drover
           wording: An old drover at the last well said nobody in his day would touch a well before greeting it.
+      consequences:
+        - id: seven-ropes-sweet-water
+          severity: good
+          effect: rest
+          name: Water rises sweet to the old greeting, and a spent walker drinks and is fresh again.
+          when: >-
+            Someone who meant it said the old drovers' greeting over the shaft before any rope was
+            touched, and a forward member arrived spent, because the well answers the words it was
+            raised on with its best water.
     - id: seven-ropes-asks-a-cup-returned
       facts: >-
         The well wants water poured back down the shaft before any is drawn: a cup or more,
@@ -39,6 +70,15 @@ asks:
       clues:
         - id: seven-ropes-clue-cups-on-the-lip
           wording: Empty cups and gourds lie upside down around the lip, as if emptied into the shaft.
+      consequences:
+        - id: seven-ropes-fair-trade
+          severity: good
+          effect: camp-job-gained
+          name: Traded with as an equal, the well gives fast, and the next camp has a third job.
+          when: >-
+            Water brought from somewhere else was poured down the shaft before any was drawn,
+            because a well traded with as an equal holds nothing back, and a caravan watered
+            quickly marches on with a day in hand.
     - id: seven-ropes-asks-a-story
       facts: >-
         The well wants a true story told down the shaft, about the teller, before it lets any
@@ -49,6 +89,15 @@ asks:
       clues:
         - id: seven-ropes-clue-waiting-echo
           wording: The echo repeats the last word spoken and then waits, as if for the rest.
+      consequences:
+        - id: seven-ropes-story-for-a-story
+          severity: good
+          effect: scout
+          name: The well answers a true story with one of its own, about the next threshold.
+          when: >-
+            A walker told a true story about themselves down the shaft before any water rose,
+            because a story is company, and a well paid in company pays back with what it has
+            heard of the road.
 forbids:
   variants:
     - id: seven-ropes-forbids-people-first
@@ -59,6 +108,16 @@ forbids:
       clues:
         - id: seven-ropes-clue-trough-first
           wording: The camels' stone trough is worn deep; the drinking ledge for people is hardly worn at all.
+      consequences:
+        - id: seven-ropes-rope-snatched
+          severity: grave
+          effect: wound
+          name: The rope tears through the hands of the walker who drank before the camels.
+          when: >-
+            Only when a forward member's own fired cost made them drink before every camel had
+            drunk its fill; it falls on that member, because the well holds every drinker to the
+            first caravans' promise, and snatches its rope back from one who broke it.
+          card: seven-ropes-rope-flayed
     - id: seven-ropes-forbids-iron
       facts: >-
         No iron may go into the shaft: no iron bucket, hook, tool, blade or needle, carried or tied
@@ -69,6 +128,16 @@ forbids:
       clues:
         - id: seven-ropes-clue-rusted-hook
           wording: A rusted iron hook lies in the sand a long throw from the well, as if someone flung it away.
+      consequences:
+        - id: seven-ropes-unseen-let-go
+          severity: grave
+          effect: wound
+          name: The unseen let the water drop, and keep hold of the walker who sent iron down.
+          when: >-
+            Only when a forward member's own fired cost made them send iron into the shaft,
+            carried or tied on; it falls on that member, because iron cuts what the unseen hold,
+            and the unseen it cut know who cut them.
+          card: marked-by-the-unseen
     - id: seven-ropes-forbids-reflection
       facts: No one may look at their own face in the well's water.
       why: >-
@@ -79,6 +148,15 @@ forbids:
           wording: Old drovers draw here with their headcloths pulled down over their eyes.
         - id: seven-ropes-clue-blackened-cup
           wording: A clay cup left on the lip has been painted black on the inside.
+      consequences:
+        - id: seven-ropes-face-kept
+          severity: grave
+          effect: lost
+          name: The well keeps the face of the walker who looked, and the walker with it.
+          when: >-
+            Only when a forward member's own fired cost made them meet their own eyes in the
+            well's water; it falls on that member, because the water keeps whatever it is shown,
+            and a walker who gives it their face goes down with it.
 third:
   name: What answers from the echo
   variants:
@@ -113,18 +191,19 @@ third:
         - id: seven-ropes-clue-knotted-rope
           wording: One of the seven ropes is knotted along its length like a tally, every knot dyed red.
 condition_notes:
-  weather: >-
-    A scouring wind sets the ropes swinging and knocking on the stone and drowns the echo; in a
-    dead calm every word over the shaft comes back clear; in dust haze the shaft breathes out
-    cool, damp air that draws the camels to the lip.
-  hour: >-
-    At dusk the water can be seen far down, catching the last light; in the dead of night the
-    shaft is black and the echo louder; at grey dawn the ropes are stiff with cold and hard to
-    grip.
-  state: >-
-    If a walker went ahead, their voice is among the echoes; if another string is here, its
-    camels crowd the trough and its drovers wait to see who draws first; under a thin moon the
-    crew are tempted to skip the courtesies and draw fast.
+  scouring-wind: >-
+    A scouring wind sets the ropes swinging and knocking on the stone and drowns the echo.
+  dead-calm: In a dead calm every word over the shaft comes back clear.
+  dust-haze: >-
+    In dust haze the shaft breathes out cool, damp air that draws the camels to the lip.
+  dusk: At dusk the water can be seen far down, catching the last light.
+  dead-of-night: In the dead of night the shaft is black and the echo louder.
+  grey-dawn: At grey dawn the ropes are stiff with cold and hard to grip.
+  walker-gone-ahead: If a walker went ahead, their voice is among the echoes.
+  another-string-here: >-
+    If another string is here, its camels crowd the trough and its drovers wait to see who draws
+    first.
+  thin-moon: Under a thin moon the crew are tempted to skip the courtesies and draw fast.
 hooks:
   - id: seven-ropes-knows-tiziri
     requirement: trait

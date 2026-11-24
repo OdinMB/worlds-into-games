@@ -13,8 +13,24 @@ signs:
   - However long the caravan walks, the city stays exactly as far away.
   - No two walkers describe its gate the same way.
   - Its shadow falls toward the sun.
-stakes: Keep to the road through the noon hours, or wander after the city and lose a day finding the road again, which costs a camp job.
-success_gives: From the mirage's edge the crew see the true road ahead; one part of the next challenge is turned face-up.
+stakes: >-
+  Keep to the road through the noon hours, or wander after the city and lose a day finding the
+  road again.
+consequences:
+  - id: noon-city-true-road
+    severity: good
+    effect: scout
+    name: From the mirage's edge the crew see the true road, as far as the next threshold.
+    when: >-
+      The crew kept to the road through the noon hours and came out with nobody pulled away,
+      because walkers who outlast the city stand where its glare ends and the real horizon shows.
+  - id: noon-city-day-lost
+    severity: bad
+    effect: camp-job-lost
+    name: The crew lose a day finding the road again, and the next camp has a job fewer.
+    when: >-
+      Walkers left the road after the city, or the crew lost the road in its glare, because a day
+      spent finding the road again is a day taken from the next camp.
 asks:
   variants:
     - id: noon-city-asks-wanting-nothing
@@ -27,6 +43,15 @@ asks:
       clues:
         - id: noon-city-clue-sated-camel
           wording: A camel that had just drunk its fill walked past the city without lifting its head.
+      consequences:
+        - id: noon-city-untouched
+          severity: good
+          effect: rest
+          name: Wanting nothing, a spent walker crosses the noon untouched and arrives fresh.
+          when: >-
+            A forward member arrived spent and walked the noon hours with nothing they wanted in
+            mind, because a walker who gives the mirage nothing to build with is spared the pull
+            that wears the others down.
     - id: noon-city-asks-a-want-spoken
       facts: >-
         The city lets a caravan go by if one walker says aloud, plainly, what they want most, and
@@ -37,6 +62,15 @@ asks:
       clues:
         - id: noon-city-clue-shouted-wishes
           wording: Old drovers cross this flat shouting what they want at the sky, then laughing at each other.
+      consequences:
+        - id: noon-city-want-carried
+          severity: good
+          effect: camp-job-gained
+          name: Carried by all, the spoken want weighs on nobody, and the next camp has a third job.
+          when: >-
+            One walker said aloud, plainly, what they wanted most, and the others heard it,
+            because a want the whole crew carry pulls hard at none of them, and they reach camp
+            with strength to spare.
     - id: noon-city-asks-led-by-camels
       facts: >-
         The safe way through is to walk the noon hours with eyes covered, roped together, and let
@@ -47,6 +81,16 @@ asks:
       clues:
         - id: noon-city-clue-blind-string
           wording: A string came off the flat yesterday with every drover's headcloth pulled down over his eyes.
+      consequences:
+        - id: noon-city-bell-in-the-gravel
+          severity: good
+          effect: item-gained
+          name: Led by the camels, the crew find a copper bell lost by a string that left the road.
+          when: >-
+            The crew walked the noon hours with eyes covered, roped together behind the camels,
+            because camels follow the smell of the road, and the road keeps what other strings
+            dropped when they left it.
+          item: copper-camel-bell
 forbids:
   variants:
     - id: noon-city-forbids-stepping-toward
@@ -57,6 +101,15 @@ forbids:
       clues:
         - id: noon-city-clue-turning-tracks
           wording: Old tracks leave the road toward where the city stands and never come back to it.
+      consequences:
+        - id: noon-city-walks-into-the-gate
+          severity: grave
+          effect: lost
+          name: The city takes the walker who stepped toward it, and they walk on into its gate.
+          when: >-
+            Only when a forward member's own fired cost made them step off the road toward the
+            city; it falls on that member, because each step toward a mirage is a promise to
+            arrive, and the unseen hold walkers to their promises.
     - id: noon-city-forbids-answering
       facts: >-
         No one may call out to the city, or answer anything that calls from it, by word, song or
@@ -65,6 +118,16 @@ forbids:
       clues:
         - id: noon-city-clue-hand-over-mouth
           wording: A drover said he heard his name called from the city gate, and his partner clapped a hand over his mouth.
+      consequences:
+        - id: noon-city-answer-kept
+          severity: grave
+          effect: wound
+          name: The walker who answered the city leaves half of themselves on the way to its gate.
+          when: >-
+            Only when a forward member's own fired cost made them call to the city or answer it,
+            by word, song or wave; it falls on that member, because an answer accepts the city's
+            invitation, and part of them goes on to keep it.
+          card: noon-city-half-there
     - id: noon-city-forbids-drinking
       facts: No one may drink from the moment the city rises until it fades.
       why: >-
@@ -73,6 +136,15 @@ forbids:
       clues:
         - id: noon-city-clue-knotted-skins
           wording: The water-skins of a string that crossed here were tied shut with knots that take a long time to open.
+      consequences:
+        - id: noon-city-kept-as-guest
+          severity: grave
+          effect: lost
+          name: The walker who drank in the city's sight walks on to its fountains, and stays its guest.
+          when: >-
+            Only when a forward member's own fired cost made them drink while the city stood; it
+            falls on that member, because water drunk in its sight is drunk from its fountains, and
+            the city keeps whoever drinks there as its guest.
 third:
   name: What the city shows
   variants:
@@ -105,18 +177,25 @@ third:
         - id: noon-city-clue-counted-twice
           wording: A drover who saw his own string in the mirage counted it twice and would not say the number.
 condition_notes:
-  weather: >-
+  scouring-wind: >-
     A scouring wind shakes the city like a reflection in a bucket and blows its market noise
-    toward the crew; in a dead calm the city is sharp enough to count its windows; in dust haze it
-    is only a bright glow, but its noise carries.
-  hour: >-
-    The city stands only through the noon hours. Arriving at dusk or by night, the crew hear its
-    market all night and meet it at the next noon, tired; arriving at grey dawn, they have the
-    morning to get ready.
-  state: >-
-    If a walker went ahead, their tracks turn off the road toward the city; if another string is
-    here, half its drovers have already started walking toward it; under a thin moon the gate it
-    shows is closing, and that pulls hardest of all.
+    toward the crew.
+  dead-calm: In a dead calm the city is sharp enough to count its windows.
+  dust-haze: In dust haze the city is only a bright glow, but its noise carries.
+  dusk: >-
+    The city stands only through the noon hours. Arriving at dusk, the crew hear its market all
+    night and meet it at the next noon, tired.
+  dead-of-night: >-
+    The city stands only through the noon hours. Arriving by night, the crew hear its market all
+    night and meet it at the next noon, tired.
+  grey-dawn: >-
+    The city stands only through the noon hours. Arriving at grey dawn, the crew have the morning
+    to get ready.
+  walker-gone-ahead: If a walker went ahead, their tracks turn off the road toward the city.
+  another-string-here: >-
+    If another string is here, half its drovers have already started walking toward the city.
+  thin-moon: >-
+    Under a thin moon the gate the city shows is closing, and that pulls hardest of all.
 hooks:
   - id: noon-city-knows-amastan
     requirement: trait

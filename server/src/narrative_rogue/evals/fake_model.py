@@ -12,7 +12,7 @@ shape. A `fault`, set by tests only, makes the reply one of the shapes the serve
 import json
 import random
 from collections.abc import Callable
-from typing import Any, Literal, Self
+from typing import Any, Literal
 
 from langchain_core.exceptions import ModelRefusalError
 from langchain_core.language_models import BaseChatModel, LanguageModelInput
@@ -20,24 +20,25 @@ from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.messages.ai import UsageMetadata
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.runnables import Runnable, RunnableLambda
-from pydantic import BaseModel, ValidationError, model_validator
+from pydantic import BaseModel, ValidationError
 
 from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.episode import Episode, Grade
+from narrative_rogue.arbiter.episode import Episode
 from narrative_rogue.evals.cost import estimate_tokens
 from narrative_rogue.evals.fake_episode import (
-    with_harm_over_budget,
     with_invented_actor,
+    with_uncaused_grave,
     write_episode,
 )
 from narrative_rogue.evals.grader_schema import GraderVerdict
+from narrative_rogue.evals.picks import PickKind, TurnExpectation
 
 __all__ = ["FAKE_MODEL_NAME", "FakeArbiterChatModel", "Fault"]
 
 # The name the fake's usage is tracked and priced under (unpriced unless a test prices it).
 FAKE_MODEL_NAME = "fake-arbiter"
 
-Fault = Literal["refusal", "unparseable", "truncated", "invented_id", "over_budget"]
+Fault = Literal["refusal", "unparseable", "truncated", "invented_id", "uncaused_grave"]
 
 _COMPLETED: dict[str, Any] = {"finish_reason": "completed", "normalized_finish_reason": "stop"}
 _REFUSED: dict[str, Any] = {"finish_reason": "completed", "normalized_finish_reason": "refusal"}
@@ -58,26 +59,22 @@ def _text(content: str | list[str | dict[str, Any]]) -> str:
 
 
 class FakeArbiterChatModel(BaseChatModel):
-    """Answers one call for `encounter`: for the `Episode` schema, a legal episode graded inside
-    `band` (low, high), the same one for the same `seed`; as the bake-off's grader, for the
-    `GraderVerdict` schema, the `judged_grade` of the episode it was shown, called fair."""
+    """Answers one call for `encounter`: for the `Episode` schema, a legal episode whose turns end
+    inside `expect` wherever a pick there is legal (`evals.fake_episode`), the same one for the
+    same `seed`; as the bake-off's grader, for the `GraderVerdict` schema, the `judged_kinds` of
+    the episode it was shown, called fair."""
 
     encounter: Encounter
-    band: tuple[Grade, Grade]
+    # What the case accepts on each of the three turns.
+    expect: tuple[TurnExpectation, TurnExpectation, TurnExpectation]
     seed: int | str = 0
     fault: Fault | None = None
-    # The grade of the episode a grader call judges; without it the fake cannot grade.
-    judged_grade: Grade | None = None
+    # The kinds the picks of the episode a grader call judges have; without them the fake cannot
+    # grade.
+    judged_kinds: tuple[PickKind, ...] | None = None
     model_name: str = FAKE_MODEL_NAME
     # The schema `with_structured_output` bound; a plain call has none.
     reply_schema: type[BaseModel] | None = None
-
-    @model_validator(mode="after")
-    def _band_runs_low_to_high(self) -> Self:
-        low, high = self.band
-        if low.ordinal > high.ordinal:
-            raise ValueError(f"the band must run from low to high, not {low} to {high}")
-        return self
 
     @property
     def _llm_type(self) -> str:
@@ -114,24 +111,24 @@ class FakeArbiterChatModel(BaseChatModel):
         """What writes the reply's JSON for `schema`, or None if the fake cannot."""
         if schema is Episode:
             return self._episode_json
-        if schema is GraderVerdict and self.judged_grade is not None:
+        if schema is GraderVerdict and self.judged_kinds is not None:
             return self._verdict_json
         return None
 
     def _verdict_json(self) -> str:
-        """As the grader: the judged episode's own grade, called fair."""
-        assert self.judged_grade is not None
+        """As the grader: the judged episode's own kinds, called fair."""
+        assert self.judged_kinds is not None
         return GraderVerdict(
-            grade=self.judged_grade, fair=True, why="The fake grader agrees with the arbiter."
+            kinds=self.judged_kinds, fair=True, why="The fake grader agrees with the arbiter."
         ).model_dump_json()
 
     def _episode_json(self) -> str:
-        episode = write_episode(self.encounter, self.band, random.Random(self.seed))
+        episode = write_episode(self.encounter, self.expect, random.Random(self.seed))
         match self.fault:
             case "invented_id":
                 episode = with_invented_actor(episode, self.encounter)
-            case "over_budget":
-                episode = with_harm_over_budget(episode, self.encounter)
+            case "uncaused_grave":
+                episode = with_uncaused_grave(episode, self.encounter)
             case "unparseable":
                 # Complete JSON that misses a required part, so it cannot validate.
                 data = episode.model_dump(mode="json")

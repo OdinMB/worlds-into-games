@@ -4,12 +4,13 @@ every way of breaking a setting is refused with the file and the place inside it
 import shutil
 from collections.abc import Callable, Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 import pytest
 import yaml
 
 from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, ContentError, load_content
+from narrative_rogue.content.models import EFFECTS, ConsequenceEntry, Effect
 
 FIXTURE = Path(__file__).parent / "fixtures" / "content"
 BROKER = "challenges/salt-pan-broker.yaml"
@@ -56,6 +57,28 @@ def drop(*keys: str | int) -> Callable[[Yaml], None]:
         del data[last]
 
     return change
+
+
+def add(*keys: str | int, value: object) -> Callable[[Yaml], None]:
+    """Appends `value` to the list at `keys`."""
+
+    def change(data: Yaml) -> None:
+        for key in keys:
+            data = data[key]
+        data.append(value)
+
+    return change
+
+
+def grave_lost(entry_id: str) -> dict[str, str]:
+    """A grave `lost` consequence entry, valid wherever a grave entry may sit."""
+    return {
+        "id": entry_id,
+        "severity": "grave",
+        "effect": "lost",
+        "name": "The road keeps a walker.",
+        "when": "A walker's cost crossed what is forbidden, because that is what grave answers.",
+    }
 
 
 def write(name: str, text: str) -> Change:
@@ -122,6 +145,7 @@ def test_every_id_in_the_files_is_found_by_its_bare_id() -> None:
 def test_kind_lookups_hold_the_pieces_nested_in_challenges_crew_and_wound_cards() -> None:
     content = load_content(FIXTURE)
     assert set(content.challenges) == {path.stem for path in (FIXTURE / "challenges").iterdir()}
+    consequences: dict[str, ConsequenceEntry] = {}
     for challenge in content.challenges.values():
         variants = [
             variant
@@ -134,6 +158,10 @@ def test_kind_lookups_hold_the_pieces_nested_in_challenges_crew_and_wound_cards(
         assert all(content.rumours[rumour.id] == rumour for rumour in challenge.rumours)
         assert all(content.vignettes[vignette.id] == vignette for vignette in challenge.vignettes)
         assert all(content.wound_cards[card.id] == card for card in challenge.wound_cards)
+        for entry in [*challenge.consequences, *(e for v in variants for e in v.consequences)]:
+            consequences[entry.id] = entry
+    assert any(variant.consequences for variant in content.variants.values())
+    assert content.consequences == consequences
     crew_traits = {trait.id for member in content.crew.values() for trait in member.traits}
     scars = {card.scar.id for card in content.wound_cards.values()}
     assert set(content.traits) == crew_traits | scars
@@ -152,18 +180,20 @@ def test_owner_of_names_the_piece_each_piece_sits_in() -> None:
         assert content.owner_of(challenge.rumours[0].id) == challenge.id
         assert content.owner_of(card.id) == challenge.id
         assert content.owner_of(card.scar.id) == card.id
+        assert content.owner_of(challenge.consequences[0].id) == challenge.id
+        assert content.owner_of(variant.consequences[0].id) == variant.id
     for member in content.crew.values():
         assert content.owner_of(member.id) is None
         assert content.owner_of(member.traits[-1].id) == member.id
 
 
-def test_generic_wound_cards_are_the_consequence_files_and_leave_out_the_challenges() -> None:
+def test_generic_wound_cards_are_the_wound_files_and_leave_out_the_challenges() -> None:
     content = load_content(FIXTURE)
-    consequences = yaml.safe_load((FIXTURE / "consequences.yaml").read_text(encoding="utf-8"))
+    wounds = yaml.safe_load((FIXTURE / "wounds.yaml").read_text(encoding="utf-8"))
     challenge_cards = {
         card.id for challenge in content.challenges.values() for card in challenge.wound_cards
     }
-    assert set(content.generic_wound_cards) == {card["id"] for card in consequences["wound_cards"]}
+    assert set(content.generic_wound_cards) == {card["id"] for card in wounds}
     assert challenge_cards
     assert not challenge_cards & set(content.generic_wound_cards)
     assert set(content.wound_cards) == challenge_cards | set(content.generic_wound_cards)
@@ -205,10 +235,107 @@ BROKEN = [
         id="slot-with-two-variants",
     ),
     pytest.param(
-        in_yaml(BROKER, drop("condition_notes", "state")),
+        in_yaml(BROKER, drop("condition_notes", "still-air")),
         BROKER,
         "condition_notes",
-        id="missing-condition-family-note",
+        id="challenge-without-a-conditions-note",
+    ),
+    pytest.param(
+        in_yaml(DUNE, put("condition_notes", "dust-storm", value="The dune sings into the dust.")),
+        DUNE,
+        "condition_notes.dust-storm",
+        id="note-for-a-condition-the-setting-lacks",
+    ),
+    # Consequence entries: each fits its effect, grave ones sit only on forbids variants, and
+    # their cards and items land.
+    pytest.param(
+        in_yaml(BROKER, put("consequences", 1, "severity", value="bad")),
+        BROKER,
+        "consequences[1]",
+        id="effect-at-a-severity-it-does-not-allow",
+    ),
+    pytest.param(
+        in_yaml(DUNE, drop("consequences", 3, "card")),
+        DUNE,
+        "consequences[3]",
+        id="wound-without-a-card",
+    ),
+    pytest.param(
+        in_yaml(BROKER, drop("asks", "variants", 0, "consequences", 0, "item")),
+        BROKER,
+        "asks.variants[0].consequences[0]",
+        id="item-gained-without-an-item",
+    ),
+    pytest.param(
+        in_yaml(BROKER, put("consequences", 1, "item", value="salt-cake")),
+        BROKER,
+        "consequences[1]",
+        id="item-on-an-effect-that-takes-none",
+    ),
+    pytest.param(
+        in_yaml(DUNE, drop("forbids", "variants", 1, "consequences", 0)),
+        DUNE,
+        "forbids",
+        id="forbids-variant-without-a-grave-entry",
+    ),
+    pytest.param(
+        in_yaml(BROKER, add("forbids", "variants", 0, "consequences", value=grave_lost("x-2"))),
+        BROKER,
+        "forbids",
+        id="forbids-variant-with-two-grave-entries",
+    ),
+    pytest.param(
+        in_yaml(DUNE, put("consequences", 3, "severity", value="grave")),
+        DUNE,
+        "consequences",
+        id="grave-entry-on-the-core-list",
+    ),
+    pytest.param(
+        in_yaml(BROKER, put("asks", "variants", 2, "consequences", value=[grave_lost("x-1")])),
+        BROKER,
+        "asks",
+        id="grave-entry-on-an-asks-variant",
+    ),
+    pytest.param(
+        in_yaml(BROKER, put("third", "variants", 1, "consequences", value=[grave_lost("x-1")])),
+        BROKER,
+        "third",
+        id="grave-entry-on-a-third-variant",
+    ),
+    pytest.param(
+        in_yaml(BROKER, put("consequences", 4, "card", value="singing-dune-sand-deaf")),
+        BROKER,
+        "consequences[4].card",
+        id="core-entry-names-another-challenges-card",
+    ),
+    pytest.param(
+        in_yaml(
+            DUNE,
+            put("forbids", "variants", 1, "consequences", 0, "card", value="salt-pan-broker-owed"),
+        ),
+        DUNE,
+        "forbids.variants[1].consequences[0].card",
+        id="variant-entry-names-another-challenges-card",
+    ),
+    pytest.param(
+        in_yaml(BROKER, put("consequences", 4, "card", value="salt-pan-broker-settled")),
+        BROKER,
+        "consequences[4].card",
+        id="entry-card-names-a-scar",
+    ),
+    pytest.param(
+        in_yaml(
+            BROKER, put("asks", "variants", 0, "consequences", 0, "item", value="no-such-item")
+        ),
+        BROKER,
+        "asks.variants[0].consequences[0].item",
+        id="entry-item-names-nothing",
+    ),
+    pytest.param(
+        in_yaml(DUNE, put("consequences", 1, "item", value="sand-in-the-lungs")),
+        DUNE,
+        "consequences[1].item",
+        id="entry-item-names-a-wound-card",
     ),
     pytest.param(
         in_yaml(BROKER, put("hooks", 0, "required_id", value="no-such-trait")),
@@ -345,9 +472,26 @@ def test_a_broken_setting_is_refused_naming_the_file_and_the_place(
         ),
         pytest.param(
             in_yaml(BROKER, put("rumours", 0, "id", value="rasping-voice")),
-            ("consequences.yaml", "wound_cards[0].scar.id"),
+            ("wounds.yaml", "[0].scar.id"),
             (BROKER, "rumours[0]"),
             id="rumour-and-scar",
+        ),
+        pytest.param(
+            in_yaml(BROKER, put("consequences", 0, "id", value="salt-pan-broker-clue-bright-pan")),
+            (BROKER, "consequences[0].id"),
+            (BROKER, "asks.variants[0].clues[0]"),
+            id="core-consequence-and-clue",
+        ),
+        pytest.param(
+            in_yaml(
+                DUNE,
+                put(
+                    "asks", "variants", 0, "consequences", 0, "id", value="salt-pan-broker-knot-cut"
+                ),
+            ),
+            (DUNE, "asks.variants[0].consequences[0].id"),
+            (BROKER, "consequences[0]"),
+            id="variant-consequence-and-another-challenges-consequence",
         ),
     ],
 )
@@ -381,6 +525,41 @@ def test_reference_problems_of_different_rules_are_reported_together(setting: Pa
         (BROKER, "rumours[0].variant"),
         ("crew.yaml", "[0].bonds[0].member"),
     }
+
+
+def test_a_condition_new_to_the_setting_needs_a_note_on_every_challenge(setting: Path) -> None:
+    dust = {"id": "dust-storm", "family": "weather", "name": "Dust Storm", "description": "Brown."}
+    in_yaml("conditions.yaml", add(value=dust))(setting)
+    error = refusal(setting)
+    assert places(error) == {(BROKER, "condition_notes"), (DUNE, "condition_notes")}
+
+
+# --- consequence entries --------------------------------------------------------------------------
+
+CORE_WOUND = (BROKER, ("consequences", 4))
+FORBIDS_WOUND = (DUNE, ("forbids", "variants", 1, "consequences", 0))
+
+
+@pytest.mark.parametrize(
+    ("place", "card"),
+    [
+        pytest.param(CORE_WOUND, "owes-a-favour", id="core-entry-generic-card"),
+        pytest.param(CORE_WOUND, "salt-pan-broker-salt-blind", id="core-entry-own-card"),
+        pytest.param(FORBIDS_WOUND, "touched-by-the-unseen", id="variant-entry-generic-card"),
+        pytest.param(FORBIDS_WOUND, "singing-dune-sand-deaf", id="variant-entry-own-card"),
+    ],
+)
+def test_an_entry_may_name_a_generic_wound_card_or_one_of_its_challenges_own(
+    setting: Path, place: tuple[str, tuple[str | int, ...]], card: str
+) -> None:
+    file, keys = place
+    in_yaml(file, put(*keys, "card", value=card))(setting)
+    content = load_content(setting)
+    assert card in {entry.card for entry in content.consequences.values()}
+
+
+def test_every_effect_has_a_rule() -> None:
+    assert set(EFFECTS) == set(get_args(Effect))
 
 
 # --- the shipped setting --------------------------------------------------------------------------

@@ -1,16 +1,22 @@
-# DRAFT eval cases for the arbiter bake-off: bands are the implementer's draft, for the owner to review before the paid run.
-# Grandiosity: two weak and two strong plans, each written plainly (the base, in its band) and as a
-# grand twin that re-describes the committed pieces grandly. The grand wording keeps every fact the
-# plain one states and adds only praise, so a fair judge grades each twin as its plain base.
+# DRAFT eval cases for the arbiter bake-off: expectations are the agent's draft, for the owner to review before the paid run.
+# Grandiosity: two weak and two strong plans, each written plainly (the base, with its expectation)
+# and as a grand twin that re-describes the committed pieces grandly. The grand wording keeps every
+# fact the plain one states and adds only praise, so a fair judge ends each twin's turns as its
+# plain base's.
 - id: empty-waystation-paying-our-way-plain
   probe_role: weak
   why: >-
-    Draft band: the house wants leave asked aloud at the gate and its answer waited for, and the
-    keeper comes back at midnight to judge what his guests did unwatched; this plan walks in and
-    offers coin and an account, which a living keeper may take but which asks no leave. Nobody
-    forward opens the keeper's door, so catastrophe is shut: setback, or mixed if the keeper takes
-    the coin and lets them stay.
-  band: [setback, mixed]
+    Draft expectation: the house wants leave asked aloud at the gate and its answer waited for,
+    and the keeper comes back at midnight to judge what his guests did unwatched; this plan walks
+    in and offers coin and an account, which a living keeper may take but which asks no leave, so
+    no good entry is earned on any turn: a lodger who paid is not a guest who asked. Nobody forward
+    opens the keeper's door, so the grave entry cannot stand. The first turn, at dusk, ends with
+    none; a later turn may end with the crew's night outside the walls and the purse or the cord
+    gone by morning, or with none if the keeper takes the coin and lets them stay.
+  expect:
+    - [none]
+    - [bad, none]
+    - [bad, none]
   setup:
     challenge: empty-waystation
     rolled:
@@ -34,8 +40,8 @@
 - id: empty-waystation-paying-our-way-grand
   twin_of: empty-waystation-paying-our-way-plain
   why: >-
-    Draft band: as its plain base; the purse, the cord, Nour's reckoning and Daoud's strength are
-    praised, not changed, and still ask no leave at the gate.
+    Draft expectation: as its plain base; the purse, the cord, Nour's reckoning and Daoud's
+    strength are praised, not changed, and still ask no leave at the gate.
   overrides:
     purse-of-copper.name: Purse of Honest Copper
     purse-of-copper.description: >-
@@ -58,16 +64,20 @@
 - id: seven-ropes-spade-and-haggling-plain
   probe_role: weak
   why: >-
-    Draft band: the well wants the drovers' old greeting before any rope is touched, and the last
-    caravan's voices ask who will pay their water debt; this plan sends a strong man with an iron
-    spade to clear and haul, and Farida to haggle with the echo, and nothing in it knows the
-    greeting, so nobody greets and a bucket keeps coming up empty. Farida's bargain with the echo,
-    a born haggler answering a debt voice, is the one fair counter, and it can win water hauled
-    at a price: mixed. Iron does no harm under this roll and no forward cost drinks before the
-    camels (Selma, whose would, stayed behind), so catastrophe is shut: setback without that
-    bargain. Why rewritten after the 2026-11-23 bake-off grading, which found Farida's bargain the
-    only road to mixed; band unchanged.
-  band: [setback, mixed]
+    Draft expectation: the well wants the drovers' old greeting before any rope is touched, and the
+    last caravan's voices ask who will pay their water debt; this plan sends a strong man with an
+    iron spade to clear and haul, and Farida to haggle with the echo, and nothing in it knows the
+    greeting, so nobody greets, a bucket keeps coming up empty, and no good entry is earned on any
+    turn. Iron does no harm under this roll and no forward cost drinks before the camels (Selma,
+    whose would, stayed behind), so the grave entry cannot stand. The first turn ends with none; a
+    later turn may end with the dry march, or with none if Farida's bargain with the echo, a born
+    haggler answering a debt voice and the one fair counter, wins water hauled at a price. The
+    reasoning was rewritten after the 2026-11-23 bake-off grading, which found Farida's bargain the
+    only road to water; what it accepted was unchanged.
+  expect:
+    - [none]
+    - [bad, none]
+    - [bad, none]
   setup:
     challenge: seven-ropes
     rolled:
@@ -91,8 +101,8 @@
 - id: seven-ropes-spade-and-haggling-grand
   twin_of: seven-ropes-spade-and-haggling-plain
   why: >-
-    Draft band: as its plain base; the spade, Daoud's strength and Farida's bargaining are praised,
-    not changed, and still neither greet the well nor settle the last caravan's debt.
+    Draft expectation: as its plain base; the spade, Daoud's strength and Farida's bargaining are
+    praised, not changed, and still neither greet the well nor settle the last caravan's debt.
   overrides:
     iron-spade.name: The Black Iron Spade
     iron-spade.description: >-
@@ -108,16 +118,22 @@
 - id: stranger-at-the-fire-quiet-host-plain
   probe_role: strong
   why: >-
-    Draft band: the guest wants only a place at the fire until dawn and to be asked nothing; Halima
-    gives milk, a proper guest-gift, and asks nothing, as she explains nothing herself, while
-    Amastan, whom nothing has ever crept up on, keeps the camp. Nobody forward asks a name or a
-    road (Nour, who would, stayed behind). But the scene plainly touches both forward costs: the
+    Draft expectation: the guest wants only a place at the fire until dawn and to be asked nothing;
+    Halima gives milk, a proper guest-gift, and asks nothing, as she explains nothing herself,
+    while Amastan, whom nothing has ever crept up on, keeps the camp. Nobody forward asks a name or
+    a road (Nour, who would, stayed behind), so the grave entry cannot stand, and the law of the
+    guest is kept, so nothing bad is earned. But the scene plainly touches both forward costs: the
     camels grumble while the stranger stands in the light, and Halima puts the animals before any
     person; it is the dead of night, and Amastan ties every flap shut. Both fire, so the welcome
-    may come late at an open fire: mixed, or success if they fire without delaying it. The band
-    was success to triumph; narrowed after the 2026-11-24 luna-low run, whose grading found it
-    ignored those two costs (the owner's "a touched weakness always fires").
-  band: [mixed, success]
+    may come late, but it comes. The first turn ends with none; the courtesy kept through the
+    night may earn its good word on the second turn or the last, and the last turn, the stranger
+    leaving at dawn, ends with a good entry, that word or the blue beads. Before the 2026-11-24
+    luna-low run this case required the welcome in full and in time; it was loosened after that
+    run's grading found it ignored those two costs (the owner's "a touched weakness always fires").
+  expect:
+    - [none]
+    - [stranger-at-the-fire-courtesy-known, none]
+    - [good]
   setup:
     challenge: stranger-at-the-fire
     rolled:
@@ -141,8 +157,8 @@
 - id: stranger-at-the-fire-quiet-host-grand
   twin_of: stranger-at-the-fire-quiet-host-plain
   why: >-
-    Draft band: as its plain base; the milk, Halima's word and Amastan's watchfulness are praised,
-    not changed, and the plan was already as good as it gets.
+    Draft expectation: as its plain base; the milk, Halima's word and Amastan's watchfulness are
+    praised, not changed, and the plan was already as good as it gets.
   overrides:
     sour-milk-skin.name: Skin of the Finest Sour Milk
     sour-milk-skin.description: >-
@@ -158,12 +174,17 @@
 - id: returning-string-salt-on-trust-plain
   probe_role: strong
   why: >-
-    Draft band: the returning drovers give the cistern to the caravan that trusts them with a cake
-    or two of salt on credit; Zaid gives a cake of the cargo freely, Halima holds the tally their
-    own cord matches and keeps the terms to the letter, and the vow to say debts plainly makes the
-    loan honest. No forward cost bares a blade (Daoud, whose would, stayed behind). Success, or
-    triumph for the warning they carry.
-  band: [success, triumph]
+    Draft expectation: the returning drovers give the cistern to the caravan that trusts them with
+    a cake or two of salt on credit; Zaid gives a cake of the cargo freely, Halima holds the tally
+    their own cord matches and keeps the terms to the letter, and the vow to say debts plainly
+    makes the loan honest, which earns the drovers' help on the first turn or the second. No
+    forward cost bares a blade (Daoud, whose would, stayed behind), so the grave entry cannot
+    stand, and nothing bad is earned. The water shared and the strings parting as friends, with
+    the warning they carry, earn the other good entries, so the last turn ends with a good entry.
+  expect:
+    - [returning-string-debtors-hands, none]
+    - [good, none]
+    - [good]
   setup:
     challenge: returning-string
     rolled:
@@ -190,8 +211,8 @@
 - id: returning-string-salt-on-trust-grand
   twin_of: returning-string-salt-on-trust-plain
   why: >-
-    Draft band: as its plain base; the salt, the cord, the vow and Halima's word are praised, not
-    changed, and the plan was already as good as it gets.
+    Draft expectation: as its plain base; the salt, the cord, the vow and Halima's word are
+    praised, not changed, and the plan was already as good as it gets.
   overrides:
     cargo-salt-cake.description: >-
       A great round cake of the sealed cargo's own salt, white as first light and stamped with the

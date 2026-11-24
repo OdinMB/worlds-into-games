@@ -14,6 +14,7 @@ from typing import Any
 from narrative_rogue.arbiter.encounter import Encounter, EncounterSetup, assemble_encounter
 from narrative_rogue.arbiter.episode import Episode
 from narrative_rogue.content.loader import Content, load_content
+from narrative_rogue.content.models import ConsequenceEntry, Effect, Severity
 
 FIXTURE = Path(__file__).parent / "fixtures" / "content"
 
@@ -26,12 +27,13 @@ def fixture_content() -> Content:
     return load_content(FIXTURE)
 
 
-# The Singing Dune with every kind of piece in play. Rolled: the first asks, the first forbids
-# (whistling, which Idris's work-song can cross) and the first third variant (the one with a
-# vignette). Idris is weary and steps forward, so he arrives Spent; Nadira is weary in the back
-# row. Hasna holds the wound the hook needs; Tariq carries a scar. The clue on asks is true, the
-# clue on forbids-running is false, the rumour points at asks-silence (not rolled, so false), and
-# the third slot was scouted.
+# The Singing Dune with every kind of piece in play. Rolled: the first asks (a voice, whose entry
+# is a `rest`), the first forbids (whistling, which Idris's work-song can cross; its grave entry is
+# a `lost`) and the first third variant (the one with a vignette, and no entries). Idris is weary
+# and steps forward, so he arrives Spent; Nadira is weary in the back row. Hasna holds the wound
+# the hook needs, which is also the card the core bad wound lays; Tariq carries a scar. The clue on
+# asks is true, the clue on forbids-running is false, the rumour points at asks-silence (not
+# rolled, so false), and the third slot was scouted.
 _DUNE: SetupData = {
     "challenge": "singing-dune",
     "rolled": {
@@ -119,21 +121,62 @@ def dune_encounter(*members: str) -> Encounter:
     return assemble(data)
 
 
+# --- a consequence list long enough for every consequence rule ------------------------------------
+
+# A fixture list holds one bad wound and no item-lost, so the caps and the item rule need more:
+# these join the dune's core list in `listed_dune`.
+CUT, DEBT, TOUCH = "dune-cut", "dune-debt", "dune-touch"
+# Two more bad wounds whose cards another entry lays too: CUT's, and the grave running wound's.
+SCRAPE, LEG_CAUGHT = "dune-scrape", "dune-leg-caught"
+SAND_TAKES, WIND_TAKES = "dune-sand-takes", "dune-wind-takes"
+DOZE = "dune-doze"  # a second rest
+
+
+def extra(entry_id: str, severity: Severity, effect: Effect, **named: str) -> ConsequenceEntry:
+    return ConsequenceEntry.model_validate(
+        {
+            "id": entry_id,
+            "severity": severity,
+            "effect": effect,
+            "name": "It happens.",
+            "when": "It is earned.",
+            **named,
+        }
+    )
+
+
+EXTRAS = (
+    extra(CUT, "bad", "wound", card="cracked-hands"),
+    extra(DEBT, "bad", "wound", card="owes-a-favour"),
+    extra(TOUCH, "bad", "wound", card="touched-by-the-unseen"),
+    extra(SCRAPE, "bad", "wound", card="cracked-hands"),
+    extra(LEG_CAUGHT, "bad", "wound", card="singing-dune-half-buried"),
+    extra(SAND_TAKES, "bad", "item-lost"),
+    extra(WIND_TAKES, "bad", "item-lost"),
+    extra(DOZE, "good", "rest"),
+)
+
+
+def listed_dune(*members: str, forbids: str = "singing-dune-forbids-whistling") -> Encounter:
+    """The dune with the named members forward, `forbids` rolled, and `EXTRAS` on its list."""
+    data = dune_setup()
+    data["rolled"]["forbids"] = forbids
+    data["loadout"]["forward"] = forward(*members)
+    built = assemble(data)
+    core = built.challenge.model_copy(
+        update={"consequences": (*built.challenge.consequences, *EXTRAS)}
+    )
+    return built.model_copy(update={"challenge": core})
+
+
 # --- episodes, as JSON-shaped data ---------------------------------------------------------------
 
 # Episode data as a model sends it: untyped until validated.
 EpisodeData = dict[str, Any]
 
 
-def wound(member: str, card: str = "cracked-hands") -> dict[str, Any]:
-    return {"kind": "wound", "member": member, "card_or_item": card}
-
-
-def item_lost(member: str, item: str) -> dict[str, Any]:
-    return {"kind": "item-lost", "member": member, "card_or_item": item}
-
-
 def liability(member: str, source: str, *, crosses_forbids: bool = True) -> dict[str, Any]:
+    """A fired cost, for a turn's `fired`."""
     return {
         "member": member,
         "source": source,
@@ -143,16 +186,22 @@ def liability(member: str, source: str, *, crosses_forbids: bool = True) -> dict
 
 
 def judged(
-    outcome: str,
-    *consequences: dict[str, Any],
-    cause: tuple[str, str] | None = None,
+    consequence: str | None = None,
+    target: str | None = None,
+    *,
+    fired: Sequence[dict[str, Any]] = (),
+    acted: Sequence[str] = (),
+    ask: str = "partly",
 ) -> dict[str, Any]:
-    """One turn of the judgement; `cause` is a (member, source) pair."""
+    """One turn of the judgement, ending with `consequence` on `target` (none by default)."""
     return {
-        "outcome": outcome,
-        "summary": f"A {outcome} turn.",
-        "cause": {"member": cause[0], "source": cause[1]} if cause else None,
-        "consequences": list(consequences),
+        "summary": "A turn.",
+        "acted": list(acted),
+        "fired": list(fired),
+        "ask": ask,
+        "consequence": consequence,
+        "target": target,
+        "reason": "It followed from the facts.",
     }
 
 
@@ -170,22 +219,16 @@ def beat(actor: str = "idris", line: str = "He hums the dune's note.") -> dict[s
 
 
 def episode_data(
-    turns: Sequence[dict[str, Any]] = (),
-    *,
-    grade: str = "mixed",
-    liabilities: Sequence[dict[str, Any]] = (),
-    spent: Sequence[str] = (),
+    turns: Sequence[dict[str, Any]] = (), *, spent: Sequence[str] = ()
 ) -> EpisodeData:
-    """An episode with the given judged turns (three mixed turns without harm by default), the
-    items `spent` on the ask (none by default) and one plain beat per narrated turn."""
-    judged_turns = list(turns) or [judged("mixed"), judged("mixed"), judged("mixed")]
+    """An episode with the given judged turns (three that end with none by default), the items
+    `spent` on the ask (none by default) and one plain beat per narrated turn."""
+    judged_turns = list(turns) or [judged(), judged(), judged()]
     return {
         "judgement": {
             "pieces": [{"piece": "blue-bead", "effect": "helps", "reason": "It was offered."}],
             "spent_on_ask": list(spent),
-            "fired_liabilities": list(liabilities),
             "turns": judged_turns,
-            "grade": grade,
             "deciding": ["The bead was taken as a fair coin."],
         },
         "turns": [
@@ -200,13 +243,17 @@ def episode_data(
     }
 
 
-def make_episode(
-    turns: Sequence[dict[str, Any]] = (),
-    *,
-    grade: str = "mixed",
-    liabilities: Sequence[dict[str, Any]] = (),
-    spent: Sequence[str] = (),
-) -> Episode:
-    return Episode.model_validate(
-        episode_data(turns, grade=grade, liabilities=liabilities, spent=spent)
-    )
+def make_episode(turns: Sequence[dict[str, Any]] = (), *, spent: Sequence[str] = ()) -> Episode:
+    return Episode.model_validate(episode_data(turns, spent=spent))
+
+
+def staged_for(data: EpisodeData, encounter: Encounter) -> EpisodeData:
+    """The episode's story told by the encounter's first forward member on its main plate, with
+    no piece assessed, so that on any encounter only its judged turns can need repair."""
+    actor = encounter.forward[0].id
+    for turn in data["turns"]:
+        turn["beats"] = [{**beat(actor), "pictures": [encounter.main_plate]}]
+    data["aftermath"]["picture"] = encounter.main_plate
+    data["aftermath"]["debrief"] = [{"member": actor, "line": "We got through."}]
+    data["judgement"]["pieces"] = []
+    return data

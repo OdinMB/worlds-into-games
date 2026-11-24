@@ -1,8 +1,9 @@
-"""The optional second grader: one ok episode carrying the modal grade is picked per (arm, scored
-case), by seed, and a tie or a case without an ok episode is skipped with its reason; the grader
-model sees the case's own encounter as the arbiter saw it and that episode's judgement; every
-grader call goes through the run's spend guard, which can stop the grading; each answer is a line
-of grader.jsonl; and the verdicts that disagree with the band or the arbiter are listed.
+"""The optional second grader: it grades the modal episodes `evals.modal` chooses, one per (arm,
+scored case), and reports the (arm, case)s left unchosen; the grader model sees the case's own
+encounter as the arbiter saw it and that episode's judgement; a verdict without one kind per turn
+is recorded as invalid; every grader call goes through the run's spend guard, which can stop the
+grading; each answer is a line of grader.jsonl; and the verdicts that disagree with the
+expectation or the arbiter, judged by kinds, are listed.
 
 No test reaches a provider: the keys are removed from the environment, and the fake arbiter
 answers as the grader."""
@@ -20,7 +21,6 @@ from langchain_openai import ChatOpenAI
 from openai.lib._pydantic import to_strict_json_schema  # what the OpenAI SDK sends for a model
 
 from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.episode import Grade
 from narrative_rogue.arbiter.prompt import render_encounter
 from narrative_rogue.engine import llm
 from narrative_rogue.engine.cost import COST_PER_MILLION
@@ -56,11 +56,12 @@ from narrative_rogue.evals.grader_records import (
     disagreements_in,
 )
 from narrative_rogue.evals.measured import read_records, spend_of
-from narrative_rogue.evals.modal import ModalPick, pick_modal_calls
+from narrative_rogue.evals.modal import ModalEpisode, modal_episodes
+from narrative_rogue.evals.picks import KIND_ORDER, PickKind
 from narrative_rogue.evals.records import CallRecord
 from narrative_rogue.evals.runner import run_bakeoff
 from tests.arbiter_support import fixture_content
-from tests.evals_support import CAT, MIX, SET, SUC, TRI, WatchedGuard, case, repeats
+from tests.evals_support import BAD, GOOD, GRAVE, NONE, Kinds, WatchedGuard, every
 
 CASES = Path(__file__).parent / "fixtures" / "cases"
 FAKE_PRICES = {"input": 100.0, "cache_read": 10.0, "cache_write": 125.0, "output": 100.0}
@@ -78,103 +79,61 @@ def priced_fake(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(COST_PER_MILLION, FAKE_MODEL_NAME, FAKE_PRICES)
 
 
-# --- choosing what to grade -----------------------------------------------------------------------
-
-
-def test_one_episode_carrying_the_modal_grade_is_picked_per_arm_and_scored_case() -> None:
-    first, second = case("a"), case("b", "strange")
-    reworded = case("a-shuffled", "rewording", twin_of="a")
-    records = (
-        repeats(first, SUC, MIX, SUC, SUC, arm="luna-low")
-        + repeats(second, SET, SET, MIX, arm="luna-low")
-        + repeats(reworded, SUC, SUC, arm="luna-low")
-        + repeats(first, MIX, MIX, "invalid", arm="luna-high")
-        + repeats(second, MIX, arm="luna-high")
-    )
-    picked = pick_modal_calls(records, [first, second, reworded], seed=7)
-    assert [(p.arm, p.case.id, p.grade) for p in picked.picks] == [
-        ("luna-low", "a", SUC), ("luna-low", "b", SET),
-        ("luna-high", "a", MIX), ("luna-high", "b", MIX),
-    ]
-    for pick in picked.picks:
-        assert pick.record.status == "ok"
-        assert (pick.record.arm, pick.record.case) == (pick.arm, pick.case.id)
-    assert picked.unpicked == ()
-
-
-def test_which_modal_episode_is_picked_is_fixed_by_the_seed() -> None:
-    anchor = case("a")
-    records = repeats(anchor, SUC, SUC, MIX, SUC, SUC)
-
-    def picked(seed: int) -> int:
-        (pick,) = pick_modal_calls(records, [anchor], seed=seed).picks
-        return pick.record.repeat
-
-    assert picked(3) == picked(3)
-    assert {picked(seed) for seed in range(40)} == {1, 2, 4, 5}
-
-
-def test_a_tie_and_a_case_without_an_ok_episode_are_skipped_with_their_reason() -> None:
-    tied, failed, fine = case("tied"), case("failed"), case("fine")
-    records = (
-        repeats(tied, SUC, MIX, arm="luna-low")
-        + repeats(failed, "invalid", "refusal", arm="luna-low")
-        + repeats(fine, SUC, arm="luna-low")
-        # The cap stopped this arm before it reached the other cases.
-        + repeats(fine, SUC, arm="luna-high")
-    )
-    picked = pick_modal_calls(records, [tied, failed, fine], seed=0)
-    assert [(p.arm, p.case.id) for p in picked.picks] == [
-        ("luna-low", "fine"), ("luna-high", "fine"),
-    ]
-    assert [(u.arm, u.case, u.reason) for u in picked.unpicked] == [
-        ("luna-low", "tied", "tie"),
-        ("luna-low", "failed", "no ok episode"),
-        ("luna-high", "tied", "no ok episode"),
-        ("luna-high", "failed", "no ok episode"),
-    ]
-
-
 # --- disagreements --------------------------------------------------------------------------------
+
+# The case's expectation as a record carries it: turn 1 names one gift by id, turn 2 accepts none or
+# any good pick, turn 3 any good pick.
+EXPECT = (("a-gift",), ("none", "good"), ("good",))
+EXPECTED_KINDS = ((GOOD,), (NONE, GOOD), (GOOD,))
 
 
 def graded(
-    grader_grade: Grade | None,
+    grader_kinds: tuple[PickKind, ...] | None,
     fair: bool | None,
     *,
-    arbiter: Grade = SUC,
-    band: tuple[Grade, Grade] = (MIX, SUC),
+    arbiter: Kinds = (GOOD, NONE, GOOD),
     status: GraderStatus = "ok",
 ) -> GraderRecord:
     return GraderRecord(
         arm="luna-low", role="candidate", case="a", category="anchor", repeat=1,
         model="gpt-6-sol", called_model="gpt-6-sol", effort="high", status=status, attempts=1,
-        arbiter_grade=arbiter, band=band, grader_grade=grader_grade, fair=fair,
-        why="Because." if status == "ok" else None, error=None, tokens=None, cost_usd=None,
+        arbiter_kinds=arbiter, expect=EXPECT, expected_kinds=EXPECTED_KINDS,
+        grader_kinds=grader_kinds, fair=fair, why="Because." if status == "ok" else None,
+        error=None, tokens=None, cost_usd=None,
     )
 
 
 @pytest.mark.parametrize(
-    ("arbiter", "grader_grade", "fair", "reasons"),
+    ("arbiter", "grader_kinds", "fair", "reasons"),
     [
-        (SUC, SUC, True, ()),
-        (SUC, TRI, True, ("outside band", "differs from arbiter")),
-        (SUC, SUC, False, ("unfair",)),
-        (SUC, MIX, True, ("differs from arbiter",)),
-        (SUC, CAT, False, ("outside band", "unfair", "differs from arbiter")),
-        # The grader agrees with the arbiter, and both put the case outside its band.
-        (TRI, TRI, True, ("outside band",)),
+        ((GOOD, NONE, GOOD), (GOOD, NONE, GOOD), True, ()),
+        (
+            (GOOD, NONE, GOOD), (GOOD, BAD, GOOD), True,
+            ("outside expectation", "differs from arbiter"),
+        ),
+        ((GOOD, NONE, GOOD), (GOOD, NONE, GOOD), False, ("unfair",)),
+        # Good is accepted on turn 2 as well as none.
+        ((GOOD, NONE, GOOD), (GOOD, GOOD, GOOD), True, ("differs from arbiter",)),
+        (
+            (GOOD, NONE, GOOD), (GRAVE, NONE, BAD), False,
+            ("outside expectation", "unfair", "differs from arbiter"),
+        ),
+        # The grader agrees with the arbiter, and both end a turn outside the expectation.
+        ((BAD, NONE, GOOD), (BAD, NONE, GOOD), True, ("outside expectation",)),
     ],
 )
 def test_a_verdict_is_listed_for_the_owner_when_the_grader_disagrees(
-    arbiter: Grade, grader_grade: Grade, fair: bool, reasons: tuple[DisagreementReason, ...]
+    arbiter: Kinds, grader_kinds: Kinds, fair: bool, reasons: tuple[DisagreementReason, ...]
 ) -> None:
-    found = disagreements_in([graded(grader_grade, fair, arbiter=arbiter)])
+    found = disagreements_in([graded(grader_kinds, fair, arbiter=arbiter)])
     assert [d.reasons for d in found] == ([reasons] if reasons else [])
 
 
-def test_a_grading_that_failed_is_no_disagreement() -> None:
-    assert disagreements_in([graded(None, None, status="refusal")]) == []
+@pytest.mark.parametrize("status", ["refusal", "invalid"])
+def test_a_grading_that_failed_is_no_disagreement(status: GraderStatus) -> None:
+    # An invalid verdict may still carry kinds, too few to judge by.
+    kinds = (GRAVE, GRAVE) if status == "invalid" else None
+    assert disagreements_in([graded(kinds, False if kinds else None, status=status)]) == []
 
 
 # --- the verdict schema ---------------------------------------------------------------------------
@@ -222,28 +181,34 @@ async def grade(
     )
 
 
-async def test_a_dry_run_grades_every_modal_verdict_through_the_fake(tmp_path: Path) -> None:
+async def test_a_dry_run_grades_every_modal_episode_through_the_fake(tmp_path: Path) -> None:
     cases = fixture_cases()
     records = await arbiter_run(tmp_path, ["luna-low", "sol-medium"], cases)
-    picked = pick_modal_calls(records, cases, seed=0)
-    assert picked.picks
+    chosen = modal_episodes(records, cases, seed=0)
+    assert chosen.episodes
 
     result = await grade(tmp_path, records, cases)
 
+    # Exactly the modal episodes are graded, in the order chosen.
     assert [(r.arm, r.case, r.repeat) for r in result.records] == [
-        (p.arm, p.case.id, p.record.repeat) for p in picked.picks
+        (e.arm, e.case.id, e.record.repeat) for e in chosen.episodes
     ]
-    assert result.unpicked == picked.unpicked
-    assert result.planned == len(picked.picks)
+    assert result.unchosen == chosen.unchosen
+    assert result.planned == len(chosen.episodes)
     assert (result.not_graded, result.stopped_before) == ((), None)
-    for record, pick in zip(result.records, picked.picks, strict=True):
+    for record, episode in zip(result.records, chosen.episodes, strict=True):
         assert record.status == "ok"
-        assert record.arbiter_grade == pick.grade
-        assert record.band == pick.case.band
-        assert (record.grader_grade, record.fair) == (pick.grade, True)
+        assert record.arbiter_kinds == episode.kinds
+        assert record.expect == tuple(turn.tokens for turn in episode.case.expect)
+        assert record.expected_kinds == tuple(
+            tuple(kind for kind in KIND_ORDER if kind in turn.kinds)
+            for turn in episode.case.expect
+        )
+        assert (record.grader_kinds, record.fair) == (episode.kinds, True)
         assert record.why
         assert (record.model, record.called_model) == (GRADER_MODEL, FAKE_MODEL_NAME)
         assert record.tokens is not None and record.tokens.input > 0
+    # The fake arbiter's picks stay inside the fixture cases' expectations.
     assert disagreements_in(result.records) == []
     written = read_records(tmp_path / "grader.jsonl", GraderRecord)
     assert sorted(written, key=repr) == sorted(result.records, key=repr)
@@ -267,8 +232,8 @@ class Recording(FakeArbiterChatModel):
         return await super()._agenerate(messages, stop, run_manager, **kwargs)
 
 
-def recording(pick: ModalPick, encounter: Encounter) -> FakeArbiterChatModel:
-    return Recording(encounter=encounter, band=pick.case.band, judged_grade=pick.grade)
+def recording(episode: ModalEpisode, encounter: Encounter) -> FakeArbiterChatModel:
+    return Recording(encounter=encounter, expect=episode.case.expect, judged_kinds=episode.kinds)
 
 
 async def test_the_grader_sees_the_cases_own_encounter_and_the_judgement(tmp_path: Path) -> None:
@@ -277,38 +242,44 @@ async def test_the_grader_sees_the_cases_own_encounter_and_the_judgement(tmp_pat
     # A grand twin's encounter differs from its plain base's only by its overrides.
     cases = [loaded["broker-weak-plain"], loaded["broker-weak-grand"]]
     records = await arbiter_run(tmp_path, ["luna-low"], cases, repeats=1)
-    picked = pick_modal_calls(records, cases, seed=0).picks
-    assert {p.case.id for p in picked} == {"broker-weak-plain", "broker-weak-grand"}
+    chosen = modal_episodes(records, cases, seed=0).episodes
+    assert {e.case.id for e in chosen} == {"broker-weak-plain", "broker-weak-grand"}
 
     await grade(tmp_path, records, cases, graders=recording)
 
-    assert len(SENT) == len(picked)
+    assert len(SENT) == len(chosen)
     content = fixture_content()
-    for pick in picked:
-        encounter = render_encounter(build_encounter(pick.case, content))
+    for episode in chosen:
+        encounter = render_encounter(build_encounter(episode.case, content))
         showing = [message for message in SENT if encounter in message]
         # Only this case's own message shows its encounter: the twin's differs by its overrides.
-        assert len(showing) == 1, (pick.case.id, len(showing))
+        assert len(showing) == 1, (episode.case.id, len(showing))
         sent = showing[0]
-        assert pick.record.episode is not None
-        judgement = pick.record.episode["judgement"]
+        assert episode.record.episode is not None
+        judgement = episode.record.episode["judgement"]
         for line in judgement["deciding"]:
             assert line in sent
         for piece in judgement["pieces"]:
             assert piece["reason"] in sent
 
 
-class Contrary(FakeArbiterChatModel):
-    """A grader that calls every verdict an unfair one, and the encounter a triumph."""
+def answering(kinds: tuple[PickKind, ...], *, fair: bool, why: str) -> type[FakeArbiterChatModel]:
+    """A fake grader class whose every verdict gives `kinds` with `fair` and `why`."""
 
-    def _writer(self, schema: type[Any]) -> Any:
-        if schema is GraderVerdict:
-            return GraderVerdict(grade=TRI, fair=False, why="Too harsh.").model_dump_json
-        return super()._writer(schema)
+    class Answering(FakeArbiterChatModel):
+        def _writer(self, schema: type[Any]) -> Any:
+            if schema is GraderVerdict:
+                return GraderVerdict(kinds=kinds, fair=fair, why=why).model_dump_json
+            return super()._writer(schema)
+
+    return Answering
 
 
-def contrary(pick: ModalPick, encounter: Encounter) -> FakeArbiterChatModel:
-    return Contrary(encounter=encounter, band=pick.case.band, judged_grade=pick.grade)
+def graders_of(model: type[FakeArbiterChatModel]) -> Any:
+    def build(episode: ModalEpisode, encounter: Encounter) -> FakeArbiterChatModel:
+        return model(encounter=encounter, expect=episode.case.expect, judged_kinds=episode.kinds)
+
+    return build
 
 
 async def test_the_grader_disagreeing_puts_every_verdict_on_the_owners_list(
@@ -316,7 +287,8 @@ async def test_the_grader_disagreeing_puts_every_verdict_on_the_owners_list(
 ) -> None:
     cases = fixture_cases()
     records = await arbiter_run(tmp_path, ["luna-low"], cases)
-    result = await grade(tmp_path, records, cases, graders=contrary)
+    contrary = answering(every(GRAVE), fair=False, why="Too kind.")
+    result = await grade(tmp_path, records, cases, graders=graders_of(contrary))
     verdicts = [record for record in result.records if record.status == "ok"]
     assert verdicts
     disagreements = disagreements_in(result.records)
@@ -324,15 +296,39 @@ async def test_the_grader_disagreeing_puts_every_verdict_on_the_owners_list(
     for disagreement in disagreements:
         record = disagreement.record
         assert "unfair" in disagreement.reasons
-        assert ("differs from arbiter" in disagreement.reasons) == (record.arbiter_grade != TRI)
-        assert ("outside band" in disagreement.reasons) == (record.band[1] != TRI)
+        differs = record.arbiter_kinds != every(GRAVE)
+        assert ("differs from arbiter" in disagreement.reasons) == differs
+        outside = any(GRAVE not in kinds for kinds in record.expected_kinds)
+        assert ("outside expectation" in disagreement.reasons) == outside
+
+
+@pytest.mark.parametrize(
+    ("kinds", "status"),
+    [((GOOD, GOOD), "invalid"), ((GOOD,) * 4, "invalid"), ((GOOD,) * 3, "ok")],
+    ids=["two-kinds", "four-kinds", "three-kinds"],
+)
+async def test_a_verdict_without_one_kind_per_turn_is_recorded_as_invalid(
+    tmp_path: Path, kinds: tuple[PickKind, ...], status: GraderStatus
+) -> None:
+    cases = fixture_cases()
+    records = await arbiter_run(tmp_path, ["luna-low"], cases)
+    model = answering(kinds, fair=True, why="Counted.")
+    result = await grade(tmp_path, records, cases, graders=graders_of(model))
+    assert result.records
+    for record in result.records:
+        assert record.status == status
+        # The wrong count is recorded as given, not lost to a failed parse.
+        assert record.grader_kinds == kinds
+        assert (record.error is not None) == (status == "invalid")
+    if status == "invalid":
+        assert disagreements_in(result.records) == []
 
 
 def refusing_on(case_id: str) -> Any:
-    def build(pick: ModalPick, encounter: Encounter) -> FakeArbiterChatModel:
+    def build(episode: ModalEpisode, encounter: Encounter) -> FakeArbiterChatModel:
         return FakeArbiterChatModel(
-            encounter=encounter, band=pick.case.band, judged_grade=pick.grade,
-            fault="refusal" if pick.case.id == case_id else None,
+            encounter=encounter, expect=episode.case.expect, judged_kinds=episode.kinds,
+            fault="refusal" if episode.case.id == case_id else None,
         )
 
     return build
@@ -344,14 +340,14 @@ async def test_a_grader_refusal_is_recorded_with_its_cost_and_is_no_verdict(
 ) -> None:
     cases = fixture_cases()
     records = await arbiter_run(tmp_path, ["luna-low"], cases)
-    refused = pick_modal_calls(records, cases, seed=0).picks[0].case.id
+    refused = modal_episodes(records, cases, seed=0).episodes[0].case.id
     guard = SpendGuard(cap_usd=1e9)
 
     result = await grade(tmp_path, records, cases, guard=guard, graders=refusing_on(refused))
 
     (failure,) = [record for record in result.records if record.status != "ok"]
     assert (failure.case, failure.status) == (refused, "refusal")
-    assert failure.grader_grade is None and failure.fair is None
+    assert failure.grader_kinds is None and failure.fair is None
     assert failure.tokens is not None
     assert failure.cost_usd is not None and failure.cost_usd > 0
     assert all(d.record.case != refused for d in disagreements_in(result.records))
@@ -370,8 +366,8 @@ async def test_every_grader_call_goes_through_the_guard_and_the_cap_stops_gradin
 ) -> None:
     cases = fixture_cases()
     records = await arbiter_run(tmp_path, ["luna-low", "luna-high"], cases)
-    picked = pick_modal_calls(records, cases, seed=0).picks
-    assert len(picked) >= 4
+    chosen = modal_episodes(records, cases, seed=0).episodes
+    assert len(chosen) >= 4
     # Input alone is priced, so a call costs close to its worst case and the gradings planned
     # really cross the cap, one at a time as well as in parallel.
     monkeypatch.setitem(COST_PER_MILLION, FAKE_MODEL_NAME, {**FAKE_PRICES, "output": 0.0})
@@ -379,10 +375,10 @@ async def test_every_grader_call_goes_through_the_guard_and_the_cap_stops_gradin
     worst = max(
         worst_case_usd(
             FAKE_MODEL_NAME,
-            grader_input_tokens(grader_message(p.case, build_encounter(p.case, content), p.record)),
+            grader_input_tokens(grader_message(e.case, build_encounter(e.case, content), e.record)),
             GRADER_MAX_OUTPUT_TOKENS,
         )
-        for p in picked
+        for e in chosen
     )
     cap = 2.5 * worst
     guard = WatchedGuard(cap_usd=cap)
@@ -393,9 +389,9 @@ async def test_every_grader_call_goes_through_the_guard_and_the_cap_stops_gradin
     )
 
     assert result.records and result.not_graded
-    # The fixture crosses the cap: had every pick been graded, the spend would have passed it.
+    # The fixture crosses the cap: had every episode been graded, the spend would have passed it.
     assert spend_of(result.records).spent_usd / len(result.records) * result.planned > cap
-    assert len(result.records) + len(result.not_graded) == result.planned == len(picked)
+    assert len(result.records) + len(result.not_graded) == result.planned == len(chosen)
     assert result.stopped_before == len(result.records) + 1
     # Spent plus every worst case in flight never passed the cap.
     assert guard.peak_usd <= cap
@@ -455,7 +451,8 @@ async def test_a_paid_grading_builds_its_model_as_projected_streamed_unless_told
     def build_then_stand_in(*args: Any, **kwargs: Any) -> BaseChatModel:
         built.append(real_get_chat_model(*args, **kwargs))
         return FakeArbiterChatModel(
-            encounter=build_encounter(cases[0], content), band=(MIX, SUC), judged_grade=SUC
+            encounter=build_encounter(cases[0], content), expect=cases[0].expect,
+            judged_kinds=every(GOOD),
         )
 
     monkeypatch.setattr(llm, "get_chat_model", build_then_stand_in)

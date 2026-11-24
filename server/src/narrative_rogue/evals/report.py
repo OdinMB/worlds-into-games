@@ -5,11 +5,14 @@ From a scored run (`evals.scoring`), its gate table (`evals.gate_table`), its `m
 (`evals.results`: the prices used, the projection made before the run, the outcome against the
 cap) and, when the run had a grader, its records. In order: the recommended arm (the cheapest
 passing candidate) or that no arm passes every gate; the gate table, a reference arm marked as no
-candidate, and each gate's detail; the ranking; accuracy per category; correction and clamp counts
-by kind; latency; output length, the suggested cap and the calls cut off at the cap; the cost
-(the prices used, each arm's actual spend beside its projection, the mean per encounter, per game
-run and per full run, the grader's spend, the total, the calls with unreported cost, and where the
-cap stopped the run); the grader's disagreements; and the cases each failing arm missed.
+candidate, and each gate's detail (gate 2's counts the steady cases, for the owner choosing
+`STEADY_CASE_SHARE`); the ranking; accuracy per category, then per arm each case's expectation and
+modal kinds turn by turn, its calls accepted on every turn, each turn's agreement, and whether it
+hit and was steady; correction and clamp counts by kind; latency; output length, the suggested cap
+and the calls cut off at the cap; the cost (the prices used, each arm's actual spend beside its
+projection, the mean per encounter, per game run and per full run, the grader's spend, the total,
+the calls with unreported cost, and where the cap stopped the run); the grader's disagreements, in
+kinds; and the cases each failing arm missed.
 """
 
 from collections.abc import Iterable, Mapping, Sequence
@@ -19,18 +22,12 @@ from narrative_rogue.arbiter.resolve import ARBITER_MAX_OUTPUT_TOKENS
 from narrative_rogue.evals.cases import CATEGORIES
 from narrative_rogue.evals.figures import seconds, usd
 from narrative_rogue.evals.gate_table import GateTable
+from narrative_rogue.evals.gates import GATED_CORRECTIONS
 from narrative_rogue.evals.grader_records import GraderRecord, disagreements_in
 from narrative_rogue.evals.measured import spend_of
 from narrative_rogue.evals.results import RunMeta, RunOutcome
-from narrative_rogue.evals.scoring import (
-    GAME_RUN_ENCOUNTERS,
-    GATED_CORRECTIONS,
-    LENGTH_CAP_HEADROOM,
-    ArmScores,
-    CaseScore,
-    Percentiles,
-    RunScores,
-)
+from narrative_rogue.evals.scores import ArmScores, CaseScore, Percentiles, RunScores, TurnScore
+from narrative_rogue.evals.scoring import GAME_RUN_ENCOUNTERS, LENGTH_CAP_HEADROOM
 
 __all__ = ["SUMMARY_FILE", "cap_stop_lines", "write_summary"]
 
@@ -103,6 +100,36 @@ def _table(headers: Sequence[str], rows: Iterable[Sequence[object]]) -> str:
     return "\n".join(lines)
 
 
+def _per_turn(values: Iterable[object]) -> str:
+    """One value per turn, in turn order."""
+    return " / ".join(str(value) for value in values)
+
+
+def _expected(expect: Sequence[Sequence[str]]) -> str:
+    """An expectation's tokens, turn by turn: the kinds and entry ids each turn accepts."""
+    return _per_turn(" or ".join(tokens) for tokens in expect)
+
+
+def _modal(turn: TurnScore) -> str:
+    """A turn's modal kind, every tied kind in a tie, or `-` without an ok call."""
+    if turn.tie:
+        return f"tie: {', '.join(turn.top)}"
+    return str(turn.modal) if turn.modal is not None else "-"
+
+
+def _agreement(turn: TurnScore) -> str:
+    return f"{turn.agreement:.0%}" if turn.agreement is not None else "-"
+
+
+def _accepted(case: CaseScore) -> str:
+    """The calls accepted on every turn, over the answered calls (ok and failed)."""
+    return f"{case.accepted}/{case.ok + case.failed}"
+
+
+def _yes(flag: bool) -> str:
+    return "yes" if flag else "no"
+
+
 # --- the sections ---------------------------------------------------------------------------------
 
 
@@ -111,7 +138,7 @@ def _heading(run_dir: Path, meta: RunMeta) -> str:
     lines = [f"# Arbiter bake-off: {run_dir.name}", ""]
     if meta.dry_run:
         lines.append(
-            "- **Dry run** on the fake model: every grade, token and cost below is the fake's, "
+            "- **Dry run** on the fake model: every pick, token and cost below is the fake's, "
             "not a model's."
         )
     lines += [
@@ -177,15 +204,33 @@ def _accuracy(scores: RunScores) -> str:
 
     def share(arm: ArmScores, category: str) -> str:
         cases = [case for case in arm.cases if case.category == category]
-        hits = sum(case.in_band for case in cases)
+        hits = sum(case.hit for case in cases)
         return f"{hits}/{len(cases)} ({hits / len(cases):.0%})" if cases else "-"
 
     rows = [[arm.arm, *(share(arm, category) for category in categories)] for arm in scores.arms]
-    return (
-        "## Accuracy by category\n\nCases whose modal grade (in a tie, every tied grade) fell "
-        "inside the band. A rewording keeps its base's band.\n\n"
-        + _table(["Arm", *categories], rows)
+    head = (
+        "## Accuracy by category\n\nCases that hit: more than half of their answered calls end "
+        "every turn with a pick the expectation accepts. A rewording keeps its base's "
+        "expectation.\n\n" + _table(["Arm", *categories], rows)
     )
+    return "\n\n".join([head, *(_cases(arm) for arm in scores.arms)])
+
+
+def _cases(arm: ArmScores) -> str:
+    """One arm's cases, turn by turn: what each expects, its modal kinds, its calls accepted on
+    every turn over those answered, each turn's agreement (the modal kind's share of the answered
+    calls), and whether it hit and was steady."""
+    headers = [
+        "Case", "Category", "Expected (turn 1 / 2 / 3)", "Modal kinds", "Accepted", "Agreement",
+        "Hit", "Steady",
+    ]
+    rows = [
+        [case.case, case.category, _expected(case.expect), _per_turn(map(_modal, case.turns)),
+         _accepted(case), _per_turn(map(_agreement, case.turns)), _yes(case.hit),
+         _yes(case.steady)]
+        for case in arm.cases
+    ]
+    return f"### Cases, {arm.arm}\n\n" + _table(headers, rows)
 
 
 def _corrections(scores: RunScores) -> str:
@@ -319,14 +364,17 @@ def _grader(grading: Sequence[GraderRecord] | None) -> str:
     )
     disagreements = disagreements_in(grading)
     if not disagreements:
-        return f"{head}\n\nNo disagreement with a band or the arbiter."
+        return f"{head}\n\nNo disagreement with an expectation or the arbiter."
     rows = [
-        [d.record.arm, d.record.case, d.record.repeat, d.record.arbiter_grade,
-         d.record.grader_grade, f"{d.record.band[0]} to {d.record.band[1]}",
-         "yes" if d.record.fair else "no", ", ".join(d.reasons), d.record.why or ""]
+        [d.record.arm, d.record.case, d.record.repeat, _per_turn(d.record.arbiter_kinds),
+         _per_turn(d.record.grader_kinds or ()), _expected(d.record.expect),
+         _yes(bool(d.record.fair)), ", ".join(d.reasons), d.record.why or ""]
         for d in disagreements
     ]
-    headers = ["Arm", "Case", "Repeat", "Arbiter", "Grader", "Band", "Fair", "Listed for", "Why"]
+    headers = [
+        "Arm", "Case", "Repeat", "Arbiter's kinds", "Grader's kinds", "Expected", "Fair",
+        "Listed for", "Why",
+    ]
     return f"{head}\n\n### Disagreements\n\n" + _table(headers, rows)
 
 
@@ -335,26 +383,23 @@ def _missed(scores: RunScores, table: GateTable) -> str:
     lines = [
         "## Cases missed",
         "",
-        "The scored cases each arm that failed gates 1-6 missed: its modal grade outside the "
-        "band, a tie with a grade outside it, or no ok call.",
+        "The scored cases each arm that failed gates 1-6 missed: no more than half of their "
+        "answered calls ended every turn with a pick the expectation accepts, or no call was ok.",
     ]
     for arm in scores.arms:
         if arm.arm not in failing:
             continue
         by_id = {case.case: case for case in arm.cases}
-        missed = [_miss(by_id[case_id]) for case_id in arm.missed]
-        lines += ["", f"- **{arm.arm}**: {'; '.join(missed) or 'none'}"]
+        missed = [f"  - {_miss(by_id[case_id])}" for case_id in arm.missed]
+        lines += ["", f"- **{arm.arm}**:{'' if missed else ' none'}", *missed]
     if not failing:
         lines += ["", "Every arm passed gates 1-6."]
     return "\n".join(lines)
 
 
 def _miss(case: CaseScore) -> str:
-    low, high = case.band
-    if case.modal is not None:
-        given = f"modal {case.modal}"
-    elif case.tie:
-        given = f"tie of {', '.join(case.top)}"
-    else:
-        given = "no ok call"
-    return f"{case.case} ({given}; band {low} to {high})"
+    given = f"modal {_per_turn(map(_modal, case.turns))}" if case.ok else "no ok call"
+    return (
+        f"{case.case}: {given}; {_accepted(case)} accepted on every turn; expected "
+        f"{_expected(case.expect)}"
+    )

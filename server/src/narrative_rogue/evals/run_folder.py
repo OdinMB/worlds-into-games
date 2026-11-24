@@ -9,7 +9,9 @@ and `meta.json`, and writes `scores.json` and `summary.md` from them. A finished
 `rescore` scores a folder again with the content and cases its run used (the folders in its
 meta's arguments), warning when their files have changed since. `measured_from` gives an earlier
 run's mean output tokens per call, per arm and for the grader, from real calls only
-(`evals.cost`).
+(`evals.cost`). It reads each record for its tokens alone (`evals.measured.CallTokens`), so a
+folder from before picks replaced the grade, which `rescore` refuses at its calls, still projects
+the next paid run.
 """
 
 from collections.abc import Sequence
@@ -22,11 +24,12 @@ from narrative_rogue.evals.cases import DEFAULT_CASES_DIR, EvalCase, case_files_
 from narrative_rogue.evals.cost import GRADER_LINE, mean_output, measured_output_means
 from narrative_rogue.evals.gate_table import gate_table
 from narrative_rogue.evals.grader_records import GRADER_FILE, GraderRecord
-from narrative_rogue.evals.measured import read_records
+from narrative_rogue.evals.measured import CallTokens, read_records
 from narrative_rogue.evals.records import CALLS_FILE, CallRecord
 from narrative_rogue.evals.report import write_summary
 from narrative_rogue.evals.results import META_FILE, read_meta
-from narrative_rogue.evals.scoring import RunScores, score_run
+from narrative_rogue.evals.scores import RunScores
+from narrative_rogue.evals.scoring import score_run
 
 __all__ = [
     "CONTENT_DIR_ARGUMENT",
@@ -74,7 +77,9 @@ def rescore(run_dir: Path) -> RunScores:
     if content.content_hash() != meta.content_hash:
         logger.warning("The content in {} has changed since this run", content_dir)
     if case_files_hash(cases_dir) != meta.cases_hash:
-        logger.warning("The cases in {} have changed since this run: bands may differ", cases_dir)
+        logger.warning(
+            "The cases in {} have changed since this run: expectations may differ", cases_dir
+        )
     scores, _ = write_scored_files(run_dir, load_cases(cases_dir, content))
     return scores
 
@@ -85,10 +90,10 @@ def measured_from(run_dir: Path) -> dict[str, float]:
     calls = run_dir / CALLS_FILE
     if not calls.is_file():
         raise FileNotFoundError(f"{run_dir} holds no {CALLS_FILE} to project from")
-    measured = measured_output_means(read_records(calls, CallRecord))
+    measured = measured_output_means(read_records(calls, CallTokens))
     grader_path = run_dir / GRADER_FILE
     if grader_path.is_file():
-        mean = mean_output(read_records(grader_path, GraderRecord))
+        mean = mean_output(read_records(grader_path, CallTokens))
         if mean is not None:
             measured[GRADER_LINE] = mean
     return measured

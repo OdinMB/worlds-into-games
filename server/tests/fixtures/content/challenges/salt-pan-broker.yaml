@@ -1,5 +1,6 @@
 # Test fixture: throwaway wording in the Salt Caravan's voice. Tests rely on its ids and its
-# structure (which hooks, rumours and vignettes exist), never on its words.
+# structure (which hooks, rumours, vignettes and consequence entries exist, and on which part),
+# never on its words.
 id: salt-pan-broker
 name: The Broker of the White Pan
 kind: being
@@ -12,8 +13,34 @@ opening: >-
 signs:
   - The scales tip, though nothing sits in either pan.
   - Every caravan that crossed here left a knot on the broker's tally strings.
-stakes: Cross the pan by the short road, or go round by the long one, which costs an item.
-success_gives: A knot cut from the broker's tally, one debt of the road forgiven.
+stakes: Cross the pan by the short road, or go round by the long one.
+consequences:
+  - id: salt-pan-broker-knot-cut
+    severity: good
+    effect: tend-waived
+    name: A knot is cut from the broker's tally, and the next settlement asks nothing for Tend.
+    when: The broker was paid as it asked, because a debt settled on the road is spoken of at every well.
+  - id: salt-pan-broker-short-road-shown
+    severity: good
+    effect: scout
+    name: The broker points out the short road, and what waits at the end of it.
+    when: The crew kept the truce of the mat, because the broker trades news only with guests.
+  - id: salt-pan-broker-rest-on-the-mat
+    severity: good
+    effect: rest
+    name: A weary walker sleeps an hour on the broker's mat and wakes fresh.
+    when: A walker who arrived spent sat as a guest, because a guest's sleep on the mat is safe.
+  - id: salt-pan-broker-long-road
+    severity: bad
+    effect: item-lost
+    name: The long road round the pan takes something a walker carried.
+    when: The broker named no price the crew would pay, because a caravan turned away must go round.
+  - id: salt-pan-broker-knotted
+    severity: bad
+    effect: wound
+    name: The broker ties a knot in a walker's name.
+    when: A walker shaved the weight or left a debt half told, because the broker keeps what is owed.
+    card: salt-pan-broker-owed
 asks:
   variants:
     - id: salt-pan-broker-asks-full-measure
@@ -22,6 +49,13 @@ asks:
       clues:
         - id: salt-pan-broker-clue-bright-pan
           wording: The pans of the scales are worn bright on the side that gives.
+      consequences:
+        - id: salt-pan-broker-scales-given
+          severity: good
+          effect: item-gained
+          name: The broker presses a pair of brass scales on the crew, true to the grain.
+          when: The salt was weighed a pinch over, because full measure is repaid in kind.
+          item: brass-scales
     - id: salt-pan-broker-asks-a-debt-told
       facts: The broker wants one walker to tell, plainly and in full, a debt they still owe.
       why: Debts are its trade, and a debt told aloud is worth more to it than salt.
@@ -30,6 +64,12 @@ asks:
           wording: The tally strings stir whenever a drover mentions money owed.
         - id: salt-pan-broker-clue-old-account
           wording: A carter at the last well swore he crossed by telling the broker what he owed his brother.
+      consequences:
+        - id: salt-pan-broker-debt-heard
+          severity: good
+          effect: scout
+          name: The broker repays a told debt with word of the next threshold.
+          when: A walker told a debt plainly and in full, because a told debt is worth more than salt.
     - id: salt-pan-broker-asks-a-promised-share
       facts: The broker wants a walker's promise of a share of the salt, to be paid at the city gate.
       why: A promise binds the unseen to its exact words, and it binds the one who made it just as hard.
@@ -44,18 +84,38 @@ forbids:
       clues:
         - id: salt-pan-broker-clue-cut-knot
           wording: One knot on the tally has been cut through, not untied.
+      consequences:
+        - id: salt-pan-broker-haggler-kept
+          severity: grave
+          effect: lost
+          name: The broker keeps the walker who haggled, as surety for the insult.
+          when: A walker's cost made them haggle over the broker's price, because an insulted host keeps a hostage.
     - id: salt-pan-broker-forbids-touching-the-scales
       facts: No one but the broker may lay a hand on its scales.
       why: The scales are its word made brass; to test them is to call it a liar.
       clues:
         - id: salt-pan-broker-clue-burnt-thumb
           wording: A drover at the last well has a thumb burnt white, and will not say how.
+      consequences:
+        - id: salt-pan-broker-scales-burn
+          severity: grave
+          effect: wound
+          name: The brass burns white the hand that touched it.
+          when: A walker's cost made them lay a hand on the scales, because the brass punishes a liar's test.
+          card: cracked-hands
     - id: salt-pan-broker-forbids-stepping-on-unasked
       facts: No one may set foot on the pan before the broker grants leave aloud.
       why: The pan is its house, and a guest who walks in unasked is no guest.
       clues:
         - id: salt-pan-broker-clue-sunk-prints
           wording: Footprints that start out onto the pan sink deeper with every step and end in a crust of salt.
+      consequences:
+        - id: salt-pan-broker-pan-glare
+          severity: grave
+          effect: wound
+          name: The pan turns its glare on the walker who stepped on unasked.
+          when: A walker's cost carried them onto the pan before leave was given, because the house blinds a trespasser.
+          card: salt-pan-broker-salt-blind
 third:
   name: What the broker holds
   variants:
@@ -65,6 +125,12 @@ third:
       clues:
         - id: salt-pan-broker-clue-camel-bells
           wording: At night, camel bells sound out on the pan where no caravan is.
+      consequences:
+        - id: salt-pan-broker-old-debt-called
+          severity: bad
+          effect: camp-job-lost
+          name: The last caravan's debt falls due, and a day at the next camp goes to paying it.
+          when: Nobody took up the last caravan's debt, because a debt left on the road passes on.
     - id: salt-pan-broker-holds-nothing
       facts: The broker holds no knot against this caravan; its tally for you is clean.
       why: A clean tally is rare, so the broker is curious and watches more than it trades.
@@ -78,9 +144,11 @@ third:
         - id: salt-pan-broker-clue-name-knot
           wording: One knot is tied in the colour of a crew member's home cloth.
 condition_notes:
-  weather: In a hot wind the salt lifts and the scales cannot settle; the broker waits for stillness before it names a price.
-  hour: After dark the broker's voice comes from the scales themselves, and its mat cannot be seen.
-  state: If someone went ahead, the broker already has a knot tied for them.
+  hot-wind: In a hot wind the salt lifts and the scales cannot settle; the broker waits for stillness before it names a price.
+  still-air: In still air every grain on the scales can be heard to fall, and the broker weighs slowly.
+  deep-night: After dark the broker's voice comes from the scales themselves, and its mat cannot be seen.
+  first-light: At first light the pan glows grey, and the broker's mat is the only dark thing on it.
+  someone-went-ahead: If someone went ahead, the broker already has a knot tied for them.
 hooks:
   - id: salt-pan-broker-knows-tariqs-debt
     requirement: trait

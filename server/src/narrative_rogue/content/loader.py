@@ -1,10 +1,10 @@
 """Reads one setting's YAML files into checked `Content`, or raises every problem found at once.
 
-A setting is a folder: `challenges/<challenge id>.yaml` with one challenge each,
-`consequences.yaml` (the consequence kinds and the generic wound cards), and one list file per
-other kind. Problems are found in two rounds: first each file's shape, then, once every file has
-its shape, the rules over the whole setting (`content.checks`). A broken file therefore never
-shows up a second time as references to nothing elsewhere.
+A setting is a folder: `challenges/<challenge id>.yaml` with one challenge each (its consequence
+entries included), and one list file per other kind, `wounds.yaml` holding the generic wound
+cards. Problems are found in two rounds: first each file's shape, then, once every file has its
+shape, the rules over the whole setting (`content.checks`). A broken file therefore never shows
+up a second time as references to nothing elsewhere.
 """
 
 import hashlib
@@ -20,7 +20,6 @@ from narrative_rogue.content.library import Content, Entry, expand, extend_path
 from narrative_rogue.content.models import (
     Challenge,
     Condition,
-    ConsequencesFile,
     CrewMember,
     Custom,
     Item,
@@ -28,6 +27,7 @@ from narrative_rogue.content.models import (
     Piece,
     Rite,
     Stance,
+    WoundCard,
 )
 
 __all__ = ["DEFAULT_SETTING_DIR", "Content", "ContentError", "Problem", "load_content"]
@@ -35,7 +35,6 @@ __all__ = ["DEFAULT_SETTING_DIR", "Content", "ContentError", "Problem", "load_co
 DEFAULT_SETTING_DIR = Path(__file__).resolve().parent / "data" / "salt_caravan"
 
 CHALLENGES_DIR = "challenges"
-CONSEQUENCES_FILE = "consequences.yaml"
 _LIST_FILES: dict[str, type[Piece]] = {
     "crew.yaml": CrewMember,
     "items.yaml": Item,
@@ -44,8 +43,9 @@ _LIST_FILES: dict[str, type[Piece]] = {
     "stances.yaml": Stance,
     "conditions.yaml": Condition,
     "moods.yaml": MoodPlate,
+    "wounds.yaml": WoundCard,
 }
-_REQUIRED_FILES = sorted([*_LIST_FILES, CONSEQUENCES_FILE])
+_REQUIRED_FILES = sorted(_LIST_FILES)
 _YAML_SUFFIXES = {".yaml", ".yml"}
 
 
@@ -89,7 +89,7 @@ def _layout(root: Path) -> tuple[list[str], list[Problem]]:
     ]
     files: list[str] = []
     for name in present:
-        if name in _LIST_FILES or name == CONSEQUENCES_FILE or _is_challenge_file(name):
+        if name in _LIST_FILES or _is_challenge_file(name):
             files.append(name)
         else:
             problems.append(
@@ -115,8 +115,6 @@ def _parse(name: str, data: bytes, problems: list[Problem]) -> list[Entry]:
     except (UnicodeDecodeError, yaml.YAMLError) as error:
         problems.append(Problem(name, "", f"not readable as UTF-8 YAML: {error}"))
         return []
-    if name == CONSEQUENCES_FILE:
-        return _parse_consequences(name, document, problems)
     if name in _LIST_FILES:
         return _parse_list(name, _LIST_FILES[name], document, problems)
     return _parse_challenge(name, document, problems)
@@ -136,18 +134,6 @@ def _parse_challenge(name: str, document: object, problems: list[Problem]) -> li
             )
         )
     return [Entry(challenge, name, "")]
-
-
-def _parse_consequences(name: str, document: object, problems: list[Problem]) -> list[Entry]:
-    parsed = _validate(ConsequencesFile, document, name, "", problems)
-    if parsed is None:
-        return []
-    kinds = [Entry(kind, name, extend_path("kinds", i)) for i, kind in enumerate(parsed.kinds)]
-    cards = [
-        Entry(card, name, extend_path("wound_cards", i))
-        for i, card in enumerate(parsed.wound_cards)
-    ]
-    return kinds + cards
 
 
 def _parse_list(

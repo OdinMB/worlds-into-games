@@ -76,6 +76,22 @@ def test_false_beliefs_are_marked_for_the_arbiter_and_true_ones_are_not(setup: s
         assert (FALSE_BELIEF_MARK in line) is (not belief.true), line
 
 
+def consequence_line(text: str, entry_id: str) -> str:
+    """The `<consequences>` line of one entry."""
+    lines = section(text, "consequences").splitlines()
+    (line,) = [line for line in lines if line.startswith(f"- {entry_id} ")]
+    return line
+
+
+def test_a_wound_line_carries_its_card_and_an_item_gained_line_its_item() -> None:
+    text = render_encounter(assemble(dune_setup()))
+    card = CONTENT.wound_cards["sand-in-the-lungs"]
+    wound = consequence_line(text, "singing-dune-sand-swallowed")
+    assert card.name in wound
+    assert card.cost in wound
+    assert CONTENT.items["salt-cake"].name in consequence_line(text, "singing-dune-salt-unburied")
+
+
 def test_back_row_members_are_named_but_bring_nothing_into_play() -> None:
     encounter = assemble(dune_setup())
     text = render_encounter(encounter)
@@ -124,17 +140,15 @@ def content_ids(content: Content) -> set[str]:
     lookups = (
         content.challenges, content.variants, content.clues, content.hooks, content.rumours,
         content.vignettes, content.wound_cards, content.traits, content.crew, content.items,
-        content.rites, content.customs, content.stances, content.consequence_kinds,
+        content.rites, content.customs, content.stances, content.consequences,
         content.conditions, content.moods, content.pictures,
     )  # fmt: skip
     return {piece_id for lookup in lookups for piece_id in lookup}
 
 
 def example_only_ids(example: Encounter) -> set[str]:
-    """The example's own ids: all but the stances and consequence kinds, which the whole game
-    shares."""
+    """The example's own ids: all but the stances, which the whole game shares."""
     shared = {member.stance.id for member in example.forward}
-    shared |= {kind.id for kind in example.consequence_kinds}
     return set(ids_in(example.model_dump())) - shared
 
 
@@ -151,13 +165,11 @@ def test_the_example_shares_no_id_with_the_game_content() -> None:
         assert not example & content_ids(content)
 
 
-def test_the_examples_stances_and_consequence_kinds_are_the_shipped_games_own() -> None:
-    # The system prompt teaches these: a stale copy would teach an id, a description or a harm
-    # step the game no longer has.
+def test_the_examples_stances_are_the_shipped_games_own() -> None:
+    # The system prompt teaches these: a stale copy would teach an id or a description the game
+    # no longer has.
     shipped = load_content(DEFAULT_SETTING_DIR)
     stances = [member.stance for member in EXAMPLE_ENCOUNTER.forward]
     assert stances
     for stance in stances:
         assert shipped.stances.get(stance.id) == stance, stance.id
-    # Every kind the game hands out, as a real encounter on the shipped content lists them.
-    assert EXAMPLE_ENCOUNTER.consequence_kinds == tuple(shipped.consequence_kinds.values())

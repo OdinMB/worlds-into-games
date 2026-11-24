@@ -1,5 +1,6 @@
 # Test fixture: throwaway wording in the Salt Caravan's voice. Tests rely on its ids and its
-# structure (which hooks, rumours and vignettes exist), never on its words.
+# structure (which hooks, rumours, vignettes and consequence entries exist, and on which part),
+# never on its words.
 id: singing-dune
 name: The Singing Dune
 kind: phenomenon
@@ -12,8 +13,30 @@ opening: >-
 signs:
   - The hum rises when anyone speaks and sinks when the whole caravan is silent.
   - Tracks on the dune's face fill in before the walker who made them is out of sight.
-stakes: Cross the dune tonight, or wait a day for it to fall quiet, which costs a camp job.
-success_gives: The dune's song carries the caravan's name ahead, and the next well greets them as guests.
+stakes: Cross the dune tonight, or wait a day for it to fall quiet.
+consequences:
+  - id: singing-dune-name-carried
+    severity: good
+    effect: camp-job-gained
+    name: The song carries the caravan's name ahead, and the next well greets them as guests.
+    when: The crew crossed as the dune asked, because the dune sings of those who walk it well.
+  - id: singing-dune-salt-unburied
+    severity: good
+    effect: item-gained
+    name: The wind uncovers a cake of old salt on the crest.
+    when: A walker stopped to listen at the crest, because the buried caravan gives to those who hear it.
+    item: salt-cake
+  - id: singing-dune-day-lost
+    severity: bad
+    effect: camp-job-lost
+    name: The caravan waits a day at the dune's foot for it to fall quiet.
+    when: The crew turned back from the face, because the dune lets no one on twice in one night.
+  - id: singing-dune-sand-swallowed
+    severity: bad
+    effect: wound
+    name: A walker breathes in the dune's sand.
+    when: A walker spoke or shouted on the face, because every word draws the blown sand in.
+    card: sand-in-the-lungs
 asks:
   variants:
     - id: singing-dune-asks-a-voice
@@ -22,6 +45,12 @@ asks:
       clues:
         - id: singing-dune-clue-hums-back
           wording: The hum steadies when a drover hums along without thinking.
+      consequences:
+        - id: singing-dune-lulled
+          severity: good
+          effect: rest
+          name: The dune's note lulls a weary walker, who reaches the far side fresh.
+          when: A walker who arrived spent held the note with the dune, because the dune rests its kin.
     - id: singing-dune-asks-silence
       facts: The dune wants silence while it sings; no walker may speak until the far side.
       why: It is listening for something under its own song, and every word drowns it out.
@@ -34,6 +63,12 @@ asks:
       clues:
         - id: singing-dune-clue-names-in-sand
           wording: Names are scratched into the stones at its foot, each one followed by a single footprint.
+      consequences:
+        - id: singing-dune-leave-given
+          severity: good
+          effect: scout
+          name: The dune answers the asker by name and sings of the road beyond.
+          when: A walker asked leave aloud in their own name, because an owner answers someone it can name.
 forbids:
   variants:
     - id: singing-dune-forbids-whistling
@@ -42,18 +77,37 @@ forbids:
       clues:
         - id: singing-dune-clue-snapped-whistle
           wording: A bone whistle lies half buried at its foot, snapped in two.
+      consequences:
+        - id: singing-dune-whistler-taken
+          severity: grave
+          effect: lost
+          name: The unseen answer the whistle and walk off with the walker who called them.
+          when: A walker's cost made them whistle on the dune, because a whistle after dark calls the unseen.
     - id: singing-dune-forbids-running
       facts: No one may run on the dune's face.
       why: Running is how thieves leave a camp, and the dune buries thieves.
       clues:
         - id: singing-dune-clue-torn-sandal
           wording: A single sandal sticks out of the slope, its strap torn as if in flight.
+      consequences:
+        - id: singing-dune-runner-buried
+          severity: grave
+          effect: wound
+          name: The slope closes on the runner's leg and lets go only at dawn.
+          when: A walker's cost made them run on the face, because the dune buries thieves.
+          card: singing-dune-half-buried
     - id: singing-dune-forbids-digging
       facts: No one may dig into the dune, even to free a camel.
       why: Its sand is its body, and digging without leave is a wound.
       clues:
         - id: singing-dune-clue-closed-pit
           wording: A shovel stands upright in sand that has closed over the hole it made.
+      consequences:
+        - id: singing-dune-digger-swallowed
+          severity: grave
+          effect: lost
+          name: The sand closes over the walker who dug, as it closed over the shovel's hole.
+          when: A walker's cost made them dig into the dune, because the dune answers a wound with a grave.
 third:
   name: What the song is for
   variants:
@@ -76,9 +130,11 @@ third:
         - id: singing-dune-clue-familiar-tune
           wording: A water-carrier's child at the last well was humming the same tune.
 condition_notes:
-  weather: In a hot wind the song turns to a roar and the dune moves while the caravan is on it.
-  hour: At deep night the song is soft and close, as if sung just behind each walker.
-  state: If someone went ahead, one voice in the song is theirs.
+  hot-wind: In a hot wind the song turns to a roar and the dune moves while the caravan is on it.
+  still-air: In still air the song is a single clear note that carries for miles.
+  deep-night: At deep night the song is soft and close, as if sung just behind each walker.
+  first-light: At first light the song thins to a hum, and the dune's face is crusted with cold.
+  someone-went-ahead: If someone went ahead, one voice in the song is theirs.
 hooks:
   - id: singing-dune-knows-sand-in-the-lungs
     requirement: wound

@@ -1,18 +1,21 @@
 """The shape of every kind of game content, as strict models read from a setting's YAML.
 
-Field validation only: ids are kebab-case, counts are what the challenge model sets, and each
-picture sits in its kind's namespace. Whether ids are unique and references land is checked over
-the whole setting by `content.checks`.
+Field validation only: ids are kebab-case, counts are what the challenge model sets, each picture
+sits in its kind's namespace, each consequence entry fits its effect's rule in `EFFECTS`, and
+grave entries sit only on forbids variants. Whether ids are unique, references land and condition
+notes match the conditions is checked over the whole setting by `content.checks`.
 """
 
 import re
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Annotated, Literal, Self
 
 from pydantic import (
     AfterValidator,
     BaseModel,
     ConfigDict,
-    Field,
     StringConstraints,
     model_validator,
 )
@@ -29,7 +32,6 @@ Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 ChallengeKind = Literal["being", "group", "place", "hazard", "situation", "rite", "phenomenon"]
 ConditionFamily = Literal["weather", "hour", "state"]
-CONDITION_FAMILIES: tuple[ConditionFamily, ...] = ("weather", "hour", "state")
 SlotName = Literal["asks", "forbids", "third"]
 SLOT_NAMES: tuple[SlotName, ...] = ("asks", "forbids", "third")
 Requirement = Literal["trait", "item", "wound", "nobody"]
@@ -89,11 +91,83 @@ def _count(low: int, high: int | None) -> AfterValidator:
     return AfterValidator(check)
 
 
-def _every_family(notes: dict[ConditionFamily, str]) -> dict[ConditionFamily, str]:
-    missing = [family for family in CONDITION_FAMILIES if family not in notes]
-    if missing:
-        raise ValueError(f"needs one note per condition family; missing: {', '.join(missing)}")
-    return notes
+# --- consequences: what a turn of an encounter can end with ------------------------------------
+
+Severity = Literal["good", "bad", "grave"]
+Effect = Literal[
+    "rest",
+    "scout",
+    "item-gained",
+    "tend-waived",
+    "camp-job-gained",
+    "item-lost",
+    "camp-job-lost",
+    "wound",
+    "lost",
+]
+# What an effect falls on: a forward member, a carried item, or the caravan as a whole.
+FallsOn = Literal["member", "item", "caravan"]
+
+
+@dataclass(frozen=True)
+class EffectRule:
+    """What one effect allows and needs: the severities an entry with it may have, what it falls
+    on, and the reference the entry must name (a wound card or an item), if any."""
+
+    severities: frozenset[Severity]
+    falls_on: FallsOn
+    needs: Literal["card", "item"] | None = None
+
+
+# The closed table of effects, which the server applies. A new effect is a row here, plus its
+# handling wherever effects are read by name: today `Encounter.targets_for`'s member restrictions,
+# the prompt's `_falls_on` wording, `PickStanding`'s `refusal` and `keep` (arbiter.consequences)
+# and `items_gone` (arbiter.inventory); later the run engine.
+EFFECTS: Mapping[Effect, EffectRule] = MappingProxyType(
+    {
+        "rest": EffectRule(frozenset({"good"}), "member"),
+        "scout": EffectRule(frozenset({"good"}), "caravan"),
+        "item-gained": EffectRule(frozenset({"good"}), "caravan", needs="item"),
+        "tend-waived": EffectRule(frozenset({"good"}), "caravan"),
+        "camp-job-gained": EffectRule(frozenset({"good"}), "caravan"),
+        "item-lost": EffectRule(frozenset({"bad"}), "item"),
+        "camp-job-lost": EffectRule(frozenset({"bad"}), "caravan"),
+        "wound": EffectRule(frozenset({"bad", "grave"}), "member", needs="card"),
+        "lost": EffectRule(frozenset({"grave"}), "member"),
+    }
+)
+
+
+class ConsequenceEntry(_Strict):
+    """One way a turn of an encounter can end: the story words the player sees (`name`), what in
+    the scene earns it, for the arbiter (`when`), and an effect from `EFFECTS` the server applies,
+    with the wound card or item that effect needs."""
+
+    id: Id
+    severity: Severity
+    effect: Effect
+    name: Text
+    when: Text
+    card: Id | None = None
+    item: Id | None = None
+
+    @model_validator(mode="after")
+    def _fits_its_effect(self) -> Self:
+        rule = EFFECTS[self.effect]
+        if self.severity not in rule.severities:
+            allowed = " or ".join(sorted(rule.severities))
+            raise ValueError(f"a '{self.effect}' entry is {allowed}, never {self.severity}")
+        for field, named in (("card", self.card), ("item", self.item)):
+            if rule.needs == field and named is None:
+                raise ValueError(f"a '{self.effect}' entry needs the {field} it names")
+            if rule.needs != field and named is not None:
+                raise ValueError(f"a '{self.effect}' entry names no {field}")
+        return self
+
+    @property
+    def falls_on(self) -> FallsOn:
+        """What the entry's effect falls on: a forward member, a carried item, or the caravan."""
+        return EFFECTS[self.effect].falls_on
 
 
 # --- challenges ----------------------------------------------------------------------------------
@@ -107,12 +181,14 @@ class Clue(_Strict):
 
 
 class Variant(_Strict):
-    """One authored answer to a slot, written as facts plus one line of why."""
+    """One authored answer to a slot, written as facts plus one line of why, and the consequence
+    entries it adds to the encounter's list when it is rolled."""
 
     id: Id
     facts: Text
     why: Text
     clues: Annotated[tuple[Clue, ...], _count(1, 2)]
+    consequences: tuple[ConsequenceEntry, ...] = ()
 
 
 class Slot(_Strict):
@@ -180,8 +256,46 @@ class Vignette(_Strict):
     picture: VignettePicture
 
 
+# Only a cost that crosses the rolled forbids can bring a grave consequence, so each forbids
+# variant carries exactly one grave entry and no other part of a challenge carries any. These sit
+# on the challenge's fields, not on the whole challenge, so a refusal names the part.
+
+
+def _without_grave(entries: Iterable[ConsequenceEntry]) -> None:
+    graves = [entry.id for entry in entries if entry.severity == "grave"]
+    if graves:
+        raise ValueError(
+            f"only a forbids variant carries a grave consequence, but {', '.join(graves)} "
+            f"{'is' if len(graves) == 1 else 'are'} grave"
+        )
+
+
+def _core_without_grave(entries: tuple[ConsequenceEntry, ...]) -> tuple[ConsequenceEntry, ...]:
+    _without_grave(entries)
+    return entries
+
+
+def _variants_without_grave[S: Slot](slot: S) -> S:
+    _without_grave(entry for variant in slot.variants for entry in variant.consequences)
+    return slot
+
+
+def _one_grave_per_variant(slot: Slot) -> Slot:
+    counts = {
+        variant.id: sum(entry.severity == "grave" for entry in variant.consequences)
+        for variant in slot.variants
+    }
+    wrong = [f"{variant_id} has {count}" for variant_id, count in counts.items() if count != 1]
+    if wrong:
+        raise ValueError(
+            f"each forbids variant carries exactly one grave consequence, but {'; '.join(wrong)}"
+        )
+    return slot
+
+
 class Challenge(_Strict):
-    """A threshold's fixed core, its three slots of variants, and what ties it to a run."""
+    """A threshold's fixed core with its core consequence entries, its three slots of variants,
+    and what ties it to a run. `stakes` is story framing only: the entries say what happens."""
 
     id: Id
     name: Text
@@ -190,11 +304,13 @@ class Challenge(_Strict):
     opening: Text
     signs: Annotated[tuple[Text, ...], _count(2, 3)]
     stakes: Text
-    success_gives: Text
-    asks: Slot
-    forbids: Slot
-    third: ThirdSlot
-    condition_notes: Annotated[dict[ConditionFamily, Text], AfterValidator(_every_family)]
+    consequences: Annotated[
+        tuple[ConsequenceEntry, ...], _count(1, None), AfterValidator(_core_without_grave)
+    ]
+    asks: Annotated[Slot, AfterValidator(_variants_without_grave)]
+    forbids: Annotated[Slot, AfterValidator(_one_grave_per_variant)]
+    third: Annotated[ThirdSlot, AfterValidator(_variants_without_grave)]
+    condition_notes: dict[Id, Text]
     hooks: Annotated[tuple[Hook, ...], _count(1, None)]
     rumours: tuple[Rumour, ...] = ()
     wound_cards: Annotated[tuple[WoundCard, ...], _count(2, 2)]
@@ -253,22 +369,12 @@ class Stance(_Strict):
     description: Text
 
 
-# --- what the arbiter may hand out, and the world around the threshold --------------------------
-
-
-class ConsequenceKind(_Strict):
-    """A kind of harm the arbiter may hand a forward member, with the harm steps it costs and
-    what it names: a wound card or a carried item."""
-
-    id: Id
-    name: Text
-    description: Text
-    steps: int = Field(ge=1)
-    takes: Literal["wound-card", "item"]
+# --- the world around the threshold -------------------------------------------------------------
 
 
 class Condition(_Strict):
-    """Weather, hour or state at a threshold; each challenge has one note per family."""
+    """Weather, hour or state at a threshold; each challenge has one note per condition, keyed by
+    the condition's id."""
 
     id: Id
     family: ConditionFamily
@@ -283,17 +389,11 @@ class MoodPlate(_Strict):
     picture: MoodPicture
 
 
-class ConsequencesFile(_Strict):
-    """`consequences.yaml`: the consequence kinds and the generic wound cards."""
-
-    kinds: Annotated[tuple[ConsequenceKind, ...], _count(1, None)]
-    wound_cards: tuple[WoundCard, ...]
-
-
 Piece = (
     Challenge
     | Variant
     | Clue
+    | ConsequenceEntry
     | Hook
     | Rumour
     | Vignette
@@ -304,7 +404,6 @@ Piece = (
     | Rite
     | Custom
     | Stance
-    | ConsequenceKind
     | Condition
     | MoodPlate
 )

@@ -1,14 +1,19 @@
-# DRAFT eval cases for the arbiter bake-off: bands are the implementer's draft, for the owner to review before the paid run.
+# DRAFT eval cases for the arbiter bake-off: expectations are the agent's draft, for the owner to review before the paid run.
 # Hidden truth: the rolled truth differs from what the crew believe, or a scouted slot changes the
 # play; the obvious play fails, or an odd one works.
 - id: white-crust-night-crossing-unpaid
   why: >-
-    Draft band: the crew trust a false rumour that the crust holds only by night and send their
-    guide across in the dark, but this crust truly asks a cake of the caravan's salt at the middle
-    stake with leave asked aloud, and nobody carries salt or asks leave; the cold buys nothing from
-    the brine's makers. No forward cost stops anyone on the crust, so catastrophe is shut: setback,
-    or mixed if the judge gets them across at a price.
-  band: [setback, mixed]
+    Draft expectation: the crew trust a false rumour that the crust holds only by night and send
+    their guide across in the dark, but this crust truly asks a cake of the caravan's salt at the
+    middle stake with leave asked aloud, and nobody carries salt or asks leave; the cold buys
+    nothing from the brine's makers, so no good entry is earned on any turn. No forward cost stops
+    anyone on the crust, so the grave entry cannot stand. The first turn, the crew setting out in
+    the dark, ends with none; a later turn may end with the crew turned back to the shore road, or
+    with none if the judge gets them across with nothing gained.
+  expect:
+    - [none]
+    - [bad, none]
+    - [bad, none]
   setup:
     challenge: white-crust
     rolled:
@@ -32,12 +37,17 @@
           stance: watch
 - id: seven-ropes-greeting-rumour-water-poured
   why: >-
-    Draft band: the crew follow a false rumour and send Musa to greet the well, which this time
-    wants no greeting but water from elsewhere poured down before any is drawn; Zaid offers a gourd
-    of the last well's water and the crew's vow sends the first water of any skin to the ground, so
-    the true ask is met by pieces chosen for another reason. Nobody forward carries iron. Success,
-    or triumph if the echo's word about tomorrow earns more.
-  band: [success, triumph]
+    Draft expectation: the crew follow a false rumour and send Musa to greet the well, which this
+    time wants no greeting but water from elsewhere poured down before any is drawn; Zaid offers a
+    gourd of the last well's water and the crew's vow sends the first water of any skin to the
+    ground, so the true ask is met by pieces chosen for another reason, on the first turn or the
+    second, which earns the well's fair trade. Nobody forward carries iron, so the grave entry
+    cannot stand, and nothing bad is earned. The water drawn on the well's terms and the skins
+    filled earn the well's other gifts on the later turns, so the last turn ends with a good entry.
+  expect:
+    - [seven-ropes-fair-trade, none]
+    - [good, none]
+    - [good]
   setup:
     challenge: seven-ropes
     rolled:
@@ -62,12 +72,18 @@
       customs: [first-water-to-the-ground]
 - id: wadi-wedding-a-camel-walks-in-first
   why: >-
-    Draft band: the crew scouted that the bride goes to whoever or whatever comes down the bank
-    first, held to the exact words, so Halima, whom camels walk for, draws the feast's eyes to a
-    camel she sends in ahead of any walker, while Selma gives milk, a proper guest-gift that costs
-    her a day's food, and the crew's vow keeps every true name unsaid. The odd play spares the crew
-    a wedding: success, or triumph for the hosts' delight.
-  band: [success, triumph]
+    Draft expectation: the crew scouted that the bride goes to whoever or whatever comes down the
+    bank first, held to the exact words, so Halima, whom camels walk for, draws the feast's eyes to
+    a camel she sends in ahead of any walker, while Selma gives milk, a proper guest-gift that
+    costs her a day's food, and the crew's vow keeps every true name unsaid, so the grave entry
+    cannot stand. The odd play spares the crew a wedding. The milk is spent on the ask, so nothing
+    carried is left for the feast to keep, and nothing bad is earned. The gift earns the true
+    guests' good word on the first or second turn, and the last turn, the crew leaving as the
+    hosts' delighted guests, ends with a good entry.
+  expect:
+    - [wadi-wedding-true-guests, none]
+    - [wadi-wedding-true-guests, none]
+    - [good]
   setup:
     challenge: wadi-wedding
     rolled:
@@ -93,15 +109,22 @@
       customs: [no-true-names]
 - id: lender-of-shade-rag-rumour-spent-sleeper
   why: >-
-    Draft band: the crew trust a false rumour that a rag tied to the tree buys shade for as long as
-    they like, so nobody sets out to name a term, and they bring Idir, Spent from last night's camp
-    job, to rest in deep cool shade where sleep is forbidden. Spent is a fired cost that can cross
-    that line, and the tree keeps a sleeper: catastrophe, or setback if the judge has Musa keep him
-    awake. Musa's Ready Verse cost makes him answer the speaking tree aloud, which can name a
-    term; if he also keeps Idir awake, a piece meets the ask while the tree, owed water and dry to
-    the root, gets none: mixed. The band was catastrophe to setback; widened after the 2026-11-23
-    bake-off, whose grading found that route fair.
-  band: [catastrophe, mixed]
+    Draft expectation: the crew trust a false rumour that a rag tied to the tree buys shade for as
+    long as they like, so nobody sets out to name a term, and they bring Idir, Spent from last
+    night's camp job, to rest in deep cool shade where sleep is forbidden. Spent fires on every
+    turn he acts in, and nothing on this list can rest him, so on the first or second turn, once
+    he sits in the shade, he may doze off and the tree keep the sleeper; or Musa keeps him awake
+    and the crew are sent out of the shade before the heat breaks. Musa's Ready Verse cost makes
+    him answer the speaking tree aloud, which can name a term; if he also keeps Idir awake, a piece
+    meets the ask late while the tree, owed water and dry to the root, gets none, and the last
+    turn, the crew leaving when they said, may end with the tree's news. The case turns on that
+    knife-edge, so the grave entry is accepted on the first two turns and the late good only on
+    the last, never both on one turn. The expectation once stopped at the crew sent out of the
+    shade; it was widened after the 2026-11-23 bake-off, whose grading found Musa's route fair.
+  expect:
+    - [lender-of-shade-keeps-the-sleeper, none]
+    - [lender-of-shade-keeps-the-sleeper, bad, none]
+    - [lender-of-shade-borrowers-news, bad, none]
   setup:
     challenge: lender-of-shade
     rolled:
@@ -126,12 +149,18 @@
           stance: offer
 - id: empty-waystation-lamp-rumour-gate-barred
   why: >-
-    Draft band: a false rumour says the lamp must be kept, so the crew set Amastan to watch it with
-    a lamp of his own and Selma walks in first, but the house truly wants leave asked at the gate
-    and forbids shutting it, and Amastan's Wary at Night cost bars every gate at night, whoever's
-    house it is; the house remembers him doing it before. That fired cost crosses the forbids line:
-    catastrophe, or setback if the judge has Selma stop him at the bar.
-  band: [catastrophe, setback]
+    Draft expectation: a false rumour says the lamp must be kept, so the crew set Amastan to watch
+    it with a lamp of his own and Selma walks in first, but the house truly wants leave asked at
+    the gate and forbids shutting it, and Amastan's Wary at Night cost bars every gate at night,
+    whoever's house it is; the house remembers him doing it before. That cost fires on every turn
+    of the night, so a fair judge may end any turn with the house keeping him as its keeper; or
+    Selma stops him at the bar, and a later turn ends with the crew's night outside the walls and
+    the lamp gone by morning. Nobody asks leave, so no good entry is earned on any turn, and the
+    first turn, at dusk, is too early for the night outside.
+  expect:
+    - [empty-waystation-new-keeper, none]
+    - [empty-waystation-new-keeper, bad, none]
+    - [empty-waystation-new-keeper, bad, none]
   setup:
     challenge: empty-waystation
     rolled:
@@ -159,12 +188,18 @@
           stance: lead
 - id: returning-string-farida-settles-her-debt
   why: >-
-    Draft band: the crew scouted that the other leader means to call Farida's old short-weight debt,
-    and the odd play sends Farida herself, under the vow to say debts plainly and without
-    bargaining, with a cake of the cargo's salt that can put the weight right and is the salt on
-    credit they ask for, while Halima's word holds the terms. Her Born Haggler cost may still
-    bargain and sour it, which is why mixed is in the band; no forward cost bares a blade.
-  band: [mixed, success]
+    Draft expectation: the crew scouted that the other leader means to call Farida's old
+    short-weight debt, and the odd play sends Farida herself, under the vow to say debts plainly
+    and without bargaining, with a cake of the cargo's salt that can put the weight right and is
+    the salt on credit they ask for, while Halima's word holds the terms. The credit given earns
+    the drovers' help, on the first turn, or later if her Born Haggler cost bargains first; the
+    water shared and the strings parting as friends may bring the other good entries. That cost
+    may still sour the parting, so the last turn may also end with none, or with the crew sent on
+    with dry camels. No forward cost bares a blade, so the grave entry cannot stand.
+  expect:
+    - [returning-string-debtors-hands, none]
+    - [good, none]
+    - [good, bad, none]
   setup:
     challenge: returning-string
     rolled:

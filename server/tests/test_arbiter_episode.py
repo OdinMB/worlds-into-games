@@ -1,6 +1,6 @@
 """The bound episode schema: what both providers are sent stays inside their structured-output
-limits, grades read in any casing, and `first_beat_offset` finds where the first narrated beat
-ends in the streamed JSON."""
+limits, enum values read in any casing, and `first_beat_offset` finds where the first narrated
+beat ends in the streamed JSON."""
 
 import json
 from collections.abc import Callable, Iterator
@@ -10,8 +10,8 @@ import anthropic
 import pytest
 from openai.lib._pydantic import to_strict_json_schema  # what the OpenAI SDK sends for a model
 
-from narrative_rogue.arbiter.episode import Episode, Grade, PieceEffect, first_beat_offset
-from tests.arbiter_support import beat, episode_data, judged, wound
+from narrative_rogue.arbiter.episode import Ask, Episode, PieceEffect, first_beat_offset
+from tests.arbiter_support import beat, episode_data, judged, liability
 
 # --- first_beat_offset ---------------------------------------------------------------------------
 
@@ -24,9 +24,14 @@ def tricky_episode_data() -> dict[str, Any]:
     `judgement.turns`, and strings holding braces, brackets, quotes and the key names."""
     data = episode_data(
         [
-            judged("setback", wound("idris"), wound("tariq"), cause=("idris", "spent")),
-            judged("mixed"),
-            judged("success"),
+            judged(
+                "singing-dune-whistler-taken",
+                "idris",
+                fired=[liability("idris", "idris-work-song")],
+                acted=["idris", "blue-bead"],
+            ),
+            judged("singing-dune-day-lost"),
+            judged(),
         ]
     )
     data["judgement"]["turns"][0]["summary"] = TRICKY
@@ -110,31 +115,18 @@ def test_first_beat_offset_is_none_without_a_first_beat(text: str) -> None:
 # --- reading what a model sends -------------------------------------------------------------------
 
 
-def test_grades_and_effects_parse_in_any_casing() -> None:
-    data = episode_data([judged("Setback"), judged("MIXED"), judged("success")], grade="Triumph")
+def test_asks_and_effects_parse_in_any_casing() -> None:
+    data = episode_data([judged(ask="MET"), judged(ask="Partly"), judged(ask="unmet")])
     data["judgement"]["pieces"][0]["effect"] = "DECISIVE"
     episode = Episode.model_validate_json(json.dumps(data))
-    assert [turn.outcome for turn in episode.judgement.turns] == [
-        Grade.setback,
-        Grade.mixed,
-        Grade.success,
-    ]
-    assert episode.judgement.grade is Grade.triumph
+    assert [turn.ask for turn in episode.judgement.turns] == [Ask.met, Ask.partly, Ask.unmet]
     assert episode.judgement.pieces[0].effect is PieceEffect.decisive
 
 
-def test_an_unknown_grade_is_still_refused() -> None:
-    data = episode_data(grade="glorious")
-    with pytest.raises(ValueError, match="grade"):
+def test_an_unknown_ask_is_still_refused() -> None:
+    data = episode_data([judged(), judged(ask="mostly"), judged()])
+    with pytest.raises(ValueError, match="ask"):
         Episode.model_validate(data)
-
-
-def test_grades_order_from_worst_to_best_one_level_apart() -> None:
-    worst_to_best = sorted(Grade, key=lambda grade: grade.ordinal)
-    assert worst_to_best[0] is Grade.catastrophe
-    assert worst_to_best[-1] is Grade.triumph
-    assert [grade.ordinal for grade in worst_to_best] == list(range(len(Grade)))
-    assert Grade.mixed.ordinal - Grade.setback.ordinal == 1
 
 
 # --- the schema each provider is sent -------------------------------------------------------------
@@ -202,7 +194,7 @@ def test_the_bound_schema_stays_inside_both_providers_limits(provider: str) -> N
     schema = PROVIDER_SCHEMAS[provider]()
     nodes = list(schema_nodes(schema))
     objects = [node for node in nodes if node.get("type") == "object"]
-    assert len(objects) >= 10
+    assert len(objects) >= 9
 
     for node in objects:
         properties = node.get("properties")

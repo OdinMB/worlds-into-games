@@ -13,3 +13,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0002 · One arbiter call per encounter; the server repairs and clamps instead of re-rolling](decisions/0002-one-arbiter-call-per-encounter.md)
 - [ADR-0003 · Game content is YAML inside the package, one global id space, validated at load](decisions/0003-content-yaml-one-id-space.md)
 - [ADR-0004 · Clues and rumours point at part variants, and their truth is derived from the roll](decisions/0004-belief-truth-from-the-roll.md)
+- [ADR-0005 · Each turn ends with one authored consequence the arbiter picks and the server checks; there is no grade](decisions/0005-consequences-per-turn.md)

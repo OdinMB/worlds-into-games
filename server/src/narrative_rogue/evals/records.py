@@ -4,7 +4,10 @@ A `CallKey` says which call it was: the arm (its role, the model it names and th
 called, which is the fake in a dry run), the effort, the prompt version, the case and the repeat.
 A `CallRecord` is a measured call (`evals.measured`) that also says how the call ended:
 
-- `ok`: an episode the game could show, with its enforced grade;
+- `ok`: an episode the game could show, with the pick each of its three turns kept
+  (`evals.picks.TurnPick`, `none` for a turn without one). These are the enforced picks, as the
+  server kept them, so a grave pick it dropped counts as none and its drop is among the
+  corrections;
 - `refusal`, `invalid` (unparseable), `truncated` (cut off at the output cap) and `rejected`
   (parsed but unrepairable): an `ArbiterFailure`, never retried;
 - `error`: a transport error or timeout that outlasted its retries, apart from the model's own
@@ -12,15 +15,20 @@ A `CallRecord` is a measured call (`evals.measured`) that also says how the call
 
 Every call that reached a model records its tokens and cost, failed ones included; a cost of None
 means it went unreported, never that it was free. Calls the budget cap stopped are not records.
-The file is written and read with `evals.measured`'s `append_record` and `read_records`.
+The file is written and read with `evals.measured`'s `append_record` and `read_records`. A line
+from before picks replaced the grade carries a `grade` key and is refused, since scoring a run
+judged by grades against picks would mean nothing; projecting from it reads only its tokens
+(`evals.measured.CallTokens`).
 """
 
 from typing import Any, Literal
 
-from narrative_rogue.arbiter.episode import Episode, Grade
+from narrative_rogue.arbiter.encounter import ALL_TURNS
+from narrative_rogue.arbiter.episode import Episode
 from narrative_rogue.arbiter.resolve import ArbiterFailure, Resolution, Timing
 from narrative_rogue.engine.cost import LLMUsage
 from narrative_rogue.evals.measured import CaseCall, MeasuredCall, RecordModel, token_counts
+from narrative_rogue.evals.picks import PickKind, TurnPick
 
 __all__ = [
     "CALLS_FILE",
@@ -72,7 +80,7 @@ class CallRecord(MeasuredCall):
 
     prompt_version: str
     status: CallStatus
-    grade: Grade | None = None
+    picks: tuple[TurnPick, TurnPick, TurnPick] | None = None
     stop_reason: str | None = None
     raw_episode: JsonObject | None = None
     episode: JsonObject | None = None
@@ -81,6 +89,11 @@ class CallRecord(MeasuredCall):
     # Defaulted: run folders written before items leaving the loadout were recorded lack it.
     items_gone: tuple[str, ...] = ()
     latency: Latency | None = None
+
+    @property
+    def kinds(self) -> tuple[PickKind, ...] | None:
+        """Each turn's pick's kind, in turn order; None for a call without picks (a failed one)."""
+        return tuple(pick.kind for pick in self.picks) if self.picks is not None else None
 
 
 def record_of(
@@ -93,7 +106,7 @@ def record_of(
             **call,
             status="ok",
             attempts=attempts,
-            grade=outcome.episode.judgement.grade,
+            picks=_picks(outcome),
             raw_episode=_json(outcome.raw_episode),
             episode=_json(outcome.episode),
             corrections=tuple(
@@ -117,6 +130,13 @@ def record_of(
     return CallRecord(
         **call, status="error", attempts=attempts, error=f"{type(outcome).__name__}: {outcome}"
     )
+
+
+def _picks(resolution: Resolution) -> tuple[TurnPick, TurnPick, TurnPick]:
+    """Each turn's kept pick, `none` for a turn the server kept none on."""
+    kept = {applied.turn: applied.entry for applied in resolution.consequences}
+    first, second, third = (TurnPick.of(kept.get(turn)) for turn in ALL_TURNS)
+    return first, second, third
 
 
 def _json(episode: Episode | None) -> JsonObject | None:
