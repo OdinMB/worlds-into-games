@@ -1,0 +1,1480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Who Goes Through · Stage Wings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<script>
+/* ------------------------------------------------------------------
+   Deckled cut-paper outlines. Generated once from fixed seeds, so the
+   shapes are the same on every load (Paper Proscenium's approach,
+   written as a generator instead of pasted polygons).
+   ------------------------------------------------------------------ */
+(function () {
+  var s = 1;
+  function R(seed) { s = seed; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function f(v) { return (Math.round(v * 10) / 10) + '%'; }
+  function P(pts) { return 'polygon(' + pts.map(function (p) { return f(p[0]) + ' ' + f(p[1]); }).join(',') + ')'; }
+  /* rectangle, jitter per side [top, right, bottom, left] in % */
+  function rect(seed, a, nx, ny) {
+    var r = R(seed), pts = [], i;
+    for (i = 0; i < nx; i++) pts.push([i / nx * 100, r() * a[0]]);
+    for (i = 0; i < ny; i++) pts.push([100 - r() * a[1], i / ny * 100]);
+    for (i = 0; i < nx; i++) pts.push([100 - i / nx * 100, 100 - r() * a[2]]);
+    for (i = 0; i < ny; i++) pts.push([r() * a[3], 100 - i / ny * 100]);
+    return P(pts);
+  }
+  /* long strip with shaped ends: 'point' | 'notch' | 'flat' */
+  function band(seed, a, n, endL, endR, e) {
+    var r = R(seed), pts = [], i, x;
+    for (i = 0; i <= n; i++) { x = e + (100 - 2 * e) * i / n; pts.push([x, r() * a]); }
+    if (endR === 'point') pts.push([100 - e * .35, 24], [100, 50], [100 - e * .35, 76]);
+    else if (endR === 'notch') pts.push([100, r() * a], [100 - e, 50], [100, 100 - r() * a]);
+    else pts.push([100, r() * a], [100, 100 - r() * a]);
+    for (i = n; i >= 0; i--) { x = e + (100 - 2 * e) * i / n; pts.push([x, 100 - r() * a]); }
+    if (endL === 'point') pts.push([e * .35, 76], [0, 50], [e * .35, 24]);
+    else if (endL === 'notch') pts.push([0, 100 - r() * a], [e, 50], [0, r() * a]);
+    else pts.push([0, 100 - r() * a], [0, r() * a]);
+    return P(pts);
+  }
+  /* arch: straight sides up to `spring` % from the top, then a round head */
+  function arch(seed, a, spring) {
+    var r = R(seed), pts = [[0, 100]], i, t;
+    for (i = 1; i <= 6; i++) pts.push([r() * a, 100 - (100 - spring) * i / 6]);
+    for (i = 1; i < 24; i++) { t = Math.PI * (1 - i / 24); pts.push([50 + 50 * Math.cos(t) + (r() - .5) * a, spring - spring * Math.sin(t) + (r() - .5) * a]); }
+    for (i = 0; i < 6; i++) pts.push([100 - r() * a, spring + (100 - spring) * i / 6]);
+    pts.push([100, 100]);
+    return P(pts);
+  }
+  /* curtain: full along the top, inner edge follows prof(y) (share of width covered) */
+  function curtain(seed, prof, mirror) {
+    var r = R(seed), pts = [[0, 0], [100, 0]], N = 40, i, y;
+    for (i = 1; i <= N; i++) { y = i / N; pts.push([Math.min(100, prof(y) * 100 + (r() - .5) * 2.6), y * 100]); }
+    for (i = 1; i <= 10; i++) pts.push([prof(1) * 100 * (1 - i / 10), 100 - r() * 1.2]);
+    if (mirror) pts = pts.map(function (p) { return [100 - p[0], p[1]]; });
+    return P(pts);
+  }
+  function ridge(seed, fn, n) {
+    var r = R(seed), pts = [], i, x;
+    for (i = 0; i <= n; i++) { x = i / n * 100; pts.push([x, fn(x) + (r() - .5) * 1.6]); }
+    pts.push([100, 100], [0, 100]);
+    return P(pts);
+  }
+  function blob(seed, a, n) {
+    var r = R(seed), pts = [], i, t, k;
+    for (i = 0; i < n; i++) { t = i / n * Math.PI * 2; k = 50 - r() * a; pts.push([50 + k * Math.cos(t), 50 + k * Math.sin(t)]); }
+    return P(pts);
+  }
+  var swagA = function (y) { return y < .5 ? .4 + .6 * Math.pow(1 - 2 * y, 2) : .4 + .31 * Math.pow((y - .5) / .5, 1.4); };
+  var swagB = function (y) { return y < .55 ? .46 + .54 * Math.pow(1 - y / .55, 2) : .46 + .37 * Math.pow((y - .55) / .45, 1.3); };
+  var leg = function (y) { return .74 + .08 * Math.sin(y * Math.PI * 7) + .18 * Math.pow(y, 5); };
+  var d = {
+    'page-l': rect(11, [.9, 0, .9, 1], 56, 64),
+    'page-r': rect(12, [.9, 1, .9, 0], 56, 64),
+    'pa': rect(21, [2.6, .7, 2.6, .7], 30, 10),
+    'pb': rect(22, [2.2, 1, 2.2, 1], 30, 10),
+    'pc': rect(23, [3.2, .8, 3.2, .8], 30, 10),
+    'card': rect(24, [1.3, 1.6, 1.3, 1.6], 26, 26),
+    'chip': rect(25, [7, 2.2, 7, 2.2], 14, 4),
+    'chip2': rect(26, [7, 2.2, 7, 2.2], 14, 4),
+    'pk': rect(27, [1.2, 1.4, 1.2, 1.4], 26, 30),
+    'tab': rect(28, [5, 4, 0, 4], 10, 5),
+    'wa': rect(29, [5, 1.4, 5, 1.4], 20, 6),
+    'wa2': rect(30, [4, 1.2, 4, 1.2], 20, 6),
+    'torn': rect(35, [6, 2, 6, 2], 36, 12),
+    'cart': band(31, 3.5, 40, 'point', 'point', 6),
+    'ticket': band(32, 3.5, 24, 'notch', 'point', 10),
+    'ribbon': band(33, 4, 30, 'notch', 'notch', 5),
+    'niche': arch(34, .6, 40),
+    'wing-a': curtain(36, swagA, false),
+    'wing-b': curtain(37, swagB, false),
+    'wing-ar': curtain(38, swagA, true),
+    'wing-br': curtain(39, swagB, true),
+    'leg-l': curtain(40, leg, false),
+    'leg-r': curtain(41, leg, true),
+    'floor': rect(42, [26, 0, 5, 0], 44, 2),
+    'dune-a': ridge(43, function (x) { return 64 - 50 * Math.exp(-Math.pow((x - 32) / 30, 2)); }, 32),
+    'dune-b': ridge(44, function (x) { return 66 - 46 * Math.exp(-Math.pow((x - 92) / 36, 2)) - 40 * Math.exp(-Math.pow((x + 4) / 26, 2)); }, 32),
+    'pool': blob(45, 3, 48),
+    'star': 'polygon(50% 0.4%,64.6% 14.8%,85.1% 14.9%,85.2% 35.4%,99.5% 50%,85.2% 64.6%,85.3% 85.3%,64.3% 84.6%,50% 99.3%,35.5% 85%,14.9% 85.1%,15.3% 64.4%,0.7% 50%,15% 35.5%,14.9% 14.9%,35.6% 15.3%)'
+  };
+  var st = document.documentElement.style;
+  for (var k in d) st.setProperty('--dk-' + k, d[k]);
+})();
+</script>
+<style>
+/* ==================================================================
+   Who Goes Through · storybook prototype · base "Stage wings"
+   Style base: Paper Proscenium (toy-theatre spreads, arch ornament,
+   curtain wings, words on pasted torn-paper placards, IM Fell type,
+   faint paper texture). Cut-outs are WebPs with alpha, trimmed of their
+   soft halo by the #cut SVG filter and given a silhouette shadow.
+   ================================================================== */
+:root{
+  --umber:#3A281E; --mid:#7C5A3C; --far:#B08A5E; --sky:#EFDDBC; --ochre:#E2B57A;
+  --terra:#B4532A; --kraft:#DCC39A; --soot:#2C1F16; --sage:#6F6B3C; --pale:#F4E8CC;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .12 0 0 0 0 .08 .5 0 0 0 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* fibre streaks: kept faint */
+  --fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .22' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .99 0 0 0 0 .95 0 0 0 0 .86 1.1 0 0 0 -.68'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --ratio:1.6;
+  --top:clamp(40px, 6.4vh, 64px);
+  --bw:min(calc(100vw - 40px), calc((100svh - var(--top) - 26px) * var(--ratio)), 1320px);
+}
+/* phone held sideways: a wider spread that fills the screen */
+@media (orientation: landscape) and (max-height: 540px){
+  :root{ --ratio:2.1; --top:32px; --bw:min(calc(100vw - 28px), calc((100svh - var(--top) - 14px) * var(--ratio)), 1320px); }
+}
+
+*{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; }
+body{
+  margin:0; color:var(--soot); min-height:100svh; overflow-x:clip;
+  background-color:#E4CFA9; background-image:var(--grain);
+  font-family:'IM Fell English', 'Iowan Old Style', Georgia, serif;
+}
+/* clip, not hidden: the turning leaf swings out past the viewport and must not bring up a scrollbar mid-turn */
+.wrap{ overflow:clip; min-height:100svh; display:flex; align-items:center; justify-content:center; padding:var(--top) 14px 12px; }
+@media (orientation: landscape) and (max-height: 540px){ .wrap{ padding:var(--top) 14px 6px; } }
+
+/* ============================ the book ============================ */
+.book{ position:relative; width:var(--bw); aspect-ratio:var(--ratio); container-type:inline-size; container-name:book; isolation:isolate; }
+.bk{ position:absolute; inset:0; --bu:1cqw; --bh:calc(1cqw / var(--ratio)); perspective:calc(var(--bu) * 240); }
+.cover{
+  position:absolute; z-index:0; inset:calc(var(--bu) * -1.1) calc(var(--bu) * -1.2);
+  background:var(--umber) var(--grain); border-radius:calc(var(--bu) * .5);
+  box-shadow:calc(var(--bu) * .4) calc(var(--bu) * .8) calc(var(--bu) * 1.8) rgba(44,31,22,.45),
+             inset 0 0 0 calc(var(--bu) * .18) rgba(176,138,94,.35);
+}
+.bed{ position:absolute; top:0; height:100%; width:50%; z-index:2;
+  filter:drop-shadow(0 calc(var(--bu) * .2) calc(var(--bu) * .35) rgba(20,12,6,.45)); }
+.bed.l{ left:0; } .bed.r{ left:50%; }
+.bed i, .bed .sw, .bed .pw{ position:absolute; inset:0; display:block; }
+.bed .sw, .bed .pw{ filter:drop-shadow(calc(var(--bu) * .06) calc(var(--bu) * .1) calc(var(--bu) * .12) rgba(44,31,22,.3)); }
+.bed .s2{ background:#B7976A var(--grain); }
+.bed .s1{ background:#CBAE80 var(--grain); }
+.paper{ background-color:var(--kraft); background-image:var(--fibre), var(--grain); }
+.bed.l i{ clip-path:var(--dk-page-l); } .bed.r i{ clip-path:var(--dk-page-r); }
+.bed.l .s2{ translate:calc(var(--bu) * -.6) calc(var(--bu) * .45); }
+.bed.l .s1{ translate:calc(var(--bu) * -.3) calc(var(--bu) * .22); }
+.bed.r .s2{ translate:calc(var(--bu) * .6) calc(var(--bu) * .45); }
+.bed.r .s1{ translate:calc(var(--bu) * .3) calc(var(--bu) * .22); }
+.gutter{
+  position:absolute; z-index:3; top:0; bottom:0; left:46%; width:8%; pointer-events:none;
+  background:linear-gradient(90deg, rgba(44,31,22,0) 0%, rgba(44,31,22,.06) 30%, rgba(44,31,22,.24) 48.6%,
+    rgba(20,12,6,.42) 50%, rgba(44,31,22,.22) 51.4%, rgba(44,31,22,.05) 70%, rgba(44,31,22,0) 100%);
+}
+
+/* bookmark tabs along the top (Picture Book's), tucked between the pages */
+.tabs{ position:absolute; z-index:1; right:calc(var(--bu) * 6); top:calc(-1 * max(var(--bu) * 3.3, 25px)); display:flex; gap:calc(var(--bu) * .55); }
+.tab{
+  position:relative; display:block; height:calc(max(var(--bu) * 3.3, 25px) + var(--bu) * 1.4);
+  padding:max(calc(var(--bu) * .75), 6px) max(calc(var(--bu) * 1.8), 13px) 0;
+  font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1 'IM Fell English SC', Georgia, serif; letter-spacing:.07em;
+  color:var(--soot); text-decoration:none; transition:translate .18s ease;
+  filter:drop-shadow(calc(var(--bu) * .12) calc(var(--bu) * -.05) calc(var(--bu) * .22) rgba(44,31,22,.38));
+}
+.tab::before{ content:''; position:absolute; inset:0; z-index:-1; clip-path:var(--dk-tab); background-color:var(--ochre); background-image:var(--fibre), var(--grain); }
+.tab[data-tab="history"]::before{ background-color:var(--far); }
+.tab:hover{ translate:0 -2px; }
+.tab.on{ translate:0 calc(-1 * max(var(--bu) * .95, 6px)); rotate:-1deg; color:var(--sky);
+  filter:drop-shadow(calc(var(--bu) * .25) calc(var(--bu) * -.1) calc(var(--bu) * .4) rgba(44,31,22,.5)); }
+.tab.on::before{ background-color:var(--terra); }
+.tab:focus-visible{ outline:2px dashed var(--terra); outline-offset:3px; }
+
+/* ============================ pages ============================ */
+.page{
+  position:absolute; top:0; height:100%; width:50%;
+  display:flex; flex-direction:column;
+  --pt:calc(var(--bh) * 3.2); --pb:calc(var(--bh) * 2.2); --po:calc(var(--bu) * 3); --pg:calc(var(--bu) * 3.6);
+  --folioh:calc(clamp(13px, calc(var(--bu) * 1.2), 18px) + var(--bh) * .6);
+  --sh:calc(var(--bu) * .22) calc(var(--bu) * .34) calc(var(--bu) * .3) rgba(44,31,22,.38);
+  --sh-lift:calc(var(--bu) * .45) calc(var(--bu) * .7) calc(var(--bu) * .55) rgba(44,31,22,.42);
+}
+.page.l{ left:0; --pl:var(--po); --pr:var(--pg); padding:var(--pt) var(--pr) var(--pb) var(--pl); }
+.page.r{ left:50%; --pl:var(--pg); --pr:var(--po); padding:var(--pt) var(--pr) var(--pb) var(--pl); }
+.page > *{ flex:none; }
+
+.rh{ position:relative; z-index:7; text-align:center; margin:0 0 calc(var(--bh) * .8);
+  font:400 clamp(13px, calc(var(--bu) * 1.1), 17px)/1.2 'IM Fell English SC', Georgia, serif;
+  letter-spacing:.14em; color:var(--mid); }
+.folio{ position:relative; z-index:7; margin-top:auto; padding-top:calc(var(--bh) * .6);
+  display:flex; align-items:center; justify-content:center; gap:.6em;
+  font:400 clamp(13px, calc(var(--bu) * 1.2), 18px)/1 'IM Fell DW Pica', Georgia, serif;
+  font-variant-numeric:oldstyle-nums; color:var(--mid); }
+.folio::before, .folio::after{ content:''; width:1.7em; height:1px; background:currentColor; opacity:.6; }
+
+/* type */
+.read{ font-size:clamp(14px, calc(var(--bu) * 1.75), 25px); line-height:1.28; margin:0; }
+.read-s{ font-size:clamp(13.5px, calc(var(--bu) * 1.4), 20px); line-height:1.28; margin:0; }
+.lab{ font:400 clamp(13px, calc(var(--bu) * 1.1), 17px)/1.25 'IM Fell English SC', Georgia, serif; letter-spacing:.09em; color:var(--mid); }
+.terra{ color:var(--terra) !important; }
+.title{ font:400 clamp(19px, calc(var(--bu) * 3), 44px)/1.04 'IM Fell English SC', Georgia, serif; margin:0; letter-spacing:.02em; }
+.name{ font:400 clamp(16px, calc(var(--bu) * 2.1), 31px)/1.08 'IM Fell English SC', Georgia, serif; margin:0; }
+.who{ font-style:italic; color:var(--mid); font-size:clamp(13px, calc(var(--bu) * 1.2), 18px); line-height:1.2; margin:0 0 .2em; }
+.dc::first-letter{ font-family:'IM Fell English SC', Georgia, serif; float:left; font-size:2.4em; line-height:.8; padding:.07em .07em 0 0; color:var(--terra); }
+.sec{ position:relative; z-index:7; display:flex; align-items:center; gap:.5em; margin:calc(var(--bh) * .4) 0 calc(var(--bh) * 1); }
+.sec::before{ content:''; width:.38em; height:.38em; background:var(--terra); rotate:45deg; flex:none; }
+.soft{ font-family:'IM Fell English', Georgia, serif; font-style:italic; letter-spacing:0; text-transform:none; }
+[data-start]:focus{ outline:none; }
+
+/* pasted placards */
+.placard{ position:relative; z-index:7; filter:drop-shadow(var(--sh)); rotate:var(--rot, 0deg); }
+.placard > .pp{
+  clip-path:var(--dk, var(--dk-pa));
+  background-color:var(--pbg, var(--sky)); background-image:var(--fibre), var(--grain);
+  padding:calc(var(--bh) * 1.7) calc(var(--bu) * 1.8);
+}
+.placard.backed::before{
+  content:''; position:absolute; z-index:-1;
+  inset:calc(var(--bu) * -.4) calc(var(--bu) * -.45);
+  clip-path:var(--dk-pb); background:var(--back, var(--umber)) var(--grain);
+  rotate:var(--brot, 1.2deg);
+}
+.cart{ --dk:var(--dk-cart); text-align:center; padding:calc(var(--bh) * 1) calc(var(--bu) * 4) calc(var(--bh) * 1.1) !important; }
+
+/* stage and cut-paper set pieces */
+.stage{ position:relative; z-index:6; flex:1 1 0; min-height:calc(var(--bh) * 8); container-type:size; }
+.pc{ position:absolute; filter:drop-shadow(var(--sh)); }
+.pc > i{ position:absolute; inset:0; clip-path:var(--clip); background-color:var(--bg); background-image:var(--fibre), var(--grain); }
+.sky{ --clip:var(--dk-pa); --bg:var(--sky); }
+.dfar{ --clip:var(--dk-dune-a); --bg:var(--far); }
+.dmid{ --clip:var(--dk-dune-b); --bg:var(--mid); }
+.floor{ --clip:var(--dk-floor); --bg:var(--umber); }
+.lip{ --clip:var(--dk-floor); --bg:var(--ochre); }
+.pool{ --clip:var(--dk-pool); --bg:var(--sky); filter:none; }
+.moon{ --clip:var(--dk-pool); --bg:var(--ochre); }
+.cut{ position:absolute; display:block; max-width:none; pointer-events:none; user-select:none;
+  filter:url(#cut) drop-shadow(var(--sh)); }
+.cx{ left:50%; translate:-50% 0; }
+.stage .floor{ left:-3%; right:-3%; bottom:-1cqh; height:max(9cqh, 8px); }
+.stage .lip{ left:-5%; right:-5%; bottom:-3cqh; height:max(5cqh, 5px); }
+
+/* curtain swags at the outer edge of every page */
+.wing{ position:absolute; z-index:5; top:calc(var(--bu) * -.25); filter:drop-shadow(var(--sh)); pointer-events:none; }
+.wing > i{ position:absolute; inset:0; clip-path:var(--clip); background-color:var(--bg); background-image:var(--fibre), var(--grain); }
+.w1{ width:calc(var(--bu) * 7.4); height:58%; --bg:var(--mid); }
+.w2{ width:calc(var(--bu) * 5.2); height:52%; --bg:var(--terra); }
+.page.l .w1{ left:calc(var(--bu) * -.35); --clip:var(--dk-wing-b); }
+.page.l .w2{ left:calc(var(--bu) * -.35); --clip:var(--dk-wing-a); }
+.page.r .w1{ right:calc(var(--bu) * -.35); --clip:var(--dk-wing-br); }
+.page.r .w2{ right:calc(var(--bu) * -.35); --clip:var(--dk-wing-ar); }
+
+/* empty slot: a recessed cut-paper niche */
+.hole{ position:absolute; filter:drop-shadow(var(--sh)); }
+.hole i{ position:absolute; inset:0; clip-path:var(--dk-niche); background:var(--sky) var(--grain); }
+.hole i + i{ inset:9% 11% 0 11%; background:#A88758 var(--grain); }
+.hole i + i + i{ inset:calc(9% + 3px) 11% 0 calc(11% + 3px); background:#C9AB7C var(--grain); }
+
+/* ================= the clickable affordance: pinned paper tab =================
+   Everything the player can change (crew slot, stance, item, rite, custom) is a
+   .pick: a paper chip held by a brass pin, with a cut-paper chevron. Hover lifts
+   it, focus draws a dashed ring, and the change cue shows as a small tag. */
+.pick{
+  appearance:none; border:0; background:none; margin:0; padding:0; font:inherit; color:inherit; text-align:left;
+  position:relative; display:block; cursor:pointer; rotate:var(--rot, 0deg);
+  filter:drop-shadow(var(--sh)); transition:translate .16s ease, filter .16s ease;
+  font-size:clamp(13px, calc(var(--bu) * 1.35), 20px); line-height:1.15;
+}
+.pick:hover{ translate:0 -2px; filter:drop-shadow(var(--sh-lift)); z-index:20; }
+.pick:focus-visible{ outline:2px dashed var(--terra); outline-offset:3px; z-index:20; }
+.chip{ position:relative; display:block; }
+.chip > .pp{ display:block; clip-path:var(--dk-chip); background-color:var(--pbg, var(--sky)); background-image:var(--fibre), var(--grain);
+  padding:.42em 1.55em .46em .95em; }
+.pin{ position:absolute; z-index:2; left:.3em; top:-.2em; width:.62em; height:.62em; border-radius:50%;
+  background:radial-gradient(circle at 36% 32%, #F6E2B8 0 13%, #C99A55 36%, #7A4E26 80%);
+  box-shadow:0 .07em .12em rgba(30,18,8,.55); }
+.chev{ position:absolute; z-index:2; right:.5em; top:50%; width:.66em; height:.46em; translate:0 -40%;
+  background:var(--terra); clip-path:polygon(0 0, 50% 56%, 100% 0, 100% 44%, 50% 100%, 0 44%); }
+.pick::after{
+  content:attr(data-cue); position:absolute; z-index:30; right:-.3em; bottom:calc(100% + .15em);
+  white-space:nowrap; pointer-events:none; opacity:0; translate:0 3px; transition:opacity .14s ease, translate .14s ease;
+  font:italic 400 13px/1 'IM Fell English', Georgia, serif; color:var(--sky);
+  background:var(--umber) var(--grain); padding:.32em .65em .38em; clip-path:var(--dk-chip2);
+}
+.pick:hover::after, .pick:focus-visible::after{ opacity:1; translate:0 0; }
+.pick .empty-t{ font-style:italic; color:var(--mid); }
+
+/* ================= adorned action: spends a watch job =================
+   Double frame (umber and ochre), a stitched inner border, terra corner
+   lozenges, and the lantern token hanging at the left edge. */
+.watch-act{
+  appearance:none; border:0; background:none; margin:0; font:inherit; color:var(--soot); text-align:left; cursor:pointer;
+  --tok:max(calc(var(--bu) * 3.4), 30px);
+  position:relative; display:inline-block; padding:0 0 0 calc(var(--tok) * .5);
+  filter:drop-shadow(var(--sh)); transition:translate .16s ease, filter .16s ease; rotate:var(--rot, -1deg);
+}
+.watch-act:hover{ translate:0 -2px; filter:drop-shadow(var(--sh-lift)); }
+.watch-act:focus-visible{ outline:2px dashed var(--terra); outline-offset:3px; }
+.wa-frame{ display:block; clip-path:var(--dk-wa); background:var(--umber) var(--grain); padding:max(calc(var(--bu) * .3), 3px); }
+.wa-in{ position:relative; display:block; clip-path:var(--dk-wa2); background-color:var(--ochre); background-image:var(--fibre), var(--grain);
+  padding:.5em 1.15em .55em calc(var(--tok) * .62); }
+.wa-in::before{ content:''; position:absolute; inset:.3em .32em; border:1.5px dashed rgba(58,40,30,.55); pointer-events:none; }
+.wa-dm{ position:absolute; inset:0; pointer-events:none; }
+.wa-dm::before, .wa-dm::after{ content:''; position:absolute; width:.4em; height:.4em; background:var(--terra); rotate:45deg; }
+.wa-dm.t::before{ left:.12em; top:.12em; } .wa-dm.t::after{ right:.12em; top:.12em; }
+.wa-dm.b::before{ left:.12em; bottom:.12em; } .wa-dm.b::after{ right:.12em; bottom:.12em; }
+.wa-t{ display:block; font:400 clamp(14px, calc(var(--bu) * 1.55), 22px)/1.05 'IM Fell English SC', Georgia, serif; letter-spacing:.06em; }
+.wa-c{ display:block; margin-top:.2em; font:italic 400 clamp(13px, calc(var(--bu) * 1.1), 16px)/1.15 'IM Fell English', Georgia, serif; color:var(--umber); }
+.wa-tok{ position:absolute; left:0; top:50%; height:calc(var(--tok) * 1.5); translate:-12% -52%; }
+.watch-act[aria-disabled="true"]{ cursor:not-allowed; }
+.watch-act[aria-disabled="true"] > .wa-frame, .watch-act[aria-disabled="true"] > .wa-tok{ opacity:.55; }
+.watch-act[aria-disabled="true"]:hover{ translate:none; filter:drop-shadow(var(--sh)); }
+.watch-act[aria-disabled="true"] .wa-tok{ filter:url(#cut) grayscale(.8) drop-shadow(var(--sh)); }
+/* who works the job: a small cut-out bust in an arched frame, pinned to the job's right end, named on a chip */
+.watch-act{ --cam:calc(var(--tok) * 1.45); }
+.watch-act.has-wk .wa-in{ padding-right:calc(var(--cam) * var(--wkn, 1) * .78 + .5em); }
+.act-row .watch-act.has-wk .wa-in{ padding-right:calc(var(--cam) * var(--wkn, 1) * .86 + .8em); }
+.wks{ position:absolute; z-index:3; right:calc(var(--cam) * -.12); top:50%; translate:0 -60%; display:flex; flex-direction:row-reverse; pointer-events:none; }
+.wk{ position:relative; display:block; width:var(--cam); height:calc(var(--cam) * 1.22); rotate:var(--wr, 3deg); filter:drop-shadow(var(--sh)); }
+.wk + .wk{ margin-right:calc(var(--cam) * -.22); --wr:-4deg; }
+.wk-cam{ position:absolute; inset:0; clip-path:var(--dk-niche); background:var(--umber) var(--grain); }
+.wk-cam > span{ position:absolute; inset:max(calc(var(--bu) * .22), 2px) max(calc(var(--bu) * .22), 2px) 0; clip-path:var(--dk-niche); overflow:hidden;
+  background-color:var(--sky); background-image:var(--fibre), var(--grain); }
+.wk-cam img{ position:absolute; left:50%; top:4%; height:250%; translate:-46% 0; filter:url(#cut); }
+.wk .pin{ left:50%; top:-.1em; translate:-50% 0; }
+.wk-tag{ position:absolute; z-index:2; right:-.2em; top:calc(100% - .55em); rotate:-2deg; filter:drop-shadow(var(--sh)); }
+.wk-tag > span{ display:block; clip-path:var(--dk-chip); background-color:var(--pale); background-image:var(--fibre), var(--grain); padding:.18em .55em .24em; white-space:nowrap;
+  font:400 13px/1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; color:var(--soot); }
+
+/* ================= the grandest action: Set out =================
+   A cut-paper arch, three layers deep, with a star at its head and two tassels. */
+.setout{
+  appearance:none; border:0; background:none; margin:0; padding:0; font:inherit; cursor:pointer;
+  position:relative; display:inline-block; rotate:-1.5deg;
+  filter:drop-shadow(var(--sh-lift)); transition:translate .16s ease;
+}
+.setout:hover{ translate:0 -3px; }
+.setout:focus-visible{ outline:2px dashed var(--terra); outline-offset:4px; }
+.so-a{ display:block; clip-path:var(--dk-niche); background:var(--umber) var(--grain); padding:max(calc(var(--bu) * .34), 3px) max(calc(var(--bu) * .34), 3px) 0; }
+.so-b{ display:block; clip-path:var(--dk-niche); background:var(--ochre) var(--grain); padding:max(calc(var(--bu) * .22), 2px) max(calc(var(--bu) * .22), 2px) 0; }
+.so-c{ position:relative; display:block; clip-path:var(--dk-niche); background-color:var(--terra); background-image:var(--fibre), var(--grain);
+  color:var(--sky); white-space:nowrap; letter-spacing:.1em;
+  font:400 clamp(17px, calc(var(--bu) * 2.25), 32px)/1 'IM Fell English SC', Georgia, serif;
+  padding:calc(var(--bu) * 1.55) calc(var(--bu) * 3.1) calc(var(--bu) * .85); }
+.so-star{ position:absolute; left:50%; top:calc(var(--bu) * .35); width:max(calc(var(--bu) * .95), 8px); aspect-ratio:1; translate:-50% 0;
+  clip-path:var(--dk-star); background:var(--ochre); }
+.tas{ position:absolute; top:calc(100% - 3px); width:max(calc(var(--bu) * 1), 9px); height:max(calc(var(--bu) * 1.9), 15px); }
+.tas.l{ left:max(calc(var(--bu) * .25), 2px); } .tas.r{ right:max(calc(var(--bu) * .25), 2px); }
+.tas::before{ content:''; position:absolute; left:50%; top:0; width:2px; height:40%; background:var(--umber); translate:-50% 0; }
+.tas::after{ content:''; position:absolute; left:0; right:0; top:32%; bottom:0; background:linear-gradient(var(--ochre), var(--terra));
+  clip-path:polygon(38% 0,62% 0,66% 18%,100% 100%,86% 90%,74% 100%,62% 88%,50% 100%,38% 88%,26% 100%,14% 90%,0 100%,34% 18%); }
+
+/* ordinary buttons stay plain: one ochre ticket */
+.plain{ appearance:none; border:0; background:none; margin:0; padding:0; font:inherit; cursor:pointer; position:relative; display:inline-block;
+  filter:drop-shadow(var(--sh)); rotate:-1.5deg; }
+.plain > span{ display:block; clip-path:var(--dk-ticket); background:var(--ochre) var(--grain); color:var(--soot); white-space:nowrap;
+  padding:.45em 2.1em .5em 1.5em; font:400 clamp(13.5px, calc(var(--bu) * 1.35), 19px)/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.06em; }
+.plain:hover{ translate:0 -1px; }
+.plain:focus-visible{ outline:2px dashed var(--terra); outline-offset:3px; }
+
+/* item pictures: free cut-outs, or a drawn cut-paper glyph where no picture exists yet */
+.ipic{ position:relative; display:block; flex:none; filter:url(#cut) drop-shadow(var(--sh)); }
+.glyph{ filter:drop-shadow(var(--sh)); }
+.glyph svg{ display:block; width:100%; height:100%; }
+
+/* status shapes: weary members sit behind a salt bundle; the wounded keep their sling and staff */
+.fig-box{ position:relative; display:block; }
+.fig-box .pool{ position:absolute; left:50%; translate:-50% 0; bottom:-4%; width:86%; height:13%; }
+.fig-box > img{ position:absolute; left:50%; bottom:0; height:100%; translate:-50% 0; }
+.fig-box.weary{ overflow:hidden; }
+.fig-box.weary > img{ height:124%; bottom:-27%; }
+.fig-box > img.bundle{ z-index:2; height:36%; bottom:-6%; translate:-50% 0; }
+
+/* ========================= Challenge spread ========================= */
+.v-challenge.l .ttl{ align-self:center; --rot:-1.2deg; --brot:-.8deg; }
+.s-ch{ --ah:min(100cqh, 64cqw); margin-top:calc(var(--bh) * -1.4); }
+.s-ch .sky{ bottom:calc(var(--ah) * .05); width:calc(var(--ah) * .86); height:calc(var(--ah) * .72); }
+.s-ch .dfar{ bottom:calc(var(--ah) * .07); width:calc(var(--ah) * .86); height:calc(var(--ah) * .24); }
+.s-ch .dmid{ bottom:calc(var(--ah) * .05); width:calc(var(--ah) * .86); height:calc(var(--ah) * .14); }
+.s-ch .arch{ bottom:calc(var(--ah) * .035); height:var(--ah); }
+.s-ch .tree{ bottom:calc(var(--ah) * -.03); width:calc(var(--ah) * 1.05); }
+.ch-open{ --rot:-.7deg; width:94%; margin-top:calc(var(--bh) * -1); }
+.ch-known{ --rot:.9deg; --dk:var(--dk-pc); width:90%; align-self:flex-end; margin-top:calc(var(--bh) * 1.2); }
+.ch-known .pp{ --pbg:#E9D3AC; padding-bottom:calc(var(--bh) * 2.6) !important; }
+.known{ list-style:none; margin:.3em 0 0; padding:0; }
+.known li{ position:relative; padding-left:1.05em; margin:.14em 0; }
+.known li::before{ content:''; position:absolute; left:.1em; top:.55em; width:.36em; height:.36em; background:var(--terra); rotate:45deg; }
+.known .lab{ font-size:1em; letter-spacing:.04em; color:var(--terra); }
+.act-row{ position:relative; z-index:8; display:flex; justify-content:flex-end; margin:calc(var(--bh) * -2.2) calc(var(--bu) * -.6) 0 0; }
+
+.v-challenge.r{ --pg:calc(var(--bu) * 3); --po:calc(var(--bu) * 2.4); }
+.crew-row{ position:relative; z-index:7; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:calc(var(--bu) * 1.1); --figh:calc(var(--bh) * 28); }
+.card{ position:relative; display:flex; flex-direction:column; gap:calc(var(--bh) * 1); rotate:var(--rot, 0deg);
+  padding:calc(var(--bh) * 1.2) calc(var(--bu) * .7) calc(var(--bh) * 1.4); filter:drop-shadow(var(--sh)); }
+.card::before{ content:''; position:absolute; inset:0; z-index:-1; clip-path:var(--dk-card); background-color:#E0C495; background-image:var(--fibre), var(--grain); }
+.card:hover, .card:focus-within{ z-index:9; }
+.card .pick{ width:100%; }
+.card .who .fig-box{ height:var(--figh); margin:0 0 calc(var(--bh) * .9); }
+.card .who .chip > .pp{ --pbg:var(--pale); }
+.card .nm{ display:block; font:400 clamp(14px, calc(var(--bu) * 1.7), 25px)/1.05 'IM Fell English SC', Georgia, serif; }
+.card .ln{ display:block; font-style:italic; color:var(--mid); font-size:max(13px, .86em); }
+.card .stance .chip > .pp{ font:400 1em/1.1 'IM Fell English SC', Georgia, serif; color:var(--terra); letter-spacing:.04em; }
+.card .item .chip > .pp{ display:flex; align-items:center; gap:.35em; padding-left:.5em; padding-right:1.4em; }
+.card .item .ipic{ width:max(calc(var(--bu) * 2.6), 22px); height:max(calc(var(--bu) * 2.6), 22px); }
+.card .item .in{ min-width:0; }
+.card.empty .who{ flex:1 1 auto; display:flex; flex-direction:column; }
+.card.empty .fig-box{ flex:1 1 auto; }
+.card.empty .hole{ left:50%; translate:-50% 0; bottom:0; height:92%; aspect-ratio:.62; }
+.card.empty .chip > .pp{ --pbg:#CFB386; }
+.prep-row{ position:relative; z-index:7; display:grid; grid-template-columns:1fr 2fr; gap:calc(var(--bu) * 1.1); margin-top:calc(var(--bh) * 1.6); }
+.cust-pair{ display:grid; grid-template-columns:1fr 1fr; gap:calc(var(--bu) * .9); }
+.prep-row .pick .chip > .pp{ font-style:italic; }
+.prep-row .rite .chip > .pp{ font:400 1em/1.15 'IM Fell English SC', Georgia, serif; font-style:normal; letter-spacing:.03em; }
+.foot{ position:relative; z-index:8; margin-top:auto; display:grid; grid-template-columns:1fr auto 1fr; align-items:end; }
+.foot .folio{ grid-column:2; margin-top:0; }
+.foot > button{ grid-column:3; justify-self:end; }
+.foot .setout{ margin-bottom:max(calc(var(--bh) * 1.6), 12px); }
+
+/* ========================= Turn spread ========================= */
+.v-turn .step{ position:relative; z-index:7; text-align:center; margin:0 0 calc(var(--bh) * .6); color:var(--terra); }
+.v-turn .ttl{ align-self:center; --rot:.8deg; --brot:-1.2deg; }
+.beats{ position:relative; z-index:7; flex:1 1 0; min-height:0; display:flex; flex-direction:column; justify-content:space-evenly; gap:calc(var(--bh) * 1); margin-top:calc(var(--bh) * 1.2); }
+.beat{ display:grid; grid-template-columns:var(--bpw) minmax(0, 1fr); align-items:center; gap:calc(var(--bu) * 1.2); --bpw:calc(var(--bu) * 11); }
+.beat.flip{ grid-template-columns:minmax(0, 1fr) var(--bpw); }
+.beat.flip .bp{ order:2; }
+.bp{ position:relative; height:calc(var(--bh) * 17); }
+.bp .cut{ left:50%; bottom:0; translate:-50% 0; max-height:100%; max-width:100%; }
+.bp .tree{ width:100%; height:auto; bottom:10%; }
+.bp .fig{ height:100%; }
+.bp .close{ position:absolute; inset:0 6% 26%; }
+.bp .close .pool{ position:absolute; inset:0; filter:drop-shadow(var(--sh)); --bg:var(--pale); }
+.bp .close .cut{ height:96%; bottom:2%; }
+.bp .cap{ position:absolute; left:-10%; right:-10%; bottom:0; text-align:center; font-style:italic; font-size:13px; line-height:1.1; color:var(--umber); }
+.beat .placard .pp{ padding:calc(var(--bh) * 1.4) calc(var(--bu) * 1.6); }
+.lit-rib{ position:absolute; right:calc(var(--bu) * -.6); bottom:calc(var(--bh) * -2.6); z-index:9; filter:drop-shadow(var(--sh)); rotate:-2deg; }
+.lit-rib > span{ display:block; clip-path:var(--dk-ribbon); background:var(--ochre) var(--grain); padding:.25em 1.3em .3em; font-style:italic; font-size:13px; white-space:nowrap; }
+
+.s-turn{ --ah:min(100cqh, 82cqw); }
+.s-turn .sky{ bottom:calc(var(--ah) * .05); width:calc(var(--ah) * .86); height:calc(var(--ah) * .72); }
+.s-turn .dfar{ bottom:calc(var(--ah) * .07); width:calc(var(--ah) * .86); height:calc(var(--ah) * .2); }
+.s-turn .arch{ bottom:calc(var(--ah) * .035); height:var(--ah); }
+.s-turn .tab-pic{ bottom:calc(var(--ah) * -.02); width:calc(var(--ah) * 1.12); }
+/* the step's consequence: kind shown only by shape and colour */
+.conseq{ position:relative; z-index:8; filter:drop-shadow(var(--sh-lift)); rotate:-1deg; margin-top:calc(var(--bh) * -1); }
+.conseq > .pp{ position:relative; clip-path:var(--dk-pa); padding:calc(var(--bh) * 2.4) calc(var(--bu) * 2.4) calc(var(--bh) * 2.2) calc(var(--bu) * 2.4); background-image:var(--fibre), var(--grain); }
+.conseq.good > .pp{ background-color:var(--pale); }
+.conseq.good > .pp::before{ content:''; position:absolute; inset:calc(var(--bh) * .9) calc(var(--bu) * .7); border:1.5px solid rgba(111,107,60,.55); border-radius:calc(var(--bu) * 1.2); pointer-events:none; }
+.sprig{ position:absolute; z-index:2; left:calc(var(--bu) * -1.6); top:calc(var(--bh) * -4.2); width:max(calc(var(--bu) * 10), 64px); rotate:-16deg; filter:drop-shadow(var(--sh)); }
+.conseq.bad > .pp{ clip-path:var(--dk-torn); background-color:var(--umber); color:var(--sky); }
+.conseq.grave > .pp{ clip-path:var(--dk-torn); background-color:var(--soot); color:var(--sky); }
+.conseq.grave::after{ content:''; position:absolute; right:calc(var(--bu) * .6); top:calc(var(--bh) * -1.4); width:calc(var(--bu) * 3.4); aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle at 40% 38%, #C8503A 0 30%, #8E2A1C 70%); box-shadow:0 2px 3px rgba(0,0,0,.4); }
+.tally{ position:relative; z-index:8; margin:calc(var(--bh) * 1.4) 0 0 calc(var(--bu) * 1); }
+.tally .lab{ font-size:1em; }
+.gain{ color:var(--sage) !important; }
+.loss{ color:var(--terra) !important; }
+.v-turn .foot .plain{ margin-bottom:calc(var(--bh) * .4); }
+
+/* ========================= Camp spread ========================= */
+.v-camp{ --bandh:clamp(90px, calc(var(--bh) * 26), 210px); }
+.v-camp .ttl{ align-self:center; --rot:-1deg; --brot:1deg; }
+.v-camp .ttl .who{ margin:.1em 0 0; }
+.campstage{ position:relative; z-index:6; flex:1 1 0; min-height:0; container-type:size; margin-top:calc(var(--bh) * .6); }
+.campstage .moon{ right:22%; top:2cqh; width:min(11cqh, 8cqw); aspect-ratio:1; }
+.campstage .vign{ left:50%; translate:-50% 0; bottom:26cqh; height:min(64cqh, 52cqw); }
+.campstage .sec{ position:absolute; z-index:5; left:calc(var(--bu) * 1.2); top:0; margin:0; }
+.crewline{ position:absolute; inset:0; display:flex; justify-content:space-between; align-items:flex-end; }
+.campfig{ position:relative; z-index:3; display:flex; flex-direction:column; align-items:center; width:17%; height:100%; justify-content:flex-start; padding-top:18cqh;
+  color:inherit; text-decoration:none; cursor:pointer; transition:translate .16s ease; }
+.campfig .fig-box{ width:100%; height:46cqh; }
+.campfig:nth-child(3){ margin-left:auto; }
+.campfig:hover{ translate:0 -3px; }
+.campfig:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
+.campfig .tag{ position:relative; z-index:4; margin-top:3px; text-align:center; filter:drop-shadow(var(--sh)); }
+.campfig .tag > span{ display:block; clip-path:var(--dk-chip); background:var(--sky) var(--grain); padding:.25em .5em .3em; }
+.campfig .tag .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1.05 'IM Fell English SC', Georgia, serif; }
+.campfig .tag .st{ display:block; font-style:italic; font-size:13px; line-height:1.12; color:var(--mid); }
+.campfig .lantern{ position:absolute; z-index:3; right:-14%; top:calc(18cqh + 20cqh); height:24cqh; }
+.campfig.watching .tag > span{ background-color:var(--ochre); }
+
+.watch{ position:relative; z-index:7; display:grid; grid-template-columns:auto 1fr; align-items:center; gap:calc(var(--bu) * 1.4); margin-top:calc(var(--bh) * .6); }
+.watch .sec{ margin:0; flex-direction:row; }
+/* the lanterns: one per watch slot, lit while free, spent once a job is taken; no names here */
+.lanterns{ --th:max(calc(var(--bh) * 9.5), 38px); display:flex; align-items:center; gap:calc(var(--bu) * .9); }
+.lant{ position:relative; display:block; height:var(--th); margin:0 calc(var(--th) * -.22); }
+.lant:first-child{ margin-left:calc(var(--th) * -.12); }
+.lant .cut{ position:relative; height:100%; }
+.lant.lit::before{ content:''; position:absolute; left:50%; top:58%; width:calc(var(--th) * 1.15); aspect-ratio:1; translate:-50% -50%; border-radius:50%;
+  background:radial-gradient(circle, rgba(244,214,150,.85) 0, rgba(226,181,122,.45) 38%, rgba(226,181,122,0) 70%); }
+.lant.spent .cut{ filter:url(#cut) grayscale(.85) brightness(.72) drop-shadow(var(--sh)); opacity:.62; }
+.lanterns .left{ margin-left:.2em; font-style:italic; color:var(--umber); font-size:clamp(13px, calc(var(--bu) * 1.3), 19px); line-height:1.15; }
+.jobs{ position:relative; z-index:7; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:calc(var(--bu) * 1.2); align-items:start; }
+.job .watch-act{ width:100%; }
+.job .watch-act.has-wk{ width:calc(100% - var(--cam) * .12); }
+.job .jd{ margin:.45em 0 0 calc(var(--bu) * 1); font-size:clamp(13px, calc(var(--bu) * 1.2), 18px); line-height:1.2; }
+.job .jd.ph{ font-style:italic; color:var(--mid); opacity:.8; }
+.free{ position:relative; z-index:7; margin:calc(var(--bh) * 2) 0 0; text-align:center; font-style:italic; color:var(--umber); font-size:clamp(13px, calc(var(--bu) * 1.2), 18px); }
+
+/* the road of nine wells, drawn across the spread */
+/* the band sits at the same height on both pages, just above the folio */
+.band{ position:absolute; z-index:2; left:0; right:0; bottom:calc(var(--pb) + var(--folioh)); height:var(--bandh); overflow-x:clip; overflow-y:visible; }
+.band-space{ height:calc(var(--bandh) + var(--bh) * 1.2); margin-top:auto; }
+.v-camp .folio{ margin-top:0; }
+.band-in{ position:absolute; top:0; bottom:0; width:calc(var(--bu) * 100); }
+.band-in.l{ left:0; } .band-in.r{ left:calc(var(--bu) * -50); }
+.road-svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.road-svg path{ fill:none; vector-effect:non-scaling-stroke; stroke-linecap:round; stroke-linejoin:round; }
+.rd-edge{ stroke:var(--umber); stroke-width:max(calc(var(--bu) * 1.7), 12px); }
+.rd-ahead{ stroke:var(--ochre); stroke-width:max(calc(var(--bu) * 1.1), 8px); }
+.rd-behind{ stroke:var(--far); stroke-width:max(calc(var(--bu) * 1.1), 8px); }
+.rd-track{ stroke:var(--umber); stroke-width:1.4px; stroke-dasharray:2 6; opacity:.55; }
+.rd-mark{ position:absolute; z-index:3; translate:-50% -50%; }
+.well{ width:max(calc(var(--bu) * 1.5), 12px); aspect-ratio:1; border-radius:50%; filter:drop-shadow(var(--sh)); }
+.well.past{ background:var(--umber) var(--grain); box-shadow:inset 0 0 0 2px var(--far); }
+.well.ahead{ background:var(--sky) var(--grain); box-shadow:inset 0 0 0 2px var(--umber); }
+.rd-fire{ width:max(calc(var(--bu) * 3), 24px); translate:-50% -72%; }
+.rd-fire svg, .rd-glyph svg{ display:block; width:100%; height:auto; filter:drop-shadow(var(--sh)); }
+.rd-glyph{ width:max(calc(var(--bu) * 2.2), 18px); translate:-50% -100%; margin-top:calc(-1 * max(calc(var(--bu) * .6), 5px)); }
+.rd-city{ width:max(calc(var(--bu) * 3.6), 28px); translate:-50% -82%; }
+.rd-arch{ height:max(calc(var(--bh) * 8), 26px); translate:-50% -78%; filter:url(#cut) drop-shadow(var(--sh)); }
+.rd-lab{ position:absolute; z-index:4; translate:-50% 0; text-align:center; font-size:13px; line-height:1.12; white-space:nowrap; }
+.rd-lab.small{ font-style:italic; color:var(--umber); }
+.rd-lab .lab{ font-size:13px; }
+.rd-place{ position:absolute; z-index:5; translate:-50% -50%; filter:drop-shadow(var(--sh)); rotate:var(--rot, 0deg); }
+.rd-place > span{ display:block; clip-path:var(--dk-pb); background-color:var(--pbg, var(--sky)); background-image:var(--fibre), var(--grain); padding:.3em .8em .35em; text-align:center; }
+.rd-place .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.25), 18px)/1.1 'IM Fell English SC', Georgia, serif; white-space:nowrap; }
+.rd-place .hint{ display:block; font-style:italic; font-size:clamp(13px, calc(var(--bu) * 1.05), 16px); line-height:1.15; color:var(--umber); width:max-content; max-width:calc(var(--bu) * 17); margin:.15em auto 0; }
+.rd-here{ --pbg:var(--ochre); }
+.rd-here .nm{ color:var(--soot); }
+.rd-next{ display:flex; flex-direction:column; align-items:center; }
+.rd-next .small{ font-style:italic; color:var(--umber); font-size:clamp(13px, calc(var(--bu) * 1.05), 16px); }
+.rd-next .nm{ font:400 clamp(13px, calc(var(--bu) * 1.25), 18px)/1.1 'IM Fell English SC', Georgia, serif; }
+.rd-fork{ position:absolute; z-index:4; font-size:clamp(13px, calc(var(--bu) * 1.15), 17px); font-style:italic; line-height:1.1; white-space:nowrap; color:var(--soot); }
+.rd-end{ position:absolute; z-index:4; right:1%; text-align:right; line-height:1.12; }
+.rd-end .nm{ font:400 clamp(13px, calc(var(--bu) * 1.25), 18px)/1.1 'IM Fell English SC', Georgia, serif; }
+.rd-end .hint{ display:block; font-style:italic; font-size:13px; color:var(--umber); }
+
+/* ========================= Crew spread ========================= */
+.v-crew .s-crew{ --ah:min(100cqh, 150cqw); --aw:min(calc(var(--ah) * 1.2), 96cqw); }
+.s-crew .sky{ bottom:calc(var(--ah) * .05); width:calc(var(--aw) * .7); height:calc(var(--aw) * .55); }
+.s-crew .dfar{ bottom:calc(var(--ah) * .06); width:calc(var(--aw) * .7); height:calc(var(--aw) * .16); }
+.s-crew .arch{ bottom:calc(var(--ah) * .03); width:var(--aw); }
+.s-crew .pool{ bottom:calc(var(--ah) * -.01); width:calc(var(--ah) * .44); height:calc(var(--ah) * .08); }
+.s-crew .big{ bottom:0; height:calc(var(--ah) * 1); }
+.v-crew .ttl{ align-self:center; --rot:-1deg; --brot:.9deg; margin-top:calc(var(--bh) * -2); }
+.v-crew .status{ display:inline-block; margin-top:.25em; font:400 clamp(13px, calc(var(--bu) * 1.2), 18px)/1 'IM Fell English SC', Georgia, serif; letter-spacing:.08em; color:var(--terra); }
+.trait{ font:400 clamp(16px, calc(var(--bu) * 2), 29px)/1.05 'IM Fell English SC', Georgia, serif; margin:0; }
+.gift .pp{ padding:calc(var(--bh) * 1.8) calc(var(--bu) * 2) calc(var(--bh) * 1.8) !important; }
+.gift .head, .wound .head{ display:flex; align-items:baseline; gap:.55em; flex-wrap:wrap; }
+.gift .line{ margin-top:.25em; }
+.cost{ margin-top:calc(var(--bh) * 1.2); padding-top:calc(var(--bh) * 1.1); border-top:1.5px dashed rgba(124,90,60,.55); }
+.cost i{ color:var(--umber); }
+.wound{ --rot:1.2deg; --back:var(--terra); --brot:-1.6deg; --dk:var(--dk-pc); width:92%; align-self:flex-end; margin-top:calc(var(--bh) * 2.4); }
+.wound .pp{ padding:calc(var(--bh) * 1.6) calc(var(--bu) * 1.8) !important; }
+.carries{ position:relative; z-index:7; display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; column-gap:calc(var(--bu) * 1.2); margin-top:calc(var(--bh) * 2.6); }
+.carries > .lab{ grid-column:1 / -1; margin-bottom:calc(var(--bh) * .5); }
+.itemcard{ display:flex; align-items:center; gap:.2em; --rot:-1.2deg; }
+.itemcard .ipic{ width:max(calc(var(--bu) * 6.2), 44px); height:max(calc(var(--bu) * 6.2), 44px); margin-right:-.6em; z-index:3; }
+.itemcard .chip > .pp{ padding-left:1.1em; font:400 1em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.03em; }
+.carries .idesc{ font-style:italic; }
+.remem{ position:relative; z-index:7; margin-top:calc(var(--bh) * 2.6); }
+.remem .read-s{ font-style:italic; margin-top:.15em; }
+
+/* ========================= History spread ========================= */
+.v-history .entry{ --rot:-.8deg; width:94%; margin-top:calc(var(--bh) * 3); }
+.v-history .r .entry{ --rot:.9deg; }
+.entry .who{ margin-bottom:.5em; }
+.entry .gl{ position:relative; padding-left:1.4em; margin:.3em 0 0; }
+.entry .gl::before{ content:''; position:absolute; left:0; top:.28em; width:.8em; height:.8em; }
+.entry .gl.g::before{ background:var(--sage); clip-path:polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.entry .gl.x::before{ background:var(--terra); clip-path:polygon(0 18%, 18% 0, 50% 32%, 82% 0, 100% 18%, 68% 50%, 100% 82%, 82% 100%, 50% 68%, 18% 100%, 0 82%, 32% 50%); }
+.h-pic{ position:relative; z-index:6; flex:1 1 0; min-height:0; }
+.h-pic .cut{ left:50%; bottom:6%; translate:-50% 0; max-height:88%; max-width:96%; }
+
+/* ========================= the picker (pasted placard popover) ========================= */
+.picker{ position:fixed; z-index:200; width:min(23em, calc(100vw - 16px)); filter:drop-shadow(3px 6px 8px rgba(44,31,22,.45)); font-size:15px; }
+.picker[hidden]{ display:none; }
+.picker > .pp{ clip-path:var(--dk-pk); background-color:var(--sky); background-image:var(--fibre), var(--grain); padding:.75em .7em .8em; max-height:calc(100svh - 16px); overflow:auto; }
+.pk-h{ display:flex; align-items:center; gap:.5em; margin:0 .3em .35em; }
+.pk-h .lab{ color:var(--terra); }
+.pk-list{ list-style:none; margin:0; padding:0; }
+.opt{ appearance:none; border:0; background:none; width:100%; margin:0; font:inherit; color:inherit; text-align:left; cursor:pointer;
+  display:flex; align-items:center; gap:.55em; padding:.3em .5em; min-height:30px; }
+.opt:hover, .opt:focus-visible{ background:rgba(226,181,122,.5); outline:2px dashed var(--terra); outline-offset:-2px; }
+.opt .on{ font:400 1.02em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.03em; }
+.opt .os{ font-style:italic; color:var(--mid); font-size:.92em; }
+.opt .opic{ width:30px; height:30px; flex:none; }
+.opt .omark{ width:.5em; height:.5em; flex:none; rotate:45deg; background:transparent; box-shadow:inset 0 0 0 1px rgba(124,90,60,.5); }
+.opt[aria-pressed="true"] .omark{ background:var(--terra); box-shadow:none; }
+.opt[aria-disabled="true"]{ opacity:.45; cursor:not-allowed; }
+
+/* ========================= page turn ========================= */
+/* The leaf is a hinged chain of vertical strips, each a window on the same page,
+   so it bends as it turns: the free edge leads as it lifts and trails as it lands.
+   Each strip is shaded by its own angle (a sheen travels across the bend), and a
+   soft shadow falls on the page beneath and on the page it lands on. */
+.leaf{ position:absolute; z-index:40; top:0; height:100%; width:50%; transform-style:preserve-3d; pointer-events:none; --lw:calc(var(--bu) * 50); }
+.leaf.fwd{ left:50%; } .leaf.back{ left:0; }
+.strip{ position:absolute; top:0; height:100%; transform-style:preserve-3d; will-change:transform; }
+.leaf.fwd .strip{ transform-origin:0 50%; } .leaf.back .strip{ transform-origin:100% 50%; }
+.face{ position:absolute; top:0; bottom:0; left:-1px; right:-1px; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.face.rev{ transform:rotateY(180deg); }
+.sheet{ position:absolute; top:0; height:100%; width:var(--lw); }
+.sheet > .page{ left:0 !important; width:100%; }
+.lpaper{ position:absolute; inset:0; }
+.lpaper i{ position:absolute; inset:0; }
+.lpaper.l i{ clip-path:var(--dk-page-l); } .lpaper.r i{ clip-path:var(--dk-page-r); }
+.dark, .lite{ position:absolute; inset:0; z-index:50; pointer-events:none; opacity:0; }
+/* each strip darkens toward its outer edge, so the steps between strips read as one curve */
+.dark{ background:linear-gradient(270deg, #1E1208, rgba(30,18,8,.62)); }
+.leaf.fwd .front .dark, .leaf.back .rev .dark{ background:linear-gradient(90deg, rgba(30,18,8,.62), #1E1208); }
+.lite{ background:linear-gradient(90deg, rgba(255,244,214,.55), rgba(255,244,214,.9) 50%, rgba(255,244,214,.55)); }
+.cast{ position:absolute; z-index:35; top:0; height:100%; width:50%; pointer-events:none; opacity:0; }
+.cast.r{ left:50%; transform-origin:0 50%; background:linear-gradient(90deg, rgba(30,18,8,.46), rgba(30,18,8,.38) 80%, rgba(30,18,8,0)); }
+.cast.l{ left:0; transform-origin:100% 50%; background:linear-gradient(270deg, rgba(30,18,8,.46), rgba(30,18,8,.38) 80%, rgba(30,18,8,0)); }
+
+/* ========================= small books (phone held sideways) ========================= */
+@container book (max-width: 860px){
+  .placard > .pp{ padding:calc(var(--bh) * 1.4) calc(var(--bu) * 1.4); }
+  .dc::first-letter{ font-size:2em; }
+  .rh{ margin-bottom:calc(var(--bh) * .4); }
+  .sec{ margin:0 0 calc(var(--bh) * .8); }
+  .crew-row{ --figh:calc(var(--bh) * 13); gap:calc(var(--bu) * .9); }
+  .card{ gap:3px; padding:5px 5px 6px; }
+  .pick{ line-height:1.08; }
+  .chip > .pp{ padding:.36em 1.45em .4em .8em; }
+  /* challenge page: wider cards, bust crops, rite and customs on two short rows */
+  .v-challenge.r{ --pg:calc(var(--bu) * 2.2); --po:calc(var(--bu) * 1.6); }
+  .crew-row .fig-box{ overflow:hidden; }
+  .crew-row .fig-box > img{ height:205%; bottom:auto; top:3%; }
+  .crew-row .fig-box .pool{ display:none; }
+  .card .who .fig-box{ margin-bottom:-7px; }
+  .card .chev{ right:.36em; width:.54em; }
+  .card .item .chip > .pp{ padding-right:1.05em; padding-left:.3em; gap:.22em; }
+  .card .item .ipic{ width:20px; height:20px; }
+  .prep-row{ grid-template-columns:1fr; gap:5px; margin-top:calc(var(--bh) * 1.4); }
+  .prep-row > div{ display:flex; align-items:center; gap:.6em; }
+  .prep-row .sec{ margin:0; white-space:nowrap; flex:none; }
+  .cust-pair{ flex:1 1 auto; }
+  .so-c{ font-size:17px; padding:calc(var(--bu) * 1.25) calc(var(--bu) * 2.6) calc(var(--bu) * .7); }
+  .foot .setout{ margin-bottom:9px; }
+  /* camp: a shorter road; the long hints open on hover or focus */
+  .v-camp{ --bandh:80px; }
+  .rd-arch{ height:18px; }
+  .rd-end .hint{ position:absolute; right:0; top:100%; translate:0 4px; z-index:20; width:max-content; max-width:15em;
+    background:var(--umber); color:var(--sky); padding:.35em .6em; clip-path:var(--dk-chip2); display:none; }
+  .rd-end:hover .hint, .rd-end:focus .hint{ display:block; }
+  .rd-end{ cursor:help; }
+  .campfig .fig-box{ height:44cqh; }
+  .act-row{ margin-top:calc(var(--bh) * -2.6); }
+  .ch-known{ margin-top:calc(var(--bh) * .8); }
+  .wa-in{ padding:.38em .9em .42em calc(var(--tok) * .6); }
+  .beat{ --bpw:calc(var(--bu) * 8); gap:calc(var(--bu) * .9); }
+  .beat .placard .pp{ padding:calc(var(--bh) * 1.1) calc(var(--bu) * 1.3); }
+  .rd-place .hint{ position:absolute; left:50%; top:100%; translate:-50% 4px; z-index:20; width:max-content; max-width:15em;
+    background:var(--umber); color:var(--sky); padding:.35em .6em; clip-path:var(--dk-chip2); display:none; }
+  .rd-place:hover .hint, .rd-place:focus .hint, .rd-place:focus-within .hint{ display:block; }
+  .rd-place{ cursor:help; }
+  .watch{ gap:calc(var(--bu) * 1); }
+  .jobs{ gap:calc(var(--bu) * .9); }
+  .job .jd{ margin-left:calc(var(--bu) * .4); }
+  .free{ margin-top:calc(var(--bh) * 1.2); }
+  .gift .pp{ padding:calc(var(--bh) * 1.3) calc(var(--bu) * 1.5) !important; }
+  .wound .pp{ padding:calc(var(--bh) * 1.2) calc(var(--bu) * 1.5) !important; }
+  .cost{ margin-top:calc(var(--bh) * .8); padding-top:calc(var(--bh) * .8); }
+  .wound, .carries, .remem{ margin-top:calc(var(--bh) * 1.3); }
+  .carries > .lab{ margin-bottom:0; }
+  .itemcard .ipic{ width:36px; height:36px; }
+  .remem{ display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.6em; }
+  .remem .read-s{ margin-top:0; }
+  .bp{ height:calc(var(--bh) * 22); }
+  .bp .close{ inset:0 8% 42%; }
+  .watch-act{ --tok:24px; }
+  .watch-act{ --cam:calc(var(--tok) * 1.7); }
+  .wks{ translate:0 -50%; }
+  .wk-tag{ top:calc(100% - .3em); }
+  /* a camp job is too narrow here to hold the bust: it hangs below the job's right end, and the line wraps round it */
+  .job .watch-act.has-wk{ width:100%; }
+  .job .watch-act.has-wk .wa-in{ padding-right:.9em; }
+  .job .wks{ top:calc(100% - var(--cam) * .3); translate:none; right:0; }
+  .job .wk-tag{ right:auto; left:50%; translate:-50% 0; }
+  .job{ --cam:calc(24px * 1.7); }
+  .job.taken .jd::before{ content:''; float:right; width:calc(var(--cam) * var(--wkn) * .82); height:calc(var(--cam) * 1.22 + 1.1em - var(--cam) * .3 - .45em); }
+  .wk-tag > span{ padding:.14em .45em .2em; }
+  .wa-t{ font-size:13.5px; letter-spacing:.03em; }
+  .watch{ margin-top:0; }
+  .job .jd{ margin-top:.25em; }
+  .v-history .entry{ margin-top:calc(var(--bh) * 2); }
+}
+
+/* ==================================================================
+   CREW SWITCHER · variant "Stage wings" · CSS
+   The other four members wait offstage, half hidden behind a tall
+   curtain leg at the outer edge of each page (two per page). Hovering
+   or focusing one brings them half a step out; choosing one turns the
+   page and brings them centre stage. Replace this whole block, the
+   markup slot and the JS object to swap the mechanism.
+   ================================================================== */
+.sw-pad-l{ --po:calc(var(--bu) * 8.6) !important; }
+.sw-pad-r{ --po:calc(var(--bu) * 8.2) !important; }
+/* the item and memory lines leave room for the name tags of those waiting in the right wing */
+.sw-pad-r .carries, .sw-pad-r .remem{ margin-right:calc(var(--bu) * 1.6); }
+/* the page between the wings is narrow on a phone: the item's line goes under the item, not beside it */
+@container book (max-width: 860px){
+  .sw-pad-r .carries .idesc{ grid-column:1 / -1; margin-top:.25em; }
+}
+/* on crew pages the swags are tied up short, so the legs and the waiting crew show below them */
+.sw-pad-l .wing.w1, .sw-pad-r .wing.w1{ height:34%; }
+.sw-pad-l .wing.w2, .sw-pad-r .wing.w2{ height:30%; }
+.sw-wing{ position:absolute; z-index:4; top:0; bottom:0; width:calc(var(--bu) * 9); isolation:isolate; }
+.sw-wing.l{ left:0; } .sw-wing.r{ right:0; }
+.sw-leg{ position:absolute; z-index:3; top:calc(var(--bh) * 2); bottom:calc(var(--bh) * -.5); width:calc(var(--bu) * 5.2); pointer-events:none; filter:drop-shadow(var(--sh)); }
+.sw-wing.l .sw-leg{ left:calc(var(--bu) * -.3); } .sw-wing.r .sw-leg{ right:calc(var(--bu) * -.3); }
+.sw-leg i{ position:absolute; inset:0; background-color:var(--terra);
+  background-image:repeating-linear-gradient(90deg, rgba(44,31,22,0) 0 14%, rgba(44,31,22,.2) 18%, rgba(44,31,22,0) 24%), var(--fibre), var(--grain); }
+.sw-wing.l .sw-leg i{ clip-path:var(--dk-leg-l); } .sw-wing.r .sw-leg i{ clip-path:var(--dk-leg-r); }
+/* no z-index here: the figure paints behind the curtain leg, its name tag in front */
+.sw-who{ position:absolute; display:block; color:inherit; text-decoration:none; cursor:pointer;
+  width:calc(var(--h) * .62); height:var(--h); --edge:calc(var(--bu) * 4.3 - var(--h) * .31); transition:left .25s ease, right .25s ease; }
+.sw-who img{ position:absolute; left:50%; bottom:0; height:100%; translate:-50% 0; }
+.sw-who .sw-pool{ position:absolute; left:50%; bottom:-3%; width:90%; height:9%; translate:-50% 0; opacity:0; transition:opacity .2s ease; }
+.sw-who:hover .sw-pool, .sw-who:focus-visible .sw-pool{ opacity:1; }
+.sw-who.s0{ --h:calc(var(--bh) * 24); bottom:calc(var(--bh) * 41); }
+.sw-who.s1{ --h:calc(var(--bh) * 29); bottom:calc(var(--bh) * 6); }
+.sw-wing.l .sw-who{ left:var(--edge); }
+.sw-wing.r .sw-who{ right:var(--edge); }
+.sw-wing.l .sw-who:hover, .sw-wing.l .sw-who:focus-visible{ left:calc(var(--edge) + var(--bu) * 2.2); }
+.sw-wing.r .sw-who:hover, .sw-wing.r .sw-who:focus-visible{ right:calc(var(--edge) + var(--bu) * 2.2); }
+.sw-who:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
+.sw-tag{ position:absolute; z-index:5; top:100%; left:50%; translate:-50% -40%; filter:drop-shadow(var(--sh)); rotate:-2deg; pointer-events:none; }
+.sw-tag > span{ display:block; clip-path:var(--dk-chip); background:var(--sky) var(--grain); padding:.2em .55em .25em; white-space:nowrap;
+  font:400 13px/1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; }
+.sw-who:hover .sw-tag > span, .sw-who:focus-visible .sw-tag > span{ background-color:var(--ochre); }
+/* ==================== END CREW SWITCHER · CSS ==================== */
+
+@media (prefers-reduced-motion: reduce){
+  .pick, .watch-act, .setout, .tab, .campfig, .sw-who{ transition:none; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- trims the soft halo baked around each cut-out to a crisp paper edge -->
+    <filter id="cut" color-interpolation-filters="sRGB" x="-2%" y="-2%" width="104%" height="104%">
+      <feComponentTransfer><feFuncA type="linear" slope="3.5" intercept="-2.3"/></feComponentTransfer>
+    </filter>
+    <!-- a hand-cut wobble for the road -->
+    <filter id="rough" x="-2%" y="-20%" width="104%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".035 .3" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="3"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <div class="book" id="book">
+    <div class="bk" id="bk">
+      <div class="cover"></div>
+      <nav class="tabs" aria-label="Bookmarks">
+        <a class="tab" data-tab="history" href="#history">History</a>
+        <a class="tab" data-tab="challenge" href="#challenge">Challenge</a>
+        <a class="tab" data-tab="camp" href="#camp">Camp</a>
+      </nav>
+      <div class="bed l"><i class="s2"></i><div class="sw"><i class="s1"></i></div><div class="pw"><i class="paper"></i></div></div>
+      <div class="bed r"><i class="s2"></i><div class="sw"><i class="s1"></i></div><div class="pw"><i class="paper"></i></div></div>
+      <div class="gutter"></div>
+      <section class="page l" id="pageL" aria-label="Left page"></section>
+      <section class="page r" id="pageR" aria-label="Right page"></section>
+      <!-- ================= CREW SWITCHER · markup slot =================
+           Book-level slot for a switcher that lives outside the pages (it does
+           not turn with them). "Stage wings" draws inside the pages instead, so
+           it leaves this empty; CrewSwitcher.render(id, 'book') fills it. -->
+      <div class="switcher-slot" id="switcherSlot"></div>
+      <!-- ================= END CREW SWITCHER · markup slot ================= -->
+    </div>
+  </div>
+</div>
+
+<div class="picker" id="picker" role="dialog" aria-modal="false" hidden></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Content: every on-page word comes from the copy deck v2.
+   ===================================================================== */
+const A = '../assets/paper/';
+const ORDER = ['farida', 'musa', 'halima', 'nour', 'selma'];
+const CREW = {
+  farida: { name: 'Farida', line: 'salt trader', epithet: 'Salt trader, fifteen years at a city stall',
+    gift: ['Born Haggler', 'A fair price from anyone, living or unseen.'], cost: 'She cannot take a first price or a free gift.',
+    own: 'gourd', choices: ['gourd', 'salt', 'beads'], img: 'crew-farida.webp', alt: 'Farida holding up a striped cloth',
+    remembers: '“Fifteen years at a stall. I came to see the debt paid with my own eyes.”' },
+  musa: { name: 'Musa', line: 'debt-singer', epithet: 'Debt-singer of the salt market',
+    gift: ['Ready Verse', 'A verse for any host, and it sweetens a hard bargain.'], cost: 'He answers every call, riddle or insult at once, out loud.',
+    wound: ['Echo in the Ear', 'His words come back a moment late; he loses his place in any talk.'],
+    own: 'lute', choices: ['lute', 'beads', 'letter'], img: 'crew-musa.webp', alt: 'Musa with his staff, one arm in a sling',
+    remembers: '“A promise with an ending is still a promise.”' },
+  halima: { name: 'Halima', line: 'camel driver', epithet: 'Camel driver, twenty-two crossings',
+    gift: ['Few Words', 'Her word, once given, is kept to the letter.'], cost: 'She will not explain herself or apologise; hosts take her for rude.',
+    own: 'bell', choices: ['bell', 'salt', 'beads'], img: 'crew-halima.webp', alt: 'Halima, forehead to her camel',
+    remembers: '“Twenty-two crossings. This debt was my husband’s, and I will see it paid.”' },
+  nour: { name: 'Nour', line: 'merchants’ clerk', epithet: 'Clerk sent by the merchants’ house',
+    gift: ['Ledger Mind', 'She knows what every walker owes and is owed, to the grain.'], cost: 'She asks every stranger their name and where they come from.',
+    own: 'tally', choices: ['tally', 'letter', 'salt'], img: 'crew-nour.webp', alt: 'Nour with a writing tablet and a knotted cord',
+    remembers: '“The house sent me to keep your accounts. You still haven’t decided whose side I’m on.”' },
+  selma: { name: 'Selma', line: 'water-carrier', epithet: 'Water-carrier since she was a girl',
+    gift: ['Lost Brother', 'She remembers every face and every voice seen on the road.'], cost: 'She follows any sign of her lost brother, wherever it leads.',
+    own: 'rope', choices: ['rope', 'gum', 'salt'], img: 'crew-selma.webp', alt: 'Selma with a rope coil and a water jar, listening',
+    remembers: '“My brother wandered from camp on my ninth crossing. I still listen for his voice.”' }
+};
+const ITEMS = {
+  gourd: { name: 'Gourd of Well Water', img: 'item-waterskin.webp', desc: 'Four cups from the last well, carrying its leave.' },
+  lute: { name: 'Three-String Lute', img: 'item-lute.webp', desc: 'Loud enough for a feast; its strings slip in the cold.' },
+  bell: { name: 'Copper Camel Bell', img: 'item-camel-bell.webp', desc: 'Every camel in the string walks toward its clank.' },
+  tally: { name: 'Caravan Tally Cord', img: 'item-tally-cord.webp', desc: 'What the caravan carries and owes, knot by knot.' },
+  rope: { name: 'Coil of Palm Rope', img: 'item-palm-rope.webp', desc: 'Forty arm-lengths, strong enough to lower a walker down a well.' },
+  salt: { name: 'Cake of Cargo Salt', img: 'item-salt-cake.webp' },
+  beads: { name: 'String of Blue Beads', glyph: 'beads' },
+  letter: { name: 'Sealed Letter of Passage', glyph: 'letter' },
+  gum: { name: 'Lump of Acacia Gum', glyph: 'gum' }
+};
+/* cut-paper glyphs for the spares that have no picture yet */
+const GLYPH = {
+  beads: '<svg viewBox="0 0 100 100"><path d="M10 24 C 18 86, 82 86, 90 24" fill="none" stroke="#5A3A24" stroke-width="3.5"/>' +
+    [[15,42],[23,60],[35,72],[50,76],[65,72],[77,60],[85,42]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="8.5" fill="#5B7090" stroke="#2C1F16" stroke-width="2"/><circle cx="${p[0]-2.5}" cy="${p[1]-2.5}" r="2.2" fill="#A9BACB"/>`).join('') + '</svg>',
+  letter: '<svg viewBox="0 0 100 100"><g transform="rotate(-9 50 50)"><rect x="12" y="24" width="76" height="52" rx="2" fill="#EFDDBC" stroke="#7C5A3C" stroke-width="3"/><path d="M13 26 L50 54 L87 26" fill="none" stroke="#7C5A3C" stroke-width="2.5"/><circle cx="50" cy="56" r="11" fill="#B4532A" stroke="#7A2E14" stroke-width="2"/><path d="M45 56 h10 M50 51 v10" stroke="#E2B57A" stroke-width="2"/></g></svg>',
+  gum: '<svg viewBox="0 0 100 100"><path d="M28 64 C 14 50 28 28 48 31 C 63 20 86 33 78 53 C 87 68 64 84 49 76 C 38 85 22 76 28 64Z" fill="#C98A3A" stroke="#7A4E26" stroke-width="3.5"/><ellipse cx="46" cy="44" rx="9" ry="5" fill="#EBC27E" opacity=".85"/><ellipse cx="62" cy="60" rx="4" ry="2.5" fill="#EBC27E" opacity=".7"/></svg>'
+};
+const STANCES = [
+  ['Lead', 'goes first and sets the pace'], ['Shield', 'stands between the crew and harm'], ['Distract', 'draws its attention elsewhere'],
+  ['Bargain', 'offers terms and asks for terms'], ['Slip past', 'tries to get by unnoticed'], ['Watch', 'hangs back and reads what happens'],
+  ['Offer', 'gives something freely']
+];
+const RITES = ['Draw a Salt Ring', 'Ask Leave Aloud', 'Bury a Loaf', 'Keep the Silent Hour', 'Count the Shares Aloud', 'Smoke the Robes'];
+const CUSTOMS = ['We pour the first water', 'We eat no stranger’s salt', 'We never whistle after dark', 'We leave no one behind', 'We give no true names', 'We say our debts plainly'];
+const JOBS = [
+  { key: 'Scout', d: 'Turn one part of the Lender of Shade face-up.' },
+  { key: 'Tend', d: 'Turn a wound into a scar. Costs an item too.' },
+  { key: 'Search the old camp', d: 'placeholder site job', ph: true }
+];
+
+/* =====================================================================
+   State of this one moment of the run (deck: wild camp at the fourth well)
+   ===================================================================== */
+const S = {
+  slots: [{ id: 'farida', stance: 'Bargain' }, { id: 'halima', stance: 'Lead' }, { id: null, stance: null }],
+  rite: 'Ask Leave Aloud',
+  customs: ['We pour the first water', null],
+  items: { farida: 'gourd', musa: 'lute', halima: 'bell', nour: 'tally', selma: 'rope' },
+  watch: [{ who: 'selma', job: 'Scout', fixed: true }, null],
+  setOut: false,
+  lastCrew: 'farida'
+};
+const onWatch = id => S.watch.some(w => w && w.who === id);
+const watchLeft = () => S.watch.filter(w => !w).length;
+const isWounded = id => !!CREW[id].wound;
+const shape = id => onWatch(id) ? 'weary' : (isWounded(id) ? 'wounded' : 'fresh');
+function pickStatus(id) {
+  if (isWounded(id)) return 'wounded · ' + CREW[id].wound[0];
+  if (onWatch(id)) return 'weary · if sent, arrives spent';
+  return 'fresh';
+}
+function campStatus(id) {
+  if (onWatch(id)) return ['on watch', 'weary tomorrow'];
+  if (isWounded(id)) return ['wounded', 'can tend only himself'];
+  return ['fresh', ''];
+}
+const crewStatus = id => isWounded(id) ? 'wounded' : (onWatch(id) ? 'weary' : 'fresh');
+
+/* =====================================================================
+   Small markup helpers
+   ===================================================================== */
+const wings = () => '<div class="wing w1"><i></i></div><div class="wing w2"><i></i></div>';
+const folio = n => `<div class="folio">${n}</div>`;
+const tok = (cls = '') => `<img class="cut ${cls}" src="${A}token-watch.webp" alt="">`;
+function itemPic(key, cls = '') {
+  const it = ITEMS[key];
+  return it.img ? `<img class="ipic ${cls}" src="${A}${it.img}" alt="">` : `<span class="ipic glyph ${cls}" aria-hidden="true">${GLYPH[it.glyph]}</span>`;
+}
+function figBox(id, extra = '') {
+  const c = CREW[id], sh = shape(id);
+  return `<span class="fig-box ${sh === 'weary' ? 'weary' : ''} ${extra}"><span class="pc pool"><i></i></span><img class="cut" src="${A}${c.img}" alt="${c.alt}">${sh === 'weary' ? `<img class="cut bundle" src="${A}item-salt-cake.webp" alt="">` : ''}</span>`;
+}
+/* the clickable affordance: pinned paper chip with a chevron */
+function chip(inner) { return `<span class="chip"><span class="pp">${inner}</span><i class="pin" aria-hidden="true"></i><i class="chev" aria-hidden="true"></i></span>`; }
+function pick(k, cue, label, inner, cls = '', rot = 0, before = '') {
+  return `<button type="button" class="pick ${cls}" data-act="pick" data-k="${k}" data-cue="${cue}" aria-label="${cue}: ${label}" aria-haspopup="dialog" style="--rot:${rot}deg">${before}${chip(inner)}</button>`;
+}
+/* adorned action that spends a watch job; `workers` are those already on this job tonight,
+   each pinned to the job as a small bust named by `label(name)` */
+function watchAct(act, job, title, cost, tip = '', workers = [], label = n => n) {
+  const off = watchLeft() === 0;
+  const names = workers.map(id => label(CREW[id].name));
+  const pins = workers.length ? `<span class="wks" aria-hidden="true">${workers.map((id, i) =>
+    `<span class="wk"><span class="wk-cam"><span><img src="${A}${CREW[id].img}" alt=""></span></span><i class="pin"></i><span class="wk-tag"><span>${names[i]}</span></span></span>`).join('')}</span>` : '';
+  return `<button type="button" class="watch-act ${workers.length ? 'has-wk' : ''}" style="--wkn:${workers.length || 1}" data-act="${act}" data-job="${job}" data-k="${act}-${job}" ${off ? 'aria-disabled="true"' : ''} ${tip ? `title="${tip}"` : ''} aria-label="${title}, ${cost}${names.length ? ' · ' + names.join(', ') : ''}">
+    <span class="wa-frame"><span class="wa-in"><i class="wa-dm t"></i><i class="wa-dm b"></i><span class="wa-t">${title}</span><span class="wa-c">${cost}</span></span></span>${tok('wa-tok')}${pins}</button>`;
+}
+const workersOn = job => S.watch.filter(w => w && w.job === job).map(w => w.who);
+function setOutBtn() {
+  return `<button type="button" class="setout" data-act="setout" data-k="setout"><span class="so-a"><span class="so-b"><span class="so-c"><i class="so-star" aria-hidden="true"></i>Set out</span></span></span><i class="tas l" aria-hidden="true"></i><i class="tas r" aria-hidden="true"></i></button>`;
+}
+const SPRIG = '<svg class="sprig" viewBox="0 0 120 60" aria-hidden="true"><path d="M4 50 C 34 42 70 30 116 8" fill="none" stroke="#5A3A24" stroke-width="3"/>' +
+  [[22,45,-30],[36,41,-30],[50,36,-28],[64,30,-26],[78,24,-24],[92,18,-22],[104,12,-20]].map((p, i) =>
+    `<ellipse cx="${p[0]}" cy="${p[1] - 7}" rx="7" ry="3.2" transform="rotate(${p[2] - 35} ${p[0]} ${p[1] - 7})" fill="${i % 2 ? '#6F6B3C' : '#8C8A55'}"/><ellipse cx="${p[0] + 3}" cy="${p[1] + 6}" rx="7" ry="3.2" transform="rotate(${p[2] + 40} ${p[0] + 3} ${p[1] + 6})" fill="${i % 2 ? '#8C8A55' : '#6F6B3C'}"/>`).join('') +
+  '<circle cx="114" cy="9" r="4" fill="#E2B57A" stroke="#7A4E26" stroke-width="1.5"/></svg>';
+
+/* =====================================================================
+   Views. Each returns the two pages' markup; pages are rebuilt on change.
+   ===================================================================== */
+const VIEWS = {};
+
+VIEWS.challenge = () => {
+  const left = watchLeft();
+  const l = `${wings()}
+    <div class="rh">The Salt Caravan</div>
+    <div class="placard backed ttl"><div class="pp cart"><h2 class="title" tabindex="-1" data-start>The Lender of Shade</h2></div></div>
+    <div class="stage s-ch">
+      <div class="pc sky cx"><i></i></div><div class="pc dfar cx"><i></i></div><div class="pc dmid cx"><i></i></div><div class="pc floor"><i></i></div>
+      <img class="cut arch cx" src="${A}ornament-arch.webp" alt="">
+      <img class="cut tree cx" src="${A}lender-of-shade.webp" alt="A lone acacia hung with faded strips of cloth">
+      <div class="pc lip"><i></i></div>
+    </div>
+    <div class="placard ch-open"><div class="pp"><p class="read dc">At noon on the open plain a lone acacia casts shade deeper than one tree should, and a dry voice says it is lent.</p></div></div>
+    <div class="placard ch-known"><div class="pp">
+      <div class="lab">What the crew know</div>
+      <ul class="known read-s">
+        <li>The shade does not move with the sun.</li>
+        <li>Strips of cloth hang from the low branches, each faded a different colour.</li>
+        <li><span class="lab">Rumour:</span> <em>Never nap under a lone tree at noon.</em></li>
+      </ul>
+    </div></div>
+    <div class="act-row">${watchAct('watch', 'Scout', 'Learn more', `spends a watch job · ${left} left tonight`, 'Send a scout tonight; they walk weary tomorrow.', workersOn('Scout'), n => `${n} scouted`)}</div>
+    ${folio(14)}`;
+
+  const rots = [-1.1, .8, -.6];
+  const cards = S.slots.map((sl, i) => {
+    if (!sl.id) {
+      return `<div class="card empty" style="--rot:${rots[i]}deg">
+        ${pick(`slot-${i}-who`, 'Choose who', 'Who else steps forward?', '<span class="empty-t">Who else steps forward?</span>', 'who', 0,
+          '<span class="fig-box"><span class="hole"><i></i><i></i><i></i></span></span>')}</div>`;
+    }
+    const c = CREW[sl.id], it = ITEMS[S.items[sl.id]];
+    return `<div class="card" style="--rot:${rots[i]}deg">
+      ${pick(`slot-${i}-who`, 'Choose who', c.name, `<span class="nm">${c.name}</span><span class="ln">${c.line}</span>`, 'who', 0, figBox(sl.id))}
+      ${pick(`slot-${i}-stance`, 'Change stance', sl.stance || 'no stance', sl.stance ? sl.stance : '<span class="empty-t" aria-hidden="true">· · ·</span>', 'stance', i % 2 ? .8 : -.8)}
+      ${pick(`slot-${i}-item`, 'Exchange', it.name, `${itemPic(S.items[sl.id])}<span class="in">${it.name}</span>`, 'item', i % 2 ? -.6 : .7)}
+    </div>`;
+  }).join('');
+  const cust = S.customs.map((c, i) => pick(`custom-${i}`, 'Change custom', c || 'Add a custom', c ? c : '<span class="empty-t">Add a custom</span>', 'custom', i ? .9 : -.7)).join('');
+  const r = `${wings()}
+    <div class="rh">Who Goes Through</div>
+    <div class="lab sec">Stepping forward</div>
+    <div class="crew-row">${cards}</div>
+    <div class="prep-row">
+      <div><div class="lab sec">Before the threshold</div>${pick('rite', 'Change rite', S.rite, S.rite, 'rite', -1)}</div>
+      <div><div class="lab sec">Customs</div><div class="cust-pair">${cust}</div></div>
+    </div>
+    <div class="foot">${folio(15)}${setOutBtn()}</div>`;
+  return { l, r };
+};
+
+VIEWS.turn = () => {
+  const l = `${wings()}
+    <div class="rh">The Lender of Shade</div>
+    <div class="lab step">The second step</div>
+    <div class="placard backed ttl"><div class="pp cart"><h2 class="title" tabindex="-1" data-start>The Price of a Seat</h2></div></div>
+    <div class="beats">
+      <div class="beat">
+        <div class="bp"><img class="cut tree" src="${A}lender-of-shade.webp" alt="The Lender of Shade"></div>
+        <div class="placard" style="--rot:-.6deg"><div class="pp"><p class="who">the Lender of Shade</p>
+          <p class="read-s">“A cup at my root for each walker who sits,” says the tree. “I have lent too long without return.”</p></div></div>
+      </div>
+      <div class="beat flip">
+        <div class="bp"><span class="close"><span class="pc pool"><i></i></span><img class="cut" src="${A}item-waterskin.webp" alt="Close-up: Farida’s gourd"></span><span class="cap">Gourd of Well Water</span></div>
+        <div class="placard" style="--rot:.7deg; --dk:var(--dk-pb)"><div class="pp"><p class="who">Farida</p>
+          <p class="read-s">“Two cups, then, and not a drop more,” Farida says, and pours them from the gourd at the root.</p></div>
+          <div class="lit-rib"><span>We pour the first water</span></div></div>
+      </div>
+      <div class="beat">
+        <div class="bp"><img class="cut fig" src="${A}crew-halima.webp" alt="Halima"></div>
+        <div class="placard" style="--rot:-.4deg; --dk:var(--dk-pc)"><div class="pp"><p class="who">Halima</p>
+          <p class="read-s">“Until the heat breaks,” Halima says, and sits, leaving every coloured strip where it hangs.</p></div></div>
+      </div>
+    </div>
+    ${folio(16)}`;
+  const r = `${wings()}
+    <div class="rh">The second step</div>
+    <div class="stage s-turn">
+      <div class="pc sky cx"><i></i></div><div class="pc dfar cx"><i></i></div><div class="pc floor"><i></i></div>
+      <img class="cut arch cx" src="${A}ornament-arch.webp" alt="">
+      <img class="cut tab-pic cx" src="${A}tableau-pouring.webp" alt="Water poured at the root of the acacia while the crew sit in its shade">
+      <div class="pc lip"><i></i></div>
+    </div>
+    <div class="conseq good">${SPRIG}<div class="pp"><p class="read">The tree drinks, and its shade spreads deep and cool. The crew rest out the noon.</p></div></div>
+    <p class="tally read-s"><span class="lab gain">Gained:</span> rest in the deep shade</p>
+    <div class="foot">${folio(17)}<button type="button" class="plain" data-act="readon" data-k="readon"><span>Read on</span></button></div>`;
+  return { l, r };
+};
+
+/* the road of nine wells; x and y are % of the whole spread and of the band */
+const ROAD = [
+  { x: 3, html: '<span class="rd-mark well past"></span>' },
+  { x: 6.8, html: '<span class="rd-mark well past"></span>' },
+  { x: 10.5, html: '<span class="rd-mark well past"></span>', glyph: 'tent', lab: ['small', 'settlement'] },
+  { x: 21, html: 'fire' },
+  { x: 30, html: 'arch' },
+  { x: 38, html: '<span class="rd-mark well ahead"></span>' },
+  { x: 45, html: '<span class="rd-mark well ahead"></span>', glyph: 'tent', lab: ['small', 'settlement'] },
+  { x: 75.5, html: '<span class="rd-mark well ahead"></span>' },
+  { x: 81, html: '<span class="rd-mark well ahead"></span>' },
+  { x: 86.5, html: '<span class="rd-mark well ahead"></span>' }
+];
+const SVG_TENT = '<svg viewBox="0 0 40 30"><path d="M2 28 L20 3 L38 28 Z" fill="#7C5A3C"/><path d="M15 28 L20 15 L25 28Z" fill="#E2B57A"/></svg>';
+const SVG_FIRE = '<svg viewBox="0 0 40 46"><path d="M5 44 L35 37 M7 37 L35 44" stroke="#3A281E" stroke-width="4" stroke-linecap="round"/><path d="M20 2 C 31 14 34 23 30 33 C 27 40 13 40 10 33 C 6 23 14 18 20 2Z" fill="#B4532A"/><path d="M20 16 C 26 24 26 30 23 35 C 20 38 16 36 15 32 C 14 27 18 24 20 16Z" fill="#E2B57A"/></svg>';
+const SVG_CITY = '<svg viewBox="0 0 60 40"><path d="M2 40 V18 h6 v-4 h4 v4 h6 V9 h5 v-4 h4 v4 h5 v9 h6 v-4 h4 v4 h6 v22 Z" fill="#3A281E"/><path d="M25 40 v-10 a5 5 0 0 1 10 0 v10Z" fill="#E2B57A"/></svg>';
+function road(side) {
+  const Y = 58;
+  const onSide = x => side === 'l' ? x < 50 : x >= 50;
+  const fork = `C555 ${Y} 562 36 592 36 H662 C692 36 698 ${Y} 728 ${Y}`, fork2 = `M520 ${Y} C555 ${Y} 562 86 592 86 H662 C692 86 698 ${Y} 728 ${Y}`;
+  const ahead = `M210 ${Y} H520 ${fork} H945 ${fork2}`;
+  let h = `<svg class="road-svg" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><g filter="url(#rough)">
+      <path class="rd-edge" d="M0 ${Y} H520 ${fork} H945 ${fork2}"/>
+      <path class="rd-behind" d="M0 ${Y} H210"/>
+      <path class="rd-ahead" d="${ahead}"/>
+      <path class="rd-track" d="M0 ${Y} H520 ${fork} H945 ${fork2}"/>
+    </g></svg>`;
+  ROAD.filter(m => onSide(m.x)).forEach(m => {
+    const at = `left:${m.x}%; top:${Y}%`;
+    if (m.html === 'fire') {
+      h += `<span class="rd-mark rd-fire" style="${at}" aria-hidden="true">${SVG_FIRE}</span>
+        <span class="rd-place rd-here" style="left:${m.x}%; top:88%; --rot:-1.5deg"><span><span class="nm">You camp here</span></span></span>`;
+    } else if (m.html === 'arch') {
+      h += `<img class="rd-mark rd-arch" style="${at}" src="${A}ornament-arch.webp" alt="">
+        <span class="rd-lab rd-next" style="left:${m.x}%; top:0"><span class="small">next threshold</span><span class="nm">The Lender of Shade</span></span>`;
+    } else {
+      h += m.html.replace('class="rd-mark', `style="${at}" class="rd-mark`);
+    }
+    if (m.glyph) h += `<span class="rd-mark rd-glyph" style="${at}" aria-hidden="true">${SVG_TENT}</span>`;
+    if (m.lab) h += `<span class="rd-lab small" style="left:${m.x}%; top:70%">${m.lab[1]}</span>`;
+  });
+  if (side === 'r') {
+    h += `<span class="rd-fork" style="left:52.5%; top:0">The road forks beyond the sixth well:</span>
+      <span class="rd-place" tabindex="0" style="left:62.7%; top:36%; --rot:-1deg"><span><span class="nm">The White Crust</span><span class="hint">A salt flat half a day across, brine mud beneath.</span></span></span>
+      <span class="rd-place" tabindex="0" style="left:62.7%; top:86%; --rot:1deg; --pbg:#E9D3AC"><span><span class="nm">The City at Noon</span><span class="hint">A city on the gravel flat, days too early.</span></span></span>
+      <span class="rd-mark rd-city" style="left:95%; top:${Y}%" aria-hidden="true">${SVG_CITY}</span>
+      <span class="rd-end" tabindex="0" style="top:0"><span class="nm">the city</span> <span class="hint">its gates close at the new moon</span></span>`;
+  }
+  return `<div class="band"><div class="band-in ${side}">${h}</div></div>`;
+}
+
+VIEWS.camp = () => {
+  const figs = ORDER.map(id => {
+    const c = CREW[id], st = campStatus(id), w = onWatch(id);
+    return `<a class="campfig ${w ? 'watching' : ''}" href="#crew-${id}" aria-label="${c.name}, ${st.filter(Boolean).join(', ')}">
+      ${figBox(id)}${w ? tok('lantern') : ''}
+      <span class="tag"><span><span class="nm">${c.name}</span><span class="st">${st[0]}</span>${st[1] ? `<span class="st">${st[1]}</span>` : ''}</span></span></a>`;
+  }).join('');
+  const l = `${wings()}
+    <div class="rh">The Night Watch</div>
+    <div class="placard backed ttl"><div class="pp cart"><h2 class="title" tabindex="-1" data-start>The Fourth Well</h2><p class="who">a wild camp</p></div></div>
+    <div class="campstage">
+      <div class="pc moon"><i></i></div>
+      <img class="cut vign" src="${A}camp-wild.webp" alt="The wild camp: a tent, a fire, the well frame and a kneeling camel">
+      <div class="lab sec">The crew</div>
+      <div class="crewline">${figs}</div>
+    </div>
+    <div class="band-space"></div>${road('l')}
+    ${folio(22)}`;
+  /* lit lanterns for the free slots, then a spent one for each slot taken; who works what shows on the jobs */
+  const left = watchLeft(), used = S.watch.length - left;
+  const lanterns = [...Array(left).fill('lit'), ...Array(used).fill('spent')].map(c => `<span class="lant ${c}">${tok()}</span>`).join('');
+  const jobs = JOBS.map(j => { const w = workersOn(j.key);
+    return `<div class="job ${w.length ? 'taken' : ''}" style="--wkn:${w.length || 1}">${watchAct('watch', j.key, j.key, 'spends a watch job', '', w)}<p class="jd ${j.ph ? 'ph' : ''}">${j.d}</p></div>`; }).join('');
+  const r = `${wings()}
+    <div class="rh">The Fourth Well</div>
+    <div class="watch"><div class="lab sec">Tonight’s watch <span class="soft">· ${S.watch.length} slots</span></div>
+      <div class="lanterns" role="img" aria-label="${left} of ${S.watch.length} watch jobs left tonight">${lanterns}<span class="left" aria-hidden="true">${left} left tonight</span></div></div>
+    <div class="lab sec" style="margin-top:calc(var(--bh) * 1.8)">Jobs</div>
+    <div class="jobs">${jobs}</div>
+    <p class="free">Free tonight: swap items · ask what they remember</p>
+    <div class="band-space"></div>${road('r')}
+    ${folio(23)}`;
+  return { l, r };
+};
+
+VIEWS.crew = (id) => {
+  const c = CREW[id], it = ITEMS[S.items[id]], n = ORDER.indexOf(id);
+  const l = `${wings()}${CrewSwitcher.render(id, 'l')}
+    <div class="rh">The Crew</div>
+    <div class="stage s-crew">
+      <div class="pc sky cx"><i></i></div><div class="pc dfar cx"><i></i></div><div class="pc floor"><i></i></div>
+      <img class="cut arch cx" src="${A}ornament-arch.webp" alt="">
+      <div class="pc pool cx"><i></i></div>
+      <img class="cut big cx" src="${A}${c.img}" alt="${c.alt}">
+      <div class="pc lip"><i></i></div>
+    </div>
+    <div class="placard backed ttl"><div class="pp cart"><h2 class="title" tabindex="-1" data-start>${c.name}</h2><p class="who">${c.epithet}</p><span class="status">${crewStatus(id)}</span></div></div>
+    ${folio(24 + n * 2)}`;
+  const r = `${wings()}${CrewSwitcher.render(id, 'r')}
+    <div class="rh">${c.name}</div>
+    <div class="placard gift" style="--rot:-.8deg"><div class="pp">
+      <div class="head"><span class="lab terra">Gift</span><h3 class="trait">${c.gift[0]}</h3></div>
+      <p class="read-s line">${c.gift[1]}</p>
+      <p class="read-s cost"><span class="lab">Cost</span>&ensp;<i>${c.cost}</i></p>
+    </div></div>
+    ${c.wound ? `<div class="placard backed wound"><div class="pp"><div class="head"><span class="lab terra">Wound</span><h3 class="trait">${c.wound[0]}</h3></div><p class="read-s" style="margin-top:.2em">${c.wound[1]}</p></div></div>` : ''}
+    <div class="carries"><span class="lab">Carries</span>
+      ${pick(`crew-item-${id}`, 'Exchange', it.name, `<span class="in">${it.name}</span>`, 'itemcard', -1.2, itemPic(S.items[id]))}
+      ${it.desc && S.items[id] === c.own ? `<p class="read-s idesc">${it.desc}</p>` : '<span></span>'}
+    </div>
+    <div class="remem"><span class="lab">Remembers</span><p class="read-s">${c.remembers}</p></div>
+    ${folio(25 + n * 2)}`;
+  return { l, r, lcls: CrewSwitcher.pageClass.l, rcls: CrewSwitcher.pageClass.r };
+};
+
+VIEWS.history = () => {
+  const l = `${wings()}
+    <div class="rh">The Road So Far</div>
+    <div class="placard backed entry"><div class="pp">
+      <h2 class="name" tabindex="-1" data-start>The Well of Seven Ropes</h2><p class="who">third threshold</p>
+      <p class="read-s gl g"><span class="lab gain">Gained:</span> word of the road ahead.</p>
+      <p class="read-s gl x"><span class="lab loss">Lost:</span> Musa came up with an echo in his ear.</p>
+    </div></div>
+    <div class="h-pic"><img class="cut" src="${A}item-palm-rope.webp" alt=""></div>
+    ${folio(12)}`;
+  const r = `${wings()}
+    <div class="rh">The Road So Far</div>
+    <div class="placard backed entry" style="--back:var(--terra)"><div class="pp">
+      <h2 class="name">The String Coming Back</h2><p class="who">fourth threshold</p>
+      <p class="read-s gl g"><span class="lab gain">Gained:</span> a fair share of water and news from the city road.</p>
+      <p class="read-s gl x"><span class="lab loss">Lost:</span> the Skin of Sour Milk, left with the drovers.</p>
+    </div></div>
+    <div class="h-pic"><img class="cut" src="${A}frieze-caravan.webp" alt="The salt caravan on the road, camels in single file"></div>
+    ${folio(13)}`;
+  return { l, r };
+};
+
+/* =====================================================================
+   CREW SWITCHER · variant "Stage wings" · JS
+   Contract for replacements:
+     render(id, side)  -> markup for side 'l' | 'r' (inside the crew pages,
+                          turns with them) or 'book' (the book-level slot,
+                          #switcherSlot, does not turn); '' for none.
+     pageClass {l, r}  -> extra classes for the crew pages (e.g. padding).
+     wire(bk)          -> called once at start for any listeners.
+   Navigation is by hash: '#crew-<id>' turns the page (direction by crew
+   order); ORDER, CREW and figBox() are available.
+   ===================================================================== */
+const CrewSwitcher = {
+  name: 'Stage wings',
+  pageClass: { l: 'sw-pad-l', r: 'sw-pad-r' },
+  render(id, side) {
+    if (side === 'book') return '';
+    const others = ORDER.filter(o => o !== id);
+    const group = side === 'l' ? others.slice(0, 2) : others.slice(2);
+    const who = group.map((o, i) => {
+      const c = CREW[o];
+      return `<a class="sw-who s${i}" href="#crew-${o}" aria-label="${c.name}, waiting in the wings">
+        <span class="pc pool sw-pool"><i></i></span><img class="cut" src="${A}${c.img}" alt="">
+        <span class="sw-tag"><span>${c.name}</span></span></a>`;
+    }).join('');
+    return `<nav class="sw-wing ${side}" aria-label="The crew in the wings">${who}<span class="sw-leg" aria-hidden="true"><i></i></span></nav>`;
+  },
+  wire(bk) { /* links carry the hash; nothing else to wire */ }
+};
+/* ==================== END CREW SWITCHER · JS ==================== */
+
+/* =====================================================================
+   Router and page turn
+   ===================================================================== */
+const bk = document.getElementById('bk');
+const slot = document.getElementById('switcherSlot');
+let pageL = document.getElementById('pageL');
+let pageR = document.getElementById('pageR');
+let current = null, turning = false, pending = false;
+const RANK = { history: 0, challenge: 1, turn: 2, camp: 3, crew: 4 };
+const rank = v => RANK[v.v] + (v.v === 'crew' ? ORDER.indexOf(v.id) / 10 : 0);
+const same = (a, b) => a && b && a.v === b.v && a.id === b.id;
+
+function parse(hash) {
+  const h = (hash || '').replace(/^#/, '');
+  if (h === 'crew' || h.startsWith('crew-')) {
+    let id = h.slice(5);
+    if (!CREW[id]) id = S.lastCrew;
+    return { v: 'crew', id };
+  }
+  if (h === 'challenge' && S.setOut) return { v: 'turn' };
+  if (RANK[h] !== undefined && h !== 'crew') return { v: h };
+  return { v: S.setOut ? 'turn' : 'challenge' };
+}
+function build(v) {
+  const out = v.v === 'crew' ? VIEWS.crew(v.id) : VIEWS[v.v]();
+  out.cls = 'v-' + v.v;
+  return out;
+}
+function mkPage(side, out) {
+  const el = document.createElement('section');
+  el.className = `page ${side} ${out.cls} ${(side === 'l' ? out.lcls : out.rcls) || ''}`;
+  el.setAttribute('aria-label', side === 'l' ? 'Left page' : 'Right page');
+  el.innerHTML = side === 'l' ? out.l : out.r;
+  return el;
+}
+function updateChrome(v) {
+  const tab = v.v === 'history' ? 'history' : (v.v === 'camp' || v.v === 'crew') ? 'camp' : 'challenge';
+  document.querySelectorAll('.tab').forEach(t => {
+    const on = t.dataset.tab === tab;
+    t.classList.toggle('on', on);
+    if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    if (t.dataset.tab === 'challenge') t.setAttribute('href', S.setOut ? '#turn' : '#challenge');
+  });
+  slot.innerHTML = v.v === 'crew' ? CrewSwitcher.render(v.id, 'book') : '';
+  if (v.v === 'crew') S.lastCrew = v.id;
+}
+/* repaint the current spread in place (after a choice); keeps focus on the same control */
+function paint(v, keepKey) {
+  const out = build(v);
+  const nl = mkPage('l', out), nr = mkPage('r', out);
+  pageL.replaceWith(nl); pageR.replaceWith(nr);
+  pageL = nl; pageR = nr;
+  updateChrome(v);
+  if (keepKey) {
+    const el = bk.querySelector(`[data-k="${keepKey}"]`);
+    if (el) el.focus({ preventScroll: true });
+  }
+}
+function route() {
+  const v = parse(location.hash);
+  if (turning) { pending = true; return; }
+  closePicker(false);
+  const prev = current;
+  if (same(prev, v)) return;
+  current = v;
+  if (!prev) { paint(v); return; }
+  turnPage(v, rank(v) >= rank(prev) ? 1 : -1);
+}
+
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* an animation's end, or its planned length plus a margin, whichever comes first
+   (keeps the book usable where animations are paused, e.g. a background tab) */
+const done = (anim, ms) => Promise.race([anim.finished.catch(() => {}), new Promise(r => setTimeout(r, ms + 150))]);
+/* one face of one strip: a window on a copy of the page, offset by `off` (share of the page width) */
+function face(side, src, off, cls) {
+  const f = document.createElement('div');
+  f.className = `face ${cls}`;
+  f.innerHTML = `<div class="sheet" style="left:calc(var(--lw) * ${-off} + 1px)"><div class="lpaper ${side}"><i class="paper"></i></div></div><div class="dark"></div><div class="lite"></div>`;
+  const copy = src.cloneNode(true);
+  copy.inert = true; copy.setAttribute('aria-hidden', 'true'); copy.removeAttribute('aria-label');
+  f.firstChild.appendChild(copy);
+  return f;
+}
+/* the turn's motion, sampled: the spine strip swings 0 to 180 on a soft sine;
+   the outer strips bend ahead of it while it lifts and trail it while it lands */
+const TURN = { ms: 900, strips: [.3, .25, .23, .22], bend: [0, .25, .33, .42], lead: 34, trail: 22, steps: 36 };
+function turnFrames() {
+  const T = TURN, out = [];
+  for (let i = 0; i <= T.steps; i++) {
+    const t = i / T.steps;
+    const base = 90 * (1 - Math.cos(Math.PI * t));
+    const b = (t < .5 ? T.lead : T.trail) * Math.sin(2 * Math.PI * t);
+    const rot = T.bend.map((w, k) => k ? b * w : base);
+    let a = 0;
+    const abs = rot.map(r => (a += r));
+    out.push({ t, rot, abs });
+  }
+  return out;
+}
+const rad = d => d * Math.PI / 180;
+const dark = p => .5 * (1 - Math.cos(rad(Math.min(p, 90))));           /* darker as a face turns edge-on */
+const lite = p => .26 * Math.exp(-Math.pow((p - 38) / 16, 2));         /* a sheen where a face catches the light */
+async function turnPage(v, dir) {
+  turning = true;
+  const focusInPages = pageL.contains(document.activeElement) || pageR.contains(document.activeElement) || document.activeElement === document.body;
+  const out = build(v);
+  const nl = mkPage('l', out), nr = mkPage('r', out);
+  const oldL = pageL, oldR = pageR;
+  updateChrome(v);
+
+  if (reduced()) {
+    /* reduced motion: a quiet crossfade instead of the turning leaf */
+    oldL.after(nl); oldR.after(nr);
+    [nl, nr].forEach(p => { p.style.zIndex = 36; });
+    await Promise.all([nl, nr].map(p => done(p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }), 260)));
+    oldL.remove(); oldR.remove();
+    nl.style.zIndex = ''; nr.style.zIndex = '';
+  } else {
+    /* forward: the old right page lifts and lands on the left, showing the next left page on its back */
+    const fwd = dir > 0, from = fwd ? 'r' : 'l', to = fwd ? 'l' : 'r';
+    const frontSrc = fwd ? oldR : oldL, backSrc = fwd ? nl : nr;
+    if (fwd) oldR.replaceWith(nr); else oldL.replaceWith(nl);   /* the next page waits underneath */
+    [oldL, oldR, nl, nr].forEach(p => p.inert = true);
+    const leaf = document.createElement('div');
+    leaf.className = 'leaf ' + (fwd ? 'fwd' : 'back');
+    const strips = [];
+    let parent = leaf, acc = 0;
+    TURN.strips.forEach((w, k) => {
+      const s = document.createElement('div');
+      s.className = 'strip';
+      const a = fwd ? acc : 1 - acc - w;           /* where this strip starts, from the leaf's left edge */
+      s.style.width = `calc(var(--lw) * ${w})`;
+      s.style.left = k === 0 ? (fwd ? '0px' : `calc(var(--lw) * ${1 - w})`) : (fwd ? '100%' : `calc(var(--lw) * ${-w})`);
+      s.append(face(from, frontSrc, a, 'front'), face(to, backSrc, 1 - a - w, 'rev'));
+      parent.appendChild(s); parent = s; acc += w;
+      strips.push(s);
+    });
+    const castFrom = document.createElement('div'), castTo = document.createElement('div');
+    castFrom.className = 'cast ' + from; castTo.className = 'cast ' + to;
+    bk.append(castFrom, castTo, leaf);
+
+    const sg = fwd ? -1 : 1, F = turnFrames(), W = TURN.strips;
+    const opt = { duration: TURN.ms, easing: 'linear', fill: 'forwards' };
+    const anims = strips.map((s, k) => s.animate(F.map(f => ({ offset: f.t, transform: `rotateY(${(sg * f.rot[k]).toFixed(2)}deg)` })), opt));
+    strips.forEach((s, k) => {
+      const [fr, bkf] = s.children;
+      const fa = F.map(f => f.abs[k]);
+      fr.children[1].animate(F.map((f, i) => ({ offset: f.t, opacity: dark(fa[i]).toFixed(3) })), opt);
+      fr.children[2].animate(F.map((f, i) => ({ offset: f.t, opacity: (fa[i] < 90 ? lite(fa[i]) : 0).toFixed(3) })), opt);
+      bkf.children[1].animate(F.map((f, i) => ({ offset: f.t, opacity: dark(180 - fa[i]).toFixed(3) })), opt);
+      bkf.children[2].animate(F.map((f, i) => ({ offset: f.t, opacity: (fa[i] > 90 ? lite(180 - fa[i]) : 0).toFixed(3) })), opt);
+    });
+    /* the shadows reach just past the leaf's outline on each page */
+    const reach = (f, sgn) => f.abs.reduce((r, p, k) => r + W[k] * Math.max(0, sgn * Math.cos(rad(p))), 0);
+    castFrom.animate(F.map(f => {
+      const m = f.abs[0] * .4 + f.abs[f.abs.length - 1] * .6;
+      const o = m <= 90 ? Math.sin(rad(m)) * Math.min(1, f.t * 6) : Math.max(0, 1 - (m - 90) / 45);
+      return { offset: f.t, opacity: (o * .9).toFixed(3), transform: `scaleX(${Math.min(1.04, reach(f, 1) + .14).toFixed(3)})` };
+    }), opt);
+    castTo.animate(F.map(f => {
+      const m = f.abs[0] * .4 + f.abs[f.abs.length - 1] * .6;
+      const o = m < 70 ? 0 : Math.sin(rad(m)) * Math.min(1, (m - 70) / 30);
+      return { offset: f.t, opacity: (o * .85).toFixed(3), transform: `scaleX(${Math.min(1.04, reach(f, -1) + .16).toFixed(3)})` };
+    }), opt);
+    await done(anims[0], TURN.ms);
+    if (fwd) oldL.replaceWith(nl); else oldR.replaceWith(nr);
+    leaf.remove(); castFrom.remove(); castTo.remove();
+    [nl, nr].forEach(p => p.inert = false);
+  }
+  pageL = nl; pageR = nr;
+  turning = false;
+  if (focusInPages) { const st = nl.querySelector('[data-start]'); if (st) st.focus({ preventScroll: true }); }
+  if (pending) { pending = false; route(); }
+}
+
+/* =====================================================================
+   Picker: a small pasted placard listing the deck's options
+   ===================================================================== */
+const picker = document.getElementById('picker');
+let pk = null;
+function openPicker(anchor, title, options, onChoose) {
+  pk = { anchor, options, onChoose, key: anchor.dataset.k };
+  picker.setAttribute('aria-label', title);
+  picker.innerHTML = `<div class="pp"><div class="pk-h"><span class="lab">${title}</span></div><ul class="pk-list">${options.map((o, i) =>
+    `<li><button type="button" class="opt" data-i="${i}" aria-pressed="${!!o.sel}" ${o.dis ? 'aria-disabled="true"' : ''}>${o.pic ? `<span class="opic">${o.pic}</span>` : '<i class="omark" aria-hidden="true"></i>'}<span class="ot"><span class="on">${o.label}</span>${o.sub ? ` <span class="os">${o.sub}</span>` : ''}</span></button></li>`).join('')}</ul></div>`;
+  picker.hidden = false;
+  placePicker(anchor);
+  const first = picker.querySelector('.opt[aria-pressed="true"]') || picker.querySelector('.opt');
+  first.focus({ preventScroll: true });
+}
+function placePicker(anchor) {
+  const r = anchor.getBoundingClientRect(), W = innerWidth, H = innerHeight, m = 8;
+  const pw = picker.offsetWidth, ph = picker.offsetHeight;
+  let left, top;
+  if (H - r.bottom >= ph + m) { top = r.bottom + 6; left = r.left; }
+  else if (r.top >= ph + m) { top = r.top - ph - 6; left = r.left; }
+  else {
+    top = Math.max(m, Math.min(H - ph - m, r.top + r.height / 2 - ph / 2));
+    left = (W - r.right >= pw + m) ? r.right + 8 : r.left - pw - 8;
+  }
+  left = Math.max(m, Math.min(W - pw - m, left));
+  picker.style.left = left + 'px'; picker.style.top = Math.max(m, top) + 'px';
+}
+function closePicker(refocus) {
+  if (!pk) return;
+  const key = pk.key;
+  picker.hidden = true; picker.innerHTML = ''; pk = null;
+  if (refocus) { const el = bk.querySelector(`[data-k="${key}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+picker.addEventListener('click', e => {
+  const b = e.target.closest('.opt'); if (!b || !pk) return;
+  if (b.getAttribute('aria-disabled') === 'true') return;
+  const o = pk.options[+b.dataset.i], key = pk.key, fn = pk.onChoose;
+  picker.hidden = true; picker.innerHTML = ''; pk = null;
+  fn(o.value);
+  paint(current, key);
+});
+picker.addEventListener('keydown', e => {
+  const opts = [...picker.querySelectorAll('.opt')], i = opts.indexOf(document.activeElement);
+  if (e.key === 'Escape') { e.preventDefault(); closePicker(true); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); opts[(i + 1) % opts.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); opts[(i - 1 + opts.length) % opts.length].focus(); }
+  else if (e.key === 'Home') { e.preventDefault(); opts[0].focus(); }
+  else if (e.key === 'End') { e.preventDefault(); opts[opts.length - 1].focus(); }
+  else if (e.key === 'Tab') { e.preventDefault(); opts[(i + (e.shiftKey ? -1 : 1) + opts.length) % opts.length].focus(); }
+});
+document.addEventListener('pointerdown', e => {
+  if (pk && !picker.contains(e.target) && !pk.anchor.contains(e.target)) closePicker(false);
+});
+/* phones fire resize when the address bar moves: keep the picker open and re-place it */
+window.addEventListener('resize', () => { if (pk) placePicker(pk.anchor); });
+
+const crewOpt = (id, extra = {}) => Object.assign({ value: id, label: CREW[id].name, sub: `${CREW[id].line} · ${pickStatus(id)}`, pic: `<img class="ipic opic" src="${A}${CREW[id].img}" alt="" style="object-fit:contain">` }, extra);
+const itemOpts = id => CREW[id].choices.map(k => ({ value: k, label: ITEMS[k].name, sel: S.items[id] === k, pic: itemPic(k, 'opic') }));
+
+function openFor(b) {
+  const k = b.dataset.k, cue = b.dataset.cue;
+  let m;
+  if ((m = k.match(/^slot-(\d)-who$/))) {
+    const i = +m[1];
+    openPicker(b, cue, ORDER.map(id => crewOpt(id, { sel: S.slots[i].id === id })), id => {
+      const j = S.slots.findIndex(s => s.id === id);
+      if (j === i) return;
+      if (j >= 0) { const t = S.slots[i]; S.slots[i] = S.slots[j]; S.slots[j] = t; }
+      else S.slots[i] = { id, stance: S.slots[i].stance };
+    });
+  } else if ((m = k.match(/^slot-(\d)-stance$/))) {
+    const i = +m[1];
+    openPicker(b, cue, STANCES.map(([n, g]) => ({ value: n, label: n, sub: g, sel: S.slots[i].stance === n })), v => { S.slots[i].stance = v; });
+  } else if ((m = k.match(/^slot-(\d)-item$/))) {
+    const id = S.slots[+m[1]].id;
+    openPicker(b, cue, itemOpts(id), v => { S.items[id] = v; });
+  } else if ((m = k.match(/^crew-item-(\w+)$/))) {
+    const id = m[1];
+    openPicker(b, cue, itemOpts(id), v => { S.items[id] = v; });
+  } else if (k === 'rite') {
+    openPicker(b, cue, RITES.map(n => ({ value: n, label: n, sel: S.rite === n })), v => { S.rite = v; });
+  } else if ((m = k.match(/^custom-(\d)$/))) {
+    const i = +m[1];
+    openPicker(b, cue, CUSTOMS.map(n => ({ value: n, label: n, sel: S.customs[i] === n })), v => {
+      const j = S.customs.indexOf(v);
+      if (j >= 0 && j !== i) S.customs[j] = S.customs[i];
+      S.customs[i] = v;
+    });
+  }
+}
+/* a watch job: choose who works it; they walk weary into the next challenge */
+function openWatch(b) {
+  if (b.getAttribute('aria-disabled') === 'true') return;
+  const job = b.dataset.job;
+  /* the whole crew with their status; those already on watch, and the wounded for any job but Tend, cannot go */
+  const opts = ORDER.map(id => crewOpt(id, {
+    sub: `${CREW[id].line} · ${campStatus(id).filter(Boolean).join(' · ')}`,
+    dis: onWatch(id) || (isWounded(id) && job !== 'Tend')
+  }));
+  openPicker(b, 'Choose who', opts, id => {
+    const i = S.watch.findIndex(w => !w);
+    if (i >= 0) S.watch[i] = { who: id, job };
+  });
+}
+
+bk.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || turning) return;
+  const act = b.dataset.act;
+  if (act === 'pick') { if (pk && pk.anchor === b) closePicker(true); else openFor(b); }
+  else if (act === 'watch') openWatch(b);
+  else if (act === 'setout') { S.setOut = true; location.hash = '#turn'; }
+  else if (act === 'readon') location.hash = '#history';
+});
+
+CrewSwitcher.wire(bk);
+window.addEventListener('hashchange', route);
+if (!location.hash) history.replaceState(null, '', '#challenge');
+route();
+</script>
+</body>
+</html>

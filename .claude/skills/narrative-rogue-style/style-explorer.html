@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Style Explorer — Who Goes Through</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface-2: #242424;
+    --border: #333;
+    --text: #e8e8e8;
+    --text-muted: #888;
+    --accent: #7c6ef0;
+    --accent-dim: #5a4ec0;
+    --tab-active: #7c6ef0;
+    --tab-inactive: #333;
+    --radius: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Top bar */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .top-bar .project-name {
+    display: flex;
+    align-items: center;
+    padding: 12px 24px 12px 0;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-right: 1px solid var(--border);
+    margin-right: 8px;
+    white-space: nowrap;
+  }
+
+  .tab-group {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    overflow-x: auto;
+  }
+
+  .tab {
+    padding: 14px 20px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .tab:hover { color: var(--text); background: var(--surface-2); }
+  .tab.active { color: var(--text); border-bottom-color: var(--tab-active); }
+
+  .phase-label {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* Content area */
+  .content { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  .direction-panel { display: none; }
+  .direction-panel.active { display: block; }
+
+  /* Section blocks */
+  .section {
+    margin-bottom: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .section-header {
+    padding: 16px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .section-header .header-hint {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-muted);
+    text-transform: none;
+    letter-spacing: 0;
+    opacity: 0.7;
+  }
+
+  .section-body { padding: 20px; }
+
+  /* Concept / overview */
+  .concept-name {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .concept-tagline {
+    font-size: 15px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .concept-description {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  /* Surface previews — the main attraction */
+  .surfaces-section {
+    margin-bottom: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .surfaces-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 24px;
+    padding: 24px;
+  }
+
+  .surface-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .surface-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .source-badge {
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+
+  .source-badge.ai {
+    background: var(--accent-dim);
+    color: white;
+  }
+
+  .surface-render {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  .surface-render > img {
+    width: 100%;
+    display: block;
+  }
+
+  .surfaces-empty {
+    padding: 32px 24px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  /* Decisions: secondary panels (palette/type/etc.) sit below the surfaces */
+  .decisions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .decisions-grid > div .section { margin-bottom: 0; height: 100%; }
+
+  @media (max-width: 800px) {
+    .decisions-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Color palette */
+  .palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .color-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .color-group-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .color-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .swatch-color {
+    width: 56px;
+    height: 56px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: transform 0.15s;
+  }
+
+  .swatch-color:hover { transform: scale(1.08); }
+
+  .swatch-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .swatch-hex {
+    font-size: 10px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    color: var(--text-muted);
+    opacity: 0.7;
+  }
+
+  /* Typography */
+  .type-samples { display: flex; flex-direction: column; gap: 16px; }
+
+  .type-sample {
+    padding: 14px;
+    background: var(--surface-2);
+    border-radius: 6px;
+  }
+
+  .type-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .type-role {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+  }
+
+  .type-spec {
+    font-size: 11px;
+    font-family: monospace;
+    color: var(--text-muted);
+  }
+
+  .type-preview {
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  /* Imagery / art direction */
+  .imagery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .imagery-card {
+    background: var(--surface-2);
+    border-radius: 6px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .imagery-card-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .imagery-card-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .imagery-card img {
+    width: 100%;
+    border-radius: 4px;
+    margin-top: 4px;
+  }
+
+  /* Tone & voice */
+  .tone-traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .tone-trait {
+    background: var(--surface-2);
+    border-radius: 6px;
+    padding: 12px 16px;
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .tone-trait-name {
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+
+  .tone-trait-this {
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+
+  .tone-trait-not {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* Motifs */
+  .motifs-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .motif-tag {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+
+  /* Avoid list */
+  .avoid-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .avoid-list li {
+    padding: 10px 14px;
+    background: rgba(220, 60, 60, 0.08);
+    border-left: 3px solid #dc3c3c;
+    border-radius: 0 6px 6px 0;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  /* Reference images */
+  .ref-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+
+  .ref-image {
+    background: var(--surface-2);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .ref-image img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .ref-image-label {
+    padding: 8px 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Empty state */
+  .empty-state {
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* Comparison banner */
+  .comparison-banner {
+    background: var(--accent-dim);
+    color: white;
+    text-align: center;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    display: none;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .top-bar { padding: 0 12px; }
+    .tab { padding: 12px 14px; font-size: 13px; }
+    .content { padding: 20px 12px 48px; }
+    .swatch-color { width: 48px; height: 48px; }
+    .surfaces-grid { grid-template-columns: 1fr; padding: 16px; gap: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="comparison-banner" id="comparison-banner"></div>
+
+<div class="top-bar">
+  <div class="project-name" id="project-name">Who Goes Through</div>
+  <div class="tab-group" id="tab-group">
+    <!-- Tabs are inserted dynamically -->
+  </div>
+  <div class="phase-label" id="phase-label">Exploring</div>
+</div>
+
+<div class="content" id="content">
+  <!-- Direction panels are inserted dynamically -->
+  <div class="empty-state" id="empty-state">
+    Register canonical surfaces with addSurface(), then add directions to see them styled.
+  </div>
+</div>
+
+<script>
+// ── State ──
+const state = {
+  surfaces: {},        // { id: { type, label, content } }
+  surfaceOrder: [],    // insertion order for surface IDs
+  directions: {},      // { id: { name, tagline, description, colors, typography, tone, motifs, surfaceImages, ... } }
+  activeTab: null,
+  phase: 'exploring'
+};
+
+// ── API: project / phase ──
+
+function setProject(name) {
+  document.getElementById('project-name').textContent = name;
+  document.title = `Style Explorer — ${name}`;
+}
+
+function setPhase(label) {
+  state.phase = label;
+  document.getElementById('phase-label').textContent = label;
+}
+
+function showComparisonBanner(text) {
+  const banner = document.getElementById('comparison-banner');
+  banner.textContent = text;
+  banner.style.display = 'block';
+}
+
+function hideComparisonBanner() {
+  document.getElementById('comparison-banner').style.display = 'none';
+}
+
+// ── API: canonical surfaces ──
+
+function addSurface(id, data) {
+  // data: { type, label?, content? }
+  // type ∈ landing-hero | content-card | dashboard-tile | social-square | pitch-slide |
+  //        app-screen | email-block | game-menu | character-card | icon-row | custom
+  if (!state.surfaces[id]) state.surfaceOrder.push(id);
+  state.surfaces[id] = { type: data.type, label: data.label || data.type, content: data.content || {} };
+  rerenderAllSurfaces();
+  updateEmptyState();
+}
+
+function updateSurface(id, partial) {
+  if (!state.surfaces[id]) return;
+  state.surfaces[id] = { ...state.surfaces[id], ...partial, content: { ...state.surfaces[id].content, ...(partial.content || {}) } };
+  rerenderAllSurfaces();
+}
+
+function removeSurface(id) {
+  delete state.surfaces[id];
+  state.surfaceOrder = state.surfaceOrder.filter(x => x !== id);
+  // Also strip any image overrides for this surface across directions
+  for (const did of Object.keys(state.directions)) {
+    if (state.directions[did].surfaceImages) delete state.directions[did].surfaceImages[id];
+  }
+  rerenderAllSurfaces();
+  updateEmptyState();
+}
+
+function clearSurfaces() {
+  state.surfaces = {};
+  state.surfaceOrder = [];
+  for (const did of Object.keys(state.directions)) state.directions[did].surfaceImages = {};
+  rerenderAllSurfaces();
+  updateEmptyState();
+}
+
+function setSurfaceImage(directionId, surfaceId, src) {
+  // src === null clears the override; otherwise it replaces the HTML rendering with the image
+  if (!state.directions[directionId]) return;
+  if (!state.directions[directionId].surfaceImages) state.directions[directionId].surfaceImages = {};
+  if (src === null || src === undefined) delete state.directions[directionId].surfaceImages[surfaceId];
+  else state.directions[directionId].surfaceImages[surfaceId] = src;
+  renderSurfaces(directionId);
+}
+
+// ── API: directions ──
+
+function addDirection(id, data) {
+  // data: { name, tagline?, description? }
+  state.directions[id] = {
+    ...data,
+    colors: [],
+    typography: [],
+    imagery: [],
+    tone: [],
+    motifs: [],
+    avoid: [],
+    refs: [],
+    surfaceImages: {}
+  };
+  renderTabs();
+  renderDirection(id);
+  if (!state.activeTab) switchTab(id);
+  updateEmptyState();
+}
+
+function updateDirection(id, data) {
+  if (!state.directions[id]) return;
+  Object.assign(state.directions[id], data);
+  renderDirection(id);
+}
+
+function removeDirection(id) {
+  delete state.directions[id];
+  const panel = document.getElementById(`panel-${id}`);
+  if (panel) panel.remove();
+  renderTabs();
+  const remaining = Object.keys(state.directions);
+  if (state.activeTab === id && remaining.length > 0) switchTab(remaining[0]);
+  updateEmptyState();
+}
+
+function setColors(directionId, colorGroups) {
+  if (!state.directions[directionId]) return;
+  state.directions[directionId].colors = colorGroups;
+  renderSection(directionId, 'colors');
+  renderSurfaces(directionId);
+}
+
+function setTypography(directionId, samples) {
+  if (!state.directions[directionId]) return;
+  state.directions[directionId].typography = samples;
+  renderSection(directionId, 'typography');
+  renderSurfaces(directionId);
+}
+
+function setImagery(directionId, cards) {
+  if (!state.directions[directionId]) return;
+  state.directions[directionId].imagery = cards;
+  renderSection(directionId, 'imagery');
+}
+
+function setTone(directionId, traits) {
+  if (!state.directions[directionId]) return;
+  state.directions[directionId].tone = traits;
+  renderSection(directionId, 'tone');
+}
+
+function setMotifs(directionId, motifs) {
+  if (!state.directions[directionId]) return;
+  state.directions[directionId].motifs = motifs;
+  renderSection(directionId, 'motifs');
+}
+
+function setAvoid(directionId, items) {
+  if (!state.directions[directionId]) return;
+  state.directions[directionId].avoid = items;
+  renderSection(directionId, 'avoid');
+}
+
+function setRefImages(directionId, images) {
+  if (!state.directions[directionId]) return;
+  state.directions[directionId].refs = images;
+  renderSection(directionId, 'refs');
+}
+
+// ── Rendering: tabs & panels ──
+
+function switchTab(id) {
+  state.activeTab = id;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.id === id));
+  document.querySelectorAll('.direction-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${id}`));
+}
+
+function renderTabs() {
+  const group = document.getElementById('tab-group');
+  group.innerHTML = '';
+  for (const id of Object.keys(state.directions)) {
+    const tab = document.createElement('div');
+    tab.className = `tab${id === state.activeTab ? ' active' : ''}`;
+    tab.dataset.id = id;
+    tab.textContent = state.directions[id].name || id;
+    tab.onclick = () => switchTab(id);
+    group.appendChild(tab);
+  }
+}
+
+function renderDirection(id) {
+  const d = state.directions[id];
+  let panel = document.getElementById(`panel-${id}`);
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.id = `panel-${id}`;
+    panel.className = `direction-panel${id === state.activeTab ? ' active' : ''}`;
+    document.getElementById('content').appendChild(panel);
+  }
+
+  panel.innerHTML = `
+    <div class="section">
+      <div class="section-header">Concept</div>
+      <div class="section-body">
+        <div class="concept-name">${esc(d.name || '')}</div>
+        <div class="concept-tagline">${esc(d.tagline || '')}</div>
+        ${d.description ? `<div class="concept-description">${esc(d.description)}</div>` : ''}
+      </div>
+    </div>
+    <div id="surfaces-${id}"></div>
+    <div class="decisions-grid">
+      <div id="colors-${id}"></div>
+      <div id="typography-${id}"></div>
+    </div>
+    <div id="tone-${id}"></div>
+    <div id="motifs-${id}"></div>
+    <div id="imagery-${id}"></div>
+    <div id="refs-${id}"></div>
+    <div id="avoid-${id}"></div>
+  `;
+
+  renderSurfaces(id);
+  ['colors', 'typography', 'tone', 'motifs', 'imagery', 'refs', 'avoid'].forEach(s => renderSection(id, s));
+}
+
+function renderSection(directionId, section) {
+  const d = state.directions[directionId];
+  if (!d) return;
+  const container = document.getElementById(`${section}-${directionId}`);
+  if (!container) return;
+
+  const data = d[section];
+  if (!data || (Array.isArray(data) && data.length === 0)) {
+    container.innerHTML = '';
+    return;
+  }
+
+  const renderers = { colors: renderColors, typography: renderTypography, imagery: renderImagery, tone: renderTone, motifs: renderMotifs, avoid: renderAvoid, refs: renderRefs };
+  container.innerHTML = renderers[section](data);
+}
+
+function renderColors(groups) {
+  let html = '<div class="section"><div class="section-header">Color Palette</div><div class="section-body"><div class="palette">';
+  for (const g of groups) {
+    html += `<div class="color-group"><div class="color-group-label">${esc(g.label)}</div><div class="color-row">`;
+    for (const c of g.colors) {
+      html += `<div class="swatch"><div class="swatch-color" style="background:${esc(c.hex)}"></div><div class="swatch-label">${esc(c.name || '')}</div><div class="swatch-hex">${esc(c.hex)}</div></div>`;
+    }
+    html += '</div></div>';
+  }
+  html += '</div></div></div>';
+  return html;
+}
+
+function renderTypography(samples) {
+  let html = '<div class="section"><div class="section-header">Typography</div><div class="section-body"><div class="type-samples">';
+  for (const s of samples) {
+    const style = `font-family:${esc(s.family || 'inherit')};font-weight:${esc(s.weight || 'normal')};font-size:${esc(s.size || '16px')};${s.style || ''}`;
+    html += `<div class="type-sample"><div class="type-meta"><span class="type-role">${esc(s.role || '')}</span><span class="type-spec">${esc(s.family || '')} ${esc(s.weight || '')} / ${esc(s.size || '')}</span></div><div class="type-preview" style="${style}">${esc(s.preview || 'The quick brown fox jumps over the lazy dog')}</div></div>`;
+  }
+  html += '</div></div></div>';
+  return html;
+}
+
+function renderImagery(cards) {
+  let html = '<div class="section"><div class="section-header">Imagery & Art Direction</div><div class="section-body"><div class="imagery-grid">';
+  for (const c of cards) {
+    html += `<div class="imagery-card"><div class="imagery-card-title">${esc(c.title || '')}</div><div class="imagery-card-desc">${esc(c.description || '')}</div>${c.imageSrc ? `<img src="${esc(c.imageSrc)}" alt="${esc(c.title || '')}">` : ''}</div>`;
+  }
+  html += '</div></div></div>';
+  return html;
+}
+
+function renderTone(traits) {
+  let html = '<div class="section"><div class="section-header">Tone & Voice</div><div class="section-body"><div class="tone-traits">';
+  for (const t of traits) {
+    html += `<div class="tone-trait"><div class="tone-trait-name">${esc(t.name)}</div><div class="tone-trait-this">This: ${esc(t.this)}</div><div class="tone-trait-not">Not: ${esc(t.not)}</div></div>`;
+  }
+  html += '</div></div></div>';
+  return html;
+}
+
+function renderMotifs(motifs) {
+  let html = '<div class="section"><div class="section-header">Themes & Motifs</div><div class="section-body"><div class="motifs-list">';
+  for (const m of motifs) {
+    html += `<div class="motif-tag">${esc(m)}</div>`;
+  }
+  html += '</div></div></div>';
+  return html;
+}
+
+function renderAvoid(items) {
+  let html = '<div class="section"><div class="section-header">What to Avoid</div><div class="section-body"><ul class="avoid-list">';
+  for (const item of items) {
+    html += `<li>${esc(item)}</li>`;
+  }
+  html += '</ul></div></div>';
+  return html;
+}
+
+function renderRefs(images) {
+  let html = '<div class="section"><div class="section-header">Reference Images</div><div class="section-body"><div class="ref-images">';
+  for (const img of images) {
+    html += `<div class="ref-image"><img src="${esc(img.src)}" alt="${esc(img.label || '')}"><div class="ref-image-label">${esc(img.label || '')}</div></div>`;
+  }
+  html += '</div></div></div>';
+  return html;
+}
+
+// ── Empty state ──
+
+function updateEmptyState() {
+  const hasDirs = Object.keys(state.directions).length > 0;
+  document.getElementById('empty-state').style.display = hasDirs ? 'none' : 'block';
+  if (!hasDirs) {
+    const hasSurfaces = state.surfaceOrder.length > 0;
+    document.getElementById('empty-state').textContent = hasSurfaces
+      ? `${state.surfaceOrder.length} canonical surface(s) registered. Add a direction with addDirection() to see them styled.`
+      : 'Register canonical surfaces with addSurface(), then add directions to see them styled.';
+  }
+}
+
+// ── Surface previews ──
+
+function rerenderAllSurfaces() {
+  for (const id of Object.keys(state.directions)) renderSurfaces(id);
+}
+
+function renderSurfaces(directionId) {
+  const d = state.directions[directionId];
+  if (!d) return;
+  const container = document.getElementById(`surfaces-${directionId}`);
+  if (!container) return;
+
+  const surfaceIds = state.surfaceOrder;
+  if (surfaceIds.length === 0) {
+    container.innerHTML = `
+      <div class="surfaces-section">
+        <div class="section-header">Surface Previews</div>
+        <div class="surfaces-empty">No canonical surfaces registered yet. Call addSurface() to define what this project produces.</div>
+      </div>
+    `;
+    return;
+  }
+
+  const p = extractPalette(d.colors || []);
+  const f = extractFonts(d.typography || []);
+
+  // Sort: surfaces with image overrides (AI / user-supplied) render first — the user
+  // reacts to fully-designed visuals more clearly than to HTML mockups, so they should
+  // always sit at the top of the grid regardless of original surface insertion order.
+  const withImages = [];
+  const htmlOnly = [];
+  for (const sid of surfaceIds) {
+    if (d.surfaceImages && d.surfaceImages[sid]) withImages.push(sid);
+    else htmlOnly.push(sid);
+  }
+  const orderedSurfaceIds = [...withImages, ...htmlOnly];
+
+  let html = `
+    <div class="surfaces-section">
+      <div class="section-header">
+        Surface Previews
+        <span class="header-hint">${surfaceIds.length} surface${surfaceIds.length === 1 ? '' : 's'} · styled with this direction${withImages.length ? ` · ${withImages.length} as image${withImages.length === 1 ? '' : 's'}` : ''}</span>
+      </div>
+      <div class="surfaces-grid">
+  `;
+
+  for (const sid of orderedSurfaceIds) {
+    const s = state.surfaces[sid];
+    if (!s) continue;
+    const imageOverride = d.surfaceImages && d.surfaceImages[sid];
+
+    html += '<div class="surface-card">';
+    html += `<div class="surface-label">${esc(s.label || s.type)}`;
+    html += imageOverride
+      ? '<span class="source-badge ai">AI</span>'
+      : '<span class="source-badge">HTML</span>';
+    html += '</div>';
+
+    html += '<div class="surface-render">';
+    if (imageOverride) {
+      html += `<img src="${esc(imageOverride)}" alt="${esc(s.label || s.type)}">`;
+    } else {
+      const renderer = SURFACE_TEMPLATES[s.type];
+      html += renderer
+        ? renderer(s.content || {}, p, f, directionId)
+        : `<div style="padding:20px;color:#888;font-size:13px">Unknown surface type: <code>${esc(s.type)}</code></div>`;
+    }
+    html += '</div></div>';
+  }
+
+  html += '</div></div>';
+  container.innerHTML = html;
+}
+
+// ── Surface template library ──
+
+const SURFACE_TEMPLATES = {
+  'landing-hero': renderLandingHero,
+  'content-card': renderContentCard,
+  'dashboard-tile': renderDashboardTile,
+  'social-square': renderSocialSquare,
+  'pitch-slide': renderPitchSlide,
+  'app-screen': renderAppScreen,
+  'email-block': renderEmailBlock,
+  'game-menu': renderGameMenu,
+  'character-card': renderCharacterCard,
+  'icon-row': renderIconRow,
+  'custom': renderCustom
+};
+
+function renderLandingHero(c, p, f) {
+  const primaryTxt = contrastText(p.primary);
+  const accentTxt = contrastText(p.accent);
+  return `
+    <div style="background:${esc(p.primary)};padding:32px 28px;display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:center;min-height:200px">
+      <div>
+        <div style="font-family:${esc(f.heading.family)};font-weight:${esc(f.heading.weight)};font-size:26px;color:${primaryTxt};line-height:1.15;margin-bottom:10px">${esc(c.title || 'Plan your week without losing your mind')}</div>
+        <div style="font-family:${esc(f.body.family)};font-weight:${esc(f.body.weight)};font-size:13px;color:${primaryTxt};opacity:0.85;line-height:1.5;margin-bottom:16px">${esc(c.subtitle || 'A weekly planner for people who hate weekly planners.')}</div>
+        <div style="display:inline-block;padding:10px 22px;background:${esc(p.accent)};color:${accentTxt};border-radius:6px;font-family:${esc(f.body.family)};font-weight:600;font-size:13px">${esc(c.cta || 'Start free')}</div>
+      </div>
+      <div style="background:${esc(p.accent)};opacity:0.22;border-radius:8px;aspect-ratio:1;min-height:120px;position:relative;overflow:hidden">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg, ${esc(p.accent)}, transparent);opacity:0.6"></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderContentCard(c, p, f) {
+  const surfaceTxt = contrastText(p.surface);
+  const accentTxt = contrastText(p.accent);
+  const bodyMuted = isLight(p.surface) ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.6)';
+  return `
+    <div style="background:${esc(p.surface)}">
+      <div style="height:6px;background:${esc(p.accent)}"></div>
+      <div style="padding:20px">
+        <div style="font-family:${esc(f.heading.family)};font-weight:${esc(f.heading.weight)};font-size:18px;color:${surfaceTxt};margin-bottom:8px;line-height:1.2">${esc(c.title || 'Project Update')}</div>
+        <div style="font-family:${esc(f.body.family)};font-weight:${esc(f.body.weight)};font-size:13px;color:${bodyMuted};margin-bottom:16px;line-height:1.6">${esc(c.body || 'See how your palette and typography work together in a realistic content layout.')}</div>
+        <div style="display:inline-block;padding:8px 20px;background:${esc(p.accent)};color:${accentTxt};border-radius:6px;font-family:${esc(f.body.family)};font-weight:600;font-size:12px">${esc(c.cta || 'Read More')}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderDashboardTile(c, p, f) {
+  const surfaceTxt = contrastText(p.surface);
+  const bodyMuted = isLight(p.surface) ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.6)';
+  const subtleBg = isLight(p.surface) ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.06)';
+  return `
+    <div style="background:${esc(p.surface)};padding:22px;min-height:160px;display:flex;flex-direction:column">
+      <div style="font-family:${esc(f.body.family)};font-size:11px;color:${bodyMuted};text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px">${esc(c.label || 'Active users')}</div>
+      <div style="font-family:${esc(f.heading.family)};font-weight:${esc(f.heading.weight)};font-size:38px;color:${esc(p.accent)};line-height:1;margin-bottom:6px">${esc(c.metric || '2,847')}</div>
+      <div style="font-family:${esc(f.body.family)};font-size:12px;color:${bodyMuted};margin-bottom:auto">${esc(c.sublabel || '+12% from last week')}</div>
+      <div style="height:6px;background:${subtleBg};border-radius:3px;overflow:hidden;margin-top:16px">
+        <div style="width:72%;height:100%;background:${esc(p.accent)}"></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSocialSquare(c, p, f) {
+  const primaryTxt = contrastText(p.primary);
+  return `
+    <div style="background:${esc(p.primary)};aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:28px;text-align:center;gap:14px;max-height:320px">
+      <div style="width:44px;height:44px;border-radius:50%;background:${esc(p.accent)}"></div>
+      <div style="font-family:${esc(f.heading.family)};font-weight:${esc(f.heading.weight)};font-size:22px;color:${primaryTxt};line-height:1.15;max-width:240px">${esc(c.title || 'Big announcement')}</div>
+      <div style="font-family:${esc(f.body.family)};font-weight:${esc(f.body.weight)};font-size:13px;color:${primaryTxt};opacity:0.78;line-height:1.5;max-width:220px">${esc(c.body || 'A square format that works for Instagram, LinkedIn, and the rest.')}</div>
+      ${c.handle ? `<div style="font-family:${esc(f.body.family)};font-size:11px;color:${primaryTxt};opacity:0.6;margin-top:auto">${esc(c.handle)}</div>` : ''}
+    </div>
+  `;
+}
+
+function renderPitchSlide(c, p, f) {
+  const surfaceTxt = contrastText(p.surface);
+  const bodyMuted = isLight(p.surface) ? 'rgba(0,0,0,0.65)' : 'rgba(255,255,255,0.7)';
+  const bullets = (c.bullets || ['First key point', 'Second key point', 'Third key point']).slice(0, 4);
+  let bulletsHtml = '';
+  for (const b of bullets) {
+    bulletsHtml += `<div style="display:flex;gap:10px;align-items:flex-start;font-family:${esc(f.body.family)};font-size:14px;color:${bodyMuted};line-height:1.5"><div style="width:8px;height:8px;border-radius:50%;background:${esc(p.accent)};margin-top:7px;flex-shrink:0"></div><div>${esc(b)}</div></div>`;
+  }
+  return `
+    <div style="background:${esc(p.surface)};aspect-ratio:16/9;padding:32px 36px;display:flex;flex-direction:column;justify-content:center;gap:18px;max-height:280px">
+      <div>
+        <div style="width:48px;height:4px;background:${esc(p.accent)};margin-bottom:14px"></div>
+        <div style="font-family:${esc(f.heading.family)};font-weight:${esc(f.heading.weight)};font-size:24px;color:${surfaceTxt};line-height:1.15">${esc(c.title || 'Why this matters')}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">${bulletsHtml}</div>
+    </div>
+  `;
+}
+
+function renderAppScreen(c, p, f) {
+  const surfaceTxt = contrastText(p.surface);
+  const primaryTxt = contrastText(p.primary);
+  const bodyMuted = isLight(p.surface) ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.6)';
+  const subtleBg = isLight(p.surface) ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
+  const items = (c.items || ['First item', 'Second item', 'Third item']).slice(0, 4);
+  let itemsHtml = '';
+  for (const it of items) {
+    itemsHtml += `<div style="background:${subtleBg};padding:12px;border-radius:6px;display:flex;align-items:center;gap:10px"><div style="width:28px;height:28px;border-radius:6px;background:${esc(p.accent)};opacity:0.75;flex-shrink:0"></div><div style="font-family:${esc(f.body.family)};font-size:12px;color:${surfaceTxt}">${esc(it)}</div></div>`;
+  }
+  const navItems = (c.navItems || ['Home', 'Search', 'Profile']).slice(0, 4);
+  let navHtml = '';
+  for (let i = 0; i < navItems.length; i++) {
+    const active = i === 0;
+    navHtml += `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="width:16px;height:16px;border-radius:3px;background:${active ? esc(p.accent) : bodyMuted};opacity:${active ? 1 : 0.4}"></div><div style="font-family:${esc(f.body.family)};font-size:9px;color:${bodyMuted};opacity:${active ? 1 : 0.7}">${esc(navItems[i])}</div></div>`;
+  }
+  return `
+    <div style="display:flex;justify-content:center;padding:16px 0;background:${esc(p.background)}">
+      <div style="background:${esc(p.surface)};max-width:240px;border-radius:18px;overflow:hidden;border:1px solid ${isLight(p.surface) ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.1)'};box-shadow:0 6px 20px rgba(0,0,0,0.2)">
+        <div style="background:${esc(p.primary)};padding:14px 16px;color:${primaryTxt};font-family:${esc(f.heading.family)};font-weight:${esc(f.heading.weight)};font-size:14px">${esc(c.screenTitle || 'Today')}</div>
+        <div style="padding:14px;display:flex;flex-direction:column;gap:8px;min-height:200px">${itemsHtml}</div>
+        <div style="background:${subtleBg};padding:8px 12px;display:flex;gap:4px">${navHtml}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderEmailBlock(c, p, f) {
+  const surfaceTxt = contrastText(p.surface);
+  const primaryTxt = contrastText(p.primary);
+  const accentTxt = contrastText(p.accent);
+  const bodyMuted = isLight(p.surface) ? 'rgba(0,0,0,0.65)' : 'rgba(255,255,255,0.7)';
+  const borderColor = isLight(p.surface) ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)';
+  return `
+    <div style="background:${esc(p.surface)};border:1px solid ${borderColor}">
+      <div style="background:${esc(p.primary)};padding:18px 22px;color:${primaryTxt};font-family:${esc(f.heading.family)};font-weight:${esc(f.heading.weight)};font-size:16px">${esc(c.brand || 'Your Product')}</div>
+      <div style="padding:22px">
+        <div style="font-family:${esc(f.heading.family)};font-weight:${esc(f.heading.weight)};font-size:18px;color:${surfaceTxt};margin-bottom:10px;line-height:1.2">${esc(c.subject || 'A quick update for you')}</div>
+        <div style="font-family:${esc(f.body.family)};font-size:13px;color:${bodyMuted};line-height:1.6;margin-bottom:18px">${esc(c.body || 'Here is the email body — it should read cleanly across mail clients and still feel like the brand.')}</div>
+        <div style="display:inline-block;padding:9px 22px;background:${esc(p.accent)};color:${accentTxt};border-radius:6px;font-family:${esc(f.body.family)};font-weight:600;font-size:12px">${esc(c.cta || 'See details')}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderGameMenu(c, p, f) {
+  const primaryTxt = contrastText(p.primary);
+  const accentTxt = contrastText(p.accent);
+  const buttons = (c.buttons || ['New Game', 'Continue', 'Options', 'Quit']).slice(0, 5);
+  let btnsHtml = '';
+  for (let i = 0; i < buttons.length; i++) {
+    const primary = i === 0;
+    btnsHtml += `<div style="padding:11px 24px;background:${primary ? esc(p.accent) : 'rgba(255,255,255,0.08)'};color:${primary ? accentTxt : primaryTxt};border:1px solid ${primary ? esc(p.accent) : 'rgba(255,255,255,0.18)'};border-radius:6px;font-family:${esc(f.heading.family)};font-weight:600;font-size:14px;text-align:center;min-width:200px;letter-spacing:0.5px">${esc(buttons[i])}</div>`;
+  }
+  return `
+    <div style="background:${esc(p.primary)};padding:40px 32px;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:300px;background-image:linear-gradient(135deg, ${esc(p.primary)}, ${esc(p.accent)}22)">
+      <div style="font-family:${esc(f.heading.family)};font-weight:${esc(f.heading.weight)};font-size:30px;color:${primaryTxt};letter-spacing:1.5px;margin-bottom:18px;text-align:center">${esc(c.title || 'GAME TITLE')}</div>
+      ${btnsHtml}
+    </div>
+  `;
+}
+
+function renderCharacterCard(c, p, f) {
+  const surfaceTxt = contrastText(p.surface);
+  const bodyMuted = isLight(p.surface) ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.6)';
+  const stats = (c.stats || [{ label: 'HP', value: '120' }, { label: 'ATK', value: '85' }, { label: 'DEF', value: '45' }]).slice(0, 5);
+  let statsHtml = '';
+  for (const s of stats) {
+    statsHtml += `<div style="display:flex;justify-content:space-between;font-family:${esc(f.body.family)};font-size:12px"><span style="color:${bodyMuted};text-transform:uppercase;letter-spacing:0.5px">${esc(s.label)}</span><span style="color:${surfaceTxt};font-weight:600">${esc(s.value)}</span></div>`;
+  }
+  return `
+    <div style="display:flex;justify-content:center;padding:16px 0;background:${esc(p.background)}">
+      <div style="background:${esc(p.surface)};border:2px solid ${esc(p.accent)};border-radius:10px;overflow:hidden;max-width:240px">
+        <div style="background:linear-gradient(135deg, ${esc(p.primary)}, ${esc(p.accent)});aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative">
+          <div style="width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,0.22)"></div>
+        </div>
+        <div style="padding:14px 16px">
+          <div style="font-family:${esc(f.heading.family)};font-weight:${esc(f.heading.weight)};font-size:16px;color:${surfaceTxt};margin-bottom:2px">${esc(c.name || 'Character Name')}</div>
+          <div style="font-family:${esc(f.body.family)};font-size:11px;color:${bodyMuted};text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px">${esc(c.role || 'Class · Lvl 12')}</div>
+          <div style="display:flex;flex-direction:column;gap:6px">${statsHtml}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderIconRow(c, p, f) {
+  const labels = c.icons || ['Home', 'Search', 'Add', 'Like', 'Profile'];
+  const count = c.count || labels.length;
+  let iconsHtml = '';
+  for (let i = 0; i < count; i++) {
+    const opacity = 0.45 + Math.min(i, 4) * 0.13;
+    iconsHtml += `<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:38px;height:38px;border-radius:9px;background:${esc(p.accent)};opacity:${opacity}"></div><div style="font-family:${esc(f.body.family)};font-size:10px;color:${contrastText(p.surface)};text-align:center;opacity:0.8">${esc(labels[i] || '')}</div></div>`;
+  }
+  return `
+    <div style="background:${esc(p.surface)};padding:26px 20px;display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap">${iconsHtml}</div>
+  `;
+}
+
+function renderCustom(c, p, f, directionId) {
+  let html = c.html || '<div style="padding:20px;text-align:center;color:#888;font-size:13px">Custom surface — provide <code>content.html</code> with substitution tokens like {{primary}}, {{accent}}, {{headingFamily}}.</div>';
+  const subs = {
+    '{{primary}}': p.primary,
+    '{{secondary}}': p.secondary,
+    '{{accent}}': p.accent,
+    '{{background}}': p.background,
+    '{{surface}}': p.surface,
+    '{{text}}': p.text,
+    '{{primaryText}}': contrastText(p.primary),
+    '{{accentText}}': contrastText(p.accent),
+    '{{surfaceText}}': contrastText(p.surface),
+    '{{headingFamily}}': f.heading.family,
+    '{{headingWeight}}': f.heading.weight,
+    '{{bodyFamily}}': f.body.family,
+    '{{bodyWeight}}': f.body.weight,
+    '{{directionId}}': directionId || ''
+  };
+  for (const [k, v] of Object.entries(subs)) {
+    html = html.split(k).join(v);
+  }
+  return html;
+}
+
+// ── Color / type helpers ──
+
+function isLight(hex) {
+  if (!hex || hex.length < 7) return true;
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 > 128;
+}
+
+function contrastText(hex) {
+  return isLight(hex) ? '#1a1a1a' : '#ffffff';
+}
+
+function extractPalette(colorGroups) {
+  const p = { primary: null, secondary: null, accent: null, background: null, surface: null, text: null };
+  for (const g of colorGroups) {
+    const label = (g.label || '').toLowerCase();
+    const first = g.colors[0]?.hex;
+    if (!first) continue;
+    if (label.includes('primary')) p.primary = first;
+    else if (label.includes('accent')) p.accent = first;
+    else if (label.includes('secondary')) p.secondary = first;
+    else if (label.includes('background') || label.includes('bg')) p.background = first;
+    else if (label.includes('surface')) p.surface = first;
+    else if (label.includes('text')) p.text = first;
+    else if (label.includes('neutral')) {
+      if (!p.surface && g.colors.length > 1) p.surface = g.colors[g.colors.length - 1].hex;
+      if (!p.text) p.text = first;
+    }
+  }
+  const all = colorGroups.flatMap(g => g.colors.map(c => c.hex));
+  if (!p.primary && all[0]) p.primary = all[0];
+  if (!p.accent && all[1]) p.accent = all[1];
+  if (!p.primary) p.primary = '#1a1a2e';
+  if (!p.accent) p.accent = p.primary;
+  if (!p.secondary) p.secondary = p.accent;
+  if (!p.background) p.background = isLight(p.primary) ? '#f4f4f4' : '#111111';
+  if (!p.surface) p.surface = isLight(p.primary) ? '#ffffff' : '#1e1e1e';
+  if (!p.text) p.text = contrastText(p.surface);
+  return p;
+}
+
+function extractFonts(typography) {
+  const f = { heading: null, body: null };
+  for (const s of typography) {
+    const role = (s.role || '').toLowerCase();
+    if (!f.heading && (role.includes('head') || role.includes('title') || role.includes('display'))) {
+      f.heading = { family: s.family || 'inherit', weight: s.weight || '700' };
+    }
+    if (!f.body && (role.includes('body') || role.includes('text') || role.includes('paragraph'))) {
+      f.body = { family: s.family || 'inherit', weight: s.weight || '400' };
+    }
+  }
+  if (!f.heading) f.heading = { family: 'inherit', weight: '700' };
+  if (!f.body) f.body = { family: 'inherit', weight: '400' };
+  return f;
+}
+
+// ── Utility ──
+function esc(s) { const d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
+
+// ── Keyboard nav ──
+document.addEventListener('keydown', (e) => {
+  const ids = Object.keys(state.directions);
+  if (ids.length < 2) return;
+  const idx = ids.indexOf(state.activeTab);
+  if (e.key === 'ArrowLeft' && idx > 0) switchTab(ids[idx - 1]);
+  if (e.key === 'ArrowRight' && idx < ids.length - 1) switchTab(ids[idx + 1]);
+});
+</script>
+
+<script>
+// ══ Who Goes Through · Phase 2-3: canonical surfaces + four directions ══
+// Token map for custom surfaces (via setColors labels):
+//   primary = cut-paper silhouette colour · secondary = upper sky wash · accent = low sky / lamp light / lit state
+//   background = the desk behind the book · surface = the page · text = the ink on the page
+
+// ── Fonts (one request for every family the directions use) ──
+(function () {
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=IM+Fell+English+SC&family=Spectral:ital,wght@0,400;0,600;1,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Alegreya:ital,wght@0,400;0,600;1,400&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;0,6..96,700;1,6..96,500&family=Libre+Franklin:ital,wght@0,400;0,600;1,400&display=swap';
+  document.head.appendChild(l);
+})();
+
+// ── Shared CSS for the storybook surfaces (sizes in cqw so the book scales with its card) ──
+(function () {
+  const css = `
+.surface-card:has(.wgt-wide){grid-column:1/-1}
+.wgt{container-type:inline-size;width:100%;line-height:1.35}
+.wgt *{box-sizing:border-box}
+.wgt-desk{padding:2.2cqw}
+.wgt-book{position:relative;display:grid;grid-template-columns:1fr 1fr;aspect-ratio:16/9;border-radius:.35cqw;overflow:hidden;box-shadow:0 1cqw 2.4cqw rgba(0,0,0,.5)}
+.wgt-page{position:relative;overflow:hidden;padding:2.3cqw 2.6cqw 2cqw;display:flex;flex-direction:column;min-width:0;min-height:0;font-size:1.12cqw}
+.wgt-page.l::after,.wgt-page.r::after{content:"";position:absolute;top:0;bottom:0;width:3cqw;pointer-events:none}
+.wgt-page.l::after{right:0;background:linear-gradient(90deg,transparent,rgba(0,0,0,.22))}
+.wgt-page.r::after{left:0;background:linear-gradient(270deg,transparent,rgba(0,0,0,.22))}
+.wgt-kind{font-size:.8em;letter-spacing:.16em;text-transform:uppercase;opacity:.72}
+.wgt-title{font-size:2.55em;line-height:1.02;margin:.12em 0 .1em}
+.wgt-title.sm{font-size:1.9em}
+.wgt-lace{height:.7cqw;margin:.25cqw 0 .9cqw;opacity:.32;background:radial-gradient(circle,currentColor 30%,transparent 36%) 0 50%/.7cqw .7cqw repeat-x}
+.wgt-row{display:grid;grid-template-columns:47% 1fr;gap:1.5cqw;align-items:start}
+.wgt-pic{position:relative;overflow:hidden}
+.wgt-pic svg{display:block;width:100%;height:100%}
+.wgt-pic.sm{aspect-ratio:4/3;border-radius:.2cqw}
+.wgt-pic.plate{aspect-ratio:4/3;width:100%;margin:auto 0;border-radius:.15cqw}
+.wgt-h{font-size:.72em;letter-spacing:.18em;text-transform:uppercase;opacity:.62;margin:.85em 0 .25em}
+.wgt-row .wgt-h{margin-top:.7em}
+.wgt-it{font-style:italic}
+.wgt-signs{list-style:none;margin:0;padding:0}
+.wgt-signs li{padding-left:1.1em;position:relative}
+.wgt-signs li::before{content:"";position:absolute;left:.15em;top:.5em;width:.42em;height:.42em;background:currentColor;transform:rotate(45deg)}
+.wgt-clues{display:flex;flex-direction:column}
+.wgt-clue{display:grid;grid-template-columns:1fr auto;gap:.9em;align-items:baseline;padding:.32em 0;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+.wgt-clue .q{font-style:italic}
+.wgt-clue .who{font-size:.8em;opacity:.78;text-align:right;white-space:nowrap}
+.wgt-tag{font-size:.78em;letter-spacing:.12em;text-transform:uppercase;border:1px solid currentColor;padding:0 .35em;margin-left:.35em}
+.wgt-foot{margin-top:auto;display:flex;align-items:center;gap:1em;padding-top:.8em}
+.wgt-foot.end{justify-content:flex-end}
+.wgt-btn{display:inline-block;padding:.5em 1.5em;letter-spacing:.08em;white-space:nowrap;clip-path:polygon(.65em 0,calc(100% - .65em) 0,100% 50%,calc(100% - .65em) 100%,.65em 100%,0 50%)}
+.wgt-note{font-size:.82em;opacity:.7;font-style:italic}
+.wgt-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9cqw}
+.wgt-slot{border:1px dashed color-mix(in srgb,currentColor 45%,transparent);padding:.55cqw;display:flex;flex-direction:column;gap:.3cqw;min-width:0}
+.wgt-slot.on{border:1px solid currentColor}
+.wgt-fig{position:relative;aspect-ratio:1/1;overflow:hidden}
+.wgt-fig svg,.wgt-pool{position:absolute;inset:0;width:100%;height:100%}
+.wgt-name{font-size:1.2em;line-height:1.05}
+.wgt-stance{align-self:flex-start;font-size:.7em;letter-spacing:.14em;text-transform:uppercase;padding:.15em .6em}
+.wgt-items{display:grid;grid-template-columns:1fr 1fr;gap:.3cqw}
+.wgt-item{font-size:.72em;line-height:1.15;border:1px solid color-mix(in srgb,currentColor 40%,transparent);padding:.25em .35em;min-height:2.6em}
+.wgt-wound{font-size:.74em;display:flex;align-items:center;gap:.35em}
+.wgt-sunmark{width:1.3em;height:1.3em;flex:none}
+.wgt-empty{font-size:.85em;opacity:.6;font-style:italic;text-align:center}
+.wgt-empty small{display:block;font-size:.85em;font-style:normal;letter-spacing:.06em}
+.wgt-stances{font-size:.72em;opacity:.72;margin-top:.55em;letter-spacing:.03em}
+.wgt-stances b{opacity:1}
+.wgt-grid2{display:grid;grid-template-columns:1fr 1.35fr;gap:1.4cqw}
+.wgt-lineslot{border:1px dashed color-mix(in srgb,currentColor 45%,transparent);padding:.45em .6em;font-size:.9em;font-style:italic;opacity:.75}
+.wgt-custom{display:flex;align-items:center;gap:.5em;padding:.22em 0;font-size:.92em}
+.wgt-custom .wgt-sworn{margin-left:auto;font-size:.72em;letter-spacing:.14em;text-transform:uppercase;opacity:.65}
+.wgt-seal{width:1.05em;height:1.05em;border-radius:50%;flex:none;box-shadow:inset 0 0 0 .18em rgba(0,0,0,.18)}
+.wgt-custom.empty{opacity:.55;font-style:italic}
+.wgt-custom.empty .wgt-seal{border:1px dashed currentColor;box-shadow:none}
+.wgt-line{font-size:2.2em;line-height:1.24;margin:auto 0;font-style:italic}
+.wgt-storyfoot{display:flex;align-items:flex-end;justify-content:space-between;gap:1em}
+.wgt-plan{display:flex;gap:.35em;flex-wrap:wrap}
+.wgt-piece{font-size:.72em;letter-spacing:.05em;padding:.4em .95em;background:color-mix(in srgb,currentColor 12%,transparent);opacity:.6;clip-path:polygon(0 0,calc(100% - .5em) 0,100% 50%,calc(100% - .5em) 100%,0 100%,.5em 50%)}
+.wgt-piece.done{opacity:.85}
+.wgt-piece.lit{opacity:1}
+.wgt-turn{font-size:.82em;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;opacity:.85;border-bottom:1px solid currentColor;padding-bottom:.1em}
+.wgt-folio{position:absolute;bottom:.9cqw;left:0;right:0;text-align:center;font-size:.8em;opacity:.5}
+.wgt-crewwrap{display:grid;grid-template-columns:1.3fr 1fr;gap:2.2cqw;padding:2.2cqw;font-size:1.2cqw;align-items:start}
+.wgt-card{display:grid;grid-template-columns:40% 1fr;overflow:hidden;border-radius:.3cqw;box-shadow:0 .8cqw 2cqw rgba(0,0,0,.45)}
+.wgt-portrait{position:relative;min-height:100%;overflow:hidden}
+.wgt-portrait svg{position:absolute;inset:0;width:100%;height:100%}
+.wgt-cbody{padding:1.5cqw 1.7cqw;display:flex;flex-direction:column}
+.wgt-woundcard{margin-top:1em;border-left:.35cqw solid;padding:.55em .75em;display:flex;gap:.6em;align-items:center;transform:rotate(-1deg);font-size:.95em}
+.wgt-roster{display:flex;flex-direction:column;gap:1.2cqw}
+.wgt-mini{display:grid;grid-template-columns:36% 1fr;overflow:hidden;border-radius:.3cqw;box-shadow:0 .5cqw 1.4cqw rgba(0,0,0,.4)}
+.wgt-mini .wgt-portrait{aspect-ratio:5/4;min-height:0}
+.wgt-mini-b{padding:.8cqw 1cqw;font-size:.86em;display:flex;flex-direction:column;gap:.15em}
+.wgt-mini-b .wgt-name{font-size:1.25em}
+.wgt-cond{font-size:.72em;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+/* scene layers: optional parts each direction switches on */
+.wgt .sk-moon,.wgt .sk-lantern,.wgt .sk-sunhigh,.wgt .sk-shadow{display:none}
+.wgt .sk-stars{opacity:.35}
+/* a) Saffron Dusk */
+#panel-saffron .wgt{--wgt-sky:linear-gradient(180deg,#6E3150 0%,#C4586B 45%,#F0A43A 90%)}
+/* b) Indigo Night */
+#panel-indigo .wgt{--wgt-sky:linear-gradient(180deg,#090C2A 0%,#1E2663 58%,#3B3D77 100%)}
+#panel-indigo .sk-sunlow{display:none}
+#panel-indigo .sk-moon,#panel-indigo .sk-lantern{display:inline}
+#panel-indigo .sk-stars{opacity:1}
+#panel-indigo .wgt-lace{opacity:.7}
+#panel-indigo .wgt-page{background-image:radial-gradient(ellipse at 15% 0%,rgba(201,162,78,.10),transparent 55%)}
+/* c) Layered Paper Theatre */
+#panel-layered .wgt{--wgt-sky:linear-gradient(180deg,#EFDDBC 0%,#E2B57A 70%,#CF9256 100%)}
+#panel-layered .far{fill:#B08A5E;opacity:1}
+#panel-layered .mid{fill:#7C5A3C;opacity:1}
+#panel-layered .lyr{filter:drop-shadow(0 -.6px 0 rgba(255,240,210,.45)) drop-shadow(0 2px 2px rgba(40,22,8,.5))}
+#panel-layered .sk-sunlow{fill:#F6E7C8;opacity:1;filter:drop-shadow(0 2px 2px rgba(40,22,8,.35))}
+#panel-layered .sk-stars{display:none}
+#panel-layered .wgt-pic,#panel-layered .wgt-slot,#panel-layered .wgt-card,#panel-layered .wgt-mini,#panel-layered .wgt-piece{box-shadow:0 .2cqw 0 rgba(60,35,15,.22),0 .55cqw 1.1cqw rgba(60,35,15,.35)}
+#panel-layered .wgt-pic{transform:rotate(-.5deg)}
+#panel-layered .wgt-slot.on{transform:rotate(.6deg)}
+#panel-layered .wgt-page{background-image:repeating-linear-gradient(90deg,rgba(90,60,30,.05) 0 1px,transparent 1px 5px),repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 7px)}
+/* d) Noon Glare */
+#panel-noon .wgt{--wgt-sky:linear-gradient(180deg,#FFFFFF 0%,#F4EEE2 100%)}
+#panel-noon .sk-sunlow,#panel-noon .sk-stars{display:none}
+#panel-noon .sk-sunhigh,#panel-noon .sk-shadow{display:inline}
+#panel-noon .far{fill:#E6DCCB;opacity:1}
+#panel-noon .mid{fill:#D9CCB4;opacity:1}
+#panel-noon .gnd{fill:#EFE7D8}
+#panel-noon .wgt-lace{display:none}
+#panel-noon .wgt-book{box-shadow:none;outline:1px solid #2a2a2a}
+#panel-noon .wgt-page.l::after,#panel-noon .wgt-page.r::after{opacity:.35}
+#panel-noon .wgt-pic,#panel-noon .wgt-fig,#panel-noon .wgt-portrait{outline:1.5px solid #0A0A0A;outline-offset:-1.5px}
+`;
+  const st = document.createElement('style');
+  st.textContent = css;
+  document.head.appendChild(st);
+})();
+
+// ── Drawing helpers (inline SVG with tokens; no gradient ids, so hidden panels cannot steal them) ──
+const WGT_H = 'font-family:{{headingFamily}};font-weight:{{headingWeight}}';
+const WGT_SKY = 'background:var(--wgt-sky,linear-gradient(180deg,{{secondary}} 0%,{{accent}} 88%))';
+const WGT_FIG = 'background:color-mix(in srgb,{{text}} 9%,{{surface}})';
+const WGT_STARS = [[30,30,4],[70,58,2.5],[110,22,3],[150,48,2],[196,30,3.5],[246,62,2],[272,20,2.5],[368,26,3],[388,90,2],[24,96,2],[92,110,2.5],[136,84,1.8],[214,86,2],[376,124,2.2],[300,110,1.6],[56,140,1.6]];
+const WGT_SUN = '<svg class="wgt-sunmark" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4.2" fill="{{accent}}"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3M4 4l2.1 2.1M13.9 13.9L16 16M16 4l-2.1 2.1M6.1 13.9L4 16" stroke="{{accent}}" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const WGT_CAMEL = 'M8 40 Q12 26 26 24 Q34 8 46 20 Q52 26 60 28 Q66 30 70 26 L74 10 Q76 4 82 4 L88 6 Q90 9 86 10 L80 12 L78 30 Q76 40 66 44 L66 80 L62 80 L60 48 L54 48 L52 80 L48 80 L46 48 L28 48 L26 80 L22 80 L20 48 L16 48 L14 80 L10 80 L10 46 Q6 44 8 40 Z';
+
+function wgtStars() {
+  return WGT_STARS.map(([x, y, s]) => {
+    const k = Math.round(s * 30) / 100;
+    return `<path d="M${x} ${y - s}L${x + k} ${y - k}L${x + s} ${y}L${x + k} ${y + k}L${x} ${y + s}L${x - k} ${y + k}L${x - s} ${y}L${x - k} ${y - k}Z"/>`;
+  }).join('');
+}
+
+function wgtRopes() {
+  const xs = [200, 213, 226, 239, 252, 265, 278];
+  let s = '';
+  xs.forEach((x, i) => {
+    s += `<circle cx="${x}" cy="108.5" r="2"/>`;
+    if (i === 4) {
+      // the cut rope, frayed
+      s += `<path d="M${x} 107 L${x + 0.5} 146 M${x + 0.5} 146 l-2.2 5 M${x + 0.5} 146 l0 6 M${x + 0.5} 146 l2.2 5" fill="none" stroke="{{primary}}" stroke-width="1.7" stroke-linecap="round"/>`;
+    } else {
+      const b = i % 2 ? 2.5 : -2.5;
+      s += `<path d="M${x} 107 Q${x + b} 152 ${x} 196" fill="none" stroke="{{primary}}" stroke-width="2"/>`;
+    }
+  });
+  return s;
+}
+
+function wgtWellBody() {
+  let holes = 'M184 211h102v1.6h-102z M184 236h102v1.6h-102z';
+  for (let i = 0; i < 10; i++) {
+    const cx = 188 + i * 10.5, cy = 224;
+    holes += ` M${cx} ${cy - 4}L${cx + 3} ${cy}L${cx} ${cy + 4}L${cx - 3} ${cy}Z`;
+  }
+  return `<path fill-rule="evenodd" d="M180 203H290V252H180Z ${holes}"/>`;
+}
+
+const WGT_LANTERN = `<g class="sk-lantern">
+  <circle cx="190" cy="132" r="26" fill="{{accent}}" opacity=".16"/>
+  <circle cx="190" cy="132" r="13" fill="{{accent}}" opacity=".3"/>
+  <path d="M190 107 V122" stroke="{{primary}}" stroke-width="1.2"/>
+  <path d="M185 124 L190 120 L195 124 V138 L190 141 L185 138 Z" fill="{{primary}}"/>
+  <rect x="187.6" y="126" width="4.8" height="9" fill="{{accent}}"/>
+</g>`;
+
+const WGT_POET_KNEEL = `<g class="poet">
+  <ellipse cx="144" cy="200" rx="13" ry="8.5" transform="rotate(-51.5 144 200)"/>
+  <path d="M152 191 L166 172 L163 166" fill="none" stroke="{{primary}}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M162 186 L180 193 L156 229 L135 220 Z"/>
+  <path d="M138 214 Q124 228 122 244 L172 244 Q168 233 156 226 Z"/>
+  <path d="M177 185 L170 191" stroke="{{primary}}" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="180" cy="183" r="7.5"/>
+  <ellipse cx="178" cy="178.5" rx="7.5" ry="4.5" transform="rotate(20 178 178.5)"/>
+  <path d="M172 195 Q176 203 186 198" fill="none" stroke="{{primary}}" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="142" cy="202" r="1.9" fill="{{accent}}"/>
+</g>`;
+
+const WGT_ECHO = `<g class="sk-echo" fill="none" stroke="{{accent}}" stroke-width="1.2" stroke-linecap="round" opacity=".8">
+  <path d="M210 190 Q235 182 260 190"/><path d="M219 184 Q235 177 251 184"/>
+</g>`;
+
+// kind: 'place' (challenge picture, a camel waits) or 'story' (the Poet kneels at the lip)
+function wgtScene(kind) {
+  const P = '{{primary}}';
+  const story = kind === 'story';
+  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <g class="sk-stars" fill="{{surface}}">${wgtStars()}</g>
+  <circle class="sk-sunlow" cx="300" cy="200" r="34" fill="{{surface}}" opacity=".55"/>
+  <path class="sk-moon" d="M330 42 A18 18 0 1 0 330 78 A22 22 0 0 1 330 42 Z" fill="{{surface}}"/>
+  <circle class="sk-sunhigh" cx="342" cy="46" r="16" fill="{{accent}}"/>
+  <path class="lyr far" d="M0 206 Q50 184 110 198 T230 192 Q300 180 400 196 V300 H0Z" fill="${P}" opacity=".32"/>
+  ${story ? `<path class="lyr mid" fill-rule="evenodd" d="M48 206 L62 192 L92 192 L104 206 Z M67 203 l4 -6 l4 6z M81 203 l4 -6 l4 6z" fill="${P}" opacity=".6"/>` : ''}
+  <path class="lyr mid" d="M0 228 Q80 210 170 222 T400 218 V300 H0Z" fill="${P}" opacity=".6"/>
+  <g class="lyr near" fill="${P}">
+    <path class="gnd" d="M0 246 Q110 238 220 244 T400 241 V300 H0Z"/>
+    <g class="sk-shadow">
+      <ellipse cx="236" cy="252" rx="66" ry="4"/>
+      ${story ? '<ellipse cx="148" cy="246" rx="32" ry="3.5"/>' : '<ellipse cx="68" cy="246" rx="28" ry="3"/>'}
+    </g>
+    ${WGT_LANTERN}
+    <rect x="284" y="104" width="7" height="98"/>
+    <rect x="176" y="100" width="122" height="7"/>
+    <path d="M262 107 L287 134" stroke="${P}" stroke-width="4" fill="none"/>
+    ${wgtRopes()}
+    ${wgtWellBody()}
+    <rect x="173" y="195" width="124" height="9" rx="1.5"/>
+    <ellipse cx="235" cy="196" rx="60" ry="5.5" stroke="{{accent}}" stroke-width="1.1"/>
+    ${story ? WGT_POET_KNEEL + WGT_ECHO : `<path transform="translate(36 186) scale(.72)" d="${WGT_CAMEL}"/>`}
+  </g>
+</svg>`;
+}
+
+// Standing Poet: lute slung on his back (short neck, bent-back pegbox), head-wrap with tail; wound prop = the sun mark
+function wgtPoetStand(wounded) {
+  const P = '{{primary}}';
+  return `<svg viewBox="0 0 100 130" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path class="gnd" d="M0 124 Q50 120 100 124 V130 H0Z" fill="${P}"/>
+  <ellipse class="sk-shadow" cx="52" cy="125" rx="22" ry="2.6" fill="${P}"/>
+  <g fill="${P}">
+    <ellipse cx="37" cy="74" rx="10" ry="14" transform="rotate(-28 37 74)"/>
+    <path d="M33 62 L22 32 L27 26" fill="none" stroke="${P}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M43 40 L57 40 Q63 80 68 124 L32 124 Q37 80 43 40Z"/>
+    <path d="M46 36 L54 36 L56 42 L44 42Z"/>
+    <circle cx="50" cy="29" r="8.5"/>
+    <path d="M41 28 Q50 15 59 28 L58 32 L42 32Z"/>
+    <path d="M42 30 Q34 38 36 52" fill="none" stroke="${P}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M56 45 Q63 64 61 84" fill="none" stroke="${P}" stroke-width="4.2" stroke-linecap="round"/>
+    <circle cx="38" cy="76" r="2" fill="{{accent}}"/>
+  </g>
+  ${wounded ? `<g transform="translate(62 6) scale(.9)"><circle cx="10" cy="10" r="4.2" fill="{{accent}}"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3M4 4l2.1 2.1M13.9 13.9L16 16M16 4l-2.1 2.1M6.1 13.9L4 16" stroke="{{accent}}" stroke-width="1.6" stroke-linecap="round"/></g>` : ''}
+</svg>`;
+}
+
+// Camel-Whisperer, standing at her camel's neck
+const WGT_WHISPERER = `<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path class="gnd" d="M0 75 Q50 73 100 75 V80 H0Z" fill="{{primary}}"/>
+  <g fill="{{primary}}">
+    <path transform="translate(28 26) scale(.62)" d="${WGT_CAMEL}"/>
+    <circle cx="18" cy="34" r="5.2"/>
+    <path d="M13 40 L23 40 Q26 58 28 75 L8 75 Q11 58 13 40Z"/>
+    <path d="M22 44 Q28 47 34 44" fill="none" stroke="{{primary}}" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>`;
+
+// Well-Diviner, weary: seated, crooked staff leaning on her shoulder, gourd at her feet
+const WGT_DIVINER_SEATED = `<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path class="gnd" d="M0 76 Q50 74 100 76 V80 H0Z" fill="{{primary}}"/>
+  <g fill="{{primary}}">
+    <path d="M16 76 L38 12 Q40 4 46 8 Q49 11 45 14" fill="none" stroke="{{primary}}" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="40" cy="34" r="6.5"/>
+    <path d="M34 41 L47 41 L52 64 L28 66Z"/>
+    <path d="M28 62 L58 56 Q66 58 64 68 L63 76 L26 76Z"/>
+    <path d="M46 45 Q56 52 60 58" fill="none" stroke="{{primary}}" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="74" cy="71" r="4.6"/><circle cx="74" cy="64.5" r="2.6"/>
+  </g>
+</svg>`;
+
+const WGT_EMPTY_FIG = `<svg viewBox="0 0 100 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3" opacity=".45"><circle cx="50" cy="30" r="9"/><path d="M42 42 L58 42 Q64 82 68 124 L32 124 Q36 82 42 42Z"/></g></svg>`;
+
+const WGT_PAGE = 'color:{{text}};font-family:{{bodyFamily}};font-weight:{{bodyWeight}}';
+
+// ── Surface 1: the challenge spread ──
+const WGT_EMPTY_SLOT = `<div class="wgt-slot">
+  <div class="wgt-fig">${WGT_EMPTY_FIG}</div>
+  <div class="wgt-empty">Step forward<small>stance &middot; 2 items</small></div>
+</div>`;
+
+const WGT_SPREAD_HTML = `<div class="wgt wgt-wide" style="background:{{background}}"><div class="wgt-desk">
+<div class="wgt-book" style="background:{{surface}}">
+  <div class="wgt-page l" style="background:{{surface}};${WGT_PAGE}">
+    <div class="wgt-kind">Challenge &middot; a place &middot; the fourth well</div>
+    <div class="wgt-title" style="${WGT_H}">The Well of Seven Ropes</div>
+    <div class="wgt-lace"></div>
+    <div class="wgt-row">
+      <div class="wgt-pic sm" style="${WGT_SKY}">${wgtScene('place')}</div>
+      <div>
+        <div class="wgt-it">A deep stone well hung with seven frayed ropes; water rises only for those who greet it properly.</div>
+        <div class="wgt-h">Signs</div>
+        <ul class="wgt-signs"><li>The ropes are always wet.</li><li>One rope has been cut.</li></ul>
+        <div class="wgt-h">Stakes</div>
+        <div>The caravan&rsquo;s thirst.</div>
+      </div>
+    </div>
+    <div class="wgt-h">What we know</div>
+    <div class="wgt-clues">
+      <div class="wgt-clue"><span class="q">&ldquo;It&rsquo;s listening. Wells out here always are.&rdquo;</span><span class="who">the Well-Diviner</span></div>
+      <div class="wgt-clue"><span class="q">&ldquo;They say the old tongue still opens it.&rdquo;</span><span class="who">the Poet, from the last well</span></div>
+      <div class="wgt-clue"><span class="q">&ldquo;Never look down into a well you haven&rsquo;t paid.&rdquo;</span><span class="who">a trader, ninth-day market<span class="wgt-tag">rumour</span></span></div>
+    </div>
+    <div class="wgt-foot">
+      <span class="wgt-btn" style="background:color-mix(in srgb,{{text}} 14%,transparent);color:{{text}}">Scout what it asks</span>
+      <span class="wgt-note">costs one camp job</span>
+    </div>
+  </div>
+  <div class="wgt-page r" style="background:{{surface}};${WGT_PAGE}">
+    <div class="wgt-kind">The plan</div>
+    <div class="wgt-title sm" style="${WGT_H}">Who goes through</div>
+    <div class="wgt-lace"></div>
+    <div class="wgt-slots">
+      <div class="wgt-slot on">
+        <div class="wgt-fig" style="${WGT_FIG}"><div class="wgt-pool" style="background:radial-gradient(ellipse 80% 60% at 50% 100%,{{accent}} 0%,transparent 75%)"></div>${wgtPoetStand(true)}</div>
+        <div class="wgt-name" style="${WGT_H}">The Poet</div>
+        <span class="wgt-stance" style="background:{{text}};color:{{surface}}">Bargain</span>
+        <div class="wgt-items"><div class="wgt-item">Lute</div><div class="wgt-item">Sealed letter of passage</div></div>
+        <div class="wgt-wound">${WGT_SUN}<span>Sun-Struck</span></div>
+      </div>
+      ${WGT_EMPTY_SLOT}
+      ${WGT_EMPTY_SLOT}
+    </div>
+    <div class="wgt-stances">Stances &mdash; lead &middot; shield &middot; distract &middot; <b>bargain</b> &middot; slip past &middot; watch &middot; offer</div>
+    <div class="wgt-grid2">
+      <div>
+        <div class="wgt-h">Prep rite</div>
+        <div class="wgt-lineslot">Choose a rite &mdash; e.g. &ldquo;Ask the dunes&rsquo; leave&rdquo;</div>
+      </div>
+      <div>
+        <div class="wgt-h">Customs</div>
+        <div class="wgt-custom"><span class="wgt-seal" style="background:{{accent}}"></span>We pour the first water<span class="wgt-sworn">sworn</span></div>
+        <div class="wgt-custom"><span class="wgt-seal" style="background:{{accent}}"></span>We never whistle after dark<span class="wgt-sworn">sworn</span></div>
+        <div class="wgt-custom empty"><span class="wgt-seal"></span>A third custom, not yet sworn</div>
+      </div>
+    </div>
+    <div class="wgt-foot end">
+      <span class="wgt-note">the caravan&rsquo;s thirst rides on this</span>
+      <span class="wgt-btn" style="background:{{text}};color:{{surface}}">Set out</span>
+    </div>
+  </div>
+</div></div></div>`;
+
+// ── Surface 2: the story page ──
+const WGT_STORY_HTML = `<div class="wgt wgt-wide" style="background:{{background}}"><div class="wgt-desk">
+<div class="wgt-book" style="background:{{surface}}">
+  <div class="wgt-page l" style="background:{{surface}};${WGT_PAGE};justify-content:center">
+    <div class="wgt-pic plate" style="${WGT_SKY}">${wgtScene('story')}</div>
+    <div class="wgt-folio">18</div>
+  </div>
+  <div class="wgt-page r" style="background:{{surface}};${WGT_PAGE}">
+    <div class="wgt-kind">The Well of Seven Ropes</div>
+    <div class="wgt-line">The Poet leaned over the dark and greeted it in the old tongue. Something below answered &mdash; in his own voice, one day older.</div>
+    <div class="wgt-storyfoot">
+      <div class="wgt-plan">
+        <span class="wgt-piece done">First water to the ground</span>
+        <span class="wgt-piece lit" style="background:{{accent}};color:{{accentText}}">The Poet bargains</span>
+        <span class="wgt-piece">Draw the water</span>
+        <span class="wgt-piece">Away before dark</span>
+      </div>
+      <span class="wgt-turn">Turn the page &rarr;</span>
+    </div>
+  </div>
+</div></div></div>`;
+
+// ── Surface 3: the crew card (custom: character-card has no gift / cost / wound / weary) ──
+const WGT_CREW_HTML = `<div class="wgt wgt-wide" style="background:{{background}}"><div class="wgt-crewwrap">
+  <div class="wgt-card" style="background:{{surface}};${WGT_PAGE}">
+    <div class="wgt-portrait" style="${WGT_SKY}">${wgtPoetStand(true)}</div>
+    <div class="wgt-cbody">
+      <div class="wgt-kind">Crew &middot; wounded</div>
+      <div class="wgt-title" style="${WGT_H};font-size:2.3em">The Poet</div>
+      <div class="wgt-lace"></div>
+      <div class="wgt-h" style="margin-top:.2em">Gift</div>
+      <div>His verse sweetens any bargain.</div>
+      <div class="wgt-h">Cost</div>
+      <div>He cannot let a riddle or an insult go unanswered.</div>
+      <div class="wgt-woundcard" style="border-color:{{accent}};background:color-mix(in srgb,{{accent}} 16%,{{surface}})">${WGT_SUN}<span><b>Sun-Struck</b> &mdash; speaks in riddles until shade.</span></div>
+      <div class="wgt-h">Carries</div>
+      <div class="wgt-items"><div class="wgt-item">A lute</div><div class="wgt-item">A sealed letter of passage</div></div>
+    </div>
+  </div>
+  <div class="wgt-roster">
+    <div class="wgt-mini" style="background:{{surface}};${WGT_PAGE}">
+      <div class="wgt-portrait" style="${WGT_SKY}">${WGT_WHISPERER}</div>
+      <div class="wgt-mini-b">
+        <span class="wgt-cond">Sound</span>
+        <span class="wgt-name" style="${WGT_H}">The Camel-Whisperer</span>
+        <span>Animals obey her. She would sacrifice a person before a beast.</span>
+        <span class="wgt-note">carries a blue glass bead</span>
+      </div>
+    </div>
+    <div class="wgt-mini" style="background:{{surface}};${WGT_PAGE}">
+      <div class="wgt-portrait" style="${WGT_SKY}">${WGT_DIVINER_SEATED}</div>
+      <div class="wgt-mini-b">
+        <span class="wgt-cond">Weary &middot; seated</span>
+        <span class="wgt-name" style="${WGT_H}">The Well-Diviner</span>
+        <span>Finds water anywhere. The water spirits know her as their own, and want her back.</span>
+        <span class="wgt-note">carries a gourd of well water</span>
+      </div>
+    </div>
+  </div>
+</div></div>`;
+
+// ── Project, phase, surfaces ──
+setProject('Who Goes Through');
+setPhase('Direction previews');
+
+addSurface('spread', { type: 'custom', label: 'Challenge spread — The Well of Seven Ropes + loadout', content: { html: WGT_SPREAD_HTML } });
+addSurface('story', { type: 'custom', label: 'Story page — the Poet greets the well', content: { html: WGT_STORY_HTML } });
+addSurface('crew', { type: 'custom', label: 'Crew card — the Poet (with roster)', content: { html: WGT_CREW_HTML } });
+
+// ── Shared guard-rails for every direction ──
+const WGT_AVOID = [
+  'Arabian Nights pastiche: flying carpets, genie lamps, onion domes, minarets, harem imagery, jewelled turbans',
+  'Courts, sultans, scripture; spirits are only ever "the unseen"',
+  'Imitating any known silhouette film, animator or illustrator',
+  'Faces or facial features on silhouettes; crew read by outline alone (lute, crooked staff, camel, tall hat)',
+  'Gradients, gloss or texture painted onto the silhouettes themselves; the colour lives in the sky wash',
+  'Animation or motion cues; the book is still pages'
+];
+
+const WGT_PROMPT_BASE = 'Cut-paper silhouette illustration, landscape 4:3. A lean man kneels at the lip of an old round stone well and leans over the dark shaft; a short-necked lute with a sharply bent-back pegbox is slung across his back; his head is wrapped in plain cloth. Beside the well a single wooden post and crossbeam hold seven frayed ropes hanging down into the shaft; one rope is cut short and frayed. Low dunes behind. Flat silhouettes only, no interior detail, no visible face or facial features; the figure reads by outline alone.';
+const WGT_PROMPT_TAIL = 'No text, no lettering, no border. An original style, not imitating any known artist, film or animator. No onion domes, minarets, flying carpets, lamps of wishes, jewelled turbans or Arabian Nights ornament.';
+
+// ── a) Saffron Dusk (default) ──
+addDirection('saffron', {
+  name: 'Saffron Dusk',
+  tagline: 'Black paper against the last warm light. The default.',
+  description: 'The decided look at its warmest. Matte black cut paper against a plum-rose-saffron wash; warm parchment pages; a refined serif pair (Cormorant Garamond for titles, Crimson Pro for reading). The hour is always just before leave is asked: light low, shadows long, the caravan about to commit. Lacy cut-outs are used sparingly: a few first stars, the lattice band on the well.'
+});
+setColors('saffron', [
+  { label: 'Primary', colors: [{ name: 'Black paper', hex: '#140E0B' }] },
+  { label: 'Secondary', colors: [{ name: 'Rose wash', hex: '#C4586B' }, { name: 'Plum, upper sky', hex: '#6E3150' }] },
+  { label: 'Accent', colors: [{ name: 'Saffron', hex: '#F0A43A' }, { name: 'Ember', hex: '#D9762B' }] },
+  { label: 'Background', colors: [{ name: 'Desk umber', hex: '#2A1913' }] },
+  { label: 'Surface', colors: [{ name: 'Parchment', hex: '#F2E4C6' }] },
+  { label: 'Text', colors: [{ name: 'Iron-gall ink', hex: '#2B1D15' }] }
+]);
+setTypography('saffron', [
+  { role: 'Heading', family: "'Cormorant Garamond', Georgia, serif", weight: '600', size: '34px', preview: 'The Well of Seven Ropes' },
+  { role: 'Body', family: "'Crimson Pro', Georgia, serif", weight: '400', size: '17px', preview: 'A deep stone well hung with seven frayed ropes; water rises only for those who greet it properly.' },
+  { role: 'Story line', family: "'Crimson Pro', Georgia, serif", weight: '400', size: '24px', style: 'font-style:italic', preview: 'Something below answered — in his own voice, one day older.' }
+]);
+setTone('saffron', [
+  { name: 'Courtesy as armour', this: 'We ask the well’s leave before we lower a bucket.', not: 'Grovelling, or mock-archaic “thee and thou”.' },
+  { name: 'Dread with dignity', this: 'Something below answered, in his own voice.', not: 'Gore, shrieks, jump-scares.' },
+  { name: 'Wry warmth', this: 'The Poet will answer the insult. He always does. Bring water.', not: 'Quips that break the hush.' }
+]);
+setMotifs('saffron', ['Long shadows at the hour of leave-taking', 'A saffron pool of light where crew step forward', 'Lacy lattice bands on wells and tents', 'Rope, well-lip, salt block as recurring shapes', 'Sky changes with the hour: rose dawn, saffron dusk, indigo night']);
+setImagery('saffron', [
+  { title: 'Story-page picture prompt', description: WGT_PROMPT_BASE + ' Matte black paper silhouettes against a smooth sky wash from dusky plum-rose at the top to saffron at the horizon; a pale low sun disc half-sunk behind the dunes; a thin saffron rim of light along the well lip; a few tiny lacy star cut-outs just appearing. Warm, quiet, dignified. ' + WGT_PROMPT_TAIL },
+  { title: 'Silhouette rule', description: 'Pure flat black, one depth. All colour is in the sky; pages stay parchment.' }
+]);
+setAvoid('saffron', WGT_AVOID);
+
+// ── b) Indigo Night ──
+addDirection('indigo', {
+  name: 'Indigo Night',
+  tagline: 'Lantern-lit, star-pierced, very quiet.',
+  description: 'Night, when the unseen are near. Indigo washes pierced with lacy star cut-outs; a thinning crescent counts down to the new moon and the closing gates; one brass lantern is the only warm thing in the picture. The pages go dark too (indigo paper, bone ink), so the book feels read by lamplight. Worn small caps (IM Fell English SC) for titles, Spectral for reading.'
+});
+setColors('indigo', [
+  { label: 'Primary', colors: [{ name: 'Night paper', hex: '#05060D' }] },
+  { label: 'Secondary', colors: [{ name: 'Indigo wash', hex: '#232B66' }, { name: 'Zenith', hex: '#090C2A' }] },
+  { label: 'Accent', colors: [{ name: 'Lantern brass', hex: '#C9A24E' }] },
+  { label: 'Background', colors: [{ name: 'Midnight desk', hex: '#07091A' }] },
+  { label: 'Surface', colors: [{ name: 'Indigo page', hex: '#1A1F3D' }] },
+  { label: 'Text', colors: [{ name: 'Bone ink', hex: '#E9DFC7' }] }
+]);
+setTypography('indigo', [
+  { role: 'Heading', family: "'IM Fell English SC', Georgia, serif", weight: '400', size: '32px', preview: 'The Well of Seven Ropes' },
+  { role: 'Body', family: "'Spectral', Georgia, serif", weight: '400', size: '16px', preview: 'A deep stone well hung with seven frayed ropes; water rises only for those who greet it properly.' },
+  { role: 'Story line', family: "'Spectral', Georgia, serif", weight: '400', size: '23px', style: 'font-style:italic', preview: 'Something below answered — in his own voice, one day older.' }
+]);
+setTone('indigo', [
+  { name: 'Hushed', this: 'Short lines, long pauses. Nobody whistles.', not: 'Exclamation, noise, spectacle.' },
+  { name: 'Uncanny by exactness', this: 'The unseen keep the exact words of a promise, so the text does too.', not: 'Vague spookiness, fog and moaning.' },
+  { name: 'Lamplit warmth', this: 'One warm voice in the crew, like one lantern on the page.', not: 'Cosy campfire banter.' }
+]);
+setMotifs('indigo', ['Lacy star cut-outs pierced through the sky', 'A crescent thinning toward the new moon', 'One brass lantern as the only warm light', 'Ropes and staff as long vertical lines', 'Empty dark space as dread']);
+setImagery('indigo', [
+  { title: 'Story-page picture prompt', description: WGT_PROMPT_BASE + ' Black paper silhouettes against a deep indigo night wash fading to dusky violet near the horizon; the sky pierced with small lacy star cut-outs; a thin waning crescent moon; a single small brass lantern hangs from the crossbeam and gives the only warm light, a faint brass rim on the well lip. Hushed, uncanny, very still. ' + WGT_PROMPT_TAIL },
+  { title: 'Silhouette rule', description: 'Black on indigo is low contrast by design: lift every figure with a lit rim, a lantern pool or a star field behind it.' }
+]);
+setAvoid('indigo', WGT_AVOID);
+
+// ── c) Layered Paper Theatre ──
+addDirection('layered', {
+  name: 'Layered Paper Theatre',
+  tagline: 'Four depths of tinted paper, cast shadows, a stage you could touch.',
+  description: 'The silhouettes stop being flat black: three or four depths of tinted paper (umber, mid-brown, ochre, sand) stacked like a toy theatre, each casting a small shadow on the one behind, on kraft pages with visible fibre. Dread comes from depth; the shaft is the deepest layer. Cards and plan pieces sit on the page as pasted paper. Fraunces for titles, Alegreya for reading.'
+});
+setColors('layered', [
+  { label: 'Primary', colors: [{ name: 'Umber, nearest layer', hex: '#3A281E' }, { name: 'Mid layer', hex: '#7C5A3C' }, { name: 'Far layer', hex: '#B08A5E' }] },
+  { label: 'Secondary', colors: [{ name: 'Sand sky', hex: '#EFDDBC' }, { name: 'Ochre horizon', hex: '#E2B57A' }] },
+  { label: 'Accent', colors: [{ name: 'Terracotta', hex: '#B4532A' }] },
+  { label: 'Background', colors: [{ name: 'Theatre wings', hex: '#4A3426' }] },
+  { label: 'Surface', colors: [{ name: 'Kraft page', hex: '#DCC39A' }] },
+  { label: 'Text', colors: [{ name: 'Soot', hex: '#2C1F16' }] }
+]);
+setTypography('layered', [
+  { role: 'Heading', family: "'Fraunces', Georgia, serif", weight: '600', size: '32px', preview: 'The Well of Seven Ropes' },
+  { role: 'Body', family: "'Alegreya', Georgia, serif", weight: '400', size: '16px', preview: 'A deep stone well hung with seven frayed ropes; water rises only for those who greet it properly.' },
+  { role: 'Story line', family: "'Alegreya', Georgia, serif", weight: '400', size: '23px', style: 'font-style:italic', preview: 'Something below answered — in his own voice, one day older.' }
+]);
+setTone('layered', [
+  { name: 'Handmade', this: 'Things are cut, pasted, tied, poured. Labour you can feel.', not: 'Slick, frictionless UI talk.' },
+  { name: 'Theatrical restraint', this: 'A staged moment, lit from the side, held still.', not: 'Melodrama, big gestures.' },
+  { name: 'Crew warmth', this: 'Weary crew sit down; we notice, and say so plainly.', not: 'Sentimental or saccharine.' }
+]);
+setMotifs('layered', ['Stacked paper depths with soft cast shadows', 'Kraft and sand stock, visible fibre, deckled edges', 'A cut-paper sun disc you could lift off', 'Pasted cards slightly askew', 'The shaft as the deepest layer']);
+setImagery('layered', [
+  { title: 'Story-page picture prompt', description: WGT_PROMPT_BASE.replace('Flat silhouettes only', 'Silhouette shapes only') + ' Layered paper-theatre diorama: four depths of tinted cut paper rather than pure black (pale sand sky, ochre far dunes, mid-brown near dunes, dark umber foreground holding the well and the kneeling man), each layer casting a soft shadow on the one behind; visible paper fibre and slightly deckled cut edges; a cut-paper sun disc. Tactile, handmade, kraft and sand tones, photographed flat with soft side light. ' + WGT_PROMPT_TAIL },
+  { title: 'Silhouette rule', description: 'Nearest layer darkest (umber, never pure black); each step back is lighter and warmer. Shadows are small and consistent, light from upper left.' }
+]);
+setAvoid('layered', WGT_AVOID.map(a => a.startsWith('Gradients') ? 'Gradients or gloss on paper shapes; depth comes from stacked flat tints and cast shadow only' : a));
+
+// ── d) Noon Glare (push) ──
+addDirection('noon', {
+  name: 'Noon Glare',
+  tagline: 'The hour no one travels: bleached sand, black shadow, one hot mark.',
+  description: 'The push. Bleached sky and sand, pure black figures with short hard shadows pooled under them, and exactly one hot vermilion mark per page: the sun, the lit plan piece, the wound. Bodoni Moda for titles, Libre Franklin for reading, a stark modern storybook. Still cut paper, still silhouettes; it trades the warm washes for glare, which gives dread a harsher, emptier stage and makes state (the one red thing) unmissable.'
+});
+setColors('noon', [
+  { label: 'Primary', colors: [{ name: 'Shadow black', hex: '#0A0A0A' }] },
+  { label: 'Secondary', colors: [{ name: 'Bleached sky', hex: '#F7F2E7' }, { name: 'Pale sand', hex: '#E6DCCB' }] },
+  { label: 'Accent', colors: [{ name: 'Heat vermilion', hex: '#E0401C' }] },
+  { label: 'Background', colors: [{ name: 'Black desk', hex: '#0E0E0E' }] },
+  { label: 'Surface', colors: [{ name: 'Sun-bleached page', hex: '#FBF8F1' }] },
+  { label: 'Text', colors: [{ name: 'Black', hex: '#111111' }] }
+]);
+setTypography('noon', [
+  { role: 'Heading', family: "'Bodoni Moda', 'Didot', serif", weight: '700', size: '32px', preview: 'The Well of Seven Ropes' },
+  { role: 'Body', family: "'Libre Franklin', system-ui, sans-serif", weight: '400', size: '15px', preview: 'A deep stone well hung with seven frayed ropes; water rises only for those who greet it properly.' },
+  { role: 'Story line', family: "'Libre Franklin', system-ui, sans-serif", weight: '400', size: '22px', style: 'font-style:italic', preview: 'Something below answered — in his own voice, one day older.' }
+]);
+setTone('noon', [
+  { name: 'Dry', this: 'Plain statements in hard light. The well wants something.', not: 'Purple prose, ornament.' },
+  { name: 'Exposed', this: 'Nowhere to hide: every choice shows on the page.', not: 'Shadowy mystery for its own sake.' },
+  { name: 'Gallows-wry', this: 'Short, dry crew humour that makes the heat bearable.', not: 'Snark, irony that mocks the law of the guest.' }
+]);
+setMotifs('noon', ['Short hard shadows pooled under every figure', 'One vermilion mark per page', 'Bleached white space as heat', 'Black outlines of salt blocks and ropes', 'A small high sun disc']);
+setImagery('noon', [
+  { title: 'Story-page picture prompt', description: WGT_PROMPT_BASE + ' Stark noon: bleached white sky and pale bone-white sand; the man, the well, the post and the ropes in solid black; short hard black shadows pooled directly beneath the man and the well; one small vermilion sun disc high in a corner as the only colour. High contrast, graphic, two tones plus one hot accent, lots of empty white. ' + WGT_PROMPT_TAIL },
+  { title: 'Silhouette rule', description: 'Black figures, light ground. Exactly one accent per surface; if two things want the red, one of them is wrong.' }
+]);
+setAvoid('noon', WGT_AVOID);
+
+switchTab('saffron');
+</script>
+
+<script>
+setSurfaceImage("layered", "story", "assets/layered-story.png");
+switchTab('saffron');
+</script>
+
+<script>
+// ── Final: the Paper Proscenium book, with the stage-wings crew switcher ──
+(function () {
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap';
+  document.head.appendChild(l);
+  const s = document.createElement('style');
+  s.textContent = '.surface-card:has(.surface-render > iframe){grid-column:1/-1}'
+    + '.surface-render > iframe{width:100%;aspect-ratio:16/10;border:0;display:block;background:#2C1F16}';
+  document.head.appendChild(s);
+})();
+
+setPhase('Final — Paper Proscenium');
+['saffron', 'indigo', 'layered', 'noon'].forEach(removeDirection);
+clearSurfaces();
+
+const PP_DIRECTIONS = [
+  ['wings', 'Paper Proscenium · Stage wings', 'Each spread a toy-theatre stage; the crew not shown wait in the wings.',
+    'The chosen look: layered paper theatre on kraft pages, words on pasted torn-paper placards, IM Fell type, bookmark tabs along the top and an animated paper page turn. On a crew page the member shown stands centre under the arch and the other four wait offstage behind tall curtain legs at the outer edge of each page, two per side; hover or focus brings one half a step out, a click turns the page to them. The rules are in SKILL.md; the prototype is prototypes/wings.html.']
+];
+
+for (const [id, name, tagline, desc] of PP_DIRECTIONS) {
+  addDirection(id, { name, tagline, description: desc });
+  setColors(id, [
+    { label: 'Primary', colors: [{ name: 'Umber, nearest layer', hex: '#3A281E' }, { name: 'Mid layer', hex: '#7C5A3C' }, { name: 'Far layer', hex: '#B08A5E' }] },
+    { label: 'Secondary', colors: [{ name: 'Sand sky', hex: '#EFDDBC' }, { name: 'Ochre horizon', hex: '#E2B57A' }] },
+    { label: 'Accent', colors: [{ name: 'Terracotta', hex: '#B4532A' }] },
+    { label: 'Background', colors: [{ name: 'Theatre wings, soot', hex: '#2C1F16' }] },
+    { label: 'Surface', colors: [{ name: 'Kraft page', hex: '#DCC39A' }] },
+    { label: 'Text', colors: [{ name: 'Soot', hex: '#2C1F16' }] }
+  ]);
+  setTypography(id, [
+    { role: 'Heading', family: "'IM Fell English SC', Georgia, serif", weight: '400', size: '32px', preview: 'The Well of Seven Ropes' },
+    { role: 'Body', family: "'IM Fell English', Georgia, serif", weight: '400', size: '17px', preview: 'A deep stone well hung with seven frayed ropes; water rises only for those who greet it properly.' },
+    { role: 'Numbers', family: "'IM Fell DW Pica', Georgia, serif", weight: '400', size: '22px', preview: 'Watch 2 of 3 · Day 9 · 3 of 5 crew' }
+  ]);
+  setTone(id, [
+    { name: 'Theatrical restraint', this: 'A staged moment, lit from the side, held still.', not: 'Melodrama, big gestures.' },
+    { name: 'Handmade', this: 'Things are cut, pasted, tied, poured. Labour you can feel.', not: 'Slick, frictionless UI talk.' },
+    { name: 'Crew warmth', this: 'Weary crew sit down; we notice, and say so plainly.', not: 'Sentimental or saccharine.' }
+  ]);
+  setMotifs(id, [
+    'A paper proscenium stage framing each spread',
+    'Placards for names, stances and items: pinned paper, slightly askew, plainly clickable',
+    'Stacked cut-out layers in umber, mid-brown and sand with small cast shadows',
+    'Adorned frames on the actions that spend a watch job and on Set out',
+    'Page turns between views'
+  ]);
+  setRefImages(id, [
+    { src: 'assets/paper/crew-selma.webp', label: 'Crew figure: full-length cut-out, 1024x1536' },
+    { src: 'assets/paper/item-camel-bell.webp', label: 'Item: single object cut-out, 1024x1024' },
+    { src: 'assets/paper/lender-of-shade.webp', label: 'Challenge plate: the challenge’s main picture, 1536x1024' },
+    { src: 'assets/paper/tableau-pouring.webp', label: 'Scene vignette: an episode tableau, 1536x1024' },
+    { src: 'assets/paper/ornament-arch.webp', label: 'UI ornament: the arch that frames each stage, 1536x1024' },
+    { src: 'assets/layered-story.png', label: 'Founding reference: the layered paper theatre direction the owner chose' }
+  ]);
+}
+
+const PP_VIEWS = [
+  ['challenge', 'Challenge spread — loadout (click stance, item, crew)'],
+  ['crew', 'Crew member — switching'],
+  ['camp', 'Camp — watch jobs and the road'],
+  ['turn', 'Encounter step — what happened and its consequence'],
+  ['history', 'History']
+];
+for (const [view, label] of PP_VIEWS) {
+  addSurface(view, { type: 'custom', label, content: { html:
+    `<iframe src="prototypes/{{directionId}}.html#${view}" style="width:100%;aspect-ratio:16/10;border:0;display:block" loading="lazy" title="${label}"></iframe>` } });
+}
+
+switchTab('wings');
+</script>
+
+</body>
+</html>
