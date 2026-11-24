@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from narrative_rogue.arbiter.consequences import AppliedConsequence
+from narrative_rogue.arbiter.corrections import Correction
 from narrative_rogue.arbiter.resolve import ArbiterFailure, Resolution, Timing
 from narrative_rogue.evals.grader_records import GraderRecord
 from narrative_rogue.evals.measured import MeasuredCall, append_record, read_records, spend_of
@@ -30,7 +31,12 @@ CALL_LINE: dict[str, Any] = {
     "stop_reason": None, "error": None,
     "raw_episode": {"judgement": {"turns": [{"consequence": "singing-dune-whistler-taken"}]}},
     "episode": {"judgement": {"turns": [{"consequence": None}]}},
-    "corrections": [{"kind": "bad_picture", "where": "turn 1", "detail": "unknown picture"}],
+    "corrections": [
+        {"kind": "bad_picture", "where": "turn 1", "detail": "unknown picture",
+         "moved_outcome": None},
+        {"kind": "invented_liability", "where": "judgement.turns[1].fired[0]",
+         "detail": "dropped", "moved_outcome": True},
+    ],
     "members_lost": ["ex-bilal"], "items_gone": ["ex-water-skin"],
     "tokens": {"input": 5000, "cache_read": 1000, "cache_write": 0, "output": 2100,
                "reasoning": 400},
@@ -91,6 +97,16 @@ def test_a_call_line_written_before_items_gone_was_recorded_still_reads(tmp_path
     assert record.members_lost == ("ex-bilal",)
 
 
+def test_a_call_line_written_before_inventions_were_judged_reads_their_effect_unknown(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "calls.jsonl"
+    corrections = [{"kind": "invented_reference", "where": "turns[0].beats[0]", "detail": "d"}]
+    path.write_text(json.dumps({**CALL_LINE, "corrections": corrections}) + "\n", "utf-8")
+    (record,) = read_records(path, CallRecord)
+    assert [c.moved_outcome for c in record.corrections] == [None]
+
+
 def test_a_call_line_from_the_grade_era_is_refused(tmp_path: Path) -> None:
     """Rescoring a run judged by grades against picks would mean nothing, so `score` stops at
     reading its calls."""
@@ -128,6 +144,20 @@ def test_an_ok_call_records_each_turns_kept_pick_and_none_where_a_turn_kept_none
         TurnPick(entry=None, kind=PickKind.none),
         TurnPick(entry="singing-dune-sand-swallowed", kind=PickKind.bad),
     )
+
+
+@pytest.mark.parametrize("moved", [True, False, None])
+def test_an_ok_call_records_whether_each_dropped_invention_changed_the_outcome(
+    moved: bool | None,
+) -> None:
+    episode = make_episode()
+    dropped = Correction("invented_liability", "judgement.turns[1].fired[0]", "dropped", moved)
+    resolution = Resolution(
+        raw_episode=episode, episode=episode, corrections=(dropped,), consequences=(),
+        members_lost=(), items_gone=(), usage=None, timing=TIMING,
+    )
+    (recorded,) = record_of(KEY, resolution, attempts=1).corrections
+    assert (recorded.kind, recorded.moved_outcome) == ("invented_liability", moved)
 
 
 def test_a_failed_call_records_no_picks() -> None:

@@ -23,6 +23,7 @@ from narrative_rogue.evals.records import CallRecord
 from narrative_rogue.evals.report import write_summary
 from narrative_rogue.evals.results import RunOutcome, read_meta, record_outcome, write_meta
 from narrative_rogue.evals.scoring import GAME_RUN_ENCOUNTERS, score_run
+from tests.arbiter_support import episode_data, judged, liability
 from tests.evals_support import (
     CLEAN_CASES,
     EVERY_GOOD,
@@ -30,12 +31,14 @@ from tests.evals_support import (
     GRAVE,
     NONE,
     Kinds,
+    call,
     case,
     clean_run,
     every,
     expecting,
     has_line,
     repeats,
+    well_encounter,
 )
 
 CAP = 1.25
@@ -117,6 +120,25 @@ def test_merges_are_counted_on_a_line_of_their_own_outside_the_corrections_table
     # Neither in the table nor in gate 5's detail, but on one line of its own, with its count.
     assert lines_holding(text, words=["liability_merged"], numbers=[3]) == 1
     assert not has_line(text, words=["5 invented pieces", "liability_merged"])
+
+
+def test_the_crossings_the_tables_doubt_are_shown_with_their_calls(tmp_path: Path) -> None:
+    anchor = case("a-well")
+    doubted = episode_data(
+        [judged(fired=[liability("daoud", "daoud-iron-faith")]), judged(), judged()]
+    )
+    records = [call(anchor, every(GOOD), repeat=n, episode=doubted) for n in (1, 2, 3)]
+    scores = score_run(records, [anchor], encounters={"a-well": well_encounter()})
+    write_meta(
+        tmp_path, dry_run=True, arms=[ARMS["luna-low"]], grader_model=None,
+        prompt_version="v1", content_hash="c", cases_hash="k", arguments={},
+        full_run_calls_per_arm=FULL_RUN,
+        projection=CostProjection(arms=(), grader=None, total_usd=0.0),
+    )
+    text = write_summary(
+        tmp_path, scores, gate_table(scores), meta=read_meta(tmp_path)
+    ).read_text(encoding="utf-8")
+    assert lines_holding(text, words=["luna-low", "a-well"], numbers=[3, 0]) == 1
 
 
 def test_a_tied_turn_shows_every_tied_kind(tmp_path: Path) -> None:

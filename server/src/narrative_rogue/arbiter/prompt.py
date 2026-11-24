@@ -23,7 +23,7 @@ from narrative_rogue.arbiter.encounter import (
 )
 from narrative_rogue.arbiter.episode import Episode
 from narrative_rogue.arbiter.prompt_example import EXAMPLE_ENCOUNTER, EXAMPLE_EPISODE
-from narrative_rogue.content.models import ConsequenceEntry, SlotName, Trait
+from narrative_rogue.content.models import AskNeed, ConsequenceEntry, SlotName, Trait
 
 __all__ = [
     "FALSE_BELIEF_MARK",
@@ -218,23 +218,32 @@ def _picture_menu(encounter: Encounter) -> str:
 
 
 def _falls_on(entry: ConsequenceEntry) -> str:
-    """What an entry may fall on, as `Encounter.targets_for` allows it."""
+    """What an entry may fall on, as `Encounter.targets_for` and the once-per-encounter rules
+    (`arbiter.consequences`) allow it."""
     match entry.falls_on:
         case "member":
             if entry.effect == "rest":
-                return "a forward member who arrived Spent"
+                return "a forward member who arrived Spent and has not rested yet"
             if entry.effect == "wound":
-                return "a forward member who does not hold its card"
+                return "a forward member who neither holds its card nor took it earlier"
             return "a forward member"
         case "item":
-            return "an item a forward member carries, never one spent on the ask"
+            return "an item a forward member carries, never one spent on the ask or lost already"
         case "caravan":
             return "the caravan; its target is null"
 
 
+# How the consequence list marks an entry's `ask`, which the judging rules hold a pick to.
+_ASK_MARKS: dict[AskNeed, str] = {
+    "met": "Needs the ask met.",
+    "unmet-at-end": "The price of the ask still unmet at the end.",
+}
+
+
 def _consequences(encounter: Encounter) -> str:
     """The consequence list, one entry a line: its id, severity, name, when it is earned and what
-    it falls on, with the wound card a wound lays and the item an `item-gained` gives."""
+    it falls on, where the ask must stand for it, with the wound card a wound lays and the item
+    an `item-gained` gives."""
     cards = {card.id: card for card in encounter.wound_cards}
     spoils = {item.id: item for item in encounter.spoils}
 
@@ -243,6 +252,8 @@ def _consequences(encounter: Encounter) -> str:
             f"- {entry.id} ({entry.severity}): {entry.name} When: {entry.when} "
             f"Falls on: {_falls_on(entry)}."
         )
+        if entry.ask is not None:
+            text += f" {_ASK_MARKS[entry.ask]}"
         if entry.card is not None:
             card = cards[entry.card]
             text += f" Lays the wound card {card.name}. Cost: {card.cost}"
@@ -265,9 +276,12 @@ The road is caravan labour, trade and debt. Spirits are only ever "the unseen"."
 
 # How an encounter is judged: shared with the bake-off's grader, which judges the arbiter's picks
 # by the same rules. What the crew can do and what is in the scene follow the owner's decisions
-# "Only the loadout acts" and "A touched weakness always fires", what a turn ends with his
-# "Consequences per step, no grade", and where the ask stands his "A demand is met or not"
-# (concept/decisions.md).
+# "Only the loadout acts", what a turn ends with his "Consequences per step, no grade", where the
+# ask stands his "A demand is met or not", and whether a touched cost fires his reading of
+# 2026-11-24, which struck "A touched weakness always fires": likely to show, the arbiter's
+# judgement whether it does (concept/decisions.md). The guardrails the server holds the outcome to
+# are each stated once, here or in the arbiter's own rules below, as his "A narrative rogue, not
+# a rules engine" asks.
 # DRAFT for the owner's review: the agent's wording, revised after each paid bake-off; the
 # revision after the 2026-11-24 15:33 luna-low run's grading made an ask with several parts met
 # only in full, kept Watch from inviting or speaking unless a cost, the rite or a custom leads,
@@ -275,6 +289,8 @@ The road is caravan labour, trade and debt. Spirits are only ever "the unseen"."
 # leads to it, with a case, since that run spoke one in every repeat of a case whose pieces lead
 # nobody to. The owner has not settled them. Round 4 (after the 17:01 run) states his own word that
 # a place's fixtures are there to use, where the line had said there was no rope or tool at all.
+# Round 5 softens the firing rule and states the ask marks, the grave rule's own-claim reading and
+# the Spent a rest ends.
 JUDGING_RULES = f"""\
 - The rolled truth is real. Reason from each part's why.
 - The crew do not know the rolled truth; they know only what their beliefs say.
@@ -305,13 +321,16 @@ the caravan's stores and the back row's gear are out of reach: the caravan has n
 salt, food, rope or tool. A place's own fixtures, where the scene gives them, are there to use: \
 a well's ropes and bucket, a door, a fire.
 - Never add an event, a person or a thing to the scene to make a cost fire or an ask be met.
-- A cost fires every time the scene, as the encounter gives it, plainly touches it, and it acts \
-only through what its member is and carries: a cost that puts iron on things fires only through \
-iron its member carries, so with no blade carried there is no knife to lay on a door. A gift \
-helps when the scene gives it reason to. A held wound and Spent are costs only.
+- A cost the scene, as the encounter gives it, plainly touches is likely to show. Whether it \
+fires is your judgement, and the story says so: a cost that fires goes among that turn's fired \
+costs and is shown on its pages. A cost acts only through what its member is and carries: a \
+cost that puts iron on things acts only through iron its member carries, so with no blade \
+carried there is no knife to lay on a door. A gift helps when the scene gives it reason to. A \
+held wound and Spent are costs only.
 - Every forward member acts in turn 1: list each in turn 1's acted, so a touched cost or Spent \
-fires from the first page. Spent fires in each turn its member acts in: list `{SPENT}` among that \
-turn's fired costs, until a `rest` pick on that member ends it.
+can show from the first page. When Spent shows in a turn its member acts in, list `{SPENT}` \
+among that turn's fired costs. A `rest` pick on that member ends their Spent at once: list no \
+`{SPENT}` for them after it.
 - What a committed piece gives or uses up to meet the ask, judged by the ask's why (a gift, a \
 toll, salt on credit), is spent, not lost: it goes in spent_on_ask and is never a bad \
 consequence.
@@ -323,12 +342,17 @@ challenge's words.
 - Stances, items, the rite and the customs all count. A custom is a vow that binds every forward \
 member in every scene, whether it helps or hurts.
 - Only a fired cost that made its member break what the challenge forbids can bring a grave \
-consequence, and it falls on that member.
+consequence, and it falls on that member: a grave pick stands only on a turn whose fired costs \
+hold one of its target's with crosses_forbids true.
 - Each turn ends with at most one consequence from the encounter's list, or none, and each entry \
 is picked at most once. When an entry's `when` holds, pick it, on the turn its fact first holds \
 or, if that turn has its pick, the next one left without a pick: the ask's entry on the turn the \
 ask is met, a grave entry on the turn its cost crosses the line. An entry about how the \
-encounter ends goes on turn 3, or, if turn 3 has its pick, on the latest turn left without one."""
+encounter ends goes on turn 3, or, if turn 3 has its pick, on the latest turn left without one.
+- A pick agrees with the ask you record. An entry marked "Needs the ask met." stands only on a \
+turn whose ask is met, or on an unmet turn when every later turn ends with a pick and turn 3's \
+ask is met. An entry marked "The price of the ask still unmet at the end." stands only on a turn \
+whose ask is unmet, with turn 3's ask unmet too."""
 
 _INSTRUCTIONS = f"""\
 <role>
@@ -350,8 +374,11 @@ beat, each page one line and one or two pictures.
 - Back-row members stayed behind. They never act, take a consequence, appear in a picture or \
 speak in the debrief.
 - Over the encounter, each member takes at most 1 new wound when two or more step forward, and \
-the crew at most 2 new wounds, not counting a grave consequence's member.
-- The server drops any consequence the list or these rules do not allow.
+the crew at most 2 new wounds; a grave consequence's wound counts toward neither.
+- No consequence falls on a member once a grave `lost` or their second wound, a wound held going \
+in counting, has taken them out of the encounter.
+- The server drops any consequence, id, actor, item or picture the list or these rules do not \
+allow, and the rest of the episode stands without it.
 - Never narrate a death. Never decide or say who is lost, except by telling a grave consequence \
 you picked in its entry's own words; the game decides whether it stands.
 - Use only the ids this encounter gives, exactly as written.
@@ -367,9 +394,10 @@ trait, scar, wound or Spent through its member's id; the challenge's id and `cre
 beat's actor or target.
 - lights marks the pieces that come into play on that page. Light every piece you judge decisive \
 on the page where it acts.
-- A beat's item is one its actor carries; `crew` may use any item a forward member carries, and \
-the challenge carries none. A beat's target is an actor or a committed piece; an item the \
-challenge takes from a member is its target.
+- A beat's item is one its actor carries, or, in a turn a cost of the actor's other than Spent \
+fires, one another forward member carries, which that cost may take from their hands; `crew` may \
+use any item a forward member carries, and the challenge carries none. A beat's target is an \
+actor or a committed piece; an item the challenge takes from a member is its target.
 - close_up shows a carried item enlarged, on the page where the item that decides the encounter \
 does its work.
 - A fired liability names a forward member and one of their own sources: a trait or scar id, a \

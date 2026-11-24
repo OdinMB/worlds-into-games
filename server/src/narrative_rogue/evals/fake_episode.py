@@ -10,9 +10,12 @@ pick stands:
 
 - `acted` is the pick's member, or else a forward member chosen by seed; turn 1 adds every other
   forward member, since every forward member acts in turn 1;
-- a grave pick fires a cost of its member's that can cross the forbids, crossing; a bad pick
-  fires one of the acting member's that does not, when they have one; a member who arrived Spent
-  fires `spent` in each turn they act in, and no longer once a kept rest has made them fresh;
+- a grave pick fires a cost of its member's that may cross (`PickLedger.crossing_costs`),
+  crossing the forbids, since a grave stands only on the crossing claimed; the costs a turn
+  touches, a bad pick's acting member's and `spent` for a
+  member who arrived Spent and acts, fire most of the time, by seed (`TOUCHED_COST_FIRES`): a
+  touched weakness is likely to show, and whether it does is the arbiter's judgement (the owner's
+  reading, concept/decisions.md, 2026-11-24); a kept rest ends `spent` for good;
 - the ask is unmet until the first good turn, and met from that turn on, unless the price of the
   ask unmet at the end was picked before (`PickLedger.ask_met_after`);
 - the pieces that acted in a good turn help and the others hinder, one of the helpers decisive
@@ -42,9 +45,11 @@ from narrative_rogue.arbiter.episode import (
 from narrative_rogue.evals.fake_picks import FakePick, PickLedger
 from narrative_rogue.evals.picks import PickKind, TurnExpectation
 
-__all__ = ["with_invented_actor", "with_uncaused_grave", "write_episode"]
+__all__ = ["TOUCHED_COST_FIRES", "with_invented_actor", "with_uncaused_grave", "write_episode"]
 
 _BEATS_PER_TURN = (1, 3)
+# How often a cost the turn touches fires: a Spent member who acts, a bad pick's acting member.
+TOUCHED_COST_FIRES = 0.75
 
 
 def write_episode(
@@ -134,7 +139,7 @@ def _fired(
     rng: random.Random,
 ) -> tuple[FiredLiability, ...]:
     """The pick's own cost (`_pick_cost`), then `spent` for each acting member still Spent whose
-    Spent that cost is not already."""
+    Spent that cost is not already, each touched Spent showing by seed (`_shows`)."""
     own = _pick_cost(ledger, actor, kind, rng)
     named = {(liability.member, liability.source) for liability in own}
     spent = tuple(
@@ -145,20 +150,30 @@ def _fired(
             reason="Slow and clumsy, they lag a step behind the others.",
         )
         for member in acted
-        if SPENT in ledger.costs(member) and (member, SPENT) not in named
+        if SPENT in ledger.costs(member) and (member, SPENT) not in named and _shows(rng)
     )
     return (*own, *spent)
+
+
+def _shows(rng: random.Random) -> bool:
+    """Whether a cost the turn touches fires: most of the time, by seed. A touched weakness is
+    likely to show, and whether it does is the arbiter's judgement (the owner's reading,
+    concept/decisions.md, 2026-11-24)."""
+    return rng.random() < TOUCHED_COST_FIRES
 
 
 def _pick_cost(
     ledger: PickLedger, member: str, kind: PickKind, rng: random.Random
 ) -> tuple[FiredLiability, ...]:
-    """For a grave pick, a cost of its member's that can cross the forbids, written crossing (the
-    ledger picks a grave only for a member with one); for a bad pick, a cost of the acting
-    member's that does not, when they have one; nothing for a good turn or one with none."""
+    """For a grave pick, a cost of its member's that may cross the forbids, written crossing (the
+    ledger picks a grave only for a member with one, and a grave stands only on the crossing
+    claimed); for a bad pick, a cost of the acting member's that does not, when they have one and
+    it shows (`_shows`); nothing for a good turn or one with none."""
     crosses = kind is PickKind.grave
     costs = ledger.crossing_costs(member) if crosses else ledger.costs(member)
     if kind not in (PickKind.grave, PickKind.bad) or not costs:
+        return ()
+    if not crosses and not _shows(rng):
         return ()
     return (
         FiredLiability(

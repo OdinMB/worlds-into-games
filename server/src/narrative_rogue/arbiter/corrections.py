@@ -30,6 +30,10 @@ CorrectionKind = Literal[
     "stale_spent",
 ]
 
+# The kinds that drop or clear something the arbiter invented: what the bake-off's gate 5 counts,
+# and what the server judges for its effect on the outcome (`arbiter.dropped_effect`).
+INVENTIONS: tuple[CorrectionKind, ...] = ("invented_reference", "invented_liability")
+
 
 @dataclass(frozen=True)
 class Correction:
@@ -37,8 +41,13 @@ class Correction:
 
     `where` is a path into the episode as the step that made the change received it, for
     example `judgement.turns[1].consequence` or `turns[2].beats[4].pictures[1]`.
+
+    `moved_outcome`, for an invention (`INVENTIONS`), is whether its drop changed what the
+    encounter gave or took: a pick that stands, who is Lost, an item that leaves the loadout. It
+    is judged where the drop is made (`arbiter.dropped_effect`). None for every other kind.
     """
 
     kind: CorrectionKind
     where: str
     detail: str
+    moved_outcome: bool | None = None

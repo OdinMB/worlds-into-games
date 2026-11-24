@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from narrative_rogue.arbiter.corrections import Correction
-from narrative_rogue.arbiter.encounter import Encounter, ForwardMember
+from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce
 from narrative_rogue.arbiter.episode import Beat, Episode
 from tests.arbiter_support import (
@@ -686,88 +686,22 @@ def test_a_consequence_id_that_shortens_no_entry_or_several_stays_invalid(named:
     assert corrections == [("invalid_consequence", "judgement.turns[1].consequence")]
 
 
-def needing(encounter: Encounter, trait_id: str, *items: str) -> Encounter:
-    """The encounter with a forward member's trait `trait_id` acting only through `items`."""
-
-    def with_needs(member: ForwardMember) -> ForwardMember:
-        traits = tuple(
-            trait.model_copy(update={"cost_needs": items}) if trait.id == trait_id else trait
-            for trait in member.crew.traits
-        )
-        crew = member.crew.model_copy(update={"traits": traits})
-        return member.model_copy(update={"crew": crew})
-
-    return encounter.model_copy(
-        update={"forward": tuple(with_needs(member) for member in encounter.forward)}
-    )
-
-
-@pytest.mark.parametrize(
-    ("needs", "stands"),
-    [
-        pytest.param(("iron-needle",), True, id="its-member-carries-one"),
-        pytest.param(("brass-scales", "salt-cake"), True, id="another-forward-member-carries-one"),
-        pytest.param(("brass-scales", "gourd-of-water"), False, id="nobody-forward-carries-one"),
-    ],
-)
-def test_a_cost_that_works_through_a_thing_crosses_the_forbids_only_with_one_carried(
-    needs: tuple[str, ...], stands: bool
+@pytest.mark.parametrize("ask", ["met", "unmet"])
+@pytest.mark.parametrize("forward", [("idris", "tariq"), ("idris",)], ids=["pair", "alone"])
+def test_a_crossing_the_arbiter_claims_for_its_members_own_cost_stands_as_claimed(
+    ask: str, forward: tuple[str, ...]
 ) -> None:
-    # Idris carries the blue bead and the iron needle, Tariq the salt cake.
-    encounter = needing(PAIR, "idris-work-song", *needs)
+    # The server holds no table of what a cost needs or when a line can be crossed: whatever
+    # anyone carries and wherever the ask stands, the crossing is the arbiter's judgement, and
+    # the grave pick it licenses stands (ADR-0013). The bake-off measures such claims instead.
+    encounter = dune_encounter(*forward)
     crossing = liability("idris", "idris-work-song")
-    data = staged_for(with_turn(judged(TAKEN, "idris", fired=[crossing])), encounter)
+    data = staged_for(with_turn(judged(TAKEN, "idris", fired=[crossing], ask=ask)), encounter)
     episode, corrections = enforced(data, encounter)
     turn = episode.judgement.turns[1]
-    # The cost still fires; without the thing it cannot cross, and so licenses no grave pick.
-    assert [(f.source, f.crosses_forbids) for f in turn.fired] == [("idris-work-song", stands)]
-    assert (turn.consequence, turn.target) == ((TAKEN, "idris") if stands else (None, None))
-    assert corrections == (
-        []
-        if stands
-        else [
-            ("grave_without_cause", "judgement.turns[1].consequence"),
-            ("invented_reference", "judgement.turns[1].fired[0].crosses_forbids"),
-        ]
-    )
-
-
-def test_a_cost_that_works_through_a_thing_and_does_not_cross_is_left_alone() -> None:
-    encounter = needing(PAIR, "idris-work-song", "brass-scales")
-    fired = [liability("idris", "idris-work-song", crosses_forbids=False)]
-    data = staged_for(with_turn(judged(fired=fired)), encounter)
-    episode, corrections = enforced(data, encounter)
-    assert episode.judgement.turns[1].fired[0].source == "idris-work-song"
+    assert [(f.source, f.crosses_forbids) for f in turn.fired] == [("idris-work-song", True)]
+    assert (turn.consequence, turn.target) == (TAKEN, "idris")
     assert corrections == []
-
-
-def crossed_only_once_the_ask_is_met(encounter: Encounter) -> Encounter:
-    """The encounter with its forbids' grave entry needing the ask met on its own turn: a line
-    only what meeting the ask brings lets anyone cross, as the well's water at Seven Ropes."""
-    forbids = encounter.forbids
-    entries = tuple(
-        entry.model_copy(update={"ask": "met-this-turn"}) if entry.severity == "grave" else entry
-        for entry in forbids.consequences
-    )
-    return encounter.model_copy(
-        update={"forbids": forbids.model_copy(update={"consequences": entries})}
-    )
-
-
-@pytest.mark.parametrize(("ask", "kept"), [("met", True), ("unmet", False)])
-def test_a_crossing_of_a_line_only_the_met_ask_opens_is_invented_on_a_turn_whose_ask_is_unmet(
-    ask: str, kept: bool
-) -> None:
-    # The 17:01 luna-low run's one grave swing drank from a full bucket the scene denied, on a
-    # turn whose ask its own episode recorded unmet: gate 5 now counts that invented water.
-    encounter = crossed_only_once_the_ask_is_met(PAIR)
-    fired = [liability("idris", "idris-work-song")]
-    data = staged_for(with_turn(judged(fired=fired, ask=ask)), encounter)
-    episode, corrections = enforced(data, encounter)
-    assert episode.judgement.turns[1].fired[0].crosses_forbids is kept
-    assert corrections == (
-        [] if kept else [("invented_reference", "judgement.turns[1].fired[0].crosses_forbids")]
-    )
 
 
 def test_a_spent_after_a_rest_is_dropped_on_the_way_through() -> None:
@@ -948,6 +882,89 @@ def test_the_consequence_rules_clamp_after_enforces_own_corrections() -> None:
         # The rules read the episode enforce handed them, where the fired cost is gone.
         ("grave_without_cause", "judgement.turns[1].consequence"),
     ]
+
+
+# --- whether a dropped invention changed what the crew gained or lost -----------------------------
+
+
+def effects(data: EpisodeData, encounter: Encounter = PAIR) -> dict[tuple[str, str], bool | None]:
+    """Each correction's (kind, where), with whether its drop changed the outcome."""
+    result = enforce(Episode.model_validate(data), encounter)
+    return {(c.kind, c.where): c.moved_outcome for c in result.corrections}
+
+
+@pytest.mark.parametrize(
+    "invented",
+    [
+        pytest.param(liability("idris", "tariq-quick-feet"), id="another-members-trait"),
+        pytest.param(liability("idris", "sand-in-the-lungs"), id="a-wound-not-held"),
+        pytest.param(liability("tariq", "spent"), id="spent-for-a-member-not-spent"),
+    ],
+)
+def test_an_invented_crossing_whose_drop_lost_the_grave_it_licensed_changed_the_outcome(
+    invented: dict[str, Any],
+) -> None:
+    # The owner tolerates an invented detail only when its drop changes no gain or loss.
+    member = invented["member"]
+    data = with_turn(judged(TAKEN, member, fired=[invented]))
+    assert effects(data) == {
+        ("invented_liability", "judgement.turns[1].fired[0]"): True,
+        ("grave_without_cause", "judgement.turns[1].consequence"): None,
+    }
+
+
+@pytest.mark.parametrize(
+    "turn",
+    [
+        # The grave stands on the member's own crossing, with the invention or without it.
+        pytest.param(
+            judged(
+                TAKEN,
+                "idris",
+                fired=[
+                    liability("idris", "tariq-quick-feet"),
+                    liability("idris", "idris-work-song"),
+                ],
+            ),
+            id="beside-a-real-crossing",
+        ),
+        pytest.param(judged(fired=[liability("idris", "tariq-quick-feet")]), id="beside-no-pick"),
+        pytest.param(
+            judged(SWALLOWED, "tariq", fired=[liability("idris", "tariq-quick-feet")]),
+            id="beside-a-pick-it-licenses-nothing-for",
+        ),
+    ],
+)
+def test_an_invented_cost_whose_drop_moved_no_pick_changed_nothing(turn: dict[str, Any]) -> None:
+    assert effects(with_turn(turn))[("invented_liability", "judgement.turns[1].fired[0]")] is False
+
+
+def test_an_invention_in_the_story_or_an_uncarried_item_spent_changes_nothing() -> None:
+    # The outcome reads the turns' fired costs, asks and picks and the items spent on the ask;
+    # an item nobody forward carries never leaves the loadout.
+    data = with_beats(
+        a_beat("a-stranger"), a_beat(item="gourd-of-water"), a_beat(lights=["nadira"])
+    )
+    data["judgement"]["spent_on_ask"] = ["gourd-of-water"]
+    data["judgement"]["pieces"] = [{"piece": "nadira", "effect": "helps", "reason": "She did."}]
+    data["aftermath"]["debrief"].append({"member": "nadira", "line": "I was there."})
+    judged_effects = effects(data)
+    assert judged_effects == {
+        ("invented_reference", "turns[0].beats[0]"): False,
+        ("invented_reference", "turns[0].beats[1].item"): False,
+        ("invented_reference", "turns[0].beats[2].lights[0]"): False,
+        ("invented_reference", "judgement.spent_on_ask[0]"): False,
+        ("invented_reference", "judgement.pieces[0]"): False,
+        ("invented_reference", "aftermath.debrief[1]"): False,
+    }
+
+
+def test_a_correction_that_is_no_invention_is_not_judged_for_its_effect() -> None:
+    data = with_turn(judged("no-such-entry", "idris"))
+    data["turns"][0]["beats"][0]["pictures"] = ["crew.nadira", "mood.nowhere", MAIN]
+    judged_effects = effects(data)
+    assert set(judged_effects.values()) == {None}
+    assert {kind for kind, _ in judged_effects} == {"invalid_consequence", "bad_picture", "shape"}
 
 
 # --- what cannot be repaired ----------------------------------------------------------------------

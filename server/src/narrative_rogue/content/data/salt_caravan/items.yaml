@@ -126,15 +126,6 @@
   picture:
     id: item.purse-of-copper
     description: A drawstring purse with a few round coins spilling from its mouth.
-- id: salt-cutters-knife
-  name: Salt-Cutter's Knife
-  description: >-
-    A short, broad iron blade from the salt pans, worn thin from cutting slabs, cord and strap.
-    It cuts whatever the road asks it to. Drawn, it is a bared blade, and some ground forbids
-    blades.
-  picture:
-    id: item.salt-cutters-knife
-    description: A short broad-bladed knife with a cord-wrapped handle, its edge worn to a curve.
 - id: frame-drum
   name: Frame Drum
   description: >-

@@ -98,17 +98,12 @@
       name: Short Temper
       gift: Nobody pushes the caravan around while he stands at the front.
       cost: An insult to the crew, or a hand laid on the cargo, makes him reach for his salt-cutter's knife.
-      # The blade his temper draws: without it carried forward it cannot cross a line (the
-      # owner's "Only the loadout acts"; settled in round 3, built in round 4).
-      cost_needs: [salt-cutters-knife]
     - id: daoud-iron-faith
       name: Iron-Faith
       gift: He trusts iron to keep the unseen off, and he is never afraid of them.
       cost: >-
         He puts iron on anything the unseen might touch: a nail in a doorpost, a blade in a
         bucket, a needle on a guest's mat.
-      # The iron his cost lays: without one of these carried forward it cannot cross a line.
-      cost_needs: [hem-needle, iron-spade, salt-cutters-knife]
   history: >-
     He cut salt slabs at the pans for twelve years and has the scars on his forearms to show for
     it.

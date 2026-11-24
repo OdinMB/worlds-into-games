@@ -28,7 +28,11 @@ from narrative_rogue.arbiter.resolve import ARBITER_MAX_OUTPUT_TOKENS
 from narrative_rogue.evals.cases import CATEGORIES
 from narrative_rogue.evals.figures import seconds, usd
 from narrative_rogue.evals.gate_table import GateTable
-from narrative_rogue.evals.gates import BOOKKEEPING_CORRECTIONS, GATED_CORRECTIONS
+from narrative_rogue.evals.gates import (
+    BOOKKEEPING_CORRECTIONS,
+    GATED_CORRECTIONS,
+    MAX_INVENTED_SHARE,
+)
 from narrative_rogue.evals.grader_records import GraderRecord, disagreements_in
 from narrative_rogue.evals.measured import spend_of
 from narrative_rogue.evals.results import RunMeta, RunOutcome
@@ -59,6 +63,7 @@ def write_summary(
         _ranking(table),
         _accuracy(scores),
         _corrections(scores),
+        _crossings(scores),
         _latency(scores),
         _length(scores),
         _cost(scores, meta, grading),
@@ -289,7 +294,9 @@ def _corrections(scores: RunScores) -> str:
     )
     head = (
         "## Corrections and clamps\n\nEvery change the server made to an ok episode, by kind. "
-        f"{' and '.join(GATED_CORRECTIONS)} fail gate 5; the rest are counted, not gated."
+        f"{' and '.join(GATED_CORRECTIONS)} count toward gate 5, which tolerates them in at most "
+        f"{float(MAX_INVENTED_SHARE):.0%} of the ok episodes and in none where the drop changed a "
+        "gain or loss; the rest are counted, not gated."
     )
     sections = [head]
     if kinds:
@@ -311,6 +318,29 @@ def _corrections(scores: RunScores) -> str:
             f"into the member's entry: {'; '.join(merged)}."
         )
     return "\n\n".join(sections)
+
+
+def _crossings(scores: RunScores) -> str:
+    head = (
+        "## Crossings the evals' tables doubt\n\nReported, gating nothing. The game takes each "
+        "crossing as the arbiter claims it; the bake-off's own tables (`evals/crossings.py`) "
+        "count those the scene could not hold: a cost crossing without the thing it acts "
+        "through carried forward, those of them that licensed a grave that stands, and a grave "
+        "standing on an unmet turn at a line only the met ask opens."
+    )
+    rows = [
+        [arm.arm, arm.crossings.without_means, arm.crossings.without_means_graves,
+         arm.crossings.before_the_ask, ", ".join(arm.crossings.calls) or "none"]
+        for arm in scores.arms
+        if arm.crossings is not None
+    ]
+    if not rows:
+        return f"{head}\n\nNot measured: the run was scored without its encounters."
+    headers = [
+        "Arm", "Crossings without the thing", "Of them licensing a grave",
+        "Graves before the ask opened the line", "Calls",
+    ]
+    return f"{head}\n\n" + _table(headers, rows)
 
 
 def _latency(scores: RunScores) -> str:

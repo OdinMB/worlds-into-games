@@ -178,7 +178,7 @@ def run_command(options: RunOptions) -> int:
     )
     outcome = asyncio.run(_run_and_grade(plan, options, run_dir))
     record_outcome(run_dir, outcome)
-    scores, grading = write_scored_files(run_dir, plan.cases)
+    scores, grading = write_scored_files(run_dir, plan.cases, plan.content)
     export_blind_pairs(
         run_dir, read_records(run_dir / CALLS_FILE, CallRecord), plan.cases, plan.content, seed=SEED
     )

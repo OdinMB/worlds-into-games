@@ -108,16 +108,15 @@ Effect = Literal[
 ]
 # What an effect falls on: a forward member, a carried item, or the caravan as a whole.
 FallsOn = Literal["member", "item", "caravan"]
-# Where the encounter's ask must stand for an entry to be earned, which the server checks against
-# the turns' recorded ask (arbiter.consequences): `met` for a good earned only once the ask is met,
-# on a turn whose ask is met (or moved back from a picked last turn whose ask is met: the rule in
-# arbiter.consequences); `unmet-at-end` for the bad price of the ask still unmet by the end,
-# on a turn whose ask is unmet and with the last turn's unmet too; `met-this-turn` for a grave
-# whose crossing needs what meeting the ask brings (the well's water), on a turn whose own
-# recorded ask is met, with no moved-back exception (ADR-0010).
-AskNeed = Literal["met", "unmet-at-end", "met-this-turn"]
+# Where the encounter's ask must stand for an entry to be earned, an authored fact about the entry
+# that holds the arbiter to its own recorded ask (arbiter.consequences): `met` for a good earned
+# only once the ask is met, on a turn whose ask is met (or moved back from a picked last turn whose
+# ask is met: the rule in arbiter.consequences); `unmet-at-end` for the bad price of the ask still
+# unmet by the end, on a turn whose ask is unmet and with the last turn's unmet too. A grave takes
+# none: when a line can be crossed is the arbiter's to judge from the facts (ADR-0013).
+AskNeed = Literal["met", "unmet-at-end"]
 _ASK_SEVERITY: Mapping[AskNeed, Severity] = MappingProxyType(
-    {"met": "good", "unmet-at-end": "bad", "met-this-turn": "grave"}
+    {"met": "good", "unmet-at-end": "bad"}
 )
 
 
@@ -154,9 +153,8 @@ class ConsequenceEntry(_Strict):
     """One way a turn of an encounter can end: the story words the player sees (`name`), what in
     the scene earns it, for the arbiter (`when`), and an effect from `EFFECTS` the server applies,
     with the wound card or item that effect needs. `ask`, when set, is where the encounter's ask
-    must stand for the entry to be earned (`AskNeed`); a good it sets needs the ask met, a bad
-    it sets is the price of the ask unmet at the end, and a grave it sets needs the ask met on its
-    own turn."""
+    must stand for the entry to be earned (`AskNeed`); a good it sets needs the ask met, and a bad
+    it sets is the price of the ask unmet at the end."""
 
     id: Id
     severity: Severity
@@ -258,16 +256,14 @@ class Trait(_Strict):
     """A two-sided trait: what it gives, and what it costs when it fires. Crew traits and the
     scars that tended wounds become are both traits.
 
-    `cost_needs` names the items a cost acts through, when it needs a thing (Iron-Faith puts iron
-    on things): only with one of them carried by a forward member can the cost cross what a
-    challenge forbids, and so bring a grave consequence (`arbiter.cost_means`). Empty for a cost
-    that needs no thing."""
+    The cost is prose for the arbiter to judge by: what it needs, and what it can cross, is the
+    arbiter's judgement in the story, never a table the game holds (concept/decisions.md, "A
+    narrative rogue, not a rules engine"; ADR-0013)."""
 
     id: Id
     name: Text
     gift: Text
     cost: Text
-    cost_needs: tuple[Id, ...] = ()
 
 
 class WoundCard(_Strict):

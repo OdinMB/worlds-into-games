@@ -16,8 +16,10 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0005 · Each turn ends with one authored consequence the arbiter picks and the server checks; there is no grade](decisions/0005-consequences-per-turn.md)
 - [ADR-0006 · The ask is met or unmet, steadiness counts an encounter's kinds in any order, and misplaced real ids are repaired](decisions/0006-met-or-unmet-steady-by-kinds.md)
 - [ADR-0007 · Gates 1 and 4 judge a call's picks over the encounter, in any order of the turns](decisions/0007-accuracy-and-grandiosity-over-the-encounter.md)
-- [ADR-0008 · The server checks a crossing against the thing its cost needs and a pick against the recorded ask](decisions/0008-picks-checked-against-what-they-need.md)
+- [ADR-0008 · The server checks a crossing against the thing its cost needs and a pick against the recorded ask](decisions/0008-picks-checked-against-what-they-need.md) — superseded by ADR-0013
 - [ADR-0009 · Gates 2 and 3 count calls as one outcome when their losses match and their gains differ by at most one](decisions/0009-steady-within-one-gain.md)
-- [ADR-0010 · A grave entry can need the ask met on its own turn, and a crossing of its line on an unmet turn is invented](decisions/0010-grave-needs-the-ask-met-on-its-turn.md)
+- [ADR-0010 · A grave entry can need the ask met on its own turn, and a crossing of its line on an unmet turn is invented](decisions/0010-grave-needs-the-ask-met-on-its-turn.md) — superseded by ADR-0013
 - [ADR-0011 · Gate 5 counts a stale Spent apart, lets a fired cost handle another member's item, and repairs a trait as a target](decisions/0011-gate-5-counts-only-inventions.md)
 - [ADR-0012 · The engine runs every tier on one provider and keeps no backup model on another](decisions/0012-no-backup-model.md)
+- [ADR-0013 · The server keeps only guardrails, each stated to the arbiter; what a cost needs and when a line opens move to the evals](decisions/0013-guardrails-stated-deciders-measured.md)
+- [ADR-0014 · Gate 5 tolerates inventions in at most 2% of ok episodes, none of whose drop changed a gain or loss](decisions/0014-gate-5-tolerates-graceful-inventions.md)

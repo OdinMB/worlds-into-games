@@ -85,9 +85,19 @@ the player sees only what was gained and lost:
   **grandiosity** compares mean kind ranks, and its 0.25 threshold is provisional, carried over
   from the grade scale; a weak plan's grand twin fails it when its modal multiset ranks above the
   plain case's at some place (per turn: reported only).
+- **Invented pieces (gate 5)** follow the owner's "Invented details tolerated": at most 2% of the
+  ok episodes may hold an invention the server dropped, and none whose drop changed a gain or
+  loss. The server judges that where it drops the invention and records it
+  (`CorrectionRecord.moved_outcome`); a run folder from before 2026-11-24's round 5 lacks it, so
+  rescoring one with an invention leaves gate 5 `untested` (ADR-0014).
 - **Corrections:** the summary's table counts the server's real repairs; `liability_merged` (a
   member's own trait named beside them) is bookkeeping, on a line of its own (ADR-0008); a Spent
   listed after a kept rest (`stale_spent`) is counted beside gate 5, not gated (ADR-0011).
+- **Crossings the evals' tables doubt**, reported and gating nothing: the game takes each crossing
+  as the arbiter claims it, and `evals/crossings.py` holds the bake-off's own tables of what a
+  cost acts through and of a line only the met ask opens; scoring counts the crossings and graves
+  they doubt when given the run's encounters, as `run` and `score` do (ADR-0013). A new item that
+  is such a thing, or a new cost that needs one, goes into those tables by hand.
 
 Run folders from the grade era (before 2026-11-24) cannot be rescored: `score` refuses their
 `calls.jsonl`. Their measured tokens still feed `--projection-from`.

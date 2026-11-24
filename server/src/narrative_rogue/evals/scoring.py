@@ -11,6 +11,7 @@ rewordings. A run's cases are those it called for any arm, so a case one arm nev
 budget cap stopped it first) is a miss for that arm.
 
 Reported without a gate: every correction kind counted, the consequence rules' drops included; the
+crossings the eval's own tables doubt, when the run's encounters are given (`evals.crossings`); the
 share of episodes with a decisive piece whose every decisive piece is lit on some beat; latency
 p50, p95 and max over the ok calls (first token, first visible text, first beat, total); tokens;
 the longest ok output, a suggested length cap from it, and the calls cut off at the cap, whose true
@@ -29,9 +30,12 @@ from collections.abc import Iterable, Mapping, Sequence
 from statistics import fmean
 from typing import Any
 
+from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.evals.cases import EvalCase
+from narrative_rogue.evals.crossings import Crossings, crossings_in
 from narrative_rogue.evals.gates import (
     GATED_CORRECTIONS,
+    Inventions,
     accepted_in_some_order,
     accepted_on_every_turn,
     arm_gates,
@@ -63,6 +67,7 @@ from narrative_rogue.evals.scores import (
     ArmScores,
     CaseScore,
     CostScores,
+    CrossingMeasures,
     GrandiosityPair,
     LatencyScores,
     MultisetCount,
@@ -93,11 +98,13 @@ def score_run(
     cases: Sequence[EvalCase],
     *,
     full_run_calls: int | None = None,
+    encounters: Mapping[str, Encounter] | None = None,
 ) -> RunScores:
     """Score every arm in `records` over the cases the run called; `cases` gives their
-    expectations, categories and twins, and `full_run_calls` the full bake-off's calls per arm as
-    the run's meta.json recorded them (None: no full-run projection). `ValueError` naming any case
-    a record has that `cases` lacks."""
+    expectations, categories and twins, `full_run_calls` the full bake-off's calls per arm as the
+    run's meta.json recorded them (None: no full-run projection), and `encounters` each case's
+    encounter by case id, which the crossing measures read (None: not measured). `ValueError`
+    naming any case a record has that `cases` lacks."""
     known = {case.id: case for case in cases}
     unknown = sorted({record.case for record in records} - known.keys())
     if unknown:
@@ -108,7 +115,7 @@ def score_run(
     called = {record.case for record in records}
     run_cases = [case for case in cases if case.id in called]
     arms = tuple(
-        _arm_scores(by_case, run_cases, full_run_calls)
+        _arm_scores(by_case, run_cases, full_run_calls, encounters)
         for by_case in group_calls(records).values()
     )
     spent, unreported = spend_of(records)
@@ -119,6 +126,7 @@ def _arm_scores(
     by_case: Mapping[str, list[CallRecord]],
     run_cases: Sequence[EvalCase],
     full_run_calls: int | None,
+    encounters: Mapping[str, Encounter] | None,
 ) -> ArmScores:
     records = [record for calls in by_case.values() for record in calls]
     ok = [record for record in records if record.status == "ok"]
@@ -128,9 +136,7 @@ def _arm_scores(
     pairs = _grandiosity_pairs(run_cases, cases)
     validity = _validity(records)
     corrections = Counter(c.kind for record in ok for c in record.corrections)
-    invented = sum(
-        any(c.kind in GATED_CORRECTIONS for c in record.corrections) for record in ok
-    )
+    inventions = _inventions(ok)
     shifts = [pair.shift for pair in pairs if pair.shift is not None]
     decisive = [lit for record in ok if (lit := _decisive_all_lit(record.episode)) is not None]
     first = records[0]
@@ -140,7 +146,7 @@ def _arm_scores(
         model=first.model,
         called_model=first.called_model,
         effort=first.effort,
-        gates=arm_gates(scored, sets, pairs, validity, corrections, invented),
+        gates=arm_gates(scored, sets, pairs, validity, corrections, inventions),
         accuracy=sum(c.hit for c in scored) / len(scored) if scored else None,
         cases=tuple(cases.values()),
         rewording_sets=sets,
@@ -148,12 +154,52 @@ def _arm_scores(
         mean_grandiosity_shift=fmean(shifts) if shifts else None,
         validity=validity,
         corrections=dict(corrections),
-        invented_episodes=invented,
+        invented_episodes=inventions.episodes,
+        invention_moved_episodes=inventions.moved,
+        invention_unjudged_episodes=inventions.unjudged,
+        crossings=_crossings(ok, encounters) if encounters is not None else None,
         decisive_episodes=len(decisive),
         decisive_lit=sum(decisive) / len(decisive) if decisive else None,
         latency=_latency(ok),
         tokens=_tokens(records),
         cost=_cost(records, full_run_calls),
+    )
+
+
+def _inventions(ok: Sequence[CallRecord]) -> Inventions:
+    """Over the ok calls, gate 5's evidence: the episodes with an invention the server dropped,
+    with one whose drop changed a gain or loss, and with one recorded before that was judged."""
+    dropped = [
+        [c.moved_outcome for c in record.corrections if c.kind in GATED_CORRECTIONS]
+        for record in ok
+    ]
+    return Inventions(
+        episodes=sum(bool(moved) for moved in dropped),
+        moved=sum(True in moved for moved in dropped),
+        unjudged=sum(None in moved for moved in dropped),
+    )
+
+
+def _crossings(
+    ok: Sequence[CallRecord], encounters: Mapping[str, Encounter]
+) -> CrossingMeasures:
+    """Over the ok calls whose encounter is known, the crossings the eval's tables doubt
+    (`evals.crossings`), with the calls holding any."""
+    total = Crossings(0, 0, 0)
+    calls: list[str] = []
+    for record in ok:
+        encounter = encounters.get(record.case)
+        if encounter is None or record.episode is None:
+            continue
+        found = crossings_in(record.episode, encounter)
+        if found:
+            total += found
+            calls.append(f"{record.case} r{record.repeat}")
+    return CrossingMeasures(
+        without_means=total.without_means,
+        without_means_graves=total.without_means_graves,
+        before_the_ask=total.before_the_ask,
+        calls=tuple(calls),
     )
 
 

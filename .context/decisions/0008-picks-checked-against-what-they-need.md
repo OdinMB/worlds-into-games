@@ -1,7 +1,8 @@
 ---
 id: ADR-0008
 title: The server checks a crossing against the thing its cost needs and a pick against the recorded ask
-status: accepted
+status: superseded
+superseded-by: ADR-0013
 date: 2026-11-24
 deciders: ["claude-code (AI)"]
 context-repo: narrative-rogue

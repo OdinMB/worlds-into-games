@@ -19,6 +19,7 @@ __all__ = [
     "ArmScores",
     "CaseScore",
     "CostScores",
+    "CrossingMeasures",
     "GateStatus",
     "GateVerdict",
     "GrandiosityPair",
@@ -215,9 +216,25 @@ class CostScores(_Score):
     full_run_usd: float | None
 
 
+class CrossingMeasures(_Score):
+    """Reported, gating nothing (`evals.crossings`): over an arm's ok calls, the crossings the
+    eval's own tables doubt. `without_means` counts crossings of the forbids by a cost that acts
+    through a thing no forward member carried, `without_means_graves` those of them that licensed
+    a grave that stands, and `before_the_ask` the graves standing on a turn recorded unmet at a
+    line only the met ask opens; `calls` names each call holding any, as `<case> r<repeat>`."""
+
+    without_means: int
+    without_means_graves: int
+    before_the_ask: int
+    calls: tuple[str, ...]
+
+
 class ArmScores(_Score):
     """Everything scored for one arm: gates 1-6 in order, and the figures behind them.
-    `accuracy` is the share of the scored cases that hit."""
+    `accuracy` is the share of the scored cases that hit. Over the ok episodes, gate 5's evidence:
+    `invented_episodes` hold an invention the server dropped, `invention_moved_episodes` one
+    whose drop changed a gain or loss, and `invention_unjudged_episodes` one recorded before the
+    server judged that. `crossings` is None when the run was scored without its encounters."""
 
     arm: str
     role: ArmRole
@@ -233,6 +250,9 @@ class ArmScores(_Score):
     validity: Validity
     corrections: dict[str, int]
     invented_episodes: int
+    invention_moved_episodes: int
+    invention_unjudged_episodes: int
+    crossings: CrossingMeasures | None
     decisive_episodes: int
     decisive_lit: float | None
     latency: LatencyScores

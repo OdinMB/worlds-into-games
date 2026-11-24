@@ -187,19 +187,12 @@ def test_owner_of_names_the_piece_each_piece_sits_in() -> None:
         assert content.owner_of(member.traits[-1].id) == member.id
 
 
-def test_a_cost_may_name_the_items_it_works_through_and_an_entry_the_ask_it_needs(
-    setting: Path,
-) -> None:
-    in_yaml("crew.yaml", put(1, "traits", 1, "cost_needs", value=["iron-needle"]))(setting)
+def test_an_entry_may_name_the_ask_it_needs(setting: Path) -> None:
     in_yaml(DUNE, put("consequences", 0, "ask", value="met"))(setting)
     in_yaml(DUNE, put("consequences", 2, "ask", value="unmet-at-end"))(setting)
-    grave = ("forbids", "variants", 0, "consequences", 0)
-    in_yaml(DUNE, put(*grave, "ask", value="met-this-turn"))(setting)
     content = load_content(setting)
-    assert content.traits["idris-work-song"].cost_needs == ("iron-needle",)
     assert content.consequences["singing-dune-name-carried"].ask == "met"
     assert content.consequences["singing-dune-day-lost"].ask == "unmet-at-end"
-    assert content.consequences["singing-dune-whistler-taken"].ask == "met-this-turn"
 
 
 def test_generic_wound_cards_are_the_wound_files_and_leave_out_the_challenges() -> None:
@@ -359,28 +352,26 @@ BROKEN = [
         id="bad-entry-needing-the-ask-met",
     ),
     pytest.param(
-        in_yaml(DUNE, put("consequences", 0, "ask", value="met-this-turn")),
-        DUNE,
-        "consequences[0]",
-        id="good-entry-needing-the-ask-met-on-its-own-turn",
-    ),
-    pytest.param(
         in_yaml(DUNE, put("forbids", "variants", 0, "consequences", 0, "ask", value="met")),
         DUNE,
         "forbids.variants[0].consequences[0]",
         id="grave-entry-needing-the-ask-met-by-the-end",
     ),
+    # The game holds no table of when a line can be crossed or of what a cost needs: those are
+    # the arbiter's to judge from the facts, and the bake-off's to measure (ADR-0013).
     pytest.param(
-        in_yaml("crew.yaml", put(1, "traits", 1, "cost_needs", value=["no-such-item"])),
-        "crew.yaml",
-        "[1].traits[1].cost_needs[0]",
-        id="cost-needs-names-nothing",
+        in_yaml(
+            DUNE, put("forbids", "variants", 0, "consequences", 0, "ask", value="met-this-turn")
+        ),
+        DUNE,
+        "forbids.variants[0].consequences[0].ask",
+        id="grave-entry-needing-the-ask-met-on-its-own-turn",
     ),
     pytest.param(
-        in_yaml("crew.yaml", put(1, "traits", 1, "cost_needs", value=["salt-cake", "tariq"])),
+        in_yaml("crew.yaml", put(1, "traits", 1, "cost_needs", value=["salt-cake"])),
         "crew.yaml",
-        "[1].traits[1].cost_needs[1]",
-        id="cost-needs-names-a-crew-member",
+        "[1].traits[1].cost_needs",
+        id="trait-naming-the-items-its-cost-needs",
     ),
     pytest.param(
         in_yaml(DUNE, put("consequences", 1, "item", value="sand-in-the-lungs")),

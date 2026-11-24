@@ -62,11 +62,15 @@ class Latency(RecordModel):
 
 
 class CorrectionRecord(RecordModel):
-    """One change the server made to the episode (`arbiter.corrections.Correction`)."""
+    """One change the server made to the episode (`arbiter.corrections.Correction`). For an
+    invention, `moved_outcome` is whether its drop changed a gain or loss; None for every other
+    kind, and for an invention recorded before the server judged that (2026-11-24, ADR-0014)."""
 
     kind: str
     where: str
     detail: str
+    # Defaulted: run folders written before inventions were judged for their effect lack it.
+    moved_outcome: bool | None = None
 
 
 class CallKey(CaseCall):
@@ -110,7 +114,9 @@ def record_of(
             raw_episode=_json(outcome.raw_episode),
             episode=_json(outcome.episode),
             corrections=tuple(
-                CorrectionRecord(kind=c.kind, where=c.where, detail=c.detail)
+                CorrectionRecord(
+                    kind=c.kind, where=c.where, detail=c.detail, moved_outcome=c.moved_outcome
+                )
                 for c in outcome.corrections
             ),
             members_lost=outcome.members_lost,

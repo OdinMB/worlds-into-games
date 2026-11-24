@@ -15,24 +15,25 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel
 
 from narrative_rogue.arbiter.consequences import applied_consequences
-from narrative_rogue.arbiter.encounter import SPENT, Encounter, ForwardMember
+from narrative_rogue.arbiter.encounter import SPENT, Encounter
 from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce
 from narrative_rogue.arbiter.episode import Episode, PieceEffect
 from narrative_rogue.content.models import Severity
 from narrative_rogue.evals.cases import EvalCase, Expectation, build_encounter, load_cases
 from narrative_rogue.evals.cost import estimate_tokens
+from narrative_rogue.evals.crossings import crossings_in
 from narrative_rogue.evals.fake_model import FAKE_MODEL_NAME, FakeArbiterChatModel, Fault
 from narrative_rogue.evals.grader_schema import GraderVerdict
 from narrative_rogue.evals.picks import KIND_ORDER, PickKind, TurnExpectation, TurnPick
 from tests.arbiter_support import assemble, broker_setup, dune_encounter, extra, fixture_content
-from tests.evals_support import BAD, GOOD, GRAVE, NONE, Kinds, expecting
+from tests.evals_support import BAD, GOOD, GRAVE, NONE, Kinds, expecting, well_encounter
 
 CASES = Path(__file__).parent / "fixtures" / "cases"
 
 
-def asking_and_needing() -> Encounter:
+def asking() -> Encounter:
     """The dune pair with a good that needs the ask met and the price of the ask unmet at the end
-    on its list, and Idris's work-song acting only through brass scales nobody forward carries."""
+    on its list."""
     encounter = dune_encounter()
     entries = (
         extra("dune-gift", "good", "camp-job-gained", ask="met"),
@@ -41,18 +42,7 @@ def asking_and_needing() -> Encounter:
     core = encounter.challenge.model_copy(
         update={"consequences": (*encounter.challenge.consequences, *entries)}
     )
-
-    def needing(member: ForwardMember) -> ForwardMember:
-        traits = tuple(
-            trait.model_copy(update={"cost_needs": ("brass-scales",)})
-            if trait.id == "idris-work-song"
-            else trait
-            for trait in member.crew.traits
-        )
-        return member.model_copy(update={"crew": member.crew.model_copy(update={"traits": traits})})
-
-    forward = tuple(needing(member) for member in encounter.forward)
-    return encounter.model_copy(update={"challenge": core, "forward": forward})
+    return encounter.model_copy(update={"challenge": core})
 
 
 ENCOUNTERS = {
@@ -60,7 +50,7 @@ ENCOUNTERS = {
     "dune-lone": dune_encounter("tariq"),
     "dune-trio": dune_encounter("hasna", "idris", "tariq"),
     "broker": assemble(broker_setup()),
-    "dune-asking-and-needing": asking_and_needing(),
+    "dune-asking": asking(),
 }
 EVERY_KIND = list(KIND_ORDER)
 # Expectations any encounter can meet only in part: every kind on every turn, and harm alone.
@@ -222,23 +212,39 @@ def rested_before(episode: Episode, encounter: Encounter, member: str, index: in
     )
 
 
+def fires_mostly(fired: Sequence[bool]) -> bool:
+    """Whether a touched cost fired most of the times it was touched, and not every time: the
+    owner's reading that a touched weakness is likely to show, the arbiter judging whether it
+    does."""
+    return len(fired) > 30 and 0.5 < sum(fired) / len(fired) < 0.95
+
+
 @pytest.mark.parametrize("name", ["dune-pair", "dune-trio"])
-async def test_a_spent_member_fires_spent_in_every_turn_they_act_in_until_a_rest(
+async def test_a_spent_member_shows_spent_in_most_turns_they_act_in_until_a_rest(
     name: str,
 ) -> None:
     encounter = ENCOUNTERS[name]
     (spent,) = [member.id for member in encounter.forward if member.spent]
-    acting = 0
+    fired: list[bool] = []
     for seed in range(30):
         episode = await written(encounter, OPEN, seed)
         for index, turn in enumerate(episode.judgement.turns):
-            fired = any(f.member == spent and f.source == SPENT for f in turn.fired)
             if spent not in turn.acted or rested_before(episode, encounter, spent, index):
                 continue
-            acting += 1
-            assert fired, (seed, index + 1)
+            fired.append(any(f.member == spent and f.source == SPENT for f in turn.fired))
     # Turn 1 alone gives one acting turn per seed, so the later turns were reached too.
-    assert acting > 30
+    assert fires_mostly(fired), fired
+
+
+async def test_a_bad_pick_comes_with_a_cost_of_the_acting_members_most_of_the_time() -> None:
+    encounter = ENCOUNTERS["dune-lone"]  # Tariq, who did not arrive Spent
+    fired: list[bool] = []
+    for seed in range(40):
+        episode = await written(encounter, expecting(["bad"], ["bad"], ["bad"]), seed)
+        for turn in episode.judgement.turns:
+            if turn.consequence is not None:
+                fired.append(any(not f.crosses_forbids for f in turn.fired))
+    assert fires_mostly(fired), fired
 
 
 async def test_a_grave_pick_comes_with_its_targets_crossing_cost_in_the_same_turn() -> None:
@@ -253,6 +259,24 @@ async def test_a_grave_pick_comes_with_its_targets_crossing_cost_in_the_same_tur
             crossing = [f for f in turn.fired if f.crosses_forbids]
             assert [f.member for f in crossing] == [turn.target]
             assert turn.target in turn.acted
+    assert graves
+
+
+@pytest.mark.parametrize(
+    "forbids", ["seven-ropes-forbids-iron", "seven-ropes-forbids-people-first"]
+)
+async def test_it_never_crosses_where_the_evals_own_tables_doubt_the_crossing(
+    forbids: str,
+) -> None:
+    # A fair stand-in: no crossing through a thing nobody carries (Daoud carries nothing), and
+    # no grave at a line only the met ask opens before the ask is met (`evals.crossings`).
+    encounter = well_encounter(forbids)
+    graves = 0
+    for seed in range(40):
+        episode = await written(encounter, OPEN, seed)
+        assert not crossings_in(episode.model_dump(mode="json"), encounter), seed
+        graves += sum(pick.kind is GRAVE for pick in kept_picks(episode, encounter))
+    # Graves were picked, so the tables had crossings to doubt.
     assert graves
 
 

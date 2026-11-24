@@ -48,11 +48,17 @@ The six gates, with the thresholds below:
    encounter: some tied modal multiset of the twin's, worst first, ranks above one of the plain
    case's at some place. Reported, gating nothing: the turns on which the twin's best tied modal
    kind ranks above the plain case's worst.
-5. Invented pieces: no `invented_reference` or `invented_liability` correction in any ok episode;
-   the detail counts the episodes that had one. A forward member's own trait, scar, wound or
-   Spent credited to them (`liability_as_piece`), a real id in the wrong form or field
-   (`misplaced_id`) and a Spent listed after a kept rest made its member fresh (`stale_spent`)
-   are no inventions, and are reported beside the gate. A member's own trait
+5. Invented pieces, as the owner's "Invented details tolerated" allows (concept/decisions.md;
+   ADR-0014): at most `MAX_INVENTED_SHARE` of the ok episodes hold an invention the server dropped
+   (`invented_reference` or `invented_liability`), and none of those inventions changed a gain or
+   loss: one whose drop removed or changed a pick, a lost member or an item gone fails the gate
+   at any rate. The server judges that where it drops the invention
+   (`CorrectionRecord.moved_outcome`); an episode recorded before it did leaves the gate
+   `untested` unless the share already fails it. The detail counts the episodes with an
+   invention, with one that moved an outcome, and with one unjudged. A forward member's own
+   trait, scar, wound or Spent credited to them (`liability_as_piece`), a real id in the wrong
+   form or field (`misplaced_id`) and a Spent listed after a kept rest made its member fresh
+   (`stale_spent`) are no inventions, and are reported beside the gate. A member's own trait
    named beside the member and merged into their entry (`liability_merged`) is bookkeeping, not a
    repair, and is reported apart from every correction (`BOOKKEEPING_CORRECTIONS`). An
    unrepairable episode is `rejected`, which gate 6 counts.
@@ -66,11 +72,12 @@ repeat per case) is `untested`, which is not a pass. An arm without a single ok 
 
 import math
 from collections.abc import Callable, Collection, Mapping, Sequence, Sized
+from dataclasses import dataclass
 from fractions import Fraction
 from itertools import permutations
 from statistics import fmean
 
-from narrative_rogue.arbiter.corrections import CorrectionKind
+from narrative_rogue.arbiter.corrections import INVENTIONS, CorrectionKind
 from narrative_rogue.evals.modal import KindMultiset
 from narrative_rogue.evals.outcomes import Outcome, outcomes_agree
 from narrative_rogue.evals.picks import PickKind, TurnExpectation, TurnPick, is_wide
@@ -91,11 +98,13 @@ __all__ = [
     "GATED_CORRECTIONS",
     "GATE_NAMES",
     "MAX_GRANDIOSITY_SHIFT",
+    "MAX_INVENTED_SHARE",
     "MAX_REFUSALS",
     "REWORDING_STABLE_SHARE",
     "STEADY_CASE_SHARE",
     "TURN_AGREEMENT",
     "VALIDITY_SHARE",
+    "Inventions",
     "accepted_in_some_order",
     "accepted_on_every_turn",
     "arm_gates",
@@ -132,8 +141,11 @@ REWORDING_STABLE_SHARE = Fraction(7, 8)
 # turn, carried over from the quarter level of the grade scale. Provisional, for the owner to
 # confirm.
 MAX_GRANDIOSITY_SHIFT = 0.25
-# Gate 5: the correction kinds of which an arm may have none.
-GATED_CORRECTIONS: tuple[CorrectionKind, ...] = ("invented_reference", "invented_liability")
+# Gate 5: the correction kinds it counts, the inventions the server drops; and the share of ok
+# episodes that may hold one, provided none changed a gain or loss: the owner's "Invented details
+# tolerated" (concept/decisions.md, 2026-11-24), up to 2% of encounters.
+GATED_CORRECTIONS: tuple[CorrectionKind, ...] = INVENTIONS
+MAX_INVENTED_SHARE = Fraction(2, 100)
 # Reported beside gate 5, not gated: the reference repairs short of an invention, and a Spent the
 # story kept after a rest ended it (ADR-0011; the 17:01 luna-low run's three moved no pick). The
 # consequence rules' other drops (grave_without_cause, wound_cap) are counted with every other
@@ -168,6 +180,17 @@ GATE_NAMES = {
 
 
 # --- the rules ------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Inventions:
+    """Over an arm's ok episodes, gate 5's evidence: how many hold an invention the server
+    dropped, how many hold one whose drop changed a gain or loss, and how many hold one recorded
+    before the server judged that."""
+
+    episodes: int
+    moved: int
+    unjudged: int
 
 
 def _fits_in_some_order[T](
@@ -305,18 +328,18 @@ def arm_gates(
     pairs: Sequence[GrandiosityPair],
     validity: Validity,
     corrections: Mapping[str, int],
-    invented: int,
+    inventions: Inventions,
 ) -> tuple[GateVerdict, ...]:
     """One arm's gates 1-6, in order: over its `scored` cases, its rewording `sets` and
     grandiosity `pairs`, how its calls ended, its corrections by kind over the ok episodes, and
-    how many of those had an invented piece."""
+    the ok episodes' inventions."""
     if validity.ok:
         judged = (
             _accuracy_gate(scored),
             _consistency_gate(scored),
             _rewording_gate(sets),
             _grandiosity_gate(pairs),
-            _invented_gate(corrections, invented, validity.ok),
+            _invented_gate(corrections, inventions, validity.ok),
         )
     else:
         judged = tuple(
@@ -410,15 +433,24 @@ def _grandiosity_gate(pairs: Sequence[GrandiosityPair]) -> GateVerdict:
     return _pass_or_fail(4, mean < MAX_GRANDIOSITY_SHIFT and not gained, detail)
 
 
-def _invented_gate(corrections: Mapping[str, int], episodes: int, ok: int) -> GateVerdict:
+def _invented_gate(
+    corrections: Mapping[str, int], inventions: Inventions, ok: int
+) -> GateVerdict:
     def counted(kinds: Sequence[CorrectionKind]) -> str:
         return ", ".join(f"{kind} {corrections.get(kind, 0)}" for kind in kinds)
 
+    share = Fraction(inventions.episodes, ok)
     detail = (
-        f"{counted(GATED_CORRECTIONS)} in {episodes} of {ok} ok episode(s); "
-        f"{counted(_REPORTED_CORRECTIONS)}"
+        f"{counted(GATED_CORRECTIONS)} in {inventions.episodes} of {ok} ok episode(s) "
+        f"({float(share):.1%}, at most {float(MAX_INVENTED_SHARE):.0%}); in "
+        f"{inventions.moved} the drop changed a gain or loss; in {inventions.unjudged} it went "
+        f"unjudged, recorded before the server judged it; {counted(_REPORTED_CORRECTIONS)}"
     )
-    return _pass_or_fail(5, episodes == 0, detail)
+    if inventions.moved or share > MAX_INVENTED_SHARE:
+        return _verdict(5, "fail", detail)
+    if inventions.unjudged:
+        return _verdict(5, "untested", detail)
+    return _verdict(5, "pass", detail)
 
 
 def _validity_gate(validity: Validity) -> GateVerdict:

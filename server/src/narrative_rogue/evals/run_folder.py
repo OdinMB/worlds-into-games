@@ -19,8 +19,15 @@ from pathlib import Path
 
 from loguru import logger
 
+from narrative_rogue.content.library import Content
 from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
-from narrative_rogue.evals.cases import DEFAULT_CASES_DIR, EvalCase, case_files_hash, load_cases
+from narrative_rogue.evals.cases import (
+    DEFAULT_CASES_DIR,
+    EvalCase,
+    build_encounter,
+    case_files_hash,
+    load_cases,
+)
 from narrative_rogue.evals.cost import GRADER_LINE, mean_output, measured_output_means
 from narrative_rogue.evals.gate_table import gate_table
 from narrative_rogue.evals.grader_records import GRADER_FILE, GraderRecord
@@ -47,17 +54,22 @@ CASES_DIR_ARGUMENT = "cases_dir"
 
 
 def write_scored_files(
-    run_dir: Path, cases: Sequence[EvalCase]
+    run_dir: Path, cases: Sequence[EvalCase], content: Content
 ) -> tuple[RunScores, list[GraderRecord] | None]:
-    """Score the calls in `run_dir` against `cases` and write `scores.json` and `summary.md`;
-    return the scores and the grader's records (None for a run without a grader). The full-run
-    projection takes the calls per arm the run's meta.json recorded, not `cases`, which may have
-    changed since."""
+    """Score the calls in `run_dir` against `cases`, their encounters assembled on `content`,
+    and write `scores.json` and `summary.md`; return the scores and the grader's records (None
+    for a run without a grader). The full-run projection takes the calls per arm the run's
+    meta.json recorded, not `cases`, which may have changed since."""
     meta = read_meta(run_dir)
     records = read_records(run_dir / CALLS_FILE, CallRecord)
     grader_path = run_dir / GRADER_FILE
     grading = read_records(grader_path, GraderRecord) if grader_path.is_file() else None
-    scores = score_run(records, cases, full_run_calls=meta.full_run_calls_per_arm)
+    scores = score_run(
+        records,
+        cases,
+        full_run_calls=meta.full_run_calls_per_arm,
+        encounters={case.id: build_encounter(case, content) for case in cases},
+    )
     (run_dir / SCORES_FILE).write_text(scores.model_dump_json(indent=2) + "\n", encoding="utf-8")
     write_summary(run_dir, scores, gate_table(scores), meta=meta, grading=grading)
     return scores, grading
@@ -80,7 +92,7 @@ def rescore(run_dir: Path) -> RunScores:
         logger.warning(
             "The cases in {} have changed since this run: expectations may differ", cases_dir
         )
-    scores, _ = write_scored_files(run_dir, load_cases(cases_dir, content))
+    scores, _ = write_scored_files(run_dir, load_cases(cases_dir, content), content)
     return scores
 
 

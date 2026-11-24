@@ -131,7 +131,6 @@ forbids:
         - id: seven-ropes-rope-snatched
           severity: grave
           effect: wound
-          ask: met-this-turn
           name: The rope tears through the hands of the walker who drank before the camels.
           when: >-
             Only once the well has let water rise, which it does only once what it asks is met,

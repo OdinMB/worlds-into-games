@@ -12,9 +12,13 @@ turns' kinds; each picks an entry named after its kind (`none` picks none).
 import math
 import re
 from collections.abc import Sequence
+from functools import cache
 from typing import Any
 
+from narrative_rogue.arbiter.encounter import Encounter, assemble_encounter
 from narrative_rogue.arbiter.setup import EncounterSetup
+from narrative_rogue.content.library import Content
+from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
 from narrative_rogue.evals.arms import ArmRole
 from narrative_rogue.evals.cases import Category, EvalCase, Expectation, ProbeRole
 from narrative_rogue.evals.cost import Reservation, SpendGuard
@@ -70,6 +74,16 @@ def picks(kinds: Kinds) -> tuple[TurnPick, TurnPick, TurnPick]:
     return pick(first), pick(second), pick(third)
 
 
+# A correction a record carries: its kind, or its kind and whether its drop changed the outcome
+# (an invention's; None, as for a bare kind, when unjudged).
+Corrected = str | tuple[str, bool | None]
+
+
+def correction(corrected: Corrected) -> CorrectionRecord:
+    kind, moved = corrected if isinstance(corrected, tuple) else (corrected, None)
+    return CorrectionRecord(kind=kind, where="w", detail="d", moved_outcome=moved)
+
+
 def call(
     of: EvalCase,
     outcome: Outcome,
@@ -77,7 +91,7 @@ def call(
     arm: str = "luna-low",
     role: ArmRole = "candidate",
     repeat: int = 1,
-    corrections: Sequence[str] = (),
+    corrections: Sequence[Corrected] = (),
     tokens: TokenCounts | None = None,
     cost_usd: float | None = None,
     latency: Latency | None = None,
@@ -89,7 +103,7 @@ def call(
         prompt_version="v1", case=of.id, category=of.category, repeat=repeat,
         status="ok" if judged else outcome, attempts=1,
         picks=picks(outcome) if judged else None,
-        corrections=tuple(CorrectionRecord(kind=k, where="w", detail="d") for k in corrections),
+        corrections=tuple(correction(corrected) for corrected in corrections),
         tokens=tokens, cost_usd=cost_usd, latency=latency, episode=episode,
     )
 
@@ -127,7 +141,7 @@ def clean_run(
     role: ArmRole = "candidate",
     cost_usd: float = 0.01,
     total_s: float = 5.0,
-    corrections: Sequence[str] = (),
+    corrections: Sequence[Corrected] = (),
 ) -> list[CallRecord]:
     """Two repeats of every clean case for `arm`, each accepted and in agreement, each costing
     `cost_usd` and taking `total_s`; the first call carries `corrections`."""
@@ -138,10 +152,44 @@ def clean_run(
         for each in CLEAN_CASES
         for n in (1, 2)
     ]
-    records[0] = records[0].model_copy(update={"corrections": tuple(
-        CorrectionRecord(kind=kind, where="w", detail="d") for kind in corrections
-    )})
+    records[0] = records[0].model_copy(
+        update={"corrections": tuple(correction(corrected) for corrected in corrections)}
+    )
     return records
+
+
+# --- an encounter of the shipped game -------------------------------------------------------------
+
+
+@cache
+def shipped_content() -> Content:
+    return load_content(DEFAULT_SETTING_DIR)
+
+
+def well_encounter(
+    forbids: str = "seven-ropes-forbids-iron",
+    daoud: Sequence[str] = (),
+    farida: Sequence[str] = (),
+) -> Encounter:
+    """The shipped Well of Seven Ropes with `forbids` rolled, and Daoud (Iron-Faith, Short Temper)
+    and Farida (Born Haggler) forward carrying the given items: what the bake-off's crossing
+    tables, which name the shipped content, can be measured on."""
+    setup: dict[str, Any] = {
+        "challenge": "seven-ropes",
+        "rolled": {
+            "asks": "seven-ropes-asks-greeting",
+            "forbids": forbids,
+            "third": "seven-ropes-echo-own-voice",
+        },
+        "roster": [{"member": member} for member in ("daoud", "farida", "selma", "tiziri")],
+        "loadout": {
+            "forward": [
+                {"member": "daoud", "stance": "lead", "items": list(daoud)},
+                {"member": "farida", "stance": "bargain", "items": list(farida)},
+            ]
+        },
+    }
+    return assemble_encounter(shipped_content(), EncounterSetup.model_validate(setup))
 
 
 # --- watching the budget cap ----------------------------------------------------------------------

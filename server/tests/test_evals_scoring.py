@@ -21,9 +21,15 @@ from narrative_rogue.evals.cases import EvalCase, Expectation, ProbeRole
 from narrative_rogue.evals.measured import TokenCounts
 from narrative_rogue.evals.picks import PickKind
 from narrative_rogue.evals.records import CallRecord, CallStatus, Latency
-from narrative_rogue.evals.scores import ArmScores, CaseScore, GateVerdict, RunScores
+from narrative_rogue.evals.scores import (
+    ArmScores,
+    CaseScore,
+    CrossingMeasures,
+    GateVerdict,
+    RunScores,
+)
 from narrative_rogue.evals.scoring import GAME_RUN_ENCOUNTERS, LENGTH_CAP_HEADROOM, score_run
-from tests.arbiter_support import episode_data
+from tests.arbiter_support import episode_data, judged, liability
 from tests.evals_support import (
     BAD,
     CLEAN_CASES,
@@ -39,6 +45,7 @@ from tests.evals_support import (
     expecting,
     has_line,
     repeats,
+    well_encounter,
 )
 
 
@@ -637,27 +644,63 @@ def test_a_run_without_a_grandiosity_pair_leaves_gate_4_untested() -> None:
 # --- gate 5, invented pieces ----------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("kind", ["invented_reference", "invented_liability"])
-def test_a_single_invented_piece_fails_gate_5(kind: str) -> None:
-    anchor = case("a")
-    records = [call(anchor, every(GOOD), repeat=n) for n in range(1, 10)]
-    records.append(call(anchor, every(GOOD), repeat=10, corrections=[kind]))
-    scores = score_run(records, [anchor])
-    assert arm_of(scores).corrections[kind] == 1
-    assert gate(scores, 5).status == "fail"
-
-
-def test_gate_5_counts_the_ok_episodes_with_an_invented_piece() -> None:
+def with_inventions(*inventions: Sequence[tuple[str, bool | None]], ok: int = 100) -> RunScores:
+    """`ok` ok calls on one anchor, the first ones carrying the given inventions, one call each."""
     anchor = case("a")
     records = [
-        call(anchor, every(GOOD), repeat=1, corrections=["invented_reference"] * 3),
-        call(anchor, every(GOOD), repeat=2, corrections=["liability_as_piece", "bad_picture"]),
-        call(anchor, every(GOOD), repeat=3, corrections=["bad_picture", "invented_liability"]),
-        call(anchor, every(GOOD), repeat=4),
+        call(anchor, every(GOOD), repeat=n, corrections=inventions[n - 1] if n <= len(inventions)
+             else ())
+        for n in range(1, ok + 1)
     ]
-    scores = arm_of(score_run(records, [anchor]))
-    assert scores.invented_episodes == 2
-    assert scores.corrections["invented_reference"] == 3
+    return score_run(records, [anchor])
+
+
+UNMOVED = [("invented_reference", False)]
+MOVED = [("invented_liability", True)]
+
+
+@pytest.mark.parametrize(
+    ("inventions", "status"),
+    [
+        # The owner's "Invented details tolerated": up to 2% of encounters, none of them changing
+        # a gain or loss.
+        pytest.param([UNMOVED], "pass", id="one-in-a-hundred"),
+        pytest.param([UNMOVED, [("invented_liability", False)]], "pass", id="two-in-a-hundred"),
+        pytest.param([UNMOVED] * 3, "fail", id="three-in-a-hundred"),
+        pytest.param([MOVED], "fail", id="one-that-changed-a-gain-or-loss"),
+        pytest.param([UNMOVED + MOVED], "fail", id="a-moving-one-beside-an-unmoving-one"),
+        pytest.param([], "pass", id="none"),
+    ],
+)
+def test_gate_5_tolerates_two_percent_of_inventions_that_changed_no_gain_or_loss(
+    inventions: list[list[tuple[str, bool | None]]], status: str
+) -> None:
+    assert gate(with_inventions(*inventions), 5).status == status
+
+
+def test_gate_5_cannot_pass_on_inventions_recorded_before_their_effect_was_judged() -> None:
+    # A run folder written before 2026-11-24's round 5 holds no such judgement: within the 2%,
+    # the gate says it cannot tell; past it, the gate fails whatever their effect.
+    scores = with_inventions([("invented_reference", None)])
+    assert gate(scores, 5).status == "untested"
+    assert has_line(gate(scores, 5).detail, words=["unjudged"], numbers=[1])
+    assert gate(with_inventions(*[[("invented_reference", None)]] * 3), 5).status == "fail"
+
+
+def test_gate_5_counts_the_ok_episodes_with_an_invention_and_with_one_that_moved_it() -> None:
+    scores = arm_of(
+        with_inventions(
+            [("invented_reference", False)] * 3,
+            [("liability_as_piece", None), ("bad_picture", None)],
+            [("bad_picture", None), ("invented_liability", True)],
+            [("invented_reference", None)],
+            ok=4,
+        )
+    )
+    assert scores.invented_episodes == 3
+    assert scores.invention_moved_episodes == 1
+    assert scores.invention_unjudged_episodes == 1
+    assert scores.corrections["invented_reference"] == 4
 
 
 def test_bad_pictures_invalid_consequences_credits_and_clamps_are_counted_not_gated() -> None:
@@ -681,6 +724,39 @@ def test_bad_pictures_invalid_consequences_credits_and_clamps_are_counted_not_ga
     assert gate(scores, 5).status == "pass"
     # Gate 5's detail reports the stale ones beside the repairs.
     assert has_line(gate(scores, 5).detail, words=["stale_spent"], numbers=[2])
+
+
+# --- crossings the evals' own tables doubt, reported only -----------------------------------------
+
+
+def test_crossings_the_tables_doubt_are_counted_over_the_ok_calls_and_their_calls_named() -> None:
+    anchor = case("a")
+    # Daoud carries no iron, yet his Iron-Faith crosses the iron line and licenses its grave.
+    doubted = episode_data(
+        [
+            judged("seven-ropes-unseen-let-go", "daoud",
+                   fired=[liability("daoud", "daoud-iron-faith")]),
+            judged(),
+            judged(),
+        ]
+    )
+    records = [
+        call(anchor, (GRAVE, NONE, NONE), repeat=1, episode=doubted),
+        call(anchor, every(GOOD), repeat=2, episode=episode_data()),
+        call(anchor, "invalid", repeat=3),
+        call(anchor, (GRAVE, NONE, NONE), repeat=4, episode=doubted),
+    ]
+    scores = score_run(records, [anchor], encounters={"a": well_encounter()})
+    assert arm_of(scores).crossings == CrossingMeasures(
+        without_means=2, without_means_graves=2, before_the_ask=0, calls=("a r1", "a r4")
+    )
+    # Reported, gating nothing.
+    assert gate(scores, 5).status == "pass"
+
+
+def test_scored_without_the_encounters_the_crossings_are_not_measured() -> None:
+    anchor = case("a")
+    assert arm_of(score_run(repeats(anchor, every(GOOD)), [anchor])).crossings is None
 
 
 # --- gate 6, validity -----------------------------------------------------------------------------

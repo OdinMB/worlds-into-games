@@ -1,7 +1,8 @@
 ---
 id: ADR-0010
 title: A grave entry can need the ask met on its own turn, and a crossing of its line on an unmet turn is invented
-status: accepted
+status: superseded
+superseded-by: ADR-0013
 date: 2026-11-24
 deciders: ["claude-code (AI)"]
 context-repo: narrative-rogue

@@ -18,13 +18,14 @@ every fired cost left is one its member could have fired. Turn by turn, in order
   stands only on a turn whose recorded ask is met, or on an earlier turn when the last turn's ask
   is met and every later turn has its pick (the prompt moves an entry about how the encounter
   ends back to the latest turn left without one); one that is the price of the ask unmet at the
-  end stands only on a turn whose ask is unmet, with the last turn's unmet too. The 2026-11-24
-  15:33 luna-low run picked six such entries against its own recorded ask (ADR-0008). A grave
-  entry that needs the ask met on its own turn stands only there, with no exception: its crossing
-  needs what meeting the ask brings, and the 17:01 run's one grave swing invented that (ADR-0010).
+  end stands only on a turn whose ask is unmet, with the last turn's unmet too. The tag is an
+  authored fact about the entry, and the check holds the arbiter to its own recorded ask: the
+  2026-11-24 15:33 luna-low run picked six such entries against it (ADR-0008, ADR-0013).
 - The grave rule: a grave pick stands only when the same turn's fired costs hold one of its
-  target's that crosses the forbids. Otherwise it is dropped as `grave_without_cause`, and the
-  turn ends with none: the server never puts another entry in its place.
+  target's that the arbiter itself claims crosses the forbids. Otherwise it is dropped as
+  `grave_without_cause`, and the turn ends with none: the server never puts another entry in its
+  place. Whether a cost could cross, and with what, is the arbiter's judgement; the server holds
+  no table of it (ADR-0013).
 - The wound caps, as `wound_cap`: a bad wound is dropped past one new wound per member when two
   or more step forward (a lone member has no per-member cap), or past two for the crew. A grave
   wound is outside both caps and does not count toward the crew's.
@@ -207,16 +208,13 @@ def _against_the_ask(entry: ConsequenceEntry, ask: _AskRecord) -> str | None:
     """Why the recorded ask rules this entry out, or None if it does not: one that needs the ask
     met on a turn whose ask is unmet, unless the ask is met by the last turn and every later turn
     has its pick (the prompt's rule for an entry about how the encounter ends moves it back to the
-    latest turn left without one); a grave that needs the ask met on its own turn on any turn
-    whose ask is unmet; or the price of the ask unmet at the end on a turn, or with a last turn,
-    whose ask is met."""
+    latest turn left without one); or the price of the ask unmet at the end on a turn, or with a
+    last turn, whose ask is met."""
     match entry.ask:
         case "met" if ask.turn is not Ask.met and not (
             ask.final is Ask.met and ask.later_turns_picked
         ):
             return "it needs the ask met, and this turn's ask is unmet"
-        case "met-this-turn" if ask.turn is not Ask.met:
-            return "it needs the ask met on its own turn, and this turn's ask is unmet"
         case "unmet-at-end" if Ask.met in (ask.turn, ask.final):
             return "it is the price of the ask unmet at the end, and the ask is met"
         case _:

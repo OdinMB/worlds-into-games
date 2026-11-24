@@ -9,10 +9,10 @@ change is one `Correction`, whose `where` is a path into the episode as the mode
   from their hands; `crew` what any forward member carries, the challenge nothing), a target that
   is neither an actor nor a committed piece, a close-up or an item spent on the ask that is not a
   carried item, an assessed, acted or lit id that stands for no committed piece and a debrief
-  line for someone not forward are cleared or dropped; so is a fired cost's crossing of the
-  forbids when the cost acts through a thing no forward member carries, or when the line can be
-  crossed only once the ask is met and the turn records it unmet (`arbiter.cost_means`), which
-  the grave rule then reads.
+  line for someone not forward are cleared or dropped. A fired cost's crossing of the forbids is
+  the arbiter's own claim, which the grave rule reads; what a cost needs to cross, and when a
+  line can be crossed, are the arbiter's to judge, and the bake-off's to measure, never the
+  server's (ADR-0013).
 - `misplaced_id`, which gate 5 does not count: a real id in the wrong form or field. The
   challenge's id in its picture's form (`challenge.<id>`, `challenge.<id>.main`) as a beat's
   actor or target is replaced by the id itself; a forward member's own trait, scar or held wound,
@@ -49,6 +49,11 @@ consequence: `targets_for` leaves them out of what an `item-lost` may fall on
 
 Each entry the model sent gets one correction at most for what it names as a piece.
 
+Each invention (`invented_reference`, `invented_liability`) carries whether its drop changed what
+the encounter gave or took, judged by putting the dropped fired cost or spent item back and asking
+the consequence rules again (`arbiter.dropped_effect`, ADR-0014); a drop the outcome never reads
+changed nothing.
+
 The picks are clamped last, by `arbiter.consequences`, whose corrections follow enforce's. Two
 shapes cannot be repaired and raise `EpisodeRejected`: other than 3 turns, judged or narrated,
 and a turn left without beats.
@@ -59,11 +64,15 @@ from dataclasses import dataclass
 
 from narrative_rogue.arbiter.consequences import clamp_consequences
 from narrative_rogue.arbiter.corrections import Correction, CorrectionKind
-from narrative_rogue.arbiter.cost_means import crossing_needs_the_ask, missing_means
+from narrative_rogue.arbiter.dropped_effect import (
+    PutBack,
+    fired_put_back,
+    spent_put_back,
+    with_effects,
+)
 from narrative_rogue.arbiter.encounter import ALL_TURNS, SPENT, Encounter
 from narrative_rogue.arbiter.episode import (
     Aftermath,
-    Ask,
     Beat,
     Episode,
     FiredLiability,
@@ -105,7 +114,8 @@ class EnforcedEpisode:
 
 def enforce(episode: Episode, encounter: Encounter) -> EnforcedEpisode:
     """The episode repaired for `encounter` and clamped by the consequence rules, or
-    `EpisodeRejected`."""
+    `EpisodeRejected`. Each invention dropped carries whether its drop changed the outcome
+    (`arbiter.dropped_effect`)."""
     _require_every_turn(episode)
     log = _Log()
     judgement = _judgement(episode.judgement, encounter, log)
@@ -118,14 +128,23 @@ def enforce(episode: Episode, encounter: Encounter) -> EnforcedEpisode:
         aftermath=_aftermath(episode.aftermath, encounter, log),
     )
     clamped, clamps = clamp_consequences(repaired if log.corrections else episode, encounter)
-    return EnforcedEpisode(clamped, (*log.corrections, *clamps))
+    corrections = with_effects(log.corrections, log.put_backs, repaired, encounter)
+    return EnforcedEpisode(clamped, (*corrections, *clamps))
 
 
 class _Log:
+    """The corrections in the order made, and, for each detail dropped that the outcome reads,
+    what puts it back (by the correction's position), so its effect can be judged."""
+
     def __init__(self) -> None:
         self.corrections: list[Correction] = []
+        self.put_backs: dict[int, PutBack] = {}
 
-    def add(self, kind: CorrectionKind, where: str, detail: str) -> None:
+    def add(
+        self, kind: CorrectionKind, where: str, detail: str, put_back: PutBack | None = None
+    ) -> None:
+        if put_back is not None:
+            self.put_backs[len(self.corrections)] = put_back
         self.corrections.append(Correction(kind, where, detail))
 
     def credited(self, credits: Sequence[Credit]) -> list[str | None]:
@@ -154,15 +173,18 @@ def _kept[T](
     kind: CorrectionKind,
     problem: Callable[[T], str | None],
     log: _Log,
+    put_back: Callable[[T], PutBack] | None = None,
 ) -> _Indexed[T]:
-    """The entries `problem` finds nothing wrong with; each other one is dropped and recorded."""
+    """The entries `problem` finds nothing wrong with; each other one is dropped and recorded,
+    with what puts it back when the outcome reads it (`put_back`)."""
     kept: _Indexed[T] = []
     for position, entry in entries:
         reason = problem(entry)
         if reason is None:
             kept.append((position, entry))
         else:
-            log.add(kind, f"{path}[{position}]", f"dropped: {reason}")
+            restore = put_back(entry) if put_back is not None else None
+            log.add(kind, f"{path}[{position}]", f"dropped: {reason}", restore)
     return kept
 
 
@@ -252,6 +274,7 @@ def _spent_on_ask(spent: Sequence[str], encounter: Encounter, log: _Log) -> tupl
         if item in encounter.carried_item_ids
         else f"{item!r} is not a carried item",
         log,
+        put_back=spent_put_back,
     )
     return _values(_first_of_each(carried, lambda item: item, path, "is spent already", log))
 
@@ -274,54 +297,17 @@ def _turn_judgement(
         "invented_liability",
         lambda liability: _liability_problem(liability, encounter),
         log,
+        put_back=lambda liability: fired_put_back(index, liability),
     )
     consequence, target = _pick(turn, path, encounter, spent_on_ask, log)
     return turn.model_copy(
         update={
             "acted": tuple(piece for piece in acted if piece is not None),
-            "fired": _with_means(fired, f"{path}.fired", encounter, turn.ask, log),
+            "fired": _values(fired),
             "consequence": consequence,
             "target": target,
         }
     )
-
-
-def _with_means(
-    fired: _Indexed[FiredLiability], path: str, encounter: Encounter, ask: Ask, log: _Log
-) -> tuple[FiredLiability, ...]:
-    """The fired costs, each crossing of the forbids cleared where its cost acts through a thing
-    no forward member carries, or where the line can be crossed only once the ask is met and this
-    turn's ask is unmet (`arbiter.cost_means`): that crossing went through an invented thing."""
-    unopened = ask is not Ask.met and crossing_needs_the_ask(encounter)
-    checked: list[FiredLiability] = []
-    for position, liability in fired:
-        problem = _crossing_problem(liability, encounter, unopened)
-        if problem is not None:
-            log.add("invented_reference", f"{path}[{position}].crosses_forbids", problem)
-            liability = liability.model_copy(update={"crosses_forbids": False})
-        checked.append(liability)
-    return tuple(checked)
-
-
-def _crossing_problem(
-    liability: FiredLiability, encounter: Encounter, unopened: bool
-) -> str | None:
-    """Why this fired cost could not have crossed the forbids, or None if it could, or it does
-    not claim to."""
-    if not liability.crosses_forbids:
-        return None
-    missing = missing_means(liability.member, liability.source, encounter)
-    if missing:
-        return (
-            f"cleared: {liability.source!r} acts only through {' or '.join(missing)}, and no "
-            f"forward member carries one"
-        )
-    if unopened:
-        return (
-            "cleared: the forbidden line can be crossed only once the ask is met, and this "
-            "turn's ask is unmet"
-        )
-    return None
 
 
 def _with_real_sources(

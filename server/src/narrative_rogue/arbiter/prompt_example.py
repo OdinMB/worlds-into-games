@@ -17,8 +17,8 @@ there, with water a forward member carries, and met in every turn after; that wa
 the ask, so it leaves the loadout without being a bad consequence; the asks variant's good entry
 picked on the turn the ask is met, on the caravan, its target null, and told in its turn's story
 as the cairn speaks of the road; a decisive piece lit where it acts and shown in close-up; Spent
-as slow and clumsy, never asleep, firing in each turn its member acts in, without crossing the
-forbids, while the traits this scene does not touch stay quiet; the bad wound picked on the turn
+as slow and clumsy, never asleep, judged to show in each turn its member acts in, without crossing
+the forbids, while the traits this scene does not touch stay quiet; the bad wound picked on the turn
 the member whose Spent earned it falls against the stones; a turn that ends with none, the crew
 acting through a custom, its story telling no entry's outcome; a reveal vignette in turn 3; and a
 false rumour no committed piece can act on (nobody forward carries a stone of their own). Keep it

@@ -211,49 +211,15 @@ def test_a_pick_that_needs_the_ask_stands_only_when_the_recorded_ask_agrees(
     assert corrections == ([] if stands else [("invalid_consequence", at(index))])
 
 
-def needing_the_ask_met_on_its_turn(encounter: Encounter) -> Encounter:
-    """The encounter with its grave entry `TAKEN` earned only on a turn whose ask is met."""
-    forbids = encounter.forbids
-    entries = tuple(
-        entry.model_copy(update={"ask": "met-this-turn"}) if entry.id == TAKEN else entry
-        for entry in forbids.consequences
-    )
-    return encounter.model_copy(
-        update={"forbids": forbids.model_copy(update={"consequences": entries})}
-    )
-
-
-GRAVE_NEEDS_THE_ASK = needing_the_ask_met_on_its_turn(PAIR)
-
-
-def crossing_turn(ask: str) -> dict[str, Any]:
-    """Idris's crossing and the grave pick it licenses, on a turn whose ask is `ask`."""
-    return judged(TAKEN, "idris", fired=crossing("idris"), ask=ask)
-
-
-@pytest.mark.parametrize(
-    ("turns", "stands"),
-    [
-        pytest.param(
-            [judged(ask="met"), crossing_turn("met"), judged(ask="met")], True,
-            id="on-a-turn-whose-ask-is-met",
-        ),
-        pytest.param([judged(), crossing_turn("unmet"), judged()], False, id="ask-never-met"),
-        # The moved-back exception a good that needs the ask met has is not this entry's: its
-        # crossing needs what the ask's meeting brings, on its own turn.
-        pytest.param(
-            [judged(), crossing_turn("unmet"), judged(LULLED, "idris", ask="met")], False,
-            id="before-a-picked-last-turn-whose-ask-is-met",
-        ),
-    ],
-)
-def test_a_grave_pick_that_needs_the_ask_met_stands_only_on_a_turn_whose_ask_is_met(
-    turns: list[dict[str, Any]], stands: bool
-) -> None:
-    result, corrections, episode = clamped(GRAVE_NEEDS_THE_ASK, *turns)
-    assert result[1] == ((TAKEN, "idris") if stands else (None, None))
-    assert corrections == ([] if stands else [("invalid_consequence", at(1))])
-    assert members_lost(GRAVE_NEEDS_THE_ASK, episode) == (("idris",) if stands else ())
+@pytest.mark.parametrize("ask", ["met", "unmet"])
+def test_a_grave_pick_reads_only_its_crossing_never_where_the_ask_stands(ask: str) -> None:
+    # When a line can be crossed is the arbiter's to judge from the facts; the grave rule bounds
+    # the outcome by the arbiter's own claim alone (ADR-0013).
+    turns = [judged(ask=ask), judged(TAKEN, "idris", fired=crossing("idris"), ask=ask), judged()]
+    result, corrections, episode = clamped(ASKING, *turns)
+    assert result[1] == (TAKEN, "idris")
+    assert corrections == []
+    assert members_lost(ASKING, episode) == ("idris",)
 
 
 def test_a_grave_lost_takes_a_member_without_a_wound_to_lost() -> None:

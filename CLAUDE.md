@@ -54,6 +54,10 @@ run, paid runs, scoring): `.context/development.md`.
   prompts, episode schema, validation, consequence caps), `content/` (loading the fixed YAML game
   content), `evals/` (the judging harness).
 - The server, not the arbiter, enforces the consequence caps and decides who is lost.
+- The game holds no table of what a weakness needs or can cross: a server check only bounds
+  outcomes, never decides one, and each such guardrail is also stated in `arbiter/prompt.py`.
+  Tables that measure the arbiter live in `evals/` (`concept/decisions.md`, "A narrative rogue,
+  not a rules engine"; ADR-0013).
 - Logging is Loguru with `{}` placeholders (`.context/python-logging.md`).
 
 ## Deeper context

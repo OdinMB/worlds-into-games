@@ -127,9 +127,6 @@ def _dangling_references(entry: Entry, by_id: Mapping[str, Entry]) -> Iterator[P
             yield from _card_out_of_reach(entry, card, by_id)
         case ConsequenceEntry(item=str(item)):
             yield from _not_an_item(entry, item, by_id)
-        case Trait(cost_needs=needs):
-            for index, item in enumerate(needs):
-                yield from _not_an_item(entry, item, by_id, ("cost_needs", index))
         case _:
             return
 
@@ -191,17 +188,12 @@ def _challenge_of(entry: Entry, by_id: Mapping[str, Entry]) -> str | None:
     return entry.owner
 
 
-def _not_an_item(
-    entry: Entry,
-    item: str,
-    by_id: Mapping[str, Entry],
-    where: tuple[str | int, ...] = ("item",),
-) -> Iterator[Problem]:
-    """A problem at `where` inside the entry unless `item` is an item's id."""
+def _not_an_item(entry: Entry, item: str, by_id: Mapping[str, Entry]) -> Iterator[Problem]:
+    """A problem at the entry's `item` unless `item` is an item's id."""
     found = by_id.get(item)
     if found is not None and isinstance(found.piece, Item):
         return
-    yield Problem(entry.file, extend_path(entry.path, *where), f"{item!r} is not an item")
+    yield Problem(entry.file, extend_path(entry.path, "item"), f"{item!r} is not an item")
 
 
 def _ties_to_nobody(

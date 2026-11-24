@@ -13,15 +13,16 @@ rule, so a rule retuned there reaches the fake too:
 - the target is one `Encounter.targets_for` allows; a caravan entry takes none;
 - the server's `PickStanding`, kept with the fake's own earlier picks, refuses nothing: once per
   encounter and the wound caps;
-- the fake's own: a grave entry needs a target with a cost that can cross the forbids, one that
-  needs no thing or has it carried (`arbiter.cost_means`), which the fake writes as crossing in
-  the same turn (`crossing_costs`), so the server's grave rule keeps it;
+- the fake's own: a grave entry needs a target with a cost that may fire now, which the fake
+  writes as crossing in the same turn, so the server's grave rule keeps it; and, as a fair judge
+  by the eval's own tables (`evals.crossings`), a cost that crosses with the thing it acts
+  through carried forward, and at a line only the met ask opens, the ask the fake plans already
+  met (the grave itself meets nothing), so a dry run holds no crossing the tables doubt;
 - the fake's own, for the ask (`ConsequenceEntry.ask`): it plans the ask met from the first turn
   that keeps a good, unless the price of the ask unmet at the end was kept before; so an entry
-  that needs the ask met is legal unless that price was kept, a grave that needs it met on its
-  own turn only once an earlier good met it (the grave itself meets nothing), and the price only
-  while the ask is not met. The server checks the turns' recorded ask, which the fake writes from
-  this plan (`ask_met_after`).
+  that needs the ask met is legal unless that price was kept, and the price only while the ask is
+  not met. The server checks the turns' recorded ask, which the fake writes from this plan
+  (`ask_met_after`).
 
 The ledger also says which costs may fire for a member now: their liability sources, without
 `spent` once a kept `rest` made them fresh (`PickStanding.rested_in`).
@@ -32,9 +33,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from narrative_rogue.arbiter.consequences import PickStanding
-from narrative_rogue.arbiter.cost_means import missing_means
 from narrative_rogue.arbiter.encounter import SPENT, Encounter
 from narrative_rogue.content.models import ConsequenceEntry
+from narrative_rogue.evals.crossings import lacks_means, line_needs_the_ask
 from narrative_rogue.evals.picks import KIND_ORDER, PickKind, TurnExpectation
 
 __all__ = ["FakePick", "PickLedger"]
@@ -105,10 +106,10 @@ class PickLedger:
         return tuple(sorted(sources))
 
     def crossing_costs(self, member: str) -> tuple[str, ...]:
-        """The costs that may fire for a forward member now and cross the forbids, sorted: those
-        that need no thing, or have one carried."""
+        """The costs that may fire for a forward member now and that the eval's tables would let
+        cross the forbids, sorted: those with the thing they act through carried forward."""
         return tuple(
-            cost for cost in self.costs(member) if not missing_means(member, cost, self._encounter)
+            cost for cost in self.costs(member) if not lacks_means(cost, self._encounter)
         )
 
     def ask_met_after(self, pick: FakePick | None) -> bool:
@@ -128,13 +129,10 @@ class PickLedger:
 
     def _ask_allows(self, entry: ConsequenceEntry) -> bool:
         """Whether the ask the fake plans lets this entry stand: one that needs the ask met
-        unless the price of it unmet was kept, a grave that needs it met on its own turn only once
-        it is met, that price only while the ask is not met."""
+        unless the price of it unmet was kept, that price only while the ask is not met."""
         match entry.ask:
             case "met":
                 return not self._unmet_price_kept
-            case "met-this-turn":
-                return self._ask_met
             case "unmet-at-end":
                 return not self._ask_met
             case _:
@@ -148,8 +146,11 @@ class PickLedger:
         return [entry] if entry is not None else []
 
     def _can_cause(self, entry: ConsequenceEntry, target: str | None) -> bool:
-        """Whether the fake can give this pick the cause the grave rule needs: any pick but a grave
-        one, or a grave one on a target with a cost that can fire across the forbids."""
-        return entry.severity != "grave" or (
-            target is not None and bool(self.crossing_costs(target))
-        )
+        """Whether the fake can give this pick the cause the grave rule needs, as a fair judge:
+        any pick but a grave one, or a grave one on a target with a cost that may cross the
+        forbids now (`crossing_costs`), at a line only the met ask opens once the ask is met."""
+        if entry.severity != "grave":
+            return True
+        if line_needs_the_ask(self._encounter) and not self._ask_met:
+            return False
+        return target is not None and bool(self.crossing_costs(target))
