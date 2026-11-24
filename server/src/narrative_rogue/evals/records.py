@@ -78,6 +78,8 @@ class CallRecord(MeasuredCall):
     episode: JsonObject | None = None
     corrections: tuple[CorrectionRecord, ...] = ()
     members_lost: tuple[str, ...] = ()
+    # Defaulted: run folders written before items leaving the loadout were recorded lack it.
+    items_gone: tuple[str, ...] = ()
     latency: Latency | None = None
 
 
@@ -99,6 +101,7 @@ def record_of(
                 for c in outcome.corrections
             ),
             members_lost=outcome.members_lost,
+            items_gone=outcome.items_gone,
             **_measured(outcome.usage, outcome.timing),
         )
     if isinstance(outcome, ArbiterFailure):

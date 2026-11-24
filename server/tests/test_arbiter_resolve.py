@@ -14,7 +14,7 @@ from langchain_core.outputs import ChatResult
 from langchain_openai import ChatOpenAI
 
 from narrative_rogue.arbiter import ArbiterFailure, resolve_encounter
-from narrative_rogue.arbiter.episode import Grade, first_beat_offset
+from narrative_rogue.arbiter.episode import Episode, Grade, first_beat_offset
 from narrative_rogue.arbiter.harm import members_lost
 from narrative_rogue.arbiter.prompt import SYSTEM_PROMPT, render_encounter
 from narrative_rogue.arbiter.resolve import ARBITER_MAX_OUTPUT_TOKENS, estimated_first_beat
@@ -28,7 +28,7 @@ from narrative_rogue.engine.cost import (
 from narrative_rogue.engine.streaming import StreamTimer
 from narrative_rogue.evals.cost import estimate_tokens
 from narrative_rogue.evals.fake_model import FAKE_MODEL_NAME, FakeArbiterChatModel, Fault
-from tests.arbiter_support import dune_encounter, make_episode
+from tests.arbiter_support import dune_encounter, item_lost, judged, make_episode
 
 PAIR = dune_encounter()
 FAKE_PRICES = {"input": 1.0, "cache_read": 0.1, "cache_write": 1.25, "output": 4.0}
@@ -85,6 +85,32 @@ async def test_harm_over_budget_is_clamped_and_who_is_lost_follows_the_clamped_e
     assert "harm_over_budget" in {correction.kind for correction in resolution.corrections}
     assert members_lost(encounter, resolution.raw_episode) == ("hasna",)
     assert resolution.members_lost == ()
+
+
+class ScriptedArbiter(FakeArbiterChatModel):
+    """The fake arbiter answering with one given episode."""
+
+    episode: Episode
+
+    def _episode_json(self) -> str:
+        return self.episode.model_dump_json()
+
+
+async def test_what_leaves_the_loadout_follows_the_clamped_episode() -> None:
+    # A loss in a success turn, which the server cuts; a loss in a mixed turn, which it keeps;
+    # and an item spent on the ask, which is no harm.
+    episode = make_episode(
+        [
+            judged("success", item_lost("idris", "blue-bead")),
+            judged("mixed", item_lost("tariq", "salt-cake")),
+            judged("mixed"),
+        ],
+        spent=["iron-needle"],
+    )
+    model = ScriptedArbiter(encounter=PAIR, band=(Grade.mixed, Grade.mixed), episode=episode)
+    resolution = await resolve_encounter(PAIR, chat_model=model)
+    assert [correction.kind for correction in resolution.corrections] == ["harm_over_budget"]
+    assert resolution.items_gone == ("iron-needle", "salt-cake")
 
 
 async def test_a_cost_tracker_around_the_call_still_sees_its_usage() -> None:

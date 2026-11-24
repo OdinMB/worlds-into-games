@@ -7,7 +7,8 @@ future API caller, which calls again with `backup=True`; bake-off arms never fal
 It owns the call's measurement: its own `tracked_calls` around the call (whose entries also reach
 any tracking already running), a `StreamTimer` for the first token, the first visible text and
 the estimated first beat, and the call's wall-clock total. The parsed episode then goes through
-`enforce` (references, shape, harm) and `members_lost`.
+`enforce` (references, shape, harm), and the enforced one through `members_lost` and
+`items_gone`.
 
 A refusal, an unreadable or truncated reply and an unrepairable episode are raised as
 `ArbiterFailure`, which carries the call's usage and timing, so a failed call's spend still
@@ -26,6 +27,7 @@ from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce
 from narrative_rogue.arbiter.episode import Episode, first_beat_offset
 from narrative_rogue.arbiter.harm import members_lost
+from narrative_rogue.arbiter.inventory import items_gone
 from narrative_rogue.arbiter.prompt import SYSTEM_PROMPT, render_encounter
 from narrative_rogue.engine.cost import LLMUsage, tracked_calls
 from narrative_rogue.engine.llm import (
@@ -73,12 +75,14 @@ class Timing:
 @dataclass(frozen=True)
 class Resolution:
     """One resolved encounter: the episode as parsed and as the game may show it, every change
-    made between the two, who is Lost, and the call's usage and timing."""
+    made between the two, who is Lost, which carried items leave the loadout, and the call's
+    usage and timing."""
 
     raw_episode: Episode
     episode: Episode
     corrections: tuple[Correction, ...]
     members_lost: tuple[str, ...]
+    items_gone: tuple[str, ...]
     # None only when the model reported no usage; its cost is then unknown, not zero.
     usage: LLMUsage | None
     timing: Timing
@@ -162,6 +166,7 @@ async def resolve_encounter(
         episode=enforced.episode,
         corrections=enforced.corrections,
         members_lost=members_lost(encounter, enforced.episode),
+        items_gone=items_gone(encounter, enforced.episode),
         usage=usage,
         timing=timing,
     )
@@ -244,13 +249,14 @@ def _log_resolution(resolution: Resolution, encounter: Encounter) -> None:
         logger.warning("Arbiter call on {} reported no usage; its cost is unknown",
                        encounter.challenge.id)
     logger.info(
-        "Arbiter [{}] {}: {}, {} correction(s), lost {}, ${:.6f}; first token {}, first text {}, "
-        "first beat {}, total {}",
+        "Arbiter [{}] {}: {}, {} correction(s), lost {}, items gone {}, ${:.6f}; first token {}, "
+        "first text {}, first beat {}, total {}",
         usage.model if usage else "unknown model",
         encounter.challenge.id,
         resolution.episode.judgement.grade,
         len(resolution.corrections),
         list(resolution.members_lost),
+        list(resolution.items_gone),
         resolution.cost_usd,
         _seconds(timing.first_token_s),
         _seconds(timing.first_text_s),

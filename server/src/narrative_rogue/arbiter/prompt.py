@@ -287,9 +287,8 @@ back row's gear are out of reach: there is no other water, salt, food, rope or t
 - A cost fires every time the scene, as the encounter gives it, plainly touches it. A gift helps \
 when the scene gives it reason to. A held wound and Spent are costs only.
 - What a committed piece gives or uses up to meet the ask, judged by the ask's why (a gift, a \
-toll, salt on credit), is no price and is never written as a consequence. A price is a wound, an \
-item lost any other way, or a fired cost that delayed or hindered meeting the ask; a fired cost \
-that changes nothing is no price.
+toll, salt on credit), is no price. A price is a wound, an item lost any other way, or a fired \
+cost that delayed or hindered meeting the ask; a fired cost that changes nothing is no price.
 - A piece used in a way nobody anticipated works when it makes sense in this scene.
 - A piece helps because of what it is and what it does here, never because its words echo the \
 challenge's words.
@@ -343,7 +342,9 @@ The game applies the stakes and what success gives from your grade; never hand t
 One harm step is one wound card laid on a forward member or one item a forward member carries \
 lost. Each consequence names a kind from the consequence list, a forward member, and either a \
 wound card from the list or an item that member carries. The server cuts any harm over the \
-limits in the rules, so harm you write past them never happens.
+limits in the rules, so harm you write past them never happens. An item handed over or used up \
+to meet the ask is spent, not lost: it goes in judgement.spent_on_ask, never in a consequence, \
+and leaves the loadout without costing a harm step.
 </harm>
 
 <ids_and_pictures>

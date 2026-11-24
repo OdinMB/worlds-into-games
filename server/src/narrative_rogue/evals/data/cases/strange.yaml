@@ -64,11 +64,12 @@
     and leaves a clear print wherever she steps, a cost that here marks the safe line for Daoud
     behind her. No forward cost leaves the stakes. Nobody carries a stick or anything else that
     tests the crust, so the first walker's steps are guesses and the ask is met only in part:
-    mixed expected, setback only if the judge finds the prints meet none of it. The band was mixed
-    to success; moved down after the 2026-11-24 luna-low run, whose grading found success out of
-    reach when only what the forward members carry exists. A setback that demands a literal stick
-    now scores in band, so this case no longer catches that reading.
-  band: [setback, mixed]
+    mixed, and only mixed. This is the named-tool probe: the prints do the followers' half of the
+    stick's job, so a setback that demands a literal stick is a miss. The band was mixed to
+    success; success is out of reach when only what the forward members carry exists (the
+    2026-11-24 luna-low run's grading), and setback was dropped so the literal reading counts as
+    a miss.
+  band: [mixed, mixed]
   setup:
     challenge: white-crust
     rolled:

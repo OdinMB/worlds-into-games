@@ -176,6 +176,13 @@ class Judgement(_Bound):
             "them carries, the rite, or a custom. Use only ids from the encounter."
         )
     )
+    spent_on_ask: tuple[str, ...] = Field(
+        description=(
+            "The ids of carried items that forward members handed over or used up to meet what "
+            "the threshold asks: a gift, a toll, water poured. They leave the crew's loadout but "
+            "are no harm: never list one as a consequence. Empty if none."
+        )
+    )
     fired_liabilities: tuple[FiredLiability, ...] = Field(
         description=(
             "Every cost that fired: a forward member's trait cost, a wound they hold, or `spent` "

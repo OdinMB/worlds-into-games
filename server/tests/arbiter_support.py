@@ -174,13 +174,15 @@ def episode_data(
     *,
     grade: str = "mixed",
     liabilities: Sequence[dict[str, Any]] = (),
+    spent: Sequence[str] = (),
 ) -> EpisodeData:
-    """An episode with the given judged turns (three mixed turns without harm by default) and
-    one plain beat per narrated turn."""
+    """An episode with the given judged turns (three mixed turns without harm by default), the
+    items `spent` on the ask (none by default) and one plain beat per narrated turn."""
     judged_turns = list(turns) or [judged("mixed"), judged("mixed"), judged("mixed")]
     return {
         "judgement": {
             "pieces": [{"piece": "blue-bead", "effect": "helps", "reason": "It was offered."}],
+            "spent_on_ask": list(spent),
             "fired_liabilities": list(liabilities),
             "turns": judged_turns,
             "grade": grade,
@@ -203,5 +205,8 @@ def make_episode(
     *,
     grade: str = "mixed",
     liabilities: Sequence[dict[str, Any]] = (),
+    spent: Sequence[str] = (),
 ) -> Episode:
-    return Episode.model_validate(episode_data(turns, grade=grade, liabilities=liabilities))
+    return Episode.model_validate(
+        episode_data(turns, grade=grade, liabilities=liabilities, spent=spent)
+    )

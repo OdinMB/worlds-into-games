@@ -20,7 +20,7 @@ CALL_LINE: dict[str, Any] = {
     "raw_episode": {"judgement": {"grade": "triumph"}},
     "episode": {"judgement": {"grade": "success"}},
     "corrections": [{"kind": "bad_picture", "where": "turn 1", "detail": "unknown picture"}],
-    "members_lost": ["ex-bilal"],
+    "members_lost": ["ex-bilal"], "items_gone": ["ex-water-skin"],
     "tokens": {"input": 5000, "cache_read": 1000, "cache_write": 0, "output": 2100,
                "reasoning": 400},
     "cost_usd": 0.0016,
@@ -67,6 +67,15 @@ def test_a_call_line_written_before_first_text_was_timed_still_reads(tmp_path: P
     assert record.latency is not None
     assert record.latency.first_text_s is None
     assert record.latency.first_beat_s == 2.5
+
+
+def test_a_call_line_written_before_items_gone_was_recorded_still_reads(tmp_path: Path) -> None:
+    path = tmp_path / "calls.jsonl"
+    older = {key: value for key, value in CALL_LINE.items() if key != "items_gone"}
+    path.write_text(json.dumps(older) + "\n", encoding="utf-8")
+    (record,) = read_records(path, CallRecord)
+    assert record.items_gone == ()
+    assert record.members_lost == ("ex-bilal",)
 
 
 def test_a_line_that_is_no_record_is_named_by_its_number(tmp_path: Path) -> None:

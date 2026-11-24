@@ -9,7 +9,7 @@ import pytest
 from narrative_rogue.arbiter.corrections import Correction
 from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce
-from narrative_rogue.arbiter.episode import Beat, Episode
+from narrative_rogue.arbiter.episode import Beat, Episode, Grade
 from tests.arbiter_support import (
     EpisodeData,
     assemble,
@@ -21,6 +21,7 @@ from tests.arbiter_support import (
     item_lost,
     judged,
     liability,
+    make_episode,
     wound,
 )
 
@@ -348,6 +349,66 @@ def test_an_invalid_consequence_is_removed_before_harm_is_counted() -> None:
     assert corrections == [
         ("invalid_consequence", f"judgement.turns[1].consequences[{index}]") for index in range(6)
     ]
+
+
+# --- items spent on the ask -----------------------------------------------------------------------
+
+
+def test_a_spent_item_no_forward_member_carries_is_dropped_and_a_second_naming_trimmed() -> None:
+    spent = [
+        "salt-cake",
+        "gourd-of-water",  # in the content, but carried by nobody
+        "blue-bead",
+        "salt-cake",  # named a second time
+        "idris",  # a forward member, not an item
+        "blue-bead",
+        "gourd-of-water",  # invented again: dropped as invented, not trimmed
+    ]
+    result = enforce(make_episode(spent=spent), PAIR)
+    # The order sent is kept, not the loadout's.
+    assert result.episode.judgement.spent_on_ask == ("salt-cake", "blue-bead")
+    assert found(result.corrections) == [
+        ("invented_reference", "judgement.spent_on_ask[1]"),
+        ("invented_reference", "judgement.spent_on_ask[4]"),
+        ("invented_reference", "judgement.spent_on_ask[6]"),
+        ("shape", "judgement.spent_on_ask[3]"),
+        ("shape", "judgement.spent_on_ask[5]"),
+    ]
+
+
+def test_an_item_carried_by_someone_who_stayed_back_cannot_be_spent() -> None:
+    # Tariq stays in the back row, so his salt cake is not in the loadout.
+    result = enforce(make_episode(spent=["blue-bead", "salt-cake"]), dune_encounter("idris"))
+    assert result.episode.judgement.spent_on_ask == ("blue-bead",)
+    assert found(result.corrections) == [("invented_reference", "judgement.spent_on_ask[1]")]
+
+
+def test_items_spent_on_the_ask_are_no_harm_and_leave_a_success_as_it_was() -> None:
+    # Every carried item spent, more than even a setback's budget, in turns that allow no harm.
+    episode = make_episode(
+        [judged("success"), judged("success"), judged("success")],
+        grade="success",
+        spent=["blue-bead", "iron-needle", "salt-cake"],
+    )
+    result = enforce(episode, PAIR)
+    assert result.corrections == ()
+    assert result.episode == episode
+    assert result.episode.judgement.grade is Grade.success
+
+
+def test_an_item_spent_on_the_ask_and_also_lost_as_harm_takes_no_harm_step() -> None:
+    # The salt cake is spent, so its loss is no harm; the mixed turn's one step goes to the wound.
+    lost, hurt = item_lost("tariq", "salt-cake"), wound("idris", "cracked-hands")
+    episode = make_episode(
+        [judged("mixed"), judged("mixed", lost, hurt), judged("mixed")], spent=["salt-cake"]
+    )
+    result = enforce(episode, PAIR)
+    kept = result.episode.judgement.turns[1].consequences
+    assert [(c.kind, c.card_or_item) for c in kept] == [("wound", "cracked-hands")]
+    assert found(result.corrections) == [
+        ("invalid_consequence", "judgement.turns[1].consequences[0]")
+    ]
+    assert result.episode.judgement.spent_on_ask == ("salt-cake",)
 
 
 # --- pictures -------------------------------------------------------------------------------------

@@ -6,22 +6,26 @@ change is one `Correction`, whose `where` is a path into the episode as the mode
 - `invented_reference`: a beat whose actor is not a forward member, the challenge or `crew` is
   dropped; an item the actor cannot use (a member uses what they carry, `crew` what any forward
   member carries, the challenge nothing), a target that is neither an actor nor a committed
-  piece, a close-up that is not a carried item, an assessed or lit id that stands for no
-  committed piece and a debrief line for someone not forward are cleared or dropped.
+  piece, a close-up or an item spent on the ask that is not a carried item, an assessed or lit
+  id that stands for no committed piece and a debrief line for someone not forward are cleared
+  or dropped.
 - `liability_as_piece`, which gate 5 does not count: a forward member's own trait, scar or held
   wound card assessed or lit as a piece is credited to that member, or dropped when several
   forward members hold it; a credited entry for a piece that keeps another entry is merged into
   that one (`arbiter.piece_credit`).
 - `invented_liability`: a fired liability whose member is not forward or lacks the source.
 - `invalid_consequence`: a consequence whose kind or wound card is not the encounter's, whose
-  member is not forward, or whose item that member does not carry.
+  member is not forward, or whose item that member does not carry or spent on the ask.
 - `bad_picture`: a picture off the menu or outside its turns falls back to the actor's portrait
   for a member, else to the main plate (the challenge, `crew`, the aftermath); a fallback
   already on the page is not shown twice.
 - `shape`: beats beyond 5 a turn (counted after dropping), pictures beyond 2 a page, deciding
-  lines beyond 3, a member's second debrief line and a piece named directly a second time (an
-  assessment keeps its first decisive entry, a page its first light) are trimmed; a page without
-  a picture gets the fallback.
+  lines beyond 3, a member's second debrief line, an item spent on the ask a second time and a
+  piece named directly a second time (an assessment keeps its first decisive entry, a page its
+  first light) are trimmed; a page without a picture gets the fallback.
+
+Items spent on the ask keep the order sent. They leave the loadout but are no harm, so `harm`
+never counts them (`arbiter.inventory`).
 
 Each entry the model sent gets one correction at most for what it names as a piece.
 
@@ -39,7 +43,6 @@ from narrative_rogue.arbiter.episode import (
     Aftermath,
     Beat,
     Consequence,
-    DebriefLine,
     Episode,
     FiredLiability,
     Judgement,
@@ -137,6 +140,22 @@ def _within[T](entries: _Indexed[T], limit: int, path: str, what: str, log: _Log
     return entries[:limit]
 
 
+def _first_of_each[T](
+    entries: _Indexed[T], key: Callable[[T], str], path: str, again: str, log: _Log
+) -> _Indexed[T]:
+    """Each key's first entry (shape); a later one is trimmed and recorded as `again`."""
+    seen: set[str] = set()
+    first: _Indexed[T] = []
+    for position, entry in entries:
+        named = key(entry)
+        if named in seen:
+            log.add("shape", f"{path}[{position}]", f"trimmed: {named!r} {again}")
+            continue
+        seen.add(named)
+        first.append((position, entry))
+    return first
+
+
 # --- what cannot be repaired ----------------------------------------------------------------------
 
 
@@ -154,6 +173,7 @@ def _require_every_turn(episode: Episode) -> None:
 
 def _judgement(judgement: Judgement, encounter: Encounter, log: _Log) -> Judgement:
     pieces = _assessments(judgement.pieces, encounter, log)
+    spent = _spent_on_ask(judgement.spent_on_ask, encounter, log)
     liabilities = _kept(
         _indexed(judgement.fired_liabilities),
         "judgement.fired_liabilities",
@@ -162,7 +182,8 @@ def _judgement(judgement: Judgement, encounter: Encounter, log: _Log) -> Judgeme
         log,
     )
     turns = tuple(
-        _turn_judgement(turn, index, encounter, log) for index, turn in enumerate(judgement.turns)
+        _turn_judgement(turn, index, encounter, frozenset(spent), log)
+        for index, turn in enumerate(judgement.turns)
     )
     deciding = _within(
         _indexed(judgement.deciding),
@@ -174,6 +195,7 @@ def _judgement(judgement: Judgement, encounter: Encounter, log: _Log) -> Judgeme
     return judgement.model_copy(
         update={
             "pieces": pieces,
+            "spent_on_ask": spent,
             "fired_liabilities": _values(liabilities),
             "turns": turns,
             "deciding": _values(deciding),
@@ -194,14 +216,29 @@ def _assessments(
     )
 
 
+def _spent_on_ask(spent: Sequence[str], encounter: Encounter, log: _Log) -> tuple[str, ...]:
+    """The carried items spent on the ask, each once, in the order sent."""
+    path = "judgement.spent_on_ask"
+    carried = _kept(
+        _indexed(spent),
+        path,
+        "invented_reference",
+        lambda item: None
+        if item in encounter.carried_item_ids
+        else f"{item!r} is not a carried item",
+        log,
+    )
+    return _values(_first_of_each(carried, lambda item: item, path, "is spent already", log))
+
+
 def _turn_judgement(
-    turn: TurnJudgement, index: int, encounter: Encounter, log: _Log
+    turn: TurnJudgement, index: int, encounter: Encounter, spent: frozenset[str], log: _Log
 ) -> TurnJudgement:
     consequences = _kept(
         _indexed(turn.consequences),
         f"judgement.turns[{index}].consequences",
         "invalid_consequence",
-        lambda consequence: _consequence_problem(consequence, encounter),
+        lambda consequence: _consequence_problem(consequence, encounter, spent),
         log,
     )
     return turn.model_copy(update={"consequences": _values(consequences)})
@@ -216,8 +253,11 @@ def _liability_problem(liability: FiredLiability, encounter: Encounter) -> str |
     return None
 
 
-def _consequence_problem(consequence: Consequence, encounter: Encounter) -> str | None:
-    """Why the encounter cannot hand out this harm, or None if it can."""
+def _consequence_problem(
+    consequence: Consequence, encounter: Encounter, spent: frozenset[str]
+) -> str | None:
+    """Why the encounter cannot hand out this harm, or None if it can. An item spent on the ask
+    is no harm, so a consequence that loses it is refused."""
     kind = encounter.consequence_kind(consequence.kind)
     if kind is None:
         return f"{consequence.kind!r} is not a consequence kind of this encounter"
@@ -231,6 +271,8 @@ def _consequence_problem(consequence: Consequence, encounter: Encounter) -> str 
         case "item":
             if named not in encounter.items_of(consequence.member):
                 return f"{consequence.member!r} does not carry {named!r}"
+            if named in spent:
+                return f"{named!r} is spent on the ask, not lost"
     return None
 
 
@@ -346,21 +388,7 @@ def _aftermath(aftermath: Aftermath, encounter: Encounter, log: _Log) -> Afterma
         else f"{line.member!r} did not step forward",
         log,
     )
-    return aftermath.model_copy(
-        update={"picture": picture, "debrief": _values(_first_per_member(debrief, log))}
+    once = _first_of_each(
+        debrief, lambda line: line.member, "aftermath.debrief", "spoke already", log
     )
-
-
-def _first_per_member(debrief: _Indexed[DebriefLine], log: _Log) -> _Indexed[DebriefLine]:
-    """Each member's first debrief line (shape); a later one is trimmed and recorded."""
-    spoken: set[str] = set()
-    first: _Indexed[DebriefLine] = []
-    for position, line in debrief:
-        if line.member in spoken:
-            log.add(
-                "shape", f"aftermath.debrief[{position}]", f"trimmed: {line.member!r} spoke already"
-            )
-            continue
-        spoken.add(line.member)
-        first.append((position, line))
-    return first
+    return aftermath.model_copy(update={"picture": picture, "debrief": _values(once)})

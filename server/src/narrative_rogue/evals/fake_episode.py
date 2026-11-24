@@ -75,6 +75,7 @@ def write_episode(
     )
     judgement = Judgement(
         pieces=_pieces(encounter, grade, rng),
+        spent_on_ask=(),
         fired_liabilities=tuple(liabilities),
         turns=turns,
         grade=grade,

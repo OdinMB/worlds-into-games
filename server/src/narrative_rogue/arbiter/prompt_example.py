@@ -10,9 +10,10 @@ test file also checks that the episode, as the prompt shows it, parses and passe
 against this encounter without a correction.
 
 The episode is a mixed result chosen to show, once each: the ask met by a committed piece that a
-true clue led there, with water a forward member carries; a decisive piece lit where it acts and
-shown in close-up; a fired Spent that does not cross the forbids line, while the traits this
-scene does not touch stay quiet; one harm step in a mixed turn; the crew acting through a custom;
+true clue led there, with water a forward member carries; that water-skin spent on the ask, so it
+leaves the loadout without being a harm; a decisive piece lit where it acts and shown in
+close-up; a fired Spent that does not cross the forbids line, while the traits this scene does
+not touch stay quiet; one wound in a mixed turn as the price; the crew acting through a custom;
 a reveal vignette in turn 3; and a false rumour no committed piece can act on (nobody forward
 carries a stone of their own). Keep it true to the prompt's rules: it is the one whole episode
 the model sees.
@@ -380,21 +381,23 @@ EXAMPLE_EPISODE = Episode.model_validate(
                 {
                     "piece": "ex-water-skin",
                     "effect": "helps",
-                    "reason": "Its water filled the cup; nobody forward carried any other.",
+                    "reason": "Bilal emptied it into the cup for the shared drink; nobody forward "
+                    "carried any other water.",
                 },
                 {
                     "piece": "ex-bilal",
                     "effect": "hinders",
-                    "reason": "Spent, he sat against the sweating stones, and the cairn drank "
-                    "his water-skin dry.",
+                    "reason": "Spent, he sat against the sweating stones and took their cold into "
+                    "his bones.",
                 },
                 {
                     "piece": "ex-we-pay-our-water",
                     "effect": "helps",
-                    "reason": "Their vow let the crew count the lost water as the old debt paid "
-                    "instead of disputing it.",
+                    "reason": "Their vow made the crew count the poured water as payment for what "
+                    "Yusra drank, so the old debt did not pass to them.",
                 },
             ),
+            "spent_on_ask": ("ex-water-skin",),
             "fired_liabilities": (
                 {
                     "member": "ex-bilal",
@@ -406,8 +409,8 @@ EXAMPLE_EPISODE = Episode.model_validate(
             "turns": (
                 {
                     "outcome": "success",
-                    "summary": "Bilal fills the copper cup from his water-skin; Yusra drinks from "
-                    "it and pours the rest at the cairn's foot, and the cairn takes it as a "
+                    "summary": "Bilal empties his water-skin into the copper cup; Yusra drinks "
+                    "from it and pours the rest at the cairn's foot, and the cairn takes it as a "
                     "shared drink.",
                     "cause": None,
                     "consequences": (),
@@ -415,20 +418,21 @@ EXAMPLE_EPISODE = Episode.model_validate(
                 {
                     "outcome": "mixed",
                     "summary": "The cairn shows the last caravan's unpaid drinks. Bilal, Spent, "
-                    "sits against the sweating stones and the cairn drinks his skin dry.",
+                    "sits against the sweating stones, and their cold settles in his bones.",
                     "cause": None,
                     "consequences": (
                         {
-                            "kind": "item-lost",
+                            "kind": "wound",
                             "member": "ex-bilal",
-                            "card_or_item": "ex-water-skin",
+                            "card_or_item": "ex-stone-chilled",
                         },
                     ),
                 },
                 {
                     "outcome": "mixed",
-                    "summary": "Bound by their vow, the crew name the lost water as the old debt "
-                    "paid. The cairn lets them pass, but its well stays dry.",
+                    "summary": "Bound by their vow, the crew name the poured water as payment for "
+                    "what they drank, and the old debt passes them by. The cairn lets them pass, "
+                    "but its well stays dry.",
                     "cause": None,
                     "consequences": (),
                 },
@@ -436,8 +440,8 @@ EXAMPLE_EPISODE = Episode.model_validate(
             "grade": "mixed",
             "deciding": (
                 "Yusra drank before she poured, so the cairn took it as a shared drink.",
-                "Bilal was too spent to keep the water-skin off the stones.",
-                "The crew's vow turned the lost water into a paid debt.",
+                "Bilal was too spent to stay off the cold stones.",
+                "The crew's vow paid for their drink, so the old debt passed them by.",
             ),
         },
         "turns": (
@@ -452,8 +456,9 @@ EXAMPLE_EPISODE = Episode.model_validate(
                     ),
                     _beat(
                         "ex-bilal",
-                        "fills the cup",
-                        "Bilal tips his water-skin over Yusra's copper cup until it brims.",
+                        "empties his skin into the cup",
+                        "Bilal tips his water-skin over Yusra's copper cup until the last drop is "
+                        "gone.",
                         ("crew.ex-bilal", "item.ex-water-skin"),
                         target="ex-copper-cup",
                         item="ex-water-skin",
@@ -485,12 +490,11 @@ EXAMPLE_EPISODE = Episode.model_validate(
                     _beat(
                         "ex-bilal",
                         "sinks down against the stones",
-                        "Bilal sits where the shade should be, and the skin at his side goes "
-                        "slack.",
-                        ("crew.ex-bilal", "item.ex-water-skin"),
+                        "Bilal sits where the shade should be, and the stones' cold creeps into "
+                        "his bones.",
+                        ("crew.ex-bilal", "mood.ex-white-noon"),
                         target="ex-thirsty-cairn",
-                        item="ex-water-skin",
-                        lights=("ex-bilal", "ex-water-skin"),
+                        lights=("ex-bilal",),
                     ),
                 ),
             },
@@ -500,8 +504,8 @@ EXAMPLE_EPISODE = Episode.model_validate(
                     _beat(
                         "crew",
                         "keeps its vow",
-                        '"That water was the old caravan\'s debt," says the crew, "and now it '
-                        'is paid."',
+                        '"We poured for what we drank," says the crew, "so the old debt is not '
+                        'ours."',
                         ("custom.ex-we-pay-our-water", "vignette.ex-thirsty-cairn-old-tally"),
                         target="ex-thirsty-cairn",
                         lights=("ex-we-pay-our-water",),
