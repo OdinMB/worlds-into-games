@@ -290,7 +290,8 @@ The road is caravan labour, trade and debt. Spirits are only ever "the unseen"."
 # nobody to. The owner has not settled them. Round 4 (after the 17:01 run) states his own word that
 # a place's fixtures are there to use, where the line had said there was no rope or tool at all.
 # Round 5 softens the firing rule and states the ask marks, the grave rule's own-claim reading and
-# the Spent a rest ends.
+# the Spent a rest ends, and keeps a grave entry on the turn its cost crosses, moving the other
+# entry instead, since the server reads only the pick's own turn for the crossing.
 JUDGING_RULES = f"""\
 - The rolled truth is real. Reason from each part's why.
 - The crew do not know the rolled truth; they know only what their beliefs say.
@@ -345,9 +346,10 @@ member in every scene, whether it helps or hurts.
 consequence, and it falls on that member: a grave pick stands only on a turn whose fired costs \
 hold one of its target's with crosses_forbids true.
 - Each turn ends with at most one consequence from the encounter's list, or none, and each entry \
-is picked at most once. When an entry's `when` holds, pick it, on the turn its fact first holds \
-or, if that turn has its pick, the next one left without a pick: the ask's entry on the turn the \
-ask is met, a grave entry on the turn its cost crosses the line. An entry about how the \
+is picked at most once. A grave entry is never moved: it goes on the turn its cost crosses the \
+line, and any other entry whose fact holds on that turn moves instead. When any other entry's \
+`when` holds, pick it, on the turn its fact first holds or, if that turn has its pick, the next \
+one left without a pick: the ask's entry on the turn the ask is met. An entry about how the \
 encounter ends goes on turn 3, or, if turn 3 has its pick, on the latest turn left without one.
 - A pick agrees with the ask you record. An entry marked "Needs the ask met." stands only on a \
 turn whose ask is met, or on an unmet turn when every later turn ends with a pick and turn 3's \

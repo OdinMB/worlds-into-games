@@ -146,8 +146,8 @@ class TurnJudgement(_Bound):
     consequence: str | None = Field(
         description=(
             "The id of the one entry from the encounter's list this turn ends with: one whose "
-            "`when` holds, on the turn it first holds or the next turn left without a pick. null "
-            "for none."
+            "`when` holds, on the turn it first holds or the next turn left without a pick; a "
+            "grave entry only on the turn its cost crosses the line. null for none."
         )
     )
     target: str | None = Field(
