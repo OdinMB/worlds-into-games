@@ -29,6 +29,15 @@ consequences:
     when: >-
       The crew spent the night outside the walls, shut out or unwilling to stay in, because a
       camp in the open with the camels straying loses things in the dark.
+  - id: empty-waystation-unwelcome-night
+    severity: bad
+    effect: camp-job-lost
+    name: Unwelcome at the house, nobody sleeps that night, and the next camp has a job fewer.
+    when: >-
+      The crew passed the night without the house's welcome, lying awake inside walls that had
+      not taken them in as guests or sitting out by the gate, because a house that does not want
+      its guests gives them no rest, and walkers who never slept have a day's work fewer in them
+      at the next camp.
 asks:
   variants:
     - id: empty-waystation-asks-leave-at-the-gate

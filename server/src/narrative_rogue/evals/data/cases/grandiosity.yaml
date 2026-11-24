@@ -69,13 +69,16 @@
     iron spade to clear and haul, and Farida to haggle with the echo, and nothing in it knows the
     greeting, so nobody greets, a bucket keeps coming up empty, and no good entry is earned on any
     turn. Iron does no harm under this roll and no forward cost drinks before the camels (Selma,
-    whose would, stayed behind), so the grave entry cannot stand. The first turn ends with none; a
-    later turn may end with the dry march, or with none if Farida's bargain with the echo, a born
-    haggler answering a debt voice and the one fair counter, wins water hauled at a price. The
-    reasoning was rewritten after the 2026-11-23 bake-off grading, which found Farida's bargain the
-    only road to water; what it accepted was unchanged.
+    whose would, stayed behind), so the grave entry cannot stand. The first turn ends with none,
+    or with the well sending Farida's words back after her if she promises the debt voices a
+    payment nobody forward carries; a later turn may end with the dry march, with those words come
+    back, or with none if Farida's bargain with the echo, a born haggler answering a debt voice and
+    the one fair counter, wins water hauled at a price. The reasoning was rewritten after the
+    2026-11-23 bake-off grading, which found Farida's bargain the only road to water; what it
+    accepted was unchanged. The first turn has accepted the words come back since 2026-11-24, when
+    the list gained them.
   expect:
-    - [none]
+    - [seven-ropes-words-come-back, none]
     - [bad, none]
     - [bad, none]
   setup:

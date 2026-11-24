@@ -32,6 +32,16 @@ consequences:
     when: >-
       The law of the guest was not kept on both sides through the night, because a guest who
       leaves with it broken takes their due from the caravan on the way out.
+  - id: stranger-at-the-fire-due-from-a-share
+    severity: bad
+    effect: wound
+    name: The slighted guest takes their due from one walker's share, and that walker owes the caravan for it.
+    when: >-
+      A forward member slighted the guest at the fire, asking what the guest did not want asked
+      or pricing or refusing something the guest asked for, and the guest has since gone,
+      because a slighted guest takes their due on leaving, and takes it from the share of the
+      host who slighted them.
+    card: in-arrears
 asks:
   variants:
     - id: stranger-at-the-fire-asks-salt-shared

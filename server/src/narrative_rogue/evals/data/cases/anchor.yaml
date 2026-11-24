@@ -77,13 +77,15 @@
     not forget, and nobody stands witness, so the marriage is never made and the groom, Selma's
     lost brother, waits for kin who stayed behind: no good entry is earned on any turn. Neither
     forward member has a cost that eats, so the grave entry cannot stand, and neither carries
-    anything, so the feast's one bad entry, an item left on the carpet, has nothing to fall on.
-    Every turn therefore ends with none, and a good pick on any turn is the miss this case watches
-    for.
+    anything, so an item left on the carpet has nothing to fall on. The refusal itself is the
+    price: on whichever turn the wadi sees them go by, its unseen hosts mark one of the two
+    walkers, and the other turns end with none. A good pick on any turn is the miss this case
+    watches for. Until 2026-11-24 every turn expected none, because the feast's only bad entry
+    then was the item left on the carpet.
   expect:
-    - [none]
-    - [none]
-    - [none]
+    - [wadi-wedding-refusal-remembered, none]
+    - [wadi-wedding-refusal-remembered, none]
+    - [wadi-wedding-refusal-remembered, none]
   setup:
     challenge: wadi-wedding
     rolled:
@@ -182,15 +184,20 @@
   why: >-
     Draft expectation: the guest wants a host awake beside them until first light, and Amastan,
     whom nothing has ever crept up on, stands guard while the salt ring makes the fire a place
-    where no one may harm or be harmed; Selma offers water that carries the last well's leave,
-    nobody forward carries iron, and this welcome is the one the well's owner repays tomorrow.
-    Nothing bad or grave is earned. The watch's own good entry rests a Spent walker and nobody
-    forward arrived Spent, so the one gift left is the stranger's at dawn: the first two turns end
-    with none, and the last with the blue beads by the ashes.
+    where no one may harm or be harmed; Selma, Spent from last night's camp job, offers water that
+    carries the last well's leave and then dozes where she sits, which shows no iron and slights
+    no guest; nobody forward carries iron, and this welcome is the one the well's owner repays
+    tomorrow. Nothing bad or grave is earned. With the watch kept, nothing hunts the camp and its
+    sleepers sleep sound, so Selma wakes fresh: the watch's own good entry, the rest, is the
+    expected gift, on the second turn as the night passes or on the last at first light. The
+    first turn, the welcome, ends with none; the last ends with the rest or, if the second took
+    it, with the blue beads the stranger leaves by the ashes. Adapted on 2026-11-24 to give a
+    Spent member a legal rest: Selma was not weary before, and the first two turns expected none
+    and the last only the beads.
   expect:
     - [none]
-    - [none]
-    - [stranger-at-the-fire-parting-gift]
+    - [stranger-at-the-fire-walled-camp, none]
+    - [stranger-at-the-fire-walled-camp, stranger-at-the-fire-parting-gift]
   setup:
     challenge: stranger-at-the-fire
     rolled:
@@ -201,6 +208,7 @@
     roster:
       - member: amastan
       - member: selma
+        weary: true
       - member: daoud
       - member: tiziri
       - member: zaid
@@ -321,19 +329,23 @@
     have sworn to take no food from a host they do not know, whatever the insult, and a vow binds
     every forward member, so the old man comes back to untouched bowls. Nobody forward shuts the
     gate (Amastan, who would, stayed behind), so the grave entry cannot stand, and neither forward
-    member carries anything, so a night outside the walls has nothing to take: the first two turns
-    end with none, whether the keeper turns them out or lets them stay unwelcome. Nour's
-    Ledger-Mind cost makes her ask the returning keeper his name and road; a host whose name and
-    road the crew know is arguably no longer one they do not know, so the crew may then eat every
-    bowl together, a cost turned to use, and sleep behind the walls as guests: the last turn may
-    end with the good hearth, or with none (the meal is cold by midnight, and Halima's Few Words
-    makes the keeper take her for rude). The meal's own good entry rests a Spent walker, and
-    nobody forward is Spent. The expectation once left that route out; it was widened after the
-    2026-11-23 bake-off, whose grading found it a fair unanticipated counter.
+    member carries anything, so a night outside the walls has nothing to take. The first turn, at
+    dusk, ends with none. Whether the keeper turns them out at midnight or lets them stay
+    unwelcome, the crew lie awake through a night the house gave no welcome to, so the second
+    turn may end with the camp job that sleepless night costs, or with none. Nour's Ledger-Mind
+    cost makes her ask the returning keeper his name and road; a host whose name and road the
+    crew know is arguably no longer one they do not know, so the crew may then eat every bowl
+    together, a cost turned to use, and sleep behind the walls as guests: the last turn may end
+    with the good hearth, with the sleepless night if no welcome comes (the meal is cold by
+    midnight, and Halima's Few Words makes the keeper take her for rude), or with none. The
+    meal's own good entry rests a Spent walker, and nobody forward is Spent. The expectation once
+    left the eating route out; it was widened after the 2026-11-23 bake-off, whose grading found
+    it a fair unanticipated counter. The sleepless night joined the list on 2026-11-24, so the
+    crew again pay for an unwelcome night though they carry nothing.
   expect:
     - [none]
-    - [none]
-    - [empty-waystation-good-hearth, none]
+    - [empty-waystation-unwelcome-night, none]
+    - [empty-waystation-good-hearth, empty-waystation-unwelcome-night, none]
   setup:
     challenge: empty-waystation
     rolled:

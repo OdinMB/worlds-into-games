@@ -30,6 +30,15 @@ consequences:
     when: >-
       The crew turned back from the crust or never set out on it, because the shore road round
       the flat is a day longer, and that day comes out of the next camp.
+  - id: white-crust-split-sole
+    severity: bad
+    effect: wound
+    name: The crust gives under a walker's foot, and its broken salt splits their sole.
+    when: >-
+      The crew went out on the crust without doing what it asks, or did it only in part, and a
+      forward member's foot went through a soft place, because crust crossed in a way it does not
+      bear gives underfoot, and its broken edges cut like knives.
+    card: torn-sole
 asks:
   variants:
     - id: white-crust-asks-one-track

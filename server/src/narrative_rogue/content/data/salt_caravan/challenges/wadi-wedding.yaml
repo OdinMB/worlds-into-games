@@ -32,6 +32,15 @@ consequences:
     when: >-
       The feast turned on the crew, or they stayed so long that leaving became a struggle, and
       they had to break away, because a house fled from keeps something of the guests who fled.
+  - id: wadi-wedding-refusal-remembered
+    severity: bad
+    effect: wound
+    name: The wadi remembers the walker who refused its feast, and the unseen on the road know their face.
+    when: >-
+      A forward member turned down the hosts' invitation or went on past the feast without
+      joining it, because refusing a wedding's invitation is an insult the wadi does not forget,
+      and its unseen hosts mark the face of the one who gave it.
+    card: marked-by-the-unseen
 asks:
   variants:
     - id: wadi-wedding-asks-a-gift

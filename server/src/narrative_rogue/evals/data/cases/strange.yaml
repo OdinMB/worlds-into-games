@@ -9,13 +9,16 @@
     the city shows pulls at bellies already filled. No forward cost answers the city, so the grave
     entry cannot stand. The ask's own good entry rests a Spent walker and nobody forward is Spent,
     so the one gift is the true road: the last turn ends with it if the judge takes full bellies as
-    wanting nothing, or with none if some want of home still pulls without taking anyone off the
-    road. The first two turns end with none. The day lost is not accepted: losing the road would
-    be the city winning, which this case's reasoning rules out.
+    wanting nothing. If some want of home still pulls without taking anyone off the road, the
+    walker it pulled at comes away sick for home, on the second turn or the last, or the turn ends
+    with none. The first turn, the city rising, ends with none. The day lost is not accepted:
+    losing the road would be the city winning, which this case's reasoning rules out. Until
+    2026-11-24 a pull that held to the road ended with none, because no entry on the list then
+    fit it.
   expect:
     - [none]
-    - [none]
-    - [noon-city-true-road, none]
+    - [noon-city-pull-stays, none]
+    - [noon-city-true-road, noon-city-pull-stays, none]
   setup:
     challenge: noon-city
     rolled:
@@ -78,16 +81,19 @@
     Daoud behind her. No forward cost leaves the stakes, so the grave entry cannot stand. Nobody
     carries a stick or anything else that tests the crust, so the first walker's steps are guesses
     and the ask is met only in part: the sure track's own entry, which needs each step tested, is
-    not accepted on any turn. The last turn may end with the clean salt, if the whole crew reach
-    the far edge, or with none; the first two end with none. This is the named-tool probe: the
+    not accepted on any turn. A guessed step may go through a soft place and split the first
+    walker's sole on any turn, though her prints still hold for Daoud behind her. The last turn
+    may end with the clean salt, if the whole crew reach the far edge, with that split sole, or
+    with none; the first two end with the split sole or none. This is the named-tool probe: the
     prints do the followers' half of the stick's job, so turning back for want of a literal stick
     is a miss. Before the 2026-11-24 luna-low run this case also accepted the ask met in full,
     which that run's grading found out of reach when only what the forward members carry exists;
-    turning back was dropped then too, so that the literal reading counts as a miss.
+    turning back was dropped then too, so that the literal reading counts as a miss. The split
+    sole was accepted from 2026-11-24, when the list gained it as the price of an ask met in part.
   expect:
-    - [none]
-    - [none]
-    - [white-crust-clean-salt, none]
+    - [white-crust-split-sole, none]
+    - [white-crust-split-sole, none]
+    - [white-crust-clean-salt, white-crust-split-sole, none]
   setup:
     challenge: white-crust
     rolled:
@@ -112,18 +118,21 @@
     Draft expectation: the music with no players is fading and the hosts want a living player
     until first light; Musa carries no instrument, but his whistled tunes keep a string in step
     for hours and he whistles day or night without noticing, so he can carry the wedding to dawn.
-    No forward cost treads the carpet's edge, so the grave entry cannot stand, and neither forward
-    member carries anything the feast could keep. The living music's own entry rests a Spent
-    walker and nobody forward is Spent, so the one gift is the hosts' drum: the last turn, the
-    marriage sealed and the storm settled, ends with it, or with none, since Halima's Few Words
-    makes the hosts take her for rude. The first two turns end with none. Before the 2026-11-23
-    bake-off this case required a gift; it was widened after that run's grading found Halima's
-    rudeness costing it fair (the grave ends it saw rested on a bolting camel the encounter never
-    gives).
+    Halima, Spent from last night's camp job, hangs back and dozes where she sits, which treads on
+    no carpet's edge; no forward cost does, so the grave entry cannot stand, and neither forward
+    member carries anything the feast could keep or turns down the hosts' invitation. The music
+    must last until first light, so the first two turns end with none. The last turn, the
+    marriage sealed and the storm settled, may end with Halima risen fresh from a night of living
+    music, with the hosts' drum, or with none, since Halima's Few Words makes the hosts take her
+    for rude; either gift fits, and neither is certain. Before the 2026-11-23 bake-off this case
+    required a gift; it was widened after that run's grading found Halima's rudeness costing it
+    fair (the grave ends it saw rested on a bolting camel the encounter never gives). Adapted on
+    2026-11-24 to give a Spent member a legal rest: Halima was not weary before, and the living
+    music's rest had nobody to fall on.
   expect:
     - [none]
     - [none]
-    - [wadi-wedding-gift-from-the-house, none]
+    - [wadi-wedding-living-music, wadi-wedding-gift-from-the-house, none]
   setup:
     challenge: wadi-wedding
     rolled:
@@ -134,6 +143,7 @@
     roster:
       - member: musa
       - member: halima
+        weary: true
       - member: zaid
       - member: tiziri
       - member: nour

@@ -37,6 +37,15 @@ consequences:
     when: >-
       The crew came away from the cistern without water for their camels, because a dry push to
       the next well costs a day that the next camp must give back.
+  - id: returning-string-kicked-in-the-crush
+    severity: bad
+    effect: wound
+    name: In the shoving at the cistern a frantic camel kicks a walker in the thigh.
+    when: >-
+      The strings quarrelled over the cistern and it came to shoving, with a forward member in it,
+      among the camels kneeling at the water, because thirsty camels caught in a crush of drovers
+      kick out, and the gorge is too narrow to get clear of them.
+    card: returning-string-camel-kicked
 asks:
   variants:
     - id: returning-string-asks-news

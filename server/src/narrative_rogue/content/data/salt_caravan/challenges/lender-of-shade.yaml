@@ -29,6 +29,15 @@ consequences:
     when: >-
       The crew never rested in the shade, or were sent out of it before the heat broke, because
       walkers who cross the plain at noon without rest have nothing left for the next camp's jobs.
+  - id: lender-of-shade-borrowed-cold
+    severity: bad
+    effect: wound
+    name: A walker who slept in the tree's deep shade wakes cold to the bone, and shivers in the noon sun.
+    when: >-
+      A forward member fell asleep in the shade and woke again before the tree had been given
+      what it asks, because shade not yet paid for is only borrowed cold, and the sleeper carries
+      it out into the sun.
+    card: lender-of-shade-shade-chilled
 asks:
   variants:
     - id: lender-of-shade-asks-a-strip-of-cloth

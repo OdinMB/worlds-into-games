@@ -31,6 +31,15 @@ consequences:
     when: >-
       Walkers left the road after the city, or the crew lost the road in its glare, because a day
       spent finding the road again is a day taken from the next camp.
+  - id: noon-city-pull-stays
+    severity: bad
+    effect: wound
+    name: The walker the city pulled at keeps to the road, but comes away sick for home.
+    when: >-
+      A forward member walked the noon hours wanting what the city showed them and kept to the
+      road against its pull, because a want the city has fed does not fade with the city, and it
+      goes on pulling at whoever carried it.
+    card: noon-city-heartsick
 asks:
   variants:
     - id: noon-city-asks-wanting-nothing

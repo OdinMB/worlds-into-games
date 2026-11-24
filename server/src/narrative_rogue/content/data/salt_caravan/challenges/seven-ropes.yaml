@@ -37,6 +37,15 @@ consequences:
     when: >-
       The well gave no water, or the crew could not draw it, because a caravan that leaves a well
       dry must march on to the next, and that day comes out of the next camp.
+  - id: seven-ropes-words-come-back
+    severity: bad
+    effect: wound
+    name: The well sends a walker's empty words after them, and every word they say comes back a moment late.
+    when: >-
+      A forward member said over the shaft a promise or a bargain they did not mean or could not
+      keep, because every word spoken over this well comes back up, and the well sends an empty
+      word back after its speaker ever after.
+    card: seven-ropes-echo-in-the-ear
 asks:
   variants:
     - id: seven-ropes-asks-greeting
