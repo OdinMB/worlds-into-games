@@ -426,8 +426,13 @@ def test_blind_score_names_a_bad_rating_plainly(
         ["--max-usd", "-1"],
         ["--arms", "luna-ultra"],
         ["--cases", "no-such-case"],
+        # Values that name nothing never widen a run to its default.
+        ["--cases", ","],
+        ["--cases", ""],
+        ["--arms", ", ,"],
     ],
-    ids=["no-repeats", "negative-cap", "unknown-arm", "unknown-case"],
+    ids=["no-repeats", "negative-cap", "unknown-arm", "unknown-case", "cases-only-commas",
+         "cases-empty", "arms-only-commas"],
 )
 def test_bad_arguments_are_refused_before_any_folder(tmp_path: Path, args: list[str]) -> None:
     out = tmp_path / "results"

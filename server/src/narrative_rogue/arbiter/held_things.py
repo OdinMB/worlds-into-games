@@ -8,8 +8,10 @@ Only what the forward members carry exists in the scene, with the place's own fi
 was a knife, so the field check never saw it (`grading.md`, section 2; ADR-0015).
 
 A thing is called the actor's own when "his", "her" or "their" comes before a word for something
-a walker could carry, within a few words and before any word such as "of", "on" or "the" that
-starts another phrase ("his salt-cutter's knife", "their knives"; not "his hand on the knife").
+a walker could carry, within a few words and before any word such as "of", "on" or "the" or any
+mark such as a comma or a dash that starts another phrase ("his salt-cutter's knife", "their
+knives", "his salt-knife"; not "his hand on the knife", "his feet, rope in hand" or "his
+rope-burned palms": a hyphenated word names only its last part).
 The words are those of `CARRIED_THINGS`: what the caravan has as items, and the blades it has
 none of. The thing is in the scene when the name of an item a forward member carries, or one an
 entry on the encounter's list gives, holds the word; whose hands it is in is the `item` field's
@@ -52,7 +54,10 @@ _PHRASE_BREAKS = frozenset(
 )
 # How many words after "his" may still name his thing: "his own short knife".
 _WINDOW = 3
-_WORD = re.compile(r"[a-z]+(?:['’-][a-z]+)*")
+# A word (with its inner hyphens and apostrophes), or a mark that ends a phrase as a break word
+# does: "sets his feet, rope over the lip" gives the actor feet, not a rope.
+_TOKEN = re.compile(r"[a-z]+(?:['’-][a-z]+)*|[,;:.!?()\"“”—–-]")
+_POSSESSIVE_ENDING = re.compile(r"['’]s?$")
 
 
 def unheld_thing(action: str, actor: str, encounter: Encounter) -> str | None:
@@ -62,7 +67,7 @@ def unheld_thing(action: str, actor: str, encounter: Encounter) -> str | None:
     if actor not in encounter.forward_ids and actor != CREW_ACTOR:
         return None
     names = [item.name.lower() for item in _scene_items(encounter)]
-    words = _WORD.findall(action.lower())
+    words = _TOKEN.findall(action.lower())
     for position, word in enumerate(words):
         if word not in _POSSESSIVES:
             continue
@@ -80,14 +85,14 @@ def _scene_items(encounter: Encounter) -> Iterator[Item]:
 
 def _first_thing(words: list[str]) -> str | None:
     """The first word for a carried thing among `words`, as its singular, before any phrase
-    break; None if there is none."""
+    break or punctuation; None if there is none. A hyphenated word names its last part: a
+    "salt-knife" is a knife, "rope-burned" palms are no rope."""
     for word in words:
-        if word in _PHRASE_BREAKS:
+        if word in _PHRASE_BREAKS or not word[0].isalpha():
             return None
-        for part in re.split(r"['’]s?$|-", word):
-            thing = _singular(part)
-            if thing in CARRIED_THINGS:
-                return thing
+        thing = _singular(_POSSESSIVE_ENDING.sub("", word).rsplit("-", 1)[-1])
+        if thing in CARRIED_THINGS:
+            return thing
     return None
 
 

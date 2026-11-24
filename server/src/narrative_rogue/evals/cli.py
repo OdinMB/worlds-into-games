@@ -64,8 +64,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 def _run(args: argparse.Namespace) -> int:
     return run_command(
         RunOptions(
-            arms=_listed(args.arms),
-            cases=_listed(args.cases),
+            arms=_listed(args.arms, "--arms"),
+            cases=_listed(args.cases, "--cases"),
             repeats=args.repeats,
             reword_repeats=args.reword_repeats,
             grader=args.grader,
@@ -98,12 +98,16 @@ def _blind_score(args: argparse.Namespace) -> int:
 # --- the arguments --------------------------------------------------------------------------------
 
 
-def _listed(values: Sequence[str] | None) -> list[str] | None:
-    """The names given, split at commas as well as spaces (`--cases a,b c`); None for none."""
+def _listed(values: Sequence[str] | None, flag: str) -> list[str] | None:
+    """The names given, split at commas as well as spaces (`--cases a,b c`); None when the flag
+    was absent. A flag given values that name nothing (`--cases ,`, or an empty variable in a
+    script) is refused, so it never widens a paid run to its default."""
     if values is None:
         return None
     names = [name.strip() for value in values for name in value.split(",")]
-    return [name for name in names if name] or None
+    if not (named := [name for name in names if name]):
+        raise Refused(f"{flag} names nothing: {' '.join(values)!r}")
+    return named
 
 
 def _count(text: str) -> int:

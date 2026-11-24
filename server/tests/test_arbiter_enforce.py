@@ -207,6 +207,7 @@ def test_a_committed_piece_acting_a_beat_is_dropped_as_misplaced_and_anything_el
         pytest.param("tariq", "draws his own blade", id="a-blade-nobody-carries"),
         pytest.param("tariq", "coils his rope at the crest", id="a-rope-nobody-carries"),
         pytest.param("crew", "lay their knives down", id="the-crew-and-a-plural"),
+        pytest.param("idris", "draws his salt-knife", id="a-hyphenated-knife"),
     ],
 )
 def test_a_beat_whose_action_gives_its_actor_a_thing_the_scene_lacks_is_dropped_as_invented(
@@ -230,6 +231,11 @@ def test_a_beat_whose_action_gives_its_actor_a_thing_the_scene_lacks_is_dropped_
         pytest.param("tariq", "breaks his cake of salt", id="one-the-actor-carries-too"),
         pytest.param("idris", "lays his hand on the knife", id="a-thing-not-called-the-actors"),
         pytest.param("idris", "draws his breath", id="no-carried-thing"),
+        # A comma or a dash ends the phrase, and a hyphenated word names its last part.
+        pytest.param("tariq", "sets his feet, rope over the lip", id="a-comma-ends-the-phrase"),
+        pytest.param("tariq", "sets his feet — rope in hand", id="a-dash-ends-the-phrase"),
+        pytest.param("tariq", "spreads his rope-burned palms", id="a-hyphenated-modifier"),
+        pytest.param("idris", "turns her lamp-lit face", id="another-hyphenated-modifier"),
         pytest.param("singing-dune", "bares its blade of sand", id="the-challenges-own"),
     ],
 )
