@@ -24,6 +24,9 @@ server/venv/Scripts/pip install -r server/requirements-dev.txt
 server/venv/Scripts/pip install --no-deps -e server
 ```
 
+On Linux, as in a Claude cloud session, `bash scripts/cloud-setup.sh` does this with `python3`
+and `server/venv/bin/`, and installs the client from its lock.
+
 ### Adding or updating a dependency
 
 `server/pyproject.toml` keeps `>=` ranges; installs come from the pinned lock files. Add the
@@ -123,10 +126,11 @@ against the cap before it starts. Once the cap refuses one call, no further call
 # Dry run on a fake model: no key, no cost.
 server/venv/Scripts/python -m narrative_rogue.evals run --dry-run --grader
 
-# Paid runs: drop --yes first to see the projection only. The owner runs these (agents cannot
-# load server/.env). Luna arms only: Sol is beyond what the game can afford. On Windows the
-# dotenv runner needs the python path after `--` with backslashes and `.exe`, quoted; with
-# forward slashes it answers "Command not found".
+# Paid runs: drop --yes first to see the projection only. The owner runs these on his Windows
+# machine (agents cannot load server/.env; cloud sessions have no key and run none). Luna arms
+# only: Sol is beyond what the game can afford. On Windows the dotenv runner needs the python
+# path after `--` with backslashes and `.exe`, quoted; with forward slashes it answers
+# "Command not found".
 # Smoke run: one case, one repeat.
 server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m narrative_rogue.evals run --arms luna-low luna-medium luna-high --cases seven-ropes-iron-down-the-shaft --repeats 1 --label smoke --max-usd 1 --yes
 

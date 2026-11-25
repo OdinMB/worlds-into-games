@@ -1,6 +1,6 @@
 # Narrative Rogue — Concept Decisions
 
-One line per decision: question, choice, reason, date, firm or hypothesis. Question numbers refer to the question process (kept outside the repo in `DOCS/`). A changed answer is struck through and the new one added below it.
+One line per decision: question, choice, reason, date, firm or hypothesis. Question numbers refer to the question process (kept outside this repo, in the private -pm repo at `narrative-rogue-pm/references/design/2026-11-22_narrative-rogue-question-process.md`). A changed answer is struck through and the new one added below it.
 
 ## Stage 1 — Intent and scope
 

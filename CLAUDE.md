@@ -31,7 +31,9 @@ lint:    server/venv/Scripts/ruff check server/src server/tests
 ```
 
 Type checks, the client build, autofix, relocking dependencies and the arbiter bake-off (dry
-run, paid runs, scoring): `.context/development.md`.
+run, paid runs, scoring): `.context/development.md`. Paid bake-off runs stay on the owner's
+machine. Cloud sessions run on Linux with `server/venv/bin/`, and `bash scripts/cloud-setup.sh`
+is the environment's setup script.
 
 ## Stack
 
@@ -64,6 +66,9 @@ run, paid runs, scoring): `.context/development.md`.
 
 - `concept/decisions.md` — the owner's product decisions for the game; read before changing game
   rules, content or the arbiter's role
+- `../narrative-rogue-pm/references/design/` — the owner's earlier design documents, and
+  `artifacts/mockups/` there the storybook mockups, in the private -pm repo (cloned beside this
+  one, in cloud sessions too); `concept/decisions.md` wins where they differ
 - `.context/development.md` — the commands not listed above
 - `.context/deployment.md` — the Render services and what waits for the first deploy
 - `.context/python-logging.md` — logging conventions for server code
@@ -84,5 +89,5 @@ implementation, plus one title line at the bottom of the index, `.context/decisi
   variable templates are `server/env.example` and `client/env.example`, with no leading dot.
 - No production personal data in a context window. Work against synthetic data.
 - Never commit secrets, generated files, or anything under `DOCS/` (the owner's regenerated
-  documents and mockups, gitignored).
+  documents, such as sample episodes, gitignored).
 - Players never send free text to the server; nothing a player could type may reach a prompt.
