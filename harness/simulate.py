@@ -31,7 +31,7 @@ TARGET_NAMES = (
 )
 
 # The offline judges the simulator may run (no key, no spend, nothing leaves the machine).
-JUDGES = ("static",)
+JUDGES = ("rehearsal",)
 PLAYERS = ("random", "bold", "cautious", "mixed")
 
 
@@ -49,8 +49,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
                         help="how the bot fills a loadout (default mixed: each run draws one)")
     parser.add_argument("--crew", choices=("pick", "randomize"), default="pick",
                         help="start each run with the bot's own five, or the game's randomize")
-    parser.add_argument("--judge", choices=JUDGES, default="static",
-                        help="the offline judge behind the game (default static)")
+    parser.add_argument("--judge", choices=JUDGES, default="rehearsal",
+                        help="the offline judge behind the game (default rehearsal)")
     parser.add_argument("--episodes", type=int, default=1,
                         help="how many runs' episodes to keep as a reader reads them (default 1)")
     parser.add_argument("--timeout", type=float, default=600.0,
