@@ -14,8 +14,13 @@ Up to `MAX_ATTEMPTS` calls on the same model, each bounded by `ATTEMPT_TIMEOUT_S
 Every attempt counts as a call: at its reported cost, or as a call of unknown cost when it
 reported no usage, timed out or failed in transport; never as free.
 
-A kept episode's parts are published, step by step, once it is kept, and the player waits for
-the whole episode until the beats stream (the first-playable plan's step 2).
+Each attempt streams its parts to the player as they are written, through a `LiveEpisode`
+(ADR-0018), which holds the rest of the attempt back wherever what it would show could still
+change. A kept attempt then publishes what of `parts_of` its episode the player has not been
+shown: nothing after a whole stream, the rest after a hold-back, all of it after an attempt that
+showed nothing (a model that does not stream, a judgement held back). An attempt that fails after
+showing parts publishes `Retold` at once, so the player discards them: before the next attempt,
+or before the telling ends untold.
 """
 
 import asyncio
@@ -30,6 +35,7 @@ from narrative_rogue.arbiter import (
     INVENTIONS,
     ArbiterFailure,
     Encounter,
+    LiveEpisode,
     Resolution,
     ShownPart,
     parts_of,
@@ -43,6 +49,8 @@ __all__ = [
     "MAX_ATTEMPTS",
     "RETRY_PAUSES_S",
     "ModelFactory",
+    "Publish",
+    "Retold",
     "Told",
     "Untold",
     "UntoldKind",
@@ -55,9 +63,16 @@ ATTEMPT_TIMEOUT_S = 120.0
 # Seconds before the attempt after a timeout or transport error: after the first, after the second.
 RETRY_PAUSES_S: tuple[float, ...] = (1.0, 2.0)
 
+
+@dataclass(frozen=True)
+class Retold:
+    """An attempt failed after parts of it were shown: the player discards them."""
+
+
 # The model for one attempt (1-based) at an encounter; None tells it on the live arbiter.
 ModelFactory = Callable[[Encounter, int], BaseChatModel]
-Publish = Callable[[ShownPart], None]
+# Receives what the player is shown, in order.
+Publish = Callable[[ShownPart | Retold], None]
 
 # Why the last attempt failed: the arbiter's own failure kinds, a timeout, a transport error, two
 # or more inventions one of which moved an outcome, or an error that ended the telling at once.
@@ -100,7 +115,9 @@ async def tell(
     pauses: Sequence[float] = RETRY_PAUSES_S,
     timeout_s: float = ATTEMPT_TIMEOUT_S,
 ) -> Told | Untold:
-    """Tell `encounter`, retrying as the owner's rule says, and publish the kept episode's parts.
+    """Tell `encounter`, retrying as the owner's rule says, and publish what the player is shown:
+    each part as it streams, or once its episode is kept, and `Retold` after a failed attempt
+    that showed parts.
 
     `model_for` gives each attempt's model, or is None for the live arbiter; `pauses` and
     `timeout_s` default to the game's own, and a simulator may pass none."""
@@ -108,10 +125,11 @@ async def tell(
     failure: UntoldKind = "error"
     for attempt in range(1, MAX_ATTEMPTS + 1):
         pause = 0.0
+        live = LiveEpisode(encounter, publish)
         try:
             model = model_for(encounter, attempt) if model_for else None
             resolution = await asyncio.wait_for(
-                resolve_encounter(encounter, chat_model=model), timeout_s
+                resolve_encounter(encounter, chat_model=model, live=live), timeout_s
             )
         except TimeoutError:
             spend = spend.plus(Spend.of_call(None))
@@ -125,15 +143,17 @@ async def tell(
                 logger.exception(
                     "Telling {} ended at attempt {}: {}", encounter.challenge.id, attempt, error
                 )
+                _discard(live, publish)
                 return Untold(attempts=attempt, spend=spend, failure="error")
             failure, pause = "transport", _pause(pauses, attempt)
         else:
             spend = spend.plus(Spend.of_call(resolution.usage))
             if not _moved_by_inventions(resolution):
-                for part in parts_of(resolution.episode, resolution.consequences):
-                    publish(part)
+                told = parts_of(resolution.episode, resolution.consequences)
+                _show_the_rest(live.shown, told, publish, encounter)
                 return Told(resolution=resolution, attempts=attempt, spend=spend)
             failure = "moved-outcome"
+        _discard(live, publish)
         logger.warning(
             "Telling {} attempt {} of {} failed: {}",
             encounter.challenge.id,
@@ -144,6 +164,29 @@ async def tell(
         if pause and attempt < MAX_ATTEMPTS:
             await asyncio.sleep(pause)
     return Untold(attempts=MAX_ATTEMPTS, spend=spend, failure=failure)
+
+
+def _show_the_rest(
+    shown: Sequence[ShownPart], told: Sequence[ShownPart], publish: Publish, encounter: Encounter
+) -> None:
+    """Publish the kept episode's parts the player has not been shown yet. What streamed is how
+    the kept episode begins, since both ran the same repairs on the same text; should it not be,
+    the player discards it and is told the kept episode from its start."""
+    if tuple(told[: len(shown)]) != tuple(shown):
+        logger.error(
+            "Telling {}: what streamed is not how the kept episode begins; it is told again",
+            encounter.challenge.id,
+        )
+        publish(Retold())
+        shown = ()
+    for part in told[len(shown) :]:
+        publish(part)
+
+
+def _discard(live: LiveEpisode, publish: Publish) -> None:
+    """After a failed attempt that showed parts, the word that the player discards them."""
+    if live.shown:
+        publish(Retold())
 
 
 def _moved_by_inventions(resolution: Resolution) -> bool:

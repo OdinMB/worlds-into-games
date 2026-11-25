@@ -7,9 +7,10 @@ ADR-0012). Retrying a failed call on the same model belongs to the game's tellin
 
 It owns the call's measurement: its own `tracked_calls` around the call (whose entries also reach
 any tracking already running), a `StreamTimer` for the first token, the first visible text and
-the estimated first beat, and the call's wall-clock total. The parsed episode then goes through
-`enforce` (references, shape, the consequence rules), and the enforced one through
-`applied_consequences`, `members_lost` and `items_gone`.
+the estimated first beat, and the call's wall-clock total; a `LiveEpisode`, when the caller gives
+one, reads the same stream to show the episode as it is written (ADR-0018). The parsed episode
+then goes through `enforce` (references, shape, the consequence rules), and the enforced one
+through `applied_consequences`, `members_lost` and `items_gone`.
 
 The game's aftermath list, what the crew gained and lost, is the applied consequences' names plus
 the items spent on the ask. The arbiter writes no such list, so a pick the server dropped can
@@ -24,6 +25,7 @@ import time
 from dataclasses import dataclass
 from typing import Any, Literal
 
+from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.language_models import BaseChatModel
 from loguru import logger
 
@@ -35,8 +37,10 @@ from narrative_rogue.arbiter.consequences import (
 from narrative_rogue.arbiter.corrections import Correction
 from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce
-from narrative_rogue.arbiter.episode import Episode, TurnJudgement, first_beat_offset
+from narrative_rogue.arbiter.episode import Episode, TurnJudgement
+from narrative_rogue.arbiter.episode_stream import first_beat_offset
 from narrative_rogue.arbiter.inventory import items_gone
+from narrative_rogue.arbiter.live_episode import LiveEpisode
 from narrative_rogue.arbiter.prompt import SYSTEM_PROMPT, render_encounter
 from narrative_rogue.engine.cost import LLMUsage, tracked_calls
 from narrative_rogue.engine.llm import (
@@ -146,15 +150,19 @@ async def resolve_encounter(
     tier: ModelTier = ModelTier.small,
     effort: str | None = None,
     measure_stream: bool = True,
+    live: LiveEpisode | None = None,
 ) -> Resolution:
     """Judge and narrate `encounter` in one call, then make the episode legal for it.
 
     With no `chat_model`, the tier's model is built with `effort` and the output cap, and
     streams, which times the first token and first beat; `measure_stream=False` builds it
     unstreamed and untimed, the fallback if streaming misbehaves (a reply cut off at the cap may
-    then report no usage).
+    then report no usage). `live`, when given, reads the call's stream beside the timer and
+    shows the episode's parts as they are written; an unstreamed call gives it nothing to read.
     """
-    raw, usage, timing = await _measured_call(encounter, chat_model, tier, effort, measure_stream)
+    raw, usage, timing = await _measured_call(
+        encounter, chat_model, tier, effort, measure_stream, live
+    )
     try:
         enforced = enforce(raw, encounter)
     except EpisodeRejected as error:
@@ -188,6 +196,7 @@ async def _measured_call(
     tier: ModelTier,
     effort: str | None,
     measure_stream: bool,
+    live: LiveEpisode | None,
 ) -> tuple[Episode, LLMUsage | None, Timing]:
     """The one model call with its usage and timing; a refusal or a reply that does not parse
     raised as `ArbiterFailure`."""
@@ -198,6 +207,9 @@ async def _measured_call(
         else {}
     )
     timer = StreamTimer() if measure_stream else None
+    callbacks: list[BaseCallbackHandler] = [
+        handler for handler in (timer, live) if handler is not None
+    ]
     started = time.perf_counter()
     episode: Episode | None = None
     error: LLMRefusal | StructuredOutputError | None = None
@@ -211,7 +223,7 @@ async def _measured_call(
                 tier=tier,
                 label=f"arbiter {encounter.challenge.id}",
                 max_attempts=1,
-                callbacks=[timer] if timer else None,
+                callbacks=callbacks or None,
                 stream=measure_stream,
                 **overrides,
             )

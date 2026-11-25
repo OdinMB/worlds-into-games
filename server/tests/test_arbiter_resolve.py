@@ -23,7 +23,7 @@ from narrative_rogue.arbiter.consequences import (
     applied_consequences,
     members_lost,
 )
-from narrative_rogue.arbiter.episode import first_beat_offset
+from narrative_rogue.arbiter.episode_stream import first_beat_offset
 from narrative_rogue.arbiter.prompt import SYSTEM_PROMPT, render_encounter
 from narrative_rogue.arbiter.resolve import ARBITER_MAX_OUTPUT_TOKENS, estimated_first_beat
 from narrative_rogue.engine import llm

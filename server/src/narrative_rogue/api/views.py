@@ -34,7 +34,7 @@ from narrative_rogue.content.models import (
     Trait,
 )
 from narrative_rogue.run.state import CrewState, RunState, ThresholdRecord, ThresholdRoll
-from narrative_rogue.run.telling import UntoldKind
+from narrative_rogue.run.telling import Retold, UntoldKind
 
 __all__ = [
     "CatalogueView",
@@ -387,9 +387,12 @@ class UntoldView(_View):
 Event = tuple[str, dict[str, Any]]
 
 
-def part_event(part: ShownPart) -> Event:
-    """A shown part of the episode as the event the client receives."""
+def part_event(part: ShownPart | Retold) -> Event:
+    """A shown part of the episode, or the word to discard the parts shown, as the event the
+    client receives."""
     match part:
+        case Retold():
+            return "retold", {}
         case StepOpened(turn=turn, title=title):
             return "step", _payload(StepView(turn=turn, title=title))
         case ShownBeat(turn=turn, beat=beat):

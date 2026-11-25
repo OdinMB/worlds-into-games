@@ -172,6 +172,49 @@ async def test_a_reconnect_replays_after_its_last_event_and_a_read_feed_answers_
     assert events(await api.follow(run["id"])) == told
 
 
+async def test_the_first_beat_is_sent_while_the_episode_is_still_being_written(api: Api):
+    # A rehearsal that pauses between its chunks, as a provider's stream does.
+    tellings = Tellings(api.store, CONTENT, partial(rehearsal, pause_s=0.001), retry_pauses=())
+    app.dependency_overrides[get_tellings] = lambda: tellings
+    try:
+        run = await api.start()
+        await api.set_out(run)
+        feed = tellings.feed(run["id"])
+        assert feed is not None
+        published_at_first_beat: int | None = None
+        async for event in feed.listen():
+            if event.name == "beat" and published_at_first_beat is None:
+                published_at_first_beat = feed.last_id
+                assert api.store.load(run["id"]).position == 0
+    finally:
+        await tellings.close()
+    assert published_at_first_beat is not None
+    assert published_at_first_beat < feed.last_id - 5
+
+
+async def test_a_telling_that_fails_after_showing_beats_is_retold_and_told_again(api: Api):
+    def invents_on_the_first_attempt(encounter: Any, seed: str) -> Any:
+        model = rehearsal(encounter, seed, pause_s=0)
+        # Every beat of the second turn by a stranger: the episode is rejected after turn 1.
+        return model.model_copy(update={"fault": "invented_id"}) if seed.endswith(":1") else model
+
+    tellings = Tellings(api.store, CONTENT, invents_on_the_first_attempt, retry_pauses=())
+    app.dependency_overrides[get_tellings] = lambda: tellings
+    try:
+        run = await api.start()
+        await api.set_out(run)
+        told = events(await api.follow(run["id"]))
+    finally:
+        await tellings.close()
+    names = [name for _, name, _ in told]
+    retold = names.index("retold")
+    assert told[retold][2] == {}
+    assert "beat" in names[:retold]
+    again = names[retold + 1 :]
+    assert again[0] == "step" and again[-1] == "told"
+    assert again.count("step") == again.count("step-end") == 3
+
+
 async def test_set_out_is_refused_while_a_telling_runs(api: Api, monkeypatch: pytest.MonkeyPatch):
     gate = asyncio.Event()
     real_tell = tellings_module.tell

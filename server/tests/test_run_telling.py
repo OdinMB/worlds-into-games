@@ -4,14 +4,17 @@ player is shown."""
 
 import asyncio
 import dataclasses
+import json
 import time
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 import pytest
 
 from narrative_rogue.api.stand_ins import rehearsal
 from narrative_rogue.arbiter import (
     Encounter,
+    LiveEpisode,
     Resolution,
     ShownPart,
     parts_of,
@@ -23,8 +26,8 @@ from narrative_rogue.evals.fake_model import FakeArbiterChatModel
 from narrative_rogue.evals.picks import PickKind, TurnExpectation
 from narrative_rogue.run import telling
 from narrative_rogue.run.state import Spend
-from narrative_rogue.run.telling import MAX_ATTEMPTS, Told, Untold, tell
-from tests.arbiter_support import dune_encounter
+from narrative_rogue.run.telling import MAX_ATTEMPTS, Retold, Told, Untold, tell
+from tests.arbiter_support import dune_encounter, episode_data, judged, liability, make_episode
 
 DUNE = dune_encounter()
 NO_PAUSES = (0.0, 0.0)
@@ -43,9 +46,9 @@ class Shown:
     """A publish callback that keeps what it was given."""
 
     def __init__(self) -> None:
-        self.parts: list[ShownPart] = []
+        self.parts: list[ShownPart | Retold] = []
 
-    def __call__(self, part: ShownPart) -> None:
+    def __call__(self, part: ShownPart | Retold) -> None:
         self.parts.append(part)
 
 
@@ -57,22 +60,42 @@ def invented(moved: bool) -> Correction:
     return Correction("invented_reference", "turns[0].beats[0].item", "made up", moved)
 
 
+@dataclass(frozen=True)
+class Streamed:
+    """An attempt that streams `text` to its live episode, in chunks of 40 characters, before
+    its outcome `then` (a resolution, or an exception to raise)."""
+
+    text: str
+    then: object
+
+
 class Script:
     """Stands in for `resolve_encounter`: each call takes the next outcome, raising it if it is
-    an exception and sleeping first if it is a number of seconds; records when it was called."""
+    an exception, sleeping first if it is a number of seconds and streaming first if it is
+    `Streamed`; records when it was called, and what each streamed attempt's live episode had
+    shown when its stream ended."""
 
     def __init__(self, outcomes: Sequence[object]) -> None:
         self.outcomes = list(outcomes)
         self.called_at: list[float] = []
         self.models: list[object] = []
+        self.live_shown: list[tuple[ShownPart, ...]] = []
 
-    async def __call__(self, encounter: Encounter, *, chat_model: object = None) -> Resolution:
+    async def __call__(
+        self, encounter: Encounter, *, chat_model: object = None, live: LiveEpisode | None = None
+    ) -> Resolution:
         self.called_at.append(time.perf_counter())
         self.models.append(chat_model)
         outcome = self.outcomes.pop(0)
         if isinstance(outcome, float):
             await asyncio.sleep(outcome)
             outcome = self.outcomes.pop(0)
+        if isinstance(outcome, Streamed):
+            assert live is not None
+            for start in range(0, len(outcome.text), 40):
+                live.on_llm_new_token(outcome.text[start : start + 40])
+            self.live_shown.append(live.shown)
+            outcome = outcome.then
         if isinstance(outcome, BaseException):
             raise outcome
         assert isinstance(outcome, Resolution)
@@ -218,3 +241,106 @@ async def test_moved_outcomes_on_every_attempt_leave_the_threshold_untold(script
     outcome = await tell(DUNE, model_for=rehearsed, publish=Shown(), pauses=NO_PAUSES)
     assert isinstance(outcome, Untold)
     assert outcome.failure == "moved-outcome"
+
+
+# --- what the player is shown while the episode streams -------------------------------------------
+
+
+def told_parts(resolution: Resolution) -> list[ShownPart | Retold]:
+    return list(parts_of(resolution.episode, resolution.consequences))
+
+
+def first_turn_of(resolution: Resolution) -> str:
+    """The resolution's reply as sent, cut off after its first narrated turn closed."""
+    text = resolution.raw_episode.model_dump_json()
+    return text[: text.index('},{"title"') + 1]
+
+
+async def test_the_parts_are_shown_as_they_stream_and_never_twice(script):
+    kept = await _a_resolution()
+    scripted = script([Streamed(kept.raw_episode.model_dump_json(), kept)])
+    shown = Shown()
+    outcome = await tell(DUNE, model_for=rehearsed, publish=shown, pauses=NO_PAUSES)
+    assert isinstance(outcome, Told)
+    assert list(scripted.live_shown[0]) == told_parts(kept)
+    assert shown.parts == told_parts(kept)
+
+
+async def test_over_the_rehearsal_every_part_is_shown_once_in_the_kept_episodes_order():
+    for seed in range(8):
+        shown = Shown()
+
+        def seeded(encounter: Encounter, attempt: int, seed: int = seed) -> FakeArbiterChatModel:
+            return rehearsal(encounter, f"seed:{seed}:{attempt}", pause_s=0)
+
+        outcome = await tell(DUNE, model_for=seeded, publish=shown, pauses=NO_PAUSES)
+        assert isinstance(outcome, Told)
+        assert shown.parts == told_parts(outcome.resolution)
+
+
+async def test_a_failure_after_shown_parts_is_retold_before_the_next_attempt(script):
+    kept = await _a_resolution()
+    script([Streamed(first_turn_of(kept), ConnectionError("connection reset")), kept])
+    shown = Shown()
+    outcome = await tell(DUNE, model_for=rehearsed, publish=shown, pauses=NO_PAUSES)
+    assert isinstance(outcome, Told)
+    first_turn = told_parts(kept)[: len(kept.episode.turns[0].beats) + 2]
+    assert shown.parts == [*first_turn, Retold(), *told_parts(kept)]
+
+
+async def test_an_attempt_rejected_after_shown_parts_is_retold():
+    # The rehearsal's first attempt narrates its second turn with strangers only: turn 1 shows,
+    # the episode is rejected, and the second attempt tells it again.
+    def invents_once(encounter: Encounter, attempt: int) -> FakeArbiterChatModel:
+        model = rehearsed(encounter, attempt)
+        return model.model_copy(update={"fault": "invented_id"}) if attempt == 1 else model
+
+    shown = Shown()
+    outcome = await tell(DUNE, model_for=invents_once, publish=shown, pauses=NO_PAUSES)
+    assert isinstance(outcome, Told)
+    assert outcome.attempts == 2
+    retold = shown.parts.index(Retold())
+    assert shown.parts[: retold] and shown.parts[retold + 1 :] == told_parts(outcome.resolution)
+
+
+async def test_an_error_that_ends_the_telling_after_shown_parts_is_retold_too(script):
+    kept = await _a_resolution()
+    script([Streamed(first_turn_of(kept), KeyError("a bug"))])
+    shown = Shown()
+    outcome = await tell(DUNE, model_for=rehearsed, publish=shown, pauses=NO_PAUSES)
+    assert isinstance(outcome, Untold)
+    assert shown.parts[-1] == Retold()
+
+
+async def test_a_held_back_attempt_is_shown_whole_once_kept(script):
+    kept = await _a_resolution()
+    # A judgement that dropped an invented fired cost holds the story back while it streams.
+    fired = [liability("idris", "nobody-has-this")]
+    invented_cost = episode_data([judged(), judged(fired=fired), judged()])
+    scripted = script([Streamed(json.dumps(invented_cost), kept)])
+    shown = Shown()
+    await tell(DUNE, model_for=rehearsed, publish=shown, pauses=NO_PAUSES)
+    assert scripted.live_shown == [()]
+    assert shown.parts == told_parts(kept)
+
+
+async def test_what_was_shown_before_a_hold_back_is_followed_by_the_rest(script):
+    kept = await _a_resolution()
+    data = json.loads(kept.raw_episode.model_dump_json())
+    # The second turn's beats before its title: the stream holds back from there.
+    data["turns"][1] = {"beats": data["turns"][1]["beats"], "title": data["turns"][1]["title"]}
+    scripted = script([Streamed(json.dumps(data), kept)])
+    shown = Shown()
+    await tell(DUNE, model_for=rehearsed, publish=shown, pauses=NO_PAUSES)
+    assert 0 < len(scripted.live_shown[0]) < len(told_parts(kept))
+    assert shown.parts == told_parts(kept)
+
+
+async def test_shown_parts_the_kept_episode_does_not_begin_with_are_retold(script):
+    kept = await _a_resolution()
+    scripted = script([Streamed(make_episode().model_dump_json(), kept)])
+    shown = Shown()
+    await tell(DUNE, model_for=rehearsed, publish=shown, pauses=NO_PAUSES)
+    streamed = list(scripted.live_shown[0])
+    assert streamed and streamed != told_parts(kept)[: len(streamed)]
+    assert shown.parts == [*streamed, Retold(), *told_parts(kept)]

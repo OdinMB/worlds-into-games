@@ -9,7 +9,9 @@ import pytest
 from narrative_rogue.arbiter.consequences import (
     AppliedConsequence,
     applied_consequences,
+    applied_from_judgement,
     clamp_consequences,
+    clamp_judgement,
     members_lost,
 )
 from narrative_rogue.arbiter.corrections import Correction
@@ -492,3 +494,25 @@ def test_a_pick_off_the_list_is_refused_until_enforce_has_run() -> None:
     episode = make_episode([judged("no-such-entry"), judged(), judged()])
     with pytest.raises(ValueError, match="no-such-entry"):
         clamp_consequences(episode, PAIR)
+
+
+# --- the judgement alone, as the streamed episode reads it ----------------------------------------
+
+
+def test_a_judgement_is_clamped_alone_as_within_its_episode() -> None:
+    # A second wound on Tariq breaks a cap, and the grave pick on Idris has no crossing.
+    episode = make_episode([judged(CUT, "tariq"), judged(DEBT, "tariq"), judged(TAKEN, "idris")])
+    whole, whole_corrections = clamp_consequences(episode, PAIR)
+    judgement, corrections = clamp_judgement(episode.judgement, PAIR)
+    assert [c.kind for c in corrections] == ["wound_cap", "grave_without_cause"]
+    assert corrections == whole_corrections
+    assert judgement == whole.judgement
+
+
+def test_the_consequences_that_stand_read_from_a_judgement_alone_as_from_its_episode() -> None:
+    _, _, episode = clamped(
+        PAIR, judged(LULLED, "idris"), judged(CUT, "tariq"), judged(DAY_LOST)
+    )
+    applied = applied_from_judgement(PAIR, episode.judgement)
+    assert len(applied) == 3
+    assert applied == applied_consequences(PAIR, episode)

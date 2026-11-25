@@ -1,8 +1,9 @@
 """One change the server made to an episode, recorded so the bake-off and the game can see it.
 
-Shared by `arbiter.enforce` (references, pictures, shape), `arbiter.piece_credit` (what an id
-named as a piece stands for) and `arbiter.consequences` (fresh at once, once per encounter, the
-grave rule, the wound caps), so none imports another's internals.
+Shared by `arbiter.enforce` and `arbiter.enforce_story` (references, pictures, shape),
+`arbiter.piece_credit` (what an id named as a piece stands for) and `arbiter.consequences` (fresh
+at once, once per encounter, the grave rule, the wound caps), so none imports another's
+internals.
 """
 
 from dataclasses import dataclass

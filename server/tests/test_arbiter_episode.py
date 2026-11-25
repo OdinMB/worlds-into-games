@@ -1,6 +1,6 @@
 """The bound episode schema: what the provider is sent stays inside its structured-output limits,
-and inside the tighter union limit another provider sets, enum values read in any casing, and
-`first_beat_offset` finds where the first narrated beat ends in the streamed JSON."""
+and inside the tighter union limit another provider sets, and enum values read in any casing.
+Reading the schema's JSON as it streams is tested in `test_arbiter_episode_stream.py`."""
 
 import json
 from collections.abc import Callable, Iterator
@@ -9,107 +9,8 @@ from typing import Any
 import pytest
 from openai.lib._pydantic import to_strict_json_schema  # what the OpenAI SDK sends for a model
 
-from narrative_rogue.arbiter.episode import Ask, Episode, PieceEffect, first_beat_offset
-from tests.arbiter_support import beat, episode_data, judged, liability
-
-# --- first_beat_offset ---------------------------------------------------------------------------
-
-TRICKY = 'He said "turns": [{"beats": [{}]}] and walked off }}] {'
-TURNS_FIRST = ("turns", "judgement", "aftermath")
-
-
-def tricky_episode_data() -> dict[str, Any]:
-    """An episode whose judgement comes first and is full of decoys: nested objects inside
-    `judgement.turns`, and strings holding braces, brackets, quotes and the key names."""
-    data = episode_data(
-        [
-            judged(
-                "singing-dune-whistler-taken",
-                "idris",
-                fired=[liability("idris", "idris-work-song")],
-                acted=["idris", "blue-bead"],
-            ),
-            judged("singing-dune-day-lost"),
-            judged(),
-        ]
-    )
-    data["judgement"]["turns"][0]["summary"] = TRICKY
-    data["judgement"]["deciding"] = [TRICKY, "\\", '"beats": [{']
-    data["turns"][0]["title"] = TRICKY
-    data["turns"][0]["beats"] = [
-        beat(line="FIRST-BEAT {not a close}"),
-        beat(line="SECOND-BEAT"),
-    ]
-    return data
-
-
-def offset_by_decoding(text: str) -> int:
-    """The oracle: decode the first beat object from its opening brace with the json module,
-    and return where its decoding ended."""
-    marker = text.index("FIRST-BEAT")
-    start = text.rindex("{", 0, marker)
-    _, end = json.JSONDecoder().raw_decode(text, start)
-    return end
-
-
-@pytest.mark.parametrize(
-    "dump",
-    [
-        pytest.param(lambda data: json.dumps(data), id="compact"),
-        pytest.param(lambda data: json.dumps(data, indent=2), id="indented"),
-        pytest.param(
-            lambda data: json.dumps({key: data[key] for key in TURNS_FIRST}), id="turns-first"
-        ),
-        pytest.param(lambda data: json.dumps(data, ensure_ascii=True, indent="\t"), id="tabs"),
-    ],
-)
-def test_first_beat_offset_ends_at_the_top_level_first_beat(
-    dump: Callable[[dict[str, Any]], str],
-) -> None:
-    text = dump(tricky_episode_data())
-    offset = first_beat_offset(text)
-    assert offset is not None
-    assert offset == offset_by_decoding(text)
-    assert text[offset - 1] == "}"
-    assert "SECOND-BEAT" not in text[:offset]
-
-
-def test_first_beat_offset_matches_the_schema_dump() -> None:
-    episode = Episode.model_validate(tricky_episode_data())
-    text = episode.model_dump_json()
-    first_beat = episode.turns[0].beats[0].model_dump_json()
-    assert first_beat_offset(text) == text.index(first_beat) + len(first_beat)
-
-
-def test_first_beat_offset_reads_escaped_key_names() -> None:
-    escaped = '"tur\\u006es": [{"title"'
-    text = json.dumps(tricky_episode_data()).replace('"turns": [{"title"', escaped)
-    assert escaped in text
-    assert first_beat_offset(text) == offset_by_decoding(text)
-
-
-def test_first_beat_offset_is_none_until_the_first_beat_closes() -> None:
-    text = json.dumps(tricky_episode_data())
-    end = offset_by_decoding(text)
-    assert first_beat_offset(text[: end - 1]) is None
-    assert first_beat_offset(text[:end]) == end
-    assert first_beat_offset(text[: text.index("FIRST-BEAT")]) is None
-
-
-@pytest.mark.parametrize(
-    "text",
-    [
-        pytest.param("", id="empty"),
-        pytest.param("not json", id="not-json"),
-        pytest.param('[{"turns": [{"beats": [{}]}]}]', id="root-is-a-list"),
-        pytest.param('{"judgement": {"turns": [{"beats": [{}]}]}}', id="beat-only-in-judgement"),
-        pytest.param('{"turns": [{"beats": []}, {"beats": [{}]}]}', id="first-turn-empty"),
-        pytest.param('{"turns": [{"beats": [{"line": "unterminated}', id="open-string"),
-    ],
-)
-def test_first_beat_offset_is_none_without_a_first_beat(text: str) -> None:
-    assert first_beat_offset(text) is None
-
+from narrative_rogue.arbiter.episode import Ask, Episode, PieceEffect
+from tests.arbiter_support import episode_data, judged
 
 # --- reading what a model sends -------------------------------------------------------------------
 

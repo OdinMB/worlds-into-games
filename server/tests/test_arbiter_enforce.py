@@ -9,7 +9,7 @@ import pytest
 
 from narrative_rogue.arbiter.corrections import Correction
 from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce
+from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce, enforce_judgement
 from narrative_rogue.arbiter.episode import Beat, Episode
 from tests.arbiter_support import (
     EpisodeData,
@@ -1131,3 +1131,64 @@ def test_an_episode_without_exactly_three_turns_is_rejected(
 def test_a_turn_left_without_beats_is_rejected(beats: list[dict[str, Any]]) -> None:
     with pytest.raises(EpisodeRejected, match="turn 2"):
         enforce(Episode.model_validate(with_beats(*beats, turn=1)), PAIR)
+
+
+# --- a turn's beats, one at a time, as they stream ------------------------------------------------
+
+
+def test_a_turns_corrections_are_ordered_beat_by_beat() -> None:
+    data = with_beats(
+        a_beat("idris", pictures=["mood.nowhere"]),
+        a_beat("challenge.singing-dune.main"),
+        a_beat("a-stranger"),
+        a_beat("idris", item="gourd-of-water"),
+    )
+    result = enforce(Episode.model_validate(data), PAIR)
+    assert [(c.kind, c.where) for c in result.corrections] == [
+        ("bad_picture", "turns[0].beats[0].pictures[0]"),
+        ("misplaced_id", "turns[0].beats[1].actor"),
+        ("invented_reference", "turns[0].beats[2]"),
+        ("invented_reference", "turns[0].beats[3].item"),
+    ]
+
+
+def test_a_sixth_kept_beat_is_trimmed_before_its_references_are_read() -> None:
+    beats = [a_beat(line=f"Beat {index}.") for index in range(5)]
+    data = with_beats(*beats, a_beat(item="gourd-of-water"))
+    result = enforce(Episode.model_validate(data), PAIR)
+    assert [(c.kind, c.where) for c in result.corrections] == [("shape", "turns[0].beats[5]")]
+
+
+# --- the judgement alone, as the streamed episode reads it ----------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("data", "outcome_reads_a_drop"),
+    [
+        pytest.param(
+            with_turn(judged(fired=[liability("idris", "tariq-quick-feet")])),
+            True,
+            id="an-invented-fired-cost",
+        ),
+        pytest.param(episode_data(spent=["gourd-of-water"]), True, id="an-invented-spent-item"),
+        pytest.param(
+            {
+                **episode_data(),
+                "judgement": {
+                    **episode_data()["judgement"],
+                    "pieces": [{"piece": "nadira", "effect": "helps", "reason": "She did."}],
+                },
+            },
+            False,
+            id="an-invented-assessed-piece",
+        ),
+        pytest.param(episode_data(), False, id="nothing-invented"),
+    ],
+)
+def test_a_judgement_is_repaired_alone_as_within_its_episode(
+    data: EpisodeData, outcome_reads_a_drop: bool
+) -> None:
+    episode = Episode.model_validate(data)
+    judgement, flagged = enforce_judgement(episode.judgement, PAIR)
+    assert flagged is outcome_reads_a_drop
+    assert judgement == enforce(episode, PAIR).episode.judgement

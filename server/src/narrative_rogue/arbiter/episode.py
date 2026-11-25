@@ -1,4 +1,5 @@
-"""The bound output schema of the arbiter's one call, and reading its JSON as it streams.
+"""The bound output schema of the arbiter's one call. Reading its JSON as it streams is
+`arbiter.episode_stream`.
 
 A turn is one of the encounter's three steps (the owner's word): what happened in it, the costs
 that fired, where the ask stands, and the one consequence from the encounter's list it ends with,
@@ -19,7 +20,6 @@ Class docstrings and field descriptions are prompt text, sent on every call; eng
 comments. `test_arbiter_episode.py` checks the limits over the schemas both SDKs build.
 """
 
-import json
 from enum import StrEnum
 from typing import Annotated
 
@@ -37,7 +37,6 @@ __all__ = [
     "PieceJudgement",
     "Turn",
     "TurnJudgement",
-    "first_beat_offset",
 ]
 
 
@@ -255,8 +254,9 @@ class Aftermath(_Bound):
     )
 
 
-# The judgement comes first so the model decides before it narrates; `first_beat_offset` relies
-# on the narrated turns being the top-level `turns`.
+# The judgement comes first so the model decides before it narrates, and the server can bound the
+# story before its first beat streams; `episode_stream.first_beat_offset` and its `EpisodeReader`
+# rely on the narrated turns being the top-level `turns`.
 class Episode(_Bound):
     """One encounter: your judgement first, then the story told in three turns of beats, then the
     aftermath. The story must show what the judgement decided."""
@@ -266,100 +266,3 @@ class Episode(_Bound):
         description="Exactly 3 turns, in order, matching judgement.turns."
     )
     aftermath: Aftermath
-
-
-def first_beat_offset(json_text: str) -> int | None:
-    """Where the first narrated beat ends in an episode's JSON text, or None if it does not.
-
-    The first narrated beat is the object at the top-level `turns[0].beats[0]`; the objects in
-    `judgement.turns`, and braces or key names inside strings, are skipped. The text may be
-    partial, as while streaming, and keys may come in any order.
-
-    Returns the number of characters of `json_text` up to and including that object's closing
-    brace (the brace's index + 1), always at least 1. It is counted in the same unit as the
-    visible text a `StreamTimer` records, so `timer.time_at_offset(first_beat_offset(text))` is
-    when the first beat was complete, provided `text` is the call's whole visible output.
-    """
-    stack: list[_Container] = []
-    position = 0
-    while position < len(json_text):
-        char = json_text[position]
-        if char == '"':
-            end = _string_end(json_text, position)
-            if end is None:
-                return None
-            if stack and stack[-1].expects_key:
-                stack[-1].key = _decoded(json_text[position : end + 1])
-                stack[-1].expects_key = False
-            position = end + 1
-            continue
-        if char in "{[":
-            stack.append(_Container(is_object=char == "{"))
-        elif char in "}]":
-            if not stack:
-                return None
-            stack.pop()
-            if char == "}" and _is_first_beat(stack):
-                return position + 1
-        elif char == "," and stack:
-            stack[-1].next_entry()
-        position += 1
-    return None
-
-
-class _Container:
-    """An open JSON object (with the key whose value is being read) or array (with the index of
-    the element being read)."""
-
-    def __init__(self, *, is_object: bool) -> None:
-        self.is_object = is_object
-        self.key: str | None = None
-        self.index = 0
-        self.expects_key = is_object
-
-    def next_entry(self) -> None:
-        if self.is_object:
-            self.expects_key = True
-        else:
-            self.index += 1
-
-
-def _is_first_beat(around: list[_Container]) -> bool:
-    """Whether the object that just closed sat at `turns[0].beats[0]` of the root object."""
-    if len(around) != 4:
-        return False
-    root, turns, turn, beats = around
-    return (
-        root.is_object
-        and root.key == "turns"
-        and not turns.is_object
-        and turns.index == 0
-        and turn.is_object
-        and turn.key == "beats"
-        and not beats.is_object
-        and beats.index == 0
-    )
-
-
-def _string_end(text: str, start: int) -> int | None:
-    """The index of the quote closing the string that opens at `start`, or None if the text
-    ends first."""
-    position = start + 1
-    while position < len(text):
-        char = text[position]
-        if char == "\\":
-            position += 2
-            continue
-        if char == '"':
-            return position
-        position += 1
-    return None
-
-
-def _decoded(literal: str) -> str:
-    """A JSON string literal's value (escapes resolved); the raw literal if it is malformed."""
-    try:
-        value: object = json.loads(literal)
-    except ValueError:
-        return literal
-    return value if isinstance(value, str) else literal

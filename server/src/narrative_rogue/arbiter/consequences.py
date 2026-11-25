@@ -41,7 +41,7 @@ from dataclasses import dataclass
 
 from narrative_rogue.arbiter.corrections import Correction, CorrectionKind
 from narrative_rogue.arbiter.encounter import SPENT, Encounter
-from narrative_rogue.arbiter.episode import Ask, Episode, TurnJudgement
+from narrative_rogue.arbiter.episode import Ask, Episode, Judgement, TurnJudgement
 from narrative_rogue.arbiter.setup import WOUNDS_TO_LOSE
 from narrative_rogue.content.models import ConsequenceEntry
 
@@ -52,7 +52,9 @@ __all__ = [
     "AppliedConsequence",
     "PickStanding",
     "applied_consequences",
+    "applied_from_judgement",
     "clamp_consequences",
+    "clamp_judgement",
     "members_lost",
 ]
 
@@ -78,14 +80,26 @@ def clamp_consequences(
     """The episode with every pick inside the rules, and one correction per pick dropped.
 
     Takes the episode after `enforce`'s reference checks; a pick off the encounter's list raises
-    `ValueError`.
+    `ValueError`. The rules read only the judgement (`clamp_judgement`).
     """
+    judgement, corrections = clamp_judgement(episode.judgement, encounter)
+    if not corrections:
+        return episode, []
+    return episode.model_copy(update={"judgement": judgement}), corrections
+
+
+def clamp_judgement(
+    judgement: Judgement, encounter: Encounter
+) -> tuple[Judgement, list[Correction]]:
+    """The judgement with every pick inside the rules, and one correction per pick dropped: what
+    `clamp_consequences` does within an episode, for a judgement read before its story, as while
+    streaming (`arbiter.live_episode`)."""
     standing = PickStanding(encounter)
     corrections: list[Correction] = []
     turns: list[TurnJudgement] = []
-    final_ask = episode.judgement.turns[-1].ask
-    picked = [turn.consequence is not None for turn in episode.judgement.turns]
-    for index, turn in enumerate(episode.judgement.turns):
+    final_ask = judgement.turns[-1].ask
+    picked = [turn.consequence is not None for turn in judgement.turns]
+    for index, turn in enumerate(judgement.turns):
         turn = _without_ended_spent(turn, index, standing, corrections)
         entry = _entry_of(turn, encounter)
         ask = _AskRecord(turn.ask, final_ask, later_turns_picked=all(picked[index + 1 :]))
@@ -106,9 +120,8 @@ def clamp_consequences(
             standing.keep(entry, turn.target, index + 1)
             turns.append(turn)
     if not corrections:
-        return episode, []
-    judgement = episode.judgement.model_copy(update={"turns": tuple(turns)})
-    return episode.model_copy(update={"judgement": judgement}), corrections
+        return judgement, []
+    return judgement.model_copy(update={"turns": tuple(turns)}), corrections
 
 
 def applied_consequences(
@@ -116,9 +129,16 @@ def applied_consequences(
 ) -> tuple[AppliedConsequence, ...]:
     """One `AppliedConsequence` per turn that ends with a pick, in turn order. Pass the clamped
     episode, so that only the picks that stand are applied."""
+    return applied_from_judgement(encounter, episode.judgement)
+
+
+def applied_from_judgement(
+    encounter: Encounter, judgement: Judgement
+) -> tuple[AppliedConsequence, ...]:
+    """`applied_consequences` for a judgement read before its story; pass the clamped one."""
     return tuple(
         AppliedConsequence(turn=number, entry=entry, target=turn.target)
-        for number, turn in enumerate(episode.judgement.turns, start=1)
+        for number, turn in enumerate(judgement.turns, start=1)
         if (entry := _entry_of(turn, encounter)) is not None
     )
 

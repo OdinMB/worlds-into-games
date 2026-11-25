@@ -1,5 +1,6 @@
 """Times a streamed model call: when its first token arrived, when its first visible text did,
-and when its visible text reached each length."""
+and when its visible text reached each length. `visible_text` is the reading of a chunk that
+the timer and the arbiter's live episode (`arbiter.live_episode`) share."""
 
 import time
 from collections.abc import Callable
@@ -7,8 +8,10 @@ from typing import Any
 
 from langchain_core.callbacks import BaseCallbackHandler
 
+__all__ = ["StreamTimer", "visible_text"]
 
-def _visible_text(content: str | list[str | dict[str, Any]]) -> str:
+
+def visible_text(content: str | list[str | dict[str, Any]]) -> str:
     """The text a reader would see in a chunk: plain strings and text blocks, not reasoning,
     thinking or refusal blocks."""
     if isinstance(content, str):
@@ -50,7 +53,7 @@ class StreamTimer(BaseCallbackHandler):
         now = self._clock() - self._started
         if self.first_token_at is None:
             self.first_token_at = now
-        visible = _visible_text(token)
+        visible = visible_text(token)
         if visible:
             self._visible.append(visible)
             self._visible_chars += len(visible)

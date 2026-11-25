@@ -1,7 +1,7 @@
 ---
 plan-id: first-playable
 title: First playable — one local run of eight thresholds with camp between them and a run end, built for fifteen
-status: in-progress
+status: implemented
 created: 2026-11-25
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue
@@ -9,11 +9,7 @@ themes: [ai-risk, cost]
 decisions:
   - ref: .context/decisions/0016-run-as-one-json-file-from-one-seed.md
   - ref: .context/decisions/0017-run-engine-package-uses-arbiter-exports.md
-  - id: ADR-0018
-    title: Beats stream to the player as each is written, through the same incremental turn repair the whole episode uses, and are held back only when the judgement dropped a detail the outcome reads
-    status: proposed
-    context: The owner's firm wait limit (first beat within about 15 s, concept/decisions.md "Wait before an episode") was set on Luna-low's streamed first beat (bake-off p50 8.7 s, p95 11.4 s); the whole episode takes p50 13.4 s, p95 17.0 s, max 20.2 s, and a retry adds a whole call. The server must never show a detail it later drops or a story it later retries for a moved outcome.
-    decision: An incremental reader of the streamed JSON hands each completed beat to TurnRepair, the one per-turn story repair enforce_turn also composes; corrections within a turn are ordered beat by beat; if the judgement dropped an invented fired cost or spent item, or is not whole, nothing is shown until the episode is complete and the retry rule has been applied.
+  - ref: .context/decisions/0018-beats-stream-through-the-same-turn-repair.md
   - ref: .context/decisions/0019-telling-as-server-task-followed-over-sse.md
   - ref: .context/decisions/0020-telling-retried-three-times-inventions-as-gate-5.md
   - ref: .context/decisions/0021-client-sees-only-what-the-player-may-know.md
@@ -23,6 +19,8 @@ complexity: complex
 ---
 
 # First playable: one local run of eight thresholds
+
+Archived on 2026-11-25.
 
 Confirmed by Odin Mühlenbein on 2026-11-25: every decision this plan states, with one change to question 2 (the starting crew), which he made: the player picks five of the ten, with an option to randomize.
 

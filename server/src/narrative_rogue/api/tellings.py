@@ -23,7 +23,7 @@ from narrative_rogue.content.library import Content
 from narrative_rogue.run.aftermath import apply_resolution, record_spend
 from narrative_rogue.run.state import RunState, SetOut
 from narrative_rogue.run.store import RunStore
-from narrative_rogue.run.telling import RETRY_PAUSES_S, ModelFactory, Told, tell
+from narrative_rogue.run.telling import RETRY_PAUSES_S, ModelFactory, Retold, Told, tell
 
 __all__ = ["TellingRunning", "Tellings"]
 
@@ -87,7 +87,7 @@ class Tellings:
         encounter: Encounter,
         feed: TellingFeed,
     ) -> None:
-        def publish(part: ShownPart) -> None:
+        def publish(part: ShownPart | Retold) -> None:
             feed.publish(*part_event(part))
 
         try:

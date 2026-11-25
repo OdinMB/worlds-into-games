@@ -9,6 +9,7 @@ from narrative_rogue.arbiter.corrections import INVENTIONS
 from narrative_rogue.arbiter.encounter import Encounter, EncounterSetup, assemble_encounter
 from narrative_rogue.arbiter.episode import Episode
 from narrative_rogue.arbiter.live_episode import (
+    LiveEpisode,
     ShownBeat,
     ShownPart,
     StepEnded,
@@ -35,6 +36,7 @@ __all__ = [
     "EncounterSetup",
     "Episode",
     "ForwardPick",
+    "LiveEpisode",
     "Loadout",
     "Resolution",
     "RolledParts",
