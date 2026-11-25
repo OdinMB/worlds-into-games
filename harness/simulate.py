@@ -11,12 +11,14 @@ keep. Every option is in `--help` and in README.md.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import os
 import subprocess
 import sys
 from pathlib import Path
 
 import guard
+import relay
 
 HARNESS = Path(__file__).resolve().parent
 REPO = HARNESS.parent
@@ -31,7 +33,9 @@ TARGET_NAMES = (
 )
 
 # The offline judges the simulator may run (no key, no spend, nothing leaves the machine).
-JUDGES = ("rehearsal",)
+# rehearsal: the game's keyless canned judge, sealed and instant. haiku: Claude Haiku through
+# the Claude Code CLI, about a minute an encounter, its calls relayed by the launcher.
+JUDGES = ("rehearsal", "haiku")
 PLAYERS = ("random", "bold", "cautious", "mixed")
 
 
@@ -59,6 +63,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
                         help="plant one breach after the environment is cleared; the run must "
                              "exit non-zero")
     parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--relay-port", type=int, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.runs < 1:
         parser.error("--runs must be at least 1")
@@ -87,11 +92,17 @@ def launch(args: argparse.Namespace, argv: list[str]) -> int:
     # keeps the last --out).
     command = [sys.executable, "-B", str(Path(__file__).resolve()), *argv, "--out", str(out),
                "--child"]
-    try:
-        return subprocess.run(command, env=env, cwd=out, timeout=args.timeout).returncode
-    except subprocess.TimeoutExpired:
-        print(f"simulate: stopped at the {args.timeout:.0f} s timeout", file=sys.stderr)
-        return 124
+    with contextlib.ExitStack() as stack:
+        if args.judge == "haiku":
+            # The Haiku judge's calls leave the seal only through the launcher (relay.py).
+            judge = stack.enter_context(relay.Relay(out, session=os.environ))
+            command += ["--relay-port", str(judge.port)]
+            print(f"simulate: Haiku judge relay on 127.0.0.1 port {judge.port}", flush=True)
+        try:
+            return subprocess.run(command, env=env, cwd=out, timeout=args.timeout).returncode
+        except subprocess.TimeoutExpired:
+            print(f"simulate: stopped at the {args.timeout:.0f} s timeout", file=sys.stderr)
+            return 124
 
 
 def check_child(args: argparse.Namespace) -> guard.NetworkBlock:

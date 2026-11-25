@@ -39,9 +39,13 @@ def test_each_guard_test_refuses_for_its_own_reason(tmp_path: Path, case: str) -
     assert "\n" not in result.stderr.strip()  # one refusal line, nothing else refused
 
 
-def test_a_clean_child_passes_the_guard(tmp_path: Path) -> None:
-    result = _simulate("--out", str(tmp_path / "out"), "--runs", "1")
-    assert result.stdout.splitlines()[0] == guard.GUARD_LINE, result.stderr
+@pytest.mark.parametrize("judge", ["rehearsal", "haiku"])
+def test_a_clean_child_passes_the_guard(tmp_path: Path, judge: str) -> None:
+    result = _simulate("--out", str(tmp_path / "out"), "--runs", "1", "--judge", judge,
+                       "--guard-test=env")
+    assert "variables on no allowlist" in result.stderr  # the guard ran under this judge
+    clean = _simulate("--out", str(tmp_path / "clean"), "--runs", "1", "--judge", judge)
+    assert guard.GUARD_LINE in clean.stdout.splitlines(), clean.stderr
 
 
 def test_the_parents_secrets_never_reach_the_child(tmp_path: Path) -> None:
