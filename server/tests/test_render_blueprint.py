@@ -26,7 +26,9 @@ STATIC_SITE = "narrative-rogue"
 MINIMAL = {"ENVIRONMENT": "production"}
 
 # Settings the loader reads that the blueprint must not name, each with its reason.
-NOT_IN_BLUEPRINT: dict[str, str] = {}
+NOT_IN_BLUEPRINT: dict[str, str] = {
+    "ARBITER": "development only: production runs live by default and refuses the stand-ins",
+}
 
 # Variables a library reads itself; the loader never sees them.
 LIBRARY_VARIABLES = {

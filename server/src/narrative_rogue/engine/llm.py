@@ -67,6 +67,15 @@ MODEL_CONFIG: dict[ModelTier, dict[str, Any]] = {
 }
 
 
+# The Claude Code CLI's model alias for the development stand-in arbiter (ARBITER=haiku,
+# `engine.claude_cli`). It is no tier and no backup (ADR-0012): it runs on the machine's own
+# Claude Code login, never in production, and what it writes never measures the arbiter.
+CLAUDE_CLI_MODEL = "haiku"
+# Low, as the arbiter runs: at the CLI's default effort one episode took 95 s and 21k output
+# tokens (2026-11-25).
+CLAUDE_CLI_EFFORT = "low"
+
+
 def model_id(tier: ModelTier) -> str:
     """The model id a tier is built with, which is also its key for prices."""
     return MODEL_CONFIG[tier]["model"]

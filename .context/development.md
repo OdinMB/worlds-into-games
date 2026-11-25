@@ -27,6 +27,23 @@ server/venv/Scripts/pip install --no-deps -e server
 On Linux, as in a Claude cloud session, `bash scripts/cloud-setup.sh` does this with `python3`
 and `server/venv/bin/`, and installs the client from its lock.
 
+### Who tells encounters (ARBITER)
+
+`ARBITER` picks the model behind each encounter (ADR-0022). Outside production it defaults to
+`rehearsal`, so nothing is spent unless asked for; production runs `live` and refuses the others.
+
+- `rehearsal`: the bake-off's fake arbiter, streamed. Legal episodes with placeholder prose, no key,
+  no cost, the same episode for the same seed. For building and testing the game's flow.
+- `haiku`: Claude Haiku at low effort through `claude -p` on this machine, using its Claude Code
+  login (a cloud session's, or yours). Real prose and judgement, no OpenAI key, about 50 s an
+  episode and unstreamed. It runs unattended; it needs only `claude` on the PATH and logged in.
+  Haiku is not the arbiter: confirm anything it shows about judgement live or in the bake-off.
+- `live`: GPT-6 Luna on OpenAI; needs `OPENAI_API_KEY` and spends about a cent per 8 encounters.
+
+In code, `api.stand_ins.stand_in_for(settings.arbiter)` gives the model for each attempt as
+`model_for(encounter, seed)`, or None for `live`; pass its result as `resolve_encounter`'s
+`chat_model`.
+
 ### Adding or updating a dependency
 
 `server/pyproject.toml` keeps `>=` ranges; installs come from the pinned lock files. Add the

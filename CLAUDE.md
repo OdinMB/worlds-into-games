@@ -24,6 +24,9 @@ install: server/venv/Scripts/pip install -r server/requirements-dev.txt && serve
          npm run client:install
 dev:     server/venv/Scripts/uvicorn narrative_rogue.api.app:app --reload --app-dir server/src
          npm run client:dev        # proxies /api to http://localhost:8000
+arbiter: ARBITER=rehearsal (default outside production: keyless placeholder episodes, free)
+         ARBITER=haiku     (Claude Haiku via the Claude Code CLI: real prose, no OpenAI spend)
+         ARBITER=live      (GPT-6 Luna on OpenAI: spends tokens; production's only mode)
 test:    server/venv/Scripts/pytest server/tests
          npm run client:test
 lint:    server/venv/Scripts/ruff check server/src server/tests
