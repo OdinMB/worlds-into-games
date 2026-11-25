@@ -147,6 +147,10 @@ server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe
 # Re-score a run folder; tally the owner's filled blind/ratings.csv.
 server/venv/Scripts/python -m narrative_rogue.evals score server/eval-results/<run folder>
 server/venv/Scripts/python -m narrative_rogue.evals blind-score server/eval-results/<run folder>
+
+# Sample episodes for the owner, as a player reads them (no ids, no judgement): a spread by how
+# they end, one per challenge where possible; DOCS/ is gitignored.
+server/venv/Scripts/python -m narrative_rogue.evals samples server/eval-results/<run folder> --out DOCS/<YYYY-MM-DD>_sample-episodes.md
 ```
 
 ### Grading

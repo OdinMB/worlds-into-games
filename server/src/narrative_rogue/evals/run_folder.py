@@ -7,8 +7,9 @@ and `meta.json`, and writes `scores.json` and `summary.md` from them. A finished
 `blind/`, where the owner's ratings are.
 
 `rescore` scores a folder again with the content and cases its run used (the folders in its
-meta's arguments), warning when their files have changed since. `measured_from` gives an earlier
-run's mean output tokens per call, per arm and for the grader, from real calls only
+meta's arguments, which `run_inputs` loads), warning when their files have changed since.
+`measured_from` gives an earlier run's mean output tokens per call, per arm and for the grader,
+from real calls only
 (`evals.cost`). It reads each record for its tokens alone (`evals.measured.CallTokens`), so a
 folder from before picks replaced the grade, which `rescore` refuses at its calls, still projects
 the next paid run.
@@ -44,6 +45,7 @@ __all__ = [
     "SCORES_FILE",
     "measured_from",
     "rescore",
+    "run_inputs",
     "write_scored_files",
 ]
 
@@ -78,6 +80,14 @@ def write_scored_files(
 def rescore(run_dir: Path) -> RunScores:
     """Write `run_dir`'s scores and summary again from its records, with the content and cases its
     run used; `FileNotFoundError` for a folder that holds no run."""
+    content, cases = run_inputs(run_dir)
+    scores, _ = write_scored_files(run_dir, cases, content)
+    return scores
+
+
+def run_inputs(run_dir: Path) -> tuple[Content, list[EvalCase]]:
+    """The content and cases `run_dir`'s run used, from the folders its meta names, warning when
+    their files have changed since; `FileNotFoundError` for a folder that holds no run."""
     if not (run_dir / META_FILE).is_file() or not (run_dir / CALLS_FILE).is_file():
         raise FileNotFoundError(
             f"{run_dir} is not a run folder: it needs a {META_FILE} and a {CALLS_FILE}"
@@ -92,8 +102,7 @@ def rescore(run_dir: Path) -> RunScores:
         logger.warning(
             "The cases in {} have changed since this run: expectations may differ", cases_dir
         )
-    scores, _ = write_scored_files(run_dir, load_cases(cases_dir, content), content)
-    return scores
+    return content, load_cases(cases_dir, content)
 
 
 def measured_from(run_dir: Path) -> dict[str, float]:

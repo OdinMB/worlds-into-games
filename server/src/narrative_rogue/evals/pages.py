@@ -13,7 +13,7 @@ from typing import Any
 from narrative_rogue.arbiter.encounter import CREW_ACTOR, Encounter
 from narrative_rogue.content.models import ConsequenceEntry
 
-__all__ = ["episode_pages", "scene"]
+__all__ = ["episode_pages", "piece_names", "scene"]
 
 # A recorded episode as JSON.
 _Json = Mapping[str, Any]
@@ -41,7 +41,7 @@ def scene(encounter: Encounter) -> list[str]:
 
 def episode_pages(episode: _Json, encounter: Encounter) -> list[str]:
     """`episode` as readable pages: its turns, aftermath and reveal page."""
-    names = _names(encounter)
+    names = piece_names(encounter)
     pictures = {picture.id: picture.description for picture in encounter.pictures}
 
     def name(piece: object) -> str:
@@ -93,7 +93,7 @@ def _pick(
     return f"{entry.name} ({entry.severity}{on})"
 
 
-def _names(encounter: Encounter) -> dict[str, str]:
+def piece_names(encounter: Encounter) -> dict[str, str]:
     """The name of every id the episode may cite: the challenge, the crew as a whole, every roster
     member, the forward members' items, the rite and the customs."""
     names = {encounter.challenge.id: encounter.challenge.name, CREW_ACTOR: "The crew"}

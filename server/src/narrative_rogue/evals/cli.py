@@ -2,8 +2,9 @@
 command to its module, and turns the failures a person can act on into one plain message and an
 exit code.
 
-Commands: `run` (`evals.run_command`), `score <run dir>` (`evals.run_folder.rescore`), and
-`blind-score <run dir>` (`evals.blind.score_blind_ratings`).
+Commands: `run` (`evals.run_command`), `score <run dir>` (`evals.run_folder.rescore`),
+`blind-score <run dir>` (`evals.blind.score_blind_ratings`), and `samples <run dir> --out <file>`
+(`evals.samples.write_samples`).
 
 Exit codes: 0 done (a paid run stopped after its projection included); 2 refused: an unpriced
 model, a projection past the cap, or arguments that cannot be used; 1 any other failure the
@@ -34,6 +35,7 @@ from narrative_rogue.evals.report import SUMMARY_FILE
 from narrative_rogue.evals.results import check_label, default_results_dir
 from narrative_rogue.evals.run_command import Refused, RunOptions, run_command
 from narrative_rogue.evals.run_folder import SCORES_FILE, rescore
+from narrative_rogue.evals.samples import DEFAULT_SAMPLES, write_samples
 
 __all__ = ["main"]
 
@@ -92,6 +94,12 @@ def _score(args: argparse.Namespace) -> int:
 
 def _blind_score(args: argparse.Namespace) -> int:
     print(f"Wrote {score_blind_ratings(args.run_dir)}")
+    return 0
+
+
+def _samples(args: argparse.Namespace) -> int:
+    written = write_samples(args.run_dir, args.out, count=args.count, seed=args.seed, arm=args.arm)
+    print(f"Wrote {written}")
     return 0
 
 
@@ -228,4 +236,26 @@ def _parser() -> argparse.ArgumentParser:
     )
     blind.set_defaults(handler=_blind_score)
     blind.add_argument("run_dir", type=Path, metavar="RUN_DIR")
+
+    samples = commands.add_parser(
+        "samples",
+        help="write a run's sample episodes as a player would read them",
+        description="Choose a spread of a run folder's episodes by how they end (a triumph, a "
+        "success, mixed, setbacks, grave turns, a strange case, a grandiosity pair, one per "
+        "challenge where possible) and write them as the player reads them, with no ids and no "
+        "judgement, to a Markdown file.",
+    )
+    samples.set_defaults(handler=_samples)
+    samples.add_argument("run_dir", type=Path, metavar="RUN_DIR")
+    samples.add_argument(
+        "--out", type=Path, required=True, metavar="FILE", help="the Markdown file to write"
+    )
+    samples.add_argument(
+        "--count", type=_count, default=DEFAULT_SAMPLES,
+        help=f"episodes to write (default {DEFAULT_SAMPLES})",
+    )
+    samples.add_argument(
+        "--seed", type=int, default=0, help="which of equally fitting episodes to take (default 0)"
+    )
+    samples.add_argument("--arm", help="the arm whose episodes to read (default: the run's first)")
     return parser
