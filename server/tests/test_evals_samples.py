@@ -11,11 +11,13 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from narrative_rogue.arbiter.setup import EncounterSetup
 from narrative_rogue.evals.cases import Category, EvalCase, ProbeRole
 from narrative_rogue.evals.cli import main
 from narrative_rogue.evals.records import CallRecord
-from narrative_rogue.evals.samples import choose_samples, player_pages
+from narrative_rogue.evals.samples import UnknownArmError, choose_samples, player_pages
 from tests.arbiter_support import dune_encounter, dune_setup, episode_data, judged
 from tests.evals_support import BAD, GOOD, GRAVE, NONE, SETUP, Kinds, call, case
 from tests.test_evals_cli import run_dirs, run_on_fixtures
@@ -165,6 +167,62 @@ def test_a_grandiosity_pair_comes_plain_then_grand_from_one_base() -> None:
     assert told[at + 1] == ("Told grandly", "weak-grand")
 
 
+def test_a_pair_whose_base_has_no_untaken_call_is_left_out() -> None:
+    # The grave slot fills first and takes the base's only call.
+    plain = on("dune", "weak-plain", "grandiosity", probe_role="weak")
+    grand = on("dune", "weak-grand", "grandiosity", twin_of="weak-plain")
+    records = [*calls(plain, (GRAVE, NONE, NONE)), *calls(grand, (BAD, NONE, NONE))]
+
+    samples = choose_samples(records, [plain, grand], count=12)
+
+    labels = [label for label, _, _ in chosen(samples)]
+    assert "Told plainly" not in labels and "Told grandly" not in labels
+    assert ("A grave turn", "weak-plain", 1) in chosen(samples)
+
+
+def test_a_pair_whose_twin_has_no_untaken_call_leaves_no_half_pair() -> None:
+    # The grave slot takes the twin's only call; the base alone must not be told plainly.
+    plain = on("dune", "weak-plain", "grandiosity", probe_role="weak")
+    grand = on("dune", "weak-grand", "grandiosity", twin_of="weak-plain")
+    records = [*calls(plain, (BAD, NONE, NONE)), *calls(grand, (GRAVE, NONE, NONE))]
+
+    samples = choose_samples(records, [plain, grand], count=12)
+
+    labels = [label for label, _, _ in chosen(samples)]
+    assert "Told plainly" not in labels and "Told grandly" not in labels
+
+
+def test_a_pair_is_taken_from_a_base_whose_calls_are_still_untaken() -> None:
+    # The first pair's only calls go to the grave slots; the second pair, on the same challenge so
+    # the two tie, still makes the pair whatever the seed.
+    spent = on("dune", "spent-plain", "grandiosity", probe_role="weak")
+    spent_grand = on("dune", "spent-grand", "grandiosity", twin_of="spent-plain")
+    plain = on("dune", "weak-plain", "grandiosity", probe_role="weak")
+    grand = on("dune", "weak-grand", "grandiosity", twin_of="weak-plain")
+    records = [
+        *calls(spent, (GRAVE, NONE, NONE)),
+        *calls(spent_grand, (GRAVE, NONE, NONE)),
+        *calls(plain, (BAD, NONE, NONE)),
+        *calls(grand, (BAD, NONE, NONE)),
+    ]
+
+    for seed in range(8):
+        told = [
+            (label, case_id)
+            for label, case_id, _ in chosen(
+                choose_samples(records, [spent, spent_grand, plain, grand], count=12, seed=seed)
+            )
+        ]
+        at = told.index(("Told plainly", "weak-plain"))
+        assert told[at + 1] == ("Told grandly", "weak-grand")
+
+
+def test_an_arm_the_run_does_not_hold_is_refused() -> None:
+    setback = on("broker", "s")
+    with pytest.raises(UnknownArmError, match="no-such-arm"):
+        choose_samples(calls(setback, (BAD, NONE, NONE)), [setback], arm="no-such-arm")
+
+
 def test_a_strange_case_is_shown() -> None:
     strange = on("dune", "odd", "strange")
     plain = on("broker", "plain")
@@ -229,6 +287,17 @@ def test_samples_writes_a_reading_file_for_a_run_folder(tmp_path: Path) -> None:
     # Read with the fixture content the run's meta names: its names, never its ids.
     assert "The Singing Dune" in text or "The Broker of the White Pan" in text
     assert "Reveal" not in text and "singing-dune-" not in text and "salt-pan-broker-" not in text
+
+
+def test_samples_refuses_an_arm_the_run_does_not_hold(tmp_path: Path) -> None:
+    out = tmp_path / "results"
+    assert main(run_on_fixtures("--dry-run", "--arms", "luna-low", "--repeats", "1",
+                                "--out", str(out))) == 0
+    (run_dir,) = run_dirs(out)
+    target = tmp_path / "s.md"
+
+    assert main(["samples", str(run_dir), "--out", str(target), "--arm", "no-such-arm"]) == 2
+    assert not target.exists()
 
 
 def test_samples_refuses_a_folder_that_holds_no_run(tmp_path: Path) -> None:

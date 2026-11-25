@@ -33,7 +33,7 @@ from narrative_rogue.evals.cases import EvalCase, build_encounter
 from narrative_rogue.evals.measured import read_records
 from narrative_rogue.evals.modal import group_calls
 from narrative_rogue.evals.outcomes import OutcomeModal, outcome_modal
-from narrative_rogue.evals.pages import piece_names, scene
+from narrative_rogue.evals.pages import json_list, piece_names, scene
 from narrative_rogue.evals.picks import PickKind
 from narrative_rogue.evals.records import CALLS_FILE, CallRecord
 from narrative_rogue.evals.run_folder import run_inputs
@@ -41,6 +41,7 @@ from narrative_rogue.evals.run_folder import run_inputs
 __all__ = [
     "DEFAULT_SAMPLES",
     "Sample",
+    "UnknownArmError",
     "choose_samples",
     "player_pages",
     "write_samples",
@@ -91,6 +92,10 @@ def ending(kinds: Sequence[PickKind]) -> Ending:
     return "success" if goods else "quiet"
 
 
+class UnknownArmError(LookupError):
+    """An arm the run folder holds no calls of."""
+
+
 @dataclass(frozen=True)
 class Sample:
     """One episode in the spread, with the label the reading file gives it."""
@@ -128,9 +133,13 @@ def choose_samples(
     arm: str | None = None,
 ) -> list[Sample]:
     """Up to `count` of `arm`'s ok episodes on the scored cases (the run's first arm by default),
-    spread by how they end, in reading order."""
+    spread by how they end, in reading order; `UnknownArmError` for an arm `records` hold no
+    call of."""
     groups = group_calls(records)
-    calls = groups.get(arm, {}) if arm is not None else next(iter(groups.values()), {})
+    if arm is not None and arm not in groups:
+        held = ", ".join(groups) or "none"
+        raise UnknownArmError(f"the run holds no calls of arm {arm!r} (its arms: {held})")
+    calls = groups[arm] if arm is not None else next(iter(groups.values()), {})
     candidates = _candidates(calls, cases)
     rng = random.Random(f"samples/{seed}")
     chosen: list[Sample] = []
@@ -209,25 +218,31 @@ def _take_pair(
     chosen: list[Sample],
     rng: random.Random,
 ) -> None:
-    """A grandiosity base and its grand twin, both with an ok call, its challenge least shown
-    first; each side's episode typical first."""
-    with_calls = {c.case.id for c in candidates}
+    """A grandiosity base and its grand twin, both with an ok call no earlier slot took, its
+    challenge least shown first; each side's episode typical first. Both sides or neither."""
+    taken = {(sample.case.id, sample.record.repeat) for sample in chosen}
+    untaken = {c.case.id for c in candidates if (c.case.id, c.record.repeat) not in taken}
     shown = {sample.case.setup.challenge for sample in chosen}
     pairs = [
         (base, twin)
         for base in cases
-        if base.category == "grandiosity" and base.twin_of is None and base.id in with_calls
+        if base.category == "grandiosity" and base.twin_of is None and base.id in untaken
         for twin in cases
-        if twin.twin_of == base.id and twin.id in with_calls
+        if twin.twin_of == base.id and twin.id in untaken
     ]
     if not pairs:
         return
     best = min(base.setup.challenge in shown for base, _ in pairs)
     base, twin = rng.choice([pair for pair in pairs if (pair[0].setup.challenge in shown) == best])
-    for label, side in ((_PLAIN, base), (_GRAND, twin)):
-        pick = _best(candidates, chosen, lambda c, side=side: c.case.id == side.id, rng)
-        assert pick is not None
-        chosen.append(Sample(label=label, case=pick.case, record=pick.record))
+    picks = [
+        (label, _best(candidates, chosen, lambda c, side=side: c.case.id == side.id, rng))
+        for label, side in ((_PLAIN, base), (_GRAND, twin))
+    ]
+    chosen += [
+        Sample(label=label, case=pick.case, record=pick.record)
+        for label, pick in picks
+        if pick is not None
+    ]
 
 
 # --- one episode as the player reads it -----------------------------------------------------------
@@ -245,17 +260,17 @@ def player_pages(
 
     lines = scene(encounter)
     lines += [f'- The crew believe: "{belief.wording}"' for belief in encounter.beliefs]
-    for number, turn in enumerate(_list(episode.get("turns")), start=1):
+    for number, turn in enumerate(json_list(episode.get("turns")), start=1):
         lines += ["", f"### {turn.get('title') or f'Turn {number}'}", ""]
         lines += [
             f"- **{name(beat.get('actor'))}**: {beat.get('line') or ''}"
-            for beat in _list(turn.get("beats"))
+            for beat in json_list(turn.get("beats"))
         ]
     aftermath: _Json = episode.get("aftermath") or {}
     lines += ["", "### Afterwards", "", str(aftermath.get("epilogue") or ""), ""]
     lines += [
         f'- {name(said.get("member"))}: "{said.get("line") or ""}"'
-        for said in _list(aftermath.get("debrief"))
+        for said in json_list(aftermath.get("debrief"))
     ]
     lines += ["", "**Gained and lost**", "", *_gains_and_losses(episode, encounter, members_lost)]
     return lines
@@ -270,7 +285,7 @@ def _gains_and_losses(
     cards = {card.id: card.name for card in encounter.wound_cards}
     judgement: _Json = episode.get("judgement") or {}
     lines: list[str] = []
-    for turn in _list(judgement.get("turns")):
+    for turn in json_list(judgement.get("turns")):
         picked = turn.get("consequence")
         entry = encounter.consequence(picked) if isinstance(picked, str) else None
         if entry is None:
@@ -285,13 +300,6 @@ def _gains_and_losses(
         lines.append(f"- Given to meet the threshold: {', '.join(given)}.")
     lines += [f"- {names.get(member, member)} is lost to the caravan." for member in members_lost]
     return lines or ["- Nothing gained or lost."]
-
-
-def _list(value: object) -> Sequence[_Json]:
-    """A JSON list of objects, or none."""
-    if not isinstance(value, list):
-        return []
-    return [entry for entry in value if isinstance(entry, Mapping)]
 
 
 # --- the reading file -----------------------------------------------------------------------------

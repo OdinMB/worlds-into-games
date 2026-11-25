@@ -35,12 +35,12 @@ from narrative_rogue.evals.report import SUMMARY_FILE
 from narrative_rogue.evals.results import check_label, default_results_dir
 from narrative_rogue.evals.run_command import Refused, RunOptions, run_command
 from narrative_rogue.evals.run_folder import SCORES_FILE, rescore
-from narrative_rogue.evals.samples import DEFAULT_SAMPLES, write_samples
+from narrative_rogue.evals.samples import DEFAULT_SAMPLES, UnknownArmError, write_samples
 
 __all__ = ["main"]
 
 # Refusals: nothing was started.
-_REFUSED = (Refused, UnpricedModelError, FileNotFoundError)
+_REFUSED = (Refused, UnpricedModelError, FileNotFoundError, UnknownArmError)
 # Failures the person can fix, each of which says what is wrong.
 _FAILED = (MissingApiKeyError, ContentError, CaseError, SetupError, BlindRatingError)
 

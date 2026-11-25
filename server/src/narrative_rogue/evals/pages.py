@@ -13,7 +13,7 @@ from typing import Any
 from narrative_rogue.arbiter.encounter import CREW_ACTOR, Encounter
 from narrative_rogue.content.models import ConsequenceEntry
 
-__all__ = ["episode_pages", "piece_names", "scene"]
+__all__ = ["episode_pages", "json_list", "piece_names", "scene"]
 
 # A recorded episode as JSON.
 _Json = Mapping[str, Any]
@@ -48,9 +48,9 @@ def episode_pages(episode: _Json, encounter: Encounter) -> list[str]:
         return names.get(str(piece), str(piece))
 
     lines: list[str] = []
-    for number, turn in enumerate(_list(episode.get("turns")), start=1):
+    for number, turn in enumerate(json_list(episode.get("turns")), start=1):
         lines += [f"#### Turn {number}: {turn.get('title') or ''}", ""]
-        for beat in _list(turn.get("beats")):
+        for beat in json_list(turn.get("beats")):
             lines += _beat(beat, name, pictures)
         lines.append("")
     aftermath: _Json = episode.get("aftermath") or {}
@@ -58,19 +58,19 @@ def episode_pages(episode: _Json, encounter: Encounter) -> list[str]:
     lines.append(f"- Picture: {_picture(aftermath.get('picture'), pictures)}")
     lines += [
         f'- {name(said.get("member"))}: "{said.get("line") or ""}"'
-        for said in _list(aftermath.get("debrief"))
+        for said in json_list(aftermath.get("debrief"))
     ]
     judgement: _Json = episode.get("judgement") or {}
     decisive = [
         name(piece.get("piece"))
-        for piece in _list(judgement.get("pieces"))
+        for piece in json_list(judgement.get("pieces"))
         if piece.get("effect") == "decisive"
     ]
     entries = {entry.id: entry for entry in encounter.consequences}
     lines += ["", "#### Reveal", ""]
     lines += [
         f"- Turn {number}: {_pick(turn, entries, name)}"
-        for number, turn in enumerate(_list(judgement.get("turns")), start=1)
+        for number, turn in enumerate(json_list(judgement.get("turns")), start=1)
     ]
     lines += [f"- Deciding: {line}" for line in judgement.get("deciding") or []]
     lines.append(f"- Decisive: {', '.join(decisive) or 'none named'}")
@@ -129,7 +129,7 @@ def _picture(picture_id: object, pictures: Mapping[str, str]) -> str:
     return f"[{pictures.get(str(picture_id), str(picture_id))}]"
 
 
-def _list(value: object) -> Sequence[_Json]:
+def json_list(value: object) -> Sequence[_Json]:
     """A JSON list of objects, or none."""
     if not isinstance(value, list):
         return []
