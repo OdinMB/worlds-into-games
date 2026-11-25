@@ -38,10 +38,10 @@ decisions:
     context: Run state and content hold the rolled parts, consequence lists, belief truth and wound cards the player must discover, and the client is a public bundle.
     decision: api/views.py is the only projection of run state and content into responses; it never includes unrolled or face-down variants of thresholds not yet crossed, consequence lists or their conditions, rumour truth, the hook before its reveal, or wound cards nobody holds.
   - id: ADR-0022
-    title: A keyless rehearsal arbiter lets the game be played and tested without a key or spend
-    status: proposed
-    context: Agents never load server/.env, the client needs whole runs to develop against, and API tests need a streaming model.
-    decision: Setting ARBITER=rehearsal makes the API tell encounters with a streaming wrapper around the bake-off's fake arbiter; the default stays live and the setting never reaches the Render blueprint.
+    title: Two development stand-ins tell encounters without OpenAI spend, a keyless rehearsal and Claude Haiku through the Claude Code CLI; development defaults to the rehearsal and production refuses both
+    status: accepted
+    context: Agents never load server/.env, the client needs whole runs to develop against, and API tests need a streaming model; the owner asked for a static mode and a Haiku mode before the game was built (2026-11-25).
+    decision: Implemented ahead of this plan in .context/decisions/0022-development-stand-in-arbiters.md; ARBITER is live, rehearsal or haiku, defaulting to rehearsal outside production; api/stand_ins.py's stand_in_for(settings.arbiter) gives the telling its model_for.
 type: feature
 complexity: complex
 ---
@@ -273,14 +273,15 @@ appear for thresholds not yet crossed.
 
 ### Playing without a key (ADR-0022)
 
-Agents never load `server/.env`, and the client needs whole runs to develop against. With
-`ARBITER=rehearsal` the API builds a `RehearsalArbiter` (`api/rehearsal.py`): the bake-off's
-`FakeArbiterChatModel` with permissive per-turn expectations (good, bad or none), wrapped to
-stream its JSON in chunks through LangChain's token callbacks with a short pause, so the whole
-path (reader, live repairs, feed, retries) runs as it does live. The default is `live`;
-`ARBITER` is excluded from `render.yaml` as local-only. The game's import of `evals.fake_model`
-is confined to that one module. Alternative: a second hand-written fake under `api/`, copying an
-episode writer the bake-off already keeps legal.
+**Built ahead of this plan** (ADR-0022, on the owner's request of 2026-11-25), and wider than
+first planned. `ARBITER` is `live`, `rehearsal` or `haiku`; it defaults to `rehearsal` outside
+production and to `live` in production, which refuses the other two. `api/stand_ins.py` holds
+`RehearsalArbiter` (the bake-off's `FakeArbiterChatModel`, every turn good, bad or none, streamed
+in chunks of about 40 characters with `pause_s` between them) and `stand_in_for(mode)`, which
+returns the telling's `model_for(encounter, seed)`: `rehearsal(encounter, seed, pause_s=0.05)`,
+`haiku(encounter, seed)` (Claude Haiku through `claude -p`, `engine/claude_cli.py`, unstreamed,
+about 50 s an episode), or None for `live`. The composition root passes
+`stand_in_for(settings.arbiter)` as `model_for`. `ARBITER` is excluded from `render.yaml`.
 
 ### The client
 
@@ -408,11 +409,8 @@ make the whole-telling slice.
 | | *Responsibility:* what the player may see of run state and content. *Exports:* `CatalogueView`, `RunView`, `catalogue_view`, `run_view`, `event_payload`. |
 | `api/feed.py` (new) | `TellingFeed`: `publish(name, payload)` appends a numbered event and wakes listeners; `close()`; `closed` and `last_id`; `listen(after)` yields the events after a number, then live ones, until closed; `sse(event)` formats the `id:`, `event:` and `data:` lines. |
 | | *Responsibility:* one telling's events, replayable for any listener, as server-sent events. *Exports:* `TellingFeed`. |
-| `api/rehearsal.py` (new) | `RehearsalArbiter(encounter, seed, pause_s)`: a subclass of `evals.fake_model.FakeArbiterChatModel` with permissive expectations per turn (good, bad or none, built as `evals/picks.py` builds the cases'), declared with `streaming=True` and an `_astream` that yields the fake's JSON in chunks of about 40 characters with `pause_s` between them, the last chunk carrying the fake's `usage_metadata` and finish `response_metadata` (`fake_model.py:162-170`), so LangChain fires token callbacks as it does for `ChatOpenAI` and `resolve` records usage. `pause_s` defaults to 0.05; tests pass 0. |
-| | *Responsibility:* the keyless stand-in arbiter (ADR-0022). *Exports:* `RehearsalArbiter`. |
-| `settings.py` | `arbiter: Literal["live", "rehearsal"]` from `ARBITER` (default `live`; anything else a `ValueError`). |
-| `server/env.example` | `ARBITER`, commented as optional and for local development only. |
-| `server/tests/test_render_blueprint.py` | `NOT_IN_BLUEPRINT["ARBITER"]` = "local development only: a keyless stand-in arbiter". |
+| `api/stand_ins.py` | *Done ahead of the plan (ADR-0022):* `RehearsalArbiter`, `rehearsal`, `haiku` and `stand_in_for(mode) -> ModelFor \| None`; the composition root passes `stand_in_for(settings.arbiter)` as `Tellings`' `model_for`. |
+| `settings.py`, `server/env.example`, `server/tests/test_render_blueprint.py` | *Done ahead of the plan (ADR-0022):* `arbiter` from `ARBITER`, and its template and blueprint exclusion. |
 | `.gitignore` | `server/runs/`. |
 
 ### Client

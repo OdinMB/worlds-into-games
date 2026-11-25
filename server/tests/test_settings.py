@@ -1,3 +1,5 @@
+import pytest
+
 from narrative_rogue.settings import load_settings
 
 
@@ -6,6 +8,27 @@ def test_defaults():
     assert settings.environment == "development"
     assert settings.log_level == "DEBUG"
     assert settings.openai_api_key == ""
+    assert settings.arbiter == "rehearsal"
+
+
+def test_production_runs_the_live_arbiter_by_default():
+    assert load_settings({"ENVIRONMENT": "production"}).arbiter == "live"
+
+
+@pytest.mark.parametrize("mode", ["live", "rehearsal", "haiku"])
+def test_development_takes_any_arbiter_mode(mode):
+    assert load_settings({"ARBITER": mode}).arbiter == mode
+
+
+@pytest.mark.parametrize("mode", ["rehearsal", "haiku"])
+def test_production_refuses_the_stand_ins(mode):
+    with pytest.raises(ValueError, match="development only"):
+        load_settings({"ENVIRONMENT": "production", "ARBITER": mode})
+
+
+def test_an_unknown_arbiter_mode_is_refused():
+    with pytest.raises(ValueError, match="ARBITER must be one of"):
+        load_settings({"ARBITER": "gpt"})
 
 
 def test_log_level_is_read_and_upper_cased():
