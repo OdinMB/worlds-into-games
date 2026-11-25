@@ -1,0 +1,162 @@
+"""Rolling a run: the road, each threshold's parts, conditions and rumour, the crew the player
+picked or the seed drew, and their items; every random choice drawn from the run's seed."""
+
+import pytest
+
+from narrative_rogue.arbiter import (
+    Beliefs,
+    EncounterSetup,
+    ForwardPick,
+    Loadout,
+    RosterEntry,
+    assemble_encounter,
+)
+from narrative_rogue.content.models import SLOT_NAMES
+from narrative_rogue.run.roll import (
+    CREW_SIZE,
+    MAX_FALSE_RUMOURS,
+    ROAD_LENGTH,
+    SPARES,
+    CrewRefused,
+    new_run,
+    rng_for,
+)
+from narrative_rogue.run.state import RunState
+from tests.run_support import five, rolled, roster_ids, shipped_content, stance
+
+CONTENT = shipped_content()
+SEEDS = range(60)
+
+
+def _rolled_part(state: RunState) -> dict[str, object]:
+    return state.model_dump(include={"road", "crew", "spares"})
+
+
+def test_the_same_seed_and_crew_roll_the_same_run():
+    assert _rolled_part(rolled(11)) == _rolled_part(rolled(11))
+
+
+def test_different_seeds_roll_different_roads():
+    roads = {tuple(t.challenge for t in rolled(seed).road) for seed in range(10)}
+    assert len(roads) > 1
+
+
+def test_the_road_walks_distinct_challenges_and_the_shipped_pool_is_long_enough():
+    assert len(CONTENT.challenges) >= ROAD_LENGTH
+    road = rolled().road
+    assert len(road) == ROAD_LENGTH
+    assert len({threshold.challenge for threshold in road}) == ROAD_LENGTH
+
+
+def test_a_road_longer_than_the_pool_is_refused():
+    with pytest.raises(ValueError, match="challenges"):
+        new_run(CONTENT, seed=1, crew=five(), road_length=len(CONTENT.challenges) + 1)
+
+
+def test_every_rolled_variant_belongs_to_its_slot_of_its_challenge():
+    for seed in SEEDS:
+        for threshold in rolled(seed).road:
+            challenge = CONTENT.challenges[threshold.challenge]
+            for slot in SLOT_NAMES:
+                variants = getattr(challenge, slot).variants
+                assert threshold.rolled.of(slot) in {variant.id for variant in variants}
+
+
+def test_each_threshold_has_one_or_two_conditions_at_most_one_per_family():
+    counts: set[int] = set()
+    for seed in SEEDS:
+        for threshold in rolled(seed).road:
+            families = [CONTENT.conditions[c].family for c in threshold.conditions]
+            counts.add(len(families))
+            assert len(families) == len(set(families))
+    assert counts == {1, 2}
+
+
+def _false_rumours(state: RunState) -> int:
+    false = 0
+    for threshold in state.road:
+        rolled_ids = {threshold.rolled.of(slot) for slot in SLOT_NAMES}
+        for rumour_id in threshold.rumours:
+            assert CONTENT.owner_of(rumour_id) == threshold.challenge
+            false += CONTENT.rumours[rumour_id].variant not in rolled_ids
+    return false
+
+
+def test_a_run_hears_at_most_two_false_rumours_and_some_runs_hear_them():
+    false_counts = [_false_rumours(rolled(seed)) for seed in SEEDS]
+    assert max(false_counts) == MAX_FALSE_RUMOURS
+    heard = [len(t.rumours) for seed in SEEDS for t in rolled(seed).road]
+    assert set(heard) == {0, 1}
+
+
+def test_the_picked_five_are_the_crew_in_roster_order_each_holding_a_distinct_item():
+    picked = tuple(reversed(roster_ids()[3:8]))
+    state = rolled(crew=picked)
+    assert tuple(member.member for member in state.crew) == roster_ids()[3:8]
+    held = [member.item for member in state.crew]
+    assert None not in held
+    assert len(state.spares) == SPARES
+    assert len(set(held) | set(state.spares)) == CREW_SIZE + SPARES
+    assert all(item in CONTENT.items for item in [*held, *state.spares])
+
+
+def test_the_pick_order_does_not_change_the_run():
+    picked = roster_ids()[2:7]
+    assert _rolled_part(rolled(5, picked)) == _rolled_part(rolled(5, tuple(reversed(picked))))
+
+
+def test_the_crew_pick_never_moves_the_road():
+    assert rolled(3, roster_ids()[:5]).road == rolled(3, roster_ids()[5:]).road
+
+
+def test_randomize_draws_five_distinct_members_from_the_seed():
+    drawn = new_run(CONTENT, seed=9, crew=None)
+    again = new_run(CONTENT, seed=9, crew=None)
+    ids = [member.member for member in drawn.crew]
+    assert len(set(ids)) == CREW_SIZE
+    assert ids == [member.member for member in again.crew]
+    crews = {tuple(m.member for m in new_run(CONTENT, seed=s, crew=None).crew) for s in SEEDS}
+    assert len(crews) > 1
+
+
+@pytest.mark.parametrize(
+    ("crew", "named"),
+    [
+        pytest.param(lambda ids: ids[:4], "not 4", id="four"),
+        pytest.param(lambda ids: ids[:6], "not 6", id="six"),
+        pytest.param(lambda ids: (*ids[:4], ids[0]), "twice", id="repeated"),
+        pytest.param(lambda ids: (*ids[:4], "no-such-member"), "no-such-member", id="unknown"),
+    ],
+)
+def test_a_pick_that_is_not_five_distinct_crew_members_is_refused(crew, named):
+    with pytest.raises(CrewRefused) as caught:
+        new_run(CONTENT, seed=1, crew=crew(roster_ids()))
+    assert any(named in problem for problem in caught.value.problems)
+
+
+def test_streams_for_different_places_are_independent():
+    first = rng_for(4, 0, "parts")
+    first.random()
+    first.random()
+    assert rng_for(4, 0, "hook").random() == rng_for(4, 0, "hook").random()
+    assert rng_for(4, 0, "parts").random() != rng_for(4, 1, "parts").random()
+
+
+def test_every_threshold_of_a_rolled_run_assembles_for_a_simple_loadout():
+    for seed in range(10):
+        state = rolled(seed)
+        member = state.crew[0]
+        items = (member.item,) if member.item else ()
+        roster = tuple(RosterEntry(member=m.member) for m in state.crew)
+        for threshold in state.road:
+            setup = EncounterSetup(
+                challenge=threshold.challenge,
+                rolled=threshold.rolled,
+                conditions=threshold.conditions,
+                beliefs=Beliefs(rumours=threshold.rumours),
+                roster=roster,
+                loadout=Loadout(
+                    forward=(ForwardPick(member=member.member, stance=stance(), items=items),)
+                ),
+            )
+            assert assemble_encounter(CONTENT, setup).challenge.id == threshold.challenge

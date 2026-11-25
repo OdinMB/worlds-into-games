@@ -55,9 +55,14 @@ is the environment's setup script.
   `engine/cost.py`; the bake-off's arms in `evals/arms.py` name the effort labels they compare.
 - A price in `COST_PER_MILLION` comes only from the provider's official pricing page, with its
   source and the date checked; a model without one is refused for any paid bake-off run.
-- Server packages: `api/` (FastAPI), `engine/` (LLM calls), `arbiter/` (encounter resolution:
-  prompts, episode schema, validation, consequence caps), `content/` (loading the fixed YAML game
-  content), `evals/` (the judging harness).
+- Server packages: `api/` (FastAPI: routes, the projection of what the player may see, the
+  running tellings), `engine/` (LLM calls), `arbiter/` (encounter resolution: prompts, episode
+  schema, validation, consequence caps), `run/` (the run engine: rolling a run, turning a Set out
+  into an encounter, the retry rule, applying an outcome, storage), `content/` (loading the fixed
+  YAML game content), `evals/` (the judging harness).
+- `run/` and `api/` import only what `narrative_rogue.arbiter` exports (ADR-0017, held by
+  `test_run_import_boundary.py`); `api/views.py` is the only projection of run state and content
+  into responses, and never sends what a threshold not yet crossed hides (ADR-0021).
 - The server, not the arbiter, enforces the consequence caps and decides who is lost.
 - The game holds no table of what a weakness needs or can cross: a server check only bounds
   outcomes, never decides one, and each such guardrail is also stated in `arbiter/prompt.py`.

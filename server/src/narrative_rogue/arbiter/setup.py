@@ -1,9 +1,10 @@
 """What the game selects for one encounter, and every way that selection can contradict the content.
 
-`EncounterSetup` is what the run engine (for now an eval case) hands over: the challenge and its
-rolled variants, the conditions, the run-tied hook, the roster, the beliefs held and the loadout.
-`find_setup_problems` lists every inconsistency at once; `arbiter.encounter.assemble_encounter`
-refuses a setup with any and builds from one without.
+`EncounterSetup` is what the run engine (`run/threshold.py`) and the eval cases hand over: the
+challenge and its rolled variants, the conditions, the run-tied hook, the roster, the beliefs held
+and the loadout. `find_setup_problems` lists every inconsistency at once;
+`arbiter.encounter.assemble_encounter` refuses a setup with any and builds from one without.
+`hook_subjects` names who may be a hook's subject by the same rule the check applies.
 """
 
 from collections import Counter
@@ -191,6 +192,21 @@ def _hook_problems(content: Content, setup: EncounterSetup, challenge: Challenge
             f"the hook subject {subject!r} lacks the {hook.requirement} {hook.required_id!r} "
             f"that the hook {hook.id!r} requires"
         )
+
+
+def hook_subjects(content: Content, setup: EncounterSetup, hook_id: str) -> tuple[str, ...]:
+    """The roster members who meet the hook's requirement in this setup, in roster order: those
+    with its trait or scar, those holding its wound unscarred, or the forward members carrying
+    its item in this loadout. Empty for a `nobody` hook, which takes no subject. The setup's own
+    hook is ignored, so a run can choose one from these."""
+    hook = content.hooks[hook_id]
+    if hook.requirement == "nobody":
+        return ()
+    return tuple(
+        entry.member
+        for entry in setup.roster
+        if _meets(content, setup, entry, hook.requirement, hook.required_id)
+    )
 
 
 def _meets(

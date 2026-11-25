@@ -1,0 +1,72 @@
+"""Shared builders for the run engine's tests: the shipped content, loaded once (the fixture
+content has too few crew and items for a run), rolled runs on it and plain loadouts."""
+
+from collections.abc import Sequence
+from functools import cache
+
+from narrative_rogue.arbiter import RolledParts
+from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, Content, load_content
+from narrative_rogue.run.roll import new_run
+from narrative_rogue.run.state import CrewState, ForwardChoice, RunState, SetOut, ThresholdRoll
+
+
+@cache
+def shipped_content() -> Content:
+    return load_content(DEFAULT_SETTING_DIR)
+
+
+def roster_ids() -> tuple[str, ...]:
+    return tuple(shipped_content().crew)
+
+
+def five() -> tuple[str, ...]:
+    """The first five crew members of the roster."""
+    return roster_ids()[:5]
+
+
+def rolled(seed: int = 7, crew: Sequence[str] | None = None) -> RunState:
+    """A new run on the shipped content, with the roster's first five unless `crew` is given."""
+    return new_run(shipped_content(), seed=seed, crew=tuple(crew) if crew else five())
+
+
+# Five of the shipped crew, none of whom has the Well of Seven Ropes' trait, its wound or its
+# palm rope, so its `nobody` hook holds for them.
+PLAIN_CREW = (
+    CrewState(member="halima", item="hem-needle"),
+    CrewState(member="musa", item="blue-beads"),
+    CrewState(member="daoud", item="iron-spade"),
+    CrewState(member="selma", item="clay-lamp"),
+    CrewState(member="nour", item="tally-cord"),
+)
+
+
+def at_seven_ropes(crew: tuple[CrewState, ...] = PLAIN_CREW, *, seed: int = 7) -> RunState:
+    """A new run whose first threshold is the Well of Seven Ropes with each slot's first variant,
+    one condition and its first rumour, walked by the given crew."""
+    content = shipped_content()
+    challenge = content.challenges["seven-ropes"]
+    state = rolled(seed)
+    threshold = ThresholdRoll(
+        challenge=challenge.id,
+        rolled=RolledParts(
+            asks=challenge.asks.variants[0].id,
+            forbids=challenge.forbids.variants[0].id,
+            third=challenge.third.variants[0].id,
+        ),
+        conditions=(next(iter(content.conditions)),),
+        rumours=(challenge.rumours[0].id,),
+    )
+    return state.model_copy(update={"road": (threshold, *state.road[1:]), "crew": crew})
+
+
+def stance() -> str:
+    return next(iter(shipped_content().stances))
+
+
+def set_out(*members: str, carry: bool = True) -> SetOut:
+    """The named members forward, each in the first stance, carrying what they hold."""
+    return SetOut(
+        forward=tuple(
+            ForwardChoice(member=member, stance=stance(), carries_item=carry) for member in members
+        )
+    )

@@ -55,11 +55,12 @@ def _effort_kwargs(provider: Provider, effort: str) -> dict[str, Any]:
 # behind an alias shifts, the arbiter bake-off's case set is the regression check.
 #
 # Effort is always set explicitly: get_chat_model builds each entry's effort into its provider's
-# shape (_effort_kwargs). Every effort here is provisional until the arbiter bake-off picks the
-# cheapest setting that passes.
+# shape (_effort_kwargs).
 MODEL_CONFIG: dict[ModelTier, dict[str, Any]] = {
-    # The arbiter.
-    ModelTier.small: {"provider": Provider.openai, "model": "gpt-6-luna", "effort": "high"},
+    # The arbiter, at low effort: the owner's bake-off result of 2026-11-25 (concept/decisions.md,
+    # "Arbiter model"), where Luna low passed every gate inside the 15-second wait to the first
+    # beat. The bake-off's arms name their own effort, so this default does not move them.
+    ModelTier.small: {"provider": Provider.openai, "model": "gpt-6-luna", "effort": "low"},
     # The bake-off's reference arm ("is the tier the limit?"); the game does not use it.
     ModelTier.medium: {"provider": Provider.openai, "model": "gpt-6-sol", "effort": "medium"},
     # The bake-off's grader; the game does not use it.

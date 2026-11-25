@@ -1,0 +1,294 @@
+"""The run's HTTP routes end to end, on a temp store and the rehearsal arbiter with no pause:
+start a run with a picked or drawn crew, read it, Set out, follow the telling to its end, and
+what the player may never see before a threshold is crossed."""
+
+import asyncio
+import json
+from collections.abc import AsyncIterator, Iterator
+from dataclasses import dataclass
+from functools import partial
+from pathlib import Path
+from typing import Any
+
+import httpx
+import pytest
+
+from narrative_rogue.api import tellings as tellings_module
+from narrative_rogue.api.app import app
+from narrative_rogue.api.runs import get_content, get_seed, get_store, get_tellings
+from narrative_rogue.api.stand_ins import rehearsal
+from narrative_rogue.api.tellings import Tellings
+from narrative_rogue.content.models import SLOT_NAMES
+from narrative_rogue.run.roll import new_run
+from narrative_rogue.run.state import RunEnd
+from narrative_rogue.run.store import RunStore
+from tests.run_support import five, roster_ids, shipped_content
+
+CONTENT = shipped_content()
+# A seed whose first two thresholds each have a rumour heard, so the leak test sees one before
+# and one after the first crossing.
+SEED = next(
+    seed
+    for seed in range(1000)
+    if all(threshold.rumours for threshold in new_run(CONTENT, seed=seed, crew=five()).road[:2])
+)
+
+
+@dataclass
+class Api:
+    client: httpx.AsyncClient
+    store: RunStore
+    tellings: Tellings
+
+    async def start(self, body: dict[str, Any] | None = None) -> dict[str, Any]:
+        response = await self.client.post("/api/runs", json=body or {"crew": list(five())})
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    async def set_out(self, run: dict[str, Any], *members: str) -> httpx.Response:
+        held = {member["member"]: member["item"] for member in run["crew"]}
+        chosen = members or (run["crew"][0]["member"],)
+        body = {
+            "forward": [
+                {"member": member, "stance": "lead", "carries_item": held[member] is not None}
+                for member in chosen
+            ]
+        }
+        return await self.client.post(f"/api/runs/{run['id']}/set-out", json=body)
+
+    async def follow(self, run_id: str, last_event_id: int | None = None) -> httpx.Response:
+        headers = {"Last-Event-ID": str(last_event_id)} if last_event_id is not None else {}
+        return await self.client.get(f"/api/runs/{run_id}/telling", headers=headers)
+
+
+@pytest.fixture
+async def api(tmp_path: Path) -> AsyncIterator[Api]:
+    store = RunStore(tmp_path / "runs", content_hash=CONTENT.content_hash())
+    tellings = Tellings(store, CONTENT, partial(rehearsal, pause_s=0), retry_pauses=())
+    app.dependency_overrides[get_content] = lambda: CONTENT
+    app.dependency_overrides[get_store] = lambda: store
+    app.dependency_overrides[get_tellings] = lambda: tellings
+    app.dependency_overrides[get_seed] = lambda: SEED
+    transport = httpx.ASGITransport(app=app)
+    try:
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            yield Api(client, store, tellings)
+    finally:
+        await tellings.close()
+        app.dependency_overrides.clear()
+
+
+def events(response: httpx.Response) -> list[tuple[int, str, dict[str, Any]]]:
+    """The server-sent events in a response body: id, name and payload."""
+    parsed = []
+    for block in response.text.strip().split("\n\n"):
+        fields = dict(line.split(": ", 1) for line in block.split("\n"))
+        parsed.append((int(fields["id"]), fields["event"], json.loads(fields["data"])))
+    return parsed
+
+
+# --- starting a run ------------------------------------------------------------------------------
+
+
+async def test_a_run_starts_with_the_five_picked_and_is_read_back(api: Api):
+    picked = list(reversed(roster_ids()[2:7]))
+    run = await api.start({"crew": picked})
+    assert run["phase"] == "night"
+    assert run["position"] == 0
+    assert [member["member"] for member in run["crew"]] == list(roster_ids()[2:7])
+    assert run["next"]["index"] == 0
+    assert (await api.client.get(f"/api/runs/{run['id']}")).json() == run
+    assert (await api.client.get("/api/runs/current")).json() == run
+
+
+async def test_a_randomized_run_starts_with_five_drawn(api: Api):
+    run = await api.start({"randomize": True})
+    assert len({member["member"] for member in run["crew"]}) == 5
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        pytest.param({}, id="neither"),
+        pytest.param({"randomize": False}, id="randomize-false-alone"),
+        pytest.param({"crew": list(roster_ids()[:5]), "randomize": True}, id="both"),
+        pytest.param({"crew": list(roster_ids()[:4])}, id="four"),
+        pytest.param({"crew": [*roster_ids()[:4], "nobody-here"]}, id="unknown"),
+    ],
+)
+async def test_a_start_without_exactly_five_picks_or_randomize_is_refused(api: Api, body):
+    response = await api.client.post("/api/runs", json=body)
+    assert response.status_code == 422
+    assert response.json()["problems"]
+
+
+async def test_no_current_run_before_one_starts(api: Api):
+    assert (await api.client.get("/api/runs/current")).status_code == 404
+
+
+async def test_a_second_run_cannot_start_while_one_is_open(api: Api):
+    await api.start()
+    response = await api.client.post("/api/runs", json={"randomize": True})
+    assert response.status_code == 409
+
+
+async def test_the_catalogue_lists_the_crew_to_pick_from(api: Api):
+    catalogue = (await api.client.get("/api/content")).json()
+    assert [member["id"] for member in catalogue["crew"]] == list(roster_ids())
+
+
+# --- setting out and following the telling -------------------------------------------------------
+
+
+async def test_set_out_tells_the_threshold_and_the_run_moves_on(api: Api):
+    run = await api.start()
+    response = await api.set_out(run)
+    assert response.status_code == 202
+    assert response.json()["phase"] == "telling"
+
+    told = events(await api.follow(run["id"]))
+    names = [name for _, name, _ in told]
+    assert names[0] == "step" and names[-1] == "told"
+    assert names.count("step") == names.count("step-end") == 3
+    assert "beat" in names
+    assert [event_id for event_id, _, _ in told] == list(range(1, len(told) + 1))
+
+    after = told[-1][2]["run"]
+    assert after["position"] == 1
+    assert after["phase"] == "night"
+    assert len(after["history"]) == 1
+    assert (await api.client.get(f"/api/runs/{run['id']}")).json() == after
+    assert api.store.load(run["id"]).position == 1
+
+
+async def test_a_reconnect_replays_after_its_last_event_and_a_read_feed_answers_204(api: Api):
+    run = await api.start()
+    await api.set_out(run)
+    told = events(await api.follow(run["id"]))
+    last = told[-1][0]
+    again = events(await api.follow(run["id"], last_event_id=last - 2))
+    assert again == told[-2:]
+    assert (await api.follow(run["id"], last_event_id=last)).status_code == 204
+    assert events(await api.follow(run["id"])) == told
+
+
+async def test_set_out_is_refused_while_a_telling_runs(api: Api, monkeypatch: pytest.MonkeyPatch):
+    gate = asyncio.Event()
+    real_tell = tellings_module.tell
+
+    async def held_tell(*args: Any, **kwargs: Any) -> Any:
+        await gate.wait()
+        return await real_tell(*args, **kwargs)
+
+    monkeypatch.setattr(tellings_module, "tell", held_tell)
+    run = await api.start()
+    assert (await api.set_out(run)).status_code == 202
+    assert (await api.set_out(run)).status_code == 409
+    assert (await api.client.get(f"/api/runs/{run['id']}")).json()["phase"] == "telling"
+    gate.set()
+    assert events(await api.follow(run["id"]))[-1][1] == "told"
+
+
+async def test_set_out_is_refused_once_the_run_has_ended(api: Api):
+    run = await api.start()
+    state = api.store.load(run["id"])
+    api.store.save(state.model_copy(update={"ended": RunEnd(reason="arrived", at=7)}))
+    assert (await api.set_out(run)).status_code == 409
+
+
+async def test_an_invalid_loadout_is_refused_with_its_problems(api: Api):
+    run = await api.start()
+    body = {"forward": [{"member": "nobody-here", "stance": "lead"}]}
+    response = await api.client.post(f"/api/runs/{run['id']}/set-out", json=body)
+    assert response.status_code == 422
+    assert any("nobody-here" in problem for problem in response.json()["problems"])
+
+
+@pytest.mark.parametrize("path", ["", "/set-out", "/telling"])
+async def test_a_malformed_or_unknown_run_id_is_not_found(api: Api, path: str):
+    for run_id in ("..%2Fx", "not-a-run", "0" * 32):
+        method = api.client.post if path == "/set-out" else api.client.get
+        kwargs: dict[str, Any] = {"json": {"forward": []}} if path == "/set-out" else {}
+        response = await method(f"/api/runs/{run_id}{path}", **kwargs)
+        assert response.status_code == 404, (run_id, path)
+
+
+async def test_a_run_never_told_has_no_telling_to_follow(api: Api):
+    run = await api.start()
+    assert (await api.follow(run["id"])).status_code == 404
+
+
+async def test_a_failure_while_applying_the_outcome_ends_untold_and_keeps_the_run(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+):
+    def broken(*args: Any, **kwargs: Any) -> Any:
+        raise RuntimeError("a bug in applying the outcome")
+
+    monkeypatch.setattr(tellings_module, "apply_resolution", broken)
+    run = await api.start()
+    saved = api.store.load(run["id"])
+    await api.set_out(run)
+    told = events(await api.follow(run["id"]))
+    assert told[-1][1] == "untold"
+    assert told[-1][2]["failure"] == "error"
+    assert api.store.load(run["id"]) == saved
+    assert (await api.client.get(f"/api/runs/{run['id']}")).json()["phase"] == "night"
+
+
+# --- what the player may never see ---------------------------------------------------------------
+
+
+def _texts(value: object) -> Iterator[str]:
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for key, inner in value.items():
+            yield key
+            yield from _texts(inner)
+    elif isinstance(value, list):
+        for inner in value:
+            yield from _texts(inner)
+
+
+def _secrets_of(challenge_ids: list[str], held_wounds: set[str]) -> set[str]:
+    """What must stay hidden while these challenges are not crossed: every variant's id, facts
+    and why (all are face-down), every clue, every consequence's `when`, every hook, every rumour's
+    pointer; and every wound card nobody holds."""
+    hidden: set[str] = set()
+    for challenge_id in challenge_ids:
+        challenge = CONTENT.challenges[challenge_id]
+        for entry in challenge.consequences:
+            hidden.add(entry.when)
+        for slot in SLOT_NAMES:
+            for variant in getattr(challenge, slot).variants:
+                hidden |= {variant.id, variant.facts, variant.why}
+                hidden |= {clue.wording for clue in variant.clues}
+                hidden |= {entry.when for entry in variant.consequences}
+        hidden |= {hook.id for hook in challenge.hooks} | {hook.line for hook in challenge.hooks}
+    for card in CONTENT.wound_cards.values():
+        if card.id not in held_wounds:
+            hidden |= {card.id, card.cost}
+    return hidden
+
+
+def _leaks(documents: list[object], hidden: set[str]) -> list[str]:
+    texts = [text for document in documents for text in _texts(document)]
+    return sorted(secret for secret in hidden if any(secret in text for text in texts))
+
+
+async def test_no_view_or_event_shows_what_a_threshold_not_yet_crossed_hides(api: Api):
+    catalogue = (await api.client.get("/api/content")).json()
+    run = await api.start()
+    road = [threshold.challenge for threshold in api.store.load(run["id"]).road]
+
+    before = [catalogue, run, (await api.set_out(run)).json()]
+    assert _leaks(before, _secrets_of(road, held_wounds=set())) == []
+
+    told = events(await api.follow(run["id"]))
+    after_run = (await api.client.get(f"/api/runs/{run['id']}")).json()
+    held = {wound["id"] for member in after_run["crew"] for wound in member["wounds"]}
+    after = [*(payload for _, _, payload in told), after_run]
+    assert _leaks(after, _secrets_of(road[1:], held_wounds=held)) == []
+    # The crossed threshold's reveal names its rolled parts, by design.
+    reveal = told[-1][2]["reveal"]
+    assert [part["slot"] for part in reveal["parts"]] == list(SLOT_NAMES)

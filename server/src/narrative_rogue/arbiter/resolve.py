@@ -2,7 +2,8 @@
 
 `resolve_encounter` makes one structured call on the model it is given or builds: no validation
 retry, and no other model to fall back to (the owner's "When the judge fails", 2026-11-24;
-ADR-0012). Retrying a failed call on the same model belongs to the game's future API caller.
+ADR-0012). Retrying a failed call on the same model belongs to the game's telling,
+`run/telling.py` (ADR-0020).
 
 It owns the call's measurement: its own `tracked_calls` around the call (whose entries also reach
 any tracking already running), a `StreamTimer` for the first token, the first visible text and

@@ -1,0 +1,184 @@
+"""Rolling a new run from the content: the road, each threshold's parts, conditions and rumour,
+the crew and the items they start with.
+
+The whole road is rolled when the run starts; the run-tied hook waits for Set out
+(`run.threshold`), since an item hook holds only for an item carried forward. Every random choice
+draws from its own stream, seeded by the run's seed and the choice's place (`rng_for`), so a
+resumed run, a test and a bug report reproduce the same roll, and no choice shifts another
+(ADR-0016).
+
+The player picks the starting five, or asks for them to be drawn from the seed (the owner's
+"Starting crew", 2026-11-25); their items and the spares are always drawn. The constants are the
+game's rules as the first-playable plan answered its questions 1-3 and 10.
+"""
+
+import random
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from uuid import uuid4
+
+from narrative_rogue.arbiter import RolledParts
+from narrative_rogue.content.library import Content
+from narrative_rogue.content.models import Challenge, Condition
+from narrative_rogue.run.state import CrewState, RunState, ThresholdRoll
+
+__all__ = [
+    "CREW_SIZE",
+    "MAX_FALSE_RUMOURS",
+    "ROAD_LENGTH",
+    "SPARES",
+    "CrewRefused",
+    "new_run",
+    "rng_for",
+]
+
+# Thresholds on the road. Going to 15 needs 15 challenges first; nothing else counts thresholds.
+ROAD_LENGTH = 8
+# Crew members who start the run, each holding one item, and items the caravan carries spare.
+CREW_SIZE = 5
+SPARES = 3
+# False rumours a run may hear in all (a rumour is false when its variant was not rolled).
+MAX_FALSE_RUMOURS = 2
+# The chance a threshold has two conditions rather than one.
+TWO_CONDITIONS_CHANCE = 0.5
+# The chance the crew heard a rumour about a threshold before reaching it.
+RUMOUR_CHANCE = 0.75
+
+
+class CrewRefused(Exception):
+    """A starting pick that is not `CREW_SIZE` distinct crew members, with every problem."""
+
+    def __init__(self, problems: Sequence[str]) -> None:
+        self.problems = tuple(problems)
+        super().__init__("; ".join(self.problems))
+
+
+def rng_for(seed: int, *where: str | int) -> random.Random:
+    """The random stream for one choice of a run: seeded by the run's seed and the choice's
+    place (the threshold's index and the purpose), so streams never share draws."""
+    return random.Random(":".join(str(part) for part in (seed, *where)))
+
+
+def new_run(
+    content: Content,
+    *,
+    seed: int,
+    crew: Sequence[str] | None,
+    road_length: int = ROAD_LENGTH,
+) -> RunState:
+    """A new run on `content`: the given five crew members (in any order), or, for None, five
+    drawn from the seed. Raises `CrewRefused` for a pick that is not five distinct crew members,
+    and `ValueError` when the content holds too few challenges, crew or items for a run."""
+    members = _picked(content, crew) if crew is not None else _drawn_crew(content, seed)
+    items = list(content.items)
+    if len(items) < CREW_SIZE + SPARES:
+        raise ValueError(f"a run needs {CREW_SIZE + SPARES} items; the content has {len(items)}")
+    drawn = rng_for(seed, "items").sample(items, CREW_SIZE + SPARES)
+    return RunState(
+        id=uuid4().hex,
+        seed=seed,
+        content_hash=content.content_hash(),
+        created=datetime.now(UTC),
+        road=_road(content, seed, road_length),
+        crew=tuple(
+            CrewState(member=member, item=item)
+            for member, item in zip(members, drawn[:CREW_SIZE], strict=True)
+        ),
+        spares=tuple(drawn[CREW_SIZE:]),
+    )
+
+
+def _picked(content: Content, crew: Sequence[str]) -> tuple[str, ...]:
+    """The player's five, in roster order, so the order they were picked in changes nothing."""
+    problems: list[str] = []
+    if len(crew) != CREW_SIZE:
+        problems.append(f"pick {CREW_SIZE} crew members, not {len(crew)}")
+    seen: set[str] = set()
+    for member in crew:
+        if member in seen:
+            problems.append(f"{member!r} is picked twice")
+        seen.add(member)
+        if member not in content.crew:
+            problems.append(f"{member!r} is not a crew member")
+    if problems:
+        raise CrewRefused(problems)
+    return tuple(member for member in content.crew if member in seen)
+
+
+def _drawn_crew(content: Content, seed: int) -> tuple[str, ...]:
+    roster = list(content.crew)
+    if len(roster) < CREW_SIZE:
+        raise ValueError(f"a run needs {CREW_SIZE} crew members; the content has {len(roster)}")
+    drawn = set(rng_for(seed, "crew").sample(roster, CREW_SIZE))
+    return tuple(member for member in roster if member in drawn)
+
+
+def _road(content: Content, seed: int, length: int) -> tuple[ThresholdRoll, ...]:
+    pool = sorted(content.challenges)
+    if len(pool) < length:
+        raise ValueError(
+            f"a road of {length} needs {length} challenges; the content has {len(pool)}"
+        )
+    order = rng_for(seed, "road").sample(pool, length)
+    road: list[ThresholdRoll] = []
+    false_rumours = 0
+    for index, challenge_id in enumerate(order):
+        challenge = content.challenges[challenge_id]
+        rolled = _parts(challenge, seed, index)
+        rumours = _rumour(content, challenge, rolled, seed, index, false_rumours)
+        false_rumours += sum(not _is_true(content, rumour, rolled) for rumour in rumours)
+        road.append(
+            ThresholdRoll(
+                challenge=challenge_id,
+                rolled=rolled,
+                conditions=_conditions(content, seed, index),
+                rumours=rumours,
+            )
+        )
+    return tuple(road)
+
+
+def _parts(challenge: Challenge, seed: int, index: int) -> RolledParts:
+    rng = rng_for(seed, index, "parts")
+    return RolledParts(
+        asks=rng.choice(challenge.asks.variants).id,
+        forbids=rng.choice(challenge.forbids.variants).id,
+        third=rng.choice(challenge.third.variants).id,
+    )
+
+
+def _conditions(content: Content, seed: int, index: int) -> tuple[str, ...]:
+    """One condition, or two from different families."""
+    rng = rng_for(seed, index, "conditions")
+    by_family: dict[str, list[Condition]] = {}
+    for condition in content.conditions.values():
+        by_family.setdefault(condition.family, []).append(condition)
+    count = 2 if rng.random() < TWO_CONDITIONS_CHANCE else 1
+    families = rng.sample(list(by_family), min(count, len(by_family)))
+    return tuple(rng.choice(by_family[family]).id for family in families)
+
+
+def _rumour(
+    content: Content,
+    challenge: Challenge,
+    rolled: RolledParts,
+    seed: int,
+    index: int,
+    false_so_far: int,
+) -> tuple[str, ...]:
+    """The rumour heard before this threshold, if any: one of the challenge's that keeps the
+    run's false rumours within `MAX_FALSE_RUMOURS`."""
+    rng = rng_for(seed, index, "rumour")
+    if rng.random() >= RUMOUR_CHANCE:
+        return ()
+    hearable = [
+        rumour.id
+        for rumour in challenge.rumours
+        if false_so_far < MAX_FALSE_RUMOURS or _is_true(content, rumour.id, rolled)
+    ]
+    return (rng.choice(hearable),) if hearable else ()
+
+
+def _is_true(content: Content, rumour_id: str, rolled: RolledParts) -> bool:
+    variant = content.rumours[rumour_id].variant
+    return variant in (rolled.asks, rolled.forbids, rolled.third)

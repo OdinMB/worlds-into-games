@@ -14,7 +14,8 @@ from narrative_rogue.arbiter.encounter import (
     SetupError,
     assemble_encounter,
 )
-from narrative_rogue.content.models import SLOT_NAMES
+from narrative_rogue.arbiter.setup import find_setup_problems, hook_subjects
+from narrative_rogue.content.models import SLOT_NAMES, Hook
 from tests.arbiter_support import (
     SetupData,
     assemble,
@@ -452,6 +453,64 @@ def test_an_encounter_may_have_no_hook() -> None:
     data["hook"] = None
     data["hook_subject"] = None
     assert assemble(data).hook is None
+
+
+def _unhooked(data: SetupData) -> EncounterSetup:
+    data["hook"] = None
+    data["hook_subject"] = None
+    return EncounterSetup.model_validate(data)
+
+
+def test_hook_subjects_of_a_trait_hook_are_the_roster_members_with_the_trait() -> None:
+    setup = _unhooked(broker_setup())
+    # Tariq stays in the back row: a trait hook holds for anyone who walks with the crew.
+    assert hook_subjects(CONTENT, setup, "salt-pan-broker-knows-tariqs-debt") == ("tariq",)
+
+
+def test_hook_subjects_of_a_wound_hook_are_those_who_hold_the_wound_unscarred() -> None:
+    setup = _unhooked(dune_setup())
+    assert hook_subjects(CONTENT, setup, "singing-dune-knows-sand-in-the-lungs") == ("hasna",)
+
+
+def test_hook_subjects_of_an_item_hook_are_only_the_forward_members_who_carry_it() -> None:
+    data = broker_setup()
+    assert hook_subjects(CONTENT, _unhooked(data), "salt-pan-broker-knows-its-scales") == (
+        "nadira",
+    )
+    data = broker_setup()
+    data["loadout"]["forward"][0]["items"] = []
+    assert hook_subjects(CONTENT, _unhooked(data), "salt-pan-broker-knows-its-scales") == ()
+
+
+def test_hook_subjects_of_a_scar_hook_are_every_bearer_in_roster_order() -> None:
+    challenge = CONTENT.challenges["salt-pan-broker"]
+    scar_hook = Hook(
+        id="salt-pan-broker-knows-hard-hands",
+        requirement="trait",
+        required_id="rope-hard-hands",
+        line="The broker knows hands that have hauled.",
+    )
+    content = CONTENT.with_replaced(
+        [challenge.model_copy(update={"hooks": (*challenge.hooks, scar_hook)})]
+    )
+    data = broker_setup()
+    data["roster"][3] = {"member": "tariq", "scars": ["rope-hard-hands"]}
+    data["roster"][0] = {"member": "hasna", "scars": ["rope-hard-hands"]}
+    assert hook_subjects(content, _unhooked(data), scar_hook.id) == ("hasna", "tariq")
+
+
+def test_a_nobody_hook_has_no_subjects() -> None:
+    setup = _unhooked(broker_setup())
+    assert hook_subjects(CONTENT, setup, "salt-pan-broker-knows-nobody") == ()
+
+
+def test_every_hook_subject_is_one_the_setup_check_accepts() -> None:
+    data = broker_setup()
+    setup = _unhooked(data)
+    for hook in CONTENT.challenges["salt-pan-broker"].hooks:
+        for subject in hook_subjects(CONTENT, setup, hook.id):
+            hooked = setup.model_copy(update={"hook": hook.id, "hook_subject": subject})
+            assert find_setup_problems(CONTENT, hooked) == []
 
 
 # --- inconsistent setups --------------------------------------------------------------------------

@@ -64,6 +64,39 @@ export const tableauArt: Readonly<Record<string, string>> = {
   'lender-of-shade-asks-water-at-the-root': `${ART}/tableaux/lender-of-shade-asks-water-at-the-root.webp`,
 }
 
+/**
+ * The art for a picture id an episode names: `crew.<id>`, `item.<id>` and
+ * `challenge.<id>.main` have art; moods, rites, customs and vignettes have none yet.
+ */
+export function pictureArt(pictureId: string): string | undefined {
+  const [kind, ...rest] = pictureId.split('.')
+  const id = rest.join('.')
+  const byKind: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+    crew: crewArt,
+    item: itemArt,
+    challenge: challengeArt,
+  }
+  const art = Object.hasOwn(byKind, kind) ? byKind[kind] : undefined
+  if (art === undefined || id === '') return undefined
+  const key = kind === 'challenge' ? pictureId : id
+  return Object.hasOwn(art, key) ? art[key] : undefined
+}
+
+/**
+ * The pictures a beat shows: those of its pictures that have art, else the actor's portrait,
+ * else the challenge's plate. Never a broken image: missing art is left out.
+ */
+export function beatPictures(
+  pictures: readonly string[],
+  actorPortrait: string | undefined,
+  plate: string | undefined,
+): string[] {
+  const shown = pictures.map(pictureArt).filter((art): art is string => art !== undefined)
+  if (shown.length > 0) return shown
+  const fallback = actorPortrait ?? plate
+  return fallback === undefined ? [] : [fallback]
+}
+
 /** Interface art that belongs to no content id. */
 export const uiArt = {
   /** The wild camp: tent, fire, well frame and a kneeling camel. */

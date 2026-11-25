@@ -44,6 +44,26 @@ In code, `api.stand_ins.stand_in_for(settings.arbiter)` gives the model for each
 `model_for(encounter, seed)`, or None for `live`; pass its result as `resolve_encounter`'s
 `chat_model`.
 
+### Playing locally
+
+Run the server and the client dev server (the `dev` lines in `CLAUDE.md`) and open the client:
+pick five of the ten crew (or draw five), and walk the road of 8 thresholds, Set out at each.
+Under the default `rehearsal` a telling takes a few seconds and costs nothing; under `live` a
+whole road costs about 1 cent at the bake-off's measure, and the server logs each threshold's
+calls and spend with the run's id.
+
+- Runs are kept as `server/runs/<run id>.json` (gitignored), one file each, replaced after every
+  change; a run picks up where it was last saved, after a reload or a server restart. One run is
+  open at a time: a new one starts once the open one has ended. Delete `server/runs/` to start
+  fresh.
+- A telling runs on the server (`api/tellings.py`), so closing the tab does not stop it; the
+  reopened page follows it from its first event (`GET /api/runs/{id}/telling`, server-sent
+  events). Nothing is saved until it ends, so a restart mid-story leaves the run at its night.
+- Driving the API in-process (tests, a simulator): override the `get_content`, `get_store`,
+  `get_tellings` and `get_seed` dependencies in `api/runs.py`; `RunStore` takes any folder and
+  creates it on the first save; `Tellings(store, content, partial(rehearsal, pause_s=0),
+  retry_pauses=())` tells without waiting (`server/tests/test_api_runs.py` does exactly this).
+
 ### Adding or updating a dependency
 
 `server/pyproject.toml` keeps `>=` ranges; installs come from the pinned lock files. Add the
@@ -71,8 +91,10 @@ npm run client:build        # TypeScript check + production build into client/di
 `client/package-lock.json` is the lock; a clean install from it is `npm --prefix client ci`.
 
 `vitest` is on 5.x rather than the scaffold's 4.x: with `^4.1.0`, npm 10.9 crashed while
-resolving vitest's optional peers (`Cannot read properties of null (reading 'edgesOut')`). The
-test script passes `--passWithNoTests` until the client has its first test.
+resolving vitest's optional peers (`Cannot read properties of null (reading 'edgesOut')`).
+
+The client's types in `client/src/api/types.ts` mirror `server/src/narrative_rogue/api/views.py`
+by hand: change both together.
 
 ## Arbiter bake-off
 

@@ -1,0 +1,171 @@
+"""The HTTP routes of a run: the catalogue, starting a run, reading it, Set out, and following a
+telling as server-sent events.
+
+The content, the store and the tellings come from the app's state through dependencies, and a
+new run's seed from one, all of which tests and a simulator override; the per-player quota and
+spend cut-off a deployed game needs attach here. Every run id is checked before anything else:
+404 otherwise.
+"""
+
+import secrets
+from collections.abc import AsyncIterator
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
+from fastapi.responses import JSONResponse, StreamingResponse
+from loguru import logger
+from pydantic import BaseModel, ConfigDict
+
+from narrative_rogue.api.feed import TellingFeed, sse
+from narrative_rogue.api.tellings import TellingRunning, Tellings
+from narrative_rogue.api.views import CatalogueView, RunView, catalogue_view, run_view
+from narrative_rogue.content.library import Content
+from narrative_rogue.run.roll import CrewRefused, new_run
+from narrative_rogue.run.state import RunState, SetOut
+from narrative_rogue.run.store import RunNotFound, RunStore, RunUnreadable, is_run_id
+from narrative_rogue.run.threshold import LoadoutRefused, encounter_setup
+
+__all__ = ["get_content", "get_seed", "get_store", "get_tellings", "router"]
+
+router = APIRouter(prefix="/api")
+
+
+def get_content(request: Request) -> Content:
+    return request.app.state.content
+
+
+def get_store(request: Request) -> RunStore:
+    return request.app.state.store
+
+
+def get_tellings(request: Request) -> Tellings:
+    return request.app.state.tellings
+
+
+def get_seed() -> int:
+    """A fresh seed for a new run; a test or a simulator overrides it to replay a road."""
+    return secrets.randbits(32)
+
+
+ContentDep = Annotated[Content, Depends(get_content)]
+StoreDep = Annotated[RunStore, Depends(get_store)]
+TellingsDep = Annotated[Tellings, Depends(get_tellings)]
+SeedDep = Annotated[int, Depends(get_seed)]
+
+
+class NewRun(BaseModel):
+    """Starting a run: the five crew members the player picked, or `randomize` to draw them."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    crew: tuple[str, ...] | None = None
+    randomize: bool = False
+
+
+def _refused(problems: tuple[str, ...] | list[str]) -> JSONResponse:
+    return JSONResponse({"problems": list(problems)}, status_code=422)
+
+
+def _load(store: RunStore, run_id: str) -> RunState:
+    try:
+        return store.load(run_id)
+    except RunNotFound:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no such run") from None
+    except RunUnreadable as error:
+        logger.error("{}", error)
+        raise HTTPException(
+            status.HTTP_500_INTERNAL_SERVER_ERROR, "the run cannot be read"
+        ) from None
+
+
+@router.get("/content")
+async def content_catalogue(content: ContentDep) -> CatalogueView:
+    return catalogue_view(content)
+
+
+@router.post("/runs", status_code=status.HTTP_201_CREATED, response_model=RunView)
+async def start_run(
+    body: NewRun, content: ContentDep, store: StoreDep, seed: SeedDep
+) -> RunView | JSONResponse:
+    if body.randomize == (body.crew is not None):
+        return _refused(["pick five crew members, or ask for them to be drawn; one of the two"])
+    if store.latest_open() is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "a run is open; finish it first")
+    try:
+        state = new_run(content, seed=seed, crew=body.crew)
+    except CrewRefused as refusal:
+        return _refused(refusal.problems)
+    store.save(state)
+    logger.info("Run {} started with seed {}", state.id, state.seed)
+    return run_view(state, content, telling=False)
+
+
+@router.get("/runs/current")
+async def current_run(content: ContentDep, store: StoreDep, tellings: TellingsDep) -> RunView:
+    state = store.latest_open()
+    if state is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no run is open")
+    return run_view(state, content, telling=tellings.is_running(state.id))
+
+
+@router.get("/runs/{run_id}")
+async def read_run(
+    run_id: str, content: ContentDep, store: StoreDep, tellings: TellingsDep
+) -> RunView:
+    state = _load(store, run_id)
+    return run_view(state, content, telling=tellings.is_running(run_id))
+
+
+@router.post("/runs/{run_id}/set-out", status_code=status.HTTP_202_ACCEPTED, response_model=RunView)
+async def set_out(
+    run_id: str, body: SetOut, content: ContentDep, store: StoreDep, tellings: TellingsDep
+) -> RunView | JSONResponse:
+    state = _load(store, run_id)
+    if state.ended is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "the run has ended")
+    if tellings.is_running(run_id):
+        raise HTTPException(status.HTTP_409_CONFLICT, "the threshold is being told")
+    try:
+        setup = encounter_setup(state, content, body)
+        tellings.start(state, setup, body)
+    except LoadoutRefused as refusal:
+        return _refused(refusal.problems)
+    except TellingRunning:
+        raise HTTPException(status.HTTP_409_CONFLICT, "the threshold is being told") from None
+    return run_view(state, content, telling=True)
+
+
+@router.get("/runs/{run_id}/telling", response_model=None)
+async def follow_telling(
+    run_id: str,
+    tellings: TellingsDep,
+    last_event_id: Annotated[str | None, Header()] = None,
+) -> Response:
+    """The run's latest telling as server-sent events, from its first event or after
+    `Last-Event-ID`; 204 once the feed is closed and the listener has its last event, which
+    stops a browser's `EventSource` from reconnecting."""
+    if not is_run_id(run_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no such run")
+    feed = tellings.feed(run_id)
+    if feed is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "the run has no telling to follow")
+    after = _event_number(last_event_id)
+    if feed.closed and after >= feed.last_id:
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+    return StreamingResponse(
+        _stream(feed, after),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+def _event_number(header: str | None) -> int:
+    try:
+        return max(int(header), 0) if header else 0
+    except ValueError:
+        return 0
+
+
+async def _stream(feed: TellingFeed, after: int) -> AsyncIterator[str]:
+    async for event in feed.listen(after):
+        yield sse(event)

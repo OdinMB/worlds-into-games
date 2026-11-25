@@ -20,7 +20,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessageChunk, BaseMessage
 from langchain_core.outputs import ChatGenerationChunk
 
-from narrative_rogue.arbiter.encounter import Encounter
+from narrative_rogue.arbiter import Encounter
 from narrative_rogue.engine.claude_cli import ClaudeCliChatModel
 from narrative_rogue.evals.fake_model import FakeArbiterChatModel
 from narrative_rogue.evals.picks import PickKind, TurnExpectation

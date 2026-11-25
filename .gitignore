@@ -4,6 +4,9 @@ DOCS/
 # Arbiter bake-off results (meta, calls, scores, blind exports), regenerated per run
 server/eval-results/
 
+# Local runs of the game, one JSON file each (run/store.py)
+server/runs/
+
 # Dependencies
 node_modules/
 __pycache__/

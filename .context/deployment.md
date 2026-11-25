@@ -38,3 +38,8 @@ Waiting for the first deploy, with the owner at Render's dashboard:
 
 No database yet. When one is added it goes on the shared Postgres instance; its name, login,
 connection limit, join date and data sensitivity are recorded here.
+
+The first playable is local only: runs are files on the server's disk (`server/runs/`, which a
+Render instance loses on every deploy), and Set out has no per-player quota or spend cut-off. A
+deployed game needs a database store in place of `run/store.py`'s `RunStore`, the per-player
+quota and the daily spend cut-off first.

@@ -1,47 +1,23 @@
 ---
 plan-id: first-playable
 title: First playable — one local run of eight thresholds with camp between them and a run end, built for fifteen
-status: approved
+status: in-progress
 created: 2026-11-25
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue
 themes: [ai-risk, cost]
 decisions:
-  - id: ADR-0016
-    title: A run is kept as one JSON file on the server's disk, written whole after each change, with its randomness drawn from one stored seed
-    status: proposed
-    context: A local single-player run must survive a browser reload and the dev server's reload, and replay the same rolls in tests, with no database yet.
-    decision: Store each run as server/runs/<run id>.json (gitignored, the id a uuid4 hex checked before any disk access), replaced atomically after every state change; every random choice draws from a stream seeded by the run's seed and the decision's place.
-  - id: ADR-0017
-    title: The run engine is its own package, run/, and uses only the arbiter package's exports
-    status: proposed
-    context: Run state, camp rules and applying an encounter's outcome are a new responsibility that neither the arbiter nor the HTTP layer owns.
-    decision: Add server package narrative_rogue.run (state, roll, threshold, aftermath, telling, store); the arbiter stays run-agnostic; run/ and api/ import only what narrative_rogue.arbiter exports, never its modules' internals; api/ routes, projects and holds the running tellings.
+  - ref: .context/decisions/0016-run-as-one-json-file-from-one-seed.md
+  - ref: .context/decisions/0017-run-engine-package-uses-arbiter-exports.md
   - id: ADR-0018
     title: Beats stream to the player as each is written, through the same incremental turn repair the whole episode uses, and are held back only when the judgement dropped a detail the outcome reads
     status: proposed
     context: The owner's firm wait limit (first beat within about 15 s, concept/decisions.md "Wait before an episode") was set on Luna-low's streamed first beat (bake-off p50 8.7 s, p95 11.4 s); the whole episode takes p50 13.4 s, p95 17.0 s, max 20.2 s, and a retry adds a whole call. The server must never show a detail it later drops or a story it later retries for a moved outcome.
     decision: An incremental reader of the streamed JSON hands each completed beat to TurnRepair, the one per-turn story repair enforce_turn also composes; corrections within a turn are ordered beat by beat; if the judgement dropped an invented fired cost or spent item, or is not whole, nothing is shown until the episode is complete and the retry rule has been applied.
-  - id: ADR-0019
-    title: A telling runs as a server task owned by one Tellings registry, followed over server-sent events replayable from its first event, and nothing is saved until it ends
-    status: proposed
-    context: A model call must not die with a browser tab, and a reload mid-story must pick the story up again.
-    decision: Set out hands the telling to api/tellings.py's Tellings (built in the lifespan, held on app.state), which holds each run's task, lock and in-memory feed; GET .../telling streams the feed as SSE from the first event or Last-Event-ID; the run file changes only when the telling ends, and any failure in the task ends it as untold with the feed closed.
-  - id: ADR-0020
-    title: A failed telling is retried on the same model at most three times, and an invalid detail is an invention as gate 5 counts it
-    status: proposed
-    context: The owner's "When the judge fails" sets what is retried but not how often, nor what counts as an invalid detail.
-    decision: Up to 3 attempts per Set out; retry transport errors and timeouts (after a 1 s, then 2 s pause), refusals, unusable or rejected replies, and episodes with two or more INVENTIONS of which one moved an outcome; any other error (auth, a missing key, a bug) ends the telling at once; after the last failure the threshold is left untold and the run unchanged but for its spend, where a call without reported usage counts as unreported, never free.
-  - id: ADR-0021
-    title: The client receives only what the player may know, projected on the server
-    status: proposed
-    context: Run state and content hold the rolled parts, consequence lists, belief truth and wound cards the player must discover, and the client is a public bundle.
-    decision: api/views.py is the only projection of run state and content into responses; it never includes unrolled or face-down variants of thresholds not yet crossed, consequence lists or their conditions, rumour truth, the hook before its reveal, or wound cards nobody holds.
-  - id: ADR-0022
-    title: Two development stand-ins tell encounters without OpenAI spend, a keyless rehearsal and Claude Haiku through the Claude Code CLI; development defaults to the rehearsal and production refuses both
-    status: accepted
-    context: Agents never load server/.env, the client needs whole runs to develop against, and API tests need a streaming model; the owner asked for a static mode and a Haiku mode before the game was built (2026-11-25).
-    decision: Implemented ahead of this plan in .context/decisions/0022-development-stand-in-arbiters.md; ARBITER is live, rehearsal or haiku, defaulting to rehearsal outside production; api/stand_ins.py's stand_in_for(settings.arbiter) gives the telling its model_for.
+  - ref: .context/decisions/0019-telling-as-server-task-followed-over-sse.md
+  - ref: .context/decisions/0020-telling-retried-three-times-inventions-as-gate-5.md
+  - ref: .context/decisions/0021-client-sees-only-what-the-player-may-know.md
+  - ref: .context/decisions/0022-development-stand-in-arbiters.md
 type: feature
 complexity: complex
 ---
