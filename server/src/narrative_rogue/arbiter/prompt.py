@@ -293,7 +293,9 @@ The road is caravan labour, trade and debt. Spirits are only ever "the unseen"."
 # the Spent a rest ends, and keeps a grave entry on the turn its cost crosses, moving the other
 # entry instead, since the server reads only the pick's own turn for the crossing. Round 6 (after
 # the 23:28 run) states, among the id rules below, that a beat's action never calls its actor's
-# own a thing the scene lacks, which the server now drops (ADR-0015).
+# own a thing the scene lacks, which the server now drops (ADR-0015). Round 7 (after the
+# 2026-11-25 01:20 run, whose one grave swing came from a footprint cost claimed to step off the
+# stakes) states that a cost crosses only by its own described act; no server check reads it.
 JUDGING_RULES = f"""\
 - The rolled truth is real. Reason from each part's why.
 - The crew do not know the rolled truth; they know only what their beliefs say.
@@ -347,6 +349,10 @@ member in every scene, whether it helps or hurts.
 - Only a fired cost that made its member break what the challenge forbids can bring a grave \
 consequence, and it falls on that member: a grave pick stands only on a turn whose fired costs \
 hold one of its target's with crosses_forbids true.
+- A cost breaks what the challenge forbids only when the act the cost itself describes is the \
+forbidden act, or leads straight into it in this scene, never through a chain of what else its \
+member might then do: a cost that counts aloud breaks a line against counting, not one against \
+leaving a path. The fired cost's reason and the story show that act breaking the line.
 - Each turn ends with at most one consequence from the encounter's list, or none, and each entry \
 is picked at most once. A grave entry is never moved: it goes on the turn its cost crosses the \
 line, and any other entry whose fact holds on that turn moves instead. When any other entry's \
