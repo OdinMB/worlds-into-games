@@ -44,8 +44,18 @@ def test_a_clean_child_passes_the_guard(tmp_path: Path, judge: str) -> None:
     result = _simulate("--out", str(tmp_path / "out"), "--runs", "1", "--judge", judge,
                        "--guard-test=env")
     assert "variables on no allowlist" in result.stderr  # the guard ran under this judge
-    clean = _simulate("--out", str(tmp_path / "clean"), "--runs", "1", "--judge", judge)
-    assert guard.GUARD_LINE in clean.stdout.splitlines(), clean.stderr
+    clean = _simulate("--out", str(tmp_path / "clean"), "--judge", judge, "--guard-only")
+    assert clean.returncode == 0, clean.stderr
+    assert guard.GUARD_LINE in clean.stdout.splitlines()
+
+
+def test_a_whole_simulation_runs_sealed_and_leaves_only_its_output(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    result = _simulate("--out", str(out), "--runs", "3", "--seed", "2", "--episodes", "1")
+    assert result.returncode == 0, result.stderr[-2000:]
+    assert result.stdout.splitlines()[0] == guard.GUARD_LINE
+    assert (out / "report.json").is_file() and (out / "summary.md").is_file()
+    assert "Violations: none" in result.stdout
 
 
 def test_the_parents_secrets_never_reach_the_child(tmp_path: Path) -> None:

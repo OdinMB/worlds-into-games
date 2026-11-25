@@ -62,6 +62,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--guard-test", choices=guard.GUARD_TEST_CASES,
                         help="plant one breach after the environment is cleared; the run must "
                              "exit non-zero")
+    parser.add_argument("--guard-only", action="store_true",
+                        help="check the guard (and start the judge's relay), then stop before "
+                             "anything plays")
     parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--relay-port", type=int, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
@@ -74,7 +77,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
 def fixtures(args: argparse.Namespace) -> dict[str, str]:
     """The only product settings the child sees."""
-    return {"ENVIRONMENT": "development", "LOG_LEVEL": "INFO", "ARBITER": args.judge}
+    return {"ENVIRONMENT": "development", "LOG_LEVEL": "WARNING", "ARBITER": args.judge}
 
 
 def launch(args: argparse.Namespace, argv: list[str]) -> int:
@@ -146,7 +149,12 @@ def child(args: argparse.Namespace) -> int:
     except guard.GuardRefused as refused:
         print(refused, file=sys.stderr)
         return 2
+    if args.judge == "haiku" and args.relay_port is None:
+        print(guard.GuardRefused(["the Haiku judge has no relay"]), file=sys.stderr)
+        return 2
     print(guard.GUARD_LINE, flush=True)
+    if args.guard_only:
+        return 0
 
     import roads
 

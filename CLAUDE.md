@@ -28,10 +28,16 @@ arbiter: ARBITER=rehearsal (default outside production: keyless placeholder epis
          ARBITER=haiku     (Claude Haiku via the Claude Code CLI: real prose, no OpenAI spend)
          ARBITER=live      (GPT-6 Luna on OpenAI: spends tokens; production's only mode)
 test:    server/venv/Scripts/pytest server/tests
+         server/venv/Scripts/pytest harness/tests
          npm run client:test
-lint:    server/venv/Scripts/ruff check server/src server/tests
+lint:    server/venv/Scripts/ruff check server/src server/tests harness
          npm run client:lint
+simulate: server/venv/Scripts/python -B harness/simulate.py --out <empty folder outside the repo>
 ```
+
+`harness/` is development tooling, never shipped: simulated runthroughs, where bots play whole
+roads through the API in-process under a hermetic guard, on the rehearsal or Haiku judge
+(`harness/README.md`).
 
 Type checks, the client build, autofix, relocking dependencies and the arbiter bake-off (dry
 run, paid runs, scoring): `.context/development.md`. Paid bake-off runs stay on the owner's
