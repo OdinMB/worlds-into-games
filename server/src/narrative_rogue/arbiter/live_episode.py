@@ -14,8 +14,9 @@ streams therefore equals `parts_of` of the episode `enforce` returns, provided t
 
 The rest of the attempt is held back, never shown, when what it would show could still change:
 
-- the judgement dropped an invented fired cost or item spent on the ask, which the outcome reads,
-  so whether the episode is kept or retried needs the whole episode's inventions (ADR-0020);
+- the judgement dropped an invented fired cost or item spent on the ask whose drop moved the
+  outcome, so whether the episode is kept or retried needs the whole episode's count of
+  inventions (ADR-0020); a drop that moved nothing is kept however many there are, and streams;
 - the judgement does not validate or has other than three turns (`enforce` rejects it);
 - a story part arrives before the judgement, or a beat before its turn's title (a second
   judgement or title, too);
@@ -168,9 +169,9 @@ class LiveEpisode(BaseCallbackHandler):
         if len(judgement.turns) != TURNS:
             self._hold(f"a judgement of {len(judgement.turns)} turns")
             return
-        repaired, outcome_reads_a_drop = enforce_judgement(judgement, self._encounter)
-        if outcome_reads_a_drop:
-            self._hold("a judgement that dropped an invented fired cost or spent item")
+        repaired, a_drop_moved_the_outcome = enforce_judgement(judgement, self._encounter)
+        if a_drop_moved_the_outcome:
+            self._hold("a judgement whose dropped invention moved the outcome")
             return
         clamped, _ = clamp_judgement(repaired, self._encounter)
         self._judgement = repaired

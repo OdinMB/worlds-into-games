@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { BeatEvent, RunView, TellingEvent, ToldEvent } from '../api/types'
-import { initialPlayback, playback, type Playback } from './playback'
+import { beginsAgain, initialPlayback, playback, type Playback } from './playback'
 
 function beat(turn: number, line: string): TellingEvent {
   const data: BeatEvent = {
@@ -78,6 +78,22 @@ describe('playback', () => {
     const failed = play([{ name: 'untold', data: { failure: 'refusal', run } }])
     expect(failed.status).toBe('untold')
     expect(failed.untold?.failure).toBe('refusal')
+  })
+
+  it('says the teller begins again only while a retold telling goes on', () => {
+    const retold = play([
+      { name: 'step', data: { turn: 1, title: 'One' } },
+      { name: 'retold', data: {} },
+    ])
+    expect(beginsAgain(initialPlayback)).toBe(false)
+    expect(beginsAgain(retold)).toBe(true)
+    expect(beginsAgain(play([{ name: 'step', data: { turn: 1, title: 'Two' } }], retold))).toBe(
+      true,
+    )
+    expect(beginsAgain(play([{ name: 'told', data: told }], retold))).toBe(true)
+    // A retold attempt that was the last: the telling does not begin again, it ends untold.
+    const untold = play([{ name: 'untold', data: { failure: 'invalid', run } }], retold)
+    expect(beginsAgain(untold)).toBe(false)
   })
 
   it('ignores a beat for a step that never opened', () => {

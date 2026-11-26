@@ -9,30 +9,31 @@ outcome is what the player is shown: each pick that stands with its turn and tar
 (`arbiter.consequences`), who is Lost, and which carried items leave the loadout
 (`arbiter.inventory`). The drop changed the outcome when the two differ.
 
-Those rules read a turn's fired costs, its ask and its pick, and the items spent on the ask. Of
-what enforce drops as invented, only a fired cost and an item spent on the ask can be put back
-(`fired_put_back`, `spent_put_back`); a drop anywhere else (a beat or its item, target or close-up,
-an assessed, acted or lit piece, a debrief line) is story the rules never read, so it changes
-nothing, and enforce gives it nothing to put back.
+Those rules read a turn's fired costs, its ask and its pick, and the items spent on the ask: the
+judgement alone, so a drop's effect is known once the judgement is, before its story is written
+(`arbiter.live_episode`). Of what enforce drops as invented, only a fired cost and an item spent
+on the ask can be put back (`fired_put_back`, `spent_put_back`); a drop anywhere else (a beat or
+its item, target or close-up, an assessed, acted or lit piece, a debrief line) is story the rules
+never read, so it changes nothing, and enforce gives it nothing to put back.
 """
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from narrative_rogue.arbiter.consequences import (
-    applied_consequences,
-    clamp_consequences,
-    members_lost,
+    applied_from_judgement,
+    clamp_judgement,
+    members_lost_by_judgement,
 )
 from narrative_rogue.arbiter.corrections import INVENTIONS, Correction
 from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.episode import Episode, FiredLiability
-from narrative_rogue.arbiter.inventory import items_gone
+from narrative_rogue.arbiter.episode import FiredLiability, Judgement
+from narrative_rogue.arbiter.inventory import items_gone_by_judgement
 
 __all__ = ["Outcome", "PutBack", "fired_put_back", "outcome_of", "spent_put_back", "with_effects"]
 
-# Puts one dropped detail back into the episode as enforce repaired it.
-type PutBack = Callable[[Episode], Episode]
+# Puts one dropped detail back into the judgement as enforce repaired it.
+type PutBack = Callable[[Judgement], Judgement]
 
 
 @dataclass(frozen=True)
@@ -45,28 +46,27 @@ class Outcome:
     gone: tuple[str, ...]
 
 
-def outcome_of(episode: Episode, encounter: Encounter) -> Outcome:
-    """The outcome of an episode after enforce's reference checks, with the consequence rules
+def outcome_of(judgement: Judgement, encounter: Encounter) -> Outcome:
+    """The outcome of a judgement after enforce's reference checks, with the consequence rules
     applied to it."""
-    clamped, _ = clamp_consequences(episode, encounter)
+    clamped, _ = clamp_judgement(judgement, encounter)
     return Outcome(
         picks=tuple(
             (applied.turn, applied.entry.id, applied.target)
-            for applied in applied_consequences(encounter, clamped)
+            for applied in applied_from_judgement(encounter, clamped)
         ),
-        lost=members_lost(encounter, clamped),
-        gone=items_gone(encounter, clamped),
+        lost=members_lost_by_judgement(encounter, clamped),
+        gone=items_gone_by_judgement(encounter, clamped),
     )
 
 
 def fired_put_back(turn: int, liability: FiredLiability) -> PutBack:
     """Puts a dropped fired cost back among turn `turn`'s (from 0)."""
 
-    def put_back(episode: Episode) -> Episode:
-        turns = list(episode.judgement.turns)
+    def put_back(judgement: Judgement) -> Judgement:
+        turns = list(judgement.turns)
         turns[turn] = turns[turn].model_copy(update={"fired": (*turns[turn].fired, liability)})
-        judgement = episode.judgement.model_copy(update={"turns": tuple(turns)})
-        return episode.model_copy(update={"judgement": judgement})
+        return judgement.model_copy(update={"turns": tuple(turns)})
 
     return put_back
 
@@ -74,10 +74,8 @@ def fired_put_back(turn: int, liability: FiredLiability) -> PutBack:
 def spent_put_back(item: str) -> PutBack:
     """Puts a dropped item back among those spent on the ask."""
 
-    def put_back(episode: Episode) -> Episode:
-        spent = (*episode.judgement.spent_on_ask, item)
-        judgement = episode.judgement.model_copy(update={"spent_on_ask": spent})
-        return episode.model_copy(update={"judgement": judgement})
+    def put_back(judgement: Judgement) -> Judgement:
+        return judgement.model_copy(update={"spent_on_ask": (*judgement.spent_on_ask, item)})
 
     return put_back
 
@@ -85,7 +83,7 @@ def spent_put_back(item: str) -> PutBack:
 def with_effects(
     corrections: Sequence[Correction],
     put_backs: Mapping[int, PutBack],
-    repaired: Episode,
+    repaired: Judgement,
     encounter: Encounter,
 ) -> tuple[Correction, ...]:
     """The corrections in order, each invention given whether its drop changed the outcome: the

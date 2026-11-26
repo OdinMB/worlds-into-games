@@ -56,6 +56,7 @@ __all__ = [
     "clamp_consequences",
     "clamp_judgement",
     "members_lost",
+    "members_lost_by_judgement",
 ]
 
 # New bad wounds one member may take in an encounter when two or more step forward.
@@ -148,8 +149,13 @@ def members_lost(encounter: Encounter, episode: Episode) -> tuple[str, ...]:
     whose held unscarred wounds plus their new wounds, bad or grave, reach `WOUNDS_TO_LOSE`, and
     those a grave `lost` took. Scars never count. Pass the clamped episode; the arbiter never
     decides who is lost."""
+    return members_lost_by_judgement(encounter, episode.judgement)
+
+
+def members_lost_by_judgement(encounter: Encounter, judgement: Judgement) -> tuple[str, ...]:
+    """`members_lost` for a judgement read before its story; pass the clamped one."""
     standing = PickStanding(encounter)
-    for applied in applied_consequences(encounter, episode):
+    for applied in applied_from_judgement(encounter, judgement):
         standing.keep(applied.entry, applied.target, applied.turn)
     return tuple(
         member.id

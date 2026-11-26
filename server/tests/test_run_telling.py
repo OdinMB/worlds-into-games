@@ -30,6 +30,7 @@ from narrative_rogue.run.telling import MAX_ATTEMPTS, Retold, Told, Untold, tell
 from tests.arbiter_support import dune_encounter, episode_data, judged, liability, make_episode
 
 DUNE = dune_encounter()
+TAKEN = "singing-dune-whistler-taken"  # grave, licensed only by a crossing
 NO_PAUSES = (0.0, 0.0)
 _ANY = TurnExpectation.of((PickKind.good, PickKind.bad, PickKind.none), {})
 
@@ -314,9 +315,10 @@ async def test_an_error_that_ends_the_telling_after_shown_parts_is_retold_too(sc
 
 async def test_a_held_back_attempt_is_shown_whole_once_kept(script):
     kept = await _a_resolution()
-    # A judgement that dropped an invented fired cost holds the story back while it streams.
+    # A judgement whose dropped invented fired cost licensed a grave holds the story back while
+    # it streams.
     fired = [liability("idris", "nobody-has-this")]
-    invented_cost = episode_data([judged(), judged(fired=fired), judged()])
+    invented_cost = episode_data([judged(), judged(TAKEN, "idris", fired=fired), judged()])
     scripted = script([Streamed(json.dumps(invented_cost), kept)])
     shown = Shown()
     await tell(DUNE, model_for=rehearsed, publish=shown, pauses=NO_PAUSES)

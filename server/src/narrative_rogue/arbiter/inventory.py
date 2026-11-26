@@ -7,23 +7,28 @@ it out of what an `item-lost` may fall on). Like `consequences.members_lost`, th
 episode after `enforce`, so a pick the server dropped never takes its item.
 """
 
-from narrative_rogue.arbiter.consequences import applied_consequences
+from narrative_rogue.arbiter.consequences import applied_from_judgement
 from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.episode import Episode
+from narrative_rogue.arbiter.episode import Episode, Judgement
 
-__all__ = ["items_gone"]
+__all__ = ["items_gone", "items_gone_by_judgement"]
 
 
 def items_gone(encounter: Encounter, episode: Episode) -> tuple[str, ...]:
     """Every carried item that leaves the loadout in this encounter, lost by a consequence or
     spent on the ask, each once, in loadout order (forward members in order, then their items in
     order). Pass the enforced and clamped episode."""
+    return items_gone_by_judgement(encounter, episode.judgement)
+
+
+def items_gone_by_judgement(encounter: Encounter, judgement: Judgement) -> tuple[str, ...]:
+    """`items_gone` for a judgement read before its story; pass the clamped one."""
     lost = {
         applied.target
-        for applied in applied_consequences(encounter, episode)
+        for applied in applied_from_judgement(encounter, judgement)
         if applied.entry.effect == "item-lost"
     }
-    gone = lost | set(episode.judgement.spent_on_ask)
+    gone = lost | set(judgement.spent_on_ask)
     return tuple(
         item.id for member in encounter.forward for item in member.items if item.id in gone
     )

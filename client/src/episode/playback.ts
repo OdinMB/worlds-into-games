@@ -36,6 +36,12 @@ function withStep(state: Playback, turn: number, change: (step: Step) => Step): 
   }
 }
 
+/** Whether the book says the teller begins again: after a retold attempt, unless the telling
+ * then ended untold, which begins nothing again. */
+export function beginsAgain(state: Playback): boolean {
+  return state.restarts > 0 && state.status !== 'untold'
+}
+
 export function playback(state: Playback, event: TellingEvent): Playback {
   switch (event.name) {
     case 'step': {

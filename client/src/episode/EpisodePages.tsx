@@ -1,7 +1,7 @@
 import type { BeatEvent, Catalogue, Consequence, RunView } from '../api/types'
 import { beatPictures, crewArt, pictureArt } from '../art'
 import { Spread } from '../book/Spread'
-import type { Playback } from './playback'
+import { beginsAgain, type Playback } from './playback'
 
 interface Props {
   playback: Playback
@@ -31,9 +31,12 @@ function Beat({ beat, plate, names }: { beat: BeatEvent; plate: string | undefin
       {pictures.map((src) => (
         <img key={src} src={src} alt="" className="h-20 w-20 object-contain" />
       ))}
-      <p>
-        <span className="font-bold">{names.get(beat.actor) ?? beat.actor}</span> {beat.line}
-      </p>
+      {/* The line is whole narration or speech, and names its actor itself where it narrates,
+          so the actor's name is a caption above it, never the start of its sentence. */}
+      <div>
+        <p className="text-sm font-bold">{names.get(beat.actor) ?? beat.actor}</p>
+        <p>{beat.line}</p>
+      </div>
     </li>
   )
 }
@@ -51,7 +54,7 @@ export function EpisodePages({ playback, run, catalogue, onGoOn }: Props) {
   const story = (
     <>
       {run.next && <h2 className="text-3xl font-bold">{run.next.challenge.name}</h2>}
-      {playback.restarts > 0 && (
+      {beginsAgain(playback) && (
         <p className="italic">The teller loses the thread, and begins again.</p>
       )}
       {playback.status === 'waiting' && <p className="italic">The crew step up…</p>}

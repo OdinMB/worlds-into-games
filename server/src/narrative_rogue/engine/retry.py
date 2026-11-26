@@ -6,14 +6,35 @@ from typing import Any
 
 from loguru import logger
 
+# Error classes, here or among their bases, of a provider that is slow or unreachable: the
+# standard library's, and the OpenAI SDK's and httpx's, named so this module imports neither.
+_TRANSIENT_CLASSES = frozenset(
+    {
+        "TimeoutError",
+        "ConnectionError",
+        "APITimeoutError",
+        "APIConnectionError",
+        "TimeoutException",
+        "NetworkError",
+    }
+)
+
 
 def is_retryable_error(error: Exception) -> bool:
     """
     Determine if an error should trigger a retry.
 
     Returns False for auth errors (401/403) which will never succeed on retry.
-    Returns True for rate limits, timeouts, server errors, and transient failures.
+    Returns True for rate limits, timeouts, server errors, and transient failures, read from the
+    error's HTTP status, its class or a base class, or its text: an SDK's timeout need not say
+    "timeout" (OpenAI's says "Request timed out.").
     """
+    status = getattr(error, "status_code", None)
+    if isinstance(status, int):
+        return status == 429 or status >= 500
+    if any(cls.__name__ in _TRANSIENT_CLASSES for cls in type(error).__mro__):
+        return True
+
     error_str = str(error).lower()
 
     non_retryable = ["401", "403", "unauthorized", "forbidden", "invalid api key"]
@@ -26,11 +47,7 @@ def is_retryable_error(error: Exception) -> bool:
         "502", "503", "504",
         "timeout", "connection", "temporary",
     ]
-    for pattern in retryable:
-        if pattern in error_str:
-            return True
-
-    return type(error).__name__ in ("TimeoutError", "ConnectionError")
+    return any(pattern in error_str for pattern in retryable)
 
 
 async def retry_with_backoff(

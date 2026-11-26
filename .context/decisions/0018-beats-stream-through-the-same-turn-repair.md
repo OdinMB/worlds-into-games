@@ -1,6 +1,6 @@
 ---
 id: ADR-0018
-title: Beats stream to the player as each is written, through the same incremental turn repair the whole episode uses, and are held back only when the judgement dropped a detail the outcome reads
+title: Beats stream to the player as each is written, through the same incremental turn repair the whole episode uses, and are held back only when a detail the judgement dropped moved the outcome
 status: accepted
 date: 2026-11-25
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
@@ -39,7 +39,8 @@ cost or an item spent on the ask can move an outcome (`arbiter/dropped_effect.py
   judgement checks and `enforce()`'s composition. The only change in behaviour: corrections within
   a turn are ordered beat by beat (which corrections there are, and gate 5's count, are unchanged).
 - **Held back** (nothing more of the attempt is shown) when the judgement dropped an invented fired
-  cost or spent item, since keeping or retrying needs the whole episode's inventions (ADR-0020), or
+  cost or spent item whose drop moved the outcome (narrowed 2026-11-26, see "Revised"), since
+  keeping or retrying needs the whole episode's inventions (ADR-0020), or
   is not whole (it does not validate, or has other than three turns), or a story part comes before
   the judgement. A held-back story is shown once the episode is complete and kept.
 - **The whole episode stays the authority.** When the call returns, `resolve_encounter` enforces
@@ -65,11 +66,21 @@ Settled in implementation by the agent, within the confirmed decision (not in th
 - The prompt, the schema and the consequence rules are unchanged, so the bake-off stays valid.
 - `enforce.py` drops from about 650 lines to about 350, most of them its docstring; a second
   composition of the turn pipeline cannot drift from the first, since there is only one.
-- **Worse:** a judgement with an invented fired cost or spent item waits for the whole episode,
-  even when its drop moves nothing; judging the drop needs only the judgement, but keeping or
-  retrying needs the episode's whole invention count.
+- **Worse:** a judgement whose dropped invention moved the outcome waits for the whole episode,
+  since keeping or retrying it needs the episode's whole invention count. (Until 2026-11-26 every
+  judgement with an invented fired cost or spent item waited, even when its drop moved nothing;
+  see "Revised".)
 - **Worse:** a failure mid-story shows the player a story that then restarts (`retold`): the
   owner's placard, "The teller loses the thread, and begins again" (the plan's question 16).
+
+## Revised 2026-11-26 (by the agent, a follow-up the step 2 notes named)
+
+The hold-back for an invented fired cost or spent item narrows to a drop that **moved the
+outcome**. The rules that decide the outcome read only the judgement, so `enforce_judgement` now
+judges each drop's effect (`arbiter/dropped_effect.py`, which works on the judgement alone) and
+reports whether one moved it. A drop that moved nothing leaves the episode kept however many
+inventions it holds (ADR-0020), so its story streams at once; only a drop that moved an outcome
+still waits for the whole episode. What streams still equals what the kept episode shows.
 
 ## Alternatives considered
 

@@ -132,18 +132,19 @@ def enforce(episode: Episode, encounter: Encounter) -> EnforcedEpisode:
         aftermath=enforce_aftermath(episode.aftermath, encounter, log),
     )
     clamped, clamps = clamp_consequences(repaired if log.corrections else episode, encounter)
-    corrections = with_effects(log.corrections, log.put_backs, repaired, encounter)
+    corrections = with_effects(log.corrections, log.put_backs, judgement, encounter)
     return EnforcedEpisode(clamped, (*corrections, *clamps))
 
 
 def enforce_judgement(judgement: Judgement, encounter: Encounter) -> tuple[Judgement, bool]:
     """The judgement repaired as `enforce` repairs it within its episode, read before its story
-    as while streaming (`arbiter.live_episode`); and whether it dropped an invention the outcome
-    reads (a fired cost or an item spent on the ask, which `arbiter.dropped_effect` can put
-    back), whose effect only the whole episode can judge."""
+    as while streaming (`arbiter.live_episode`); and whether an invention it dropped moved the
+    outcome (`arbiter.dropped_effect`), which only the judgement decides. Whether such an episode
+    is kept also needs the count of its every invention, which only the whole episode gives."""
     log = RepairLog()
     repaired = _judgement(judgement, encounter, log)
-    return repaired, bool(log.put_backs)
+    judged = with_effects(log.corrections, log.put_backs, repaired, encounter)
+    return repaired, any(correction.moved_outcome for correction in judged)
 
 
 # --- what cannot be repaired ----------------------------------------------------------------------

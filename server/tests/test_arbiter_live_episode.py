@@ -171,18 +171,44 @@ def test_reasoning_in_a_chunk_is_not_read_as_the_episode():
 @pytest.mark.parametrize(
     "turn",
     [
-        pytest.param(judged(fired=[liability("idris", "tariq-quick-feet")]), id="a-fired-cost"),
-        pytest.param(judged(fired=[liability("nadira", "spent")]), id="a-back-row-spent"),
+        pytest.param(
+            judged(TAKEN, "idris", fired=[liability("idris", "tariq-quick-feet")]),
+            id="another-members-trait",
+        ),
+        pytest.param(
+            judged(TAKEN, "tariq", fired=[liability("tariq", "spent")]),
+            id="spent-for-a-member-not-spent",
+        ),
     ],
 )
-def test_a_judgement_that_dropped_an_invented_fired_cost_shows_nothing(turn: dict[str, Any]):
+def test_a_judgement_whose_dropped_invention_moved_the_outcome_shows_nothing(
+    turn: dict[str, Any],
+):
+    # The dropped cost licensed a grave: whether the episode is kept needs its every invention.
     data = episode_data([judged(), turn, judged()])
     assert streamed(json.dumps(data)) == ()
 
 
-def test_a_judgement_that_dropped_an_invented_spent_item_shows_nothing():
-    data = episode_data(spent=["gourd-of-water"])
-    assert streamed(json.dumps(data)) == ()
+@pytest.mark.parametrize(
+    "data",
+    [
+        pytest.param(
+            episode_data(
+                [judged(), judged(fired=[liability("idris", "tariq-quick-feet")]), judged()]
+            ),
+            id="a-fired-cost-beside-no-pick",
+        ),
+        pytest.param(
+            episode_data([judged(), judged(fired=[liability("nadira", "spent")]), judged()]),
+            id="a-back-row-spent",
+        ),
+        pytest.param(episode_data(spent=["gourd-of-water"]), id="an-uncarried-spent-item"),
+    ],
+)
+def test_a_judgement_whose_dropped_invention_moved_nothing_still_streams(data: EpisodeData):
+    # Such an episode is kept however many inventions it holds, so its story can show at once.
+    shown = streamed(json.dumps(data))
+    assert shown and shown == finished(data)
 
 
 def test_a_judgement_that_dropped_only_an_invented_assessment_still_streams():

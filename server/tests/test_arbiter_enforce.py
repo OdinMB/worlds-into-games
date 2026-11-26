@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 
+from narrative_rogue.arbiter.consequences import clamp_judgement
 from narrative_rogue.arbiter.corrections import Correction
 from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce, enforce_judgement
@@ -1163,14 +1164,21 @@ def test_a_sixth_kept_beat_is_trimmed_before_its_references_are_read() -> None:
 
 
 @pytest.mark.parametrize(
-    ("data", "outcome_reads_a_drop"),
+    ("data", "a_drop_moved_the_outcome"),
     [
         pytest.param(
-            with_turn(judged(fired=[liability("idris", "tariq-quick-feet")])),
+            with_turn(judged(TAKEN, "idris", fired=[liability("idris", "tariq-quick-feet")])),
             True,
-            id="an-invented-fired-cost",
+            id="an-invented-fired-cost-that-licensed-a-grave",
         ),
-        pytest.param(episode_data(spent=["gourd-of-water"]), True, id="an-invented-spent-item"),
+        pytest.param(
+            with_turn(judged(fired=[liability("idris", "tariq-quick-feet")])),
+            False,
+            id="an-invented-fired-cost-beside-no-pick",
+        ),
+        pytest.param(
+            episode_data(spent=["gourd-of-water"]), False, id="an-invented-spent-item"
+        ),
         pytest.param(
             {
                 **episode_data(),
@@ -1186,9 +1194,13 @@ def test_a_sixth_kept_beat_is_trimmed_before_its_references_are_read() -> None:
     ],
 )
 def test_a_judgement_is_repaired_alone_as_within_its_episode(
-    data: EpisodeData, outcome_reads_a_drop: bool
+    data: EpisodeData, a_drop_moved_the_outcome: bool
 ) -> None:
+    # Whether a dropped invention moved the outcome needs only the judgement: the rules that
+    # decide the outcome read nothing else.
     episode = Episode.model_validate(data)
-    judgement, flagged = enforce_judgement(episode.judgement, PAIR)
-    assert flagged is outcome_reads_a_drop
-    assert judgement == enforce(episode, PAIR).episode.judgement
+    judgement, moved = enforce_judgement(episode.judgement, PAIR)
+    assert moved is a_drop_moved_the_outcome
+    enforced = enforce(episode, PAIR)
+    assert clamp_judgement(judgement, PAIR)[0] == enforced.episode.judgement
+    assert moved is any(c.moved_outcome for c in enforced.corrections)
