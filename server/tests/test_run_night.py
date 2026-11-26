@@ -274,6 +274,17 @@ def test_an_item_the_member_already_holds_is_refused():
     assert refusal_of(lambda: exchange(state, "selma", None))
 
 
+# --- after Set out -------------------------------------------------------------------------------
+
+
+def test_a_night_the_crew_set_out_from_takes_no_job_and_no_ask_but_still_an_exchange():
+    state = tonight(at_seven_ropes(crew_with(WOUNDED_MUSA)), waivers=1, closed=True)
+    assert any("set out" in p for p in job_refusal(state, scout("halima")))
+    assert any("set out" in p for p in job_refusal(state, tend("musa", "musa")))
+    assert any("set out" in p for p in refusal_of(lambda: ask(state, CONTENT, "selma")))
+    assert member(exchange(state, "selma", None), "selma").item is None
+
+
 # --- the ended run -------------------------------------------------------------------------------
 
 

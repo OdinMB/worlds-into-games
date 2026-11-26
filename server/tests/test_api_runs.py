@@ -20,8 +20,9 @@ from narrative_rogue.api.stand_ins import rehearsal
 from narrative_rogue.api.tellings import Tellings
 from narrative_rogue.content.models import SLOT_NAMES
 from narrative_rogue.run.roll import new_run
-from narrative_rogue.run.state import RunEnd, RunState
+from narrative_rogue.run.state import RunEnd, RunState, Spend
 from narrative_rogue.run.store import RunStore
+from narrative_rogue.run.telling import Untold
 from tests.run_support import five, roster_ids, shipped_content
 
 CONTENT = shipped_content()
@@ -394,6 +395,30 @@ async def test_the_night_is_closed_while_a_telling_runs(
         assert (await api.night(run["id"], action, body)).status_code == 409, action
     gate.set()
     assert events(await api.follow(run["id"]))[-1][1] == "told"
+
+
+async def test_after_an_untold_telling_the_night_takes_no_job_or_ask_but_an_exchange(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+):
+    async def untold(*args: Any, **kwargs: Any) -> Untold:
+        return Untold(attempts=3, spend=Spend(calls=3, unreported=3), failure="refusal")
+
+    monkeypatch.setattr(tellings_module, "tell", untold)
+    run = await api.start()
+    await api.set_out(run)
+    assert events(await api.follow(run["id"]))[-1][1] == "untold"
+    after = (await api.client.get(f"/api/runs/{run['id']}")).json()
+    assert after["night"]["closed"]
+    worker = _walkers(after)[1]
+    for action, body in (
+        ("job", {"kind": "scout", "member": worker, "part": "asks"}),
+        ("ask", {"member": worker}),
+    ):
+        response = await api.night(run["id"], action, body)
+        assert response.status_code == 422, action
+        assert any("set out" in problem for problem in response.json()["problems"])
+    exchanged = await api.night(run["id"], "exchange", {"member": worker, "item": None})
+    assert exchanged.status_code == 200
 
 
 # --- what the player may never see ---------------------------------------------------------------

@@ -10,6 +10,9 @@ interface Props {
   onJob: (request: JobRequest) => void
 }
 
+/** What the night's pages say once the crew have set out from it (an untold threshold). */
+export const NIGHT_OVER = 'The night is over; the crew have set out.'
+
 function names(catalogue: Catalogue): Map<string, string> {
   return new Map([
     ...catalogue.crew.map((member) => [member.id, member.name] as const),

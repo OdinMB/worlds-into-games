@@ -23,6 +23,7 @@ const tonight: Night = {
   waivers_left: 0,
   asked: null,
   jobs: [],
+  closed: false,
 }
 
 function run(night: Partial<Night> = {}, spares: string[] = ['salt-cake', 'salt-cake']): RunView {
@@ -97,6 +98,14 @@ describe('the night', () => {
     const allUp = run()
     if (allUp.next) allUp.next.face_down = []
     expect(canAsk(allUp)).toBe(false)
+  })
+
+  it('offers no job and no ask once the crew have set out, but still an exchange', () => {
+    const closed = run({ closed: true })
+    expect(workersFor(closed, 'scout')).toEqual([])
+    expect(workersFor(closed, 'tend')).toEqual([])
+    expect(canAsk(closed)).toBe(false)
+    expect(exchangeOptions(closed, 'halima')).toEqual(exchangeOptions(run(), 'halima'))
   })
 
   it('offers each spare, each other walker’s item, and putting one’s own down', () => {

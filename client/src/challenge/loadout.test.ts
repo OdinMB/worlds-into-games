@@ -88,6 +88,16 @@ describe('loadout', () => {
     expect(reconcile(form, crew)).toEqual(form)
   })
 
+  it('drops the later carry once an exchange leaves two forward members with the same item', () => {
+    const form = toggleCarry(toggleCarry(forward('halima', 'daoud'), crew, 'halima'), crew, 'daoud')
+    const doubled = crew.map((m) => (m.member === 'daoud' ? { ...m, item: 'hem-needle' } : m))
+    const after = reconcile(form, doubled)
+    expect(after.forward.map((slot) => [slot.member, slot.carriesItem])).toEqual([
+      ['halima', true],
+      ['daoud', false],
+    ])
+  })
+
   it('builds the request from the form', () => {
     const form = setRite(
       toggleCustom(

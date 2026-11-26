@@ -1,6 +1,6 @@
 import type { Catalogue, JobRequest, RunView, ThresholdView } from '../api/types'
 import { pictureArt } from '../art'
-import { ScoutForm } from '../camp/JobForms'
+import { NIGHT_OVER, ScoutForm } from '../camp/JobForms'
 
 interface Props {
   threshold: ThresholdView
@@ -57,7 +57,11 @@ export function ChallengePage({ threshold, run, catalogue, busy, onJob }: Props)
       {threshold.face_down.length > 0 && (
         <>
           <p>Still face-down: {threshold.face_down.map((part) => part.label).join(', ')}.</p>
-          <ScoutForm run={run} catalogue={catalogue} busy={busy} onJob={onJob} />
+          {run.night?.closed ? (
+            <p className="italic">{NIGHT_OVER}</p>
+          ) : (
+            <ScoutForm run={run} catalogue={catalogue} busy={busy} onJob={onJob} />
+          )}
         </>
       )}
     </>

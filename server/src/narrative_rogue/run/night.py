@@ -3,9 +3,11 @@ exchanging items (the first-playable plan's questions 3 and 5-9, 13 and 21).
 
 Each action is a pure function from one `RunState` to the next, or `NightRefused` with every
 problem found, and every action is refused once the run has ended. A job takes effect as soon as
-it is given and cannot be taken back; Set out ends the night. The rules read only the run's
-`Night`, never an effect or a record: the consequences that land in the night are applied when
-it opens (`run.aftermath`).
+it is given and cannot be taken back. Set out ends the night: once the crew set out from it and
+the threshold was left untold, it is `closed` (`run.aftermath.record_spend`) and takes no job or
+ask, while an exchange stays free (questions 3 and 16). The rules read only the run's `Night`,
+never an effect or a record: the consequences that land in the night are applied when it opens
+(`run.aftermath`).
 
 - Slots: two at a wild camp, three at a settlement, plus the job change carried in, never fewer
   than one. The camp after every third threshold is a settlement; there are no holy places.
@@ -78,7 +80,11 @@ def job_slots(state: RunState) -> int:
 def assign_job(state: RunState, content: Content, job: Job) -> RunState:
     """The run after `job` was worked tonight, or `NightRefused`."""
     _ahead(state)
-    problems = [*_worker_problems(state, job.member), *_job_problems(state, job)]
+    problems = [
+        *_closed_problems(state),
+        *_worker_problems(state, job.member),
+        *_job_problems(state, job),
+    ]
     if problems:
         raise NightRefused(problems)
     night = state.night.model_copy(update={"jobs": (*state.night.jobs, job)})
@@ -93,7 +99,7 @@ def assign_job(state: RunState, content: Content, job: Job) -> RunState:
 def ask(state: RunState, content: Content, member_id: str) -> RunState:
     """The run after `member_id` was asked what they remember, or `NightRefused`."""
     threshold = _ahead(state)
-    problems = list(_walking_problems(state, member_id, "be asked"))
+    problems = [*_closed_problems(state), *_walking_problems(state, member_id, "be asked")]
     if state.night.asked is not None:
         problems.append(f"{state.night.asked!r} was asked tonight already; one ask a night")
     face_down: list[SlotName] = [slot for slot in SLOT_NAMES if slot not in state.night.face_up]
@@ -144,6 +150,12 @@ def _ahead(state: RunState) -> ThresholdRoll:
     if threshold is None:
         raise NightRefused(["the run has ended; there is no night before a threshold"])
     return threshold
+
+
+def _closed_problems(state: RunState) -> Iterator[str]:
+    """Set out ended the night: after an untold threshold no job or ask is taken."""
+    if state.night.closed:
+        yield "the crew have set out; the night is over, so no job or ask is taken"
 
 
 def _member(state: RunState, member_id: str) -> CrewState:

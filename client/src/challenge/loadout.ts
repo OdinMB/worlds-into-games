@@ -89,18 +89,23 @@ export function toggleCustom(form: LoadoutForm, custom: string): LoadoutForm {
   return { ...form, customs: [...form.customs, custom] }
 }
 
-/** The form after the crew changed (an exchange at the night): a member whose hand is now empty
- * no longer carries anything. */
+/** The form after the crew changed (an exchange at the night), with `canCarry`'s rule applied
+ * again: a member whose hand is now empty carries nothing, and of two forward members now
+ * holding the same item id only the earlier carries it. Unchanged, the same form comes back. */
 export function reconcile(form: LoadoutForm, crew: Member[]): LoadoutForm {
-  if (!form.forward.some((slot) => slot.carriesItem && held(crew, slot.member) === null)) {
-    return form
-  }
-  return {
-    ...form,
-    forward: form.forward.map((slot) =>
-      slot.carriesItem && held(crew, slot.member) === null ? { ...slot, carriesItem: false } : slot,
-    ),
-  }
+  const carried = new Set<string>()
+  let changed = false
+  const forward = form.forward.map((slot) => {
+    if (!slot.carriesItem) return slot
+    const item = held(crew, slot.member)
+    if (item !== null && !carried.has(item)) {
+      carried.add(item)
+      return slot
+    }
+    changed = true
+    return { ...slot, carriesItem: false }
+  })
+  return changed ? { ...form, forward } : form
 }
 
 export function canSetOut(form: LoadoutForm, crew: Member[]): boolean {

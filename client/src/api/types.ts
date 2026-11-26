@@ -117,6 +117,8 @@ export interface Night {
   waivers_left: number
   asked: string | null
   jobs: Job[]
+  /** The crew set out from this night and the threshold was left untold: no more jobs or asks. */
+  closed: boolean
 }
 
 export interface Consequence {

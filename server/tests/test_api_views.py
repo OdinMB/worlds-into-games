@@ -75,6 +75,10 @@ def test_the_night_counts_its_jobs_and_the_waivers_left():
     assert view.night is not None
     assert (view.night.slots, view.night.jobs_left, view.night.waivers_left) == (3, 2, 1)
     assert view.night.asked == "selma"
+    assert not view.night.closed
+    closed = at_seven_ropes().model_copy(update={"night": Night(closed=True)})
+    closed_night = run_view(closed, CONTENT, telling=False).night
+    assert closed_night is not None and closed_night.closed
 
 
 def test_the_parts_face_up_show_their_facts_and_the_rest_stay_face_down():

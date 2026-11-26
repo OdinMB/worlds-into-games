@@ -4,7 +4,7 @@ import type { Catalogue, JobRequest, Member, Night, RunView } from '../api/types
 import { Spread } from '../book/Spread'
 import { ExchangeControl } from './ExchangeControl'
 import { JobLine } from './JobLine'
-import { ScoutForm, TendForm } from './JobForms'
+import { NIGHT_OVER, ScoutForm, TendForm } from './JobForms'
 import { canAsk } from './night'
 
 interface Props {
@@ -106,11 +106,17 @@ export function CampPage(props: Props) {
           ))}
         </ul>
       )}
-      <h3 className="font-bold">Scout</h3>
-      <ScoutForm run={run} catalogue={catalogue} busy={busy} onJob={onJob} />
-      <h3 className="font-bold">Tend</h3>
-      <TendForm run={run} catalogue={catalogue} busy={busy} onJob={onJob} />
-      <h3 className="font-bold">Free tonight: ask what they remember</h3>
+      {night.closed ? (
+        <p className="italic">{NIGHT_OVER}</p>
+      ) : (
+        <>
+          <h3 className="font-bold">Scout</h3>
+          <ScoutForm run={run} catalogue={catalogue} busy={busy} onJob={onJob} />
+          <h3 className="font-bold">Tend</h3>
+          <TendForm run={run} catalogue={catalogue} busy={busy} onJob={onJob} />
+          <h3 className="font-bold">Free tonight: ask what they remember</h3>
+        </>
+      )}
       {canAsk(run) ? (
         <div className="flex items-center gap-2">
           <select value={asked ?? ''} onChange={(e) => setAsking(e.target.value)} aria-label="Ask">
@@ -139,7 +145,9 @@ export function CampPage(props: Props) {
               {crewName.get(clue.member) ?? clue.member} remembers: “{clue.wording}”
             </li>
           ))}
-          {night.asked === null && <li className="italic">Nothing is left to ask about.</li>}
+          {night.asked === null && !night.closed && (
+            <li className="italic">Nothing is left to ask about.</li>
+          )}
         </ul>
       )}
       {problems.length > 0 && (

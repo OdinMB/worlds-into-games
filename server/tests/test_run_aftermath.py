@@ -233,9 +233,17 @@ def test_too_few_walking_wins_over_the_road_ending():
     assert after.ended.reason == "too-few-walk"
 
 
-def test_an_untold_threshold_changes_only_the_spend_and_the_night_stands():
+def test_an_untold_threshold_adds_its_spend_and_closes_the_night_with_what_it_holds():
     night = Night(face_up=("forbids",), jobs=(ScoutJob(member="daoud", part="forbids"),))
     state = at_seven_ropes().model_copy(update={"night": night})
     after = record_spend(state, SPEND)
-    assert after == state.model_copy(update={"spend": state.spend.plus(SPEND)})
-    assert after.night == night
+    assert after.night.closed
+    assert after.night == night.model_copy(update={"closed": True})
+    assert after == state.model_copy(
+        update={"spend": state.spend.plus(SPEND), "night": after.night}
+    )
+
+
+def test_a_told_threshold_opens_a_night_not_yet_closed():
+    state = at_seven_ropes().model_copy(update={"night": Night(closed=True)})
+    assert not applied_to(state, set_out("halima"), resolution()).night.closed

@@ -124,9 +124,11 @@ def apply_resolution(
 
 
 def record_spend(state: RunState, spend: Spend) -> RunState:
-    """The run after a threshold was left untold: unchanged but for what the attempts cost, so
-    the night's jobs, clue and face-up parts stand for the next Set out."""
-    return state.model_copy(update={"spend": state.spend.plus(spend)})
+    """The run after a threshold was left untold: what the attempts cost is added, and the night
+    is closed, since Set out ended it (the first-playable plan's question 21). Its jobs, clue and
+    face-up parts stand for the next Set out (question 16)."""
+    night = state.night.model_copy(update={"closed": True})
+    return state.model_copy(update={"spend": state.spend.plus(spend), "night": night})
 
 
 def _next_night(seed: int, position: int, carried: _Carried) -> Night:

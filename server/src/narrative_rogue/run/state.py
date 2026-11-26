@@ -125,13 +125,16 @@ class Night(_State):
     """The night before a threshold. What the last threshold's consequences carried into it: a
     job more or fewer (`job_change`), Tend's item waived by a good word (`waivers`), and the parts
     of the threshold ahead turned face-up, in the order turned (a free scout's, then each
-    Scout's). What the player did in it: the jobs assigned and the clue heard."""
+    Scout's). What the player did in it: the jobs assigned and the clue heard. `closed` once the
+    crew set out from it and the threshold was left untold: Set out ended the night, so it takes
+    no more jobs or asks, while what it holds stands for the next Set out."""
 
     job_change: int = 0
     waivers: int = 0
     face_up: tuple[SlotName, ...] = ()
     jobs: tuple[Job, ...] = ()
     clues: tuple[HeardClue, ...] = ()
+    closed: bool = False
 
     @property
     def workers(self) -> tuple[str, ...]:

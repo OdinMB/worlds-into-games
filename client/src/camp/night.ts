@@ -1,5 +1,7 @@
 // What the night's forms may offer, so the page offers only what the server will take
-// (run/night.py): a job only while a slot is left and only to a walking member not yet on one; a
+// (run/night.py): no job and no ask once the crew have set out from the night (it is closed
+// after an untold threshold; an exchange stays free); a job only while a slot is left and only
+// to a walking member not yet on one; a
 // Scout only by a member who is not wounded, of a part still face-down; a Tend paid from the
 // spares, or waived while a good word is left, and by a wounded worker only of themselves; one
 // ask a night while a part is face-down; and in an exchange, a spare, another walker's item or
@@ -45,7 +47,9 @@ export function patientsFor(run: RunView, worker: string): Member[] {
 
 /** The members who may work a job of this kind tonight. */
 export function workersFor(run: RunView, kind: JobKind): Member[] {
-  if (run.night === null || run.next === null || run.night.jobs_left <= 0) return []
+  if (run.night === null || run.night.closed || run.next === null || run.night.jobs_left <= 0) {
+    return []
+  }
   const free = walking(run).filter((member) => !onJob(run, member.member))
   if (kind === 'scout') {
     return run.next.face_down.length > 0 ? free.filter((member) => !wounded(member)) : []
@@ -58,6 +62,7 @@ export function workersFor(run: RunView, kind: JobKind): Member[] {
 export function canAsk(run: RunView): boolean {
   return (
     run.night !== null &&
+    !run.night.closed &&
     run.night.asked === null &&
     run.next !== null &&
     run.next.face_down.length > 0 &&

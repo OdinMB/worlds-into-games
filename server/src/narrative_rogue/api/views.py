@@ -231,7 +231,8 @@ class JobView(_View):
 class NightView(_View):
     """The night before the threshold ahead: whether it is a settlement, its job slots and how
     many are left, the job change carried from the road, the good words left to waive Tend's
-    item, who was asked what they remember, and the jobs worked."""
+    item, who was asked what they remember, the jobs worked, and whether it is closed (the crew
+    set out from it and the threshold was left untold: no more jobs or asks)."""
 
     settlement: bool
     slots: int
@@ -240,6 +241,7 @@ class NightView(_View):
     waivers_left: int
     asked: str | None
     jobs: tuple[JobView, ...]
+    closed: bool
 
 
 class ConsequenceView(_View):
@@ -326,6 +328,7 @@ def _night(state: RunState) -> NightView:
         waivers_left=night.waivers_left,
         asked=night.asked,
         jobs=tuple(_job(job) for job in night.jobs),
+        closed=night.closed,
     )
 
 
