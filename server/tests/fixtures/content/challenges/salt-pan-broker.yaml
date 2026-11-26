@@ -18,7 +18,7 @@ consequences:
   - id: salt-pan-broker-knot-cut
     severity: good
     effect: tend-waived
-    name: A knot is cut from the broker's tally, and the next settlement asks nothing for Tend.
+    name: A knot is cut from the broker's tally, and the next camp asks nothing for Tend.
     when: The broker was paid as it asked, because a debt settled on the road is spoken of at every well.
   - id: salt-pan-broker-short-road-shown
     severity: good

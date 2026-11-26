@@ -61,7 +61,7 @@ asks:
         - id: empty-waystation-word-among-keepers
           severity: good
           effect: tend-waived
-          name: Word of good guests goes ahead, and the next settlement asks no item for Tend.
+          name: Word of good guests goes ahead, and the next camp asks no item for Tend.
           when: >-
             Leave was asked aloud at the gate and the asker waited for the lamp to flicker in
             answer, because the house lets in guests who ask, as any keeper would, and keepers on

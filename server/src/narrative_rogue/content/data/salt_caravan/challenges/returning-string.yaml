@@ -71,7 +71,7 @@ asks:
         - id: returning-string-vouched-for
           severity: good
           effect: tend-waived
-          name: The drovers vouch for the crew ahead, and the next settlement asks no item for Tend.
+          name: The drovers vouch for the crew ahead, and the next camp asks no item for Tend.
           when: >-
             The crew gave the returning drovers news they could use, of the wells behind, their
             villages or the salt price, because news is the road's coin, and drovers paid in it

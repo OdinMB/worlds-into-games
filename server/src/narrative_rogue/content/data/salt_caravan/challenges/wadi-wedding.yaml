@@ -62,7 +62,7 @@ asks:
         - id: wadi-wedding-true-guests
           severity: good
           effect: tend-waived
-          name: Word of the crew's gift goes ahead, and the next settlement asks no item for Tend.
+          name: Word of the crew's gift goes ahead, and the next camp asks no item for Tend.
           when: >-
             A guest put into the bride's hands a gift worth something to them, because a gift
             that costs the giver makes a true guest, and a house speaks well of its true guests

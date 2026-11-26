@@ -82,7 +82,7 @@ asks:
         - id: stranger-at-the-fire-courtesy-known
           severity: good
           effect: tend-waived
-          name: Word of the old courtesy goes ahead, and the next settlement asks no item for Tend.
+          name: Word of the old courtesy goes ahead, and the next camp asks no item for Tend.
           when: >-
             From the turn a forward member invites the stranger to sit, with nobody forward having
             asked them anything, because the stranger came to see whether the old courtesy is

@@ -164,7 +164,7 @@ third:
           severity: good
           effect: tend-waived
           ask: met
-          name: The tree's good word goes ahead on the road, and the next settlement asks no item for Tend.
+          name: The tree's good word goes ahead on the road, and the next camp asks no item for Tend.
           when: >-
             Only once what the tree asks is met: a forward member also owned the merchants' old
             loan aloud and repaid it, because a lender paid its old due as well as its new speaks
@@ -184,7 +184,7 @@ third:
           severity: good
           effect: tend-waived
           ask: met
-          name: The tree's good word goes ahead on the road, and the next settlement asks no item for Tend.
+          name: The tree's good word goes ahead on the road, and the next camp asks no item for Tend.
           when: >-
             Only once what the tree asks is met: a forward member also poured water freely at its
             root, because a lender paid its old due as well as its new speaks well of its
@@ -204,7 +204,7 @@ third:
           severity: good
           effect: tend-waived
           ask: met
-          name: The tree's good word goes ahead on the road, and the next settlement asks no item for Tend.
+          name: The tree's good word goes ahead on the road, and the next camp asks no item for Tend.
           when: >-
             Only once what the tree asks is met: a forward member also sat awake and talked with
             the tree until the heat broke, because a lonely lender kept company speaks well of

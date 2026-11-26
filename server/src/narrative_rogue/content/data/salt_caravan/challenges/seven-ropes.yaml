@@ -19,7 +19,7 @@ consequences:
     severity: good
     effect: tend-waived
     ask: met
-    name: The well's goodwill goes ahead on the road, and the next settlement asks no item for Tend.
+    name: The well's goodwill goes ahead on the road, and the next camp asks no item for Tend.
     when: >-
       Only once what the well asks is met: a forward member also answered the voice that speaks
       from the echo, kindly and promising it nothing they could not keep, because a well whose
