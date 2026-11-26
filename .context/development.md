@@ -70,9 +70,10 @@ calls and spend with the run's id.
   a route it cannot open yet opens the nearest one it can, and the URL is rewritten to match, so
   the address always names the open spread. The crew pick and the run end have no route.
 - Check the book at a phone's size as well as a desktop's: in Chromium's device toolbar
-  (DevTools, Ctrl+Shift+M), set 844x390, landscape, which is where the compact layout and its
-  scrolling blocks take over; then 1440x900. No text may be under 13px and nothing may spill off
-  its page.
+  (DevTools, Ctrl+Shift+M), set 844x390, landscape, which is where the compact layout takes
+  over; then 1440x900. No text may be under 13px, nothing may spill off its page, and no block
+  but a step's beats and the run end's road may scroll; long reading opens from a chip (the
+  style kit's "Readings").
 
 ### Adding or updating a dependency
 
