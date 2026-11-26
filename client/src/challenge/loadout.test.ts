@@ -1,25 +1,22 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Member } from '../api/types'
+import { member, runView } from '../testing/fixtures'
 import {
   canCarry,
   canSetOut,
-  canStepForward,
+  customChoices,
   emptyLoadout,
+  itemChoices,
   reconcile,
+  setCustom,
   setRite,
+  setSlot,
   setStance,
-  stepBack,
-  stepForward,
   toggleCarry,
-  toggleCustom,
   toSetOutRequest,
   type LoadoutForm,
 } from './loadout'
-
-function member(id: string, item: string | null, status: Member['status'] = 'fresh'): Member {
-  return { member: id, status, item, wounds: [], scars: [], lost_at: status === 'lost' ? 0 : null }
-}
 
 const crew: Member[] = [
   member('halima', 'hem-needle'),
@@ -29,27 +26,48 @@ const crew: Member[] = [
   member('nour', 'tally-cord', 'lost'),
 ]
 
-function forward(...ids: string[]): LoadoutForm {
-  return ids.reduce((form, id) => stepForward(form, crew, id), emptyLoadout)
+/** The form with the given members in slots 0, 1, 2 (null leaves a hole). */
+function slots(...ids: (string | null)[]): LoadoutForm {
+  return ids.reduce(
+    (form, id, index) => (id === null ? form : setSlot(form, crew, index, id)),
+    emptyLoadout,
+  )
 }
 
-describe('loadout', () => {
-  it('sends at most three members forward', () => {
-    const three = forward('halima', 'musa', 'daoud')
-    expect(three.forward).toHaveLength(3)
-    expect(canStepForward(three, crew, 'selma')).toBe(false)
-    expect(stepForward(three, crew, 'selma')).toEqual(three)
+const who = (form: LoadoutForm) => form.forward.map((slot) => slot?.member ?? null)
+const carries = (form: LoadoutForm) => form.forward.map((slot) => slot?.carriesItem ?? null)
+
+describe('the loadout’s slots', () => {
+  it('fills an empty slot, and the member carries their item unless another carries it', () => {
+    const form = slots(null, 'halima', 'daoud')
+    expect(who(form)).toEqual([null, 'halima', 'daoud'])
+    expect(carries(form)).toEqual([null, true, true])
+    // Musa holds the same item as Halima, who carries it already.
+    expect(carries(setSlot(form, crew, 0, 'musa'))).toEqual([false, true, true])
+    expect(carries(slots('selma'))).toEqual([false, null, null])
   })
 
-  it('sends each member once, and never one who stayed behind', () => {
-    const one = forward('halima')
-    expect(canStepForward(one, crew, 'halima')).toBe(false)
-    expect(forward('halima', 'halima').forward).toHaveLength(1)
-    expect(canStepForward(emptyLoadout, crew, 'nour')).toBe(false)
+  it('empties a slot', () => {
+    expect(who(setSlot(slots('halima', 'daoud'), crew, 0, null))).toEqual([null, 'daoud', null])
   })
 
-  it('needs a stance for every member before it can set out', () => {
-    const form = forward('halima', 'daoud')
+  it('swaps two members, each keeping their stance', () => {
+    const form = setStance(setStance(slots('halima', 'daoud'), 'halima', 'lead'), 'daoud', 'watch')
+    const swapped = setSlot(form, crew, 0, 'daoud')
+    expect(who(swapped)).toEqual(['daoud', 'halima', null])
+    expect(swapped.forward.map((slot) => slot?.stance ?? null)).toEqual(['watch', 'lead', null])
+    expect(setSlot(form, crew, 0, 'halima')).toEqual(form)
+  })
+
+  it('keeps the slot’s stance when another member takes it, and refuses one who stayed behind', () => {
+    const form = setStance(slots('halima'), 'halima', 'lead')
+    const replaced = setSlot(form, crew, 0, 'selma')
+    expect(replaced.forward[0]).toEqual({ member: 'selma', stance: 'lead', carriesItem: false })
+    expect(setSlot(form, crew, 1, 'nour')).toEqual(form)
+  })
+
+  it('needs a stance for every member in a slot before it can set out', () => {
+    const form = slots(null, 'halima', 'daoud')
     expect(canSetOut(form, crew)).toBe(false)
     const one = setStance(form, 'halima', 'lead')
     expect(canSetOut(one, crew)).toBe(false)
@@ -58,58 +76,102 @@ describe('loadout', () => {
   })
 
   it('carries an item id only once per threshold, and only one the member holds', () => {
-    const form = toggleCarry(forward('halima', 'musa', 'selma'), crew, 'halima')
-    expect(form.forward[0].carriesItem).toBe(true)
+    const form = toggleCarry(slots('halima', 'musa', 'selma'), crew, 'musa')
+    expect(carries(form)).toEqual([true, false, false])
     expect(canCarry(form, crew, 'musa')).toBe(false)
     expect(toggleCarry(form, crew, 'musa')).toEqual(form)
     expect(canCarry(form, crew, 'selma')).toBe(false)
-    expect(toggleCarry(form, crew, 'halima').forward[0].carriesItem).toBe(false)
+    expect(carries(toggleCarry(form, crew, 'halima'))).toEqual([false, false, false])
+    expect(canCarry(setSlot(form, crew, 0, null), crew, 'musa')).toBe(true)
+  })
+})
+
+describe('the rite and the customs', () => {
+  it('sets, clears and swaps a custom', () => {
+    const one = setCustom(emptyLoadout, 0, 'no-true-names')
+    expect(one.customs).toEqual(['no-true-names', null])
+    const two = setCustom(one, 1, 'debts-said-plain')
+    expect(two.customs).toEqual(['no-true-names', 'debts-said-plain'])
+    expect(setCustom(two, 1, 'no-true-names').customs).toEqual(['debts-said-plain', 'no-true-names'])
+    expect(setCustom(two, 0, null).customs).toEqual([null, 'debts-said-plain'])
   })
 
-  it('stepping back frees the item for another member', () => {
-    const form = stepBack(toggleCarry(forward('halima', 'musa'), crew, 'halima'), 'halima')
-    expect(canCarry(form, crew, 'musa')).toBe(true)
+  it('offers each slot the customs not sworn in the other, and no custom', () => {
+    const form = setCustom(emptyLoadout, 1, 'b')
+    expect(customChoices(['a', 'b', 'c'], form, 0)).toEqual([
+      { custom: 'a', chosen: false },
+      { custom: 'c', chosen: false },
+      { custom: null, chosen: true },
+    ])
+    expect(customChoices(['a', 'b', 'c'], form, 1).map((choice) => choice.custom)).toEqual([
+      'a',
+      'b',
+      'c',
+      null,
+    ])
+  })
+})
+
+describe('the item a member carries', () => {
+  const view = runView(crew, { spares: ['salt-cake'] })
+
+  it('offers carrying or leaving it first, then the exchanges', () => {
+    const form = slots('halima', 'daoud')
+    expect(itemChoices(view, form, 'halima')).toEqual([
+      { kind: 'carry', chosen: true, allowed: true },
+      { kind: 'leave', chosen: false },
+      { kind: 'spare', item: 'salt-cake' },
+      { kind: 'swap', item: 'iron-spade', holder: 'daoud' },
+      { kind: 'down', item: null },
+    ])
   })
 
-  it('swears at most two distinct customs, and a second toggle unswears one', () => {
-    const two = toggleCustom(toggleCustom(emptyLoadout, 'no-true-names'), 'debts-said-plain')
-    expect(toggleCustom(two, 'none-left-behind').customs).toEqual(two.customs)
-    expect(toggleCustom(two, 'no-true-names').customs).toEqual(['debts-said-plain'])
+  it('refuses carrying an item another forward member carries', () => {
+    const form = slots('halima', 'musa')
+    expect(itemChoices(view, form, 'musa').slice(0, 2)).toEqual([
+      { kind: 'carry', chosen: false, allowed: false },
+      { kind: 'leave', chosen: true },
+    ])
   })
 
+  it('offers only the exchanges to a member who holds nothing', () => {
+    expect(itemChoices(view, slots('selma'), 'selma').map((choice) => choice.kind)).toEqual([
+      'spare',
+      'swap',
+      'swap',
+    ])
+  })
+})
+
+describe('after an exchange', () => {
   it('drops a carry once the member’s hand is empty, and keeps the rest', () => {
-    const form = toggleCarry(toggleCarry(forward('halima', 'daoud'), crew, 'halima'), crew, 'daoud')
+    const form = slots('halima', 'daoud')
     const emptied = crew.map((m) => (m.member === 'daoud' ? { ...m, item: null } : m))
-    const after = reconcile(form, emptied)
-    expect(after.forward.map((slot) => [slot.member, slot.carriesItem])).toEqual([
-      ['halima', true],
-      ['daoud', false],
-    ])
-    expect(reconcile(form, crew)).toEqual(form)
+    expect(carries(reconcile(form, emptied))).toEqual([true, false, null])
+    expect(reconcile(form, crew)).toBe(form)
   })
 
-  it('drops the later carry once an exchange leaves two forward members with the same item', () => {
-    const form = toggleCarry(toggleCarry(forward('halima', 'daoud'), crew, 'halima'), crew, 'daoud')
+  it('drops the later carry once two forward members hold the same item', () => {
+    const form = slots('halima', 'daoud')
     const doubled = crew.map((m) => (m.member === 'daoud' ? { ...m, item: 'hem-needle' } : m))
-    const after = reconcile(form, doubled)
-    expect(after.forward.map((slot) => [slot.member, slot.carriesItem])).toEqual([
-      ['halima', true],
-      ['daoud', false],
-    ])
+    expect(carries(reconcile(form, doubled))).toEqual([true, false, null])
   })
+})
 
-  it('builds the request from the form', () => {
+describe('the request', () => {
+  it('sends the filled slots in slot order, and the customs sworn', () => {
     const form = setRite(
-      toggleCustom(
-        setStance(toggleCarry(forward('daoud', 'selma'), crew, 'daoud'), 'daoud', 'lead'),
+      setCustom(
+        setStance(setStance(slots(null, 'selma', 'daoud'), 'daoud', 'lead'), 'selma', 'watch'),
+        1,
         'no-true-names',
       ),
       'salt-ring',
     )
-    expect(toSetOutRequest(setStance(form, 'selma', 'watch'))).toEqual({
+    expect(toSetOutRequest(form)).toEqual({
       forward: [
-        { member: 'daoud', stance: 'lead', carries_item: true },
         { member: 'selma', stance: 'watch', carries_item: false },
+        { member: 'daoud', stance: 'lead', carries_item: true },
       ],
       rite: 'salt-ring',
       customs: ['no-true-names'],

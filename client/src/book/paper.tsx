@@ -1,0 +1,220 @@
+// The book's paper pieces, which draw and do nothing: placards, the title cartouche, the stage's
+// set pieces, cut-outs, a crew figure in its standing, the consequence card, the lanterns, the
+// glyph for an item with no picture yet, and the slip a refusal is written on. Markup and class
+// names as the style kit's prototype (prototypes/wings.html, "Small markup helpers").
+
+import type { CSSProperties, ReactNode } from 'react'
+
+import type { Consequence } from '../api/types'
+import { itemArt, uiArt } from '../art'
+import type { Shape } from './names'
+
+interface PlacardProps {
+  className?: string
+  rot?: number
+  /** The deckle outline, by name (pa, pb, pc, cart, ...). */
+  dk?: string
+  backed?: boolean
+  /** The backing sheet's colour, a CSS colour or var(). */
+  back?: string
+  children: ReactNode
+}
+
+/** A torn sand placard pasted slightly askew; `backed` adds a sheet behind. */
+export function Placard({ className = '', rot, dk, backed, back, children }: PlacardProps) {
+  const style: CSSProperties = {}
+  if (rot !== undefined) style['--rot'] = `${rot}deg`
+  if (dk !== undefined) style['--dk'] = `var(--dk-${dk})`
+  if (back !== undefined) style['--back'] = back
+  return (
+    <div className={`placard ${backed ? 'backed' : ''} ${className}`} style={style}>
+      <div className="pp">{children}</div>
+    </div>
+  )
+}
+
+/** A spread's title on its pointed cartouche, backed in umber. */
+export function Cartouche({ children }: { children: ReactNode }) {
+  return (
+    <div className="placard backed ttl">
+      <div className="pp cart">{children}</div>
+    </div>
+  )
+}
+
+/** A cut-out picture: free-standing, its halo trimmed by the #cut filter. */
+export function Cut({ src, alt = '', className = '' }: { src: string; alt?: string; className?: string }) {
+  return <img className={`cut ${className}`} src={src} alt={alt} draggable={false} />
+}
+
+/** A cut-paper set piece: sky, dunes, floor, lip, a pool of light, the moon. */
+export function Piece({ className }: { className: string }) {
+  return (
+    <div className={`pc ${className}`}>
+      <i />
+    </div>
+  )
+}
+
+/** The toy-theatre stage: sky, far dunes (and middle ones), floor, the arch, then the scene's
+ * cut-outs, then the lip of the stage. */
+export function Stage({
+  className,
+  mid = false,
+  children,
+}: {
+  className: string
+  mid?: boolean
+  children?: ReactNode
+}) {
+  return (
+    <div className={`stage ${className}`}>
+      <Piece className="sky cx" />
+      <Piece className="dfar cx" />
+      {mid && <Piece className="dmid cx" />}
+      <Piece className="floor" />
+      <Cut src={uiArt.arch} className="arch cx" />
+      {children}
+      <Piece className="lip" />
+    </div>
+  )
+}
+
+/** A pool of light under a figure. */
+export function Pool({ className = '' }: { className?: string }) {
+  return <Piece className={`pool ${className}`} />
+}
+
+/** A crew figure in its standing: a pool of light under the feet; seated low behind a cake of
+ * salt when weary. */
+export function FigBox({
+  src,
+  alt,
+  shape = 'fresh',
+  className = '',
+}: {
+  src: string | undefined
+  alt: string
+  shape?: Shape
+  className?: string
+}) {
+  const weary = shape === 'weary'
+  return (
+    <span className={`fig-box ${weary ? 'weary' : ''} ${className}`}>
+      <span className="pc pool">
+        <i />
+      </span>
+      {src && <img className="cut" src={src} alt={alt} draggable={false} />}
+      {weary && <img className="cut bundle" src={itemArt['cargo-salt-cake']} alt="" />}
+    </span>
+  )
+}
+
+/** A tied cloth bundle in cut paper: the picture of an item that has none yet. */
+export function Glyph({ className = '' }: { className?: string }) {
+  return (
+    <span className={`ipic glyph ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 100 100">
+        <path d="M22 86 C 10 70 14 46 34 40 L 66 40 C 86 46 90 70 78 86 Z" fill="#E2B57A" stroke="#7A4E26" strokeWidth="3.5" />
+        <path d="M34 40 C 28 27 40 18 50 31 C 60 18 72 27 66 40 Z" fill="#EFDDBC" stroke="#7A4E26" strokeWidth="3" />
+        <path d="M30 63 Q 50 72 72 61" fill="none" stroke="#C99A55" strokeWidth="2.5" />
+        <path d="M31 42 Q 50 50 69 42" fill="none" stroke="#B4532A" strokeWidth="5" strokeLinecap="round" />
+        <path d="M48 46 L 40 60 M 53 46 L 61 58" stroke="#B4532A" strokeWidth="3.5" strokeLinecap="round" />
+      </svg>
+    </span>
+  )
+}
+
+/** An item's picture: its cut-out, or the bundle glyph while it has none. */
+export function ItemPic({ item, className = '' }: { item: string; className?: string }) {
+  const src = Object.hasOwn(itemArt, item) ? itemArt[item] : undefined
+  if (src === undefined) return <Glyph className={className} />
+  return <img className={`ipic ${className}`} src={src} alt="" draggable={false} />
+}
+
+const SPRIG_LEAVES: [number, number, number][] = [
+  [22, 45, -30],
+  [36, 41, -30],
+  [50, 36, -28],
+  [64, 30, -26],
+  [78, 24, -24],
+  [92, 18, -22],
+  [104, 12, -20],
+]
+
+function Sprig() {
+  return (
+    <svg className="sprig" viewBox="0 0 120 60" aria-hidden="true">
+      <path d="M4 50 C 34 42 70 30 116 8" fill="none" stroke="#5A3A24" strokeWidth="3" />
+      {SPRIG_LEAVES.map(([x, y, r], i) => (
+        <g key={x}>
+          <ellipse cx={x} cy={y - 7} rx="7" ry="3.2" transform={`rotate(${r - 35} ${x} ${y - 7})`} fill={i % 2 ? '#6F6B3C' : '#8C8A55'} />
+          <ellipse cx={x + 3} cy={y + 6} rx="7" ry="3.2" transform={`rotate(${r + 40} ${x + 3} ${y + 6})`} fill={i % 2 ? '#8C8A55' : '#6F6B3C'} />
+        </g>
+      ))}
+      <circle cx="114" cy="9" r="4" fill="#E2B57A" stroke="#7A4E26" strokeWidth="1.5" />
+    </svg>
+  )
+}
+
+/** A step's consequence: its kind shown by paper (pale with a sprig, torn umber, torn soot with a
+ * seal), then Gained or Lost and the story's words, and whom it fell on. */
+export function ConsequenceCard({
+  consequence,
+  target,
+}: {
+  consequence: Consequence
+  target: string | null
+}) {
+  const kind = consequence.kind === 'gained' ? 'good' : consequence.grave ? 'grave' : 'bad'
+  return (
+    <div className={`conseq ${kind}`}>
+      {kind === 'good' && <Sprig />}
+      <div className="pp">
+        <p className="read">
+          <span className={`lab ${consequence.kind === 'gained' ? 'gain' : 'loss'}`}>
+            {consequence.kind === 'gained' ? 'Gained:' : 'Lost:'}
+          </span>{' '}
+          {consequence.name}
+          {target && ` (${target})`}
+        </p>
+      </div>
+    </div>
+  )
+}
+
+/** One lit lantern per free watch slot, then one spent lantern per slot used, then how many are
+ * left. */
+export function Lanterns({ slots, left }: { slots: number; left: number }) {
+  const lanterns = [
+    ...Array<string>(Math.max(0, left)).fill('lit'),
+    ...Array<string>(Math.max(0, slots - left)).fill('spent'),
+  ]
+  return (
+    <div className="lanterns" role="img" aria-label={`${left} of ${slots} watch jobs left tonight`}>
+      {lanterns.map((state, i) => (
+        <span key={i} className={`lant ${state}`}>
+          <Cut src={uiArt.lantern} />
+        </span>
+      ))}
+      <span className="left" aria-hidden="true">
+        {left} left tonight
+      </span>
+    </div>
+  )
+}
+
+/** The server's words for an action it refused, on a torn slip pinned at the page's foot. */
+export function Slip({ problems }: { problems: string[] }) {
+  if (problems.length === 0) return null
+  return (
+    <div className="slip" role="alert">
+      <div className="pp">
+        {problems.map((problem) => (
+          <p key={problem}>{problem}</p>
+        ))}
+      </div>
+      <i className="pin" aria-hidden="true" />
+    </div>
+  )
+}

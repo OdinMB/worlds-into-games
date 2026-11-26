@@ -1,9 +1,16 @@
-import type { Catalogue, RunView } from '../api/types'
-import { Spread } from '../book/Spread'
-import { HistoryList } from '../history/HistoryList'
+// The end of a run, in the book's shell with no tabs: which end it was, who still walks, who
+// stayed behind and where, and the road in the History's entries; no score. Its own spread is
+// milestone 4's.
 
-/** The end of a run: which end it was, who still walks, who stayed behind and where, and the
- * road; no score. Plain; milestone 4 gives it the book's spread. */
+import type { Catalogue, RunView } from '../api/types'
+import { Book, Page } from '../book/Book'
+import { Ticket } from '../book/controls'
+import { names } from '../book/names'
+import { Cartouche, Placard } from '../book/paper'
+import { folio } from '../book/route'
+import { walking } from '../camp/night'
+import { Entry } from '../history/HistorySpread'
+
 export function RunEndPage({
   run,
   catalogue,
@@ -13,51 +20,60 @@ export function RunEndPage({
   catalogue: Catalogue
   onAgain: () => void
 }) {
-  const crewName = new Map(catalogue.crew.map((member) => [member.id, member.name]))
+  const named = names(catalogue)
   const thresholdName = (index: number | null) =>
     run.history.find((entry) => entry.index === index)?.name ?? 'the last threshold'
-  const walking = run.crew.filter((member) => member.status !== 'lost')
   const stayed = run.crew.filter((member) => member.status === 'lost')
+  const arrived = run.end?.reason === 'arrived'
+  const number = folio({ kind: 'camp' }, run)
 
-  const left = (
-    <>
-      <p className="text-xl">
-        {run.end?.reason === 'arrived'
-          ? 'The caravan reaches the city before the gates close.'
-          : `Too few can walk on. The road ends at ${thresholdName(run.end?.at ?? null)}.`}
-      </p>
-      <h3 className="font-bold">Still walking</h3>
-      <ul>
-        {walking.map((member) => (
-          <li key={member.member}>{crewName.get(member.member) ?? member.member}</li>
-        ))}
-      </ul>
-      {stayed.length > 0 && (
-        <ul>
-          {stayed.map((member) => (
-            <li key={member.member}>
-              {crewName.get(member.member) ?? member.member} stayed behind at{' '}
-              {thresholdName(member.lost_at)}
-            </li>
-          ))}
-        </ul>
-      )}
-      <button
-        type="button"
-        onClick={onAgain}
-        className="rounded bg-terracotta px-4 py-2 text-sand"
-      >
-        Set out again
-      </button>
-    </>
+  return (
+    <Book>
+      <div className="pages">
+        <Page side="l" view="end" head="The Salt Caravan" folio={number}>
+          <Cartouche>
+            <h2 className="title" tabIndex={-1} data-start>
+              {arrived ? 'The City' : 'The Road Ends'}
+            </h2>
+          </Cartouche>
+          <Placard className="end-line">
+            <p className="read dc">
+              {arrived
+                ? 'The caravan reaches the city before the gates close.'
+                : `Too few can walk on. The road ends at ${thresholdName(run.end?.at ?? null)}.`}
+            </p>
+          </Placard>
+          <div className="lab sec" style={{ marginTop: 'calc(var(--bh) * 1.6)' }}>
+            Still walking
+          </div>
+          <ul className="roll read-s">
+            {walking(run).map((member) => (
+              <li key={member.member}>{named.crew(member.member)}</li>
+            ))}
+            {stayed.map((member) => (
+              <li key={member.member}>
+                <em>
+                  {named.crew(member.member)} stayed behind at {thresholdName(member.lost_at)}
+                </em>
+              </li>
+            ))}
+          </ul>
+          <div className="again">
+            <Ticket onClick={onAgain}>Set out again</Ticket>
+          </div>
+        </Page>
+        <Page side="r" view="end" head="The Road So Far" folio={number + 1}>
+          <div className="fit">
+            <ul className="road">
+              {run.history.map((entry) => (
+                <li key={entry.index}>
+                  <Entry entry={entry} catalogue={catalogue} named={named} side="r" compact />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Page>
+      </div>
+    </Book>
   )
-
-  const right = (
-    <>
-      <h2 className="text-2xl font-bold">The road</h2>
-      <HistoryList history={run.history} catalogue={catalogue} />
-    </>
-  )
-
-  return <Spread left={left} right={right} />
 }

@@ -1,13 +1,26 @@
-// What the night's forms may offer, so the page offers only what the server will take
-// (run/night.py): no job and no ask once the crew have set out from the night (it is closed
-// after an untold threshold; an exchange stays free); a job only while a slot is left and only
-// to a walking member not yet on one; a
-// Scout only by a member who is not wounded, of a part still face-down; a Tend paid from the
-// spares, or waived while a good word is left, and by a wounded worker only of themselves; one
-// ask a night while a part is face-down; and in an exchange, a spare, another walker's item or
-// putting one's own down. The server stays the authority.
+// What the night may offer, so the book offers only what the server will take (run/night.py): no
+// job and no ask once the crew have set out from the night (it is closed after an untold
+// threshold; an exchange stays free); a job only while a slot is left and only to a walking
+// member not yet on one; a Scout only by a member who is not wounded, of a part still face-down;
+// a Tend paid from the spares, or waived while a good word is left, and by a wounded worker only
+// of themselves; one ask a night while a part is face-down; and in an exchange, a spare, another
+// walker's item or putting one's own down. The server stays the authority.
 
 import type { JobKind, Member, RunView } from '../api/types'
+
+/** What the night's pages say once the crew have set out from it (an untold threshold). */
+export const NIGHT_OVER = 'The night is over; the crew have set out.'
+
+/** Why a member may not work a job of a kind tonight. */
+export type WhyNot =
+  | 'night over'
+  | 'no job left'
+  | 'stayed behind'
+  | 'on a job'
+  | 'nothing to scout'
+  | 'wounded'
+  | 'nothing to pay with'
+  | 'nothing to tend'
 
 /** One way a member may exchange: take a spare, swap with the walker who holds the item, or put
  * their own item down among the spares. `item` is what the request sends. */
@@ -16,7 +29,7 @@ export type ExchangeOption =
   | { kind: 'swap'; item: string; holder: string }
   | { kind: 'down'; item: null }
 
-function walking(run: RunView): Member[] {
+export function walking(run: RunView): Member[] {
   return run.crew.filter((member) => member.status !== 'lost')
 }
 
@@ -45,17 +58,24 @@ export function patientsFor(run: RunView, worker: string): Member[] {
   return walking(run).filter(wounded)
 }
 
+/** Why `member` may not work a job of this kind tonight, or null when they may. */
+export function whyNot(run: RunView, member: string, kind: JobKind): WhyNot | null {
+  if (run.night === null || run.night.closed || run.next === null) return 'night over'
+  if (run.night.jobs_left <= 0) return 'no job left'
+  const found = walking(run).find((m) => m.member === member)
+  if (found === undefined) return 'stayed behind'
+  if (onJob(run, member)) return 'on a job'
+  if (kind === 'scout') {
+    if (run.next.face_down.length === 0) return 'nothing to scout'
+    return wounded(found) ? 'wounded' : null
+  }
+  if (tendPayments(run).length === 0) return 'nothing to pay with'
+  return patientsFor(run, member).length > 0 ? null : 'nothing to tend'
+}
+
 /** The members who may work a job of this kind tonight. */
 export function workersFor(run: RunView, kind: JobKind): Member[] {
-  if (run.night === null || run.night.closed || run.next === null || run.night.jobs_left <= 0) {
-    return []
-  }
-  const free = walking(run).filter((member) => !onJob(run, member.member))
-  if (kind === 'scout') {
-    return run.next.face_down.length > 0 ? free.filter((member) => !wounded(member)) : []
-  }
-  if (tendPayments(run).length === 0) return []
-  return free.filter((member) => patientsFor(run, member.member).length > 0)
+  return walking(run).filter((member) => whyNot(run, member.member, kind) === null)
 }
 
 /** Whether a member may be asked what they remember tonight. */

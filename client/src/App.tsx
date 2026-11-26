@@ -1,182 +1,105 @@
-import { useEffect, useState } from 'react'
+// The book and the game's own moves through it. The run and what the player can do to it are
+// useRun's; the open spread is the URL's hash as the run resolves it (book/route.ts). The game
+// turns the book itself only where the story moves on: a Set out the server took opens the first
+// step, and the road going on, setting out again after an untold threshold, and a run begun open
+// Camp. The crew pick and the run end stand outside the run's tabs and ignore the hash.
 
+import { useState } from 'react'
+
+import { isBook, useRun, type BookActions } from './api/useRun'
+import { Book } from './book/Book'
+import { PageTurn } from './book/PageTurn'
 import {
-  askMember,
-  assignJob,
-  currentRun,
-  exchangeItem,
-  followTelling,
-  getCatalogue,
-  getRun,
-  Refused,
-  setOut,
-  startRun,
-} from './api/client'
-import type { Catalogue, JobRequest, NewRunRequest, RunView, SetOutRequest } from './api/types'
-import { Spread } from './book/Spread'
-import { Tabs, type Tab } from './book/Tabs'
-import { CampPage } from './camp/CampPage'
-import { ChallengePage } from './challenge/ChallengePage'
-import { emptyLoadout, reconcile, type LoadoutForm } from './challenge/loadout'
-import { LoadoutPage } from './challenge/LoadoutPage'
+  CAMP,
+  direction,
+  FIRST_STEP,
+  isEpisode,
+  parseHash,
+  resolve,
+  tabOf,
+  toHash,
+  useRoute,
+  type EpisodeRoute,
+  type Route,
+} from './book/route'
+import { spreadPages } from './book/Spreads'
+import { Tabs } from './book/Tabs'
 import { RunEndPage } from './end/RunEndPage'
-import { EpisodePages } from './episode/EpisodePages'
-import { initialPlayback, playback, type Playback } from './episode/playback'
-import { HistoryList } from './history/HistoryList'
 import { CrewPickPage } from './start/CrewPickPage'
 
-type Loaded = { catalogue: Catalogue; run: RunView | null }
-
-function problemsOf(error: unknown): string[] {
-  if (error instanceof Refused) return error.problems
-  return [error instanceof Error ? error.message : String(error)]
+/** A frame's route; every frame key is a route's hash. */
+function routeOf(key: string): Route {
+  return parseHash(key) ?? CAMP
 }
 
 function App() {
-  const [loaded, setLoaded] = useState<Loaded | null>(null)
-  const [failure, setFailure] = useState<string | null>(null)
-  const [told, setTold] = useState<Playback>(initialPlayback)
-  const [busy, setBusy] = useState(false)
-  const [problems, setProblems] = useState<string[]>([])
-  // The loadout set for one run's threshold; a new threshold starts from an empty one.
-  const [loadout, setLoadout] = useState<{ threshold: string; form: LoadoutForm }>({
-    threshold: '',
-    form: emptyLoadout,
-  })
-  // The tab open at one run's night; each new night opens on Camp.
-  const [tab, setTab] = useState<{ threshold: string; tab: Tab }>({ threshold: '', tab: 'camp' })
+  const { failure, data, actions } = useRun()
+  // The step the reader last opened, which the Challenge tab opens while a threshold is told.
+  const [lastStep, setLastStep] = useState<EpisodeRoute>(FIRST_STEP)
+  const book = data !== null && isBook(data) ? data : null
+  const { route, navigate } = useRoute((asked) =>
+    book === null ? null : resolve(asked, book.run, book.playback, lastStep),
+  )
+  if (route !== null && isEpisode(route) && toHash(route) !== toHash(lastStep)) setLastStep(route)
 
-  useEffect(() => {
-    Promise.all([getCatalogue(), currentRun()])
-      .then(([catalogue, run]) => setLoaded({ catalogue, run }))
-      .catch((error: unknown) => setFailure(problemsOf(error).join('; ')))
-  }, [])
+  const moves: BookActions = {
+    ...actions,
+    setOut: async (request) => {
+      const taken = await actions.setOut(request)
+      if (taken) navigate(FIRST_STEP)
+      return taken
+    },
+    goOn: () => {
+      actions.goOn()
+      navigate(CAMP)
+    },
+    begin: async (request) => {
+      const taken = await actions.begin(request)
+      if (taken) navigate(CAMP)
+      return taken
+    },
+  }
 
-  const run = loaded?.run ?? null
-  const following = run !== null && run.phase === 'telling' ? run.id : null
-
-  // A run being told is followed from its first event, after a reload too.
-  useEffect(() => {
-    if (following === null) return
-    return followTelling(
-      following,
-      (event) => setTold((state) => playback(state, event)),
-      () => {
-        getRun(following)
-          .then((fresh) => showRun(fresh))
-          .catch((error: unknown) => setFailure(problemsOf(error).join('; ')))
-      },
+  if (failure) {
+    return (
+      <div className="wrap">
+        <p className="opening">The book will not open: {failure}</p>
+      </div>
     )
-  }, [following])
-
-  function showRun(next: RunView | null) {
-    setLoaded((current) => (current ? { ...current, run: next } : current))
-    setTold(initialPlayback)
-    setProblems([])
   }
-
-  async function act(action: () => Promise<RunView>) {
-    setBusy(true)
-    setProblems([])
-    try {
-      showRun(await action())
-    } catch (error) {
-      setProblems(problemsOf(error))
-    } finally {
-      setBusy(false)
-    }
+  if (data === null) {
+    return (
+      <div className="wrap">
+        <p className="opening">Opening the book…</p>
+      </div>
+    )
   }
-
-  if (failure) return <p className="p-6 text-terracotta">The book will not open: {failure}</p>
-  if (loaded === null) return <p className="p-6">Opening the book…</p>
-  const { catalogue } = loaded
-
-  if (run === null) {
+  if (data.run === null) {
     return (
       <CrewPickPage
-        catalogue={catalogue}
-        busy={busy}
-        problems={problems}
-        onBegin={(request: NewRunRequest) => act(() => startRun(request))}
+        catalogue={data.catalogue}
+        busy={data.busy}
+        problems={data.problems}
+        onBegin={(request) => void moves.begin(request)}
       />
     )
   }
-
-  if (run.phase === 'telling') {
-    return (
-      <EpisodePages
-        playback={told}
-        run={run}
-        catalogue={catalogue}
-        onGoOn={() => showRun(told.told?.run ?? told.untold?.run ?? run)}
-      />
-    )
+  if (book === null || route === null) {
+    return <RunEndPage run={data.run} catalogue={data.catalogue} onAgain={actions.beginAgain} />
   }
 
-  if (run.phase === 'ended' || run.next === null || run.night === null) {
-    return <RunEndPage run={run} catalogue={catalogue} onAgain={() => showRun(null)} />
-  }
-
-  const threshold = `${run.id}:${run.position}`
-  const open = tab.threshold === threshold ? tab.tab : 'camp'
-  // An exchange can empty a forward member's hand; the form then carries nothing for them.
-  const form = reconcile(loadout.threshold === threshold ? loadout.form : emptyLoadout, run.crew)
-  const onJob = (request: JobRequest) => act(() => assignJob(run.id, request))
-  const onExchange = (member: string, item: string | null) =>
-    act(() => exchangeItem(run.id, member, item))
-
+  const telling = book.run.phase === 'telling'
   return (
-    <>
-      <Tabs current={open} onSelect={(next) => setTab({ threshold, tab: next })} />
-      {open === 'camp' && (
-        <CampPage
-          run={run}
-          night={run.night}
-          catalogue={catalogue}
-          busy={busy}
-          problems={problems}
-          onJob={onJob}
-          onAsk={(member) => act(() => askMember(run.id, member))}
-          onExchange={onExchange}
-        />
-      )}
-      {open === 'challenge' && (
-        <Spread
-          left={
-            <ChallengePage
-              threshold={run.next}
-              run={run}
-              catalogue={catalogue}
-              busy={busy}
-              onJob={onJob}
-            />
-          }
-          right={
-            <LoadoutPage
-              run={run}
-              catalogue={catalogue}
-              form={form}
-              onChange={(changed) => setLoadout({ threshold, form: changed })}
-              busy={busy}
-              problems={problems}
-              onSetOut={(request: SetOutRequest) => act(() => setOut(run.id, request))}
-              onExchange={onExchange}
-            />
-          }
-        />
-      )}
-      {open === 'history' && (
-        <Spread
-          left={
-            <>
-              <h2 className="text-2xl font-bold">The road so far</h2>
-              <HistoryList history={run.history} catalogue={catalogue} />
-            </>
-          }
-          right={null}
-        />
-      )}
-    </>
+    <Book
+      tabs={<Tabs open={tabOf(route)} challenge={telling ? toHash(lastStep) : '#challenge'} />}
+    >
+      <PageTurn
+        frameKey={toHash(route)}
+        value={book}
+        forward={(from, to) => direction(routeOf(from.key), routeOf(to.key), to.value.run) > 0}
+        render={(frame) => spreadPages(routeOf(frame.key), frame.value, moves)}
+      />
+    </Book>
   )
 }
 

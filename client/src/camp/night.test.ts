@@ -7,6 +7,7 @@ import {
   onJob,
   patientsFor,
   tendPayments,
+  whyNot,
   workersFor,
 } from './night'
 
@@ -32,6 +33,7 @@ function run(night: Partial<Night> = {}, spares: string[] = ['salt-cake', 'salt-
     phase: 'night',
     position: 0,
     road_length: 8,
+    settlements: [3, 6],
     crew: [
       member('halima', 'hem-needle'),
       member('musa', 'blue-beads', 'wounded'),
@@ -63,6 +65,26 @@ const scout = (who: string): Job => ({ kind: 'scout', member: who, part: 'asks',
 const ids = (members: Member[]) => members.map((m) => m.member)
 
 describe('the night', () => {
+  it('says why a member may not work a job tonight, or nothing when they may', () => {
+    expect(whyNot(run(), 'halima', 'scout')).toBeNull()
+    expect(whyNot(run(), 'halima', 'tend')).toBeNull()
+    expect(whyNot(run(), 'musa', 'tend')).toBeNull()
+    expect(whyNot(run({ jobs: [scout('halima')], jobs_left: 1 }), 'halima', 'tend')).toBe(
+      'on a job',
+    )
+    expect(whyNot(run(), 'musa', 'scout')).toBe('wounded')
+    expect(whyNot(run({ closed: true }), 'halima', 'scout')).toBe('night over')
+    expect(whyNot(run({ jobs_left: 0 }), 'halima', 'scout')).toBe('no job left')
+    expect(whyNot(run(), 'nour', 'scout')).toBe('stayed behind')
+    const allUp = run()
+    if (allUp.next) allUp.next.face_down = []
+    expect(whyNot(allUp, 'halima', 'scout')).toBe('nothing to scout')
+    expect(whyNot(run({}, []), 'halima', 'tend')).toBe('nothing to pay with')
+    const unhurt = run()
+    unhurt.crew = unhurt.crew.map((m) => ({ ...m, wounds: [] }))
+    expect(whyNot(unhurt, 'halima', 'tend')).toBe('nothing to tend')
+  })
+
   it('offers only walking members not yet on a job, and never the wounded for a Scout', () => {
     expect(ids(workersFor(run(), 'scout'))).toEqual(['halima', 'daoud'])
     const busy = run({ jobs: [scout('halima')], jobs_left: 1 })

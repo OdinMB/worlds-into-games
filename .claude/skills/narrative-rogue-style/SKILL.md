@@ -42,13 +42,14 @@ skill folder; routes are `#challenge`, `#turn`, `#camp`, `#crew-<id>` and `#hist
 | `--terra` / `terracotta` | `#B4532A` | The only accent: active tab, curtains, Set out, chevrons, drop caps, focus rings, "Lost" |
 | `--kraft` / `kraft` | `#DCC39A` | The page itself |
 | `--soot` / `soot` | `#2C1F16` | Body text, grave consequence; the darkest colour anywhere |
-| `--sage` (prototype only) | `#6F6B3C` | "Gained", the good consequence's rule and sprig |
-| `--pale` (prototype only) | `#F4E8CC` | Good consequence paper, name chips, crew-card chips |
+| `--sage` / `sage` | `#6F6B3C` | "Gained", the good consequence's rule and sprig |
+| `--pale` / `pale` | `#F4E8CC` | Good consequence paper, name chips, crew-card chips |
 
 Supporting paper tints used once each: desk `#E4CFA9`, page beds `#B7976A` and `#CBAE80`, crew
 card `#E0C495`, second placard `#E9D3AC`, empty chip `#CFB386`. The client's Tailwind `@theme`
-(`client/src/index.css`) holds the eight main colours; add `sage` and `pale` there when the first
-component needs them.
+(`client/src/index.css`) holds all ten colours, `sage` and `pale` included; the client's
+stylesheet defines the prototype's names from them (`--umber: var(--color-umber)`), so the
+palette lives in one place.
 
 Rules: never pure black (shadows use warm `rgba(30,18,8,…)` or `rgba(44,31,22,…)`); terracotta
 marks one thing per area, not decoration; paper is flat tint plus texture, never a gradient.
@@ -302,6 +303,9 @@ files; the interface never invents game facts and never shows a grade.
 | Game art, served | `client/public/art/` |
 | Art manifest, by content id | `client/src/art.ts` (`crewArt`, `itemArt`, `traitArt`, `challengeArt`, `tableauArt`, `uiArt`) |
 | Colour and font tokens | `client/src/index.css` (`@theme`); fonts linked in `client/index.html` |
+| The client's stylesheet, the prototype's CSS ported (ADR-0024) | `client/src/book/book.css` |
+| Deckled edges, generated once before the first render | `client/src/book/deckle.ts` |
+| Page turn: the component, and its numbers as pure functions | `client/src/book/PageTurn.tsx`, `client/src/book/turn.ts` |
 | Product decisions behind the look | `concept/decisions.md` |
 
 ### Reference assets

@@ -64,6 +64,15 @@ calls and spend with the run's id.
   `get_tellings` and `get_seed` dependencies in `api/runs.py`; `RunStore` takes any folder and
   creates it on the first save; `Tellings(store, content, partial(rehearsal, pause_s=0),
   retry_pauses=())` tells without waiting (`server/tests/test_api_runs.py` does exactly this).
+- The book's spreads are hash routes, as in the style kit's prototype: `#challenge`, `#camp`,
+  `#crew-<member id>`, `#step-1` to `#step-3`, `#told`, `#history` (the newest crossings) and
+  `#history-<n>` (older spreads). The run decides what a route may open (`client/src/book/route.ts`):
+  a route it cannot open yet opens the nearest one it can, and the URL is rewritten to match, so
+  the address always names the open spread. The crew pick and the run end have no route.
+- Check the book at a phone's size as well as a desktop's: in Chromium's device toolbar
+  (DevTools, Ctrl+Shift+M), set 844x390, landscape, which is where the compact layout and its
+  scrolling blocks take over; then 1440x900. No text may be under 13px and nothing may spill off
+  its page.
 
 ### Adding or updating a dependency
 

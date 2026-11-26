@@ -1,8 +1,13 @@
+// The start of a run, in the book's shell with no tabs: pick five of the crew to walk the road,
+// or have five drawn at random.
+
 import { useState } from 'react'
 
 import type { Catalogue, NewRunRequest } from '../api/types'
 import { crewArt } from '../art'
-import { Spread } from '../book/Spread'
+import { Book, Page } from '../book/Book'
+import { SetOut, Ticket } from '../book/controls'
+import { Cartouche, FigBox } from '../book/paper'
 import { canBegin, CREW_SIZE, RANDOMIZE, togglePick, toNewRunRequest } from './crewPick'
 
 interface Props {
@@ -12,79 +17,89 @@ interface Props {
   onBegin: (request: NewRunRequest) => void
 }
 
-/** The start of a run: pick five of the crew to walk the road, or have five drawn. */
 export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
   const [picked, setPicked] = useState<string[]>([])
-  const names = new Map(catalogue.crew.map((member) => [member.id, member.name]))
+  const members = new Map(catalogue.crew.map((member) => [member.id, member]))
+  const slots = Array.from({ length: CREW_SIZE }, (_, i) => picked[i] ?? null)
 
-  const left = (
-    <>
-      <h2 className="text-2xl font-bold">Who signs on</h2>
-      <ul className="grid grid-cols-2 gap-3">
-        {catalogue.crew.map((member) => {
-          const chosen = picked.includes(member.id)
-          return (
-            <li key={member.id}>
-              <button
-                type="button"
-                onClick={() => setPicked((current) => togglePick(current, member.id))}
-                aria-pressed={chosen}
-                className={`flex w-full items-center gap-3 rounded border p-2 text-left ${
-                  chosen ? 'border-terracotta bg-ochre/40' : 'border-far'
-                }`}
-              >
-                {crewArt[member.id] && (
-                  <img src={crewArt[member.id]} alt="" className="h-16 w-16 object-contain" />
-                )}
-                <span>
-                  <span className="block font-bold">{member.name}</span>
-                  <span className="block text-sm">{member.old_trade}</span>
-                  <span className="block text-xs">
-                    {member.traits.map((trait) => trait.name).join(' · ')}
+  return (
+    <Book>
+      <div className="pages">
+        <Page side="l" view="pick" head="Who Goes Through" folio={2}>
+          <Cartouche>
+            <h2 className="title" tabIndex={-1} data-start>
+              Who signs on
+            </h2>
+          </Cartouche>
+          <div className="pick-grid">
+            {catalogue.crew.map((member) => {
+              const chosen = picked.includes(member.id)
+              return (
+                <button
+                  key={member.id}
+                  type="button"
+                  className="signon"
+                  aria-pressed={chosen}
+                  aria-label={`${member.name}, ${member.old_trade}`}
+                  onClick={() => setPicked((current) => togglePick(current, member.id))}
+                >
+                  <FigBox src={crewArt[member.id]} alt="" />
+                  <span className="tag">
+                    <span>
+                      <span className="nm">{member.name}</span>
+                      <span className="st">{member.old_trade}</span>
+                    </span>
                   </span>
-                </span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-    </>
-  )
-
-  const right = (
-    <>
-      <h2 className="text-2xl font-bold">The crew of five</h2>
-      <p>
-        {picked.length} of {CREW_SIZE} picked
-        {picked.length > 0 && `: ${picked.map((id) => names.get(id) ?? id).join(', ')}`}
-      </p>
-      <div className="flex gap-3">
-        <button
-          type="button"
-          disabled={busy || !canBegin(picked)}
-          onClick={() => onBegin(toNewRunRequest(picked))}
-          className="rounded bg-terracotta px-4 py-2 text-sand disabled:opacity-40"
+                </button>
+              )
+            })}
+          </div>
+        </Page>
+        <Page
+          side="r"
+          view="pick"
+          head="The Salt Caravan"
+          folio={3}
+          problems={problems}
         >
-          Set out with these five
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => onBegin(RANDOMIZE)}
-          className="rounded border border-terracotta px-4 py-2 disabled:opacity-40"
-        >
-          Draw five at random
-        </button>
+          <div className="lab sec">
+            The crew of five <span className="soft">· {picked.length} of {CREW_SIZE} picked</span>
+          </div>
+          <ul className="picked">
+            {slots.map((id, i) => {
+              const member = id === null ? undefined : members.get(id)
+              return (
+                <li key={id ?? `empty-${i}`}>
+                  {member ? (
+                    <>
+                      <span className="nm">{member.name}</span>
+                      <span className="read-s">
+                        {member.traits.map((trait) => trait.name).join(' · ')}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="nm">·</span>
+                      <span className="read-s empty-t">no one yet</span>
+                    </>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+          <div className="begin">
+            <Ticket disabled={busy} onClick={() => onBegin(RANDOMIZE)}>
+              Draw five at random
+            </Ticket>
+            <SetOut
+              disabled={busy || !canBegin(picked)}
+              onClick={() => onBegin(toNewRunRequest(picked))}
+            >
+              Set out with these five
+            </SetOut>
+          </div>
+        </Page>
       </div>
-      {problems.length > 0 && (
-        <ul className="text-terracotta">
-          {problems.map((problem) => (
-            <li key={problem}>{problem}</li>
-          ))}
-        </ul>
-      )}
-    </>
+    </Book>
   )
-
-  return <Spread left={left} right={right} />
 }

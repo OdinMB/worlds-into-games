@@ -1,0 +1,780 @@
+/* ==================================================================
+   Who Goes Through · the book's whole look
+   Ported from the style kit's approved prototype,
+   .claude/skills/narrative-rogue-style/prototypes/wings.html (base "Stage wings"; ADR-0024):
+   selectors and values as the prototype's, in its order and under its banners. The colours
+   come from the Tailwind theme in index.css; the --dk-* outlines are written onto :root by
+   book/deckle.ts. Rules the client adds are marked "client:".
+   ================================================================== */
+:root{
+  --umber:var(--color-umber); --mid:var(--color-mid); --far:var(--color-far); --sky:var(--color-sand); --ochre:var(--color-ochre);
+  --terra:var(--color-terracotta); --kraft:var(--color-kraft); --soot:var(--color-soot); --sage:var(--color-sage); --pale:var(--color-pale);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .12 0 0 0 0 .08 .5 0 0 0 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* fibre streaks: kept faint */
+  --fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .22' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .99 0 0 0 0 .95 0 0 0 0 .86 1.1 0 0 0 -.68'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --ratio:1.6;
+  --top:clamp(40px, 6.4vh, 64px);
+  --bw:min(calc(100vw - 40px), calc((100svh - var(--top) - 26px) * var(--ratio)), 1320px);
+}
+/* phone held sideways: a wider spread that fills the screen */
+@media (orientation: landscape) and (max-height: 540px){
+  :root{ --ratio:2.1; --top:32px; --bw:min(calc(100vw - 28px), calc((100svh - var(--top) - 14px) * var(--ratio)), 1320px); }
+}
+
+*{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; }
+body{
+  margin:0; color:var(--soot); min-height:100svh; overflow-x:clip;
+  background-color:#E4CFA9; background-image:var(--grain);
+  font-family:'IM Fell English', 'Iowan Old Style', Georgia, serif;
+}
+/* client: the base layer sizes every image to its box; the book's cut-outs size themselves */
+:where(.wrap, .picker) img{ max-width:none; }
+/* clip, not hidden: the turning leaf swings out past the viewport and must not bring up a scrollbar mid-turn */
+.wrap{ overflow:clip; min-height:100svh; display:flex; align-items:center; justify-content:center; padding:var(--top) 14px 12px; }
+@media (orientation: landscape) and (max-height: 540px){ .wrap{ padding:var(--top) 14px 6px; } }
+/* client: the line shown while the book opens, or why it will not */
+.opening{ font-size:clamp(14px, 1.6vw, 22px); font-style:italic; color:var(--mid); }
+
+/* ============================ the book ============================ */
+.book{ position:relative; width:var(--bw); aspect-ratio:var(--ratio); container-type:inline-size; container-name:book; isolation:isolate; }
+.bk{ position:absolute; inset:0; --bu:1cqw; --bh:calc(1cqw / var(--ratio)); perspective:calc(var(--bu) * 240); }
+.cover{
+  position:absolute; z-index:0; inset:calc(var(--bu) * -1.1) calc(var(--bu) * -1.2);
+  background:var(--umber) var(--grain); border-radius:calc(var(--bu) * .5);
+  box-shadow:calc(var(--bu) * .4) calc(var(--bu) * .8) calc(var(--bu) * 1.8) rgba(44,31,22,.45),
+             inset 0 0 0 calc(var(--bu) * .18) rgba(176,138,94,.35);
+}
+.bed{ position:absolute; top:0; height:100%; width:50%; z-index:2;
+  filter:drop-shadow(0 calc(var(--bu) * .2) calc(var(--bu) * .35) rgba(20,12,6,.45)); }
+.bed.l{ left:0; } .bed.r{ left:50%; }
+.bed i, .bed .sw, .bed .pw{ position:absolute; inset:0; display:block; }
+.bed .sw, .bed .pw{ filter:drop-shadow(calc(var(--bu) * .06) calc(var(--bu) * .1) calc(var(--bu) * .12) rgba(44,31,22,.3)); }
+.bed .s2{ background:#B7976A var(--grain); }
+.bed .s1{ background:#CBAE80 var(--grain); }
+.paper{ background-color:var(--kraft); background-image:var(--fibre), var(--grain); }
+.bed.l i{ clip-path:var(--dk-page-l); } .bed.r i{ clip-path:var(--dk-page-r); }
+.bed.l .s2{ translate:calc(var(--bu) * -.6) calc(var(--bu) * .45); }
+.bed.l .s1{ translate:calc(var(--bu) * -.3) calc(var(--bu) * .22); }
+.bed.r .s2{ translate:calc(var(--bu) * .6) calc(var(--bu) * .45); }
+.bed.r .s1{ translate:calc(var(--bu) * .3) calc(var(--bu) * .22); }
+.gutter{
+  position:absolute; z-index:3; top:0; bottom:0; left:46%; width:8%; pointer-events:none;
+  background:linear-gradient(90deg, rgba(44,31,22,0) 0%, rgba(44,31,22,.06) 30%, rgba(44,31,22,.24) 48.6%,
+    rgba(20,12,6,.42) 50%, rgba(44,31,22,.22) 51.4%, rgba(44,31,22,.05) 70%, rgba(44,31,22,0) 100%);
+}
+/* client: the open spread's two pages, as one node for focus checks; no box of its own */
+.pages{ display:contents; }
+
+/* bookmark tabs along the top (Picture Book's), tucked between the pages */
+.tabs{ position:absolute; z-index:1; right:calc(var(--bu) * 6); top:calc(-1 * max(var(--bu) * 3.3, 25px)); display:flex; gap:calc(var(--bu) * .55); }
+.tab{
+  position:relative; display:block; height:calc(max(var(--bu) * 3.3, 25px) + var(--bu) * 1.4);
+  padding:max(calc(var(--bu) * .75), 6px) max(calc(var(--bu) * 1.8), 13px) 0;
+  font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1 'IM Fell English SC', Georgia, serif; letter-spacing:.07em;
+  color:var(--soot); text-decoration:none; transition:translate .18s ease;
+  filter:drop-shadow(calc(var(--bu) * .12) calc(var(--bu) * -.05) calc(var(--bu) * .22) rgba(44,31,22,.38));
+}
+.tab::before{ content:''; position:absolute; inset:0; z-index:-1; clip-path:var(--dk-tab); background-color:var(--ochre); background-image:var(--fibre), var(--grain); }
+.tab[data-tab="history"]::before{ background-color:var(--far); }
+.tab:hover{ translate:0 -2px; }
+.tab.on{ translate:0 calc(-1 * max(var(--bu) * .95, 6px)); rotate:-1deg; color:var(--sky);
+  filter:drop-shadow(calc(var(--bu) * .25) calc(var(--bu) * -.1) calc(var(--bu) * .4) rgba(44,31,22,.5)); }
+.tab.on::before{ background-color:var(--terra); }
+.tab:focus-visible{ outline:2px dashed var(--terra); outline-offset:3px; }
+
+/* ============================ pages ============================ */
+.page{
+  position:absolute; top:0; height:100%; width:50%;
+  display:flex; flex-direction:column;
+  --pt:calc(var(--bh) * 3.2); --pb:calc(var(--bh) * 2.2); --po:calc(var(--bu) * 3); --pg:calc(var(--bu) * 3.6);
+  --folioh:calc(clamp(13px, calc(var(--bu) * 1.2), 18px) + var(--bh) * .6);
+  --sh:calc(var(--bu) * .22) calc(var(--bu) * .34) calc(var(--bu) * .3) rgba(44,31,22,.38);
+  --sh-lift:calc(var(--bu) * .45) calc(var(--bu) * .7) calc(var(--bu) * .55) rgba(44,31,22,.42);
+}
+.page.l{ left:0; --pl:var(--po); --pr:var(--pg); padding:var(--pt) var(--pr) var(--pb) var(--pl); }
+.page.r{ left:50%; --pl:var(--pg); --pr:var(--po); padding:var(--pt) var(--pr) var(--pb) var(--pl); }
+.page > *{ flex:none; }
+
+.rh{ position:relative; z-index:7; text-align:center; margin:0 0 calc(var(--bh) * .8);
+  font:400 clamp(13px, calc(var(--bu) * 1.1), 17px)/1.2 'IM Fell English SC', Georgia, serif;
+  letter-spacing:.14em; color:var(--mid); }
+.folio{ position:relative; z-index:7; margin-top:auto; padding-top:calc(var(--bh) * .6);
+  display:flex; align-items:center; justify-content:center; gap:.6em;
+  font:400 clamp(13px, calc(var(--bu) * 1.2), 18px)/1 'IM Fell DW Pica', Georgia, serif;
+  font-variant-numeric:oldstyle-nums; color:var(--mid); }
+.folio::before, .folio::after{ content:''; width:1.7em; height:1px; background:currentColor; opacity:.6; }
+
+/* type */
+.read{ font-size:clamp(14px, calc(var(--bu) * 1.75), 25px); line-height:1.28; margin:0; }
+.read-s{ font-size:clamp(13.5px, calc(var(--bu) * 1.4), 20px); line-height:1.28; margin:0; }
+.lab{ font:400 clamp(13px, calc(var(--bu) * 1.1), 17px)/1.25 'IM Fell English SC', Georgia, serif; letter-spacing:.09em; color:var(--mid); }
+.terra{ color:var(--terra) !important; }
+.title{ font:400 clamp(19px, calc(var(--bu) * 3), 44px)/1.04 'IM Fell English SC', Georgia, serif; margin:0; letter-spacing:.02em; }
+.name{ font:400 clamp(16px, calc(var(--bu) * 2.1), 31px)/1.08 'IM Fell English SC', Georgia, serif; margin:0; }
+.who{ font-style:italic; color:var(--mid); font-size:clamp(13px, calc(var(--bu) * 1.2), 18px); line-height:1.2; margin:0 0 .2em; }
+.dc::first-letter{ font-family:'IM Fell English SC', Georgia, serif; float:left; font-size:2.4em; line-height:.8; padding:.07em .07em 0 0; color:var(--terra); }
+.sec{ position:relative; z-index:7; display:flex; align-items:center; gap:.5em; margin:calc(var(--bh) * .4) 0 calc(var(--bh) * 1); }
+.sec::before{ content:''; width:.38em; height:.38em; background:var(--terra); rotate:45deg; flex:none; }
+.soft{ font-family:'IM Fell English', Georgia, serif; font-style:italic; letter-spacing:0; text-transform:none; }
+[data-start]:focus{ outline:none; }
+
+/* pasted placards */
+.placard{ position:relative; z-index:7; filter:drop-shadow(var(--sh)); rotate:var(--rot, 0deg); }
+.placard > .pp{
+  clip-path:var(--dk, var(--dk-pa));
+  background-color:var(--pbg, var(--sky)); background-image:var(--fibre), var(--grain);
+  padding:calc(var(--bh) * 1.7) calc(var(--bu) * 1.8);
+}
+.placard.backed::before{
+  content:''; position:absolute; z-index:-1;
+  inset:calc(var(--bu) * -.4) calc(var(--bu) * -.45);
+  clip-path:var(--dk-pb); background:var(--back, var(--umber)) var(--grain);
+  rotate:var(--brot, 1.2deg);
+}
+.cart{ --dk:var(--dk-cart); text-align:center; padding:calc(var(--bh) * 1) calc(var(--bu) * 4) calc(var(--bh) * 1.1) !important; }
+
+/* stage and cut-paper set pieces */
+.stage{ position:relative; z-index:6; flex:1 1 0; min-height:calc(var(--bh) * 8); container-type:size; }
+.pc{ position:absolute; filter:drop-shadow(var(--sh)); }
+.pc > i{ position:absolute; inset:0; clip-path:var(--clip); background-color:var(--bg); background-image:var(--fibre), var(--grain); }
+.sky{ --clip:var(--dk-pa); --bg:var(--sky); }
+.dfar{ --clip:var(--dk-dune-a); --bg:var(--far); }
+.dmid{ --clip:var(--dk-dune-b); --bg:var(--mid); }
+.floor{ --clip:var(--dk-floor); --bg:var(--umber); }
+.lip{ --clip:var(--dk-floor); --bg:var(--ochre); }
+.pool{ --clip:var(--dk-pool); --bg:var(--sky); filter:none; }
+.moon{ --clip:var(--dk-pool); --bg:var(--ochre); }
+.cut{ position:absolute; display:block; max-width:none; pointer-events:none; user-select:none;
+  filter:url(#cut) drop-shadow(var(--sh)); }
+.cx{ left:50%; translate:-50% 0; }
+.stage .floor{ left:-3%; right:-3%; bottom:-1cqh; height:max(9cqh, 8px); }
+.stage .lip{ left:-5%; right:-5%; bottom:-3cqh; height:max(5cqh, 5px); }
+
+/* curtain swags at the outer edge of every page */
+.wing{ position:absolute; z-index:5; top:calc(var(--bu) * -.25); filter:drop-shadow(var(--sh)); pointer-events:none; }
+.wing > i{ position:absolute; inset:0; clip-path:var(--clip); background-color:var(--bg); background-image:var(--fibre), var(--grain); }
+.w1{ width:calc(var(--bu) * 7.4); height:58%; --bg:var(--mid); }
+.w2{ width:calc(var(--bu) * 5.2); height:52%; --bg:var(--terra); }
+.page.l .w1{ left:calc(var(--bu) * -.35); --clip:var(--dk-wing-b); }
+.page.l .w2{ left:calc(var(--bu) * -.35); --clip:var(--dk-wing-a); }
+.page.r .w1{ right:calc(var(--bu) * -.35); --clip:var(--dk-wing-br); }
+.page.r .w2{ right:calc(var(--bu) * -.35); --clip:var(--dk-wing-ar); }
+
+/* empty slot: a recessed cut-paper niche */
+.hole{ position:absolute; filter:drop-shadow(var(--sh)); }
+.hole i{ position:absolute; inset:0; clip-path:var(--dk-niche); background:var(--sky) var(--grain); }
+.hole i + i{ inset:9% 11% 0 11%; background:#A88758 var(--grain); }
+.hole i + i + i{ inset:calc(9% + 3px) 11% 0 calc(11% + 3px); background:#C9AB7C var(--grain); }
+
+/* ================= the clickable affordance: pinned paper tab =================
+   Everything the player can change (crew slot, stance, item, rite, custom) is a
+   .pick: a paper chip held by a brass pin, with a cut-paper chevron. Hover lifts
+   it, focus draws a dashed ring, and the change cue shows as a small tag. */
+.pick{
+  appearance:none; border:0; background:none; margin:0; padding:0; font:inherit; color:inherit; text-align:left;
+  position:relative; display:block; cursor:pointer; rotate:var(--rot, 0deg);
+  filter:drop-shadow(var(--sh)); transition:translate .16s ease, filter .16s ease;
+  font-size:clamp(13px, calc(var(--bu) * 1.35), 20px); line-height:1.15;
+}
+.pick:hover{ translate:0 -2px; filter:drop-shadow(var(--sh-lift)); z-index:20; }
+.pick:focus-visible{ outline:2px dashed var(--terra); outline-offset:3px; z-index:20; }
+.chip{ position:relative; display:block; }
+.chip > .pp{ display:block; clip-path:var(--dk-chip); background-color:var(--pbg, var(--sky)); background-image:var(--fibre), var(--grain);
+  padding:.42em 1.55em .46em .95em; }
+.pin{ position:absolute; z-index:2; left:.3em; top:-.2em; width:.62em; height:.62em; border-radius:50%;
+  background:radial-gradient(circle at 36% 32%, #F6E2B8 0 13%, #C99A55 36%, #7A4E26 80%);
+  box-shadow:0 .07em .12em rgba(30,18,8,.55); }
+.chev{ position:absolute; z-index:2; right:.5em; top:50%; width:.66em; height:.46em; translate:0 -40%;
+  background:var(--terra); clip-path:polygon(0 0, 50% 56%, 100% 0, 100% 44%, 50% 100%, 0 44%); }
+.pick::after{
+  content:attr(data-cue); position:absolute; z-index:30; right:-.3em; bottom:calc(100% + .15em);
+  white-space:nowrap; pointer-events:none; opacity:0; translate:0 3px; transition:opacity .14s ease, translate .14s ease;
+  font:italic 400 13px/1 'IM Fell English', Georgia, serif; color:var(--sky);
+  background:var(--umber) var(--grain); padding:.32em .65em .38em; clip-path:var(--dk-chip2);
+}
+.pick:hover::after, .pick:focus-visible::after{ opacity:1; translate:0 0; }
+.pick .empty-t{ font-style:italic; color:var(--mid); }
+/* client: while the server answers, a chip opens nothing; while a threshold is told it is a
+   plain placard, with no pin, chevron or cue */
+.pick[aria-disabled="true"]{ cursor:progress; }
+.pick[aria-disabled="true"]:hover{ translate:none; filter:drop-shadow(var(--sh)); }
+.pick.still{ cursor:default; }
+.pick.still:hover{ translate:none; filter:drop-shadow(var(--sh)); }
+.pick.still::after, .pick.still .pin, .pick.still .chev{ display:none; }
+.pick.still .chip > .pp{ padding-right:.95em; }
+
+/* ================= adorned action: spends a watch job =================
+   Double frame (umber and ochre), a stitched inner border, terra corner
+   lozenges, and the lantern token hanging at the left edge. */
+.watch-act{
+  appearance:none; border:0; background:none; margin:0; font:inherit; color:var(--soot); text-align:left; cursor:pointer;
+  --tok:max(calc(var(--bu) * 3.4), 30px);
+  position:relative; display:inline-block; padding:0 0 0 calc(var(--tok) * .5);
+  filter:drop-shadow(var(--sh)); transition:translate .16s ease, filter .16s ease; rotate:var(--rot, -1deg);
+}
+.watch-act:hover{ translate:0 -2px; filter:drop-shadow(var(--sh-lift)); }
+.watch-act:focus-visible{ outline:2px dashed var(--terra); outline-offset:3px; }
+.wa-frame{ display:block; clip-path:var(--dk-wa); background:var(--umber) var(--grain); padding:max(calc(var(--bu) * .3), 3px); }
+.wa-in{ position:relative; display:block; clip-path:var(--dk-wa2); background-color:var(--ochre); background-image:var(--fibre), var(--grain);
+  padding:.5em 1.15em .55em calc(var(--tok) * .62); }
+.wa-in::before{ content:''; position:absolute; inset:.3em .32em; border:1.5px dashed rgba(58,40,30,.55); pointer-events:none; }
+.wa-dm{ position:absolute; inset:0; pointer-events:none; }
+.wa-dm::before, .wa-dm::after{ content:''; position:absolute; width:.4em; height:.4em; background:var(--terra); rotate:45deg; }
+.wa-dm.t::before{ left:.12em; top:.12em; } .wa-dm.t::after{ right:.12em; top:.12em; }
+.wa-dm.b::before{ left:.12em; bottom:.12em; } .wa-dm.b::after{ right:.12em; bottom:.12em; }
+.wa-t{ display:block; font:400 clamp(14px, calc(var(--bu) * 1.55), 22px)/1.05 'IM Fell English SC', Georgia, serif; letter-spacing:.06em; }
+.wa-c{ display:block; margin-top:.2em; font:italic 400 clamp(13px, calc(var(--bu) * 1.1), 16px)/1.15 'IM Fell English', Georgia, serif; color:var(--umber); }
+.wa-tok{ position:absolute; left:0; top:50%; height:calc(var(--tok) * 1.5); translate:-12% -52%; }
+.watch-act[aria-disabled="true"]{ cursor:not-allowed; }
+.watch-act[aria-disabled="true"] > .wa-frame, .watch-act[aria-disabled="true"] > .wa-tok{ opacity:.55; }
+.watch-act[aria-disabled="true"]:hover{ translate:none; filter:drop-shadow(var(--sh)); }
+.watch-act[aria-disabled="true"] .wa-tok{ filter:url(#cut) grayscale(.8) drop-shadow(var(--sh)); }
+/* who works the job: a small cut-out bust in an arched frame, pinned to the job's right end, named on a chip */
+.watch-act{ --cam:calc(var(--tok) * 1.45); }
+.watch-act.has-wk .wa-in{ padding-right:calc(var(--cam) * var(--wkn, 1) * .78 + .5em); }
+.act-row .watch-act.has-wk .wa-in{ padding-right:calc(var(--cam) * var(--wkn, 1) * .86 + .8em); }
+.wks{ position:absolute; z-index:3; right:calc(var(--cam) * -.12); top:50%; translate:0 -60%; display:flex; flex-direction:row-reverse; pointer-events:none; }
+.wk{ position:relative; display:block; width:var(--cam); height:calc(var(--cam) * 1.22); rotate:var(--wr, 3deg); filter:drop-shadow(var(--sh)); }
+.wk + .wk{ margin-right:calc(var(--cam) * -.22); --wr:-4deg; }
+.wk-cam{ position:absolute; inset:0; clip-path:var(--dk-niche); background:var(--umber) var(--grain); }
+.wk-cam > span{ position:absolute; inset:max(calc(var(--bu) * .22), 2px) max(calc(var(--bu) * .22), 2px) 0; clip-path:var(--dk-niche); overflow:hidden;
+  background-color:var(--sky); background-image:var(--fibre), var(--grain); }
+.wk-cam img{ position:absolute; left:50%; top:4%; height:250%; translate:-46% 0; filter:url(#cut); }
+.wk .pin{ left:50%; top:-.1em; translate:-50% 0; }
+.wk-tag{ position:absolute; z-index:2; right:-.2em; top:calc(100% - .55em); rotate:-2deg; filter:drop-shadow(var(--sh)); }
+.wk-tag > span{ display:block; clip-path:var(--dk-chip); background-color:var(--pale); background-image:var(--fibre), var(--grain); padding:.18em .55em .24em; white-space:nowrap;
+  font:400 13px/1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; color:var(--soot); }
+
+/* ================= the grandest action: Set out =================
+   A cut-paper arch, three layers deep, with a star at its head and two tassels. */
+.setout{
+  appearance:none; border:0; background:none; margin:0; padding:0; font:inherit; cursor:pointer;
+  position:relative; display:inline-block; rotate:-1.5deg;
+  filter:drop-shadow(var(--sh-lift)); transition:translate .16s ease;
+}
+.setout:hover{ translate:0 -3px; }
+.setout:focus-visible{ outline:2px dashed var(--terra); outline-offset:4px; }
+.so-a{ display:block; clip-path:var(--dk-niche); background:var(--umber) var(--grain); padding:max(calc(var(--bu) * .34), 3px) max(calc(var(--bu) * .34), 3px) 0; }
+.so-b{ display:block; clip-path:var(--dk-niche); background:var(--ochre) var(--grain); padding:max(calc(var(--bu) * .22), 2px) max(calc(var(--bu) * .22), 2px) 0; }
+.so-c{ position:relative; display:block; clip-path:var(--dk-niche); background-color:var(--terra); background-image:var(--fibre), var(--grain);
+  color:var(--sky); white-space:nowrap; letter-spacing:.1em;
+  font:400 clamp(17px, calc(var(--bu) * 2.25), 32px)/1 'IM Fell English SC', Georgia, serif;
+  padding:calc(var(--bu) * 1.55) calc(var(--bu) * 3.1) calc(var(--bu) * .85); }
+.so-star{ position:absolute; left:50%; top:calc(var(--bu) * .35); width:max(calc(var(--bu) * .95), 8px); aspect-ratio:1; translate:-50% 0;
+  clip-path:var(--dk-star); background:var(--ochre); }
+.tas{ position:absolute; top:calc(100% - 3px); width:max(calc(var(--bu) * 1), 9px); height:max(calc(var(--bu) * 1.9), 15px); }
+.tas.l{ left:max(calc(var(--bu) * .25), 2px); } .tas.r{ right:max(calc(var(--bu) * .25), 2px); }
+.tas::before{ content:''; position:absolute; left:50%; top:0; width:2px; height:40%; background:var(--umber); translate:-50% 0; }
+.tas::after{ content:''; position:absolute; left:0; right:0; top:32%; bottom:0; background:linear-gradient(var(--ochre), var(--terra));
+  clip-path:polygon(38% 0,62% 0,66% 18%,100% 100%,86% 90%,74% 100%,62% 88%,50% 100%,38% 88%,26% 100%,14% 90%,0 100%,34% 18%); }
+/* client: Set out waits, faded, until every member in a slot has a stance */
+.setout[aria-disabled="true"]{ cursor:not-allowed; opacity:.62; }
+.setout[aria-disabled="true"]:hover{ translate:none; }
+
+/* ordinary buttons stay plain: one ochre ticket */
+.plain{ appearance:none; border:0; background:none; margin:0; padding:0; font:inherit; cursor:pointer; position:relative; display:inline-block;
+  filter:drop-shadow(var(--sh)); rotate:-1.5deg; }
+.plain > span{ display:block; clip-path:var(--dk-ticket); background:var(--ochre) var(--grain); color:var(--soot); white-space:nowrap;
+  padding:.45em 2.1em .5em 1.5em; font:400 clamp(13.5px, calc(var(--bu) * 1.35), 19px)/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.06em; }
+.plain:hover{ translate:0 -1px; }
+.plain:focus-visible{ outline:2px dashed var(--terra); outline-offset:3px; }
+/* client: a ticket that is a link, and one that waits */
+a.plain{ text-decoration:none; }
+.plain[aria-disabled="true"]{ cursor:progress; opacity:.7; }
+.plain[aria-disabled="true"]:hover{ translate:none; }
+
+/* item pictures: free cut-outs, or a drawn cut-paper glyph where no picture exists yet */
+.ipic{ position:relative; display:block; flex:none; filter:url(#cut) drop-shadow(var(--sh)); }
+.glyph{ filter:drop-shadow(var(--sh)); }
+.glyph svg{ display:block; width:100%; height:100%; }
+
+/* status shapes: weary members sit behind a salt bundle; the wounded keep their sling and staff */
+.fig-box{ position:relative; display:block; }
+.fig-box .pool{ position:absolute; left:50%; translate:-50% 0; bottom:-4%; width:86%; height:13%; }
+.fig-box > img{ position:absolute; left:50%; bottom:0; height:100%; translate:-50% 0; }
+.fig-box.weary{ overflow:hidden; }
+.fig-box.weary > img{ height:124%; bottom:-27%; }
+.fig-box > img.bundle{ z-index:2; height:36%; bottom:-6%; translate:-50% 0; }
+
+/* client: a refusal from the server, a torn umber slip pinned at the foot of the right page */
+.slip{ position:absolute; z-index:30; left:var(--pl); right:var(--pr); bottom:calc(var(--pb) + var(--folioh) + var(--bh) * 1.2);
+  filter:drop-shadow(var(--sh-lift)); rotate:-1.2deg; }
+.slip > .pp{ clip-path:var(--dk-torn); background:var(--umber) var(--grain); color:var(--sky); padding:.7em 1.4em .8em 1.7em;
+  font-style:italic; font-size:clamp(13px, calc(var(--bu) * 1.2), 17px); line-height:1.2; }
+.slip > .pp p{ margin:0; }
+.slip > .pin{ left:.6em; top:.15em; font-size:clamp(13px, calc(var(--bu) * 1.2), 17px); }
+
+/* ========================= Challenge spread ========================= */
+.v-challenge.l .ttl{ align-self:center; --rot:-1.2deg; --brot:-.8deg; }
+.s-ch{ --ah:min(100cqh, 64cqw); margin-top:calc(var(--bh) * -1.4); }
+.s-ch .sky{ bottom:calc(var(--ah) * .05); width:calc(var(--ah) * .86); height:calc(var(--ah) * .72); }
+.s-ch .dfar{ bottom:calc(var(--ah) * .07); width:calc(var(--ah) * .86); height:calc(var(--ah) * .24); }
+.s-ch .dmid{ bottom:calc(var(--ah) * .05); width:calc(var(--ah) * .86); height:calc(var(--ah) * .14); }
+.s-ch .arch{ bottom:calc(var(--ah) * .035); height:var(--ah); }
+.s-ch .tree{ bottom:calc(var(--ah) * -.03); width:calc(var(--ah) * 1.05); }
+.ch-open{ --rot:-.7deg; width:94%; margin-top:calc(var(--bh) * -1); }
+.ch-known{ --rot:.9deg; --dk:var(--dk-pc); width:90%; align-self:flex-end; margin-top:calc(var(--bh) * 1.2); }
+.ch-known .pp{ --pbg:#E9D3AC; padding-bottom:calc(var(--bh) * 2.6) !important; }
+.known{ list-style:none; margin:.3em 0 0; padding:0; }
+.known li{ position:relative; padding-left:1.05em; margin:.14em 0; }
+.known li::before{ content:''; position:absolute; left:.1em; top:.55em; width:.36em; height:.36em; background:var(--terra); rotate:45deg; }
+.known .lab{ font-size:1em; letter-spacing:.04em; color:var(--terra); }
+.act-row{ position:relative; z-index:8; display:flex; justify-content:flex-end; margin:calc(var(--bh) * -2.2) calc(var(--bu) * -.6) 0 0; }
+/* client: a challenge's opening and what the crew know run longer than the kit's deck; under the
+   stage they share what is left of the page (a .fit block, below) */
+.ch-read{ margin-top:calc(var(--bh) * -1.6); padding-bottom:calc(var(--bh) * 2.2); }
+.ch-read .ch-open{ margin-top:0; }
+.v-challenge.l .s-ch{ min-height:calc(var(--bh) * 20); }
+/* client: the line under a job once the night is over */
+.night-over{ position:relative; z-index:8; margin:calc(var(--bh) * .6) 0 0; text-align:right; font-style:italic; color:var(--umber);
+  font-size:clamp(13px, calc(var(--bu) * 1.2), 18px); }
+
+.v-challenge.r{ --pg:calc(var(--bu) * 3); --po:calc(var(--bu) * 2.4); }
+.crew-row{ position:relative; z-index:7; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:calc(var(--bu) * 1.1); --figh:calc(var(--bh) * 28); }
+.card{ position:relative; display:flex; flex-direction:column; gap:calc(var(--bh) * 1); rotate:var(--rot, 0deg);
+  padding:calc(var(--bh) * 1.2) calc(var(--bu) * .7) calc(var(--bh) * 1.4); filter:drop-shadow(var(--sh)); }
+.card::before{ content:''; position:absolute; inset:0; z-index:-1; clip-path:var(--dk-card); background-color:#E0C495; background-image:var(--fibre), var(--grain); }
+.card:hover, .card:focus-within{ z-index:9; }
+.card .pick{ width:100%; }
+.card .who .fig-box{ height:var(--figh); margin:0 0 calc(var(--bh) * .9); }
+.card .who .chip > .pp{ --pbg:var(--pale); }
+.card .nm{ display:block; font:400 clamp(14px, calc(var(--bu) * 1.7), 25px)/1.05 'IM Fell English SC', Georgia, serif; }
+.card .ln{ display:block; font-style:italic; color:var(--mid); font-size:max(13px, .86em); }
+.card .stance .chip > .pp{ font:400 1em/1.1 'IM Fell English SC', Georgia, serif; color:var(--terra); letter-spacing:.04em; }
+.card .item .chip > .pp{ display:flex; align-items:center; gap:.35em; padding-left:.5em; padding-right:1.4em; }
+.card .item .ipic{ width:max(calc(var(--bu) * 2.6), 22px); height:max(calc(var(--bu) * 2.6), 22px); }
+.card .item .in{ min-width:0; }
+/* client: an item left at camp is drawn faded beside its name */
+.card .item .ipic.left{ opacity:.45; }
+.card.empty .who{ flex:1 1 auto; display:flex; flex-direction:column; }
+.card.empty .fig-box{ flex:1 1 auto; }
+.card.empty .hole{ left:50%; translate:-50% 0; bottom:0; height:92%; aspect-ratio:.62; }
+.card.empty .chip > .pp{ --pbg:#CFB386; }
+.prep-row{ position:relative; z-index:7; display:grid; grid-template-columns:1fr 2fr; gap:calc(var(--bu) * 1.1); margin-top:calc(var(--bh) * 1.6); }
+.cust-pair{ display:grid; grid-template-columns:1fr 1fr; gap:calc(var(--bu) * .9); }
+.prep-row .pick .chip > .pp{ font-style:italic; }
+.prep-row .rite .chip > .pp{ font:400 1em/1.15 'IM Fell English SC', Georgia, serif; font-style:normal; letter-spacing:.03em; }
+.foot{ position:relative; z-index:8; margin-top:auto; display:grid; grid-template-columns:1fr auto 1fr; align-items:end; }
+.foot .folio{ grid-column:2; margin-top:0; }
+.foot > button, .foot > a{ grid-column:3; justify-self:end; }
+/* client: a ticket on the foot's left, beside the folio (Later, in the History) */
+.foot > .back{ grid-column:1; grid-row:1; justify-self:start; }
+.foot .setout{ margin-bottom:max(calc(var(--bh) * 1.6), 12px); }
+
+/* ========================= Turn spread ========================= */
+.v-turn .step{ position:relative; z-index:7; text-align:center; margin:0 0 calc(var(--bh) * .6); color:var(--terra); }
+.v-turn .ttl{ align-self:center; --rot:.8deg; --brot:-1.2deg; }
+.beats{ position:relative; z-index:7; flex:1 1 0; min-height:0; display:flex; flex-direction:column; justify-content:space-evenly; gap:calc(var(--bh) * 1); margin-top:calc(var(--bh) * 1.2); }
+.beat{ display:grid; grid-template-columns:var(--bpw) minmax(0, 1fr); align-items:center; gap:calc(var(--bu) * 1.2); --bpw:calc(var(--bu) * 11); }
+.beat.flip{ grid-template-columns:minmax(0, 1fr) var(--bpw); }
+.beat.flip .bp{ order:2; }
+.bp{ position:relative; height:calc(var(--bh) * 17); }
+.bp .cut{ left:50%; bottom:0; translate:-50% 0; max-height:100%; max-width:100%; }
+.bp .tree{ width:100%; height:auto; bottom:10%; }
+.bp .fig{ height:100%; }
+.bp .close{ position:absolute; inset:0 6% 26%; }
+.bp .close .pool{ position:absolute; inset:0; filter:drop-shadow(var(--sh)); --bg:var(--pale); }
+.bp .close .cut{ height:96%; bottom:2%; }
+.bp .cap{ position:absolute; left:-10%; right:-10%; bottom:0; text-align:center; font-style:italic; font-size:13px; line-height:1.1; color:var(--umber); }
+.beat .placard .pp{ padding:calc(var(--bh) * 1.4) calc(var(--bu) * 1.6); }
+.lit-rib{ position:absolute; right:calc(var(--bu) * -.6); bottom:calc(var(--bh) * -2.6); z-index:9; filter:drop-shadow(var(--sh)); rotate:-2deg; }
+.lit-rib > span{ display:block; clip-path:var(--dk-ribbon); background:var(--ochre) var(--grain); padding:.25em 1.3em .3em; font-style:italic; font-size:13px; white-space:nowrap; }
+/* client: a beat may light more than one rite or custom: a ribbon for each, in a row that wraps
+   below the placard, which keeps room above them for its words */
+.lit-ribs{ position:absolute; z-index:9; right:calc(var(--bu) * -.6); top:calc(100% - 1.1em); max-width:104%; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px calc(var(--bu) * .4); }
+.lit-ribs .lit-rib{ position:relative; right:auto; bottom:auto; }
+.beat .placard.lit > .pp{ padding-bottom:calc(var(--bh) * 1.4 + .7em); }
+
+.s-turn{ --ah:min(100cqh, 82cqw); }
+.s-turn .sky{ bottom:calc(var(--ah) * .05); width:calc(var(--ah) * .86); height:calc(var(--ah) * .72); }
+.s-turn .dfar{ bottom:calc(var(--ah) * .07); width:calc(var(--ah) * .86); height:calc(var(--ah) * .2); }
+.s-turn .arch{ bottom:calc(var(--ah) * .035); height:var(--ah); }
+.s-turn .tab-pic{ bottom:calc(var(--ah) * -.02); width:calc(var(--ah) * 1.12); }
+/* the step's consequence: kind shown only by shape and colour */
+.conseq{ position:relative; z-index:8; filter:drop-shadow(var(--sh-lift)); rotate:-1deg; margin-top:calc(var(--bh) * -1); }
+.conseq > .pp{ position:relative; clip-path:var(--dk-pa); padding:calc(var(--bh) * 2.4) calc(var(--bu) * 2.4) calc(var(--bh) * 2.2) calc(var(--bu) * 2.4); background-image:var(--fibre), var(--grain); }
+.conseq.good > .pp{ background-color:var(--pale); }
+.conseq.good > .pp::before{ content:''; position:absolute; inset:calc(var(--bh) * .9) calc(var(--bu) * .7); border:1.5px solid rgba(111,107,60,.55); border-radius:calc(var(--bu) * 1.2); pointer-events:none; }
+.sprig{ position:absolute; z-index:2; left:calc(var(--bu) * -1.6); top:calc(var(--bh) * -4.2); width:max(calc(var(--bu) * 10), 64px); rotate:-16deg; filter:drop-shadow(var(--sh)); }
+.conseq.bad > .pp{ clip-path:var(--dk-torn); background-color:var(--umber); color:var(--sky); }
+.conseq.grave > .pp{ clip-path:var(--dk-torn); background-color:var(--soot); color:var(--sky); }
+.conseq.grave::after{ content:''; position:absolute; right:calc(var(--bu) * .6); top:calc(var(--bh) * -1.4); width:calc(var(--bu) * 3.4); aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle at 40% 38%, #C8503A 0 30%, #8E2A1C 70%); box-shadow:0 2px 3px rgba(0,0,0,.4); }
+.tally{ position:relative; z-index:8; margin:calc(var(--bh) * 1.4) 0 0 calc(var(--bu) * 1); }
+.tally .lab{ font-size:1em; }
+.gain{ color:var(--sage) !important; }
+.loss{ color:var(--terra) !important; }
+/* client: on the dark papers the consequence's own Lost label is ochre, to be read; on the pale
+   one the label starts clear of the sprig */
+.conseq.bad .lab, .conseq.grave .lab{ color:var(--ochre) !important; }
+.conseq.good .read{ text-indent:calc(var(--bu) * 1.4); }
+.v-turn .foot .plain{ margin-bottom:calc(var(--bh) * .4); }
+/* client: a step's lines while the episode waits or begins again, and what follows a threshold */
+.v-turn .aside{ --rot:-.6deg; margin-top:calc(var(--bh) * 1.2); }
+.v-turn .aside .read-s{ font-style:italic; }
+.v-told .epi{ --rot:-.7deg; margin-top:calc(var(--bh) * .6); }
+.v-told .debrief{ list-style:none; margin:calc(var(--bh) * 1.6) 0 0; padding:0; display:flex; flex-direction:column; gap:calc(var(--bh) * 1.2); }
+.v-told .debrief .placard{ width:92%; }
+.v-told .debrief li:nth-child(even) .placard{ align-self:flex-end; margin-left:auto; }
+.v-told .reveal{ --rot:.8deg; --dk:var(--dk-pc); margin-top:calc(var(--bh) * .6); }
+.v-told .reveal .pp{ --pbg:#E9D3AC; }
+.v-told .h-pic{ min-height:calc(var(--bh) * 8); }
+
+/* ========================= Camp spread ========================= */
+.v-camp{ --bandh:clamp(90px, calc(var(--bh) * 26), 210px); }
+.v-camp .ttl{ align-self:center; --rot:-1deg; --brot:1deg; }
+.v-camp .ttl .who{ margin:.1em 0 0; }
+.campstage{ position:relative; z-index:6; flex:1 1 0; min-height:0; container-type:size; margin-top:calc(var(--bh) * .6); }
+.campstage .moon{ right:22%; top:2cqh; width:min(11cqh, 8cqw); aspect-ratio:1; }
+.campstage .vign{ left:50%; translate:-50% 0; bottom:26cqh; height:min(64cqh, 52cqw); }
+.campstage .sec{ position:absolute; z-index:5; left:calc(var(--bu) * 1.2); top:0; margin:0; }
+.crewline{ position:absolute; inset:0; display:flex; justify-content:space-between; align-items:flex-end; }
+.campfig{ position:relative; z-index:3; display:flex; flex-direction:column; align-items:center; width:17%; height:100%; justify-content:flex-start; padding-top:18cqh;
+  color:inherit; text-decoration:none; cursor:pointer; transition:translate .16s ease; }
+.campfig .fig-box{ width:100%; height:46cqh; }
+.campfig:nth-child(3){ margin-left:auto; }
+.campfig:hover{ translate:0 -3px; }
+.campfig:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
+.campfig .tag{ position:relative; z-index:4; margin-top:3px; text-align:center; filter:drop-shadow(var(--sh)); }
+.campfig .tag > span{ display:block; clip-path:var(--dk-chip); background:var(--sky) var(--grain); padding:.25em .5em .3em; }
+.campfig .tag .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1.05 'IM Fell English SC', Georgia, serif; }
+.campfig .tag .st{ display:block; font-style:italic; font-size:13px; line-height:1.12; color:var(--mid); }
+.campfig .lantern{ position:absolute; z-index:3; right:-14%; top:calc(18cqh + 20cqh); height:24cqh; }
+.campfig.watching .tag > span{ background-color:var(--ochre); }
+
+.watch{ position:relative; z-index:7; display:grid; grid-template-columns:auto 1fr; align-items:center; gap:calc(var(--bu) * 1.4); margin-top:calc(var(--bh) * .6); }
+.watch .sec{ margin:0; flex-direction:row; }
+/* the lanterns: one per watch slot, lit while free, spent once a job is taken; no names here */
+.lanterns{ --th:max(calc(var(--bh) * 9.5), 38px); display:flex; align-items:center; gap:calc(var(--bu) * .9); }
+.lant{ position:relative; display:block; height:var(--th); margin:0 calc(var(--th) * -.22); }
+.lant:first-child{ margin-left:calc(var(--th) * -.12); }
+.lant .cut{ position:relative; height:100%; }
+.lant.lit::before{ content:''; position:absolute; left:50%; top:58%; width:calc(var(--th) * 1.15); aspect-ratio:1; translate:-50% -50%; border-radius:50%;
+  background:radial-gradient(circle, rgba(244,214,150,.85) 0, rgba(226,181,122,.45) 38%, rgba(226,181,122,0) 70%); }
+.lant.spent .cut{ filter:url(#cut) grayscale(.85) brightness(.72) drop-shadow(var(--sh)); opacity:.62; }
+.lanterns .left{ margin-left:.2em; font-style:italic; color:var(--umber); font-size:clamp(13px, calc(var(--bu) * 1.3), 19px); line-height:1.15; }
+.jobs{ position:relative; z-index:7; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:calc(var(--bu) * 1.2); align-items:start; }
+.job .watch-act{ width:100%; }
+.job .watch-act.has-wk{ width:calc(100% - var(--cam) * .12); }
+.job .jd{ margin:.45em 0 0 calc(var(--bu) * 1); font-size:clamp(13px, calc(var(--bu) * 1.2), 18px); line-height:1.2; }
+.job .jd.ph{ font-style:italic; color:var(--mid); opacity:.8; }
+.free{ position:relative; z-index:7; margin:calc(var(--bh) * 2) 0 0; text-align:center; font-style:italic; color:var(--umber); font-size:clamp(13px, calc(var(--bu) * 1.2), 18px); }
+/* client: the lines carried from the road, the ask as a ticket, and the clue it brought */
+.carried{ position:relative; z-index:7; margin:calc(var(--bh) * 1.2) 0 0; font-style:italic; color:var(--umber); font-size:clamp(13px, calc(var(--bu) * 1.2), 18px); line-height:1.2; }
+.carried p{ margin:0; }
+.free .plain{ margin-left:.4em; vertical-align:middle; font-style:normal; }
+.free .plain > span{ font-size:13px; padding:.34em 1.7em .38em 1.15em; }
+.free .clue{ display:block; margin-top:.3em; color:var(--soot); }
+/* client: the game has two jobs, Scout and Tend, so they share the row between them */
+.jobs{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+
+/* the road of nine wells, drawn across the spread */
+/* the band sits at the same height on both pages, just above the folio */
+.band{ position:absolute; z-index:2; left:0; right:0; bottom:calc(var(--pb) + var(--folioh)); height:var(--bandh); overflow-x:clip; overflow-y:visible; }
+.band-space{ height:calc(var(--bandh) + var(--bh) * 1.2); margin-top:auto; }
+.v-camp .folio{ margin-top:0; }
+.band-in{ position:absolute; top:0; bottom:0; width:calc(var(--bu) * 100); }
+.band-in.l{ left:0; } .band-in.r{ left:calc(var(--bu) * -50); }
+.road-svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.road-svg path{ fill:none; vector-effect:non-scaling-stroke; stroke-linecap:round; stroke-linejoin:round; }
+.rd-edge{ stroke:var(--umber); stroke-width:max(calc(var(--bu) * 1.7), 12px); }
+.rd-ahead{ stroke:var(--ochre); stroke-width:max(calc(var(--bu) * 1.1), 8px); }
+.rd-behind{ stroke:var(--far); stroke-width:max(calc(var(--bu) * 1.1), 8px); }
+.rd-track{ stroke:var(--umber); stroke-width:1.4px; stroke-dasharray:2 6; opacity:.55; }
+.rd-mark{ position:absolute; z-index:3; translate:-50% -50%; }
+.well{ width:max(calc(var(--bu) * 1.5), 12px); aspect-ratio:1; border-radius:50%; filter:drop-shadow(var(--sh)); }
+.well.past{ background:var(--umber) var(--grain); box-shadow:inset 0 0 0 2px var(--far); }
+.well.ahead{ background:var(--sky) var(--grain); box-shadow:inset 0 0 0 2px var(--umber); }
+.rd-fire{ width:max(calc(var(--bu) * 3), 24px); translate:-50% -72%; }
+.rd-fire svg, .rd-glyph svg{ display:block; width:100%; height:auto; filter:drop-shadow(var(--sh)); }
+.rd-glyph{ width:max(calc(var(--bu) * 2.2), 18px); translate:-50% -100%; margin-top:calc(-1 * max(calc(var(--bu) * .6), 5px)); }
+.rd-city{ width:max(calc(var(--bu) * 3.6), 28px); translate:-50% -82%; }
+.rd-city svg{ display:block; width:100%; height:auto; }
+.rd-arch{ height:max(calc(var(--bh) * 8), 26px); translate:-50% -78%; filter:url(#cut) drop-shadow(var(--sh)); }
+.rd-lab{ position:absolute; z-index:4; translate:-50% 0; text-align:center; font-size:13px; line-height:1.12; white-space:nowrap; }
+.rd-lab.small{ font-style:italic; color:var(--umber); }
+.rd-lab .lab{ font-size:13px; }
+.rd-place{ position:absolute; z-index:5; translate:-50% -50%; filter:drop-shadow(var(--sh)); rotate:var(--rot, 0deg); }
+.rd-place > span{ display:block; clip-path:var(--dk-pb); background-color:var(--pbg, var(--sky)); background-image:var(--fibre), var(--grain); padding:.3em .8em .35em; text-align:center; }
+.rd-place .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.25), 18px)/1.1 'IM Fell English SC', Georgia, serif; white-space:nowrap; }
+.rd-place .hint{ display:block; font-style:italic; font-size:clamp(13px, calc(var(--bu) * 1.05), 16px); line-height:1.15; color:var(--umber); width:max-content; max-width:calc(var(--bu) * 17); margin:.15em auto 0; }
+.rd-here{ --pbg:var(--ochre); }
+.rd-here .nm{ color:var(--soot); }
+.rd-next{ display:flex; flex-direction:column; align-items:center; }
+.rd-next .small{ font-style:italic; color:var(--umber); font-size:clamp(13px, calc(var(--bu) * 1.05), 16px); }
+.rd-next .nm{ font:400 clamp(13px, calc(var(--bu) * 1.25), 18px)/1.1 'IM Fell English SC', Georgia, serif; }
+.rd-fork{ position:absolute; z-index:4; font-size:clamp(13px, calc(var(--bu) * 1.15), 17px); font-style:italic; line-height:1.1; white-space:nowrap; color:var(--soot); }
+.rd-end{ position:absolute; z-index:4; right:1%; text-align:right; line-height:1.12; }
+.rd-end .nm{ font:400 clamp(13px, calc(var(--bu) * 1.25), 18px)/1.1 'IM Fell English SC', Georgia, serif; }
+.rd-end .hint{ display:block; font-style:italic; font-size:13px; color:var(--umber); }
+
+/* ========================= Crew spread ========================= */
+.v-crew .s-crew{ --ah:min(100cqh, 150cqw); --aw:min(calc(var(--ah) * 1.2), 96cqw); }
+.s-crew .sky{ bottom:calc(var(--ah) * .05); width:calc(var(--aw) * .7); height:calc(var(--aw) * .55); }
+.s-crew .dfar{ bottom:calc(var(--ah) * .06); width:calc(var(--aw) * .7); height:calc(var(--aw) * .16); }
+.s-crew .arch{ bottom:calc(var(--ah) * .03); width:var(--aw); }
+.s-crew .pool{ bottom:calc(var(--ah) * -.01); width:calc(var(--ah) * .44); height:calc(var(--ah) * .08); }
+.s-crew .big{ bottom:0; height:calc(var(--ah) * 1); }
+.v-crew .ttl{ align-self:center; --rot:-1deg; --brot:.9deg; margin-top:calc(var(--bh) * -2); }
+.v-crew .status{ display:inline-block; margin-top:.25em; font:400 clamp(13px, calc(var(--bu) * 1.2), 18px)/1 'IM Fell English SC', Georgia, serif; letter-spacing:.08em; color:var(--terra); }
+.trait{ font:400 clamp(16px, calc(var(--bu) * 2), 29px)/1.05 'IM Fell English SC', Georgia, serif; margin:0; }
+.gift .pp{ padding:calc(var(--bh) * 1.8) calc(var(--bu) * 2) calc(var(--bh) * 1.8) !important; }
+.gift .head, .wound .head{ display:flex; align-items:baseline; gap:.55em; flex-wrap:wrap; }
+.gift .line{ margin-top:.25em; }
+.cost{ margin-top:calc(var(--bh) * 1.2); padding-top:calc(var(--bh) * 1.1); border-top:1.5px dashed rgba(124,90,60,.55); }
+.cost i{ color:var(--umber); }
+.wound{ --rot:1.2deg; --back:var(--terra); --brot:-1.6deg; --dk:var(--dk-pc); width:92%; align-self:flex-end; margin-top:calc(var(--bh) * 2.4); }
+.wound .pp{ padding:calc(var(--bh) * 1.6) calc(var(--bu) * 1.8) !important; }
+.carries{ position:relative; z-index:7; display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; column-gap:calc(var(--bu) * 1.2); margin-top:calc(var(--bh) * 2.6); }
+.carries > .lab{ grid-column:1 / -1; margin-bottom:calc(var(--bh) * .5); }
+.itemcard{ display:flex; align-items:center; gap:.2em; --rot:-1.2deg; }
+.itemcard .ipic{ width:max(calc(var(--bu) * 6.2), 44px); height:max(calc(var(--bu) * 6.2), 44px); margin-right:-.6em; z-index:3; }
+.itemcard .chip > .pp{ padding-left:1.1em; font:400 1em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.03em; }
+.carries .idesc{ font-style:italic; }
+.remem{ position:relative; z-index:7; margin-top:calc(var(--bh) * 2.6); }
+.remem .read-s{ font-style:italic; margin-top:.15em; }
+/* client: a member's traits, wounds and scars share the page above what they carry (a .fit
+   block), each following the last closely */
+.gift + .gift, .wound + .gift, .gift + .wound{ margin-top:calc(var(--bh) * 1.6); }
+
+/* ========================= History spread ========================= */
+.v-history .entry{ --rot:-.8deg; width:94%; margin-top:calc(var(--bh) * 3); }
+.v-history .r .entry{ --rot:.9deg; }
+.entry .who{ margin-bottom:.5em; }
+.entry .gl{ position:relative; padding-left:1.4em; margin:.3em 0 0; }
+.entry .gl::before{ content:''; position:absolute; left:0; top:.28em; width:.8em; height:.8em; }
+.entry .gl.g::before{ background:var(--sage); clip-path:polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.entry .gl.x::before{ background:var(--terra); clip-path:polygon(0 18%, 18% 0, 50% 32%, 82% 0, 100% 18%, 68% 50%, 100% 82%, 82% 100%, 50% 68%, 18% 100%, 0 82%, 32% 50%); }
+.h-pic{ position:relative; z-index:6; flex:1 1 0; min-height:0; }
+.h-pic .cut{ left:50%; bottom:6%; translate:-50% 0; max-height:88%; max-width:96%; }
+/* client: the night before a crossing, under its gains and losses */
+.entry .nightof{ list-style:none; margin:.5em 0 0; padding:.45em 0 0; border-top:1.5px dashed rgba(124,90,60,.55); }
+.entry .nightof li{ margin:.1em 0; font-style:italic; color:var(--umber); }
+
+/* ========================= the picker (pasted placard popover) ========================= */
+.picker{ position:fixed; z-index:200; width:min(23em, calc(100vw - 16px)); filter:drop-shadow(3px 6px 8px rgba(44,31,22,.45)); font-size:15px; }
+.picker[hidden]{ display:none; }
+.picker > .pp{ clip-path:var(--dk-pk); background-color:var(--sky); background-image:var(--fibre), var(--grain); padding:.75em .7em .8em; max-height:calc(100svh - 16px); overflow:auto; }
+.pk-h{ display:flex; align-items:center; gap:.5em; margin:0 .3em .35em; }
+.pk-h .lab{ color:var(--terra); }
+.pk-list{ list-style:none; margin:0; padding:0; }
+.opt{ appearance:none; border:0; background:none; width:100%; margin:0; font:inherit; color:inherit; text-align:left; cursor:pointer;
+  display:flex; align-items:center; gap:.55em; padding:.3em .5em; min-height:30px; }
+.opt:hover, .opt:focus-visible{ background:rgba(226,181,122,.5); outline:2px dashed var(--terra); outline-offset:-2px; }
+.opt .on{ font:400 1.02em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.03em; }
+.opt .os{ font-style:italic; color:var(--mid); font-size:.92em; }
+.opt .opic{ width:30px; height:30px; flex:none; }
+.opt .omark{ width:.5em; height:.5em; flex:none; rotate:45deg; background:transparent; box-shadow:inset 0 0 0 1px rgba(124,90,60,.5); }
+.opt[aria-pressed="true"] .omark{ background:var(--terra); box-shadow:none; }
+.opt[aria-disabled="true"]{ opacity:.45; cursor:not-allowed; }
+/* client: a crew member's picture in an option, sized to its box */
+.opt img.opic{ object-fit:contain; }
+
+/* ========================= page turn ========================= */
+/* The leaf is a hinged chain of vertical strips, each a window on the same page,
+   so it bends as it turns: the free edge leads as it lifts and trails as it lands.
+   Each strip is shaded by its own angle (a sheen travels across the bend), and a
+   soft shadow falls on the page beneath and on the page it lands on. */
+.leaf{ position:absolute; z-index:40; top:0; height:100%; width:50%; transform-style:preserve-3d; pointer-events:none; --lw:calc(var(--bu) * 50); }
+.leaf.fwd{ left:50%; } .leaf.back{ left:0; }
+.strip{ position:absolute; top:0; height:100%; transform-style:preserve-3d; will-change:transform; }
+.leaf.fwd .strip{ transform-origin:0 50%; } .leaf.back .strip{ transform-origin:100% 50%; }
+.face{ position:absolute; top:0; bottom:0; left:-1px; right:-1px; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.face.rev{ transform:rotateY(180deg); }
+.sheet{ position:absolute; top:0; height:100%; width:var(--lw); }
+.sheet > .page{ left:0 !important; width:100%; }
+.lpaper{ position:absolute; inset:0; }
+.lpaper i{ position:absolute; inset:0; }
+.lpaper.l i{ clip-path:var(--dk-page-l); } .lpaper.r i{ clip-path:var(--dk-page-r); }
+.dark, .lite{ position:absolute; inset:0; z-index:50; pointer-events:none; opacity:0; }
+/* each strip darkens toward its outer edge, so the steps between strips read as one curve */
+.dark{ background:linear-gradient(270deg, #1E1208, rgba(30,18,8,.62)); }
+.leaf.fwd .front .dark, .leaf.back .rev .dark{ background:linear-gradient(90deg, rgba(30,18,8,.62), #1E1208); }
+.lite{ background:linear-gradient(90deg, rgba(255,244,214,.55), rgba(255,244,214,.9) 50%, rgba(255,244,214,.55)); }
+.cast{ position:absolute; z-index:35; top:0; height:100%; width:50%; pointer-events:none; opacity:0; }
+.cast.r{ left:50%; transform-origin:0 50%; background:linear-gradient(90deg, rgba(30,18,8,.46), rgba(30,18,8,.38) 80%, rgba(30,18,8,0)); }
+.cast.l{ left:0; transform-origin:100% 50%; background:linear-gradient(270deg, rgba(30,18,8,.46), rgba(30,18,8,.38) 80%, rgba(30,18,8,0)); }
+/* client: under reduced motion the new pages fade in over the old, in a layer of their own */
+.xfade{ position:absolute; inset:0; z-index:36; }
+
+/* client: the game's words run longer than the kit's deck (a challenge's opening and what the
+   crew know, three traits, a long reveal, many beats). Such a block takes what is left of its
+   page and, where that is not enough (most often on a phone held sideways), scrolls in place
+   rather than push the folio off the page; room is kept for its placards' tilt and shadow. */
+.fit{ position:relative; z-index:7; display:flex; flex-direction:column; flex:0 1 auto; min-height:0; overflow:hidden auto; overscroll-behavior:contain;
+  margin-left:calc(var(--bu) * -1); margin-right:calc(var(--bu) * -1); padding:calc(var(--bh) * .6) calc(var(--bu) * 1) calc(var(--bh) * 1.2);
+  scrollbar-width:thin; scrollbar-color:var(--far) transparent; }
+.fit > *{ flex:none; }
+/* the beats keep the step's whole height, spaced evenly while they fit (auto margins, which,
+   unlike space-evenly, never push the first beat out of reach) */
+.beats.fit{ flex:1 1 0; justify-content:flex-start; }
+.beats.fit > .beat{ margin-block:auto; }
+
+/* ========================= small books (phone held sideways) ========================= */
+@container book (max-width: 860px){
+  .placard > .pp{ padding:calc(var(--bh) * 1.4) calc(var(--bu) * 1.4); }
+  .dc::first-letter{ font-size:2em; }
+  .rh{ margin-bottom:calc(var(--bh) * .4); }
+  .sec{ margin:0 0 calc(var(--bh) * .8); }
+  .crew-row{ --figh:calc(var(--bh) * 13); gap:calc(var(--bu) * .9); }
+  .card{ gap:3px; padding:5px 5px 6px; }
+  .pick{ line-height:1.08; }
+  .chip > .pp{ padding:.36em 1.45em .4em .8em; }
+  /* challenge page: wider cards, bust crops, rite and customs on two short rows */
+  .v-challenge.r{ --pg:calc(var(--bu) * 2.2); --po:calc(var(--bu) * 1.6); }
+  .crew-row .fig-box{ overflow:hidden; }
+  .crew-row .fig-box > img{ height:205%; bottom:auto; top:3%; }
+  .crew-row .fig-box .pool{ display:none; }
+  .card .who .fig-box{ margin-bottom:-7px; }
+  .card .chev{ right:.36em; width:.54em; }
+  .card .item .chip > .pp{ padding-right:1.05em; padding-left:.3em; gap:.22em; }
+  .card .item .ipic{ width:20px; height:20px; }
+  .prep-row{ grid-template-columns:1fr; gap:5px; margin-top:calc(var(--bh) * 1.4); }
+  .prep-row > div{ display:flex; align-items:center; gap:.6em; }
+  .prep-row .sec{ margin:0; white-space:nowrap; flex:none; }
+  .cust-pair{ flex:1 1 auto; }
+  .so-c{ font-size:17px; padding:calc(var(--bu) * 1.25) calc(var(--bu) * 2.6) calc(var(--bu) * .7); }
+  .foot .setout{ margin-bottom:9px; }
+  /* camp: a shorter road; the long hints open on hover or focus */
+  .v-camp{ --bandh:80px; }
+  .rd-arch{ height:18px; }
+  .rd-end .hint{ position:absolute; right:0; top:100%; translate:0 4px; z-index:20; width:max-content; max-width:15em;
+    background:var(--umber); color:var(--sky); padding:.35em .6em; clip-path:var(--dk-chip2); display:none; }
+  .rd-end:hover .hint, .rd-end:focus .hint{ display:block; }
+  .rd-end{ cursor:help; }
+  .campfig .fig-box{ height:44cqh; }
+  .act-row{ margin-top:calc(var(--bh) * -2.6); }
+  .ch-known{ margin-top:calc(var(--bh) * .8); }
+  .wa-in{ padding:.38em .9em .42em calc(var(--tok) * .6); }
+  .beat{ --bpw:calc(var(--bu) * 8); gap:calc(var(--bu) * .9); }
+  .beat .placard .pp{ padding:calc(var(--bh) * 1.1) calc(var(--bu) * 1.3); }
+  .rd-place .hint{ position:absolute; left:50%; top:100%; translate:-50% 4px; z-index:20; width:max-content; max-width:15em;
+    background:var(--umber); color:var(--sky); padding:.35em .6em; clip-path:var(--dk-chip2); display:none; }
+  .rd-place:hover .hint, .rd-place:focus .hint, .rd-place:focus-within .hint{ display:block; }
+  .rd-place{ cursor:help; }
+  .watch{ gap:calc(var(--bu) * 1); }
+  .jobs{ gap:calc(var(--bu) * .9); }
+  .job .jd{ margin-left:calc(var(--bu) * .4); }
+  .free{ margin-top:calc(var(--bh) * 1.2); }
+  .gift .pp{ padding:calc(var(--bh) * 1.3) calc(var(--bu) * 1.5) !important; }
+  .wound .pp{ padding:calc(var(--bh) * 1.2) calc(var(--bu) * 1.5) !important; }
+  .cost{ margin-top:calc(var(--bh) * .8); padding-top:calc(var(--bh) * .8); }
+  .wound, .carries, .remem{ margin-top:calc(var(--bh) * 1.3); }
+  .carries > .lab{ margin-bottom:0; }
+  .itemcard .ipic{ width:36px; height:36px; }
+  .remem{ display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.6em; }
+  .remem .read-s{ margin-top:0; }
+  .bp{ height:calc(var(--bh) * 22); }
+  .bp .close{ inset:0 8% 42%; }
+  .watch-act{ --tok:24px; }
+  .watch-act{ --cam:calc(var(--tok) * 1.7); }
+  .wks{ translate:0 -50%; }
+  .wk-tag{ top:calc(100% - .3em); }
+  /* a camp job is too narrow here to hold the bust: it hangs below the job's right end, and the line wraps round it */
+  .job .watch-act.has-wk{ width:100%; }
+  .job .watch-act.has-wk .wa-in{ padding-right:.9em; }
+  .job .wks{ top:calc(100% - var(--cam) * .3); translate:none; right:0; }
+  .job .wk-tag{ right:auto; left:50%; translate:-50% 0; }
+  .job{ --cam:calc(24px * 1.7); }
+  .job.taken .jd::before{ content:''; float:right; width:calc(var(--cam) * var(--wkn) * .82); height:calc(var(--cam) * 1.22 + 1.1em - var(--cam) * .3 - .45em); }
+  .wk-tag > span{ padding:.14em .45em .2em; }
+  .wa-t{ font-size:13.5px; letter-spacing:.03em; }
+  .watch{ margin-top:0; }
+  .job .jd{ margin-top:.25em; }
+  .v-history .entry{ margin-top:calc(var(--bh) * 2); }
+  /* client: a smaller stage under the challenge's longer words; a weary member's bundle cropped
+     with their bust; and an old trade on one line in a card (the picker gives it whole) */
+  .v-challenge.l .s-ch{ min-height:calc(var(--bh) * 16); }
+  /* client: the job's line clears the worker's name tag too; and the band's empty top lends the
+     right page's free line some room */
+  .job.taken .jd::before{ width:calc(var(--cam) * var(--wkn) * .82 + 1.4em); }
+  .v-camp.r .band-space{ height:calc(var(--bandh) * .74); }
+  .crew-row .fig-box > img.bundle{ height:48%; top:auto; bottom:-8%; left:74%; }
+  .card .ln{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+}
+
+/* ==================================================================
+   CREW SWITCHER · variant "Stage wings" · CSS
+   The other four members wait offstage, half hidden behind a tall
+   curtain leg at the outer edge of each page (two per page). Hovering
+   or focusing one brings them half a step out; choosing one turns the
+   page and brings them centre stage.
+   ================================================================== */
+.sw-pad-l{ --po:calc(var(--bu) * 8.6) !important; }
+.sw-pad-r{ --po:calc(var(--bu) * 8.2) !important; }
+/* the item and memory lines leave room for the name tags of those waiting in the right wing */
+.sw-pad-r .carries, .sw-pad-r .remem{ margin-right:calc(var(--bu) * 1.6); }
+/* the page between the wings is narrow on a phone: the item's line goes under the item, not beside it */
+@container book (max-width: 860px){
+  .sw-pad-r .carries .idesc{ grid-column:1 / -1; margin-top:.25em; }
+}
+/* on crew pages the swags are tied up short, so the legs and the waiting crew show below them */
+.sw-pad-l .wing.w1, .sw-pad-r .wing.w1{ height:34%; }
+.sw-pad-l .wing.w2, .sw-pad-r .wing.w2{ height:30%; }
+.sw-wing{ position:absolute; z-index:4; top:0; bottom:0; width:calc(var(--bu) * 9); isolation:isolate; }
+.sw-wing.l{ left:0; } .sw-wing.r{ right:0; }
+.sw-leg{ position:absolute; z-index:3; top:calc(var(--bh) * 2); bottom:calc(var(--bh) * -.5); width:calc(var(--bu) * 5.2); pointer-events:none; filter:drop-shadow(var(--sh)); }
+.sw-wing.l .sw-leg{ left:calc(var(--bu) * -.3); } .sw-wing.r .sw-leg{ right:calc(var(--bu) * -.3); }
+.sw-leg i{ position:absolute; inset:0; background-color:var(--terra);
+  background-image:repeating-linear-gradient(90deg, rgba(44,31,22,0) 0 14%, rgba(44,31,22,.2) 18%, rgba(44,31,22,0) 24%), var(--fibre), var(--grain); }
+.sw-wing.l .sw-leg i{ clip-path:var(--dk-leg-l); } .sw-wing.r .sw-leg i{ clip-path:var(--dk-leg-r); }
+/* no z-index here: the figure paints behind the curtain leg, its name tag in front */
+.sw-who{ position:absolute; display:block; color:inherit; text-decoration:none; cursor:pointer;
+  width:calc(var(--h) * .62); height:var(--h); --edge:calc(var(--bu) * 4.3 - var(--h) * .31); transition:left .25s ease, right .25s ease; }
+.sw-who img{ position:absolute; left:50%; bottom:0; height:100%; translate:-50% 0; }
+.sw-who .sw-pool{ position:absolute; left:50%; bottom:-3%; width:90%; height:9%; translate:-50% 0; opacity:0; transition:opacity .2s ease; }
+.sw-who:hover .sw-pool, .sw-who:focus-visible .sw-pool{ opacity:1; }
+.sw-who.s0{ --h:calc(var(--bh) * 24); bottom:calc(var(--bh) * 41); }
+.sw-who.s1{ --h:calc(var(--bh) * 29); bottom:calc(var(--bh) * 6); }
+.sw-wing.l .sw-who{ left:var(--edge); }
+.sw-wing.r .sw-who{ right:var(--edge); }
+.sw-wing.l .sw-who:hover, .sw-wing.l .sw-who:focus-visible{ left:calc(var(--edge) + var(--bu) * 2.2); }
+.sw-wing.r .sw-who:hover, .sw-wing.r .sw-who:focus-visible{ right:calc(var(--edge) + var(--bu) * 2.2); }
+.sw-who:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
+.sw-tag{ position:absolute; z-index:5; top:100%; left:50%; translate:-50% -40%; filter:drop-shadow(var(--sh)); rotate:-2deg; pointer-events:none; }
+.sw-tag > span{ display:block; clip-path:var(--dk-chip); background:var(--sky) var(--grain); padding:.2em .55em .25em; white-space:nowrap;
+  font:400 13px/1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; }
+.sw-who:hover .sw-tag > span, .sw-who:focus-visible .sw-tag > span{ background-color:var(--ochre); }
+/* ==================== END CREW SWITCHER · CSS ==================== */
+
+/* ========================= client: the crew pick and the run end =========================
+   Outside the run's three tabs: the book's shell, placards, cards and tickets, no tabs. */
+.v-pick .ttl, .v-end .ttl{ align-self:center; --rot:-1deg; --brot:1deg; }
+.pick-grid{ position:relative; z-index:7; display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:calc(var(--bh) * 1.4) calc(var(--bu) * .8); margin-top:calc(var(--bh) * 1.4); flex:1 1 auto; align-content:center; }
+.signon{ appearance:none; border:0; background:none; margin:0; padding:0; font:inherit; color:inherit; cursor:pointer; text-align:center;
+  position:relative; display:flex; flex-direction:column; align-items:center; transition:translate .16s ease; }
+.signon:hover{ translate:0 -3px; }
+.signon:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
+.signon .fig-box{ width:100%; height:calc(var(--bh) * 15); overflow:hidden; }
+.signon .fig-box > img{ height:190%; bottom:auto; top:3%; }
+.signon .fig-box .pool{ opacity:0; transition:opacity .2s ease; bottom:0; }
+.signon[aria-pressed="true"] .fig-box .pool{ opacity:1; }
+.signon .tag{ position:relative; z-index:4; margin-top:-2px; filter:drop-shadow(var(--sh)); max-width:100%; }
+.signon .tag > span{ display:block; clip-path:var(--dk-chip); background:var(--sky) var(--grain); padding:.25em .5em .3em; }
+.signon[aria-pressed="true"] .tag > span{ background-color:var(--ochre); }
+.signon .tag .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1.05 'IM Fell English SC', Georgia, serif; }
+.signon .tag .st{ display:block; font-style:italic; font-size:13px; line-height:1.12; color:var(--mid); }
+.picked{ position:relative; z-index:7; list-style:none; margin:calc(var(--bh) * .6) 0 0; padding:0; display:flex; flex-direction:column; gap:calc(var(--bh) * .7); }
+.picked li{ display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:.6em; align-items:baseline; }
+.picked .nm{ font:400 clamp(14px, calc(var(--bu) * 1.5), 22px)/1.1 'IM Fell English SC', Georgia, serif; }
+.picked .empty-t{ font-style:italic; color:var(--mid); }
+.begin{ position:relative; z-index:8; margin-top:auto; display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:calc(var(--bh) * 2) calc(var(--bu) * 1.2); padding-bottom:calc(var(--bh) * 1.2); }
+.begin .setout{ margin-left:auto; }
+.begin .setout{ margin-bottom:max(calc(var(--bh) * 1.6), 12px); }
+.v-end .end-line{ --rot:-.7deg; margin-top:calc(var(--bh) * 1.2); }
+.v-end .roll{ position:relative; z-index:7; list-style:none; margin:calc(var(--bh) * 1) 0 0; padding:0 0 0 calc(var(--bu) * 1.6); }
+.v-end .roll li{ margin:.15em 0; }
+.v-end .again{ position:relative; z-index:8; margin-top:auto; padding-bottom:calc(var(--bh) * 1.2); }
+.v-end .road{ position:relative; z-index:7; list-style:none; margin:0; padding:0; columns:2; column-gap:calc(var(--bu) * 1.6); }
+.v-end .road > li{ break-inside:avoid; margin:0 0 calc(var(--bh) * 1.2); }
+.v-end .road .entry{ width:100%; margin-top:0; }
+@container book (max-width: 860px){
+  .signon .fig-box{ height:calc(var(--bh) * 13); }
+  .pick-grid{ gap:calc(var(--bh) * 1) calc(var(--bu) * .6); margin-top:calc(var(--bh) * .8); }
+  .v-end .road{ columns:1; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .pick, .watch-act, .setout, .tab, .campfig, .sw-who, .signon{ transition:none; }
+}

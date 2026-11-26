@@ -1,4 +1,7 @@
-export type Tab = 'history' | 'challenge' | 'camp'
+// The bookmark tabs along the top of the book: History, Challenge and Camp, the open one raised in
+// terracotta. While a threshold is told the Challenge tab opens the step the reader last opened.
+
+import type { Tab } from './route'
 
 const TABS: { tab: Tab; label: string }[] = [
   { tab: 'history', label: 'History' },
@@ -6,22 +9,19 @@ const TABS: { tab: Tab; label: string }[] = [
   { tab: 'camp', label: 'Camp' },
 ]
 
-/** The book's three tabs, as plain buttons for now; milestone 3 makes them bookmarks. */
-export function Tabs({ current, onSelect }: { current: Tab; onSelect: (tab: Tab) => void }) {
+export function Tabs({ open, challenge }: { open: Tab; challenge: string }) {
   return (
-    <nav className="mx-auto flex max-w-6xl gap-2 px-6 pt-6 text-umber">
+    <nav className="tabs" aria-label="Bookmarks">
       {TABS.map(({ tab, label }) => (
-        <button
+        <a
           key={tab}
-          type="button"
-          aria-pressed={tab === current}
-          onClick={() => onSelect(tab)}
-          className={`rounded border px-3 py-1 ${
-            tab === current ? 'border-terracotta bg-ochre/40' : 'border-far'
-          }`}
+          className={`tab ${tab === open ? 'on' : ''}`}
+          data-tab={tab}
+          href={tab === 'challenge' ? challenge : `#${tab}`}
+          aria-current={tab === open ? 'page' : undefined}
         >
           {label}
-        </button>
+        </a>
       ))}
     </nav>
   )

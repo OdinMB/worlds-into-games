@@ -1,12 +1,11 @@
-// The loadout form's rules, so the page offers only what the server will take: up to three
-// walking members forward, each once and each with a stance, the one item a member holds carried
-// or left, an item id at most once per threshold, one rite or none, at most two distinct
-// customs. The server stays the authority (run/threshold.py and the arbiter's own check).
+// The loadout form's rules, so the book offers only what the server will take: three slots for
+// walking members, each member in one slot at most and each with a stance, the one item a member
+// holds carried or left, an item id at most once per threshold, one rite or none, two custom
+// slots with distinct customs. The server stays the authority (run/threshold.py and the
+// arbiter's own check).
 
-import type { Member, SetOutRequest } from '../api/types'
-
-export const MAX_FORWARD = 3
-export const MAX_CUSTOMS = 2
+import type { Member, RunView, SetOutRequest } from '../api/types'
+import { exchangeOptions, onJob, walking, type ExchangeOption } from '../camp/night'
 
 export interface ForwardSlot {
   member: string
@@ -15,12 +14,41 @@ export interface ForwardSlot {
 }
 
 export interface LoadoutForm {
-  forward: ForwardSlot[]
+  /** Three slots, in the card order on the page; null is an empty slot. */
+  forward: (ForwardSlot | null)[]
   rite: string | null
-  customs: string[]
+  /** Two slots; null is an empty one. */
+  customs: (string | null)[]
 }
 
-export const emptyLoadout: LoadoutForm = { forward: [], rite: null, customs: [] }
+export const emptyLoadout: LoadoutForm = {
+  forward: [null, null, null],
+  rite: null,
+  customs: [null, null],
+}
+
+/** A slot's picker: each walking member, then no one. */
+export interface SlotChoice {
+  member: string | null
+  chosen: boolean
+  /** Worked a job tonight: if sent, arrives spent. */
+  weary: boolean
+}
+
+/** An item chip's picker: carry it or leave it at camp, then the night's exchanges. */
+export type ItemChoice =
+  | { kind: 'carry'; chosen: boolean; allowed: boolean }
+  | { kind: 'leave'; chosen: boolean }
+  | ExchangeOption
+
+export interface CustomChoice {
+  custom: string | null
+  chosen: boolean
+}
+
+function filled(form: LoadoutForm): ForwardSlot[] {
+  return form.forward.filter((slot): slot is ForwardSlot => slot !== null)
+}
 
 function held(crew: Member[], member: string): string | null {
   return crew.find((m) => m.member === member)?.item ?? null
@@ -31,27 +59,51 @@ function walks(crew: Member[], member: string): boolean {
   return found !== undefined && found.status !== 'lost'
 }
 
-export function canStepForward(form: LoadoutForm, crew: Member[], member: string): boolean {
-  return (
-    form.forward.length < MAX_FORWARD &&
-    walks(crew, member) &&
-    !form.forward.some((slot) => slot.member === member)
+/** Whether `member` could carry their item beside the other slots: they hold one, and no other
+ * member in a slot carries an item of the same id. */
+function free(form: LoadoutForm, crew: Member[], member: string): boolean {
+  const item = held(crew, member)
+  if (item === null) return false
+  return !filled(form).some(
+    (slot) => slot.member !== member && slot.carriesItem && held(crew, slot.member) === item,
   )
 }
 
-export function stepForward(form: LoadoutForm, crew: Member[], member: string): LoadoutForm {
-  if (!canStepForward(form, crew, member)) return form
-  return { ...form, forward: [...form.forward, { member, stance: null, carriesItem: false }] }
-}
-
-export function stepBack(form: LoadoutForm, member: string): LoadoutForm {
-  return { ...form, forward: form.forward.filter((slot) => slot.member !== member) }
+/**
+ * The form with `member` in slot `index`, or the slot emptied for null. A member already in
+ * another slot swaps places with whoever is here, each keeping their stance and item; a member
+ * newly placed keeps the slot's stance and carries their item if no one else carries it. A member
+ * who stayed behind is refused.
+ */
+export function setSlot(
+  form: LoadoutForm,
+  crew: Member[],
+  index: number,
+  member: string | null,
+): LoadoutForm {
+  const forward = [...form.forward]
+  if (member === null) {
+    forward[index] = null
+    return { ...form, forward }
+  }
+  if (!walks(crew, member)) return form
+  const there = forward.findIndex((slot) => slot?.member === member)
+  if (there === index) return form
+  if (there >= 0) {
+    ;[forward[index], forward[there]] = [forward[there], forward[index]]
+    return { ...form, forward }
+  }
+  const stance = forward[index]?.stance ?? null
+  forward[index] = null
+  const carriesItem = free({ ...form, forward }, crew, member)
+  forward[index] = { member, stance, carriesItem }
+  return { ...form, forward }
 }
 
 function withSlot(form: LoadoutForm, member: string, change: (slot: ForwardSlot) => ForwardSlot) {
   return {
     ...form,
-    forward: form.forward.map((slot) => (slot.member === member ? change(slot) : slot)),
+    forward: form.forward.map((slot) => (slot?.member === member ? change(slot) : slot)),
   }
 }
 
@@ -59,18 +111,15 @@ export function setStance(form: LoadoutForm, member: string, stance: string): Lo
   return withSlot(form, member, (slot) => ({ ...slot, stance }))
 }
 
-/** Whether a forward member may carry their item: they hold one, and no other forward member
- * carries an item of the same id. */
+/** Whether a member in a slot may carry their item: they hold one, and no other member in a
+ * slot carries an item of the same id. */
 export function canCarry(form: LoadoutForm, crew: Member[], member: string): boolean {
-  const item = held(crew, member)
-  if (item === null || !form.forward.some((slot) => slot.member === member)) return false
-  return !form.forward.some(
-    (slot) => slot.member !== member && slot.carriesItem && held(crew, slot.member) === item,
-  )
+  if (!filled(form).some((slot) => slot.member === member)) return false
+  return free(form, crew, member)
 }
 
 export function toggleCarry(form: LoadoutForm, crew: Member[], member: string): LoadoutForm {
-  const slot = form.forward.find((s) => s.member === member)
+  const slot = filled(form).find((s) => s.member === member)
   if (slot === undefined) return form
   if (slot.carriesItem) return withSlot(form, member, (s) => ({ ...s, carriesItem: false }))
   if (!canCarry(form, crew, member)) return form
@@ -81,22 +130,24 @@ export function setRite(form: LoadoutForm, rite: string | null): LoadoutForm {
   return { ...form, rite }
 }
 
-export function toggleCustom(form: LoadoutForm, custom: string): LoadoutForm {
-  if (form.customs.includes(custom)) {
-    return { ...form, customs: form.customs.filter((c) => c !== custom) }
-  }
-  if (form.customs.length >= MAX_CUSTOMS) return form
-  return { ...form, customs: [...form.customs, custom] }
+/** The form with `custom` in custom slot `index`, or that slot emptied for null; a custom
+ * already in the other slot swaps places. */
+export function setCustom(form: LoadoutForm, index: number, custom: string | null): LoadoutForm {
+  const customs = [...form.customs]
+  const there = custom === null ? -1 : customs.indexOf(custom)
+  if (there >= 0 && there !== index) customs[there] = customs[index]
+  customs[index] = custom
+  return { ...form, customs }
 }
 
 /** The form after the crew changed (an exchange at the night), with `canCarry`'s rule applied
- * again: a member whose hand is now empty carries nothing, and of two forward members now
+ * again: a member whose hand is now empty carries nothing, and of two members in slots now
  * holding the same item id only the earlier carries it. Unchanged, the same form comes back. */
 export function reconcile(form: LoadoutForm, crew: Member[]): LoadoutForm {
   const carried = new Set<string>()
   let changed = false
   const forward = form.forward.map((slot) => {
-    if (!slot.carriesItem) return slot
+    if (slot === null || !slot.carriesItem) return slot
     const item = held(crew, slot.member)
     if (item !== null && !carried.has(item)) {
       carried.add(item)
@@ -109,22 +160,63 @@ export function reconcile(form: LoadoutForm, crew: Member[]): LoadoutForm {
 }
 
 export function canSetOut(form: LoadoutForm, crew: Member[]): boolean {
-  return (
-    form.forward.length > 0 &&
-    form.forward.length <= MAX_FORWARD &&
-    form.forward.every((slot) => slot.stance !== null && walks(crew, slot.member))
-  )
+  const slots = filled(form)
+  return slots.length > 0 && slots.every((slot) => slot.stance !== null && walks(crew, slot.member))
 }
 
-/** The request for a form `canSetOut` accepts. */
+/** The request for a form `canSetOut` accepts: the filled slots in slot order. */
 export function toSetOutRequest(form: LoadoutForm): SetOutRequest {
   return {
-    forward: form.forward.map((slot) => ({
+    forward: filled(form).map((slot) => ({
       member: slot.member,
       stance: slot.stance ?? '',
       carries_item: slot.carriesItem,
     })),
     rite: form.rite,
-    customs: form.customs,
+    customs: form.customs.filter((custom): custom is string => custom !== null),
   }
+}
+
+/** What slot `index` may hold: each walking member, then no one. */
+export function slotChoices(run: RunView, form: LoadoutForm, index: number): SlotChoice[] {
+  const here = form.forward[index]?.member ?? null
+  return [
+    ...walking(run).map((m) => ({
+      member: m.member,
+      chosen: m.member === here,
+      weary: onJob(run, m.member),
+    })),
+    { member: null, chosen: here === null, weary: false },
+  ]
+}
+
+/** What a member in a slot may do with their item: carry it or leave it at camp (carrying
+ * refused while another carries the same item), then the night's exchanges. */
+export function itemChoices(run: RunView, form: LoadoutForm, member: string): ItemChoice[] {
+  const exchanges = exchangeOptions(run, member)
+  const slot = filled(form).find((s) => s.member === member)
+  if (slot === undefined || held(run.crew, member) === null) return exchanges
+  return [
+    {
+      kind: 'carry',
+      chosen: slot.carriesItem,
+      allowed: slot.carriesItem || canCarry(form, run.crew, member),
+    },
+    { kind: 'leave', chosen: !slot.carriesItem },
+    ...exchanges,
+  ]
+}
+
+/** What custom slot `index` may hold: every custom but the other slot's, then no custom. */
+export function customChoices(
+  customs: string[],
+  form: LoadoutForm,
+  index: number,
+): CustomChoice[] {
+  const other = form.customs[1 - index] ?? null
+  const here = form.customs[index] ?? null
+  return [
+    ...customs.filter((c) => c !== other).map((c) => ({ custom: c, chosen: c === here })),
+    { custom: null, chosen: here === null },
+  ]
 }

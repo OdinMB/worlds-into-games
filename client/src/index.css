@@ -1,6 +1,9 @@
 @import "tailwindcss";
+/* The book's whole look, ported from the style kit's prototype (ADR-0024). */
+@import "./book/book.css";
 
-/* Paper Proscenium: the style kit's palette and type (.claude/skills/narrative-rogue-style/). */
+/* Paper Proscenium: the style kit's palette and type (.claude/skills/narrative-rogue-style/).
+   book.css reads these colours under the prototype's names. */
 @theme {
   --color-umber: #3a281e;
   --color-mid: #7c5a3c;
@@ -10,6 +13,8 @@
   --color-terracotta: #b4532a;
   --color-kraft: #dcc39a;
   --color-soot: #2c1f16;
+  --color-sage: #6f6b3c;
+  --color-pale: #f4e8cc;
 
   --font-fell: "IM Fell English", Georgia, serif;
   --font-fell-sc: "IM Fell English SC", Georgia, serif;

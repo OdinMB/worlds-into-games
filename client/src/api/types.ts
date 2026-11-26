@@ -153,6 +153,8 @@ export interface RunView {
   phase: Phase
   position: number
   road_length: number
+  /** The positions on the road whose camp, the night before that threshold, is a settlement. */
+  settlements: number[]
   crew: Member[]
   spares: string[]
   next: ThresholdView | null

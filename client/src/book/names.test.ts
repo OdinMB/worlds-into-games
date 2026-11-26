@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest'
+
+import type { Job } from '../api/types'
+import { member, runView, tonight } from '../testing/fixtures'
+import { campStatus, campTitle, crewStatus, forwardStatus, ordinal, shapeOf } from './names'
+
+const watch = (who: string): Job => ({
+  kind: 'scout',
+  member: who,
+  part: 'asks',
+  patient: null,
+  item: null,
+})
+
+describe('the book’s words', () => {
+  it('counts in words from First, and in figures past the table', () => {
+    expect(ordinal(1)).toBe('First')
+    expect(ordinal(8)).toBe('Eighth')
+    expect(ordinal(20)).toBe('Twentieth')
+    expect(ordinal(21)).toBe('21th')
+  })
+
+  it('names the camp after the well the caravan reaches, counted from one', () => {
+    expect(campTitle(runView([], { position: 0 }))).toBe('The First Well')
+    expect(campTitle(runView([], { position: 2 }))).toBe('The Third Well')
+  })
+})
+
+describe('a member’s standing', () => {
+  const fresh = member('musa')
+  const hurt = member('selma', null, 'wounded')
+  const lost = member('halima', null, 'lost')
+  const run = runView([fresh, hurt, lost], {
+    night: { ...tonight, jobs: [watch('musa'), watch('selma')] },
+  })
+
+  it('reads wounded before weary on a member’s own page', () => {
+    expect(crewStatus(run, hurt)).toBe('wounded')
+    expect(crewStatus(run, fresh)).toBe('weary')
+    expect(crewStatus(runView([fresh]), fresh)).toBe('fresh')
+    expect(crewStatus(run, lost)).toBe('lost')
+  })
+
+  it('draws a worker seated, a wounded walker with a sling, the rest standing', () => {
+    expect(shapeOf(run, hurt)).toBe('weary')
+    expect(shapeOf(runView([hurt]), hurt)).toBe('wounded')
+    expect(shapeOf(runView([fresh]), fresh)).toBe('fresh')
+  })
+
+  it('tells the loadout picker what sending someone forward means', () => {
+    expect(forwardStatus(run, hurt)).toBe("wounded · selma's wound")
+    expect(forwardStatus(run, fresh)).toBe('weary · if sent, arrives spent')
+    expect(forwardStatus(runView([fresh]), fresh)).toBe('fresh')
+  })
+
+  it('tags a member at camp with their job first, then their wound', () => {
+    expect(campStatus(run, fresh)).toEqual(['on watch', 'weary tomorrow'])
+    expect(campStatus(runView([hurt]), hurt)).toEqual(['wounded', "selma's wound"])
+    expect(campStatus(runView([fresh]), fresh)).toEqual(['fresh', null])
+  })
+
+  it('has no job to read when the run has no night', () => {
+    expect(crewStatus(runView([fresh], { night: null }), fresh)).toBe('fresh')
+  })
+})

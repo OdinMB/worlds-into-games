@@ -274,10 +274,14 @@ class EndView(_View):
 
 
 class RunView(_View):
+    """The run as the player may see it. `settlements` are the positions on the road whose camp,
+    the night before that threshold, is a settlement."""
+
     id: str
     phase: Phase
     position: int
     road_length: int
+    settlements: tuple[int, ...]
     crew: tuple[MemberView, ...]
     spares: tuple[str, ...]
     next: ThresholdView | None
@@ -294,6 +298,7 @@ def run_view(state: RunState, content: Content, *, telling: bool) -> RunView:
         phase=_phase(state, telling=telling),
         position=state.position,
         road_length=len(state.road),
+        settlements=tuple(p for p in range(len(state.road)) if is_settlement(p)),
         crew=tuple(_member(member, state.night, content) for member in state.crew),
         spares=state.spares,
         next=_threshold(state.position, threshold, state.night, content) if threshold else None,

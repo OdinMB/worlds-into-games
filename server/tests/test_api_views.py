@@ -64,6 +64,12 @@ def test_the_night_is_shown_until_the_run_ends_and_a_settlement_comes_after_ever
     assert run_view(ended, CONTENT, telling=False).night is None
 
 
+def test_the_view_names_the_camps_on_the_road_that_are_settlements():
+    state = at_seven_ropes()
+    assert len(state.road) == 8
+    assert run_view(state, CONTENT, telling=False).settlements == (3, 6)
+
+
 def test_the_night_counts_its_jobs_and_the_waivers_left():
     night = Night(
         job_change=1,
