@@ -55,7 +55,8 @@ calls and spend with the run's id.
 - Runs are kept as `server/runs/<run id>.json` (gitignored), one file each, replaced after every
   change; a run picks up where it was last saved, after a reload or a server restart. One run is
   open at a time: a new one starts once the open one has ended. Delete `server/runs/` to start
-  fresh.
+  fresh. Runs saved before milestone 2 (the night watch) no longer load: they are skipped with a
+  warning, so delete them.
 - A telling runs on the server (`api/tellings.py`), so closing the tab does not stop it; the
   reopened page follows it from its first event (`GET /api/runs/{id}/telling`, server-sent
   events). Nothing is saved until it ends, so a restart mid-story leaves the run at its night.

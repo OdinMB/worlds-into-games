@@ -63,8 +63,9 @@ is the environment's setup script.
   source and the date checked; a model without one is refused for any paid bake-off run.
 - Server packages: `api/` (FastAPI: routes, the projection of what the player may see, the
   running tellings), `engine/` (LLM calls), `arbiter/` (encounter resolution: prompts, episode
-  schema, validation, consequence caps), `run/` (the run engine: rolling a run, turning a Set out
-  into an encounter, the retry rule, applying an outcome, storage), `content/` (loading the fixed
+  schema, validation, consequence caps), `run/` (the run engine: rolling a run, the night
+  before each threshold with its jobs, asking and exchange, turning a Set out into an encounter,
+  the retry rule, applying an outcome, storage), `content/` (loading the fixed
   YAML game content), `evals/` (the judging harness).
 - `run/` and `api/` import only what `narrative_rogue.arbiter` exports (ADR-0017, held by
   `test_run_import_boundary.py`); `api/views.py` is the only projection of run state and content
