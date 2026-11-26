@@ -66,11 +66,57 @@ export interface Condition {
   description: string
 }
 
+export type SlotName = 'asks' | 'forbids' | 'third'
+
+/** A part of the threshold ahead turned face-up: its label and its facts. */
+export interface FaceUp {
+  slot: SlotName
+  label: string
+  facts: string
+}
+
+/** A part of the threshold ahead still face-down: only its label. */
+export interface Part {
+  slot: SlotName
+  label: string
+}
+
+/** A clue as a member told it; never which part it speaks to. */
+export interface HeardClue {
+  wording: string
+  member: string
+}
+
 export interface ThresholdView {
   index: number
   challenge: Challenge
   conditions: Condition[]
   rumours: string[]
+  face_up: FaceUp[]
+  face_down: Part[]
+  clues: HeardClue[]
+}
+
+export type JobKind = 'scout' | 'tend'
+
+/** A job worked at the night: a Scout's part, or a Tend's patient and the item it cost (null
+ * when a good word waived it). */
+export interface Job {
+  kind: JobKind
+  member: string
+  part: SlotName | null
+  patient: string | null
+  item: string | null
+}
+
+export interface Night {
+  settlement: boolean
+  slots: number
+  jobs_left: number
+  job_change: number
+  waivers_left: number
+  asked: string | null
+  jobs: Job[]
 }
 
 export interface Consequence {
@@ -89,6 +135,8 @@ export interface HistoryEntry {
   lost: string[]
   spent: string[]
   stayed_behind: string[]
+  jobs: Job[]
+  clues: HeardClue[]
 }
 
 export type Phase = 'night' | 'telling' | 'ended'
@@ -106,6 +154,7 @@ export interface RunView {
   crew: Member[]
   spares: string[]
   next: ThresholdView | null
+  night: Night | null
   history: HistoryEntry[]
   end: RunEnd | null
 }
@@ -123,6 +172,22 @@ export interface SetOutRequest {
   forward: ForwardChoice[]
   rite: string | null
   customs: string[]
+}
+
+/** A job given at the night: a Scout of a face-down part, or a Tend of a patient's wound paid
+ * with a spare, or with null while a good word waives it. */
+export type JobRequest =
+  | { kind: 'scout'; member: string; part: SlotName }
+  | { kind: 'tend'; member: string; patient: string; wound: string; item: string | null }
+
+export interface AskRequest {
+  member: string
+}
+
+/** The item the member is to hold, or null to put theirs down. */
+export interface ExchangeRequest {
+  member: string
+  item: string | null
 }
 
 // --- a telling's events ---
@@ -150,7 +215,7 @@ export interface StepEndEvent {
 }
 
 export interface RevealPart {
-  slot: 'asks' | 'forbids' | 'third'
+  slot: SlotName
   label: string
   facts: string
 }

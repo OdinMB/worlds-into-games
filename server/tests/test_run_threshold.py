@@ -1,11 +1,20 @@
 """Turning the player's Set out into the arbiter's setup for the next threshold: the run's own
-rules, the roster as the run stands, the rumours heard, and the run-tied hook chosen by the
-seed among those who meet one."""
+rules, the roster as the run stands and who worked tonight, what the crew know, and the run-tied
+hook chosen by the seed among those who meet one."""
 
 import pytest
 
-from narrative_rogue.arbiter import find_setup_problems
-from narrative_rogue.run.state import CrewState, ForwardChoice, RunEnd, RunState, SetOut
+from narrative_rogue.arbiter import assemble_encounter, find_setup_problems
+from narrative_rogue.run.state import (
+    CrewState,
+    ForwardChoice,
+    HeardClue,
+    Night,
+    RunEnd,
+    RunState,
+    ScoutJob,
+    SetOut,
+)
 from narrative_rogue.run.threshold import LoadoutRefused, encounter_setup
 from tests.run_support import PLAIN_CREW, at_seven_ropes, set_out, shipped_content
 
@@ -97,15 +106,41 @@ def test_the_arbiters_own_problems_join_the_refusal():
 # --- the roster ----------------------------------------------------------------------------------
 
 
-def test_the_roster_carries_each_walking_members_wounds_scars_and_weariness():
-    crew = with_member(
-        PLAIN, 2, CrewState(member="daoud", wounds=("torn-sole",), scars=(), weary=True)
-    )
+def test_the_roster_carries_each_walking_members_wounds_and_scars():
+    crew = with_member(PLAIN, 2, CrewState(member="daoud", wounds=("torn-sole",), scars=()))
     setup = encounter_setup(at_seven_ropes(crew), CONTENT, set_out("halima"))
     daoud = next(entry for entry in setup.roster if entry.member == "daoud")
-    assert daoud.weary
     assert daoud.wounds == ("torn-sole",)
     assert [entry.member for entry in setup.roster] == [member.member for member in crew]
+
+
+def test_the_members_who_worked_a_job_tonight_arrive_weary_and_no_one_else():
+    night = Night(
+        face_up=("asks",),
+        jobs=(ScoutJob(member="daoud", part="asks"),),
+        clues=(HeardClue(member="selma", clue="seven-ropes-clue-worn-lip"),),
+    )
+    state = at_seven_ropes(PLAIN).model_copy(update={"night": night})
+    setup = encounter_setup(state, CONTENT, set_out("halima", "daoud"))
+    assert {entry.member for entry in setup.roster if entry.weary} == {"daoud"}
+
+
+# --- what the crew know --------------------------------------------------------------------------
+
+
+def test_the_beliefs_carry_the_clues_heard_the_parts_face_up_and_the_rumours():
+    clue = SEVEN_ROPES.forbids.variants[0].clues[0].id
+    night = Night(face_up=("third", "asks"), clues=(HeardClue(member="selma", clue=clue),))
+    state = at_seven_ropes(PLAIN).model_copy(update={"night": night})
+    setup = encounter_setup(state, CONTENT, set_out("halima"))
+    assert setup.beliefs.clues == (clue,)
+    assert setup.beliefs.scouted == ("third", "asks")
+    assert setup.beliefs.rumours == state.road[0].rumours
+
+    encounter = assemble_encounter(CONTENT, setup)
+    by_source = {belief.source: belief for belief in encounter.beliefs}
+    assert by_source["clue"].true
+    assert by_source["scouted"].true
 
 
 # --- the run-tied hook ---------------------------------------------------------------------------

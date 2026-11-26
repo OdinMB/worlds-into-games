@@ -21,6 +21,7 @@ async def test_whole_roads_are_played_to_their_end(tmp_path: Path) -> None:
     assert report["spend"]["dollars"] == 0
     assert report["spend"]["calls"] >= report["tellings"] > 0
     assert report["reached"][0] == 3
+    assert report["night"]["ask"] > 0 and report["night"]["scout"] > 0
     assert len(report["per_threshold"]) == report["road_length"]
     for run in report["runs_detail"]:
         assert run["end"] in ("arrived", "too-few-walk")
@@ -48,6 +49,7 @@ def test_the_report_and_summary_are_written(tmp_path: Path) -> None:
               "crossed_mean": 2.0, "lost_mean": 0.0, "tellings": 2, "untold": 0, "retold": 0,
               "refused": {}, "violations": [], "spend": {"calls": 2, "dollars": 0.0,
                                                          "unreported": 0},
+              "night": {"scout": 2, "tend": 0, "ask": 2, "exchange": 1, "refused": {}},
               "per_threshold": [{"index": 0, "gained": 1, "lost": 0, "stayed_behind": 0},
                                 {"index": 1, "gained": 0, "lost": 1, "stayed_behind": 0}],
               "runs_detail": []}
@@ -55,3 +57,37 @@ def test_the_report_and_summary_are_written(tmp_path: Path) -> None:
     assert json.loads((tmp_path / "report.json").read_text()) == report
     summary = (tmp_path / "summary.md").read_text()
     assert "arrived" in summary and "Violations: none" in summary
+
+
+def _view(*, face_up: tuple[str, ...] = (), clues: int = 0, jobs: tuple[str, ...] = (),
+          weary: tuple[str, ...] = (), jobs_left: int = 1) -> dict:
+    return {
+        "next": {"face_up": [{"slot": slot} for slot in face_up],
+                 "clues": [{"wording": f"clue {i}", "member": "a"} for i in range(clues)]},
+        "night": {"jobs_left": jobs_left, "jobs": [{"member": member} for member in jobs]},
+        "crew": [{"member": member, "status": "weary" if member in weary else "fresh"}
+                 for member in ("a", "b", "c")],
+    }
+
+
+def test_a_night_that_keeps_its_promises_shows_no_problem() -> None:
+    scout = ("job", {"kind": "scout", "member": "a", "part": "asks"})
+    after = _view(face_up=("asks",), jobs=("a",), weary=("a",), jobs_left=0)
+    assert roads._night_problems(scout, _view(), after) == []
+    assert roads._night_problems(("ask", {"member": "b"}), _view(), _view(clues=1)) == []
+
+
+def test_a_scout_that_left_its_part_face_down_is_flagged() -> None:
+    scout = ("job", {"kind": "scout", "member": "a", "part": "asks"})
+    after = _view(face_up=("forbids",), jobs=("a",), weary=("a",))
+    assert roads._night_problems(scout, _view(), after)
+
+
+def test_an_ask_with_no_new_clue_is_flagged() -> None:
+    assert roads._night_problems(("ask", {"member": "b"}), _view(clues=1), _view(clues=1))
+
+
+def test_a_weary_member_without_a_job_and_slots_below_zero_are_flagged() -> None:
+    exchange = ("exchange", {"member": "b", "item": None})
+    assert roads._night_problems(exchange, _view(), _view(weary=("b",)))
+    assert roads._night_problems(exchange, _view(), _view(jobs_left=-1))

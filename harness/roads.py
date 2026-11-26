@@ -2,12 +2,14 @@
 on a run store under the output folder, and the run reports how the roads went.
 
 What it can show: whether the game loop carries a crew from the first threshold to the end,
-where runs end and how, what the crew gain and lose along the road, refused Set outs, untold and
-retold thresholds, and broken promises of the telling stream (a step with no beat, a told
-threshold that does not move the run on). What it can't: the rehearsal judge's outcomes are
-drawn at random within each encounter's legal picks, so its statistics say nothing about balance
-or about whether outcomes follow from the loadout; under the Haiku judge they say a little, and
-nothing about the real arbiter.
+where runs end and how, what the crew gain and lose along the road, what the bots did at each
+night and what the night refused, refused Set outs, untold and retold thresholds, and broken
+promises of the telling stream (a step with no beat, a told threshold that does not move the run
+on) and of the night (a Scout that left its part face-down, an ask that told no clue, a weary
+member who worked no job, fewer than no jobs left). What it can't: the rehearsal judge's
+outcomes are drawn at random within each encounter's legal picks, so its statistics say nothing
+about balance or about whether outcomes follow from the loadout; under the Haiku judge they say a
+little, and nothing about the real arbiter.
 """
 
 from __future__ import annotations
@@ -81,6 +83,46 @@ def _telling_problems(events: list[tuple[str, View]], before: View) -> list[str]
     return problems
 
 
+def _night_problems(request: tuple[str, View], before: View, after: View) -> list[str]:
+    """What a player would see as broken after one night request the game took."""
+    action, body = request
+    problems = []
+    face_up = {part["slot"] for part in after["next"]["face_up"]}
+    if action == "job" and body["kind"] == "scout" and body["part"] not in face_up:
+        problems.append(f"a Scout of the {body['part']} part left it face-down")
+    if action == "ask" and len(after["next"]["clues"]) != len(before["next"]["clues"]) + 1:
+        problems.append("an ask told no new clue")
+    night = after["night"]
+    if night["jobs_left"] < 0:
+        problems.append(f"the night has {night['jobs_left']} jobs left")
+    workers = {job["member"] for job in night["jobs"]}
+    problems += [f"{member['member']} is weary without a job" for member in after["crew"]
+                 if member["status"] == "weary" and member["member"] not in workers]
+    return problems
+
+
+async def _play_night(client: httpx.AsyncClient, run: View, requests: list[tuple[str, View]],
+                      seed: int, tally: dict[str, Any]) -> View:
+    """Post the night's requests in order and tally them; the run view after the last taken."""
+    for action, body in requests:
+        answer = await client.post(f"/api/runs/{run['id']}/night/{action}", json=body)
+        if answer.status_code == 422:
+            for problem in answer.json()["problems"]:
+                tally["night_refused"][problem] += 1
+            continue
+        if answer.status_code != 200:
+            tally["violations"].append(
+                f"seed {seed}: a night {action} answered {answer.status_code} at "
+                f"{run['position']}")
+            continue
+        after = answer.json()
+        tally["night"][body.get("kind", action)] += 1
+        tally["violations"] += [f"seed {seed}, night {run['position']}: {p}"
+                                for p in _night_problems((action, body), run, after)]
+        run = after
+    return run
+
+
 def _episode_text(index: int, threshold: View, events: list[tuple[str, View]]) -> str:
     """One told threshold as a reader reads it."""
     lines = [f"## {index + 1}. {threshold['challenge']['name']}", "",
@@ -124,6 +166,8 @@ async def _play_one(client: httpx.AsyncClient, catalogue: View, seed: int, style
     episode = [f"# Run with seed {seed}, played {player}", ""]
     untold = 0
     while run["end"] is None:
+        # The night before the threshold, played once: after an untold telling it stands.
+        run = await _play_night(client, run, bot.night(player, run, catalogue, rng), seed, tally)
         threshold = run["next"]
         told = False
         for attempt in range(MAX_SET_OUTS):
@@ -191,7 +235,9 @@ async def play(out: Path, *, runs: int, seed: int, style: str, crew: str,
     app.dependency_overrides[get_tellings] = lambda: tellings
     app.dependency_overrides[get_seed] = lambda: current["seed"]
     tally: dict[str, Any] = {"violations": [], "refused": Counter(), "tellings": 0,
-                             "untold": 0, "retold": 0, "histories": []}
+                             "untold": 0, "retold": 0, "histories": [],
+                             "night": Counter({"scout": 0, "tend": 0, "ask": 0, "exchange": 0}),
+                             "night_refused": Counter()}
     details: list[View] = []
     try:
         transport = httpx.ASGITransport(app=app)
@@ -245,7 +291,9 @@ def _report(details: list[View], tally: dict[str, Any], spend: View, *, runs: in
         "lost_mean": round(sum(len(d["lost"]) for d in details) / len(details), 2),
         "tellings": tally["tellings"], "untold": tally["untold"], "retold": tally["retold"],
         "refused": dict(tally["refused"]), "violations": tally["violations"],
-        "spend": spend, "per_threshold": per_threshold,
+        "spend": spend,
+        "night": {**tally["night"], "refused": dict(tally["night_refused"])},
+        "per_threshold": per_threshold,
         "runs_detail": [{k: v for k, v in d.items() if k != "id"} for d in details],
     }
 
@@ -265,6 +313,7 @@ def write_report(out: Path, report: View) -> Path:
         f"- Tellings: {report['tellings']}; untold: {report['untold']}; "
         f"retold: {report['retold']}",
         f"- Spend: {report['spend']['calls']} calls, ${report['spend']['dollars']:.4f}",
+        _night_line(report["night"]),
         "",
         "| Threshold | Gained | Lost | Stayed behind |",
         "|---|---|---|---|",
@@ -281,6 +330,13 @@ def write_report(out: Path, report: View) -> Path:
     path = out / "summary.md"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
+
+
+def _night_line(night: View) -> str:
+    refused = night["refused"]
+    return (f"- Nights: {night['scout']} scouts, {night['tend']} tends, {night['ask']} asks, "
+            f"{night['exchange']} exchanges; refused: " + ("none" if not refused else "; ".join(
+                f"{problem} ({count})" for problem, count in refused.items())))
 
 
 def model_factory(judge: str, relay_port: int | None) -> ModelFor:

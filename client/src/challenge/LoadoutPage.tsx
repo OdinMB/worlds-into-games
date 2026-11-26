@@ -1,4 +1,6 @@
 import type { Catalogue, RunView, SetOutRequest } from '../api/types'
+import { ExchangeControl } from '../camp/ExchangeControl'
+import { onJob } from '../camp/night'
 import {
   canCarry,
   canSetOut,
@@ -22,13 +24,14 @@ interface Props {
   busy: boolean
   problems: string[]
   onSetOut: (request: SetOutRequest) => void
+  onExchange: (member: string, item: string | null) => void
 }
 
-/** The right page before a threshold: who steps forward, how they stand and what they carry,
- * the rite and the customs, and Set out. The form outlives the page, so a threshold left untold
- * keeps the loadout as set. */
+/** The right page before a threshold: who steps forward (marked when they worked tonight), how
+ * they stand and what they carry, the rite and the customs, exchanging items, and Set out. The
+ * form outlives the page, so a threshold left untold keeps the loadout as set. */
 export function LoadoutPage(props: Props) {
-  const { run, catalogue, form, onChange: setForm, busy, problems, onSetOut } = props
+  const { run, catalogue, form, onChange: setForm, busy, problems, onSetOut, onExchange } = props
   const crewName = new Map(catalogue.crew.map((member) => [member.id, member.name]))
   const itemName = new Map(catalogue.items.map((item) => [item.id, item.name]))
   const walking = run.crew.filter((member) => member.status !== 'lost')
@@ -58,6 +61,7 @@ export function LoadoutPage(props: Props) {
               <span>
                 {crewName.get(member.member) ?? member.member} ({member.status}
                 {member.item && `, holds ${itemName.get(member.item) ?? member.item}`})
+                {onJob(run, member.member) && ' · worked tonight; arrives Spent'}
               </span>
             </li>
           )
@@ -131,6 +135,22 @@ export function LoadoutPage(props: Props) {
             </label>
           )
         })}
+      </fieldset>
+
+      <fieldset className="space-y-1">
+        <legend>Exchange items (free)</legend>
+        {walking.map((member) => (
+          <div key={member.member} className="flex items-center gap-2">
+            {crewName.get(member.member) ?? member.member}
+            <ExchangeControl
+              run={run}
+              catalogue={catalogue}
+              member={member.member}
+              busy={busy}
+              onExchange={onExchange}
+            />
+          </div>
+        ))}
       </fieldset>
 
       <button

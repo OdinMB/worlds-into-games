@@ -1,12 +1,23 @@
 """Applying a resolved encounter to the run: wounds, the Lost and their items, items gone and
-gained, weariness, spend, the record kept, and the run's end."""
+gained, the night it opens and the night before kept, spend, the record kept, and the run's
+end."""
 
 from collections.abc import Sequence
 
 from narrative_rogue.arbiter import AppliedConsequence, Resolution
 from narrative_rogue.arbiter.resolve import Timing
+from narrative_rogue.content.models import SLOT_NAMES
 from narrative_rogue.run.aftermath import apply_resolution, record_spend
-from narrative_rogue.run.state import CrewState, RecordedConsequence, RunState, SetOut, Spend
+from narrative_rogue.run.state import (
+    CrewState,
+    HeardClue,
+    Night,
+    RecordedConsequence,
+    RunState,
+    ScoutJob,
+    SetOut,
+    Spend,
+)
 from narrative_rogue.run.threshold import encounter_setup
 from tests.arbiter_support import extra, make_episode
 from tests.run_support import PLAIN_CREW, at_seven_ropes, set_out, shipped_content
@@ -21,6 +32,9 @@ GRAVE_LOST = extra("test-lost", "grave", "lost")
 ITEM_LOST = extra("test-item-lost", "bad", "item-lost")
 SPOIL = extra("test-spoil", "good", "item-gained", item="palm-rope")
 SCOUT = extra("test-scout", "good", "scout")
+JOB_GAINED = extra("test-job-gained", "good", "camp-job-gained")
+JOB_LOST = extra("test-job-lost", "bad", "camp-job-lost")
+WAIVED = extra("test-waived", "good", "tend-waived")
 
 
 def resolution(
@@ -112,10 +126,50 @@ def test_a_spoil_joins_the_spares_and_a_second_copy_is_kept():
     assert after.history[-1].items_gained == ("palm-rope", "palm-rope")
 
 
-def test_weariness_is_cleared_for_everyone():
-    crew = tuple(member.model_copy(update={"weary": True}) for member in PLAIN_CREW)
-    after = applied_to(at_seven_ropes(crew), set_out("halima"), resolution())
-    assert not any(member.weary for member in after.crew)
+def test_the_night_before_moves_into_the_record_and_the_next_opens_with_no_jobs():
+    night = Night(
+        waivers=1,
+        face_up=("asks", "third"),
+        jobs=(ScoutJob(member="daoud", part="third"),),
+        clues=(HeardClue(member="selma", clue="seven-ropes-clue-worn-lip"),),
+    )
+    state = at_seven_ropes().model_copy(update={"night": night})
+    after = applied_to(state, set_out("halima"), resolution())
+    assert after.history[-1].night == night
+    assert after.night == Night()
+    assert after.night.workers == ()
+
+
+def test_the_night_effects_open_the_next_night():
+    told = resolution(
+        [
+            AppliedConsequence(1, JOB_GAINED, None),
+            AppliedConsequence(2, JOB_GAINED, None),
+            AppliedConsequence(3, JOB_LOST, None),
+            AppliedConsequence(1, WAIVED, None),
+            AppliedConsequence(2, WAIVED, None),
+            AppliedConsequence(3, SCOUT, None),
+        ]
+    )
+    after = applied_to(at_seven_ropes(), set_out("halima"), told)
+    assert (after.night.job_change, after.night.waivers) == (1, 2)
+    assert len(after.night.face_up) == 1
+    assert after.night.jobs == ()
+
+
+def test_free_scouts_turn_distinct_parts_face_up_at_most_three_fixed_by_the_seed():
+    four = resolution([AppliedConsequence(turn, SCOUT, None) for turn in (1, 2, 3, 3)])
+    two = resolution([AppliedConsequence(turn, SCOUT, None) for turn in (1, 2)])
+    turned = set()
+    for seed in range(20):
+        state = at_seven_ropes(seed=seed)
+        all_of_them = applied_to(state, set_out("halima"), four).night.face_up
+        assert sorted(all_of_them) == sorted(SLOT_NAMES)
+        first = applied_to(state, set_out("halima"), two).night.face_up
+        assert len(set(first)) == 2
+        assert applied_to(state, set_out("halima"), two).night.face_up == first
+        turned.add(first)
+    assert len(turned) > 1
 
 
 def test_the_spend_is_added_and_the_road_moves_on():
@@ -179,7 +233,9 @@ def test_too_few_walking_wins_over_the_road_ending():
     assert after.ended.reason == "too-few-walk"
 
 
-def test_an_untold_threshold_changes_only_the_spend():
-    state = at_seven_ropes()
+def test_an_untold_threshold_changes_only_the_spend_and_the_night_stands():
+    night = Night(face_up=("forbids",), jobs=(ScoutJob(member="daoud", part="forbids"),))
+    state = at_seven_ropes().model_copy(update={"night": night})
     after = record_spend(state, SPEND)
     assert after == state.model_copy(update={"spend": state.spend.plus(SPEND)})
+    assert after.night == night

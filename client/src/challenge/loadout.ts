@@ -89,6 +89,20 @@ export function toggleCustom(form: LoadoutForm, custom: string): LoadoutForm {
   return { ...form, customs: [...form.customs, custom] }
 }
 
+/** The form after the crew changed (an exchange at the night): a member whose hand is now empty
+ * no longer carries anything. */
+export function reconcile(form: LoadoutForm, crew: Member[]): LoadoutForm {
+  if (!form.forward.some((slot) => slot.carriesItem && held(crew, slot.member) === null)) {
+    return form
+  }
+  return {
+    ...form,
+    forward: form.forward.map((slot) =>
+      slot.carriesItem && held(crew, slot.member) === null ? { ...slot, carriesItem: false } : slot,
+    ),
+  }
+}
+
 export function canSetOut(form: LoadoutForm, crew: Member[]): boolean {
   return (
     form.forward.length > 0 &&

@@ -2,7 +2,10 @@
 
 import {
   TELLING_EVENT_NAMES,
+  type AskRequest,
   type Catalogue,
+  type ExchangeRequest,
+  type JobRequest,
   type NewRunRequest,
   type RunView,
   type SetOutRequest,
@@ -70,6 +73,32 @@ export async function currentRun(): Promise<RunView | null> {
 
 export function getRun(runId: string): Promise<RunView> {
   return call<RunView>(`/api/runs/${runId}`)
+}
+
+/** Gives a job at the night; one the server refuses throws `Refused` with its problems. */
+export function assignJob(runId: string, request: JobRequest): Promise<RunView> {
+  return call<RunView>(`/api/runs/${runId}/night/job`, {
+    method: 'POST',
+    body: JSON.stringify(request),
+  })
+}
+
+/** Asks a member at the night what they remember. */
+export function askMember(runId: string, member: string): Promise<RunView> {
+  const request: AskRequest = { member }
+  return call<RunView>(`/api/runs/${runId}/night/ask`, {
+    method: 'POST',
+    body: JSON.stringify(request),
+  })
+}
+
+/** Has a member hold `item` (a spare, or another walker's), or put theirs down with null. */
+export function exchangeItem(runId: string, member: string, item: string | null): Promise<RunView> {
+  const request: ExchangeRequest = { member, item }
+  return call<RunView>(`/api/runs/${runId}/night/exchange`, {
+    method: 'POST',
+    body: JSON.stringify(request),
+  })
 }
 
 /** Commits the loadout; a loadout the server refuses throws `Refused` with its problems. */

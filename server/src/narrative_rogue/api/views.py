@@ -2,10 +2,12 @@
 response or a telling's event (ADR-0021).
 
 The client is a public bundle, so nothing here may tell the player what they have to discover:
-no variant of a threshold not yet crossed (all are face-down in the first playable), no
-consequence list or `when`, no rumour's truth, no hook before its reveal, no wound card nobody
-holds. A crossed threshold's reveal names its rolled parts and hook by design. The catalogue
-carries what the player sees anyway: the crew, items, stances, rites and customs.
+of a threshold not yet crossed, only the facts of a part turned face-up (by a Scout or a free
+scout) and the wording of a clue a member told, never a variant's id or `why`, a face-down
+part's facts, a clue's id or which part it speaks to; no consequence list or `when`, no rumour's
+truth, no hook before its reveal, no wound card nobody holds. A crossed threshold's reveal names
+its rolled parts and hook by design. The catalogue carries what the player sees anyway: the
+crew, items, stances, rites and customs.
 
 A consequence travels as what the crew `gained` (good) or `lost` (bad, or grave and marked so),
 in the story's words, never as a grade. Pieces travel by id; the client names them from the
@@ -33,7 +35,18 @@ from narrative_rogue.content.models import (
     SlotName,
     Trait,
 )
-from narrative_rogue.run.state import CrewState, RunState, ThresholdRecord, ThresholdRoll
+from narrative_rogue.run.night import is_settlement, job_slots
+from narrative_rogue.run.state import (
+    CrewState,
+    HeardClue,
+    Job,
+    Night,
+    RunState,
+    ScoutJob,
+    TendJob,
+    ThresholdRecord,
+    ThresholdRoll,
+)
 from narrative_rogue.run.telling import Retold, UntoldKind
 
 __all__ = [
@@ -169,14 +182,64 @@ class ConditionView(_View):
     description: str
 
 
+class FaceUpView(_View):
+    """A part of the threshold ahead turned face-up: its slot's label and its rolled facts."""
+
+    slot: SlotName
+    label: str
+    facts: str
+
+
+class PartView(_View):
+    """A part of the threshold ahead still face-down: only its slot's label."""
+
+    slot: SlotName
+    label: str
+
+
+class ClueView(_View):
+    """A clue as a member told it: its wording and who told it, never which part it speaks to."""
+
+    wording: str
+    member: str
+
+
 class ThresholdView(_View):
-    """The threshold ahead: its core, its conditions, and what the crew have heard of it (never
-    whether it is true)."""
+    """The threshold ahead: its core, its conditions, what the crew have heard of it (never
+    whether it is true), its parts face-up and face-down, and the clues members told."""
 
     index: int
     challenge: ChallengeView
     conditions: tuple[ConditionView, ...]
     rumours: tuple[str, ...]
+    face_up: tuple[FaceUpView, ...]
+    face_down: tuple[PartView, ...]
+    clues: tuple[ClueView, ...]
+
+
+class JobView(_View):
+    """A job worked at the night: a Scout's part, or a Tend's patient and the item it cost (None
+    when a good word waived it)."""
+
+    kind: Literal["scout", "tend"]
+    member: str
+    part: SlotName | None = None
+    patient: str | None = None
+    item: str | None = None
+
+
+class NightView(_View):
+    """The night before the threshold ahead: whether it is a settlement, its job slots and how
+    many are left, the job change carried from the road, the good words left to waive Tend's
+    item, who was asked what they remember, and the jobs worked."""
+
+    settlement: bool
+    slots: int
+    jobs_left: int
+    job_change: int
+    waivers_left: int
+    asked: str | None
+    jobs: tuple[JobView, ...]
 
 
 class ConsequenceView(_View):
@@ -188,7 +251,8 @@ class ConsequenceView(_View):
 
 class HistoryView(_View):
     """A crossed threshold: what the crew gained and lost in the story's words, the items they
-    gave up to meet its ask, and who stayed behind there."""
+    gave up to meet its ask, who stayed behind there, and the night before it: its jobs and the
+    clue heard."""
 
     index: int
     challenge: str
@@ -198,6 +262,8 @@ class HistoryView(_View):
     lost: tuple[str, ...]
     spent: tuple[str, ...]
     stayed_behind: tuple[str, ...]
+    jobs: tuple[JobView, ...]
+    clues: tuple[ClueView, ...]
 
 
 class EndView(_View):
@@ -213,6 +279,7 @@ class RunView(_View):
     crew: tuple[MemberView, ...]
     spares: tuple[str, ...]
     next: ThresholdView | None
+    night: NightView | None
     history: tuple[HistoryView, ...]
     end: EndView | None
 
@@ -225,9 +292,10 @@ def run_view(state: RunState, content: Content, *, telling: bool) -> RunView:
         phase=_phase(state, telling=telling),
         position=state.position,
         road_length=len(state.road),
-        crew=tuple(_member(member, content) for member in state.crew),
+        crew=tuple(_member(member, state.night, content) for member in state.crew),
         spares=state.spares,
-        next=_threshold(state.position, threshold, content) if threshold else None,
+        next=_threshold(state.position, threshold, state.night, content) if threshold else None,
+        night=_night(state) if threshold else None,
         history=tuple(_history(record, content) for record in state.history),
         end=EndView(reason=state.ended.reason, at=state.ended.at) if state.ended else None,
     )
@@ -239,18 +307,48 @@ def _phase(state: RunState, *, telling: bool) -> Phase:
     return "ended" if state.ended else "night"
 
 
-def _status(member: CrewState) -> Status:
+def _status(member: CrewState, night: Night) -> Status:
     if not member.walking:
         return "lost"
     if member.wounds:
         return "wounded"
-    return "weary" if member.weary else "fresh"
+    return "weary" if member.member in night.workers else "fresh"
 
 
-def _member(member: CrewState, content: Content) -> MemberView:
+def _night(state: RunState) -> NightView:
+    night = state.night
+    slots = job_slots(state)
+    return NightView(
+        settlement=is_settlement(state.position),
+        slots=slots,
+        jobs_left=slots - len(night.jobs),
+        job_change=night.job_change,
+        waivers_left=night.waivers_left,
+        asked=night.asked,
+        jobs=tuple(_job(job) for job in night.jobs),
+    )
+
+
+def _job(job: Job) -> JobView:
+    match job:
+        case ScoutJob():
+            return JobView(kind="scout", member=job.member, part=job.part)
+        case TendJob():
+            return JobView(kind="tend", member=job.member, patient=job.patient, item=job.item)
+
+
+def _clues(heard: tuple[HeardClue, ...], content: Content) -> tuple[ClueView, ...]:
+    return tuple(
+        ClueView(wording=clue.wording, member=h.member)
+        for h in heard
+        if (clue := content.clues.get(h.clue)) is not None
+    )
+
+
+def _member(member: CrewState, night: Night, content: Content) -> MemberView:
     return MemberView(
         member=member.member,
-        status=_status(member),
+        status=_status(member, night),
         item=member.item,
         wounds=tuple(
             WoundView(id=card.id, name=card.name, cost=card.cost)
@@ -266,8 +364,16 @@ def _member(member: CrewState, content: Content) -> MemberView:
     )
 
 
-def _threshold(index: int, threshold: ThresholdRoll, content: Content) -> ThresholdView:
+def _threshold(
+    index: int, threshold: ThresholdRoll, night: Night, content: Content
+) -> ThresholdView:
+    """The threshold ahead as the crew know it tonight: only a face-up part's facts are sent."""
     challenge = content.challenges[threshold.challenge]
+    face_up = [
+        FaceUpView(slot=slot, label=_slot_label(slot, challenge), facts=variant.facts)
+        for slot in night.face_up
+        if (variant := content.variants.get(threshold.rolled.of(slot))) is not None
+    ]
     return ThresholdView(
         index=index,
         challenge=_challenge(challenge),
@@ -276,7 +382,20 @@ def _threshold(index: int, threshold: ThresholdRoll, content: Content) -> Thresh
             for c in (content.conditions[condition] for condition in threshold.conditions)
         ),
         rumours=tuple(content.rumours[rumour].wording for rumour in threshold.rumours),
+        face_up=tuple(face_up),
+        face_down=tuple(
+            PartView(slot=slot, label=_slot_label(slot, challenge))
+            for slot in SLOT_NAMES
+            if slot not in night.face_up
+        ),
+        clues=_clues(night.clues, content),
     )
+
+
+def _slot_label(slot: SlotName, challenge: Challenge | None) -> str:
+    """A part's label: "What it asks", "What it forbids", or the challenge's name for its third
+    part, which is part of the fixed core."""
+    return _SLOT_LABELS.get(slot) or (challenge.third.name if challenge else slot)
 
 
 def _challenge(challenge: Challenge) -> ChallengeView:
@@ -304,6 +423,8 @@ def _history(record: ThresholdRecord, content: Content) -> HistoryView:
         lost=tuple(e.name for e in entries if e is not None and e.severity != "good"),
         spent=tuple(_names(spent, content)),
         stayed_behind=record.members_lost,
+        jobs=tuple(_job(job) for job in record.night.jobs),
+        clues=_clues(record.night.clues, content),
     )
 
 
@@ -435,8 +556,9 @@ def _reveal(record: ThresholdRecord, threshold: ThresholdRoll, content: Content)
         variant = content.variants.get(threshold.rolled.of(slot))
         if variant is None:
             continue
-        label = _SLOT_LABELS.get(slot) or (challenge.third.name if challenge else slot)
-        parts.append(RevealPartView(slot=slot, label=label, facts=variant.facts))
+        parts.append(
+            RevealPartView(slot=slot, label=_slot_label(slot, challenge), facts=variant.facts)
+        )
     hook = content.hooks.get(record.hook) if record.hook else None
     return RevealView(
         parts=tuple(parts),

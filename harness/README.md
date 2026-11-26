@@ -16,7 +16,7 @@ server/venv/bin/python -B harness/simulate.py --out <new or empty folder outside
 |---|---|---|
 | `--runs N` | how many roads, played one after another | 20 |
 | `--seed S` | the first road's seed; road *i* uses S + *i*, so a road replays exactly | 1 |
-| `--player random\|bold\|cautious\|mixed` | how the bot fills each Set out (`bot.py`); `mixed` draws one per road | mixed |
+| `--player random\|bold\|cautious\|mixed` | how the bot plays each night and fills each Set out (`bot.py`); `mixed` draws one per road | mixed |
 | `--crew pick\|randomize` | the bot picks the starting five, or asks the game to draw them | pick |
 | `--judge rehearsal\|haiku` | who tells the encounters: the game's canned rehearsal judge (instant), or Claude Haiku through the Claude Code CLI (about a minute an encounter) | rehearsal |
 | `--episodes K` | how many roads to keep as a reader reads them, in `episodes/` | 1 |
@@ -27,10 +27,18 @@ server/venv/bin/python -B harness/simulate.py --out <new or empty folder outside
 It writes only under `--out`: `report.json`, `summary.md`, `episodes/`, the runs' files in
 `runs/`, and a temporary home. Exit 0 when nothing broke, 1 when the report lists violations
 (a told story without three steps, a step without a beat, a run that did not move on or got
-stuck, any spend), 2 when the guard refused, 124 at the timeout.
+stuck, a Scout that left its part face-down, an ask that told no clue, a weary member who worked
+no job, fewer than no jobs left, any spend), 2 when the guard refused, 124 at the timeout.
+
+Before each threshold's first Set out the bot plays its night: every style asks one walking
+member what they remember, `bold` scouts every face-down part it can, `cautious` tends first and
+keeps its freshest member off every job, `random` does each by chance. An untold threshold's
+night is not played again; its jobs stand. The summary's `Nights` line counts the scouts, tends,
+asks and exchanges the game took, and the problems of those it refused.
 
 What it shows: whether the loop carries a crew from the first threshold to the end, where and
-how runs end, gains and losses per threshold, refused Set outs, untold and retold thresholds.
+how runs end, gains and losses per threshold, what the nights did, refused Set outs, untold and
+retold thresholds.
 What it can't: the rehearsal judge picks outcomes at random among each encounter's legal ones
 and never a grave one, so its numbers say nothing about balance; Haiku's say a little, and
 nothing about the real arbiter. The live OpenAI route is not offered.

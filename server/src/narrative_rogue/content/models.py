@@ -133,8 +133,10 @@ class EffectRule:
 # The closed table of effects, which the server applies. A new effect is a row here, plus its
 # handling wherever effects are read by name: today `Encounter.targets_for`'s member restrictions,
 # the prompt's `_falls_on` wording, `PickStanding`'s `refusal` and `keep` (arbiter.consequences),
-# `items_gone` (arbiter.inventory) and `apply_resolution` (run/aftermath.py), whose exhaustive
-# match fails the type check for a new effect.
+# `items_gone` (arbiter.inventory) and `apply_resolution` (run/aftermath.py). The last is the
+# run's one place for every effect, the night's included (it opens the next `Night`, which the
+# night's rules read instead of effects), and its exhaustive match fails the type check for a new
+# effect.
 EFFECTS: Mapping[Effect, EffectRule] = MappingProxyType(
     {
         "rest": EffectRule(frozenset({"good"}), "member"),

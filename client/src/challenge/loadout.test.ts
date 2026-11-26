@@ -6,6 +6,7 @@ import {
   canSetOut,
   canStepForward,
   emptyLoadout,
+  reconcile,
   setRite,
   setStance,
   stepBack,
@@ -74,6 +75,17 @@ describe('loadout', () => {
     const two = toggleCustom(toggleCustom(emptyLoadout, 'no-true-names'), 'debts-said-plain')
     expect(toggleCustom(two, 'none-left-behind').customs).toEqual(two.customs)
     expect(toggleCustom(two, 'no-true-names').customs).toEqual(['debts-said-plain'])
+  })
+
+  it('drops a carry once the member’s hand is empty, and keeps the rest', () => {
+    const form = toggleCarry(toggleCarry(forward('halima', 'daoud'), crew, 'halima'), crew, 'daoud')
+    const emptied = crew.map((m) => (m.member === 'daoud' ? { ...m, item: null } : m))
+    const after = reconcile(form, emptied)
+    expect(after.forward.map((slot) => [slot.member, slot.carriesItem])).toEqual([
+      ['halima', true],
+      ['daoud', false],
+    ])
+    expect(reconcile(form, crew)).toEqual(form)
   })
 
   it('builds the request from the form', () => {

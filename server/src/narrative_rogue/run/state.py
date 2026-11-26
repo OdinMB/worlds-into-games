@@ -1,27 +1,35 @@
 """A run's state, its records and the player's stored choices, as frozen models kept as JSON.
 
 Every action on a run is a pure function from one `RunState` to the next (`run.roll`,
-`run.aftermath`), and `run.store` keeps the latest one on disk (ADR-0016). The state holds no
-personal data: content ids, the player's choices and the told episodes.
+`run.night`, `run.aftermath`), and `run.store` keeps the latest one on disk (ADR-0016). The run
+always stands at the night before its next threshold: the `Night` holds what the night's
+consequences carried into it and what the player has done in it so far, and moves into that
+threshold's record once it is crossed. The state holds no personal data: content ids, the
+player's choices and the told episodes.
 """
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from narrative_rogue.arbiter import Episode, RolledParts
-from narrative_rogue.content.models import Id
+from narrative_rogue.content.models import Id, SlotName
 from narrative_rogue.engine.cost import LLMUsage
 
 __all__ = [
     "CrewState",
     "ForwardChoice",
+    "HeardClue",
+    "Job",
+    "Night",
     "RecordedConsequence",
     "RunEnd",
     "RunState",
+    "ScoutJob",
     "SetOut",
     "Spend",
+    "TendJob",
     "ThresholdRecord",
     "ThresholdRoll",
 ]
@@ -67,19 +75,80 @@ class ThresholdRoll(_State):
 
 class CrewState(_State):
     """One crew member as the run stands: the item they hold, the wound cards they hold
-    unscarred, their scars, whether they worked a camp job last night, and the threshold they
-    were lost at."""
+    unscarred, their scars, and the threshold they were lost at. Whether they are weary is the
+    night's to say: they are when they work one of its jobs (`Night.workers`)."""
 
     member: Id
     item: Id | None = None
     wounds: tuple[Id, ...] = ()
     scars: tuple[Id, ...] = ()
-    weary: bool = False
     lost_at: int | None = None
 
     @property
     def walking(self) -> bool:
         return self.lost_at is None
+
+
+# --- the night before a threshold ----------------------------------------------------------------
+
+
+class ScoutJob(_State):
+    """A member sent to scout one part of the threshold ahead, which turned face-up."""
+
+    kind: Literal["scout"] = "scout"
+    member: Id
+    part: SlotName
+
+
+class TendJob(_State):
+    """A member who tended a patient's wound into its scar, paying an item from the spares, or
+    nothing (`item` None) where a good word waived it."""
+
+    kind: Literal["tend"] = "tend"
+    member: Id
+    patient: Id
+    wound: Id
+    item: Id | None = None
+
+
+Job = Annotated[ScoutJob | TendJob, Field(discriminator="kind")]
+
+
+class HeardClue(_State):
+    """A clue a member told when asked what they remember: who told it, and the clue's id."""
+
+    member: Id
+    clue: Id
+
+
+class Night(_State):
+    """The night before a threshold. What the last threshold's consequences carried into it: a
+    job more or fewer (`job_change`), Tend's item waived by a good word (`waivers`), and the parts
+    of the threshold ahead turned face-up, in the order turned (a free scout's, then each
+    Scout's). What the player did in it: the jobs assigned and the clue heard."""
+
+    job_change: int = 0
+    waivers: int = 0
+    face_up: tuple[SlotName, ...] = ()
+    jobs: tuple[Job, ...] = ()
+    clues: tuple[HeardClue, ...] = ()
+
+    @property
+    def workers(self) -> tuple[str, ...]:
+        """The members on a job tonight, who arrive weary at the threshold."""
+        return tuple(job.member for job in self.jobs)
+
+    @property
+    def asked(self) -> str | None:
+        """The member asked what they remember tonight, if any: one ask a night."""
+        return self.clues[0].member if self.clues else None
+
+    @property
+    def waivers_left(self) -> int:
+        """The good words not yet spent on a Tend."""
+        return self.waivers - sum(
+            1 for job in self.jobs if isinstance(job, TendJob) and job.item is None
+        )
 
 
 class Spend(_State):
@@ -114,12 +183,13 @@ class RecordedConsequence(_State):
 
 
 class ThresholdRecord(_State):
-    """A crossed threshold: the loadout committed, the hook and its subject, the enforced
-    episode, what stood, who was lost, which items left and which joined the spares, and the
-    attempts and spend it took. The night after it reads its consequences from here."""
+    """A crossed threshold: the night before it, the loadout committed, the hook and its
+    subject, the enforced episode, what stood, who was lost, which items left and which joined
+    the spares, and the attempts and spend it took."""
 
     index: int
     challenge: Id
+    night: Night
     set_out: SetOut
     hook: Id | None
     hook_subject: Id | None
@@ -143,7 +213,8 @@ class RunEnd(_State):
 class RunState(_State):
     """One run: its id (a uuid4 hex), the seed every random choice draws from, the hash of the
     content it was rolled on, the road, the index of the next threshold, the crew, the spare
-    items, the crossed thresholds, the spend, and its end."""
+    items, the night before the next threshold (a run opens at one with nothing carried), the
+    crossed thresholds, the spend, and its end."""
 
     id: str
     seed: int
@@ -153,6 +224,7 @@ class RunState(_State):
     position: int = 0
     crew: tuple[CrewState, ...]
     spares: tuple[Id, ...] = ()
+    night: Night = Night()
     history: tuple[ThresholdRecord, ...] = ()
     spend: Spend = Spend()
     ended: RunEnd | None = None

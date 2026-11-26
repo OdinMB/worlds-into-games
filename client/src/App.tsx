@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 
 import {
+  askMember,
+  assignJob,
   currentRun,
+  exchangeItem,
   followTelling,
   getCatalogue,
   getRun,
@@ -9,13 +12,17 @@ import {
   setOut,
   startRun,
 } from './api/client'
-import type { Catalogue, NewRunRequest, RunView, SetOutRequest } from './api/types'
+import type { Catalogue, JobRequest, NewRunRequest, RunView, SetOutRequest } from './api/types'
 import { Spread } from './book/Spread'
+import { Tabs, type Tab } from './book/Tabs'
+import { CampPage } from './camp/CampPage'
 import { ChallengePage } from './challenge/ChallengePage'
-import { emptyLoadout, type LoadoutForm } from './challenge/loadout'
+import { emptyLoadout, reconcile, type LoadoutForm } from './challenge/loadout'
 import { LoadoutPage } from './challenge/LoadoutPage'
+import { RunEndPage } from './end/RunEndPage'
 import { EpisodePages } from './episode/EpisodePages'
 import { initialPlayback, playback, type Playback } from './episode/playback'
+import { HistoryList } from './history/HistoryList'
 import { CrewPickPage } from './start/CrewPickPage'
 
 type Loaded = { catalogue: Catalogue; run: RunView | null }
@@ -36,6 +43,8 @@ function App() {
     threshold: '',
     form: emptyLoadout,
   })
+  // The tab open at one run's night; each new night opens on Camp.
+  const [tab, setTab] = useState<{ threshold: string; tab: Tab }>({ threshold: '', tab: 'camp' })
 
   useEffect(() => {
     Promise.all([getCatalogue(), currentRun()])
@@ -104,46 +113,70 @@ function App() {
     )
   }
 
-  if (run.phase === 'ended' || run.next === null) {
-    const at = run.history.find((entry) => entry.index === run.end?.at)?.name
-    return (
-      <Spread
-        left={
-          <p className="text-xl">
-            {run.end?.reason === 'arrived'
-              ? 'The caravan reaches the city before the gates close.'
-              : `Too few can walk on. The road ends at ${at ?? 'the last threshold'}.`}
-          </p>
-        }
-        right={
-          <button
-            type="button"
-            onClick={() => showRun(null)}
-            className="rounded bg-terracotta px-4 py-2 text-sand"
-          >
-            Begin a new run
-          </button>
-        }
-      />
-    )
+  if (run.phase === 'ended' || run.next === null || run.night === null) {
+    return <RunEndPage run={run} catalogue={catalogue} onAgain={() => showRun(null)} />
   }
 
   const threshold = `${run.id}:${run.position}`
+  const open = tab.threshold === threshold ? tab.tab : 'camp'
+  // An exchange can empty a forward member's hand; the form then carries nothing for them.
+  const form = reconcile(loadout.threshold === threshold ? loadout.form : emptyLoadout, run.crew)
+  const onJob = (request: JobRequest) => act(() => assignJob(run.id, request))
+  const onExchange = (member: string, item: string | null) =>
+    act(() => exchangeItem(run.id, member, item))
+
   return (
-    <Spread
-      left={<ChallengePage threshold={run.next} roadLength={run.road_length} />}
-      right={
-        <LoadoutPage
+    <>
+      <Tabs current={open} onSelect={(next) => setTab({ threshold, tab: next })} />
+      {open === 'camp' && (
+        <CampPage
           run={run}
+          night={run.night}
           catalogue={catalogue}
-          form={loadout.threshold === threshold ? loadout.form : emptyLoadout}
-          onChange={(form) => setLoadout({ threshold, form })}
           busy={busy}
           problems={problems}
-          onSetOut={(request: SetOutRequest) => act(() => setOut(run.id, request))}
+          onJob={onJob}
+          onAsk={(member) => act(() => askMember(run.id, member))}
+          onExchange={onExchange}
         />
-      }
-    />
+      )}
+      {open === 'challenge' && (
+        <Spread
+          left={
+            <ChallengePage
+              threshold={run.next}
+              run={run}
+              catalogue={catalogue}
+              busy={busy}
+              onJob={onJob}
+            />
+          }
+          right={
+            <LoadoutPage
+              run={run}
+              catalogue={catalogue}
+              form={form}
+              onChange={(changed) => setLoadout({ threshold, form: changed })}
+              busy={busy}
+              problems={problems}
+              onSetOut={(request: SetOutRequest) => act(() => setOut(run.id, request))}
+              onExchange={onExchange}
+            />
+          }
+        />
+      )}
+      {open === 'history' && (
+        <Spread
+          left={
+            <>
+              <h2 className="text-2xl font-bold">The road so far</h2>
+              <HistoryList history={run.history} catalogue={catalogue} />
+            </>
+          }
+          right={null}
+        />
+      )}
+    </>
   )
 }
 

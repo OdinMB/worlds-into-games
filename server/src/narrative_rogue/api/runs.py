@@ -1,17 +1,18 @@
-"""The HTTP routes of a run: the catalogue, starting a run, reading it, Set out, and following a
-telling as server-sent events.
+"""The HTTP routes of a run: the catalogue, starting a run, reading it, the night's actions (a
+job, an ask, an exchange), Set out, and following a telling as server-sent events.
 
 The content, the store and the tellings come from the app's state through dependencies, and a
 new run's seed from one, all of which tests and a simulator override; the per-player quota and
 spend cut-off a deployed game needs attach here. Every run id is checked before anything else:
-404 otherwise.
+404 otherwise. A night action answers 409 once the run has ended or while its threshold is being
+told, and 422 with the problems when the night's rules refuse it.
 """
 
 import secrets
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
+from fastapi import APIRouter, Body, Depends, Header, HTTPException, Request, Response, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from loguru import logger
 from pydantic import BaseModel, ConfigDict
@@ -20,8 +21,9 @@ from narrative_rogue.api.feed import TellingFeed, sse
 from narrative_rogue.api.tellings import TellingRunning, Tellings
 from narrative_rogue.api.views import CatalogueView, RunView, catalogue_view, run_view
 from narrative_rogue.content.library import Content
+from narrative_rogue.run.night import NightRefused, ask, assign_job, exchange
 from narrative_rogue.run.roll import CrewRefused, new_run
-from narrative_rogue.run.state import RunState, SetOut
+from narrative_rogue.run.state import RunState, ScoutJob, SetOut, TendJob
 from narrative_rogue.run.store import RunNotFound, RunStore, RunUnreadable, is_run_id
 from narrative_rogue.run.threshold import LoadoutRefused, encounter_setup
 
@@ -60,6 +62,26 @@ class NewRun(BaseModel):
 
     crew: tuple[str, ...] | None = None
     randomize: bool = False
+
+
+class Ask(BaseModel):
+    """Asking a member at the night what they remember."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    member: str
+
+
+class Exchange(BaseModel):
+    """An exchange at the night: the item the member is to hold, or None to put theirs down."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    member: str
+    item: str | None = None
+
+
+JobBody = Annotated[ScoutJob | TendJob, Body(discriminator="kind")]
 
 
 def _refused(problems: tuple[str, ...] | list[str]) -> JSONResponse:
@@ -114,6 +136,55 @@ async def read_run(
 ) -> RunView:
     state = _load(store, run_id)
     return run_view(state, content, telling=tellings.is_running(run_id))
+
+
+@router.post("/runs/{run_id}/night/job", response_model=RunView)
+async def night_job(
+    run_id: str, body: JobBody, content: ContentDep, store: StoreDep, tellings: TellingsDep
+) -> RunView | JSONResponse:
+    return _night_action(
+        run_id, content, store, tellings, lambda state: assign_job(state, content, body)
+    )
+
+
+@router.post("/runs/{run_id}/night/ask", response_model=RunView)
+async def night_ask(
+    run_id: str, body: Ask, content: ContentDep, store: StoreDep, tellings: TellingsDep
+) -> RunView | JSONResponse:
+    return _night_action(
+        run_id, content, store, tellings, lambda state: ask(state, content, body.member)
+    )
+
+
+@router.post("/runs/{run_id}/night/exchange", response_model=RunView)
+async def night_exchange(
+    run_id: str, body: Exchange, content: ContentDep, store: StoreDep, tellings: TellingsDep
+) -> RunView | JSONResponse:
+    return _night_action(
+        run_id, content, store, tellings, lambda state: exchange(state, body.member, body.item)
+    )
+
+
+def _night_action(
+    run_id: str,
+    content: Content,
+    store: RunStore,
+    tellings: Tellings,
+    action: Callable[[RunState], RunState],
+) -> RunView | JSONResponse:
+    """Load the run, check its night is open, take the action and save. Synchronous from the
+    check to the save, so no Set out can start between them on the event loop."""
+    state = _load(store, run_id)
+    if state.ended is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "the run has ended")
+    if tellings.is_running(run_id):
+        raise HTTPException(status.HTTP_409_CONFLICT, "the threshold is being told")
+    try:
+        after = action(state)
+    except NightRefused as refusal:
+        return _refused(refusal.problems)
+    store.save(after)
+    return run_view(after, content, telling=False)
 
 
 @router.post("/runs/{run_id}/set-out", status_code=status.HTTP_202_ACCEPTED, response_model=RunView)

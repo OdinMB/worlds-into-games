@@ -1,20 +1,25 @@
-import type { ThresholdView } from '../api/types'
+import type { Catalogue, JobRequest, RunView, ThresholdView } from '../api/types'
 import { pictureArt } from '../art'
+import { ScoutForm } from '../camp/JobForms'
 
-/** The left page before a threshold: the challenge, its conditions, and what the crew heard. */
-export function ChallengePage({
-  threshold,
-  roadLength,
-}: {
+interface Props {
   threshold: ThresholdView
-  roadLength: number
-}) {
+  run: RunView
+  catalogue: Catalogue
+  busy: boolean
+  onJob: (request: JobRequest) => void
+}
+
+/** The left page before a threshold: the challenge, its conditions, and what the crew know of
+ * it (rumours, clues, parts face-up), with Learn more for the parts still face-down. */
+export function ChallengePage({ threshold, run, catalogue, busy, onJob }: Props) {
   const { challenge } = threshold
   const plate = pictureArt(challenge.picture)
+  const crewName = new Map(catalogue.crew.map((member) => [member.id, member.name]))
   return (
     <>
       <p className="text-sm">
-        Threshold {threshold.index + 1} of {roadLength}
+        Threshold {threshold.index + 1} of {run.road_length}
       </p>
       <h2 className="text-3xl font-bold">{challenge.name}</h2>
       {plate && <img src={plate} alt="" className="max-h-64 w-full object-contain" />}
@@ -33,14 +38,26 @@ export function ChallengePage({
           </li>
         ))}
       </ul>
-      {threshold.rumours.length > 0 && (
+      <h3 className="font-bold">What the crew know</h3>
+      <ul className="space-y-1">
+        {threshold.rumours.map((rumour) => (
+          <li key={rumour}>Heard on the road: “{rumour}”</li>
+        ))}
+        {threshold.clues.map((clue) => (
+          <li key={clue.wording}>
+            {crewName.get(clue.member) ?? clue.member} remembers: “{clue.wording}”
+          </li>
+        ))}
+        {threshold.face_up.map((part) => (
+          <li key={part.slot}>
+            <span className="font-bold">{part.label}:</span> {part.facts}
+          </li>
+        ))}
+      </ul>
+      {threshold.face_down.length > 0 && (
         <>
-          <h3 className="font-bold">What the crew have heard</h3>
-          <ul className="space-y-1">
-            {threshold.rumours.map((rumour) => (
-              <li key={rumour}>“{rumour}”</li>
-            ))}
-          </ul>
+          <p>Still face-down: {threshold.face_down.map((part) => part.label).join(', ')}.</p>
+          <ScoutForm run={run} catalogue={catalogue} busy={busy} onJob={onJob} />
         </>
       )}
     </>
