@@ -1,18 +1,22 @@
 // The episode's spreads, read a step at a time. A step: its title and its beats on the left,
 // picture beside placard, alternating sides, each actor captioned; on the right the challenge on
 // its stage, the step's consequence by paper, and Read on once the step has ended. After the
-// threshold: the epilogue and the debrief on the left, what was turned face-up on the right, and
-// The road goes on; an untold threshold shows its one line and Set out again. Each page takes
-// the episode as data, not the run's threshold ahead, so a past episode can be read the same way.
+// threshold: on the left the epilogue, and the chip that opens the debrief (each forward member's
+// line) in a reading popover; on the right, the chip that opens what was turned face-up, the told
+// picture, and The road goes on; an untold threshold shows its one line and Set out again. Each
+// page takes the episode as data, not the run's threshold ahead, so a past episode can be read
+// the same way.
 
-import type { BeatEvent, Challenge, Consequence } from '../api/types'
+import type { BeatEvent, Challenge, Consequence, Reveal, ToldEvent } from '../api/types'
 import { beatPictures, challengeArt, crewArt, itemArt, pictureArt } from '../art'
 import { Page } from '../book/Book'
-import { Ticket } from '../book/controls'
+import { ReadingChip, Ticket } from '../book/controls'
 import { ordinal, type Names } from '../book/names'
 import { Cartouche, Cut, ConsequenceCard, Placard, Stage } from '../book/paper'
 import { toHash } from '../book/route'
+import { usePicker } from '../book/usePicker'
 import { readOn } from './reading'
+import { revealCount } from './reveal'
 import { beginsAgain, type Playback } from './playback'
 
 export interface Episode {
@@ -184,9 +188,31 @@ export function StepRight({
   )
 }
 
+const SAID = 'What the crew said'
+
+/** The debrief, read in its popover: each forward member's line in their own voice. */
+function Said({ debrief, named }: { debrief: ToldEvent['debrief']; named: Names }) {
+  return (
+    <>
+      <div className="pk-h">
+        <span className="lab">{SAID}</span>
+      </div>
+      <ul className="said">
+        {debrief.map((line) => (
+          <li key={line.member}>
+            <p className="who">{named.crew(line.member)}</p>
+            <p>“{line.line}”</p>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
 export function ToldLeft({ episode, named, folio }: EpisodePage) {
   const { challenge, playback } = episode
   const told = playback.told
+  const { toggle, picker } = usePicker()
   return (
     <Page side="l" view="turn" className="v-told" head={challenge.name} folio={folio}>
       <div className="lab step">After the threshold</div>
@@ -198,31 +224,63 @@ export function ToldLeft({ episode, named, folio }: EpisodePage) {
       {told === null ? (
         <Aside>{UNTOLD}</Aside>
       ) : (
-        <div className="fit">
+        <>
           <Placard className="epi">
             <p className="read dc">{told.epilogue}</p>
           </Placard>
-          <ul className="debrief">
-            {told.debrief.map((line, i) => (
-              <li key={line.member}>
-                <Placard rot={i % 2 ? 0.6 : -0.5} dk={i % 2 ? 'pb' : 'pc'}>
-                  <p className="who">{named.crew(line.member)}</p>
-                  <p className="read-s">“{line.line}”</p>
-                </Placard>
-              </li>
-            ))}
-          </ul>
-        </div>
+          {told.debrief.length > 0 && (
+            <ReadingChip
+              title={SAID}
+              line={told.debrief.map((line) => named.crew(line.member)).join(' · ')}
+              rot={-0.6}
+              onOpen={(anchor) =>
+                toggle(anchor, { label: SAID, body: <Said debrief={told.debrief} named={named} /> })
+              }
+            />
+          )}
+        </>
       )}
+      {picker}
     </Page>
+  )
+}
+
+const FACE_UP = 'Turned face-up'
+
+/** What the threshold turned face-up, read in its popover: its parts, what it knew of the crew,
+ * and what decided it. */
+function Revealed({ reveal, challenge, named }: { reveal: Reveal; challenge: Challenge; named: Names }) {
+  const { hook } = reveal
+  return (
+    <>
+      <div className="pk-h">
+        <span className="lab">{FACE_UP}</span>
+      </div>
+      <ul className="known">
+        {reveal.parts.map((part) => (
+          <li key={part.slot}>
+            <span className="lab">{part.label}:</span> {part.facts}
+          </li>
+        ))}
+        {hook && (
+          <li>
+            <em>{hook.line}</em>
+            {hook.subject && ` (${nameOf(hook.subject, challenge, named)})`}
+          </li>
+        )}
+        {reveal.deciding.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    </>
   )
 }
 
 export function ToldRight({ episode, named, folio, goOn }: EpisodePage & { goOn: () => void }) {
   const { challenge, playback } = episode
   const told = playback.told
+  const { toggle, picker } = usePicker()
   const picture = (told && pictureArt(told.picture)) ?? plateOf(challenge)
-  const hook = told?.reveal.hook ?? null
   return (
     <Page
       side="r"
@@ -233,29 +291,20 @@ export function ToldRight({ episode, named, folio, goOn }: EpisodePage & { goOn:
       foot={<Ticket onClick={goOn}>{told === null ? 'Set out again' : 'The road goes on'}</Ticket>}
     >
       {told !== null && (
-        <div className="fit">
-          <Placard className="reveal">
-            <div className="lab">Turned face-up</div>
-            <ul className="known read-s">
-              {told.reveal.parts.map((part) => (
-                <li key={part.slot}>
-                  <span className="lab">{part.label}:</span> {part.facts}
-                </li>
-              ))}
-              {hook && (
-                <li>
-                  <em>{hook.line}</em>
-                  {hook.subject && ` (${nameOf(hook.subject, challenge, named)})`}
-                </li>
-              )}
-              {told.reveal.deciding.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </Placard>
-        </div>
+        <ReadingChip
+          title={FACE_UP}
+          line={revealCount(told.reveal)}
+          rot={0.8}
+          onOpen={(anchor) =>
+            toggle(anchor, {
+              label: FACE_UP,
+              body: <Revealed reveal={told.reveal} challenge={challenge} named={named} />,
+            })
+          }
+        />
       )}
       <div className="h-pic">{picture && <Cut src={picture} />}</div>
+      {picker}
     </Page>
   )
 }

@@ -321,11 +321,17 @@ a.plain{ text-decoration:none; }
 .known li::before{ content:''; position:absolute; left:.1em; top:.55em; width:.36em; height:.36em; background:var(--terra); rotate:45deg; }
 .known .lab{ font-size:1em; letter-spacing:.04em; color:var(--terra); }
 .act-row{ position:relative; z-index:8; display:flex; justify-content:flex-end; margin:calc(var(--bh) * -2.2) calc(var(--bu) * -.6) 0 0; }
-/* client: a challenge's opening and what the crew know run longer than the kit's deck; under the
-   stage they share what is left of the page (a .fit block, below) */
-.ch-read{ margin-top:calc(var(--bh) * -1.6); padding-bottom:calc(var(--bh) * 2.2); }
-.ch-read .ch-open{ margin-top:0; }
+/* client: what the crew know runs longer than the kit's deck, so under the opening it is a chip
+   that opens its reading (below), with Learn more beside it, or under it where the page is narrow */
 .v-challenge.l .s-ch{ min-height:calc(var(--bh) * 20); }
+.v-challenge.l .act-row{ flex-wrap:wrap; align-items:center; justify-content:space-between; gap:calc(var(--bh) * 1.4) calc(var(--bu) * 1.2);
+  margin:calc(var(--bh) * 1.6) calc(var(--bu) * -.6) 0 0; }
+.v-challenge.l .act-row .watch-act{ margin-left:auto; }
+/* client: a chip that opens a reading, on the second placard's paper: its title, and an italic
+   line on what the reading holds */
+.read-pick .chip > .pp, .idesc .chip > .pp{ --pbg:#E9D3AC; }
+.read-pick .rp-t{ display:block; font:400 1em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; }
+.read-pick .rp-c{ display:block; margin-top:.15em; font-style:italic; color:var(--mid); font-size:max(13px, .88em); }
 /* client: the line under a job once the night is over */
 .night-over{ position:relative; z-index:8; margin:calc(var(--bh) * .6) 0 0; text-align:right; font-style:italic; color:var(--umber);
   font-size:clamp(13px, calc(var(--bu) * 1.2), 18px); }
@@ -414,11 +420,10 @@ a.plain{ text-decoration:none; }
 .v-turn .aside{ --rot:-.6deg; margin-top:calc(var(--bh) * 1.2); }
 .v-turn .aside .read-s{ font-style:italic; }
 .v-told .epi{ --rot:-.7deg; margin-top:calc(var(--bh) * .6); }
-.v-told .debrief{ list-style:none; margin:calc(var(--bh) * 1.6) 0 0; padding:0; display:flex; flex-direction:column; gap:calc(var(--bh) * 1.2); }
-.v-told .debrief .placard{ width:92%; }
-.v-told .debrief li:nth-child(even) .placard{ align-self:flex-end; margin-left:auto; }
-.v-told .reveal{ --rot:.8deg; --dk:var(--dk-pc); margin-top:calc(var(--bh) * .6); }
-.v-told .reveal .pp{ --pbg:#E9D3AC; }
+/* client: what the crew said and what was turned face-up run longer than the kit's deck, so each
+   is a chip that opens its reading: the debrief under the epilogue, the reveal over the picture */
+.v-told .read-pick{ z-index:7; align-self:flex-end; margin-top:calc(var(--bh) * .6); }
+.v-told.l .read-pick{ margin-top:calc(var(--bh) * 1.4); }
 .v-told .h-pic{ min-height:calc(var(--bh) * 8); }
 
 /* ========================= Camp spread ========================= */
@@ -534,9 +539,19 @@ a.plain{ text-decoration:none; }
 .carries .idesc{ font-style:italic; }
 .remem{ position:relative; z-index:7; margin-top:calc(var(--bh) * 2.6); }
 .remem .read-s{ font-style:italic; margin-top:.15em; }
-/* client: a member's traits, wounds and scars share the page above what they carry (a .fit
-   block), each following the last closely */
-.gift + .gift, .wound + .gift, .gift + .wound{ margin-top:calc(var(--bh) * 1.6); }
+/* client: a member's gifts, wounds and scars run longer than the kit's deck, so each is a chip with
+   its name, in a row that wraps, which opens its Gift and Cost in a reading (below) */
+.traits{ position:relative; z-index:7; display:flex; flex-wrap:wrap; align-items:flex-start; gap:calc(var(--bh) * 1.6) calc(var(--bu) * 1.2); margin-top:calc(var(--bh) * 1.2); }
+.mark .chip > .pp{ display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.45em; }
+.mark .lab{ font-size:max(13px, .82em); }
+.mark .tn{ font:400 1.12em/1.05 'IM Fell English SC', Georgia, serif; letter-spacing:.02em; }
+.mark .more{ font-size:max(13px, .88em); color:var(--mid); }
+/* what the member carries: the start of its description on a chip, which reads the rest */
+.carries .idesc{ min-width:0; max-width:100%; justify-self:start; }
+.idesc .id-t{ display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-style:italic; }
+/* a wound's chip is backed in terracotta, as its placard was */
+.mark-wound .chip > .pp{ --pbg:#E9D3AC; }
+.mark-wound .chip::before{ content:''; position:absolute; z-index:-1; inset:-.2em -.26em; clip-path:var(--dk-chip2); background:var(--terra) var(--grain); rotate:2.2deg; }
 
 /* ========================= History spread ========================= */
 .v-history .entry{ --rot:-.8deg; width:94%; margin-top:calc(var(--bh) * 3); }
@@ -570,6 +585,23 @@ a.plain{ text-decoration:none; }
 .opt[aria-disabled="true"]{ opacity:.45; cursor:not-allowed; }
 /* client: a crew member's picture in an option, sized to its box */
 .opt img.opic{ object-fit:contain; }
+/* client: the reading, the picker's placard holding words to read and nothing to choose (what the
+   crew know, a member's gift). Wider, and its words sized as the book's short reading text, from
+   the book's width; it scrolls inside itself only where it is taller than the screen. */
+.picker.reading{ --bu:calc(var(--bw) / 100); --bh:calc(var(--bu) / var(--ratio)); width:min(30em, calc(100vw - 16px));
+  font-size:clamp(13.5px, calc(var(--bu) * 1.4), 20px); line-height:1.28; }
+.reading > .pp{ padding:.85em 1.15em .95em; }
+.reading > .pp:focus{ outline:none; }
+.reading .pk-h{ margin:0 0 .3em; }
+.reading .known{ margin:0; }
+.reading .known li{ margin:.22em 0; }
+.reading .mark-read .head{ display:flex; align-items:baseline; gap:.55em; flex-wrap:wrap; }
+.reading .mark-read .line{ margin:.35em 0 0; }
+.reading .mark-read .cost{ margin:.7em 0 0; padding-top:.55em; }
+.reading .mark-read + .mark-read{ margin-top:1em; }
+.reading .said{ list-style:none; margin:0; padding:0; }
+.reading .said li + li{ margin-top:.7em; }
+.reading .said p{ margin:0; }
 
 /* ========================= page turn ========================= */
 /* The leaf is a hinged chain of vertical strips, each a window on the same page,
@@ -598,10 +630,11 @@ a.plain{ text-decoration:none; }
 /* client: under reduced motion the new pages fade in over the old, in a layer of their own */
 .xfade{ position:absolute; inset:0; z-index:36; }
 
-/* client: the game's words run longer than the kit's deck (a challenge's opening and what the
-   crew know, three traits, a long reveal, many beats). Such a block takes what is left of its
-   page and, where that is not enough (most often on a phone held sideways), scrolls in place
-   rather than push the folio off the page; room is kept for its placards' tilt and shadow. */
+/* client: the game's words can run longer than the kit's deck (a step's many beats, the run end's
+   road). Such a block takes what is left of its page and, where that is not enough, scrolls in
+   place rather than push the folio off the page; room is kept for its placards' tilt and shadow.
+   Where long reading has a page of its own to keep whole (the Challenge, Crew and told spreads),
+   it opens from a chip in a reading instead (book/Reading.tsx). */
 .fit{ position:relative; z-index:7; display:flex; flex-direction:column; flex:0 1 auto; min-height:0; overflow:hidden auto; overscroll-behavior:contain;
   margin-left:calc(var(--bu) * -1); margin-right:calc(var(--bu) * -1); padding:calc(var(--bh) * .6) calc(var(--bu) * 1) calc(var(--bh) * 1.2);
   scrollbar-width:thin; scrollbar-color:var(--far) transparent; }
@@ -663,8 +696,12 @@ a.plain{ text-decoration:none; }
   .wound, .carries, .remem{ margin-top:calc(var(--bh) * 1.3); }
   .carries > .lab{ margin-bottom:0; }
   .itemcard .ipic{ width:36px; height:36px; }
-  .remem{ display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.6em; }
-  .remem .read-s{ margin-top:0; }
+  /* client: what they remember runs on after its label, as Carries sits beside its item */
+  .remem{ font-size:clamp(13.5px, calc(var(--bu) * 1.4), 20px); line-height:1.28; }
+  .remem > .lab{ margin-right:.45em; }
+  .remem .read-s{ display:inline; margin-top:0; }
+  .carries > .lab{ grid-column:auto; }
+  .traits{ gap:calc(var(--bh) * 1.4) calc(var(--bu) * 1); margin-top:calc(var(--bh) * .8); }
   .bp{ height:calc(var(--bh) * 22); }
   .bp .close{ inset:0 8% 42%; }
   .watch-act{ --tok:24px; }

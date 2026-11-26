@@ -160,6 +160,13 @@ comment.
   chosen. Arrows, Home, End and Tab move within it; Escape closes and returns focus. The watch
   picker ("Choose who") lists all five crew with their status: those already on watch are
   disabled, and the wounded can be picked only for Tend.
+- **Readings.** The picker's placard holding words to read and nothing to choose
+  (`client/src/book/Reading.tsx`): 30em wide, its words at the book's short reading size, focus
+  inside, scrolling within itself only when taller than the screen, and open while a threshold is
+  told. Long reading never scrolls in a page; it opens from a chip with the cue *Read*: *What the
+  crew know* (with an italic count line) on the Challenge spread, each *Gift*, *Wound* and the
+  *Scars* by name and the item's description on a crew spread, *What the crew said* and *Turned
+  face-up* on the told spread.
 - **Watch-job action** (anything that spends a watch job: Learn more, each camp job). A double
   frame, umber outside and ochre inside, a dashed stitched border, terracotta lozenges in the
   corners, and the lantern cut-out hanging off its left edge. Title in SC, cost in italic:

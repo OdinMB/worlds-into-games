@@ -1,0 +1,56 @@
+// A member's marks as their crew page shows them: each gift (a trait) and the wound on a chip of
+// its own, with its name, and the scars tended wounds left, one chip for a lone scar and one for
+// all of them once there are two, so the page holds them however many the road gives. Each
+// chip's reading holds its entries in full: a gift's or scar's gift and cost, a wound's cost.
+
+import type { Member, Trait } from '../api/types'
+
+export interface Entry {
+  kind: 'Gift' | 'Wound' | 'Scar'
+  name: string
+  /** The gift, or what the wound costs. */
+  line: string
+  /** A gift's or a scar's cost. */
+  cost?: string
+}
+
+export interface Mark {
+  id: string
+  kind: Entry['kind'] | 'Scars'
+  /** The name on the chip: the first scar's, where the chip holds several. */
+  name: string
+  /** How many more scars the chip holds beyond the one it names. */
+  more: number
+  entries: Entry[]
+}
+
+function entry(kind: 'Gift' | 'Scar', trait: Trait): Entry {
+  return { kind, name: trait.name, line: trait.gift, cost: trait.cost }
+}
+
+function single(id: string, only: Entry): Mark {
+  return { id, kind: only.kind, name: only.name, more: 0, entries: [only] }
+}
+
+/** The member's gifts, then their wound, then their scars; a member the run no longer has shows
+ * only the gifts the catalogue gives them. */
+export function marks(traits: Trait[], member: Member | undefined): Mark[] {
+  const gifts = traits.map((trait) => single(trait.id, entry('Gift', trait)))
+  const wounds = (member?.wounds ?? []).map((wound) =>
+    single(wound.id, { kind: 'Wound', name: wound.name, line: wound.cost }),
+  )
+  const scars = (member?.scars ?? []).map((scar) => single(scar.id, entry('Scar', scar)))
+  const scarred: Mark[] =
+    scars.length < 2
+      ? scars
+      : [
+          {
+            id: 'scars',
+            kind: 'Scars',
+            name: scars[0].name,
+            more: scars.length - 1,
+            entries: scars.flatMap((scar) => scar.entries),
+          },
+        ]
+  return [...gifts, ...wounds, ...scarred]
+}

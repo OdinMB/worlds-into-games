@@ -1,6 +1,7 @@
 // What the player presses, each looking its part (the style kit's "Components"): the pinned
-// chip for anything they can change, the adorned watch-job action, Set out, and the plain ticket
-// for ordinary moves. A control that waits on the server is aria-disabled and opens nothing.
+// chip for anything they can change or read in full, the adorned watch-job action, Set out, and
+// the plain ticket for ordinary moves. A control that waits on the server is aria-disabled and
+// opens nothing.
 
 import type { MouseEvent, ReactNode } from 'react'
 
@@ -56,6 +57,28 @@ export function Pick({ cue, label, className = '', rot = 0, before, children, on
       {before}
       {chip}
     </button>
+  )
+}
+
+/** A chip that opens a reading (book/Reading.tsx) where a page has more words than room: its
+ * title, and an italic line on what the reading holds. It changes nothing, so it opens even while
+ * the server answers or a threshold is told. */
+export function ReadingChip({
+  title,
+  line,
+  rot,
+  onOpen,
+}: {
+  title: string
+  line: string
+  rot?: number
+  onOpen: (anchor: HTMLElement) => void
+}) {
+  return (
+    <Pick cue="Read" label={`${title}, ${line}`} className="read-pick" rot={rot} onOpen={onOpen}>
+      <span className="rp-t">{title}</span>
+      <span className="rp-c">{line}</span>
+    </Pick>
   )
 }
 

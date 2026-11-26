@@ -1,11 +1,11 @@
 // The picker: a pasted sand placard that opens on the chip or action that asked for it, lists
 // its options (a picture or a diamond each, the chosen one marked, the disabled ones faded), and
-// moves by keyboard as the prototype's does. Escape or a click outside closes it.
+// moves by keyboard as the prototype's does. Its placement and closing are the popover's.
 
-import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
+import type { KeyboardEvent, ReactNode } from 'react'
 
-import { nextFocus, placePicker } from './picker'
+import { nextFocus } from './picker'
+import { Popover } from './Popover'
 
 export interface PickerOption {
   key: string
@@ -26,71 +26,21 @@ interface PickerProps {
   onClose: (refocus: boolean) => void
 }
 
+/** Focus starts on the chosen option, else the first. */
+const FOCUS = ['.opt[aria-pressed="true"]', '.opt'] as const
+
+function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+  const buttons = [...event.currentTarget.querySelectorAll<HTMLElement>('.opt')]
+  const index = buttons.findIndex((button) => button === document.activeElement)
+  const next = nextFocus(index, buttons.length, event.key, event.shiftKey)
+  if (next === null) return
+  event.preventDefault()
+  buttons[next]?.focus()
+}
+
 export function Picker({ anchor, title, options, onChoose, onClose }: PickerProps) {
-  const ref = useRef<HTMLDivElement>(null)
-
-  // Placed below, above or beside the anchor, and again whenever the viewport changes (phones
-  // resize as the address bar moves).
-  useLayoutEffect(() => {
-    const element = ref.current
-    if (element === null) return
-    const place = () => {
-      const at = placePicker(
-        anchor.getBoundingClientRect(),
-        { width: element.offsetWidth, height: element.offsetHeight },
-        { width: window.innerWidth, height: window.innerHeight },
-      )
-      element.style.left = `${at.left}px`
-      element.style.top = `${at.top}px`
-    }
-    place()
-    window.addEventListener('resize', place)
-    return () => window.removeEventListener('resize', place)
-  }, [anchor, options])
-
-  // Focus starts on the chosen option, else the first.
-  useLayoutEffect(() => {
-    const element = ref.current
-    const first =
-      element?.querySelector<HTMLElement>('.opt[aria-pressed="true"]') ??
-      element?.querySelector<HTMLElement>('.opt')
-    first?.focus({ preventScroll: true })
-  }, [])
-
-  useEffect(() => {
-    const outside = (event: PointerEvent) => {
-      const target = event.target
-      if (!(target instanceof Node)) return
-      if (ref.current?.contains(target) || anchor.contains(target)) return
-      onClose(false)
-    }
-    document.addEventListener('pointerdown', outside)
-    return () => document.removeEventListener('pointerdown', outside)
-  }, [anchor, onClose])
-
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      onClose(true)
-      return
-    }
-    const buttons = [...(ref.current?.querySelectorAll<HTMLElement>('.opt') ?? [])]
-    const index = buttons.findIndex((button) => button === document.activeElement)
-    const next = nextFocus(index, buttons.length, event.key, event.shiftKey)
-    if (next === null) return
-    event.preventDefault()
-    buttons[next]?.focus()
-  }
-
-  return createPortal(
-    <div
-      ref={ref}
-      className="picker"
-      role="dialog"
-      aria-modal="false"
-      aria-label={title}
-      onKeyDown={onKeyDown}
-    >
+  return (
+    <Popover anchor={anchor} label={title} focus={FOCUS} onClose={onClose} onKeyDown={onKeyDown}>
       <div className="pp">
         <div className="pk-h">
           <span className="lab">{title}</span>
@@ -126,7 +76,6 @@ export function Picker({ anchor, title, options, onChoose, onClose }: PickerProp
           ))}
         </ul>
       </div>
-    </div>,
-    document.body,
+    </Popover>
   )
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Job } from '../api/types'
 import { member, runView, tonight } from '../testing/fixtures'
-import { campStatus, campTitle, crewStatus, forwardStatus, ordinal, shapeOf } from './names'
+import { campStatus, campTitle, counted, crewStatus, forwardStatus, ordinal, shapeOf } from './names'
 
 const watch = (who: string): Job => ({
   kind: 'scout',
@@ -18,6 +18,12 @@ describe('the book’s words', () => {
     expect(ordinal(8)).toBe('Eighth')
     expect(ordinal(20)).toBe('Twentieth')
     expect(ordinal(21)).toBe('21th')
+  })
+
+  it('counts things in figures, one in the singular, and none as nothing to say', () => {
+    expect(counted(1, 'clue', 'clues')).toBe('1 clue')
+    expect(counted(3, 'part face-up', 'parts face-up')).toBe('3 parts face-up')
+    expect(counted(0, 'clue', 'clues')).toBeNull()
   })
 
   it('names the camp after the well the caravan reaches, counted from one', () => {

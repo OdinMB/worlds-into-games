@@ -1,12 +1,13 @@
 // The Challenge spread before a threshold. Left: the challenge on its stage under the arch, its
-// opening and what is at stake, then what the crew know of it (signs, the threshold's conditions,
-// rumours, clues heard, parts turned face-up), and Learn more, the Scout's watch job. Right: the
-// three slots of who steps forward (who, stance, item), the rite, the two customs, and Set out.
+// opening, the chip that opens what the crew know of it (what is at stake, signs, the threshold's
+// conditions, rumours, clues heard, parts turned face-up) in a reading popover, and Learn more,
+// the Scout's watch job. Right: the three slots of who steps forward (who, stance, item), the
+// rite, the two customs, and Set out.
 
-import type { Member } from '../api/types'
+import type { Member, ThresholdView } from '../api/types'
 import { challengeArt, crewArt } from '../art'
 import { Page } from '../book/Book'
-import { Pick, SetOut, WatchAction } from '../book/controls'
+import { Pick, ReadingChip, SetOut, WatchAction } from '../book/controls'
 import { forwardStatus, names, shapeOf, type Names } from '../book/names'
 import { Cartouche, Cut, FigBox, ItemPic, Placard, Stage } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
@@ -28,6 +29,51 @@ import {
   type ForwardSlot,
   type ItemChoice,
 } from './loadout'
+import { knownCount } from './known'
+
+const KNOWN = 'What the crew know'
+
+/** What the crew know of the threshold ahead, read in its popover: the stakes, its signs, the
+ * hour and weather it is crossed in, rumours heard, clues remembered, parts turned face-up. */
+function Known({ threshold, named }: { threshold: ThresholdView; named: Names }) {
+  const { challenge } = threshold
+  return (
+    <>
+      <div className="pk-h">
+        <span className="lab">{KNOWN}</span>
+      </div>
+      <ul className="known">
+        <li>
+          <em>{challenge.stakes}</em>
+        </li>
+        {challenge.signs.map((sign) => (
+          <li key={sign}>{sign}</li>
+        ))}
+        {threshold.conditions.map((condition) => (
+          <li key={condition.id}>
+            <span className="lab">{condition.name}:</span> {condition.description}
+          </li>
+        ))}
+        {threshold.rumours.map((rumour) => (
+          <li key={rumour}>
+            <span className="lab">Rumour:</span> <em>{rumour}</em>
+          </li>
+        ))}
+        {threshold.clues.map((clue) => (
+          <li key={clue.wording}>
+            <span className="lab">{named.crew(clue.member)} remembers:</span>{' '}
+            <em>“{clue.wording}”</em>
+          </li>
+        ))}
+        {threshold.face_up.map((part) => (
+          <li key={part.slot}>
+            <span className="lab">{part.label}:</span> {part.facts}
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
 
 export function ChallengeLeft({ data, actions, folio }: PageArgs) {
   const { run, catalogue, busy } = data
@@ -52,44 +98,18 @@ export function ChallengeLeft({ data, actions, folio }: PageArgs) {
       <Stage className="s-ch" mid>
         {plate && <Cut src={plate} className="tree cx" />}
       </Stage>
-      <div className="fit ch-read">
-        <Placard className="ch-open">
-          <p className="read dc">{challenge.opening}</p>
-        </Placard>
-        <Placard className="ch-known">
-          <div className="lab">What the crew know</div>
-          <ul className="known read-s">
-            <li>
-              <em>{challenge.stakes}</em>
-            </li>
-            {challenge.signs.map((sign) => (
-              <li key={sign}>{sign}</li>
-            ))}
-            {threshold.conditions.map((condition) => (
-              <li key={condition.id}>
-                <span className="lab">{condition.name}:</span> {condition.description}
-              </li>
-            ))}
-            {threshold.rumours.map((rumour) => (
-              <li key={rumour}>
-                <span className="lab">Rumour:</span> <em>{rumour}</em>
-              </li>
-            ))}
-            {threshold.clues.map((clue) => (
-              <li key={clue.wording}>
-                <span className="lab">{named.crew(clue.member)} remembers:</span>{' '}
-                <em>“{clue.wording}”</em>
-              </li>
-            ))}
-            {threshold.face_up.map((part) => (
-              <li key={part.slot}>
-                <span className="lab">{part.label}:</span> {part.facts}
-              </li>
-            ))}
-          </ul>
-        </Placard>
-      </div>
+      <Placard className="ch-open">
+        <p className="read dc">{challenge.opening}</p>
+      </Placard>
       <div className="act-row">
+        <ReadingChip
+          title={KNOWN}
+          line={knownCount(threshold)}
+          rot={0.9}
+          onOpen={(anchor) =>
+            toggle(anchor, { label: KNOWN, body: <Known threshold={threshold} named={named} /> })
+          }
+        />
         <WatchAction
           title="Learn more"
           cost={`spends a watch job · ${run.night.jobs_left} left tonight`}

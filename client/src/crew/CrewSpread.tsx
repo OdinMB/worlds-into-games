@@ -1,20 +1,22 @@
 // A crew member's spread, reached from the camp line. Left: the member centre stage under the
-// arch, their name, old trade and standing. Right: each trait (Gift and Cost), each wound and
-// scar, what they carry (the Exchange chip: a spare, another walker's item, or putting it down)
-// and what they remember. The other walking members wait in the stage wings, two to a page; a
-// click turns to them.
+// arch, their name, old trade and standing. Right: their marks (each gift, the wound, the scars;
+// crew/marks.ts) as chips with their names, which open their Gift and Cost in a reading popover;
+// what they carry (the Exchange chip: a spare, another walker's item, or putting it down) with
+// the start of its description on a chip that reads the rest; and what they remember. The other
+// walking members wait in the stage wings, two to a page; a click turns to them.
 
-import type { Member, Trait } from '../api/types'
+import type { Member } from '../api/types'
 import { crewArt } from '../art'
 import { Page, type Side } from '../book/Book'
 import { Pick } from '../book/controls'
 import { crewStatus, names, type Names } from '../book/names'
-import { Cartouche, Cut, ItemPic, Placard, Pool, Stage } from '../book/paper'
+import { Cartouche, Cut, ItemPic, Pool, Stage } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
 import { toHash } from '../book/route'
 import { reading, type PageArgs } from '../book/spread'
 import { usePicker } from '../book/usePicker'
 import { exchangeOptions, walking } from '../camp/night'
+import { marks, type Mark } from './marks'
 
 /** The members waiting offstage on one side: the first two others on the left, the rest on the
  * right. */
@@ -87,19 +89,33 @@ export function CrewLeft({ data, folio, id }: PageArgs & { id: string }) {
 
 const TRAIT_ROT = [-0.8, 0.6, -0.5, 0.7]
 
-/** A trait, or the scar a tended wound left: its gift and its cost. */
-function TraitCard({ kind, trait, rot }: { kind: 'Gift' | 'Scar'; trait: Trait; rot: number }) {
+/** One entry of a reading on this page: what it is and its name, then its words, then any cost
+ * under a dashed rule (a gift's or scar's; a wound's cost is its words). */
+function EntryReading({ kind, name, line, cost }: { kind: string; name: string; line: string; cost?: string }) {
   return (
-    <Placard className="gift" rot={rot}>
+    <div className="mark-read">
       <div className="head">
         <span className="lab terra">{kind}</span>
-        <h3 className="trait">{trait.name}</h3>
+        <h3 className="trait">{name}</h3>
       </div>
-      <p className="read-s line">{trait.gift}</p>
-      <p className="read-s cost">
-        <span className="lab">Cost</span>&ensp;<i>{trait.cost}</i>
-      </p>
-    </Placard>
+      <p className="line">{line}</p>
+      {cost !== undefined && (
+        <p className="cost">
+          <span className="lab">Cost</span>&ensp;<i>{cost}</i>
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** The reading a mark's chip opens: every entry it holds. */
+function MarkReading({ mark }: { mark: Mark }) {
+  return (
+    <>
+      {mark.entries.map((entry, i) => (
+        <EntryReading key={i} {...entry} />
+      ))}
+    </>
   )
 }
 
@@ -108,7 +124,7 @@ export function CrewRight({ data, actions, folio, id }: PageArgs & { id: string 
   const named = names(catalogue)
   const { toggle, picker } = usePicker()
   const { member, others } = onStage(data, id)
-  const traits = named.member(id)?.traits ?? []
+  const marked = marks(named.member(id)?.traits ?? [], member)
   const holding = member?.item ?? null
   const item = holding === null ? undefined : catalogue.items.find((i) => i.id === holding)
   const choices = exchangeOptions(run, id)
@@ -156,24 +172,26 @@ export function CrewRight({ data, actions, folio, id }: PageArgs & { id: string 
       problems={data.problems}
       wings={<Wings others={others} side="r" named={named} />}
     >
-      <div className="fit traits">
-        {traits.map((trait, i) => (
-          <TraitCard key={trait.id} kind="Gift" trait={trait} rot={TRAIT_ROT[i % TRAIT_ROT.length]} />
-        ))}
-        {member?.wounds.map((wound) => (
-          <Placard key={wound.id} className="wound" backed>
-            <div className="head">
-              <span className="lab terra">Wound</span>
-              <h3 className="trait">{wound.name}</h3>
-            </div>
-            <p className="read-s" style={{ marginTop: '.2em' }}>
-              {wound.cost}
-            </p>
-          </Placard>
-        ))}
-        {member?.scars.map((scar) => (
-          <TraitCard key={scar.id} kind="Scar" trait={scar} rot={0.5} />
-        ))}
+      <div className="traits">
+        {marked.map((mark, i) => {
+          const more = mark.more > 0 ? `and ${mark.more} more` : null
+          const name = more === null ? mark.name : `${mark.name} ${more}`
+          return (
+            <Pick
+              key={mark.id}
+              cue="Read"
+              label={`${mark.kind}, ${name}`}
+              className={`mark mark-${mark.kind.toLowerCase()}`}
+              rot={TRAIT_ROT[i % TRAIT_ROT.length]}
+              onOpen={(anchor) =>
+                toggle(anchor, { label: `${mark.kind}: ${name}`, body: <MarkReading mark={mark} /> })
+              }
+            >
+              <span className="lab terra">{mark.kind}</span> <span className="tn">{mark.name}</span>
+              {more && <i className="more">{more}</i>}
+            </Pick>
+          )
+        })}
       </div>
       <div className="carries">
         <span className="lab">Carries</span>
@@ -192,7 +210,24 @@ export function CrewRight({ data, actions, folio, id }: PageArgs & { id: string 
             <span className="in">{named.item(holding)}</span>
           )}
         </Pick>
-        {item?.description ? <p className="read-s idesc">{item.description}</p> : <span />}
+        {holding !== null && item?.description ? (
+          <Pick
+            cue="Read"
+            label={named.item(holding)}
+            className="idesc"
+            rot={0.6}
+            onOpen={(anchor) =>
+              toggle(anchor, {
+                label: named.item(holding),
+                body: <EntryReading kind="Carries" name={named.item(holding)} line={item.description} />,
+              })
+            }
+          >
+            <span className="id-t">{item.description}</span>
+          </Pick>
+        ) : (
+          <span />
+        )}
       </div>
       <div className="remem">
         <span className="lab">Remembers</span>

@@ -66,6 +66,12 @@ export function ordinal(n: number): string {
   return ORDINALS[n - 1] ?? `${n}th`
 }
 
+/** How many of a thing, in figures as the book counts ("1 clue", "3 parts"), or null for none. */
+export function counted(n: number, one: string, many: string): string | null {
+  if (n === 0) return null
+  return `${n} ${n === 1 ? one : many}`
+}
+
 /** The camp's name: the well the caravan camps at tonight, counted along the road. */
 export function campTitle(run: RunView): string {
   return `The ${ordinal(run.position + 1)} Well`
