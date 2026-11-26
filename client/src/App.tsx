@@ -4,7 +4,7 @@
 // step, and the road going on, setting out again after an untold threshold, and a run begun open
 // Camp. The crew pick and the run end stand outside the run's tabs and ignore the hash.
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { isBook, useRun, type BookActions } from './api/useRun'
 import { Book } from './book/Book'
@@ -12,6 +12,7 @@ import { PageTurn } from './book/PageTurn'
 import {
   CAMP,
   direction,
+  drawn,
   FIRST_STEP,
   isEpisode,
   parseHash,
@@ -38,9 +39,17 @@ function App() {
   const [lastStep, setLastStep] = useState<EpisodeRoute>(FIRST_STEP)
   const book = data !== null && isBook(data) ? data : null
   const { route, navigate } = useRoute((asked) =>
-    book === null ? null : resolve(asked, book.run, book.playback, lastStep),
+    book === null ? null : resolve(asked, book.run, lastStep),
   )
   if (route !== null && isEpisode(route) && toHash(route) !== toHash(lastStep)) setLastStep(route)
+
+  // A retold telling begins again from its first step: a reader on a step page is turned back.
+  const restarts = book?.playback.restarts ?? 0
+  const seenRestarts = useRef(restarts)
+  useEffect(() => {
+    if (restarts > seenRestarts.current && route !== null && isEpisode(route)) navigate(FIRST_STEP)
+    seenRestarts.current = restarts
+  }, [restarts, route, navigate])
 
   const moves: BookActions = {
     ...actions,
@@ -89,12 +98,13 @@ function App() {
   }
 
   const telling = book.run.phase === 'telling'
+  const shown = drawn(route, book.playback)
   return (
     <Book
-      tabs={<Tabs open={tabOf(route)} challenge={telling ? toHash(lastStep) : '#challenge'} />}
+      tabs={<Tabs open={tabOf(shown)} challenge={telling ? toHash(lastStep) : '#challenge'} />}
     >
       <PageTurn
-        frameKey={toHash(route)}
+        frameKey={toHash(shown)}
         value={book}
         forward={(from, to) => direction(routeOf(from.key), routeOf(to.key), to.value.run) > 0}
         render={(frame) => spreadPages(routeOf(frame.key), frame.value, moves)}

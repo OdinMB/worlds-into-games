@@ -72,9 +72,15 @@ export function historySpreads(run: RunView): number {
   return Math.max(1, Math.ceil(run.history.length / 2))
 }
 
-/** An episode route as far as the telling has come: a step not yet told opens the last there
- * is (step 1 while waiting), the told page the last step until the telling is told or untold. */
-function inEpisode(route: EpisodeRoute, playback: Playback): EpisodeRoute {
+/**
+ * The spread drawn for a route, as far as the telling has come: a step not yet told draws the
+ * last there is (step 1 while waiting), the told page the last step until the telling is told or
+ * untold. Only the drawing waits; the route, and so the URL, keeps the reader's place, and the
+ * book turns to it once it arrives (after a reload's replay, or a step whose title is still
+ * streaming when Read on is pressed).
+ */
+export function drawn(route: Route, playback: Playback): Route {
+  if (!isEpisode(route)) return route
   const last: EpisodeRoute = { kind: 'step', n: Math.max(1, playback.steps.length) }
   if (route.kind === 'told') {
     return playback.status === 'told' || playback.status === 'untold' ? route : last
@@ -85,23 +91,23 @@ function inEpisode(route: EpisodeRoute, playback: Playback): EpisodeRoute {
 /**
  * The spread a route may open for this run. With no telling, a step or the told page opens Camp;
  * during one, Challenge (and a hash the book does not know) opens the step the reader last
- * opened, `lastStep`. A member not walking opens Camp, and a History page past the oldest opens
- * the oldest. A hash the book does not know opens Camp at a night.
+ * opened, `lastStep`. An episode route is kept as asked; `drawn` says what shows of it yet. A
+ * member not walking opens Camp, and a History page past the oldest opens the oldest. A hash the
+ * book does not know opens Camp at a night.
  */
 export function resolve(
   asked: Route | null,
   run: RunView,
-  playback: Playback,
   lastStep: EpisodeRoute,
 ): Route {
   const telling = run.phase === 'telling'
-  if (asked === null) return telling ? inEpisode(lastStep, playback) : CAMP
+  if (asked === null) return telling ? lastStep : CAMP
   switch (asked.kind) {
     case 'step':
     case 'told':
-      return telling ? inEpisode(asked, playback) : CAMP
+      return telling ? asked : CAMP
     case 'challenge':
-      return telling ? inEpisode(lastStep, playback) : asked
+      return telling ? lastStep : asked
     case 'crew':
       return walking(run).includes(asked.id) ? asked : CAMP
     case 'history':

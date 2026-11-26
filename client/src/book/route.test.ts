@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest'
 import type { RunView, TellingEvent } from '../api/types'
 import { initialPlayback } from '../episode/playback'
 import { entry, member, played, runView, step, stepEnd } from '../testing/fixtures'
-import { folio, parseHash, rank, resolve, tabOf, toHash, type EpisodeRoute, type Route } from './route'
+import {
+  drawn,
+  folio,
+  parseHash, rank, resolve, tabOf, toHash, type EpisodeRoute, type Route } from './route'
 
 const crew = [member('halima'), member('musa'), member('nour', null, 'lost'), member('selma')]
 const night = runView(crew)
@@ -46,64 +49,80 @@ describe('routes', () => {
 
 describe('resolve', () => {
   it('opens Camp for a step or the told page while no threshold is told', () => {
-    expect(resolve({ kind: 'step', n: 2 }, night, initialPlayback, firstStep)).toEqual({
+    expect(resolve({ kind: 'step', n: 2 }, night, firstStep)).toEqual({
       kind: 'camp',
     })
-    expect(resolve({ kind: 'told' }, night, initialPlayback, firstStep)).toEqual({ kind: 'camp' })
+    expect(resolve({ kind: 'told' }, night, firstStep)).toEqual({ kind: 'camp' })
   })
 
-  it('opens the last step told for a step beyond them, step 1 while waiting', () => {
-    expect(resolve({ kind: 'step', n: 3 }, telling, initialPlayback, firstStep)).toEqual(firstStep)
+  it('keeps a step or the told page the telling has not reached yet, so the URL keeps the place', () => {
+    // A reload replays the telling from empty, and Read on may name a step whose title is
+    // still streaming: the asked route stands, and only what is drawn waits (`drawn`).
+    expect(resolve({ kind: 'step', n: 3 }, telling, firstStep)).toEqual({
+      kind: 'step',
+      n: 3,
+    })
+    expect(resolve({ kind: 'told' }, telling, firstStep)).toEqual({ kind: 'told' })
+  })
+})
+
+describe('drawn', () => {
+  it('draws the last step told for a step beyond them, step 1 while waiting', () => {
+    expect(drawn({ kind: 'step', n: 3 }, initialPlayback)).toEqual(firstStep)
     const two = played([step(1), stepEnd(1), step(2)])
-    expect(resolve({ kind: 'step', n: 3 }, telling, two, firstStep)).toEqual({ kind: 'step', n: 2 })
-    expect(resolve({ kind: 'step', n: 2 }, telling, two, firstStep)).toEqual({ kind: 'step', n: 2 })
+    expect(drawn({ kind: 'step', n: 3 }, two)).toEqual({ kind: 'step', n: 2 })
+    expect(drawn({ kind: 'step', n: 2 }, two)).toEqual({ kind: 'step', n: 2 })
     const retold = played([step(1), stepEnd(1), step(2), { name: 'retold', data: {} }])
-    expect(resolve({ kind: 'step', n: 2 }, telling, retold, firstStep)).toEqual(firstStep)
+    expect(drawn({ kind: 'step', n: 2 }, retold)).toEqual(firstStep)
   })
 
-  it('opens the last step for the told page until the telling is told or untold', () => {
+  it('draws the last step for the told page until the telling is told or untold', () => {
     const two = played([step(1), stepEnd(1), step(2)])
-    expect(resolve({ kind: 'told' }, telling, two, firstStep)).toEqual({ kind: 'step', n: 2 })
+    expect(drawn({ kind: 'told' }, two)).toEqual({ kind: 'step', n: 2 })
     const done = played([step(1), stepEnd(1), told])
-    expect(resolve({ kind: 'told' }, telling, done, firstStep)).toEqual({ kind: 'told' })
+    expect(drawn({ kind: 'told' }, done)).toEqual({ kind: 'told' })
     const untold = played([{ name: 'untold', data: { failure: 'refusal', run: night } }])
-    expect(resolve({ kind: 'told' }, telling, untold, firstStep)).toEqual({ kind: 'told' })
+    expect(drawn({ kind: 'told' }, untold)).toEqual({ kind: 'told' })
   })
+
+  it('draws any other spread as it is', () => {
+    expect(drawn({ kind: 'camp' }, initialPlayback)).toEqual({ kind: 'camp' })
+  })
+})
+
+describe('resolve, beyond the episode', () => {
 
   it('opens Camp for a member who stayed behind or is not in the crew', () => {
-    expect(resolve({ kind: 'crew', id: 'musa' }, night, initialPlayback, firstStep)).toEqual({
+    expect(resolve({ kind: 'crew', id: 'musa' }, night, firstStep)).toEqual({
       kind: 'crew',
       id: 'musa',
     })
     for (const id of ['nour', 'nobody']) {
-      expect(resolve({ kind: 'crew', id }, night, initialPlayback, firstStep)).toEqual({
+      expect(resolve({ kind: 'crew', id }, night, firstStep)).toEqual({
         kind: 'camp',
       })
     }
   })
 
   it('opens Camp for an unknown hash at a night, and the reader’s step during a telling', () => {
-    expect(resolve(null, night, initialPlayback, firstStep)).toEqual({ kind: 'camp' })
-    const three = played([step(1), stepEnd(1), step(2), stepEnd(2), step(3)])
+    expect(resolve(null, night, firstStep)).toEqual({ kind: 'camp' })
     const second: EpisodeRoute = { kind: 'step', n: 2 }
-    expect(resolve(null, telling, three, second)).toEqual(second)
-    expect(resolve({ kind: 'challenge' }, telling, three, second)).toEqual(second)
-    expect(resolve({ kind: 'challenge' }, night, three, second)).toEqual({ kind: 'challenge' })
-    // The reader's step is resolved too: a step not yet told opens the last there is.
-    expect(resolve(null, telling, initialPlayback, second)).toEqual(firstStep)
+    expect(resolve(null, telling, second)).toEqual(second)
+    expect(resolve({ kind: 'challenge' }, telling, second)).toEqual(second)
+    expect(resolve({ kind: 'challenge' }, night, second)).toEqual({ kind: 'challenge' })
   })
 
   it('opens the oldest History spread for a page past it', () => {
     const three = runView(crew, { history: [entry(0), entry(1), entry(2)] })
-    expect(resolve({ kind: 'history', page: 2 }, three, initialPlayback, firstStep)).toEqual({
+    expect(resolve({ kind: 'history', page: 2 }, three, firstStep)).toEqual({
       kind: 'history',
       page: 2,
     })
-    expect(resolve({ kind: 'history', page: 5 }, three, initialPlayback, firstStep)).toEqual({
+    expect(resolve({ kind: 'history', page: 5 }, three, firstStep)).toEqual({
       kind: 'history',
       page: 2,
     })
-    expect(resolve({ kind: 'history', page: 2 }, night, initialPlayback, firstStep)).toEqual({
+    expect(resolve({ kind: 'history', page: 2 }, night, firstStep)).toEqual({
       kind: 'history',
       page: 1,
     })
