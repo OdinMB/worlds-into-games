@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 type: feature
 complexity: complex
 ---
@@ -12,6 +12,9 @@ The look is the style kit's (`.claude/skills/narrative-rogue-style/`); ADR-0024 
 classes live in `client/src/book/book.css`, and components carry them. `ashoka-engineering` is not
 loaded in these sessions, so the header follows the repository's own plans (no decision stubs);
 each decision is in the Approach with its alternatives and reason.
+
+Approved by Odin on 2026-11-27 ("Approve and build"), with the spend cap at $0.10 and every
+behaviour choice above as written, and his word to push `main` when the milestone is done.
 
 Reviewed on 2026-11-27 by three reviewers (simplicity, architecture, a cold correctness read);
 their findings are folded in: the book's data becomes an open-or-ended pair instead of letting an
