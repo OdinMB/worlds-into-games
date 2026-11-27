@@ -6,7 +6,7 @@
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
-import { placePicker } from './picker'
+import { placePicker } from './pickerLayout'
 
 interface PopoverProps {
   anchor: HTMLElement

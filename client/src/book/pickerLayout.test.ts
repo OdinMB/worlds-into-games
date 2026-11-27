@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { nextFocus, placePicker } from './picker'
+import { nextFocus, placePicker } from './pickerLayout'
 
 const viewport = { width: 844, height: 390 }
 const size = { width: 300, height: 160 }
