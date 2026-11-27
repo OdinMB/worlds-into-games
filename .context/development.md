@@ -54,26 +54,50 @@ calls and spend with the run's id.
 
 - Runs are kept as `server/runs/<run id>.json` (gitignored), one file each, replaced after every
   change; a run picks up where it was last saved, after a reload or a server restart. One run is
-  open at a time: a new one starts once the open one has ended. Delete `server/runs/` to start
-  fresh. Runs saved before milestone 2 (the night watch) no longer load: they are skipped with a
+  open at a time; *Begin a new run* on the History tab ends it first, after asking (`POST
+  /api/runs/{id}/end`, which ends it as `left`). Delete `server/runs/` to start fresh. Runs saved before milestone 2 (the night watch) no longer load: they are skipped with a
   warning, so delete them.
 - A telling runs on the server (`api/tellings.py`), so closing the tab does not stop it; the
   reopened page follows it from its first event (`GET /api/runs/{id}/telling`, server-sent
   events). Nothing is saved until it ends, so a restart mid-story leaves the run at its night.
 - Driving the API in-process (tests, a simulator): override the `get_content`, `get_store`,
-  `get_tellings` and `get_seed` dependencies in `api/runs.py`; `RunStore` takes any folder and
+  `get_tellings`, `get_seed` and `get_spend_cap` dependencies in `api/runs.py` (the app's
+  lifespan, which sets the cap, does not run in-process); `RunStore` takes any folder and
   creates it on the first save; `Tellings(store, content, partial(rehearsal, pause_s=0),
   retry_pauses=())` tells without waiting (`server/tests/test_api_runs.py` does exactly this).
 - The book's spreads are hash routes, as in the style kit's prototype: `#challenge`, `#camp`,
-  `#crew-<member id>`, `#step-1` to `#step-3`, `#told`, `#history` (the newest crossings) and
-  `#history-<n>` (older spreads). The run decides what a route may open (`client/src/book/route.ts`):
-  a route it cannot open yet opens the nearest one it can, and the URL is rewritten to match, so
-  the address always names the open spread. The crew pick and the run end have no route.
+  `#crew-<member id>`, `#step-1` to `#step-3`, `#told`, `#history` (the newest crossings),
+  `#history-<n>` (older spreads), `#past-<k>-step-<n>` and `#past-<k>-told` (re-reading the
+  `k`th crossing, from 1) and `#end` (the run end). The run decides what a route may open
+  (`client/src/book/route.ts`): a route it cannot open yet opens the nearest one it can, and the
+  URL is rewritten to match, so the address always names the open spread; once the run has ended,
+  only History, the re-readings and `#end` open. The crew pick has no route.
 - Check the book at a phone's size as well as a desktop's: in Chromium's device toolbar
   (DevTools, Ctrl+Shift+M), set 844x390, landscape, which is where the compact layout takes
   over; then 1440x900. No text may be under 13px, nothing may spill off its page, and no block
-  but a step's beats and the run end's road may scroll; long reading opens from a chip (the
-  style kit's "Readings").
+  but a step's beats may scroll; long reading opens from a chip (the style kit's "Readings").
+
+### A live run
+
+The first run on the live arbiter is the owner's, on his machine, since the key never reaches a
+session. With `ARBITER=live` and `OPENAI_API_KEY` in `server/.env` (the server reads only its
+process environment), start it through the dotenv runner, with the Windows quoting the bake-off's
+"Commands" below explain, then the client as usual, and play a road. One road of 8 thresholds
+should cost about one cent.
+
+```bash
+server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\uvicorn.exe' narrative_rogue.api.app:app --app-dir server/src
+```
+
+- **The cap.** `RUN_SPEND_CAP_USD` (default `0.10`, about eleven times that) is what one run may
+  spend: once its recorded spend reaches it, Set out answers 409 *This run has spent its
+  allowance.* A threshold already being told finishes, so a run overshoots by at most one
+  threshold's attempts. The cap counts reported dollars only; a call whose usage was not
+  reported adds none.
+- **The log.** Each threshold logs its calls and spend with the run's total so far; a run that
+  ends, however it ends, logs one line to read at the end:
+  `Run <id> ended (<arrived | too-few-walk | left>) after <n> threshold(s): <calls> call(s),
+  $<dollars>, <unreported> unreported`. Unreported calls make the dollars a lower bound.
 
 ### Adding or updating a dependency
 

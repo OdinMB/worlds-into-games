@@ -6,8 +6,9 @@ of a threshold not yet crossed, only the facts of a part turned face-up (by a Sc
 scout) and the wording of a clue a member told, never a variant's id or `why`, a face-down
 part's facts, a clue's id or which part it speaks to; no consequence list or `when`, no rumour's
 truth, no hook before its reveal, no wound card nobody holds. A crossed threshold's reveal names
-its rolled parts and hook by design. The catalogue carries what the player sees anyway: the
-crew, items, stances, rites and customs.
+its rolled parts and hook by design, and a crossed threshold can be read again whole
+(`past_view`), as it was told. The catalogue carries what the player sees anyway: the crew,
+items, stances, rites and customs.
 
 A consequence travels as what the crew `gained` (good) or `lost` (bad, or grave and marked so),
 in the story's words, never as a grade. Pieces travel by id; the client names them from the
@@ -25,6 +26,7 @@ from narrative_rogue.arbiter import (
     ShownPart,
     StepEnded,
     StepOpened,
+    parts_of,
 )
 from narrative_rogue.content.library import Content
 from narrative_rogue.content.models import (
@@ -50,11 +52,14 @@ from narrative_rogue.run.state import (
 from narrative_rogue.run.telling import Retold, UntoldKind
 
 __all__ = [
+    "AftermathView",
     "CatalogueView",
+    "PastView",
     "RunView",
     "ThresholdView",
     "catalogue_view",
     "part_event",
+    "past_view",
     "run_view",
     "told_event",
     "untold_event",
@@ -269,7 +274,7 @@ class HistoryView(_View):
 
 
 class EndView(_View):
-    reason: Literal["arrived", "too-few-walk"]
+    reason: Literal["arrived", "too-few-walk", "left"]
     at: int
 
 
@@ -500,17 +505,41 @@ class DebriefView(_View):
     line: str
 
 
-class ToldView(_View):
+class AftermathView(_View):
+    """What follows a crossed threshold's steps: its epilogue and picture, what the crew said,
+    and what it turned face-up."""
+
     epilogue: str
     picture: str
     debrief: tuple[DebriefView, ...]
     reveal: RevealView
+
+
+class ToldView(AftermathView):
+    """The aftermath of the threshold just told, with the run after it."""
+
     run: RunView
+
+
+class PartEventView(_View):
+    """A shown part of a past episode as its telling's event was: the event's name and data."""
+
+    name: Literal["step", "beat", "step-end"]
+    data: dict[str, Any]
 
 
 class UntoldView(_View):
     failure: UntoldKind
     run: RunView
+
+
+class PastView(_View):
+    """A crossed threshold read again: its challenge's fixed core, its episode's parts as they
+    were streamed, and its aftermath. All of it was already sent when the threshold was told."""
+
+    challenge: ChallengeView
+    parts: tuple[PartEventView, ...]
+    told: AftermathView
 
 
 Event = tuple[str, dict[str, Any]]
@@ -537,18 +566,46 @@ def _applied(applied: AppliedConsequence | None) -> ConsequenceView | None:
     return _consequence(applied.entry, applied.target) if applied else None
 
 
-def told_event(state: RunState, content: Content) -> Event:
-    """The aftermath and reveal of the threshold the run crossed last, with the run after it."""
-    record = state.history[-1]
+def aftermath_view(record: ThresholdRecord, state: RunState, content: Content) -> AftermathView:
+    """The aftermath and reveal of a crossed threshold of the run."""
     aftermath = record.episode.aftermath
-    view = ToldView(
+    return AftermathView(
         epilogue=aftermath.epilogue,
         picture=aftermath.picture,
         debrief=tuple(DebriefView(member=d.member, line=d.line) for d in aftermath.debrief),
         reveal=_reveal(record, state.road[record.index], content),
-        run=run_view(state, content, telling=False),
     )
+
+
+def told_event(state: RunState, content: Content) -> Event:
+    """The aftermath and reveal of the threshold the run crossed last, with the run after it."""
+    aftermath = aftermath_view(state.history[-1], state, content)
+    view = ToldView(**dict(aftermath), run=run_view(state, content, telling=False))
     return "told", _payload(view)
+
+
+def past_view(state: RunState, index: int, content: Content) -> PastView | None:
+    """The run's crossing at `index` in its history (from 0) read again, or None for an index
+    not crossed or a crossing whose challenge the content no longer has. Its parts are the
+    enforced episode's, with the consequences that stood rebuilt from the content; one the
+    content no longer has closes its step with none."""
+    if not 0 <= index < len(state.history):
+        return None
+    record = state.history[index]
+    challenge = content.challenges.get(record.challenge)
+    if challenge is None:
+        return None
+    stood = [
+        AppliedConsequence(turn=recorded.turn, entry=entry, target=recorded.target)
+        for recorded in record.consequences
+        if (entry := content.consequences.get(recorded.entry)) is not None
+    ]
+    parts = (part_event(part) for part in parts_of(record.episode, stood))
+    return PastView(
+        challenge=_challenge(challenge),
+        parts=tuple(PartEventView.model_validate({"name": n, "data": d}) for n, d in parts),
+        told=aftermath_view(record, state, content),
+    )
 
 
 def untold_event(state: RunState, content: Content, failure: UntoldKind) -> Event:

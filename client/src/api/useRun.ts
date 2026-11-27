@@ -1,6 +1,8 @@
 // The run as the client holds it, and what the player can do to it: the catalogue and the open
 // run, loaded once; a telling followed from its first event (after a reload too); each action
 // wrapped with the busy flag and the server's refusals; and the loadout form, kept per threshold.
+// The run the book shows is open (at a night, or telling) or ended, never one passed off as the
+// other.
 
 import { useEffect, useMemo, useState } from 'react'
 
@@ -10,19 +12,21 @@ import {
   askMember,
   assignJob,
   currentRun,
+  endRun,
   exchangeItem,
   followTelling,
   getCatalogue,
   getRun,
-  Refused,
   setOut,
   startRun,
+  wordsOf,
 } from './client'
 import type {
   Catalogue,
   JobRequest,
   NewRunRequest,
   Night,
+  RunEnd,
   RunView,
   SetOutRequest,
   ThresholdView,
@@ -43,16 +47,34 @@ export interface RunData {
   problems: string[]
 }
 
-/** A run the book is open on: at a night, or telling the threshold after it. */
-export type OpenRun = RunView & { next: ThresholdView; night: Night }
+/** A run still on the road: at a night, or telling the threshold after it. */
+export type OpenRun = RunView & { phase: 'night' | 'telling'; next: ThresholdView; night: Night }
 
-export interface BookData extends RunData {
-  run: OpenRun
+/** A run whose road is over. */
+export type EndedRun = RunView & { phase: 'ended'; end: RunEnd }
+
+export function isOpen(run: RunView): run is OpenRun {
+  return run.phase !== 'ended' && run.next !== null && run.night !== null
 }
 
+export function isEnded(run: RunView): run is EndedRun {
+  return run.phase === 'ended' && run.end !== null
+}
+
+/** What the book shows: an open run or an ended one. */
+export interface BookData extends RunData {
+  run: OpenRun | EndedRun
+}
+
+/** The book open on a run still on the road, as its Challenge, Camp, crew and live episode
+ * spreads read it. */
+export type OpenBook = BookData & { run: OpenRun }
+
+/** The book open on a run whose road is over. */
+export type EndedBook = BookData & { run: EndedRun }
+
 export function isBook(data: RunData): data is BookData {
-  const { run } = data
-  return run !== null && run.phase !== 'ended' && run.next !== null && run.night !== null
+  return data.run !== null && (isOpen(data.run) || isEnded(data.run))
 }
 
 /** Each resolves to whether the server took it. */
@@ -67,11 +89,9 @@ export interface BookActions {
   begin: (request: NewRunRequest) => Promise<boolean>
   /** After the run's end: the crew pick again. */
   beginAgain: () => void
-}
-
-function problemsOf(error: unknown): string[] {
-  if (error instanceof Refused) return error.problems
-  return [error instanceof Error ? error.message : String(error)]
+  /** Ends the open run on the server, then shows the crew pick; refused while a threshold is
+   * told. */
+  beginAnew: () => Promise<boolean>
 }
 
 type Loaded = { catalogue: Catalogue; run: RunView | null }
@@ -93,7 +113,7 @@ export function useRun(): { failure: string | null; data: RunData | null; action
   useEffect(() => {
     Promise.all([getCatalogue(), currentRun()])
       .then(([catalogue, run]) => setLoaded({ catalogue, run }))
-      .catch((error: unknown) => setFailure(problemsOf(error).join('; ')))
+      .catch((error: unknown) => setFailure(wordsOf(error).join('; ')))
   }, [])
 
   // A refusal stays on show until the book turns.
@@ -115,7 +135,7 @@ export function useRun(): { failure: string | null; data: RunData | null; action
       () => {
         getRun(following)
           .then((fresh) => showRun(fresh))
-          .catch((error: unknown) => setFailure(problemsOf(error).join('; ')))
+          .catch((error: unknown) => setFailure(wordsOf(error).join('; ')))
       },
     )
   }, [following])
@@ -126,14 +146,15 @@ export function useRun(): { failure: string | null; data: RunData | null; action
     setProblems(NO_PROBLEMS)
   }
 
-  async function act(action: () => Promise<RunView>): Promise<boolean> {
+  /** Takes an action on the server and shows the run it answers with (null: the crew pick). */
+  async function act(action: () => Promise<RunView | null>): Promise<boolean> {
     setBusy(true)
     setProblems(NO_PROBLEMS)
     try {
       showRun(await action())
       return true
     } catch (error) {
-      setProblems(problemsOf(error))
+      setProblems(wordsOf(error))
       return false
     } finally {
       setBusy(false)
@@ -163,9 +184,15 @@ export function useRun(): { failure: string | null; data: RunData | null; action
     exchange: (member, item) => act(() => exchangeItem(id, member, item)),
     setOut: (request) => act(() => setOut(id, request)),
     changeLoadout: (changed) => setLoadout({ threshold, form: changed }),
-    goOn: () => showRun(told.told?.run ?? told.untold?.run ?? run),
+    goOn: () => showRun(told.after ?? run),
     begin: (request) => act(() => startRun(request)),
     beginAgain: () => showRun(null),
+    // A run ended this way shows no run end: the player asked to leave it.
+    beginAnew: () =>
+      act(async () => {
+        await endRun(id)
+        return null
+      }),
   }
 
   return { failure, data, actions }

@@ -96,7 +96,8 @@ customs on one row each, long road hints on hover or focus.
   proscenium.
 - **Tabs on top**, tucked behind the pages at the top right: History (far), Challenge, Camp
   (ochre). The active tab is terracotta with sand text, raised and turned −1°. Crew pages belong
-  to Camp; after Set out, Challenge opens the encounter step.
+  to Camp; after Set out, Challenge opens the encounter step. Once the run has ended the road is
+  over: History and *The End*.
 - **Spreads:** Challenge (left: the challenge on its stage, what the crew know, Learn more;
   right: Stepping forward, three equal crew cards with one stance and one item each, Before the
   threshold, Customs, Set out), Encounter step (left: the step's beats, picture beside placard,
@@ -104,13 +105,15 @@ customs on one row each, long road hints on hover or focus.
   on), Camp (left: the camp vignette with the five crew in a line; right: lanterns, jobs, what
   is free tonight; the road across the foot of both pages), Crew (left: the member centre stage
   with name, epithet, status; right: Gift and Cost, Wound, Carries, Remembers), History (one
-  entry per threshold with Gained and Lost).
+  entry per threshold with Gained and Lost, each with *Read it again*), The End (left: *The City*
+  or *The Road Ends* on its cartouche, the end line, the crew as busts in camp-line order, each
+  with one fixed line, Set out again; right: The Road So Far, one line per crossed threshold).
 - **Stage wings crew switcher:** on a crew spread the other four members wait offstage, two per
   page, half hidden behind a tall terracotta curtain leg (with faint pleats) at the outer edge.
   Hover or focus brings one 2.2bu out, lights a pool under them and turns their name tag ochre;
   a click turns the page to them. The swags are tied up short on crew pages so the legs show.
 - **Folios** count up across spreads (14–15 challenge, 22–23 camp, 24+ crew); history comes
-  first.
+  first, a re-reading keeps its History spread's folios, and the run end comes last.
 
 ### Page turn
 
@@ -160,6 +163,9 @@ comment.
   chosen. Arrows, Home, End and Tab move within it; Escape closes and returns focus. The watch
   picker ("Choose who") lists all five crew with their status: those already on watch are
   disabled, and the wounded can be picked only for Tend.
+- **Confirming picker.** A step that cannot be undone asks first, in the same picker with a
+  title and two options, the safe one first and focused: *Begin a new run* on History's newest
+  spread opens *End this run?* with *Keep walking this road* and *End it and choose a new crew*.
 - **Readings.** The picker's placard holding words to read and nothing to choose
   (`client/src/book/Reading.tsx`): 30em wide, its words at the book's short reading size, focus
   inside, scrolling within itself only when taller than the screen, and open while a threshold is
@@ -197,6 +203,22 @@ comment.
   settlements a tent glyph, the camp a fire glyph with an ochre *You camp here* placard, the next
   threshold the arch ornament with its name, the fork two named placards with one-line hints,
   the city a silhouette with *its gates close at the new moon*.
+- **The wait before the first beat.** Step 1's spread before its first beat, held still. Left:
+  the challenge's name on its cartouche, its opening on a placard with the drop cap, the rite and
+  customs committed as small ochre ribbons, and *The crew step up…* (after a retold telling, *The
+  teller loses the thread, and begins again.* above it). Right: the challenge plate on its stage
+  with the members sent forward standing as cut-outs at the stage's lip, each on a pale caption
+  chip with name and stance. After a reload the loadout is gone, so the crew and ribbons are too.
+- **Re-reading.** A crossed threshold's episode in the live step and told spreads, told whole at
+  once, under the History tab with its History spread's folios; *Read on* as live, and *Back to
+  History* in place of *The road goes on*. While it loads, one plain placard: *The pages are
+  turning…*.
+- **The run end's roll and road.** The roll: each crew member as a small bust in camp-line order
+  beside one line, *<Name> walks in at the gates.*, *<Name> still walks.*, or in mid italic
+  *<Name> stayed behind at <threshold>.* (never a death). The road: one clickable chip per
+  crossing (pin, chevron, cue *Read it again*) with its ordinal in italic, its name in SC, and a
+  sage diamond per gain and a terracotta cross per loss, nothing written out; eight fit a compact
+  page.
 - **Lanterns = jobs left.** Under "Tonight's watch · 2 slots", one lit lantern with a warm glow
   for each free slot, then one grey unlit lantern for each slot used, then *1 left tonight*. No
   names here: who does what shows on the jobs.
@@ -313,6 +335,9 @@ files; the interface never invents game facts and never shows a grade.
 | The client's stylesheet, the prototype's CSS ported (ADR-0024) | `client/src/book/book.css` |
 | Deckled edges, generated once before the first render | `client/src/book/deckle.ts` |
 | Page turn: the component, and its numbers as pure functions | `client/src/book/PageTurn.tsx`, `client/src/book/turn.ts` |
+| The wait, and the step and told spreads (live and re-read) | `client/src/episode/EpisodeSpreads.tsx` |
+| Re-reading a crossed threshold; *Begin a new run* and its picker | `client/src/history/PastSpread.tsx`, `client/src/history/BeginAnew.tsx` |
+| The run end spread | `client/src/end/EndSpread.tsx` |
 | Product decisions behind the look | `concept/decisions.md` |
 
 ### Reference assets

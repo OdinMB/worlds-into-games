@@ -1,8 +1,12 @@
-// The book and the game's own moves through it. The run and what the player can do to it are
-// useRun's; the open spread is the URL's hash as the run resolves it (book/route.ts). The game
+// The crew pick, or the book and the game's own moves through it. The run and what the player
+// can do to it are useRun's; the open spread is the URL's hash as the run resolves it
+// (book/route.ts), the run end and the re-readings of crossed thresholds included. The game
 // turns the book itself only where the story moves on: a Set out the server took opens the first
-// step, and the road going on, setting out again after an untold threshold, and a run begun open
-// Camp. The crew pick and the run end stand outside the run's tabs and ignore the hash.
+// step; the road going on, setting out again after an untold threshold, and a run begun open
+// Camp; and the road going on from a run's last threshold opens its end. The crew pick stands
+// outside the book and ignores the hash. The step the reader last opened, and the turn back to
+// step 1 when the teller begins again, are the live telling's alone: a re-reading is its own
+// kind of route.
 
 import { useEffect, useRef, useState } from 'react'
 
@@ -13,6 +17,7 @@ import {
   CAMP,
   direction,
   drawn,
+  END,
   FIRST_STEP,
   isEpisode,
   parseHash,
@@ -25,7 +30,6 @@ import {
 } from './book/route'
 import { spreadPages } from './book/Spreads'
 import { Tabs } from './book/Tabs'
-import { RunEndPage } from './end/RunEndPage'
 import { CrewPickPage } from './start/CrewPickPage'
 
 /** A frame's route; every frame key is a route's hash. */
@@ -59,8 +63,9 @@ function App() {
       return taken
     },
     goOn: () => {
+      const ended = book?.playback.after?.phase === 'ended'
       actions.goOn()
-      navigate(CAMP)
+      navigate(ended ? END : CAMP)
     },
     begin: async (request) => {
       const taken = await actions.begin(request)
@@ -83,7 +88,7 @@ function App() {
       </div>
     )
   }
-  if (data.run === null) {
+  if (book === null || route === null) {
     return (
       <CrewPickPage
         catalogue={data.catalogue}
@@ -93,15 +98,18 @@ function App() {
       />
     )
   }
-  if (book === null || route === null) {
-    return <RunEndPage run={data.run} catalogue={data.catalogue} onAgain={actions.beginAgain} />
-  }
 
   const telling = book.run.phase === 'telling'
   const shown = drawn(route, book.playback)
   return (
     <Book
-      tabs={<Tabs open={tabOf(shown)} challenge={telling ? toHash(lastStep) : '#challenge'} />}
+      tabs={
+        <Tabs
+          open={tabOf(shown)}
+          challenge={telling ? toHash(lastStep) : '#challenge'}
+          ended={book.run.phase === 'ended'}
+        />
+      }
     >
       <PageTurn
         frameKey={toHash(shown)}

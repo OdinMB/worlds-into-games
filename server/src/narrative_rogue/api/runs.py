@@ -1,11 +1,14 @@
 """The HTTP routes of a run: the catalogue, starting a run, reading it, the night's actions (a
-job, an ask, an exchange), Set out, and following a telling as server-sent events.
+job, an ask, an exchange), Set out, following a telling as server-sent events, reading a crossed
+threshold again, and ending a run on the player's word.
 
-The content, the store and the tellings come from the app's state through dependencies, and a
-new run's seed from one, all of which tests and a simulator override; the per-player quota and
-spend cut-off a deployed game needs attach here. Every run id is checked before anything else:
-404 otherwise. A night action answers 409 once the run has ended or while its threshold is being
-told, and 422 with the problems when the night's rules refuse it.
+The content, the store, the tellings and the spend cap per run come from the app's state through
+dependencies, and a new run's seed from one, all of which tests and a simulator override; the
+per-player quota and daily spend cut-off a deployed game needs attach here. Every run id is
+checked before anything else: 404 otherwise. A night action, Set out and ending the run answer
+409 once the run has ended or while its threshold is being told; a night action and Set out
+answer 422 with the problems when the rules refuse it, and Set out 409 once the run has spent
+its allowance (a threshold already being told finishes).
 """
 
 import secrets
@@ -18,16 +21,24 @@ from loguru import logger
 from pydantic import BaseModel, ConfigDict
 
 from narrative_rogue.api.feed import TellingFeed, sse
-from narrative_rogue.api.tellings import TellingRunning, Tellings
-from narrative_rogue.api.views import CatalogueView, RunView, catalogue_view, run_view
+from narrative_rogue.api.tellings import TellingRunning, Tellings, log_run_end
+from narrative_rogue.api.views import (
+    CatalogueView,
+    PastView,
+    RunView,
+    catalogue_view,
+    past_view,
+    run_view,
+)
 from narrative_rogue.content.library import Content
+from narrative_rogue.run.aftermath import leave
 from narrative_rogue.run.night import NightRefused, ask, assign_job, exchange
 from narrative_rogue.run.roll import CrewRefused, new_run
 from narrative_rogue.run.state import RunState, ScoutJob, SetOut, TendJob
 from narrative_rogue.run.store import RunNotFound, RunStore, RunUnreadable, is_run_id
 from narrative_rogue.run.threshold import LoadoutRefused, encounter_setup
 
-__all__ = ["get_content", "get_seed", "get_store", "get_tellings", "router"]
+__all__ = ["get_content", "get_seed", "get_spend_cap", "get_store", "get_tellings", "router"]
 
 router = APIRouter(prefix="/api")
 
@@ -49,10 +60,16 @@ def get_seed() -> int:
     return secrets.randbits(32)
 
 
+def get_spend_cap(request: Request) -> float:
+    """The dollars one run may spend before Set out is refused (`RUN_SPEND_CAP_USD`)."""
+    return request.app.state.spend_cap
+
+
 ContentDep = Annotated[Content, Depends(get_content)]
 StoreDep = Annotated[RunStore, Depends(get_store)]
 TellingsDep = Annotated[Tellings, Depends(get_tellings)]
 SeedDep = Annotated[int, Depends(get_seed)]
+SpendCapDep = Annotated[float, Depends(get_spend_cap)]
 
 
 class NewRun(BaseModel):
@@ -100,6 +117,17 @@ def _load(store: RunStore, run_id: str) -> RunState:
         ) from None
 
 
+def _load_at_night(store: RunStore, tellings: Tellings, run_id: str) -> RunState:
+    """The run, which must stand at a night: 409 once it has ended or while its threshold is
+    being told, since a telling saves the state it started from when it ends."""
+    state = _load(store, run_id)
+    if state.ended is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "the run has ended")
+    if tellings.is_running(run_id):
+        raise HTTPException(status.HTTP_409_CONFLICT, "the threshold is being told")
+    return state
+
+
 @router.get("/content")
 async def content_catalogue(content: ContentDep) -> CatalogueView:
     return catalogue_view(content)
@@ -112,7 +140,7 @@ async def start_run(
     if body.randomize == (body.crew is not None):
         return _refused(["pick five crew members, or ask for them to be drawn; one of the two"])
     if store.latest_open() is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "a run is open; finish it first")
+        raise HTTPException(status.HTTP_409_CONFLICT, "a run is open; end it first")
     try:
         state = new_run(content, seed=seed, crew=body.crew)
     except CrewRefused as refusal:
@@ -136,6 +164,28 @@ async def read_run(
 ) -> RunView:
     state = _load(store, run_id)
     return run_view(state, content, telling=tellings.is_running(run_id))
+
+
+@router.get("/runs/{run_id}/history/{index}")
+async def read_past(run_id: str, index: int, content: ContentDep, store: StoreDep) -> PastView:
+    """A crossed threshold read again, `index` its place in the run's history from 0; 404 for
+    one not crossed (a negative index included). Readable once the run has ended and while its
+    next threshold is told: it reads the run as last saved."""
+    past = past_view(_load(store, run_id), index, content)
+    if past is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no such crossing")
+    return past
+
+
+@router.post("/runs/{run_id}/end")
+async def end_run(
+    run_id: str, content: ContentDep, store: StoreDep, tellings: TellingsDep
+) -> RunView:
+    """Ends the open run on the player's word (`left`), so a new one can begin."""
+    after = leave(_load_at_night(store, tellings, run_id))
+    store.save(after)
+    log_run_end(after)
+    return run_view(after, content, telling=False)
 
 
 @router.post("/runs/{run_id}/night/job", response_model=RunView)
@@ -174,11 +224,7 @@ def _night_action(
 ) -> RunView | JSONResponse:
     """Load the run, check its night is open, take the action and save. Synchronous from the
     check to the save, so no Set out can start between them on the event loop."""
-    state = _load(store, run_id)
-    if state.ended is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "the run has ended")
-    if tellings.is_running(run_id):
-        raise HTTPException(status.HTTP_409_CONFLICT, "the threshold is being told")
+    state = _load_at_night(store, tellings, run_id)
     try:
         after = action(state)
     except NightRefused as refusal:
@@ -189,13 +235,16 @@ def _night_action(
 
 @router.post("/runs/{run_id}/set-out", status_code=status.HTTP_202_ACCEPTED, response_model=RunView)
 async def set_out(
-    run_id: str, body: SetOut, content: ContentDep, store: StoreDep, tellings: TellingsDep
+    run_id: str,
+    body: SetOut,
+    content: ContentDep,
+    store: StoreDep,
+    tellings: TellingsDep,
+    spend_cap: SpendCapDep,
 ) -> RunView | JSONResponse:
-    state = _load(store, run_id)
-    if state.ended is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "the run has ended")
-    if tellings.is_running(run_id):
-        raise HTTPException(status.HTTP_409_CONFLICT, "the threshold is being told")
+    state = _load_at_night(store, tellings, run_id)
+    if state.spend.dollars >= spend_cap:
+        raise HTTPException(status.HTTP_409_CONFLICT, "This run has spent its allowance.")
     try:
         setup = encounter_setup(state, content, body)
         tellings.start(state, setup, body)

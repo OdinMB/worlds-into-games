@@ -143,8 +143,10 @@ export interface HistoryEntry {
 
 export type Phase = 'night' | 'telling' | 'ended'
 
+/** How the run ended: the road walked (`arrived`) or too few walking (`too-few-walk`), at the
+ * threshold crossed last; or the player left it for a new run (`left`), at the one ahead. */
 export interface RunEnd {
-  reason: 'arrived' | 'too-few-walk'
+  reason: 'arrived' | 'too-few-walk' | 'left'
   at: number
 }
 
@@ -230,27 +232,43 @@ export interface Reveal {
   deciding: string[]
 }
 
-export interface ToldEvent {
+/** What follows a crossed threshold's steps: its epilogue and picture, what the crew said, and
+ * what it turned face-up. */
+export interface Aftermath {
   epilogue: string
   picture: string
   debrief: { member: string; line: string }[]
   reveal: Reveal
-  run: RunView
 }
+
+/** The aftermath of the threshold just told, with the run after it. */
+export type ToldEvent = Aftermath & { run: RunView }
 
 export interface UntoldEvent {
   failure: string
   run: RunView
 }
 
-/** Every event of a telling, by its server-sent event name. */
-export type TellingEvent =
+/** A shown part of an episode: a step opening, a beat, a step ending. */
+export type PastPart =
   | { name: 'step'; data: StepEvent }
   | { name: 'beat'; data: BeatEvent }
   | { name: 'step-end'; data: StepEndEvent }
+
+/** Every event of a telling, by its server-sent event name. */
+export type TellingEvent =
+  | PastPart
   | { name: 'retold'; data: Record<string, never> }
   | { name: 'told'; data: ToldEvent }
   | { name: 'untold'; data: UntoldEvent }
+
+/** A crossed threshold read again (`GET /api/runs/{id}/history/{index}`): its challenge, its
+ * episode's parts as they were streamed, and its aftermath. */
+export interface PastView {
+  challenge: Challenge
+  parts: PastPart[]
+  told: Aftermath
+}
 
 export const TELLING_EVENT_NAMES: readonly TellingEvent['name'][] = [
   'step',

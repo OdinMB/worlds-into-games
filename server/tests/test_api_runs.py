@@ -1,6 +1,7 @@
 """The run's HTTP routes end to end, on a temp store and the rehearsal arbiter with no pause:
 start a run with a picked or drawn crew, read it, the night's actions, Set out, follow the
-telling to its end, and what the player may never see before a threshold is crossed."""
+telling to its end, read a crossing again, end a run, the spend cap, a whole road, and what the
+player may never see before a threshold is crossed."""
 
 import asyncio
 import json
@@ -12,20 +13,29 @@ from typing import Any
 
 import httpx
 import pytest
+from loguru import logger
 
 from narrative_rogue.api import tellings as tellings_module
 from narrative_rogue.api.app import app
-from narrative_rogue.api.runs import get_content, get_seed, get_store, get_tellings
+from narrative_rogue.api.runs import (
+    get_content,
+    get_seed,
+    get_spend_cap,
+    get_store,
+    get_tellings,
+)
 from narrative_rogue.api.stand_ins import rehearsal
 from narrative_rogue.api.tellings import Tellings
 from narrative_rogue.content.models import SLOT_NAMES
 from narrative_rogue.run.roll import new_run
-from narrative_rogue.run.state import RunEnd, RunState, Spend
+from narrative_rogue.run.state import RecordedConsequence, RunEnd, RunState, Spend
 from narrative_rogue.run.store import RunStore
 from narrative_rogue.run.telling import Untold
 from tests.run_support import five, roster_ids, shipped_content
 
 CONTENT = shipped_content()
+# The spend cap per run the tests' app answers with.
+CAP = 0.10
 # A seed whose first two thresholds each have a rumour heard, so the leak test sees one before
 # and one after the first crossing.
 SEED = next(
@@ -64,6 +74,12 @@ class Api:
     async def night(self, run_id: str, action: str, body: dict[str, Any]) -> httpx.Response:
         return await self.client.post(f"/api/runs/{run_id}/night/{action}", json=body)
 
+    async def past(self, run_id: str, index: int | str) -> httpx.Response:
+        return await self.client.get(f"/api/runs/{run_id}/history/{index}")
+
+    async def end(self, run_id: str) -> httpx.Response:
+        return await self.client.post(f"/api/runs/{run_id}/end")
+
 
 @pytest.fixture
 async def api(tmp_path: Path) -> AsyncIterator[Api]:
@@ -73,6 +89,7 @@ async def api(tmp_path: Path) -> AsyncIterator[Api]:
     app.dependency_overrides[get_store] = lambda: store
     app.dependency_overrides[get_tellings] = lambda: tellings
     app.dependency_overrides[get_seed] = lambda: SEED
+    app.dependency_overrides[get_spend_cap] = lambda: CAP
     transport = httpx.ASGITransport(app=app)
     try:
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
@@ -80,6 +97,34 @@ async def api(tmp_path: Path) -> AsyncIterator[Api]:
     finally:
         await tellings.close()
         app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def logged() -> Iterator[list[str]]:
+    """The server's log messages while a test runs, as written."""
+    messages: list[str] = []
+    sink = logger.add(lambda message: messages.append(message.record["message"]), level="INFO")
+    try:
+        yield messages
+    finally:
+        logger.remove(sink)
+
+
+def _ended_lines(messages: list[str], run_id: str) -> list[str]:
+    return [message for message in messages if message.startswith(f"Run {run_id} ended")]
+
+
+def _hold_tellings(monkeypatch: pytest.MonkeyPatch) -> asyncio.Event:
+    """Holds every telling before its first call until the returned event is set."""
+    gate = asyncio.Event()
+    real_tell = tellings_module.tell
+
+    async def held_tell(*args: Any, **kwargs: Any) -> Any:
+        await gate.wait()
+        return await real_tell(*args, **kwargs)
+
+    monkeypatch.setattr(tellings_module, "tell", held_tell)
+    return gate
 
 
 def events(response: httpx.Response) -> list[tuple[int, str, dict[str, Any]]]:
@@ -220,14 +265,7 @@ async def test_a_telling_that_fails_after_showing_beats_is_retold_and_told_again
 
 
 async def test_set_out_is_refused_while_a_telling_runs(api: Api, monkeypatch: pytest.MonkeyPatch):
-    gate = asyncio.Event()
-    real_tell = tellings_module.tell
-
-    async def held_tell(*args: Any, **kwargs: Any) -> Any:
-        await gate.wait()
-        return await real_tell(*args, **kwargs)
-
-    monkeypatch.setattr(tellings_module, "tell", held_tell)
+    gate = _hold_tellings(monkeypatch)
     run = await api.start()
     assert (await api.set_out(run)).status_code == 202
     assert (await api.set_out(run)).status_code == 409
@@ -256,10 +294,11 @@ _POSTED: dict[str, dict[str, Any]] = {
     "/night/job": {"kind": "scout", "member": "halima", "part": "asks"},
     "/night/ask": {"member": "halima"},
     "/night/exchange": {"member": "halima", "item": None},
+    "/end": {},
 }
 
 
-@pytest.mark.parametrize("path", ["", "/telling", *_POSTED])
+@pytest.mark.parametrize("path", ["", "/telling", "/history/0", *_POSTED])
 async def test_a_malformed_or_unknown_run_id_is_not_found(api: Api, path: str):
     for run_id in ("..%2Fx", "not-a-run", "0" * 32):
         method = api.client.post if path in _POSTED else api.client.get
@@ -381,14 +420,7 @@ async def test_the_night_is_closed_once_the_run_has_ended(api: Api):
 async def test_the_night_is_closed_while_a_telling_runs(
     api: Api, monkeypatch: pytest.MonkeyPatch
 ):
-    gate = asyncio.Event()
-    real_tell = tellings_module.tell
-
-    async def held_tell(*args: Any, **kwargs: Any) -> Any:
-        await gate.wait()
-        return await real_tell(*args, **kwargs)
-
-    monkeypatch.setattr(tellings_module, "tell", held_tell)
+    gate = _hold_tellings(monkeypatch)
     run = await api.start()
     assert (await api.set_out(run)).status_code == 202
     for action, body in _legal_night_bodies(run).items():
@@ -419,6 +451,167 @@ async def test_after_an_untold_telling_the_night_takes_no_job_or_ask_but_an_exch
         assert any("set out" in problem for problem in response.json()["problems"])
     exchanged = await api.night(run["id"], "exchange", {"member": worker, "item": None})
     assert exchanged.status_code == 200
+
+
+# --- reading a crossing again --------------------------------------------------------------------
+
+
+def _kept(told: list[tuple[int, str, dict[str, Any]]]) -> list[dict[str, Any]]:
+    """The parts of a told telling the player keeps, those after its last `retold`, in the
+    re-reading's `{name, data}` shape."""
+    names = [name for _, name, _ in told]
+    start = len(names) - names[::-1].index("retold") if "retold" in names else 0
+    return [{"name": name, "data": data} for _, name, data in told[start:-1]]
+
+
+def _aftermath(told: dict[str, Any]) -> dict[str, Any]:
+    return {key: value for key, value in told.items() if key != "run"}
+
+
+async def test_a_crossing_reads_again_as_it_was_told(api: Api):
+    run = await api.start()
+    await api.set_out(run)
+    told = events(await api.follow(run["id"]))
+    response = await api.past(run["id"], 0)
+    assert response.status_code == 200, response.text
+    past = response.json()
+    assert past["challenge"] == run["next"]["challenge"]
+    assert past["parts"] == _kept(told)
+    assert past["told"] == _aftermath(told[-1][2])
+
+
+async def test_a_crossing_not_made_is_not_found(api: Api):
+    run = await api.start()
+    assert (await api.past(run["id"], 0)).status_code == 404
+    await api.set_out(run)
+    events(await api.follow(run["id"]))
+    assert (await api.past(run["id"], 0)).status_code == 200
+    for index in (1, -1):
+        assert (await api.past(run["id"], index)).status_code == 404, index
+
+
+async def test_a_crossing_reads_again_while_the_next_threshold_is_told(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+):
+    run = await api.start()
+    await api.set_out(run)
+    after = events(await api.follow(run["id"]))[-1][2]["run"]
+    first = (await api.past(run["id"], 0)).json()
+    gate = _hold_tellings(monkeypatch)
+    assert (await api.set_out(after)).status_code == 202
+    assert (await api.past(run["id"], 0)).json() == first
+    gate.set()
+    assert events(await api.follow(run["id"]))[-1][1] == "told"
+
+
+async def test_a_consequence_the_content_no_longer_has_reads_as_none(api: Api):
+    run = await api.start()
+    await api.set_out(run)
+    events(await api.follow(run["id"]))
+    state = api.store.load(run["id"])
+    gone = RecordedConsequence(turn=1, entry="no-longer-in-the-content")
+    record = state.history[0].model_copy(update={"consequences": (gone,)})
+    api.store.save(state.model_copy(update={"history": (record,)}))
+    past = (await api.past(run["id"], 0)).json()
+    ends = [part["data"] for part in past["parts"] if part["name"] == "step-end"]
+    assert [end["consequence"] for end in ends] == [None, None, None]
+
+
+async def test_a_crossing_whose_challenge_the_content_no_longer_has_is_not_found(api: Api):
+    run = await api.start()
+    await api.set_out(run)
+    events(await api.follow(run["id"]))
+    state = api.store.load(run["id"])
+    record = state.history[0].model_copy(update={"challenge": "no-longer-in-the-content"})
+    api.store.save(state.model_copy(update={"history": (record,)}))
+    assert (await api.past(run["id"], 0)).status_code == 404
+
+
+# --- ending a run --------------------------------------------------------------------------------
+
+
+async def test_ending_an_open_run_leaves_it_and_a_new_run_can_begin(api: Api, logged: list[str]):
+    run = await api.start()
+    response = await api.end(run["id"])
+    assert response.status_code == 200, response.text
+    ended = response.json()
+    assert ended["phase"] == "ended"
+    assert ended["end"] == {"reason": "left", "at": 0}
+    assert api.store.load(run["id"]).ended == RunEnd(reason="left", at=0)
+    assert len(_ended_lines(logged, run["id"])) == 1
+    assert "(left) after 0 threshold(s)" in _ended_lines(logged, run["id"])[0]
+    assert (await api.client.get("/api/runs/current")).status_code == 404
+    assert (await api.client.post("/api/runs", json={"randomize": True})).status_code == 201
+
+
+async def test_ending_is_refused_while_a_threshold_is_told_and_once_ended(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+):
+    gate = _hold_tellings(monkeypatch)
+    run = await api.start()
+    assert (await api.set_out(run)).status_code == 202
+    assert (await api.end(run["id"])).status_code == 409
+    gate.set()
+    assert events(await api.follow(run["id"]))[-1][1] == "told"
+    assert api.store.load(run["id"]).ended is None
+    assert (await api.end(run["id"])).status_code == 200
+    assert (await api.end(run["id"])).status_code == 409
+
+
+# --- the spend cap -------------------------------------------------------------------------------
+
+
+async def test_set_out_is_refused_once_the_run_has_spent_its_allowance(api: Api):
+    run = await api.start()
+    state = api.store.load(run["id"])
+    api.store.save(state.model_copy(update={"spend": Spend(calls=40, dollars=CAP)}))
+    refused = await api.set_out(run)
+    assert refused.status_code == 409
+    assert "allowance" in refused.json()["detail"]
+    api.store.save(state.model_copy(update={"spend": Spend(calls=39, dollars=CAP * 0.99)}))
+    assert (await api.set_out(run)).status_code == 202
+    assert events(await api.follow(run["id"]))[-1][1] == "told"
+
+
+# --- a whole road --------------------------------------------------------------------------------
+
+
+async def test_a_whole_road_plays_to_its_end_and_every_crossing_reads_again(
+    api: Api, logged: list[str]
+):
+    run = await api.start()
+    road_length = run["road_length"]
+    streamed: list[tuple[list[dict[str, Any]], dict[str, Any]]] = []
+    for _ in range(road_length * 3):
+        if run["end"] is not None:
+            break
+        # The first three walking members, each in the first stance, carrying what they hold.
+        assert (await api.set_out(run, *_walkers(run)[:3])).status_code == 202
+        told = events(await api.follow(run["id"]))
+        name, payload = told[-1][1], told[-1][2]
+        if name == "told":
+            streamed.append((_kept(told), _aftermath(payload)))
+            past = (await api.past(run["id"], run["position"])).json()
+            assert (past["parts"], past["told"]) == streamed[-1]
+        run = payload["run"]
+    assert run["end"] is not None, "the road did not end"
+
+    history = run["history"]
+    assert len(history) == len(streamed)
+    end = run["end"]
+    assert end["at"] == history[-1]["index"]
+    if end["reason"] == "arrived":
+        assert len(history) == road_length
+    else:
+        assert end["reason"] == "too-few-walk"
+        assert len(_walkers(run)) < 3
+    for index, kept in enumerate(streamed):
+        past = (await api.past(run["id"], index)).json()
+        assert (past["parts"], past["told"]) == kept
+    assert (await api.past(run["id"], len(history))).status_code == 404
+    lines = _ended_lines(logged, run["id"])
+    assert len(lines) == 1
+    assert f"({end['reason']}) after {len(history)} threshold(s)" in lines[0]
 
 
 # --- what the player may never see ---------------------------------------------------------------
@@ -501,7 +694,8 @@ async def test_no_view_or_event_shows_what_a_threshold_not_yet_crossed_hides(api
 
     told = events(await api.follow(run["id"]))
     after_run = (await api.client.get(f"/api/runs/{run['id']}")).json()
-    after = [*(payload for _, _, payload in told), after_run]
+    past = (await api.past(run["id"], 0)).json()
+    after = [*(payload for _, _, payload in told), after_run, past]
     hidden = _secrets_of(road[1:], held_wounds=_held_wounds(after_run))
     assert _leaks(after, hidden - _known(api.store.load(run["id"]))) == []
     # The crossed threshold's reveal names its rolled parts, by design.

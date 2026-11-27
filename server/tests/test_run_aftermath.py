@@ -1,18 +1,21 @@
 """Applying a resolved encounter to the run: wounds, the Lost and their items, items gone and
 gained, the night it opens and the night before kept, spend, the record kept, and the run's
-end."""
+end, the player's leaving included."""
 
 from collections.abc import Sequence
+
+import pytest
 
 from narrative_rogue.arbiter import AppliedConsequence, Resolution
 from narrative_rogue.arbiter.resolve import Timing
 from narrative_rogue.content.models import SLOT_NAMES
-from narrative_rogue.run.aftermath import apply_resolution, record_spend
+from narrative_rogue.run.aftermath import apply_resolution, leave, record_spend
 from narrative_rogue.run.state import (
     CrewState,
     HeardClue,
     Night,
     RecordedConsequence,
+    RunEnd,
     RunState,
     ScoutJob,
     SetOut,
@@ -247,3 +250,17 @@ def test_an_untold_threshold_adds_its_spend_and_closes_the_night_with_what_it_ho
 def test_a_told_threshold_opens_a_night_not_yet_closed():
     state = at_seven_ropes().model_copy(update={"night": Night(closed=True)})
     assert not applied_to(state, set_out("halima"), resolution()).night.closed
+
+
+def test_leaving_ends_an_open_run_where_it_stands():
+    state = at_seven_ropes().model_copy(update={"position": 3})
+    after = leave(state)
+    assert after.ended == RunEnd(reason="left", at=3)
+    assert after.next_threshold is None
+    assert after == state.model_copy(update={"ended": after.ended})
+
+
+def test_leaving_refuses_a_run_that_has_ended():
+    ended = at_seven_ropes().model_copy(update={"ended": RunEnd(reason="arrived", at=7)})
+    with pytest.raises(ValueError, match="ended"):
+        leave(ended)

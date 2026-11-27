@@ -43,6 +43,8 @@ services:
         value: production
       - key: LOG_LEVEL
         value: INFO
+      - key: RUN_SPEND_CAP_USD
+        value: "0.10"
       - key: OPENAI_API_KEY
         sync: false
       - key: LANGSMITH_API_KEY

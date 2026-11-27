@@ -23,6 +23,7 @@ async def test_whole_roads_are_played_to_their_end(tmp_path: Path) -> None:
     assert report["reached"][0] == 3
     assert report["night"]["ask"] > 0 and report["night"]["scout"] > 0
     assert len(report["per_threshold"]) == report["road_length"]
+    assert report["ended"]["left"] == 0
     for run in report["runs_detail"]:
         assert run["end"] in ("arrived", "too-few-walk")
         assert 1 <= run["crossed"] <= report["road_length"]
@@ -45,7 +46,8 @@ async def test_the_same_seeds_play_the_same_roads(tmp_path: Path) -> None:
 
 def test_the_report_and_summary_are_written(tmp_path: Path) -> None:
     report = {"runs": 1, "judge": "rehearsal", "style": "bold", "road_length": 2,
-              "ended": {"arrived": 1, "too-few-walk": 0, "stuck": 0}, "reached": [1, 1, 1],
+              "ended": {"arrived": 1, "too-few-walk": 0, "left": 0, "stuck": 0},
+              "reached": [1, 1, 1],
               "crossed_mean": 2.0, "lost_mean": 0.0, "tellings": 2, "untold": 0, "retold": 0,
               "refused": {}, "violations": [], "spend": {"calls": 2, "dollars": 0.0,
                                                          "unreported": 0},

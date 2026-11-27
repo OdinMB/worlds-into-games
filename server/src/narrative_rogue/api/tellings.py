@@ -8,6 +8,10 @@ the story again. A closed tab does not stop the task: it tells the threshold, ap
 view, and closes the feed. The run file changes only then, so a restart mid-story leaves the run
 at its night with nothing lost but the call. Any exception on that path is logged with its
 traceback and ends the telling as `untold` with the run as last saved, so no listener hangs.
+
+The run's spend reaches the log here: each telling logs its threshold's calls and dollars with
+the run's total so far, and a run that ends logs one line with its whole spend (`log_run_end`,
+which the route that ends a run on the player's word calls too).
 """
 
 import asyncio
@@ -25,11 +29,30 @@ from narrative_rogue.run.state import RunState, SetOut
 from narrative_rogue.run.store import RunStore
 from narrative_rogue.run.telling import RETRY_PAUSES_S, ModelFactory, Retold, Told, tell
 
-__all__ = ["TellingRunning", "Tellings"]
+__all__ = ["TellingRunning", "Tellings", "log_run_end"]
 
 
 class TellingRunning(Exception):
     """The run's threshold is being told already."""
+
+
+def log_run_end(state: RunState) -> None:
+    """The one line a run's end leaves in the log, whichever way it ended: its reason, the
+    thresholds crossed and the run's whole spend. Unreported calls make the dollars a lower
+    bound, as on each threshold's line."""
+    ended = state.ended
+    if ended is None:
+        return
+    spend = state.spend
+    logger.info(
+        "Run {} ended ({}) after {} threshold(s): {} call(s), ${:.6f}, {} unreported",
+        state.id,
+        ended.reason,
+        len(state.history),
+        spend.calls,
+        spend.dollars,
+        spend.unreported,
+    )
 
 
 class Tellings:
@@ -97,8 +120,10 @@ class Tellings:
                 publish=publish,
                 pauses=self._retry_pauses,
             )
+            total = state.spend.plus(outcome.spend)
             logger.info(
-                "Run {} threshold {}: {} after {} attempt(s), {} call(s), ${:.6f}, {} unreported",
+                "Run {} threshold {}: {} after {} attempt(s), {} call(s), ${:.6f}, {} unreported;"
+                " the run so far {} call(s), ${:.6f}, {} unreported",
                 state.id,
                 state.position,
                 "told" if isinstance(outcome, Told) else f"untold ({outcome.failure})",
@@ -106,6 +131,9 @@ class Tellings:
                 outcome.spend.calls,
                 outcome.spend.dollars,
                 outcome.spend.unreported,
+                total.calls,
+                total.dollars,
+                total.unreported,
             )
             if isinstance(outcome, Told):
                 after = apply_resolution(
@@ -117,6 +145,8 @@ class Tellings:
                     spend=outcome.spend,
                 )
                 self._store.save(after)
+                if after.ended is not None:
+                    log_run_end(after)
                 feed.publish(*told_event(after, self._content))
             else:
                 after = record_spend(state, outcome.spend)

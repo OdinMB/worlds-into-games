@@ -1,27 +1,40 @@
-// The episode's spreads, read a step at a time. A step: its title and its beats on the left,
-// picture beside placard, alternating sides, each actor captioned; on the right the challenge on
-// its stage, the step's consequence by paper, and Read on once the step has ended. After the
-// threshold: on the left the epilogue, and the chip that opens the debrief (each forward member's
-// line) in a reading popover; on the right, the chip that opens what was turned face-up, the told
-// picture, and The road goes on; an untold threshold shows its one line and Set out again. Each
-// page takes the episode as data, not the run's threshold ahead, so a past episode can be read
-// the same way.
+// The episode's spreads, read a step at a time. Before the first beat, the wait: on the left the
+// challenge's name and opening with the rite and customs sent as ribbons, and the line that the
+// crew step up; on the right the challenge on its stage with the members sent forward at its lip.
+// A step: its title and its beats on the left, picture beside placard, alternating sides, each
+// actor captioned; on the right the challenge on its stage, the step's consequence by paper, and
+// Read on once the step has ended. After the threshold: on the left the epilogue, and the chip
+// that opens the debrief (each forward member's line) in a reading popover; on the right, the
+// chip that opens what was turned face-up, the told picture, and the told foot; an untold
+// threshold shows its one line and Set out again. Each page takes the episode as data, not the
+// run's threshold ahead, with where its spreads lead, so a past episode is read the same way.
 
-import type { BeatEvent, Challenge, Consequence, Reveal, ToldEvent } from '../api/types'
+import type { BeatEvent, Challenge, Consequence, Aftermath, Reveal, SetOutRequest } from '../api/types'
 import { beatPictures, challengeArt, crewArt, itemArt, pictureArt } from '../art'
 import { Page } from '../book/Book'
 import { ReadingChip, Ticket } from '../book/controls'
 import { ordinal, type Names } from '../book/names'
-import { Cartouche, Cut, ConsequenceCard, Placard, Stage } from '../book/paper'
-import { toHash } from '../book/route'
+import { Cartouche, Cut, ConsequenceCard, FigBox, Placard, Stage } from '../book/paper'
+import type { EpisodeRoute } from '../book/route'
 import { usePicker } from '../book/usePicker'
 import { readOn } from './reading'
 import { revealCount } from './reveal'
 import { beginsAgain, type Playback } from './playback'
 
+/** Where an episode's spreads lead: the hash of each of its spreads, and what the told page's
+ * foot does: go on with the run (The road goes on, or Set out again after an untold threshold),
+ * or turn back to the History spread a re-reading came from. */
+export interface EpisodeLinks {
+  to: (route: EpisodeRoute) => string
+  foot: { kind: 'go-on'; goOn: () => void } | { kind: 'back'; href: string }
+}
+
 export interface Episode {
   challenge: Challenge
   playback: Playback
+  links: EpisodeLinks
+  /** The loadout sent, which the wait shows; null for a re-reading and after a reload. */
+  committed: SetOutRequest | null
 }
 
 interface EpisodePage {
@@ -128,8 +141,91 @@ function Beat({
   )
 }
 
+/** Whether step `n`'s spread is the wait before the first beat: step 1 before it opens, at the
+ * start or after a retold attempt, while the telling has not ended. */
+function waits(playback: Playback, n: number): boolean {
+  return n === 1 && playback.status === 'waiting'
+}
+
+/** The rite and customs sent, by name, in the order chosen. */
+function sentPieces(committed: SetOutRequest | null, named: Names): string[] {
+  if (committed === null) return []
+  return [committed.rite, ...committed.customs]
+    .map((id) => (id === null ? null : named.prep(id)))
+    .filter((name): name is string => name !== null)
+}
+
+/** The wait's left page: the challenge's name and opening (fixed content), the rite and customs
+ * sent as ribbons, and the line that the crew step up; after a retold attempt, that the teller
+ * begins again. */
+function WaitLeft({ episode, named, folio }: EpisodePage) {
+  const { challenge, playback, committed } = episode
+  const pieces = sentPieces(committed, named)
+  return (
+    <Page side="l" view="turn" className="v-wait" head={challenge.name} folio={folio}>
+      <div className="lab step">{stepLabel(1)}</div>
+      <Cartouche>
+        <h2 className="title" tabIndex={-1} data-start>
+          {challenge.name}
+        </h2>
+      </Cartouche>
+      <Placard className="wait-open">
+        <p className="read dc">{challenge.opening}</p>
+      </Placard>
+      {pieces.length > 0 && (
+        <div className="wait-ribs" aria-label={`Sent: ${pieces.join(', ')}`}>
+          {pieces.map((name) => (
+            <div key={name} className="lit-rib">
+              <span>{name}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {beginsAgain(playback) && <Aside>{AGAIN}</Aside>}
+      <Aside>{WAITING}</Aside>
+    </Page>
+  )
+}
+
+/** The wait's right page: the challenge on its stage, the members sent forward standing at its
+ * lip, each captioned with their name and stance. Nothing moves. */
+function WaitRight({ episode, named, folio }: EpisodePage) {
+  const { challenge, committed } = episode
+  const plate = plateOf(challenge)
+  return (
+    <Page side="r" view="turn" className="v-wait" head={stepLabel(1)} folio={folio + 1}>
+      <Stage className="s-turn s-wait">
+        {plate && <Cut src={plate} className="tab-pic cx" />}
+        {committed !== null && committed.forward.length > 0 && (
+          <div className="wait-crew">
+            {committed.forward.map((choice) => (
+              <div key={choice.member} className="wait-fig">
+                <FigBox src={crewArt[choice.member]} alt="" />
+                <span className="wait-cap">
+                  <span>
+                    <span className="nm">{named.crew(choice.member)}</span>
+                    <span className="st">{named.stance(choice.stance)}</span>
+                  </span>
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Stage>
+    </Page>
+  )
+}
+
+/** The told page's foot, and a step's once the telling is untold. */
+function ToldFoot({ links, told }: { links: EpisodeLinks; told: boolean }) {
+  const { foot } = links
+  if (foot.kind === 'back') return <Ticket href={foot.href}>Back to History</Ticket>
+  return <Ticket onClick={foot.goOn}>{told ? 'The road goes on' : 'Set out again'}</Ticket>
+}
+
 export function StepLeft({ episode, named, folio, n }: EpisodePage & { n: number }) {
   const { challenge, playback } = episode
+  if (waits(playback, n)) return <WaitLeft episode={episode} named={named} folio={folio} />
   const step = playback.steps.find((s) => s.turn === n)
   const untold = playback.status === 'untold' && step === undefined
   return (
@@ -161,22 +257,17 @@ function Outcome({ consequence, challenge, named }: { consequence: Consequence; 
   return <ConsequenceCard consequence={consequence} target={target} />
 }
 
-export function StepRight({
-  episode,
-  named,
-  folio,
-  n,
-  goOn,
-}: EpisodePage & { n: number; goOn: () => void }) {
-  const { challenge, playback } = episode
+export function StepRight({ episode, named, folio, n }: EpisodePage & { n: number }) {
+  const { challenge, playback, links } = episode
+  if (waits(playback, n)) return <WaitRight episode={episode} named={named} folio={folio} />
   const step = playback.steps.find((s) => s.turn === n)
   const next = readOn(playback, n)
   const plate = plateOf(challenge)
   const untoldHere = playback.status === 'untold' && step === undefined
   const foot = untoldHere ? (
-    <Ticket onClick={goOn}>Set out again</Ticket>
+    <ToldFoot links={links} told={false} />
   ) : next !== null ? (
-    <Ticket href={toHash(next)}>Read on</Ticket>
+    <Ticket href={links.to(next)}>Read on</Ticket>
   ) : undefined
   return (
     <Page side="r" view="turn" head={stepLabel(n)} folio={folio + 1} foot={foot}>
@@ -191,7 +282,7 @@ export function StepRight({
 const SAID = 'What the crew said'
 
 /** The debrief, read in its popover: each forward member's line in their own voice. */
-function Said({ debrief, named }: { debrief: ToldEvent['debrief']; named: Names }) {
+function Said({ debrief, named }: { debrief: Aftermath['debrief']; named: Names }) {
   return (
     <>
       <div className="pk-h">
@@ -276,8 +367,8 @@ function Revealed({ reveal, challenge, named }: { reveal: Reveal; challenge: Cha
   )
 }
 
-export function ToldRight({ episode, named, folio, goOn }: EpisodePage & { goOn: () => void }) {
-  const { challenge, playback } = episode
+export function ToldRight({ episode, named, folio }: EpisodePage) {
+  const { challenge, playback, links } = episode
   const told = playback.told
   const { toggle, picker } = usePicker()
   const picture = (told && pictureArt(told.picture)) ?? plateOf(challenge)
@@ -288,7 +379,7 @@ export function ToldRight({ episode, named, folio, goOn }: EpisodePage & { goOn:
       className="v-told"
       head="After the threshold"
       folio={folio + 1}
-      foot={<Ticket onClick={goOn}>{told === null ? 'Set out again' : 'The road goes on'}</Ticket>}
+      foot={<ToldFoot links={links} told={told !== null} />}
     >
       {told !== null && (
         <ReadingChip

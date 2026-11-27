@@ -27,7 +27,7 @@ from narrative_rogue.run.state import (
     ThresholdRecord,
 )
 
-__all__ = ["WALKING_TO_GO_ON", "apply_resolution", "record_spend"]
+__all__ = ["WALKING_TO_GO_ON", "apply_resolution", "leave", "record_spend"]
 
 # The run ends when fewer than this many crew can still walk (concept/decisions.md, "Run end").
 WALKING_TO_GO_ON = 3
@@ -129,6 +129,14 @@ def record_spend(state: RunState, spend: Spend) -> RunState:
     face-up parts stand for the next Set out (question 16)."""
     night = state.night.model_copy(update={"closed": True})
     return state.model_copy(update={"spend": state.spend.plus(spend), "night": night})
+
+
+def leave(state: RunState) -> RunState:
+    """The run ended because the player left it to begin a new one (the first-playable plan's
+    question 20): `left`, where it stands. `ValueError` for a run that has already ended."""
+    if state.ended is not None:
+        raise ValueError(f"run {state.id} has already ended")
+    return state.model_copy(update={"ended": RunEnd(reason="left", at=state.position)})
 
 
 def _next_night(seed: int, position: int, carried: _Carried) -> Night:

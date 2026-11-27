@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import type { BeatEvent, RunView, TellingEvent, ToldEvent } from '../api/types'
-import { beginsAgain, initialPlayback, playback, type Playback } from './playback'
+import type { Aftermath, BeatEvent, PastPart, RunView, TellingEvent, ToldEvent } from '../api/types'
+import { beginsAgain, fromParts, initialPlayback, playback, type Playback } from './playback'
 
-function beat(turn: number, line: string): TellingEvent {
+function beat(turn: number, line: string): PastPart {
   const data: BeatEvent = {
     turn,
     actor: 'halima',
@@ -19,13 +19,13 @@ function beat(turn: number, line: string): TellingEvent {
 }
 
 const run = { id: 'r', phase: 'night' } as unknown as RunView
-const told: ToldEvent = {
+const aftermath: Aftermath = {
   epilogue: 'They go on.',
   picture: 'challenge.seven-ropes.main',
-  debrief: [],
+  debrief: [{ member: 'halima', line: 'The rope held.' }],
   reveal: { parts: [], hook: null, deciding: [] },
-  run,
 }
+const told: ToldEvent = { ...aftermath, run }
 
 function play(events: TellingEvent[], from: Playback = initialPlayback): Playback {
   return events.reduce(playback, from)
@@ -74,10 +74,17 @@ describe('playback', () => {
       { name: 'told', data: told },
     ])
     expect(ended.status).toBe('told')
-    expect(ended.told).toEqual(told)
+    expect(ended.told).toEqual(aftermath)
     const failed = play([{ name: 'untold', data: { failure: 'refusal', run } }])
     expect(failed.status).toBe('untold')
     expect(failed.untold?.failure).toBe('refusal')
+    expect(failed.told).toBeNull()
+  })
+
+  it('keeps the run after the telling apart from its aftermath, told or untold', () => {
+    expect(initialPlayback.after).toBeNull()
+    expect(play([{ name: 'told', data: told }]).after).toBe(run)
+    expect(play([{ name: 'untold', data: { failure: 'refusal', run } }]).after).toBe(run)
   })
 
   it('says the teller begins again only while a retold telling goes on', () => {
@@ -98,5 +105,35 @@ describe('playback', () => {
 
   it('ignores a beat for a step that never opened', () => {
     expect(play([beat(2, 'stray')]).steps).toEqual([])
+  })
+})
+
+describe('fromParts', () => {
+  const lost = { name: 'A rope gone', kind: 'lost', grave: false, target: 'musa' } as const
+  const parts: PastPart[] = [
+    { name: 'step', data: { turn: 1, title: 'One' } },
+    beat(1, 'a'),
+    beat(1, 'b'),
+    { name: 'step-end', data: { turn: 1, consequence: lost } },
+    { name: 'step', data: { turn: 2, title: 'Two' } },
+    beat(2, 'c'),
+    { name: 'step-end', data: { turn: 2, consequence: null } },
+    { name: 'step', data: { turn: 3, title: 'Three' } },
+    beat(3, 'd'),
+    { name: 'step-end', data: { turn: 3, consequence: null } },
+  ]
+
+  it('reads a past episode as the live telling built it, told whole, with no run after it', () => {
+    const past = fromParts(parts, aftermath)
+    expect(past).toEqual({ ...play([...parts, { name: 'told', data: told }]), after: null })
+    expect(past.status).toBe('told')
+    expect(past.told).toEqual(aftermath)
+    expect(past.steps.map((step) => [step.title, step.beats.length, step.ended])).toEqual([
+      ['One', 2, true],
+      ['Two', 1, true],
+      ['Three', 1, true],
+    ])
+    expect(past.steps[0].consequence).toEqual(lost)
+    expect(beginsAgain(past)).toBe(false)
   })
 })

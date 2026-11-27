@@ -1,8 +1,10 @@
 // What the book shows of a telling, built from its events in order: waiting until the first
 // part, then the steps as they open, fill with beats and close with their consequence, then the
 // aftermath (told) or the failure (untold). A retold telling starts again from its first step.
+// The run after the telling is kept apart from the aftermath, so a past episode read again
+// (`fromParts`) has an aftermath and no run.
 
-import type { BeatEvent, Consequence, TellingEvent, ToldEvent, UntoldEvent } from '../api/types'
+import type { Aftermath, BeatEvent, Consequence, PastPart, RunView, TellingEvent } from '../api/types'
 
 export interface Step {
   turn: number
@@ -16,8 +18,10 @@ export interface Playback {
   status: 'waiting' | 'telling' | 'told' | 'untold'
   steps: Step[]
   restarts: number
-  told: ToldEvent | null
-  untold: UntoldEvent | null
+  told: Aftermath | null
+  untold: { failure: string } | null
+  /** The run after the telling, told or untold; null until it ends, and for a past episode. */
+  after: RunView | null
 }
 
 export const initialPlayback: Playback = {
@@ -26,6 +30,7 @@ export const initialPlayback: Playback = {
   restarts: 0,
   told: null,
   untold: null,
+  after: null,
 }
 
 function withStep(state: Playback, turn: number, change: (step: Step) => Step): Playback {
@@ -62,9 +67,18 @@ export function playback(state: Playback, event: TellingEvent): Playback {
       }))
     case 'retold':
       return { ...state, status: 'waiting', steps: [], restarts: state.restarts + 1 }
-    case 'told':
-      return { ...state, status: 'told', told: event.data }
+    case 'told': {
+      const { run, ...aftermath } = event.data
+      return { ...state, status: 'told', told: aftermath, after: run }
+    }
     case 'untold':
-      return { ...state, status: 'untold', untold: event.data }
+      return { ...state, status: 'untold', untold: { failure: event.data.failure }, after: event.data.run }
   }
+}
+
+/** A past episode read again: its stored parts through the same reducer as a live telling,
+ * told whole with its aftermath. */
+export function fromParts(parts: PastPart[], aftermath: Aftermath): Playback {
+  const read = parts.reduce<Playback>(playback, initialPlayback)
+  return { ...read, status: 'told', told: aftermath }
 }

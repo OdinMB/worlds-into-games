@@ -7,6 +7,7 @@ import {
   type ExchangeRequest,
   type JobRequest,
   type NewRunRequest,
+  type PastView,
   type RunView,
   type SetOutRequest,
   type TellingEvent,
@@ -20,6 +21,12 @@ export class Refused extends Error {
     super(problems.join('; '))
     this.problems = problems
   }
+}
+
+/** The words to show for a failed request: the server's problems, else the error's message. */
+export function wordsOf(error: unknown): string[] {
+  if (error instanceof Refused) return error.problems
+  return [error instanceof Error ? error.message : String(error)]
 }
 
 async function problemsOf(response: Response): Promise<string[]> {
@@ -107,6 +114,20 @@ export function setOut(runId: string, request: SetOutRequest): Promise<RunView> 
     method: 'POST',
     body: JSON.stringify(request),
   })
+}
+
+/** Ends the open run (the player leaves it to begin a new one); refused while a threshold is
+ * told. */
+export function endRun(runId: string): Promise<RunView> {
+  return call<RunView>(`/api/runs/${runId}/end`, { method: 'POST' })
+}
+
+/** A crossed threshold read again, `index` its place in the run's history from 0. Any failure
+ * throws `Refused` with the server's words. */
+export async function getPast(runId: string, index: number): Promise<PastView> {
+  const response = await fetch(`/api/runs/${runId}/history/${index}`)
+  if (!response.ok) throw new Refused(await problemsOf(response))
+  return (await response.json()) as PastView
 }
 
 /**

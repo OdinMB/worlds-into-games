@@ -1,10 +1,12 @@
 // What every spread's pages are given: the run as the book holds it, what the player can do to
-// it, and the left page's number (the right page is the next).
+// it, and the left page's number (the right page is the next). The Challenge, Camp, crew and
+// live episode spreads are drawn only for a run still on the road (`OpenBook`); History for
+// either; the run end for an ended one.
 
-import type { BookActions, BookData } from '../api/useRun'
+import type { BookActions, BookData, OpenBook } from '../api/useRun'
 
-export interface PageArgs {
-  data: BookData
+export interface PageArgs<D extends BookData = OpenBook> {
+  data: D
   actions: BookActions
   folio: number
 }

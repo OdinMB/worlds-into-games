@@ -219,10 +219,17 @@ async def play(out: Path, *, runs: int, seed: int, style: str, crew: str,
                model_for: ModelFor, episodes: int, judge: str) -> View:
     """Play `runs` roads one after another (the game keeps one open run) and return the report."""
     from narrative_rogue.api.app import app
-    from narrative_rogue.api.runs import get_content, get_seed, get_store, get_tellings
+    from narrative_rogue.api.runs import (
+        get_content,
+        get_seed,
+        get_spend_cap,
+        get_store,
+        get_tellings,
+    )
     from narrative_rogue.api.tellings import Tellings
     from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
     from narrative_rogue.run.store import RunStore
+    from narrative_rogue.settings import DEFAULT_RUN_SPEND_CAP_USD
 
     content = load_content(DEFAULT_SETTING_DIR)
     store = RunStore(out / "runs", content_hash=content.content_hash())
@@ -234,6 +241,8 @@ async def play(out: Path, *, runs: int, seed: int, style: str, crew: str,
     app.dependency_overrides[get_store] = lambda: store
     app.dependency_overrides[get_tellings] = lambda: tellings
     app.dependency_overrides[get_seed] = lambda: current["seed"]
+    # The cap a deployed game starts with; the offline judges spend nothing against it.
+    app.dependency_overrides[get_spend_cap] = lambda: DEFAULT_RUN_SPEND_CAP_USD
     tally: dict[str, Any] = {"violations": [], "refused": Counter(), "tellings": 0,
                              "untold": 0, "retold": 0, "histories": [],
                              "night": Counter({"scout": 0, "tend": 0, "ask": 0, "exchange": 0}),
@@ -272,7 +281,7 @@ async def play(out: Path, *, runs: int, seed: int, style: str, crew: str,
 
 def _report(details: list[View], tally: dict[str, Any], spend: View, *, runs: int, judge: str,
             style: str, road_length: int) -> View:
-    ended = Counter({"arrived": 0, "too-few-walk": 0, "stuck": 0})
+    ended = Counter({"arrived": 0, "too-few-walk": 0, "left": 0, "stuck": 0})
     ended.update(detail["end"] for detail in details)
     reached = [sum(1 for d in details if d["crossed"] >= i) for i in range(road_length + 1)]
     per_threshold = []
@@ -305,7 +314,7 @@ def write_report(out: Path, report: View) -> Path:
         f"# {report['runs']} simulated roads ({report['judge']} judge, {report['style']} play)",
         "",
         f"- Ended: {ended['arrived']} arrived, {ended['too-few-walk']} with too few to walk on, "
-        f"{ended['stuck']} stuck",
+        f"{ended['left']} left, {ended['stuck']} stuck",
         f"- Thresholds crossed per run: {report['crossed_mean']} of {report['road_length']} on "
         f"average; members lost per run: {report['lost_mean']}",
         "- Runs reaching each threshold: " + ", ".join(

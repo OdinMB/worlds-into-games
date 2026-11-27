@@ -1,6 +1,6 @@
 import pytest
 
-from narrative_rogue.settings import load_settings
+from narrative_rogue.settings import DEFAULT_RUN_SPEND_CAP_USD, load_settings
 
 
 def test_defaults():
@@ -33,6 +33,17 @@ def test_an_unknown_arbiter_mode_is_refused():
 
 def test_log_level_is_read_and_upper_cased():
     assert load_settings({"LOG_LEVEL": "info"}).log_level == "INFO"
+
+
+def test_the_run_spend_cap_has_a_default_and_is_read():
+    assert load_settings({}).run_spend_cap_usd == DEFAULT_RUN_SPEND_CAP_USD
+    assert load_settings({"RUN_SPEND_CAP_USD": "0.25"}).run_spend_cap_usd == 0.25
+
+
+@pytest.mark.parametrize("value", ["0", "-0.1", "ten cents", "nan", "inf"])
+def test_a_run_spend_cap_that_is_not_a_positive_number_is_refused(value):
+    with pytest.raises(ValueError, match="RUN_SPEND_CAP_USD"):
+        load_settings({"RUN_SPEND_CAP_USD": value})
 
 
 def test_the_api_key_is_read_and_kept_out_of_repr():

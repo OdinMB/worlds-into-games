@@ -206,10 +206,11 @@ class ThresholdRecord(_State):
 
 
 class RunEnd(_State):
-    """How the run ended, and at which threshold: the road walked to its end, or fewer than
-    three still walking."""
+    """How the run ended, and at which threshold: the road walked to its end (`arrived`) or
+    fewer than three still walking (`too-few-walk`), both at the threshold crossed last; or the
+    player left it to begin a new run (`left`), at the threshold the crew faced next."""
 
-    reason: Literal["arrived", "too-few-walk"]
+    reason: Literal["arrived", "too-few-walk", "left"]
     at: int
 
 

@@ -18,6 +18,10 @@ Secrets (`OPENAI_API_KEY`, `LANGSMITH_API_KEY`) and `LANGSMITH_TRACING` are
 `sync: false`: Render asks for them once, when the blueprint is first created. A variable added to
 the blueprint later is set by hand on the service's Environment page.
 
+The backend's plain settings are in the blueprint too: among them `RUN_SPEND_CAP_USD` (`0.10`),
+the dollars one run may spend on model calls before Set out is refused (`.context/development.md`,
+"A live run").
+
 ## Not yet deployed
 
 > **TBD — owner:** the backend's `plan` is `free` as a placeholder (free services spin down when
@@ -40,6 +44,7 @@ No database yet. When one is added it goes on the shared Postgres instance; its 
 connection limit, join date and data sensitivity are recorded here.
 
 The first playable is local only: runs are files on the server's disk (`server/runs/`, which a
-Render instance loses on every deploy), and Set out has no per-player quota or spend cut-off. A
+Render instance loses on every deploy), and Set out has a cap per run but no per-player quota or
+daily spend cut-off. A
 deployed game needs a database store in place of `run/store.py`'s `RunStore`, the per-player
 quota and the daily spend cut-off first.

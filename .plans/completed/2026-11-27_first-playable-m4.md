@@ -1,10 +1,12 @@
 ---
-status: approved
+status: implemented
 type: feature
 complexity: complex
 ---
 
 # First playable, milestone 4: the run's frame, and ready to playtest
+
+Archived on 2026-11-27.
 
 Milestone 4 of `.plans/completed/2026-11-25_first-playable.md` ("Milestones", M4, and questions
 17 to 20), on top of milestone 3 and its compact pass (`.plans/completed/2026-11-26_first-playable-m3.md`).

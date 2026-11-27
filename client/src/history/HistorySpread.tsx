@@ -1,38 +1,38 @@
 // The History: one crossed threshold to a page, two to a spread, newest first. Each page holds
 // the crossing's Gained and Lost lines, what was given up, who stayed behind, and the night's
-// jobs and clues before it. Earlier turns back to the two before; Later forward again. Before
-// any crossing, one placard says so. The run end lists its road with the same entry.
+// jobs and clues before it, with Read it again under it, which opens that threshold's episode
+// again. Earlier turns back to the two before; Later forward again. Before any crossing, one
+// placard says so. While the run is open the newest spread's right foot offers to begin a new run.
 
 import type { ReactNode } from 'react'
 
 import type { Catalogue, HistoryEntry } from '../api/types'
+import { isOpen, type BookData } from '../api/useRun'
 import { pictureArt, uiArt } from '../art'
 import { Page, type Side } from '../book/Book'
 import { Ticket } from '../book/controls'
 import { names, ordinal, type Names } from '../book/names'
 import { Cut, Placard } from '../book/paper'
-import { toHash } from '../book/route'
-import type { PageArgs } from '../book/spread'
+import { FIRST_STEP, toHash } from '../book/route'
+import { reading, type PageArgs } from '../book/spread'
 import { JobLine } from '../camp/JobLine'
+import { BeginAnew } from './BeginAnew'
 import { historyPages } from './pages'
 
-/** One crossing, as the History and the run end show it. */
-export function Entry({
+/** One crossing, as the History shows it. */
+function Entry({
   entry,
   catalogue,
   named,
-  side = 'l',
-  start = false,
-  compact = false,
+  side,
+  start,
 }: {
   entry: HistoryEntry
   catalogue: Catalogue
   named: Names
-  side?: Side
+  side: Side
   /** The page's heading, where focus lands after a turn. */
-  start?: boolean
-  /** Without the night before it, as the run end lists the road. */
-  compact?: boolean
+  start: boolean
 }) {
   return (
     <Placard className="entry" backed back={side === 'r' ? 'var(--terra)' : undefined}>
@@ -60,7 +60,7 @@ export function Entry({
           {named.crew(member)} stayed behind.
         </p>
       ))}
-      {!compact && (entry.jobs.length > 0 || entry.clues.length > 0) && (
+      {(entry.jobs.length > 0 || entry.clues.length > 0) && (
         <ul className="nightof read-s">
           {entry.jobs.map((job) => (
             <li key={job.member}>
@@ -85,6 +85,7 @@ function HistoryPage({
   folio,
   foot,
   back,
+  problems,
   empty,
 }: {
   side: Side
@@ -93,11 +94,20 @@ function HistoryPage({
   folio: number
   foot?: ReactNode
   back?: ReactNode
+  problems?: string[]
   empty: boolean
 }) {
   const picture = entry?.picture ? pictureArt(entry.picture) : undefined
   return (
-    <Page side={side} view="history" head="The Road So Far" folio={folio} foot={foot} back={back}>
+    <Page
+      side={side}
+      view="history"
+      head="The Road So Far"
+      folio={folio}
+      foot={foot}
+      back={back}
+      problems={problems}
+    >
       {entry !== null ? (
         <>
           <Entry
@@ -107,6 +117,11 @@ function HistoryPage({
             side={side}
             start={side === 'l'}
           />
+          <div className="reread">
+            <Ticket href={toHash({ kind: 'past', crossing: entry.index + 1, part: FIRST_STEP })}>
+              Read it again
+            </Ticket>
+          </div>
           <div className="h-pic">{picture && <Cut src={picture} />}</div>
         </>
       ) : empty ? (
@@ -125,7 +140,7 @@ function HistoryPage({
   )
 }
 
-export function HistoryLeft({ data, folio, page }: PageArgs & { page: number }) {
+export function HistoryLeft({ data, folio, page }: PageArgs<BookData> & { page: number }) {
   const spreads = historyPages(data.run.history)
   const spread = spreads[page - 1]
   const earlier = page < spreads.length
@@ -147,8 +162,17 @@ export function HistoryLeft({ data, folio, page }: PageArgs & { page: number }) 
   )
 }
 
-export function HistoryRight({ data, folio, page }: PageArgs & { page: number }) {
+export function HistoryRight({ data, actions, folio, page }: PageArgs<BookData> & { page: number }) {
   const spread = historyPages(data.run.history)[page - 1]
+  const foot =
+    page > 1 ? (
+      <Ticket href={toHash({ kind: 'history', page: page - 1 })}>Later</Ticket>
+    ) : isOpen(data.run) ? (
+      <BeginAnew
+        disabled={reading(data) || data.busy}
+        onEnd={() => void actions.beginAnew()}
+      />
+    ) : undefined
   return (
     <HistoryPage
       side="r"
@@ -156,11 +180,8 @@ export function HistoryRight({ data, folio, page }: PageArgs & { page: number })
       catalogue={data.catalogue}
       folio={folio + 1}
       empty={false}
-      foot={
-        page > 1 ? (
-          <Ticket href={toHash({ kind: 'history', page: page - 1 })}>Later</Ticket>
-        ) : undefined
-      }
+      foot={foot}
+      problems={data.problems}
     />
   )
 }

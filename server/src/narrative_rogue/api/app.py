@@ -1,5 +1,5 @@
 """The composition root: the content loaded once, the run store, the tellings over the model
-`ARBITER` names (ADR-0022), and the routes."""
+`ARBITER` names (ADR-0022), the spend cap per run, and the routes."""
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -26,6 +26,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.content = content
     app.state.store = store
     app.state.tellings = tellings
+    app.state.spend_cap = settings.run_spend_cap_usd
     try:
         yield
     finally:
