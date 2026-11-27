@@ -2,6 +2,7 @@
   "name": "narrative-rogue",
   "private": true,
   "scripts": {
+    "dev": "node scripts/dev.mjs",
     "client:install": "npm --prefix client install",
     "client:dev": "npm --prefix client run dev",
     "client:build": "npm --prefix client run build",

@@ -82,8 +82,9 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
 ### A live run
 
 The first run on the live arbiter is the owner's, on his machine, since the key never reaches a
-session. With `OPENAI_API_KEY` in `server/.env` (the server reads only its process environment),
-start it through the dotenv runner, with the Windows quoting the bake-off's
+session. With `OPENAI_API_KEY` in `server/.env`, `npm run dev` starts the server and the client
+together, loading that file into the server's environment (a variable already set in the shell
+wins), and stops both on Ctrl+C. To start the server alone, use the dotenv runner, with the Windows quoting the bake-off's
 "Commands" below explain, then the client as usual, and play a road. One road of 8 thresholds
 should cost about one cent.
 
