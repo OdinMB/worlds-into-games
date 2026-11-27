@@ -29,8 +29,10 @@ and `server/venv/bin/`, and installs the client from its lock.
 
 ### Who tells encounters (ARBITER)
 
-`ARBITER` picks the model behind each encounter (ADR-0022). Outside production it defaults to
-`rehearsal`, so nothing is spent unless asked for; production runs `live` and refuses the others.
+`ARBITER` picks the model behind each encounter (ADR-0022, ADR-0025). It defaults to `live`
+everywhere, and production refuses the others. A `live` server without `OPENAI_API_KEY` in its
+process environment refuses to start, naming the stand-ins: a session without the key, an agent's
+included, starts the server with `ARBITER=rehearsal` or `ARBITER=haiku`.
 
 - `rehearsal`: the bake-off's fake arbiter, streamed. Legal episodes with placeholder prose, no key,
   no cost, the same episode for the same seed. For building and testing the game's flow.
@@ -48,9 +50,9 @@ In code, `api.stand_ins.stand_in_for(settings.arbiter)` gives the model for each
 
 Run the server and the client dev server (the `dev` lines in `CLAUDE.md`) and open the client:
 pick five of the ten crew (or draw five), and walk the road of 8 thresholds, Set out at each.
-Under the default `rehearsal` a telling takes a few seconds and costs nothing; under `live` a
-whole road costs about 1 cent at the bake-off's measure, and the server logs each threshold's
-calls and spend with the run's id.
+Under the default `live` a whole road costs about 1 cent at the bake-off's measure, and the
+server logs each threshold's calls and spend with the run's id (start it as "A live run" below
+says); under `rehearsal` a telling takes a few seconds and costs nothing.
 
 - Runs are kept as `server/runs/<run id>.json` (gitignored), one file each, replaced after every
   change; a run picks up where it was last saved, after a reload or a server restart. One run is
@@ -80,8 +82,8 @@ calls and spend with the run's id.
 ### A live run
 
 The first run on the live arbiter is the owner's, on his machine, since the key never reaches a
-session. With `ARBITER=live` and `OPENAI_API_KEY` in `server/.env` (the server reads only its
-process environment), start it through the dotenv runner, with the Windows quoting the bake-off's
+session. With `OPENAI_API_KEY` in `server/.env` (the server reads only its process environment),
+start it through the dotenv runner, with the Windows quoting the bake-off's
 "Commands" below explain, then the client as usual, and play a road. One road of 8 thresholds
 should cost about one cent.
 

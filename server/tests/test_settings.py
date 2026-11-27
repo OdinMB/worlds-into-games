@@ -8,11 +8,12 @@ def test_defaults():
     assert settings.environment == "development"
     assert settings.log_level == "DEBUG"
     assert settings.openai_api_key == ""
-    assert settings.arbiter == "rehearsal"
+    assert settings.arbiter == "live"
 
 
-def test_production_runs_the_live_arbiter_by_default():
-    assert load_settings({"ENVIRONMENT": "production"}).arbiter == "live"
+@pytest.mark.parametrize("environment", ["development", "production"])
+def test_every_environment_runs_the_live_arbiter_by_default(environment):
+    assert load_settings({"ENVIRONMENT": environment}).arbiter == "live"
 
 
 @pytest.mark.parametrize("mode", ["live", "rehearsal", "haiku"])

@@ -4,10 +4,11 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Literal, cast
 
-# Who tells the game's encounters (ADR-0022): `live` is the arbiter on OpenAI; `rehearsal` is
-# the keyless fake, which writes a legal episode for free; `haiku` is Claude Haiku through the
-# Claude Code CLI on this machine, for real prose without OpenAI spend. The two stand-ins are for
-# development only: production refuses them, and their stories never measure the arbiter.
+# Who tells the game's encounters (ADR-0022, ADR-0025): `live`, the default, is the arbiter on
+# OpenAI; `rehearsal` is the keyless fake, which writes a legal episode for free; `haiku` is
+# Claude Haiku through the Claude Code CLI on this machine, for real prose without OpenAI spend.
+# The two stand-ins are for development only, run only when named: production refuses them, and
+# their stories never measure the arbiter.
 ArbiterMode = Literal["live", "rehearsal", "haiku"]
 ARBITER_MODES: tuple[ArbiterMode, ...] = ("live", "rehearsal", "haiku")
 
@@ -27,10 +28,10 @@ class Settings:
 
 
 def _arbiter(env: Mapping[str, str], environment: str) -> ArbiterMode:
-    """ARBITER, defaulting to `live` in production and to `rehearsal` anywhere else, so a
-    development server spends nothing unless it is asked to."""
+    """ARBITER, defaulting to `live` everywhere (ADR-0025); the stand-ins run only when named,
+    and never in production."""
     production = environment == "production"
-    value = env.get("ARBITER") or ("live" if production else "rehearsal")
+    value = env.get("ARBITER") or "live"
     if value not in ARBITER_MODES:
         raise ValueError(f"ARBITER must be one of {', '.join(ARBITER_MODES)}, not {value!r}")
     if production and value != "live":

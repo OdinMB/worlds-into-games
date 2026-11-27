@@ -22,11 +22,13 @@ All from the repository root (Windows venv paths; on Unix use `server/venv/bin/`
 ```
 install: server/venv/Scripts/pip install -r server/requirements-dev.txt && server/venv/Scripts/pip install --no-deps -e server
          npm run client:install
-dev:     server/venv/Scripts/uvicorn narrative_rogue.api.app:app --reload --app-dir server/src
+dev:     ARBITER=rehearsal server/venv/Scripts/uvicorn narrative_rogue.api.app:app --reload --app-dir server/src
+                                   # the owner's live run: .context/development.md, "A live run"
          npm run client:dev        # proxies /api to http://localhost:8000
-arbiter: ARBITER=rehearsal (default outside production: keyless placeholder episodes, free)
+arbiter: ARBITER=live      (default: GPT-6 Luna on OpenAI, spends tokens; production's only
+                            mode; without OPENAI_API_KEY the server refuses to start)
          ARBITER=haiku     (Claude Haiku via the Claude Code CLI: real prose, no OpenAI spend)
-         ARBITER=live      (GPT-6 Luna on OpenAI: spends tokens; production's only mode)
+         ARBITER=rehearsal (keyless placeholder episodes, free; sessions without the key)
 test:    server/venv/Scripts/pytest server/tests
          server/venv/Scripts/pytest harness/tests
          npm run client:test
