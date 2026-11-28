@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -62,6 +63,12 @@ def _fake_claude(tmp_path: Path) -> list[str]:
     return [sys.executable, str(script)]
 
 
+def _client_environment() -> dict[str, str]:
+    """The client's environment, as bare as the launcher's child: Windows cannot open a socket
+    without SYSTEMROOT (WinError 10106), and the guard's allowlist keeps it for that reason."""
+    return {name: os.environ[name] for name in ("SYSTEMROOT",) if name in os.environ}
+
+
 def test_a_call_goes_through_the_relay_and_back(tmp_path: Path) -> None:
     out = tmp_path / "out"
     folder = out / "tmp" / "claude-cli-x"
@@ -71,7 +78,7 @@ def test_a_call_goes_through_the_relay_and_back(tmp_path: Path) -> None:
             [sys.executable, "-B", str(HARNESS / "relay_client.py"), str(server.port),
              *_call(out)],
             input="the encounter", capture_output=True, text=True, cwd=folder, timeout=60,
-            env={},
+            env=_client_environment(),
         )
         assert done.returncode == 0, done.stderr
         reply = json.loads(done.stdout)
@@ -89,7 +96,8 @@ def test_a_refused_call_never_runs(tmp_path: Path) -> None:
         done = subprocess.run(
             [sys.executable, "-B", str(HARNESS / "relay_client.py"), str(server.port),
              *_call(out, **{"--model": "opus"})],
-            input="", capture_output=True, text=True, cwd=folder, timeout=60, env={},
+            input="", capture_output=True, text=True, cwd=folder, timeout=60,
+            env=_client_environment(),
         )
         assert done.returncode == 2
         assert "relay refused" in done.stderr
