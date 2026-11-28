@@ -1,22 +1,20 @@
 ---
 plan-id: gift-pictures-favicon-and-status-icons
 title: Gift pictures on Crew and the loadout cards, status icons beside the figures, picture descriptions for the redrawn art, a favicon
-status: approved
+status: implemented
 created: 2026-11-28
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue
 themes: []
 decisions:
-  - id: ADR-0028
-    title: A small pictured mark opens a reading on tap, click or key and names itself in the cue tag on hover; the book has no separate tooltip
-    status: proposed
-    context: Gift pictures on the loadout cards need a hover and tap explanation (name, gift, cost) that works on a phone and by keyboard, and the book already has one popover system (usePicker, Reading) and a hover cue tag on every pick.
-    decision: Each gift picture is a bare-icon pick (as the Exchange icon is) whose cue tag shows the gift's name on hover and focus, and whose press opens the page's Reading with the gift's picture, name, words and cost; no hover-only or CSS tooltip is added.
+  - ref: .context/decisions/0028-pictured-mark-names-itself-and-opens-a-reading.md
 type: feature
 complexity: complex
 ---
 
 # Gift pictures, status icons, picture descriptions and a favicon
+
+Archived on 2026-11-28.
 
 Confirmed by Odin Mühlenbein on 2026-11-28: every decision this plan states
 

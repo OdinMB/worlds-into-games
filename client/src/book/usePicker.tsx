@@ -28,9 +28,11 @@ interface Open {
   spec: PickerSpec | ReadingSpec
 }
 
+/** Opens the popover on `anchor`, or closes it when it is already open there. */
+export type Toggle = (anchor: HTMLElement, spec: PickerSpec | ReadingSpec) => void
+
 export function usePicker(): {
-  /** Opens the popover on `anchor`, or closes it when it is already open there. */
-  toggle: (anchor: HTMLElement, spec: PickerSpec | ReadingSpec) => void
+  toggle: Toggle
   /** Opens the picker on `anchor`, replacing any open one. */
   open: (anchor: HTMLElement, spec: PickerSpec) => void
   picker: ReactNode

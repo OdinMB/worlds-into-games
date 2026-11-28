@@ -59,9 +59,33 @@ export const customArt: Readonly<Record<string, string>> = {
   'none-left-behind': `${ART}/customs/none-left-behind.webp`,
 }
 
-/** Trait emblems, by trait id (the traits in crew.yaml). */
+/** Gift emblems, by trait id (the traits in crew.yaml); scars have none. */
 export const traitArt: Readonly<Record<string, string>> = {
+  'amastan-always-first': `${ART}/traits/amastan-always-first.webp`,
+  'amastan-star-reader': `${ART}/traits/amastan-star-reader.webp`,
+  'amastan-wary-at-night': `${ART}/traits/amastan-wary-at-night.webp`,
+  'daoud-iron-faith': `${ART}/traits/daoud-iron-faith.webp`,
+  'daoud-short-temper': `${ART}/traits/daoud-short-temper.webp`,
+  'daoud-strong-back': `${ART}/traits/daoud-strong-back.webp`,
+  'farida-appraisers-eye': `${ART}/traits/farida-appraisers-eye.webp`,
+  'farida-born-haggler': `${ART}/traits/farida-born-haggler.webp`,
+  'halima-camel-tongue': `${ART}/traits/halima-camel-tongue.webp`,
+  'halima-few-words': `${ART}/traits/halima-few-words.webp`,
+  'idir-new-hand': `${ART}/traits/idir-new-hand.webp`,
+  'idir-quick-feet': `${ART}/traits/idir-quick-feet.webp`,
+  'musa-proud-name': `${ART}/traits/musa-proud-name.webp`,
+  'musa-ready-verse': `${ART}/traits/musa-ready-verse.webp`,
   'musa-work-whistle': `${ART}/traits/musa-work-whistle.webp`,
+  'nour-counts-aloud': `${ART}/traits/nour-counts-aloud.webp`,
+  'nour-ledger-mind': `${ART}/traits/nour-ledger-mind.webp`,
+  'selma-lost-brother': `${ART}/traits/selma-lost-brother.webp`,
+  'selma-water-keeper': `${ART}/traits/selma-water-keeper.webp`,
+  'tiziri-dreamer': `${ART}/traits/tiziri-dreamer.webp`,
+  'tiziri-water-sense': `${ART}/traits/tiziri-water-sense.webp`,
+  'tiziri-well-kin': `${ART}/traits/tiziri-well-kin.webp`,
+  'zaid-cooks-tongue': `${ART}/traits/zaid-cooks-tongue.webp`,
+  'zaid-fire-gatherer': `${ART}/traits/zaid-fire-gatherer.webp`,
+  'zaid-full-pot': `${ART}/traits/zaid-full-pot.webp`,
 }
 
 /** Challenge pictures, by the challenge's picture id (picture.id in challenges/*.yaml). */

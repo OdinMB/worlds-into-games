@@ -12,6 +12,8 @@ export interface Entry {
   line: string
   /** A gift's or a scar's cost. */
   cost?: string
+  /** The trait id, for a gift only, so the book can draw its picture. */
+  trait?: string
 }
 
 export interface Mark {
@@ -28,6 +30,12 @@ function entry(kind: 'Gift' | 'Scar', trait: Trait): Entry {
   return { kind, name: trait.name, line: trait.gift, cost: trait.cost }
 }
 
+/** A gift read as an entry, naming its trait for its picture (scars have none), wherever the book
+ * reads one: on a crew page and from a loadout card's gift badge. */
+export function giftEntry(trait: Trait): Entry {
+  return { ...entry('Gift', trait), trait: trait.id }
+}
+
 function single(id: string, only: Entry): Mark {
   return { id, kind: only.kind, name: only.name, more: 0, entries: [only] }
 }
@@ -35,7 +43,7 @@ function single(id: string, only: Entry): Mark {
 /** The member's gifts, then their wound, then their scars; a member the run no longer has shows
  * only the gifts the catalogue gives them. */
 export function marks(traits: Trait[], member: Member | undefined): Mark[] {
-  const gifts = traits.map((trait) => single(trait.id, entry('Gift', trait)))
+  const gifts = traits.map((trait) => single(trait.id, giftEntry(trait)))
   const wounds = (member?.wounds ?? []).map((wound) =>
     single(wound.id, { kind: 'Wound', name: wound.name, line: wound.cost }),
   )

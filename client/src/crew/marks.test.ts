@@ -16,8 +16,20 @@ describe('marks', () => {
       ['Wound', "selma's wound", 0],
       ['Scar', 'scar name', 0],
     ])
-    expect(shown[0].entries).toEqual([{ kind: 'Gift', name: 'a name', line: 'a gift', cost: 'a cost' }])
+    expect(shown[0].entries).toEqual([
+      { kind: 'Gift', name: 'a name', line: 'a gift', cost: 'a cost', trait: 'a' },
+    ])
     expect(shown[2].entries).toEqual([{ kind: 'Wound', name: "selma's wound", line: '' }])
+  })
+
+  it('names the trait behind a gift, for its picture, and none behind a wound or a scar', () => {
+    const walker = { ...member('selma', null, 'wounded'), scars: [trait('scar')] }
+    const entries = marks([trait('a')], walker).flatMap((mark) => mark.entries)
+    expect(entries.map((entry) => [entry.kind, entry.trait])).toEqual([
+      ['Gift', 'a'],
+      ['Wound', undefined],
+      ['Scar', undefined],
+    ])
   })
 
   it('gathers two or more scars on one chip, which reads every one of them', () => {

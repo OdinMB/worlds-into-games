@@ -101,7 +101,8 @@ export function forwardStatus(run: RunView, member: Member): string {
   return 'fresh'
 }
 
-/** A mark beside a member in the loadout picker: works a job tonight, or carries a wound. */
+/** A standing icon beside a member (on a loadout card, in the Crew lineup and header, in the
+ * who-picker): works a job tonight, or carries a wound. */
 export type Flag = 'job' | 'wounded'
 
 export function flagsOf(run: RunView, member: Member): Flag[] {
@@ -111,10 +112,26 @@ export function flagsOf(run: RunView, member: Member): Flag[] {
   return flags
 }
 
+/** A member's flags in words, for whoever cannot see the icons: the wound first, null for none. */
+export function flagWords(flags: Flag[]): string | null {
+  const said: string[] = []
+  if (flags.includes('wounded')) said.push('wounded')
+  if (flags.includes('job')) said.push('works a job tonight')
+  return said.length > 0 ? said.join(' and ') : null
+}
+
 /** A member's tag in the Crew spread's lineup and in the watch picker: their standing, and a second
  * line where there is one. */
 export function campStatus(run: RunView, member: Member): [string, string | null] {
   if (onJob(run, member.member)) return ['on watch', 'weary tomorrow']
   if (member.wounds.length > 0) return ['wounded', member.wounds[0].name]
   return ['fresh', null]
+}
+
+/** The words a lineup figure is named by: every word of its tag, then the wound its icon shows
+ * where the tag, which leads with a job, leaves it out. */
+export function campWords(run: RunView, member: Member): string[] {
+  const [first, second] = campStatus(run, member)
+  const said = second === null ? [first] : [first, second]
+  return member.wounds.length > 0 && first !== 'wounded' ? [...said, 'wounded'] : said
 }

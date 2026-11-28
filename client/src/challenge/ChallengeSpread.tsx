@@ -3,23 +3,26 @@
 // know of it (what is at stake, signs, the threshold's conditions, rumours, clues heard, parts
 // turned face-up) in a reading popover, and the night's actions (camp/NightActions.tsx): the
 // watch, Learn more and Tend, asking what they remember. Right: the three slots of who steps
-// forward (who, stance, item; the who-picker fades a member on another card, who moves if chosen,
-// and flags who works a job tonight or is wounded), the one rite, the one custom, the chosen
-// rite's and custom's words (on a book wider than 1100px), and Set out, the picture of the
-// caravan setting off.
+// forward (who, stance, item; over a member's figure the icons of a job tonight and a wound, and
+// their gifts' pictures, each opening the gift in a reading; the who-picker fades a member on
+// another card, who moves if chosen, and flags who works a job tonight or is wounded), the one
+// rite, the one custom, the chosen rite's and custom's words (on a book wider than 1100px), and
+// Set out, the picture of the caravan setting off.
 
 import type { Member, Piece, ThresholdView } from '../api/types'
-import { artOf, challengeArt, crewArt, customArt, riteArt } from '../art'
+import { artOf, challengeArt, crewArt, customArt, riteArt, traitArt } from '../art'
 import { ArticleWhole, type Entry } from '../book/Article'
 import { Page } from '../book/Book'
-import { Pick, ReadingChip, SetOut } from '../book/controls'
-import { forwardStatus, names, shapeOf, type Names } from '../book/names'
-import { Cartouche, Cut, FigBox, FlagIcon, ItemPic, Pic, Placard, Stage } from '../book/paper'
+import { GiftBadge, Pick, ReadingChip, SetOut } from '../book/controls'
+import { flagsOf, flagWords, forwardStatus, names, shapeOf, type Names } from '../book/names'
+import { Cartouche, Cut, FigBox, Flags, ItemPic, Pic, Placard, Stage } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
 import { reading, type PageArgs } from '../book/spread'
-import { usePicker, type PickerSpec } from '../book/usePicker'
+import { usePicker, type PickerSpec, type Toggle } from '../book/usePicker'
 import { NightActions, Watch } from '../camp/NightActions'
 import { crewPicture } from '../camp/watchPicker'
+import { EntryReading } from '../crew/EntryReading'
+import { giftEntry } from '../crew/marks'
 import {
   canSetOut,
   itemChoices,
@@ -181,6 +184,108 @@ function prepPicker({
   }
 }
 
+type Open = ((anchor: HTMLElement) => void) | null
+
+/** A filled loadout card: the member's figure as the *Choose who* chip (named with their flags'
+ * words), over it the icons of a job tonight and a wound (top left) and the pictures of their
+ * gifts that have one (top right, each opening the gift in a reading), then the stance and the
+ * item. Each `on*` opens its picker, or is null where it opens nothing (while a threshold is told,
+ * or no item choices). */
+function FilledCard({
+  index,
+  slot,
+  data,
+  toggle,
+  onWho,
+  onStance,
+  onItem,
+}: {
+  index: number
+  slot: ForwardSlot
+  data: PageArgs['data']
+  toggle: Toggle
+  onWho: Open
+  onStance: Open
+  onItem: Open
+}) {
+  const { run, catalogue, busy } = data
+  const named = names(catalogue)
+  const m = run.crew.find((one) => one.member === slot.member)
+  const name = named.crew(slot.member)
+  const holding = m?.item ?? null
+  const stance = slot.stance === null ? null : named.stance(slot.stance)
+  const flags = m ? flagsOf(run, m) : []
+  const flagged = flagWords(flags)
+  const gifts = (named.member(slot.member)?.traits ?? []).filter((trait) => artOf(traitArt, trait.id) !== undefined)
+  return (
+    <div className="card" style={{ '--rot': `${CARD_ROT[index]}deg` }}>
+      <Pick
+        cue="Choose who"
+        label={flagged ? `${name}, ${flagged}` : name}
+        className="who"
+        busy={busy}
+        before={<FigBox src={crewArt[slot.member]} alt="" shape={m ? shapeOf(run, m) : 'fresh'} />}
+        onOpen={onWho}
+      >
+        <span className="nm">{name}</span>
+        <span className="ln">{named.member(slot.member)?.old_trade}</span>
+      </Pick>
+      <Flags flags={flags} className="card-flags" />
+      {gifts.length > 0 && (
+        <div className="card-gifts">
+          {gifts.map((trait) => (
+            <GiftBadge
+              key={trait.id}
+              trait={trait.id}
+              name={trait.name}
+              member={name}
+              onOpen={(anchor) =>
+                toggle(anchor, {
+                  label: `Gift: ${trait.name}`,
+                  body: <EntryReading {...giftEntry(trait)} />,
+                })
+              }
+            />
+          ))}
+        </div>
+      )}
+      <Pick
+        cue="Change stance"
+        label={stance ?? 'no stance'}
+        className="stance"
+        rot={index % 2 ? 0.8 : -0.8}
+        busy={busy}
+        onOpen={onStance}
+      >
+        {stance ?? (
+          <span className="empty-t" aria-hidden="true">
+            · · ·
+          </span>
+        )}
+      </Pick>
+      <Pick
+        cue="Exchange"
+        label={holding === null ? 'no item' : `${named.item(holding)}${slot.carriesItem ? '' : ', left at camp'}`}
+        className="item"
+        rot={index % 2 ? -0.6 : 0.7}
+        busy={busy}
+        onOpen={onItem}
+      >
+        {holding === null ? (
+          <span className="empty-t">no item</span>
+        ) : (
+          <>
+            <ItemPic item={holding} className={slot.carriesItem ? '' : 'left'} />
+            <span className="in">
+              {slot.carriesItem ? named.item(holding) : <span className="empty-t">left at camp</span>}
+            </span>
+          </>
+        )}
+      </Pick>
+    </div>
+  )
+}
+
 /** The chosen rite and custom (a list, empty or of one), each whole with its picture, name and
  * words, under the loadout; nothing for an empty slot. A book 1100px wide or narrower has no
  * room for them (book.css): it reads them on the Rites & Customs spread. */
@@ -233,10 +338,7 @@ export function ChallengeRight({ data, actions }: PageArgs) {
             .filter(Boolean)
             .join(' · '),
           picture: crewPicture(choice.member),
-          marks:
-            choice.flags.length > 0
-              ? choice.flags.map((flag) => <FlagIcon key={flag} flag={flag} />)
-              : undefined,
+          marks: choice.flags.length > 0 ? <Flags flags={choice.flags} /> : undefined,
           chosen: choice.chosen,
           // Still choosable: choosing a member on another card moves them here (`setSlot` swaps).
           subdued: choice.elsewhere,
@@ -303,11 +405,10 @@ export function ChallengeRight({ data, actions }: PageArgs) {
     )
 
   const cards = form.forward.map((slot, i) => {
-    const rot = { '--rot': `${CARD_ROT[i]}deg` }
     if (slot === null) {
       const ask = anyone ? 'Who else steps forward?' : 'Who steps forward?'
       return (
-        <div key={i} className="card empty" style={rot}>
+        <div key={i} className="card empty" style={{ '--rot': `${CARD_ROT[i]}deg` }}>
           <Pick
             cue="Choose who"
             label={ask}
@@ -329,70 +430,17 @@ export function ChallengeRight({ data, actions }: PageArgs) {
         </div>
       )
     }
-    const m = member(slot.member)
-    const holding = m?.item ?? null
-    const stance = slot.stance === null ? null : named.stance(slot.stance)
     return (
-      <div key={i} className="card" style={rot}>
-        <Pick
-          cue="Choose who"
-          label={named.crew(slot.member)}
-          className="who"
-          busy={busy}
-          before={
-            <FigBox
-              src={crewArt[slot.member]}
-              alt=""
-              shape={m ? shapeOf(run, m) : 'fresh'}
-            />
-          }
-          onOpen={opens((anchor) => chooseWho(i, anchor))}
-        >
-          <span className="nm">{named.crew(slot.member)}</span>
-          <span className="ln">{named.member(slot.member)?.old_trade}</span>
-        </Pick>
-        <Pick
-          cue="Change stance"
-          label={stance ?? 'no stance'}
-          className="stance"
-          rot={i % 2 ? 0.8 : -0.8}
-          busy={busy}
-          onOpen={opens((anchor) => chooseStance(slot, anchor))}
-        >
-          {stance ?? (
-            <span className="empty-t" aria-hidden="true">
-              · · ·
-            </span>
-          )}
-        </Pick>
-        <Pick
-          cue="Exchange"
-          label={
-            holding === null
-              ? 'no item'
-              : `${named.item(holding)}${slot.carriesItem ? '' : ', left at camp'}`
-          }
-          className="item"
-          rot={i % 2 ? -0.6 : 0.7}
-          busy={busy}
-          onOpen={
-            itemChoices(run, form, slot.member).length > 0
-              ? opens((anchor) => chooseItem(slot, anchor))
-              : null
-          }
-        >
-          {holding === null ? (
-            <span className="empty-t">no item</span>
-          ) : (
-            <>
-              <ItemPic item={holding} className={slot.carriesItem ? '' : 'left'} />
-              <span className="in">
-                {slot.carriesItem ? named.item(holding) : <span className="empty-t">left at camp</span>}
-              </span>
-            </>
-          )}
-        </Pick>
-      </div>
+      <FilledCard
+        key={i}
+        index={i}
+        slot={slot}
+        data={data}
+        toggle={toggle}
+        onWho={opens((anchor) => chooseWho(i, anchor))}
+        onStance={opens((anchor) => chooseStance(slot, anchor))}
+        onItem={itemChoices(run, form, slot.member).length > 0 ? opens((anchor) => chooseItem(slot, anchor)) : null}
+      />
     )
   })
 
@@ -412,7 +460,6 @@ export function ChallengeRight({ data, actions }: PageArgs) {
         </SetOut>
       }
     >
-      <div className="lab sec">Stepping forward</div>
       <div className="crew-row">{cards}</div>
       <div className="prep-row">
         <div>

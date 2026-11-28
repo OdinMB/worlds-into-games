@@ -1,30 +1,29 @@
 // The Crew spread, under the Crew tab: one spread for the whole crew. Left: the crew's cartouche,
 // whether tonight is a settlement or a wild camp, the camp under the moon, and the walking crew
-// lined up under it in camp-line order, each in their standing (a lantern beside those on a job)
-// with their status and a link to their details; the one shown is marked current. Right: that
-// member's name, old trade and status; their marks (crew/marks.ts), on a wide book each gift with
-// its cost on a paper slip of its own, the wound and a lone scar written out and two or more
-// scars on their one chip, and on a narrower one chips with their names that open the same in a
-// reading (ADR-0026); what they carry, on a wide book one slip with the item's picture, the
-// Exchange icon beside it (a spare, another walker's item, or putting it down), its name and
-// description, and on a narrower one the Exchange chip and the start of the description on a
-// chip that reads the rest; and what they remember. Choosing a member on the left redraws the
-// right page in place, with no turn (ADR-0027). Who stayed behind is told on History and at the
-// run's end, not here.
+// lined up under it in camp-line order, each in their standing (beside the figure the icons of a
+// job tonight and a wound) with their status and a link to their details; the one shown is marked
+// current. Right: that member's name, old trade, status and the same icons; their marks
+// (crew/marks.ts), on a wide book each gift with its picture and cost on a paper slip of its own,
+// the wound and a lone scar written out and two or more scars on their one chip, and on a
+// narrower one chips with their names (a gift's with its picture) that open the same in a reading
+// (ADR-0026); what they carry, on a wide book one slip with the item's picture, the Exchange icon
+// beside it (a spare, another walker's item, or putting it down), its name and description, and
+// on a narrower one the Exchange chip and the start of the description on a chip that reads the
+// rest; and what they remember. Choosing a member on the left redraws the right page in place,
+// with no turn (ADR-0027). Who stayed behind is told on History and at the run's end, not here.
 
 import { crewArt, uiArt } from '../art'
 import { Page } from '../book/Book'
 import { ExchangeIcon, Pick } from '../book/controls'
-import { campStatus, crewStatus, names, shapeOf, type Names } from '../book/names'
-import { Cartouche, Cut, FigBox, ItemPic, Piece, Placard } from '../book/paper'
+import { campStatus, campWords, crewStatus, flagsOf, flagWords, names, shapeOf, type Names } from '../book/names'
+import { Cartouche, Cut, FigBox, Flags, GiftPic, ItemPic, Piece, Placard } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
 import { toHash } from '../book/route'
 import { reading, type PageArgs } from '../book/spread'
-import { usePicker, type PickerSpec, type ReadingSpec } from '../book/usePicker'
+import { usePicker, type PickerSpec, type Toggle } from '../book/usePicker'
 import { exchangeOptions, walking, type ExchangeOption } from '../camp/night'
+import { EntryReading } from './EntryReading'
 import { marks, type Mark } from './marks'
-
-type Toggle = (anchor: HTMLElement, spec: PickerSpec | ReadingSpec) => void
 
 export function CrewLeft({ data, id }: PageArgs & { id: string }) {
   const { run, catalogue } = data
@@ -60,11 +59,11 @@ export function CrewLeft({ data, id }: PageArgs & { id: string }) {
                 className={`campfig ${watching ? 'watching' : ''}`}
                 href={toHash({ kind: 'crew', id: member.member })}
                 aria-current={shown || undefined}
-                aria-label={`${name}, ${status.filter(Boolean).join(', ')}`}
+                aria-label={`${name}, ${campWords(run, member).join(', ')}`}
               >
                 <span className="cf-fig">
                   <FigBox src={crewArt[member.member]} alt="" shape={shape} />
-                  {watching && <Cut src={uiArt.lantern} className="lantern" />}
+                  <Flags flags={flagsOf(run, member)} />
                 </span>
                 <span className="tag">
                   <span>
@@ -84,26 +83,7 @@ export function CrewLeft({ data, id }: PageArgs & { id: string }) {
 
 const TRAIT_ROT = [-0.8, 0.6, -0.5, 0.7]
 
-/** One entry of a reading on this page: what it is and its name, then its words, then any cost
- * under a dashed rule (a gift's or scar's; a wound's cost is its words). */
-function EntryReading({ kind, name, line, cost }: { kind: string; name: string; line: string; cost?: string }) {
-  return (
-    <div className="mark-read">
-      <div className="head">
-        <span className="lab terra">{kind}</span>
-        <h3 className="trait">{name}</h3>
-      </div>
-      <p className="line">{line}</p>
-      {cost !== undefined && (
-        <p className="cost">
-          <span className="lab">Cost</span>&ensp;<i>{cost}</i>
-        </p>
-      )}
-    </div>
-  )
-}
-
-/** The reading a mark's chip opens: every entry it holds. */
+/** The reading a mark's chip opens, and a gift's slip: every entry it holds. */
 function MarkReading({ mark }: { mark: Mark }) {
   return (
     <>
@@ -114,11 +94,12 @@ function MarkReading({ mark }: { mark: Mark }) {
   )
 }
 
-/** A mark's chip: its kind and name (the first scar's, and how many more), cue Read, opening its
- * entries in a reading. */
+/** A mark's chip: a gift's picture, its kind and name (the first scar's, and how many more), cue
+ * Read, opening its entries in a reading. */
 function MarkChip({ mark, rot, toggle }: { mark: Mark; rot: number; toggle: Toggle }) {
   const more = mark.more > 0 ? `and ${mark.more} more` : null
   const name = more === null ? mark.name : `${mark.name} ${more}`
+  const trait = mark.entries[0]?.trait
   return (
     <Pick
       cue="Read"
@@ -127,6 +108,7 @@ function MarkChip({ mark, rot, toggle }: { mark: Mark; rot: number; toggle: Togg
       rot={rot}
       onOpen={(anchor) => toggle(anchor, { label: `${mark.kind}: ${name}`, body: <MarkReading mark={mark} /> })}
     >
+      {trait !== undefined && <GiftPic trait={trait} className="mark-pic" />}
       <span className="lab terra">{mark.kind}</span> <span className="tn">{mark.name}</span>
       {more && <i className="more">{more}</i>}
     </Pick>
@@ -278,12 +260,16 @@ export function CrewRight({ data, actions, id }: PageArgs & { id: string }) {
   const named = names(catalogue)
   const { toggle, picker } = usePicker()
   const member = walking(run).find((m) => m.member === id)
+  const flags = member ? flagsOf(run, member) : []
+  const flagged = flagWords(flags)
   return (
     <Page side="r" view="crew" problems={data.problems}>
       <header className="cr-head">
         <h2 className="name">{named.crew(id)}</h2>
         <p className="who">{named.member(id)?.old_trade}</p>
         {member && <span className="status">{crewStatus(run, member)}</span>}
+        <Flags flags={flags} />
+        {flagged && <span className="vh">{flagged}</span>}
       </header>
       <Marks marked={marks(named.member(id)?.traits ?? [], member)} toggle={toggle} />
       <Carries data={data} actions={actions} id={id} holding={member?.item ?? null} toggle={toggle} />

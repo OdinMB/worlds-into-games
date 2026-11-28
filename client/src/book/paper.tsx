@@ -1,13 +1,14 @@
 // The book's paper pieces, which draw and do nothing: placards, the title cartouche, the stage's
-// set pieces, cut-outs, a crew figure in its standing, the consequence card, the lanterns, the
-// loadout picker's standing icons and the exchange arrows, a piece's picture (or the glyph for
-// one with no picture yet), and the slip a refusal is written on. Markup and class names as the
-// style kit's prototype (prototypes/wings.html, "Small markup helpers").
+// set pieces, cut-outs, a crew figure in its standing, the consequence card, the lanterns, a
+// member's standing icons (a job tonight, a wound) and the exchange arrows, a piece's picture (or
+// the glyph for one with no picture yet), a gift's picture, and the slip a refusal is written on.
+// Markup and class names as the style kit's prototype (prototypes/wings.html, "Small markup
+// helpers").
 
 import type { CSSProperties, ReactNode } from 'react'
 
 import type { Consequence } from '../api/types'
-import { artOf, itemArt, uiArt } from '../art'
+import { artOf, itemArt, traitArt, uiArt } from '../art'
 import type { Flag, Shape } from './names'
 
 interface PlacardProps {
@@ -133,6 +134,14 @@ export function ItemPic({ item, className = '' }: { item: string; className?: st
   return <Pic src={artOf(itemArt, item)} className={className} />
 }
 
+/** A gift's picture, by its trait id, or nothing where it has none: never the bundle glyph, which
+ * means an item. */
+export function GiftPic({ trait, className = '' }: { trait: string; className?: string }) {
+  const src = artOf(traitArt, trait)
+  if (src === undefined) return null
+  return <img className={`ipic gpic ${className}`} src={src} alt="" draggable={false} />
+}
+
 const SPRIG_LEAVES: [number, number, number][] = [
   [22, 45, -30],
   [36, 41, -30],
@@ -202,9 +211,9 @@ export function Lanterns({ slots, left }: { slots: number; left: number }) {
   )
 }
 
-/** A small icon for how a member stands in a loadout picker: the lantern for one who works a job
- * tonight, and so arrives spent; a cut-paper bandage for the wounded. Decoration only: the
- * option's words say the same. */
+/** A small icon for how a member stands: the lantern for one who works a job tonight, and so
+ * arrives spent; a cut-paper bandage for the wounded. Decoration only: the words beside it say the
+ * same. */
 export function FlagIcon({ flag }: { flag: Flag }) {
   if (flag === 'job') {
     return <img className="flag-ic" src={uiArt.lantern} alt="" draggable={false} />
@@ -218,6 +227,20 @@ export function FlagIcon({ flag }: { flag: Flag }) {
           <path d="M50 43 V 57 M 43 50 H 57" stroke="#B4532A" strokeWidth="5" strokeLinecap="round" />
         </g>
       </svg>
+    </span>
+  )
+}
+
+/** A member's standing icons together, the same on a loadout card, in the Crew lineup and header
+ * and in the who-picker; nothing for none. Hidden from a screen reader: the words beside them come
+ * from the same flags (`flagWords`, `forwardStatus`). */
+export function Flags({ flags, className = '' }: { flags: Flag[]; className?: string }) {
+  if (flags.length === 0) return null
+  return (
+    <span className={`flags ${className}`} aria-hidden="true">
+      {flags.map((flag) => (
+        <FlagIcon key={flag} flag={flag} />
+      ))}
     </span>
   )
 }

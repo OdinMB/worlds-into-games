@@ -122,6 +122,8 @@ body{
 .sec::before{ content:''; width:.38em; height:.38em; background:var(--terra); rotate:45deg; flex:none; }
 .soft{ font-family:'IM Fell English', Georgia, serif; font-style:italic; letter-spacing:0; text-transform:none; }
 [data-start]:focus{ outline:none; }
+/* client: words for a screen reader only, beside icons that say them in pictures */
+.vh{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 
 /* pasted placards */
 .placard{ position:relative; z-index:7; filter:drop-shadow(var(--sh)); rotate:var(--rot, 0deg); }
@@ -364,6 +366,19 @@ a.plain{ text-decoration:none; }
 .card .item .in{ min-width:0; }
 /* client: an item left at camp is drawn faded beside its name */
 .card .item .ipic.left{ opacity:.45; }
+/* client: over a filled card's figure, outside its Choose who button, the icons of a job tonight
+   and a wound (top left, drawn only) and the pictures of the member's gifts (top right), each a
+   bare-icon pick whose cue tag, below it, names the gift and which opens it in a reading; the cue
+   of Choose who is drawn above the card */
+.card{ --gb:max(calc(var(--bu) * 2), 26px); }
+.card-flags{ position:absolute; z-index:22; left:calc(var(--bu) * .7); top:calc(var(--bh) * 1.2); flex-direction:column; pointer-events:none; }
+.card-flags .flag-ic{ width:max(calc(var(--bu) * 1.6), 18px); height:max(calc(var(--bu) * 1.6), 18px); }
+.card-gifts{ position:absolute; z-index:22; right:calc(var(--bu) * .5); top:calc(var(--bh) * 1); display:flex; gap:2px; }
+.card .gift-badge{ width:var(--gb); height:var(--gb); flex:none; --rot:0deg; }
+.gift-badge .gpic{ width:100%; height:100%; }
+.gift-badge::after{ bottom:auto; top:calc(100% + .2em); right:0; }
+/* client: room above the crew row for the Choose who cue tag, on the page and clear of the tabs */
+.v-challenge.r .crew-row{ margin-top:max(12px, calc(var(--bh) * 1.4)); }
 .card.empty .who{ flex:1 1 auto; display:flex; flex-direction:column; }
 .card.empty .fig-box{ flex:1 1 auto; }
 .card.empty .hole{ left:50%; translate:-50% 0; bottom:0; height:92%; aspect-ratio:.62; }
@@ -482,15 +497,17 @@ a.plain{ text-decoration:none; }
 .campfig{ position:relative; z-index:3; display:flex; flex-direction:column; align-items:center; width:17%; height:100%; justify-content:flex-end;
   color:inherit; text-decoration:none; cursor:pointer; transition:translate .16s ease; }
 .campfig .fig-box{ width:100%; height:min(60cqh, 46cqw); }
-/* client: the lantern hangs by the figure, whatever the height of the status tag under it */
+/* client: the icons of a job tonight and a wound hang by the figure, whatever the height of the
+   status tag under it: the lantern where the lone lantern hung, the bandage above it */
 .campfig .cf-fig{ position:relative; display:block; width:100%; }
+.campfig .flags{ position:absolute; z-index:3; right:-14%; bottom:23%; flex-direction:column-reverse; gap:2px; }
+.campfig .flag-ic{ width:max(15px, min(14cqh, 10cqw)); height:max(15px, min(14cqh, 10cqw)); }
 .campfig:hover{ translate:0 -3px; }
 .campfig:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
 .campfig .tag{ position:relative; z-index:4; margin-top:3px; text-align:center; filter:drop-shadow(var(--sh)); }
 .campfig .tag > span{ display:block; clip-path:var(--dk-chip); background:var(--sky) var(--grain); padding:.25em .5em .3em; }
 .campfig .tag .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1.05 'IM Fell English SC', Georgia, serif; }
 .campfig .tag .st{ display:block; font-style:italic; font-size:13px; line-height:1.12; color:var(--mid); }
-.campfig .lantern{ position:absolute; z-index:3; right:-14%; bottom:23%; height:min(18cqh, 12cqw); }
 .campfig.watching .tag > span{ background-color:var(--ochre); }
 .campfig[aria-current="true"]{ translate:0 -4px; }
 .campfig[aria-current="true"] .tag > span{ background-color:var(--terra); color:var(--sky); }
@@ -578,6 +595,8 @@ a.plain{ text-decoration:none; }
    status) where the member's own left page used to name them */
 .cr-head{ position:relative; z-index:7; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.6em; margin:0 0 calc(var(--bh) * .4); }
 .cr-head .who{ margin:0; }
+.cr-head .flags{ align-self:center; gap:3px; }
+.cr-head .flag-ic{ width:max(calc(var(--bu) * 1.6), 18px); height:max(calc(var(--bu) * 1.6), 18px); }
 .v-crew .status{ display:inline-block; margin-top:.25em; font:400 clamp(13px, calc(var(--bu) * 1.2), 18px)/1 'IM Fell English SC', Georgia, serif; letter-spacing:.08em; color:var(--terra); }
 .trait{ font:400 clamp(16px, calc(var(--bu) * 2), 29px)/1.05 'IM Fell English SC', Georgia, serif; margin:0; }
 .gift .pp{ padding:calc(var(--bh) * 1.8) calc(var(--bu) * 2) calc(var(--bh) * 1.8) !important; }
@@ -602,6 +621,12 @@ a.plain{ text-decoration:none; }
 .mark .lab{ font-size:max(13px, .82em); }
 .mark .tn{ font:400 1.12em/1.05 'IM Fell English SC', Georgia, serif; letter-spacing:.02em; }
 .mark .more{ font-size:max(13px, .88em); color:var(--mid); }
+/* a gift's chip carries its picture before its name */
+.mark .mark-pic{ width:22px; height:22px; align-self:center; margin:-.25em -.1em -.25em -.35em; }
+/* and a gift read whole, on its slip or in a reading, has its picture at its left, beside its name
+   and the first line of its words */
+.mark-read::after{ content:''; display:block; clear:both; }
+.mark-read .er-pic{ float:left; width:max(calc(var(--bu) * 3.2), 30px); height:max(calc(var(--bu) * 3.2), 30px); margin:.05em .55em .1em -.15em; }
 /* what the member carries: the start of its description on a chip, which reads the rest */
 .carries .idesc{ min-width:0; max-width:100%; justify-self:start; }
 .idesc .id-t{ display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-style:italic; }
@@ -777,6 +802,10 @@ a.plain{ text-decoration:none; }
 .opt.subdued{ opacity:.55; }
 .opt.subdued:hover, .opt.subdued:focus-visible{ opacity:.85; }
 .omarks{ display:flex; flex-direction:column; justify-content:center; gap:2px; flex:none; margin-left:-.3em; }
+/* client: a member's standing icons together (book/paper.tsx Flags), on a loadout card, in the
+   Crew lineup and header and here; stacked in the picker */
+.flags{ display:flex; align-items:center; gap:2px; }
+.omarks .flags{ flex-direction:column; }
 .flag-ic{ display:block; width:15px; height:15px; filter:url(#cut) drop-shadow(0 1px 1px rgba(44,31,22,.35)); }
 img.flag-ic{ object-fit:contain; }
 .flag-ic svg{ display:block; width:100%; height:100%; }
@@ -794,6 +823,7 @@ img.flag-ic{ object-fit:contain; }
 .reading .mark-read .line{ margin:.35em 0 0; }
 .reading .mark-read .cost{ margin:.7em 0 0; padding-top:.55em; }
 .reading .mark-read + .mark-read{ margin-top:1em; }
+.reading .mark-read .er-pic{ width:56px; height:56px; }
 .reading .said{ list-style:none; margin:0; padding:0; }
 .reading .said li + li{ margin-top:.7em; }
 .reading .said p{ margin:0; }
@@ -872,6 +902,12 @@ img.flag-ic{ object-fit:contain; }
   .card .chev{ right:.36em; width:.54em; }
   .card .item .chip > .pp{ padding-right:1.05em; padding-left:.3em; gap:.22em; }
   .card .item .ipic{ width:20px; height:20px; }
+  /* a filled card's gift pictures smaller over the bust, each still a 24px target */
+  .card{ --gb:24px; }
+  .card .gift-badge{ padding:1px; }
+  .card-gifts{ top:4px; right:3px; gap:0; }
+  .card-flags{ top:5px; left:4px; }
+  .card-flags .flag-ic{ width:15px; height:15px; }
   .prep-row{ grid-template-columns:1fr; gap:5px; margin-top:calc(var(--bh) * 1.4); }
   .prep-row > div{ display:flex; align-items:center; gap:.6em; }
   .prep-row .sec{ margin:0; white-space:nowrap; flex:none; }

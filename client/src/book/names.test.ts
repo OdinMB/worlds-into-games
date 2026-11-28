@@ -2,7 +2,17 @@ import { describe, expect, it } from 'vitest'
 
 import type { Job } from '../api/types'
 import { member, runView, tonight } from '../testing/fixtures'
-import { campStatus, counted, crewStatus, flagsOf, forwardStatus, ordinal, shapeOf } from './names'
+import {
+  campStatus,
+  campWords,
+  counted,
+  crewStatus,
+  flagWords,
+  flagsOf,
+  forwardStatus,
+  ordinal,
+  shapeOf,
+} from './names'
 
 const watch = (who: string): Job => ({
   kind: 'scout',
@@ -62,11 +72,27 @@ describe('a member’s standing', () => {
     expect(campStatus(runView([fresh]), fresh)).toEqual(['fresh', null])
   })
 
+  it('names a lineup figure with every word of its tag, and a wound its icon shows that the tag leaves out', () => {
+    expect(campWords(run, hurt)).toEqual(['on watch', 'weary tomorrow', 'wounded'])
+    expect(campWords(runView([hurt]), hurt)).toEqual(['wounded', "selma's wound"])
+    expect(campWords(run, fresh)).toEqual(['on watch', 'weary tomorrow'])
+    expect(campWords(runView([fresh]), fresh)).toEqual(['fresh'])
+  })
+
   it('flags a member in the loadout picker for a job tonight, then a wound, and a fresh one for nothing', () => {
     expect(flagsOf(runView([fresh]), fresh)).toEqual([])
     expect(flagsOf(run, fresh)).toEqual(['job'])
     expect(flagsOf(runView([hurt]), hurt)).toEqual(['wounded'])
     expect(flagsOf(run, hurt)).toEqual(['job', 'wounded'])
+  })
+
+  it('says a member’s flags in words, the wound first, and nothing for no flags', () => {
+    expect(flagWords([])).toBeNull()
+    expect(flagWords(flagsOf(runView([fresh]), fresh))).toBeNull()
+    expect(flagWords(flagsOf(runView([hurt]), hurt))).toBe('wounded')
+    expect(flagWords(flagsOf(run, fresh))).toBe('works a job tonight')
+    // flagsOf gives the job first; the words still lead with the wound
+    expect(flagWords(flagsOf(run, hurt))).toBe('wounded and works a job tonight')
   })
 
   it('has no job to read when the run has no night', () => {

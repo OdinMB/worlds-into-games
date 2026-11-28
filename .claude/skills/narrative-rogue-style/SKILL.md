@@ -110,15 +110,18 @@ the watch's lanterns, the jobs' lines and the clue lines.
 - **Spreads:** Challenge, where the book opens (left: the challenge on its stage, its opening,
   what the crew know with the watch's lanterns beside it (no words: the lanterns alone show the
   watch), Learn more and Tend with what each does, the lines carried from the road, *Ask what
-  they remember*, the clue heard; right: Stepping forward, three equal crew cards with one stance
-  and one item each, Before the threshold (one rite), Custom (one), the chosen rite's and
-  custom's words, Set out), Encounter step (left: the step's beats, picture beside placard,
+  they remember*, the clue heard; right: three equal crew cards with one stance and one item
+  each, over a member's figure the icons of a job tonight and a wound (top left) and the pictures
+  of their gifts (top right), Before the threshold (one rite), Custom (one), the chosen rite's and
+  custom's words, Set out; no label over the cards), Encounter step (left: the step's beats, picture beside placard,
   alternating sides; right: the tableau on its stage, the consequence card, Gained/Lost, Read
   on), Crew, one spread for the whole crew (left: *The Crew* on its cartouche, settlement or wild
   camp, the camp vignette under the moon, and under it every walking member standing in a line
-  with their status, a lantern beside those on a job, each a link to their details, the one shown
-  lifted on a terracotta tag; right: that member's name, old trade and status, then on a wide
-  book each Gift and Cost on a paper slip of its own, the Wound and a lone Scar written out (two
+  with their status, beside the figure the icons of a job tonight (the lantern) and a wound (the
+  bandage) one above the other, each a link to their details, the one shown lifted on a
+  terracotta tag; right: that member's name, old trade, status and the same icons, then on a wide
+  book each Gift with its picture and Cost on a paper slip of its own (on a narrower book each
+  gift's chip carries its picture), the Wound and a lone Scar written out (two
   or more scars stay their one *Scars* chip on any book, so the page holds them), Carries on one
   slip with the item's picture, the exchange icon beside it, its name and description, and
   Remembers; choosing a member on the left redraws the right page without a turn, ADR-0027),
@@ -187,6 +190,18 @@ comment.
   recessed three-layer arch niche. Where an item is written out on a slip (a crew page on a wide
   book), its *Exchange* pick is the bare icon, two curved terracotta arrows beside the item's
   picture, with the chip's cue and busy behaviour.
+- **Gift badge** (ADR-0028). On a filled loadout card each of the member's gifts that has a
+  picture is a bare-icon pick over the figure's top right, about 26px on a wide book and 22px on
+  a compact one (a 24px target at least): its cue tag, below it, names the gift; pressing it
+  (click, tap, Enter, Space) opens the gift, its picture, words and cost, in the page's reading,
+  and pressing again or Escape closes it. It changes nothing, so it opens while a threshold is
+  told. The book has no other tooltip: a small pictured mark names itself in the cue tag and
+  opens a reading.
+- **Standing icons** (`Flags` in `client/src/book/paper.tsx`): the lantern for a job tonight and
+  the cut-paper bandage for a wound, drawn the same on a loadout card (top left of the figure), in
+  the Crew lineup (where the lone lantern hung), in the Crew spread's right-page header and in the
+  who-picker. Decoration only: the words beside them say the same (`flagWords` on a card and in
+  the Crew header, `campWords` in the lineup, the who-picker's line).
 - **Pickers.** A pasted sand placard popover, 15px, up to 23em wide, placed below, above or
   beside its anchor and kept on screen (re-placed on resize). Options show a 30px cut-out or a
   small diamond; the chosen one has a terracotta diamond; disabled ones fade to .45 and cannot be
@@ -194,8 +209,8 @@ comment.
   picker ("Choose who") lists all five crew with their status: those already on watch are
   disabled, and the wounded can be picked only for Tend. The loadout's who-picker fades a member
   already on another card to .55, still choosable (choosing moves them, and the cards swap),
-  adds *on another card* to their line, and flags with small icons beside the picture who works
-  a job tonight (the lantern: they arrive spent) and who is wounded (a cut-paper bandage). The
+  adds *on another card* to their line, and flags with the standing icons beside the picture who
+  works a job tonight (the lantern: they arrive spent) and who is wounded (a cut-paper bandage). The
   rite and custom pickers show each one's cut-out, as the item pickers do.
 - **Confirming picker.** A step that cannot be undone asks first, in the same picker with a
   title and two options, the safe one first and focused: *Begin a new run* on History's newest
@@ -205,7 +220,9 @@ comment.
   inside, scrolling within itself only when taller than the screen, and open while a threshold is
   told. Long reading never scrolls in a page; it opens from a chip with the cue *Read*: *What the
   crew know* (with an italic count line) on the Challenge spread, *What the crew said* and
-  *Turned face-up* on the told spread, the *Scars* (two or more) on the Crew spread on any book,
+  *Turned face-up* on the told spread, a gift from its badge on a loadout card (with its picture,
+  as the Crew spread draws it, `client/src/crew/EntryReading.tsx`), the *Scars* (two or more) on
+  the Crew spread on any book,
   and, on a book narrower than 1100px only, each *Gift*, the *Wound* and a lone *Scar* by name
   and the item's description on the Crew spread and every entry of
   Items and Rites & Customs (a chip with its cut-out and name), and, on a compact book only, *The
@@ -238,8 +255,8 @@ comment.
   terracotta, then the story's words. History entries repeat this with a sage diamond for gains
   and a terracotta cross for losses.
 - **Crew state as shapes.** Stepping forward or hovered: a pool of light under the feet. Weary:
-  seated, cropped low behind a cake of salt. Wounded: the figure's own sling and staff. On watch:
-  an ochre name tag and a lantern beside the figure. Status words are lowercase italic: fresh,
+  seated, cropped low behind a cake of salt. Wounded: the figure's own sling and staff, and the
+  bandage icon beside it. On watch: an ochre name tag and the lantern icon beside the figure. Status words are lowercase italic: fresh,
   weary, wounded, on watch, spent.
 - **The camp road.** A band across the foot of both History pages while the run is on the road,
   at the same height on both, above the foot's tickets (*Earlier*, *Later*, *Begin a new run*),
@@ -320,6 +337,8 @@ reference from `assets/paper/`. WebP references are fine: the script re-encodes 
 | Crew figure | 1024x1536 | `crew-selma.webp` (or the crew member's own figure when redrawing them) | A full-length standing figure of `<name>`, `<age, build>`, `<role>` of the salt caravan, in `<plain clothes and headwrap>`, holding `<their props>`, `<a pose that shows their gift>`, standing on a small torn scrap of ground. |
 | Item | 1024x1024 | `item-camel-bell.webp` | A single `<item>`: `<material, size, wear>`, shown whole and slightly turned, as if lifted off the page; no hands, no ground. |
 | Rite or custom | 1024x1024 | `tableau-pouring.webp` where the description has figures, else `item-camel-bell.webp` | A small emblem for a caravan `<rite \| custom>`: `<its picture.description, whole>`, drawn as one compact cut-out group, figures small and plain in labourers' clothes, any sky or dunes only as a torn scrap behind them; no frame. These show at about 57px on a wide book and 22px on a chip, so one clear subject, distinct in outline from its neighbours on the spread. The first twelve (2026-11-28) came back as busy scenes with wells and caravans, which the style block's "desert of wells" invites. What worked on the redo: an object-only description as "a still-life emblem with nobody in it" ending "objects only: no people, no figures, no hands, no faces, no landscape, no sky, no wells, no camels"; figures as "two figures only, large in the picture", headwraps not hats; and after the subject, "Use the reference image for its cut-paper style, palette and finish only, not its subject." |
+| Gift emblem | sheets of nine at 1536x1536 or six at 1536x1024, cut apart; a redo alone at 1024x1024 | `item-whistle.webp` | Style block, then "Subject: a sheet of `<n>` separate small still-life emblems in a `<3 by 3 \| 3 by 2>` grid, wide clear transparent space between them, each wholly inside its own cell, no grid lines, no labels, no numbers, no text", the cells in reading order by row, then "Each emblem is one object or small group only: no people, no faces, no full figures, no landscape, no ground strip, nothing that is not named for its cell", then the reference sentence. Not the blanket "no hands, no camels, no wells, no sky": each cell names exactly what it may show. Cut each cell at the transparent gap nearest its line, trim to the firm alpha, pad square, 512x512 WebP quality 90, `traits/<trait id>.webp`. They show at 22–26px on a loadout card, so one compact object: on the first sheets (2026-11-28) a camel's head came back as a horse's (redone as a whole kneeling camel) and five camels in a straight file read as a dotted line at 22px (redone along a tight curve, the nearest largest). About $0.11 a sheet, $0.07–0.09 a single. |
+| Favicon | 1024x1024 | `item-camel-bell.webp` | A single laden camel in profile, umber, salt cakes roped on its back in sand and one terracotta saddle cloth, standing on a round torn disc of sand paper that fills the picture; bold simple shapes that read at sixteen pixels. Made into `client/public/favicon.ico` (16, 32, 48), `favicon-192.png` and `apple-touch-icon.png` (180, on a sand square, since iOS fills transparency black); the opaque disc reads on light and dark tabs. |
 | Challenge plate | 1536x1024 | `lender-of-shade.webp` | `<The challenge's fixed core: place, being, hazard or rite>` as one staged set piece with `<its always-true signs>`; low dune layers behind; no crew. |
 | Scene vignette or tableau | 1536x1024 | `tableau-pouring.webp`, plus the crew figures who appear | `<Who>` `<doing what>` at `<place>`, each with their own props, on a ground strip with a few far dune layers, the whole scene an irregular torn-edged island. |
 | Wide frieze | 3072x1024 | `frieze-caravan.webp` | `<A procession or landscape>` in a long low strip, figures small, torn top and bottom edges. |
@@ -385,6 +404,8 @@ files; the interface never invents game facts and never shows a grade.
 | Page turn: the component, and its numbers as pure functions | `client/src/book/PageTurn.tsx`, `client/src/book/turn.ts` |
 | The Challenge spread, and the night's actions on its left page | `client/src/challenge/ChallengeSpread.tsx`, `client/src/camp/NightActions.tsx` |
 | The Crew spread (the crew line, and the member chosen on it) | `client/src/crew/CrewSpread.tsx` |
+| One mark or carried item read as an entry (on a crew page, in its readings, from a gift badge) | `client/src/crew/EntryReading.tsx` |
+| Favicon: the tab icon, the 192px icon and the apple touch icon, linked in `client/index.html` | `client/public/favicon.ico`, `client/public/favicon-192.png`, `client/public/apple-touch-icon.png` |
 | Items, Rites & Customs, and the one entry both draw (whole, or a *Read* chip) | `client/src/items/ItemsSpread.tsx`, `client/src/rites/RitesSpread.tsx`, `client/src/book/Article.tsx` |
 | The wait, and the step and told spreads (live and re-read) | `client/src/episode/EpisodeSpreads.tsx` |
 | Re-reading a crossed threshold; *Begin a new run* and its picker | `client/src/history/PastSpread.tsx`, `client/src/history/BeginAnew.tsx` |

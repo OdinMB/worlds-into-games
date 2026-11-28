@@ -1,15 +1,17 @@
 // What the player presses, each looking its part (the style kit's "Components"): the pinned
-// chip for anything they can change or read in full (and the Exchange pick as its bare icon), the
-// adorned watch-job action, Set out, and the plain ticket for ordinary moves. A control that waits
-// on the server is aria-disabled and opens nothing.
+// chip for anything they can change or read in full (and two bare-icon picks: the Exchange
+// arrows, and a gift's picture on a loadout card, whose cue tag names the gift), the adorned
+// watch-job action, Set out, and the plain ticket for ordinary moves. A control that waits on the
+// server is aria-disabled and opens nothing.
 
 import type { CSSProperties, MouseEvent, ReactNode } from 'react'
 
 import { uiArt } from '../art'
-import { Cut, ExchangeArrows } from './paper'
+import { Cut, ExchangeArrows, GiftPic } from './paper'
 
 interface PickProps {
-  /** The change cue shown on hover and focus: Choose who, Change stance, Exchange, ... */
+  /** The cue shown on hover and focus: what pressing does (Choose who, Change stance, Exchange,
+   * Read), or, on a bare icon, what it holds (a gift's name). */
   cue: string
   /** What the chip holds now, for its accessible name. */
   label: string
@@ -101,6 +103,29 @@ export function ExchangeIcon({
   return (
     <PickButton cue="Exchange" label={item} className="pick xicon" busy={busy} onOpen={onOpen}>
       <ExchangeArrows />
+    </PickButton>
+  )
+}
+
+/** A member's gift on a loadout card, drawn as its picture alone: hover and focus name it in the
+ * cue tag, and pressing it opens its reading (the gift, its cost) in the page's popover (ADR-0028).
+ * It changes nothing, so it is never busy and opens while a threshold is told. Drawn only for a
+ * gift with a picture. */
+export function GiftBadge({
+  trait,
+  name,
+  member,
+  onOpen,
+}: {
+  trait: string
+  name: string
+  /** Whose gift it is, for its accessible name: "Camel-Tongue: gift of Halima". */
+  member: string
+  onOpen: (anchor: HTMLElement) => void
+}) {
+  return (
+    <PickButton cue={name} label={`gift of ${member}`} className="pick gift-badge" onOpen={onOpen}>
+      <GiftPic trait={trait} />
     </PickButton>
   )
 }

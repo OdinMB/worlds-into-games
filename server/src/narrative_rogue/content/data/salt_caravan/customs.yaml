@@ -6,7 +6,9 @@
     people. No walker drinks before the camels have drunk, whatever their thirst.
   picture:
     id: custom.first-water-to-the-ground
-    description: A cup tipped over dry ground, a thin line of water falling from it.
+    description: >-
+      A clay cup with a terracotta band, tipped, its water falling onto a scrap of cracked dry
+      ground.
 - id: no-strangers-salt
   name: We eat no stranger's salt
   description: >-
@@ -14,7 +16,7 @@
     salt; they may not take it.
   picture:
     id: custom.no-strangers-salt
-    description: An open hand turned palm down over an offered dish of salt.
+    description: A hand held palm down above an offered bowl heaped with salt; no figure.
 - id: no-whistling-after-dark
   name: We never whistle after dark
   description: >-
@@ -22,7 +24,9 @@
     after dark calls the unseen.
   picture:
     id: custom.no-whistling-after-dark
-    description: A pair of pursed lips with a thin crescent moon laid across them.
+    description: >-
+      Closed lips with a thin crescent moon laid across them, on a scrap of umber night with three
+      stars.
 - id: none-left-behind
   name: We leave no one behind
   description: >-
@@ -30,7 +34,9 @@
     If one stays, the crew stay with them or come back for them.
   picture:
     id: custom.none-left-behind
-    description: A row of linked hands, the last one reaching back.
+    description: >-
+      Two walkers in headwraps hand in hand on a ridge, the one in front drawing the other on and
+      pointing ahead.
 - id: no-true-names
   name: We give no true names
   description: >-
@@ -46,4 +52,6 @@
     bargaining. No walker hides a debt or takes one on in secret.
   picture:
     id: custom.debts-said-plain
-    description: An open hand held up with a knotted cord lying across the palm.
+    description: >-
+      An open hand held up with a knotted terracotta cord across the palm, before a caravan passing
+      between wells.

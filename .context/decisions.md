@@ -36,3 +36,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0025 · The live arbiter is the default everywhere, and a live server without an OpenAI key refuses to start](decisions/0025-live-arbiter-by-default.md)
 - [ADR-0026 · Entries whole on a wide book and Read chips on a narrower one are both drawn and switched by the book's container query](decisions/0026-whole-or-chip-by-container-query.md)
 - [ADR-0027 · The book turns a page per spread, not per hash; choosing a crew member redraws the Crew spread's right page in place](decisions/0027-page-turn-per-spread-not-per-hash.md)
+- [ADR-0028 · A small pictured mark names itself in the cue tag and opens a reading on press; the book has no separate tooltip](decisions/0028-pictured-mark-names-itself-and-opens-a-reading.md)
