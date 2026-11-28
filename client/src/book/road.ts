@@ -1,4 +1,4 @@
-// The road as the player may know it, for the band across the Camp spread: one well per
+// The road as the player may know it, for the band across the History spread: one well per
 // threshold (crossed ones behind the camp, the rest ahead of the next), the camp's fire, the next
 // threshold by name, a tent at each well where the caravan camps at a settlement, and the city at
 // the end. Thresholds ahead are never named (ADR-0021); crossed ones are named in the History.

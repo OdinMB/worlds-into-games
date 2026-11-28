@@ -25,7 +25,7 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
   return (
     <Book>
       <div className="pages">
-        <Page side="l" view="pick" head="Who Goes Through" folio={2}>
+        <Page side="l" view="pick">
           <Cartouche>
             <h2 className="title" tabIndex={-1} data-start>
               Who signs on
@@ -55,13 +55,7 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
             })}
           </div>
         </Page>
-        <Page
-          side="r"
-          view="pick"
-          head="The Salt Caravan"
-          folio={3}
-          problems={problems}
-        >
+        <Page side="r" view="pick" problems={problems}>
           <div className="lab sec">
             The crew of five <span className="soft">· {picked.length} of {CREW_SIZE} picked</span>
           </div>

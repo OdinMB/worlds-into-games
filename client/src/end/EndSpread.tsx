@@ -31,18 +31,12 @@ function crewLine(member: Member, arrived: boolean, history: HistoryEntry[], nam
   return arrived ? `${name} walks in at the gates.` : `${name} still walks.`
 }
 
-export function EndLeft({ data, actions, folio }: PageArgs<EndedBook>) {
+export function EndLeft({ data, actions }: PageArgs<EndedBook>) {
   const { run, catalogue } = data
   const named = names(catalogue)
   const arrived = run.end.reason === 'arrived'
   return (
-    <Page
-      side="l"
-      view="end"
-      head="The Salt Caravan"
-      folio={folio}
-      foot={<Ticket onClick={actions.beginAgain}>Set out again</Ticket>}
-    >
+    <Page side="l" view="end" foot={<Ticket onClick={actions.beginAgain}>Set out again</Ticket>}>
       <Cartouche>
         <h2 className="title" tabIndex={-1} data-start>
           {arrived ? 'The City' : 'The Road Ends'}
@@ -74,10 +68,10 @@ function roadLabel(entry: HistoryEntry): string {
   return `Read it again: the ${ordinal(entry.index + 1).toLowerCase()} threshold, ${entry.name}, ${tally.join(', ')}`
 }
 
-export function EndRight({ data, folio }: PageArgs<EndedBook>) {
+export function EndRight({ data }: PageArgs<EndedBook>) {
   const { history } = data.run
   return (
-    <Page side="r" view="end" head="The Road So Far" folio={folio + 1}>
+    <Page side="r" view="end">
       <ol className="road">
         {history.map((entry, i) => (
           <li key={entry.index}>

@@ -66,8 +66,8 @@ export interface BookData extends RunData {
   run: OpenRun | EndedRun
 }
 
-/** The book open on a run still on the road, as its Challenge, Camp, crew and live episode
- * spreads read it. */
+/** The book open on a run still on the road, as its Challenge, crew, Items, Rites & Customs and
+ * live episode spreads read it. */
 export type OpenBook = BookData & { run: OpenRun }
 
 /** The book open on a run whose road is over. */

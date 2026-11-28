@@ -34,3 +34,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0023 · Every consequence lands on the run in one place, the aftermath, and the night's four effects open the next night, which the night's rules read instead of the record](decisions/0023-consequences-land-on-the-run-in-one-place.md)
 - [ADR-0024 · The book's look is the style kit's prototype stylesheet, ported whole as one global stylesheet over the Tailwind theme tokens, and components carry its class names](decisions/0024-book-css-ported-from-the-prototype.md)
 - [ADR-0025 · The live arbiter is the default everywhere, and a live server without an OpenAI key refuses to start](decisions/0025-live-arbiter-by-default.md)
+- [ADR-0026 · Entries whole on a wide book and Read chips on a narrower one are both drawn and switched by the book's container query](decisions/0026-whole-or-chip-by-container-query.md)

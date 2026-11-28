@@ -40,7 +40,6 @@ export interface Episode {
 interface EpisodePage {
   episode: Episode
   named: Names
-  folio: number
 }
 
 const UNTOLD = 'The teller could not tell this threshold. Nothing was gained or lost.'
@@ -158,11 +157,11 @@ function sentPieces(committed: SetOutRequest | null, named: Names): string[] {
 /** The wait's left page: the challenge's name and opening (fixed content), the rite and customs
  * sent as ribbons, and the line that the crew step up; after a retold attempt, that the teller
  * begins again. */
-function WaitLeft({ episode, named, folio }: EpisodePage) {
+function WaitLeft({ episode, named }: EpisodePage) {
   const { challenge, playback, committed } = episode
   const pieces = sentPieces(committed, named)
   return (
-    <Page side="l" view="turn" className="v-wait" head={challenge.name} folio={folio}>
+    <Page side="l" view="turn" className="v-wait" head={challenge.name}>
       <div className="lab step">{stepLabel(1)}</div>
       <Cartouche>
         <h2 className="title" tabIndex={-1} data-start>
@@ -189,11 +188,11 @@ function WaitLeft({ episode, named, folio }: EpisodePage) {
 
 /** The wait's right page: the challenge on its stage, the members sent forward standing at its
  * lip, each captioned with their name and stance. Nothing moves. */
-function WaitRight({ episode, named, folio }: EpisodePage) {
+function WaitRight({ episode, named }: EpisodePage) {
   const { challenge, committed } = episode
   const plate = plateOf(challenge)
   return (
-    <Page side="r" view="turn" className="v-wait" head={stepLabel(1)} folio={folio + 1}>
+    <Page side="r" view="turn" className="v-wait" head={stepLabel(1)}>
       <Stage className="s-turn s-wait">
         {plate && <Cut src={plate} className="tab-pic cx" />}
         {committed !== null && committed.forward.length > 0 && (
@@ -223,13 +222,13 @@ function ToldFoot({ links, told }: { links: EpisodeLinks; told: boolean }) {
   return <Ticket onClick={foot.goOn}>{told ? 'The road goes on' : 'Set out again'}</Ticket>
 }
 
-export function StepLeft({ episode, named, folio, n }: EpisodePage & { n: number }) {
+export function StepLeft({ episode, named, n }: EpisodePage & { n: number }) {
   const { challenge, playback } = episode
-  if (waits(playback, n)) return <WaitLeft episode={episode} named={named} folio={folio} />
+  if (waits(playback, n)) return <WaitLeft episode={episode} named={named} />
   const step = playback.steps.find((s) => s.turn === n)
   const untold = playback.status === 'untold' && step === undefined
   return (
-    <Page side="l" view="turn" head={challenge.name} folio={folio}>
+    <Page side="l" view="turn" head={challenge.name}>
       <div className="lab step">{stepLabel(n)}</div>
       <Cartouche>
         <h2 className="title" tabIndex={-1} data-start>
@@ -257,9 +256,9 @@ function Outcome({ consequence, challenge, named }: { consequence: Consequence; 
   return <ConsequenceCard consequence={consequence} target={target} />
 }
 
-export function StepRight({ episode, named, folio, n }: EpisodePage & { n: number }) {
+export function StepRight({ episode, named, n }: EpisodePage & { n: number }) {
   const { challenge, playback, links } = episode
-  if (waits(playback, n)) return <WaitRight episode={episode} named={named} folio={folio} />
+  if (waits(playback, n)) return <WaitRight episode={episode} named={named} />
   const step = playback.steps.find((s) => s.turn === n)
   const next = readOn(playback, n)
   const plate = plateOf(challenge)
@@ -270,7 +269,7 @@ export function StepRight({ episode, named, folio, n }: EpisodePage & { n: numbe
     <Ticket href={links.to(next)}>Read on</Ticket>
   ) : undefined
   return (
-    <Page side="r" view="turn" head={stepLabel(n)} folio={folio + 1} foot={foot}>
+    <Page side="r" view="turn" head={stepLabel(n)} foot={foot}>
       <Stage className="s-turn">{plate && <Cut src={plate} className="tab-pic cx" />}</Stage>
       {step?.consequence && (
         <Outcome consequence={step.consequence} challenge={challenge} named={named} />
@@ -300,12 +299,12 @@ function Said({ debrief, named }: { debrief: Aftermath['debrief']; named: Names 
   )
 }
 
-export function ToldLeft({ episode, named, folio }: EpisodePage) {
+export function ToldLeft({ episode, named }: EpisodePage) {
   const { challenge, playback } = episode
   const told = playback.told
   const { toggle, picker } = usePicker()
   return (
-    <Page side="l" view="turn" className="v-told" head={challenge.name} folio={folio}>
+    <Page side="l" view="turn" className="v-told" head={challenge.name}>
       <div className="lab step">After the threshold</div>
       <Cartouche>
         <h2 className="title" tabIndex={-1} data-start>
@@ -367,7 +366,7 @@ function Revealed({ reveal, challenge, named }: { reveal: Reveal; challenge: Cha
   )
 }
 
-export function ToldRight({ episode, named, folio }: EpisodePage) {
+export function ToldRight({ episode, named }: EpisodePage) {
   const { challenge, playback, links } = episode
   const told = playback.told
   const { toggle, picker } = usePicker()
@@ -378,7 +377,6 @@ export function ToldRight({ episode, named, folio }: EpisodePage) {
       view="turn"
       className="v-told"
       head="After the threshold"
-      folio={folio + 1}
       foot={<ToldFoot links={links} told={told !== null} />}
     >
       {told !== null && (

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { beatPictures, challengeArt, crewArt, itemArt, pictureArt } from './art'
+import {
+  beatPictures,
+  challengeArt,
+  crewArt,
+  customArt,
+  itemArt,
+  pictureArt,
+  riteArt,
+} from './art'
 
 describe('pictureArt', () => {
   it('resolves crew, item and challenge pictures to their art', () => {
@@ -11,8 +19,19 @@ describe('pictureArt', () => {
     )
   })
 
+  it('resolves rite and custom pictures to their art', () => {
+    const cases: [string, string | undefined][] = [
+      ['rite.salt-ring', riteArt['salt-ring']],
+      ['custom.no-true-names', customArt['no-true-names']],
+    ]
+    for (const [pictureId, art] of cases) {
+      expect(art).toBeDefined()
+      expect(pictureArt(pictureId)).toBe(art)
+    }
+  })
+
   it('has nothing for pictures without art yet, or ids it does not know', () => {
-    for (const id of ['mood.dusk', 'rite.salt-ring', 'custom.no-true-names', 'vignette.x']) {
+    for (const id of ['mood.dusk', 'vignette.x', 'rite.nobody', 'custom.nobody']) {
       expect(pictureArt(id)).toBeUndefined()
     }
     expect(pictureArt('crew.nobody-here')).toBeUndefined()

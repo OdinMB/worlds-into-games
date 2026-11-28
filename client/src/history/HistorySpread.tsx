@@ -2,17 +2,20 @@
 // the crossing's Gained and Lost lines, what was given up, who stayed behind, and the night's
 // jobs and clues before it, with Read it again under it, which opens that threshold's episode
 // again. Earlier turns back to the two before; Later forward again. Before any crossing, one
-// placard says so. While the run is open the newest spread's right foot offers to begin a new run.
+// placard says so. While the run is open the road band runs across the foot of both pages, above
+// their tickets, and the newest spread's right foot offers to begin a new run; an ended run's road
+// is on the run end.
 
 import type { ReactNode } from 'react'
 
-import type { Catalogue, HistoryEntry } from '../api/types'
+import type { Catalogue, HistoryEntry, RunView } from '../api/types'
 import { isOpen, type BookData } from '../api/useRun'
 import { pictureArt, uiArt } from '../art'
 import { Page, type Side } from '../book/Book'
 import { Ticket } from '../book/controls'
 import { names, ordinal, type Names } from '../book/names'
 import { Cut, Placard } from '../book/paper'
+import { RoadBand } from '../book/RoadBand'
 import { FIRST_STEP, toHash } from '../book/route'
 import { reading, type PageArgs } from '../book/spread'
 import { JobLine } from '../camp/JobLine'
@@ -82,7 +85,7 @@ function HistoryPage({
   side,
   entry,
   catalogue,
-  folio,
+  road,
   foot,
   back,
   problems,
@@ -91,7 +94,8 @@ function HistoryPage({
   side: Side
   entry: HistoryEntry | null
   catalogue: Catalogue
-  folio: number
+  /** The run whose road the band draws, while it is open; null once it has ended. */
+  road: RunView | null
   foot?: ReactNode
   back?: ReactNode
   problems?: string[]
@@ -99,15 +103,7 @@ function HistoryPage({
 }) {
   const picture = entry?.picture ? pictureArt(entry.picture) : undefined
   return (
-    <Page
-      side={side}
-      view="history"
-      head="The Road So Far"
-      folio={folio}
-      foot={foot}
-      back={back}
-      problems={problems}
-    >
+    <Page side={side} view="history" foot={foot} back={back} problems={problems}>
       {entry !== null ? (
         <>
           <Entry
@@ -136,11 +132,22 @@ function HistoryPage({
           </div>
         </>
       ) : null}
+      {road !== null && (
+        <>
+          <div className="band-space" />
+          <RoadBand run={road} side={side} />
+        </>
+      )}
     </Page>
   )
 }
 
-export function HistoryLeft({ data, folio, page }: PageArgs<BookData> & { page: number }) {
+/** The run whose road the History draws, while it is on the road. */
+function roadOf(data: BookData): RunView | null {
+  return isOpen(data.run) ? data.run : null
+}
+
+export function HistoryLeft({ data, page }: PageArgs<BookData> & { page: number }) {
   const spreads = historyPages(data.run.history)
   const spread = spreads[page - 1]
   const earlier = page < spreads.length
@@ -149,7 +156,7 @@ export function HistoryLeft({ data, folio, page }: PageArgs<BookData> & { page: 
       side="l"
       entry={spread?.left ?? null}
       catalogue={data.catalogue}
-      folio={folio}
+      road={roadOf(data)}
       empty={spread === undefined}
       back={
         earlier ? (
@@ -162,7 +169,7 @@ export function HistoryLeft({ data, folio, page }: PageArgs<BookData> & { page: 
   )
 }
 
-export function HistoryRight({ data, actions, folio, page }: PageArgs<BookData> & { page: number }) {
+export function HistoryRight({ data, actions, page }: PageArgs<BookData> & { page: number }) {
   const spread = historyPages(data.run.history)[page - 1]
   const foot =
     page > 1 ? (
@@ -178,7 +185,7 @@ export function HistoryRight({ data, actions, folio, page }: PageArgs<BookData> 
       side="r"
       entry={spread?.right ?? null}
       catalogue={data.catalogue}
-      folio={folio + 1}
+      road={roadOf(data)}
       empty={false}
       foot={foot}
       problems={data.problems}

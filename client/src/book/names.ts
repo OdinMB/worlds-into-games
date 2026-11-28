@@ -72,11 +72,6 @@ export function counted(n: number, one: string, many: string): string | null {
   return `${n} ${n === 1 ? one : many}`
 }
 
-/** The camp's name: the well the caravan camps at tonight, counted along the road. */
-export function campTitle(run: RunView): string {
-  return `The ${ordinal(run.position + 1)} Well`
-}
-
 /** A member's standing on their own page: wounded, weary after a job tonight, else as the run
  * has them. */
 export function crewStatus(run: RunView, member: Member): string {
@@ -101,7 +96,8 @@ export function forwardStatus(run: RunView, member: Member): string {
   return 'fresh'
 }
 
-/** A member's tag at camp: their standing, and a second line where there is one. */
+/** A member's tag on the crew overview and in the watch picker: their standing, and a second
+ * line where there is one. */
 export function campStatus(run: RunView, member: Member): [string, string | null] {
   if (onJob(run, member.member)) return ['on watch', 'weary tomorrow']
   if (member.wounds.length > 0) return ['wounded', member.wounds[0].name]

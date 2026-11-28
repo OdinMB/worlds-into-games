@@ -1,22 +1,20 @@
 ---
 plan-id: book-redesign
 title: Book redesign - camp actions on the Challenge spread, Crew, Items and Rites & Customs tabs, the road on History, no folios or chrome heads
-status: approved
+status: implemented
 created: 2026-11-28
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue
 themes: [accessibility]
 decisions:
-  - id: ADR-0026
-    title: An entry the book shows whole on a full book and as a Read chip on a compact one is rendered both ways and switched by the book's container query
-    status: proposed
-    context: The owner wants full text on desktop and picture-and-name chips that open a reading on a phone, and the compact layout is already pure CSS at 860px.
-    decision: Render both forms, marked whole-only and compact-only, and let the existing @container book (max-width 860px) query hide one; no JS width detection.
+  - ref: .context/decisions/0026-whole-or-chip-by-container-query.md
 type: feature
 complexity: complex
 ---
 
 # Book redesign: camp actions on the Challenge spread, Crew, Items and Rites & Customs tabs, the road on History, no folios or chrome heads
+
+Archived on 2026-11-28.
 
 Confirmed by Odin Mühlenbein on 2026-11-28: every decision this plan states
 

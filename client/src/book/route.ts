@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 
 import type { RunView } from '../api/types'
+import { walking } from '../camp/night'
 import type { Playback } from '../episode/playback'
 import { historyPageOf, historySpreadCount } from '../history/pages'
 
@@ -13,10 +14,16 @@ export type EpisodeRoute = { kind: 'step'; n: number } | { kind: 'told' }
 
 export type Route =
   | { kind: 'challenge' }
-  | { kind: 'camp' }
   /** `page` counts spreads back from the newest crossing: 1 is the newest two. */
   | { kind: 'history'; page: number }
+  /** The crew overview, at `#crew`. */
+  | { kind: 'roster' }
+  /** A walking member's page. */
   | { kind: 'crew'; id: string }
+  /** The items overview. */
+  | { kind: 'items' }
+  /** The rites and customs overview. */
+  | { kind: 'rites' }
   /** The live telling's spreads. */
   | EpisodeRoute
   /** A crossed threshold read again, `crossing` counted from 1 in road order. */
@@ -26,12 +33,14 @@ export type Route =
 
 export type PastRoute = Extract<Route, { kind: 'past' }>
 
-export type Tab = 'history' | 'challenge' | 'camp' | 'end'
+/** A tab on the road; its id is the hash of the spread it opens. */
+export type Tab = 'history' | 'challenge' | 'crew' | 'items' | 'rites' | 'end'
 
 /** The steps an episode has. */
 export const STEPS = 3
 
-export const CAMP: Route = { kind: 'camp' }
+export const CHALLENGE: Route = { kind: 'challenge' }
+const ROSTER: Route = { kind: 'roster' }
 export const END: Route = { kind: 'end' }
 export const FIRST_STEP: EpisodeRoute = { kind: 'step', n: 1 }
 const NEWEST_HISTORY: Route = { kind: 'history', page: 1 }
@@ -56,7 +65,10 @@ function parsePast(h: string): Route | null {
 /** The route a hash names, or null for one the book does not know. */
 export function parseHash(hash: string): Route | null {
   const h = hash.replace(/^#/, '')
-  if (h === 'challenge' || h === 'camp' || h === 'told' || h === 'end') return { kind: h }
+  if (h === 'challenge' || h === 'items' || h === 'rites' || h === 'told' || h === 'end') {
+    return { kind: h }
+  }
+  if (h === 'crew') return { kind: 'roster' }
   if (h === 'history') return { kind: 'history', page: 1 }
   if (h.startsWith('past-')) return parsePast(h)
   const [, kind, rest] = /^(history|crew|step)-(.+)$/.exec(h) ?? []
@@ -69,10 +81,13 @@ export function parseHash(hash: string): Route | null {
 export function toHash(route: Route): string {
   switch (route.kind) {
     case 'challenge':
-    case 'camp':
+    case 'items':
+    case 'rites':
     case 'told':
     case 'end':
       return `#${route.kind}`
+    case 'roster':
+      return '#crew'
     case 'history':
       return route.page === 1 ? '#history' : `#history-${route.page}`
     case 'crew':
@@ -87,14 +102,6 @@ export function toHash(route: Route): string {
 /** Whether a route is one of the live telling's spreads (a re-reading is not). */
 export function isEpisode(route: Route): route is EpisodeRoute {
   return route.kind === 'step' || route.kind === 'told'
-}
-
-function walking(run: RunView): string[] {
-  return run.crew.filter((member) => member.status !== 'lost').map((member) => member.member)
-}
-
-function historySpreads(run: RunView): number {
-  return historySpreadCount(run.history.length)
 }
 
 /**
@@ -114,38 +121,42 @@ export function drawn(route: Route, playback: Playback): Route {
 }
 
 /**
- * The spread a route may open for this run. With no telling, a step or the told page opens Camp;
- * during one, Challenge (and a hash the book does not know) opens the step the reader last
- * opened, `lastStep`. An episode route is kept as asked; `drawn` says what shows of it yet. A
- * member not walking opens Camp, a History page past the oldest opens the oldest, and a
- * re-reading of a threshold not crossed opens the newest History spread. A hash the book does not
- * know opens Camp at a night. The run end opens Camp until the run has ended; then every route
- * but History and its re-readings opens the run end.
+ * The spread a route may open for this run. While the run is open, an ask with no spread of its
+ * own (no hash, one the book does not know, Challenge, a step or the told page with no telling,
+ * and the run end) opens Challenge at a night and, during a telling, the step the reader last
+ * opened, `lastStep`, so the URL never passes through `#challenge` then. During a telling an
+ * episode route is kept as asked; `drawn` says what shows of it yet. A member not walking opens
+ * the crew overview; the overview, Items and Rites open as asked, during a telling too. A History
+ * page past the oldest opens the oldest, and a re-reading of a threshold not crossed opens the
+ * newest History spread. Once the run has ended, every route but History and its re-readings
+ * opens the run end.
  */
 export function resolve(
   asked: Route | null,
   run: RunView,
   lastStep: EpisodeRoute,
 ): Route {
-  const ended = run.phase === 'ended'
   if (asked?.kind === 'history') {
-    return { kind: 'history', page: Math.min(asked.page, historySpreads(run)) }
+    return { kind: 'history', page: Math.min(asked.page, historySpreadCount(run.history.length)) }
   }
   if (asked?.kind === 'past') return asked.crossing <= run.history.length ? asked : NEWEST_HISTORY
-  if (ended) return END
+  if (run.phase === 'ended') return END
   const telling = run.phase === 'telling'
-  if (asked === null) return telling ? lastStep : CAMP
+  const fallback = telling ? lastStep : CHALLENGE
+  if (asked === null) return fallback
   switch (asked.kind) {
     case 'step':
     case 'told':
-      return telling ? asked : CAMP
+      return telling ? asked : fallback
     case 'challenge':
-      return telling ? lastStep : asked
-    case 'crew':
-      return walking(run).includes(asked.id) ? asked : CAMP
-    case 'camp':
     case 'end':
-      return CAMP
+      return fallback
+    case 'crew':
+      return walking(run).some((member) => member.member === asked.id) ? asked : ROSTER
+    case 'roster':
+    case 'items':
+    case 'rites':
+      return asked
   }
 }
 
@@ -156,9 +167,11 @@ function pastOffset(part: EpisodeRoute): number {
 }
 
 /** A spread's place in the book's order: History (older spreads first, each followed by the
- * re-readings of its crossings), Challenge, the steps, the told page, Camp, the walking crew in
- * camp-line order (`crew`), and the run end last. `historyLength` is the crossings made. */
+ * re-readings of its crossings), Challenge, the steps, the told page, the crew overview, the
+ * walking crew in camp-line order (`crew`), Items, Rites, and the run end last. `historyLength`
+ * is the crossings made. */
 export function rank(route: Route, crew: string[], historyLength: number): number {
+  const afterCrew = STEPS + 3 + crew.length
   switch (route.kind) {
     case 'history':
       return -route.page
@@ -170,12 +183,16 @@ export function rank(route: Route, crew: string[], historyLength: number): numbe
       return route.n
     case 'told':
       return STEPS + 1
-    case 'camp':
+    case 'roster':
       return STEPS + 2
     case 'crew':
       return STEPS + 3 + Math.max(0, crew.indexOf(route.id))
+    case 'items':
+      return afterCrew
+    case 'rites':
+      return afterCrew + 1
     case 'end':
-      return STEPS + 3 + crew.length
+      return afterCrew + 2
   }
 }
 
@@ -188,11 +205,13 @@ export function tabOf(route: Route): Tab {
     case 'step':
     case 'told':
       return 'challenge'
-    case 'camp':
+    case 'roster':
     case 'crew':
-      return 'camp'
+      return 'crew'
+    case 'items':
+    case 'rites':
     case 'end':
-      return 'end'
+      return route.kind
   }
 }
 
@@ -201,17 +220,9 @@ export function historyOf(route: PastRoute, historyLength: number): Route {
   return { kind: 'history', page: historyPageOf(route.crossing, historyLength) }
 }
 
-/** The left page's number for a route's spread; its right page is the next. The spreads count
- * up in the book's order, the History spreads first, from page 2; a re-reading carries the
- * folio of the History spread it came from. */
-export function folio(route: Route, run: RunView): number {
-  const shown = route.kind === 'past' ? historyOf(route, run.history.length) : route
-  return 2 * (historySpreads(run) + rank(shown, walking(run), run.history.length)) + 2
-}
-
 /** Which way the book turns from one spread to another: 1 forward, -1 back. */
 export function direction(from: Route, to: Route, run: RunView): 1 | -1 {
-  const crew = walking(run)
+  const crew = walking(run).map((member) => member.member)
   const length = run.history.length
   return rank(to, crew, length) >= rank(from, crew, length) ? 1 : -1
 }

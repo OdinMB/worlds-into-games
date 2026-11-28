@@ -67,17 +67,24 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   lifespan, which sets the cap, does not run in-process); `RunStore` takes any folder and
   creates it on the first save; `Tellings(store, content, partial(rehearsal, pause_s=0),
   retry_pauses=())` tells without waiting (`server/tests/test_api_runs.py` does exactly this).
-- The book's spreads are hash routes, as in the style kit's prototype: `#challenge`, `#camp`,
-  `#crew-<member id>`, `#step-1` to `#step-3`, `#told`, `#history` (the newest crossings),
-  `#history-<n>` (older spreads), `#past-<k>-step-<n>` and `#past-<k>-told` (re-reading the
-  `k`th crossing, from 1) and `#end` (the run end). The run decides what a route may open
-  (`client/src/book/route.ts`): a route it cannot open yet opens the nearest one it can, and the
-  URL is rewritten to match, so the address always names the open spread; once the run has ended,
-  only History, the re-readings and `#end` open. The crew pick has no route.
+- The book's spreads are hash routes, as in the style kit's prototype: `#challenge` (where the
+  book opens at a night), `#crew` (the crew overview), `#crew-<member id>`, `#items`, `#rites`,
+  `#step-1` to `#step-3`, `#told`, `#history` (the newest crossings), `#history-<n>` (older
+  spreads), `#past-<k>-step-<n>` and `#past-<k>-told` (re-reading the `k`th crossing, from 1)
+  and `#end` (the run end). The run decides what a route may open (`client/src/book/route.ts`):
+  a route it cannot open yet opens the nearest one it can, and the URL is rewritten to match, so
+  the address always names the open spread; once the run has ended, only History, the
+  re-readings and `#end` open. The crew pick has no route.
 - Check the book at a phone's size as well as a desktop's: in Chromium's device toolbar
   (DevTools, Ctrl+Shift+M), set 844x390, landscape, which is where the compact layout takes
-  over; then 1440x900. No text may be under 13px, nothing may spill off its page, and no block
-  but a step's beats may scroll; long reading opens from a chip (the style kit's "Readings").
+  over; then 1440x900, and one width between, such as 1280x720. No text may be under 13px,
+  nothing may spill off its page, and no block but a step's beats may scroll. Long reading opens
+  from a chip in a reading (the style kit's "Readings"); a crew member's marks and item and the
+  Items and Rites & Customs entries are drawn both ways, whole and as a chip, and the book's
+  container query shows the whole form on those pages, and the Challenge's chosen rite's and
+  customs' words, only on a book wider than 1100px, and elsewhere above the compact layout's
+  860px (`whole-only` and `compact-only` in `book.css`, ADR-0026). The book prints no page
+  numbers.
 
 ### A live run
 

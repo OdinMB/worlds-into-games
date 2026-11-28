@@ -1,8 +1,9 @@
 // The book's shell, as the style kit's prototype draws it (prototypes/wings.html, the body): the
 // cover, the two page beds, the gutter, the bookmark tabs slot and the SVG filters the cut-outs
-// and the road use; and the page every spread fills, with its curtain swags, running head and
-// folio. A page that is not live (held still under a turning leaf, or a copy on the leaf) takes
-// no input; a copy is hidden from assistive technology too, as the prototype's clones are.
+// and the road use; and the page every spread fills, with its curtain swags, a running head where
+// it has one, and its foot's tickets and action; the book prints no page numbers. A page that is
+// not live (held still under a turning leaf, or a copy on the leaf) takes no input; a copy is
+// hidden from assistive technology too, as the prototype's clones are.
 
 import type { ReactNode } from 'react'
 
@@ -92,17 +93,17 @@ export type Side = 'l' | 'r'
 
 interface PageProps {
   side: Side
-  /** The spread's look, as the prototype's view classes: challenge, turn, camp, crew, history. */
+  /** The spread's look, as the prototype's view classes: challenge, turn, roster, crew, items,
+   * rites, history, end, pick. */
   view: string
   className?: string
-  /** The running head. */
-  head: string
-  folio: number
+  /** The running head, on the step, told and crew pages only. */
+  head?: string
   /** What stands in the page's wings besides the swags (the crew waiting offstage). */
   wings?: ReactNode
-  /** The action at the foot, right of the folio: Set out, Read on, a turn of the page. */
+  /** The action at the foot's right: Set out, Read on, a turn of the page. */
   foot?: ReactNode
-  /** A ticket at the foot, left of the folio. */
+  /** A ticket at the foot's left. */
   back?: ReactNode
   /** The server's words for an action it refused, pinned at the foot. */
   problems?: string[]
@@ -114,7 +115,6 @@ export function Page({
   view,
   className = '',
   head,
-  folio,
   wings,
   foot,
   back,
@@ -123,7 +123,6 @@ export function Page({
 }: PageProps) {
   const mode = usePageMode()
   const copy = mode === 'copy'
-  const number = <div className="folio">{folio}</div>
   return (
     <section
       className={`page ${side} v-${view} ${className}`}
@@ -133,17 +132,14 @@ export function Page({
     >
       <Wings />
       {wings}
-      <div className="rh">{head}</div>
+      {head !== undefined && <div className="rh">{head}</div>}
       {children}
       {problems && <Slip problems={problems} />}
-      {foot || back ? (
+      {(foot || back) && (
         <div className="foot">
           {back}
-          {number}
           {foot}
         </div>
-      ) : (
-        number
       )}
     </section>
   )

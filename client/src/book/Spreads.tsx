@@ -1,6 +1,7 @@
 // The one switch from an open route to its spread's two pages. The run is narrowed once here: a
-// run still on the road opens its Challenge, Camp, crew and live episode spreads, which read its
-// threshold ahead and night; an ended one only History, its re-readings and the run end.
+// run still on the road opens its Challenge, crew, Items, Rites & Customs and live episode
+// spreads, which read its threshold ahead and night; an ended one only History, its re-readings
+// and the run end.
 
 import type { SetOutRequest } from '../api/types'
 import {
@@ -10,17 +11,19 @@ import {
   type EndedBook,
   type OpenBook,
 } from '../api/useRun'
-import { CampLeft, CampRight } from '../camp/CampSpread'
 import { toSetOutRequest, type LoadoutForm } from '../challenge/loadout'
 import { ChallengeLeft, ChallengeRight } from '../challenge/ChallengeSpread'
 import { CrewLeft, CrewRight } from '../crew/CrewSpread'
+import { RosterLeft, RosterRight } from '../crew/RosterSpread'
 import { EndLeft, EndRight } from '../end/EndSpread'
 import { StepLeft, StepRight, ToldLeft, ToldRight, type Episode } from '../episode/EpisodeSpreads'
 import { HistoryLeft, HistoryRight } from '../history/HistorySpread'
 import { PastLeft, PastRight } from '../history/PastSpread'
+import { ItemsLeft, ItemsRight } from '../items/ItemsSpread'
+import { RitesLeft, RitesRight } from '../rites/RitesSpread'
 import { names } from './names'
 import type { SpreadPages } from './PageTurn'
-import { folio, toHash, type PastRoute, type Route } from './route'
+import { toHash, type PastRoute, type Route } from './route'
 
 export function spreadPages(route: Route, data: BookData, actions: BookActions): SpreadPages {
   const { run } = data
@@ -35,13 +38,13 @@ function historySpread(
   data: BookData,
   actions: BookActions,
 ): SpreadPages {
-  const page = { data, actions, folio: folio(route, data.run) }
   if (route.kind === 'past') {
     return {
-      left: <PastLeft data={data} route={route} folio={page.folio} />,
-      right: <PastRight data={data} route={route} folio={page.folio} />,
+      left: <PastLeft data={data} route={route} />,
+      right: <PastRight data={data} route={route} />,
     }
   }
+  const page = { data, actions }
   return {
     left: <HistoryLeft {...page} page={route.page} />,
     right: <HistoryRight {...page} page={route.page} />,
@@ -51,7 +54,7 @@ function historySpread(
 function endedSpread(route: Route, data: EndedBook, actions: BookActions): SpreadPages {
   if (route.kind === 'history' || route.kind === 'past') return historySpread(route, data, actions)
   // Every other route opens the run end once the run has ended (`resolve`).
-  const page = { data, actions, folio: folio({ kind: 'end' }, data.run) }
+  const page = { data, actions }
   return { left: <EndLeft {...page} />, right: <EndRight {...page} /> }
 }
 
@@ -70,35 +73,39 @@ function liveEpisode(data: OpenBook, actions: BookActions): Episode {
 }
 
 function openSpread(route: Route, data: OpenBook, actions: BookActions): SpreadPages {
-  const page = { data, actions, folio: folio(route, data.run) }
+  const page = { data, actions }
   const named = names(data.catalogue)
   switch (route.kind) {
     case 'history':
     case 'past':
       return historySpread(route, data, actions)
     case 'challenge':
-      return { left: <ChallengeLeft {...page} />, right: <ChallengeRight {...page} /> }
-    case 'camp':
     case 'end':
-      // The run end opens Camp until the run has ended (`resolve`).
-      return { left: <CampLeft {...page} />, right: <CampRight {...page} /> }
+      // The run end opens the Challenge until the run has ended (`resolve`).
+      return { left: <ChallengeLeft {...page} />, right: <ChallengeRight {...page} /> }
+    case 'roster':
+      return { left: <RosterLeft {...page} />, right: <RosterRight {...page} /> }
     case 'crew':
       return {
         left: <CrewLeft {...page} id={route.id} />,
         right: <CrewRight {...page} id={route.id} />,
       }
+    case 'items':
+      return { left: <ItemsLeft {...page} />, right: <ItemsRight {...page} /> }
+    case 'rites':
+      return { left: <RitesLeft {...page} />, right: <RitesRight {...page} /> }
     case 'step': {
       const episode = liveEpisode(data, actions)
       return {
-        left: <StepLeft episode={episode} named={named} folio={page.folio} n={route.n} />,
-        right: <StepRight episode={episode} named={named} folio={page.folio} n={route.n} />,
+        left: <StepLeft episode={episode} named={named} n={route.n} />,
+        right: <StepRight episode={episode} named={named} n={route.n} />,
       }
     }
     case 'told': {
       const episode = liveEpisode(data, actions)
       return {
-        left: <ToldLeft episode={episode} named={named} folio={page.folio} />,
-        right: <ToldRight episode={episode} named={named} folio={page.folio} />,
+        left: <ToldLeft episode={episode} named={named} />,
+        right: <ToldRight episode={episode} named={named} />,
       }
     }
   }

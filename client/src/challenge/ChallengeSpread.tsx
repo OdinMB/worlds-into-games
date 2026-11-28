@@ -1,20 +1,23 @@
-// The Challenge spread before a threshold. Left: the challenge on its stage under the arch, its
-// opening, the chip that opens what the crew know of it (what is at stake, signs, the threshold's
-// conditions, rumours, clues heard, parts turned face-up) in a reading popover, and Learn more,
-// the Scout's watch job. Right: the three slots of who steps forward (who, stance, item), the
-// rite, the two customs, and Set out.
+// The Challenge spread, the night before a threshold, where everything before Set out is done.
+// Left: the challenge on its stage under the arch, its opening, the chip that opens what the crew
+// know of it (what is at stake, signs, the threshold's conditions, rumours, clues heard, parts
+// turned face-up) in a reading popover, and the night's actions (camp/NightActions.tsx): the
+// watch, Learn more and Tend, asking what they remember. Right: the three slots of who steps
+// forward (who, stance, item), the rite, the two customs, the chosen rite's and customs' words
+// (on a book wider than 1100px), and Set out.
 
-import type { Member, ThresholdView } from '../api/types'
-import { challengeArt, crewArt } from '../art'
+import type { Member, Piece, ThresholdView } from '../api/types'
+import { artOf, challengeArt, crewArt, customArt, riteArt } from '../art'
+import { ArticleWhole, type Entry } from '../book/Article'
 import { Page } from '../book/Book'
-import { Pick, ReadingChip, SetOut, WatchAction } from '../book/controls'
+import { Pick, ReadingChip, SetOut } from '../book/controls'
 import { forwardStatus, names, shapeOf, type Names } from '../book/names'
-import { Cartouche, Cut, FigBox, ItemPic, Placard, Stage } from '../book/paper'
+import { Cartouche, Cut, FigBox, ItemPic, Pic, Placard, Stage } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
 import { reading, type PageArgs } from '../book/spread'
 import { usePicker } from '../book/usePicker'
-import { NIGHT_OVER, workersFor } from '../camp/night'
-import { crewPicture, giveJob } from '../camp/watchPicker'
+import { NightActions, Watch } from '../camp/NightActions'
+import { crewPicture } from '../camp/watchPicker'
 import {
   canSetOut,
   customChoices,
@@ -75,21 +78,16 @@ function Known({ threshold, named }: { threshold: ThresholdView; named: Names })
   )
 }
 
-export function ChallengeLeft({ data, actions, folio }: PageArgs) {
-  const { run, catalogue, busy } = data
+export function ChallengeLeft({ data, actions }: PageArgs) {
+  const { run, catalogue } = data
   const threshold = run.next
   const { challenge } = threshold
   const named = names(catalogue)
   const { toggle, open, picker } = usePicker()
-  const plate = Object.hasOwn(challengeArt, challenge.picture)
-    ? challengeArt[challenge.picture]
-    : undefined
-  const scouts = run.night.jobs
-    .filter((job) => job.kind === 'scout')
-    .map((job) => ({ name: named.crew(job.member), picture: crewArt[job.member] }))
+  const plate = artOf(challengeArt, challenge.picture)
 
   return (
-    <Page side="l" view="challenge" head="The Salt Caravan" folio={folio}>
+    <Page side="l" view="challenge">
       <Cartouche>
         <h2 className="title" tabIndex={-1} data-start>
           {challenge.name}
@@ -110,21 +108,9 @@ export function ChallengeLeft({ data, actions, folio }: PageArgs) {
             toggle(anchor, { label: KNOWN, body: <Known threshold={threshold} named={named} /> })
           }
         />
-        <WatchAction
-          title="Learn more"
-          cost={`spends a watch job · ${run.night.jobs_left} left tonight`}
-          workers={scouts}
-          label={(name) => `${name} scouted`}
-          disabled={reading(data) || workersFor(run, 'scout').length === 0}
-          busy={busy}
-          onClick={(anchor) =>
-            giveJob({ toggle, open }, anchor, run, named, 'scout', (request) => {
-              void actions.job(request)
-            })
-          }
-        />
+        <Watch night={run.night} />
       </div>
-      {run.night.closed && <p className="night-over">{NIGHT_OVER}</p>}
+      <NightActions data={data} actions={actions} picker={{ toggle, open }} />
       {picker}
     </Page>
   )
@@ -164,7 +150,31 @@ function itemOption(named: Names, member: string, holding: string | null, choice
   }
 }
 
-export function ChallengeRight({ data, actions, folio }: PageArgs) {
+/** The chosen rite and customs, each whole with its picture, name and words, under the loadout;
+ * nothing for an empty slot. A book 1100px wide or narrower has no room for them (book.css): it
+ * reads them on the Rites & Customs spread. */
+function ChosenPrep({ rite, customs }: { rite: Piece | undefined; customs: Piece[] }) {
+  const entry = (piece: Piece, art: Readonly<Record<string, string>>): Entry => ({
+    id: piece.id,
+    picture: artOf(art, piece.id),
+    name: piece.name,
+    words: piece.description,
+  })
+  const chosen = [
+    ...(rite === undefined ? [] : [entry(rite, riteArt)]),
+    ...customs.map((custom) => entry(custom, customArt)),
+  ]
+  if (chosen.length === 0) return null
+  return (
+    <div className="chosen whole-only">
+      {chosen.map((one) => (
+        <ArticleWhole key={one.id} entry={one} />
+      ))}
+    </div>
+  )
+}
+
+export function ChallengeRight({ data, actions }: PageArgs) {
   const { run, catalogue, form, busy } = data
   const named = names(catalogue)
   const { toggle, picker } = usePicker()
@@ -232,6 +242,7 @@ export function ChallengeRight({ data, actions, folio }: PageArgs) {
       options: rites.map((rite) => ({
         key: rite ?? 'no rite',
         label: rite === null ? 'No rite' : named.rite(rite),
+        picture: rite === null ? undefined : <Pic src={artOf(riteArt, rite)} className="opic" />,
         chosen: form.rite === rite,
       })),
       onChoose: (i) => change(setRite(form, rites[i])),
@@ -249,6 +260,10 @@ export function ChallengeRight({ data, actions, folio }: PageArgs) {
       options: choices.map((choice) => ({
         key: choice.custom ?? 'no custom',
         label: choice.custom === null ? 'No custom' : named.custom(choice.custom),
+        picture:
+          choice.custom === null ? undefined : (
+            <Pic src={artOf(customArt, choice.custom)} className="opic" />
+          ),
         chosen: choice.chosen,
       })),
       onChoose: (i) => change(setCustom(form, index, choices[i].custom)),
@@ -354,8 +369,6 @@ export function ChallengeRight({ data, actions, folio }: PageArgs) {
     <Page
       side="r"
       view="challenge"
-      head="Who Goes Through"
-      folio={folio + 1}
       problems={data.problems}
       foot={
         <SetOut
@@ -405,6 +418,10 @@ export function ChallengeRight({ data, actions, folio }: PageArgs) {
           </div>
         </div>
       </div>
+      <ChosenPrep
+        rite={catalogue.rites.find((piece) => piece.id === form.rite)}
+        customs={form.customs.flatMap((id) => catalogue.customs.filter((piece) => piece.id === id))}
+      />
       {picker}
     </Page>
   )

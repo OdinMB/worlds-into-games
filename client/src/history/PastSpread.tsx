@@ -16,7 +16,6 @@ import { usePast, type Past } from './usePast'
 interface PastPage {
   data: BookData
   route: PastRoute
-  folio: number
 }
 
 const TURNING = 'The pages are turning…'
@@ -37,11 +36,11 @@ function episodeOf(past: Extract<Past, { kind: 'read' }>, data: BookData, route:
   }
 }
 
-export function PastLeft({ data, route, folio }: PastPage) {
+export function PastLeft({ data, route }: PastPage) {
   const past = usePast(data.run.id, route.crossing)
   if (past.kind !== 'read') {
     return (
-      <Page side="l" view="history" head="The Road So Far" folio={folio}>
+      <Page side="l" view="history">
         <Placard className="entry past-wait">
           <p className="read-s" tabIndex={-1} data-start>
             {past.kind === 'loading' ? TURNING : past.problems.join(' ')}
@@ -53,23 +52,17 @@ export function PastLeft({ data, route, folio }: PastPage) {
   const episode = episodeOf(past, data, route)
   const named = names(data.catalogue)
   return route.part.kind === 'step' ? (
-    <StepLeft episode={episode} named={named} folio={folio} n={route.part.n} />
+    <StepLeft episode={episode} named={named} n={route.part.n} />
   ) : (
-    <ToldLeft episode={episode} named={named} folio={folio} />
+    <ToldLeft episode={episode} named={named} />
   )
 }
 
-export function PastRight({ data, route, folio }: PastPage) {
+export function PastRight({ data, route }: PastPage) {
   const past = usePast(data.run.id, route.crossing)
   if (past.kind !== 'read') {
     return (
-      <Page
-        side="r"
-        view="history"
-        head="The Road So Far"
-        folio={folio + 1}
-        foot={<Ticket href={backTo(data, route)}>Back to History</Ticket>}
-      >
+      <Page side="r" view="history" foot={<Ticket href={backTo(data, route)}>Back to History</Ticket>}>
         {null}
       </Page>
     )
@@ -77,8 +70,8 @@ export function PastRight({ data, route, folio }: PastPage) {
   const episode = episodeOf(past, data, route)
   const named = names(data.catalogue)
   return route.part.kind === 'step' ? (
-    <StepRight episode={episode} named={named} folio={folio} n={route.part.n} />
+    <StepRight episode={episode} named={named} n={route.part.n} />
   ) : (
-    <ToldRight episode={episode} named={named} folio={folio} />
+    <ToldRight episode={episode} named={named} />
   )
 }

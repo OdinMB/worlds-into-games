@@ -1,9 +1,10 @@
-// A crew member's spread, reached from the camp line. Left: the member centre stage under the
+// A crew member's spread, reached from the crew overview. Left: the member centre stage under the
 // arch, their name, old trade and standing. Right: their marks (each gift, the wound, the scars;
-// crew/marks.ts) as chips with their names, which open their Gift and Cost in a reading popover;
-// what they carry (the Exchange chip: a spare, another walker's item, or putting it down) with
-// the start of its description on a chip that reads the rest; and what they remember. The other
-// walking members wait in the stage wings, two to a page; a click turns to them.
+// crew/marks.ts), whole on a wide book with each gift and its cost, and on a narrower one as
+// chips with their names that open the same in a reading popover (ADR-0026); what they carry (the
+// Exchange chip: a spare, another walker's item, or putting it down) with its description beside
+// it, or on a narrower book the start of it on a chip that reads the rest; and what they remember.
+// The other walking members wait in the stage wings, two to a page; a click turns to them.
 
 import type { Member } from '../api/types'
 import { crewArt } from '../art'
@@ -58,7 +59,7 @@ function onStage(data: PageArgs['data'], id: string) {
   return { member, others }
 }
 
-export function CrewLeft({ data, folio, id }: PageArgs & { id: string }) {
+export function CrewLeft({ data, id }: PageArgs & { id: string }) {
   const { run, catalogue } = data
   const named = names(catalogue)
   const { member, others } = onStage(data, id)
@@ -69,7 +70,6 @@ export function CrewLeft({ data, folio, id }: PageArgs & { id: string }) {
       view="crew"
       className="sw-pad-l"
       head="The Crew"
-      folio={folio}
       wings={<Wings others={others} side="l" named={named} />}
     >
       <Stage className="s-crew">
@@ -119,7 +119,7 @@ function MarkReading({ mark }: { mark: Mark }) {
   )
 }
 
-export function CrewRight({ data, actions, folio, id }: PageArgs & { id: string }) {
+export function CrewRight({ data, actions, id }: PageArgs & { id: string }) {
   const { run, catalogue, busy } = data
   const named = names(catalogue)
   const { toggle, picker } = usePicker()
@@ -168,11 +168,15 @@ export function CrewRight({ data, actions, folio, id }: PageArgs & { id: string 
       view="crew"
       className="sw-pad-r"
       head={named.crew(id)}
-      folio={folio + 1}
       problems={data.problems}
       wings={<Wings others={others} side="r" named={named} />}
     >
-      <div className="traits">
+      <div className="marks-whole whole-only">
+        {marked.map((mark) => (
+          <MarkReading key={mark.id} mark={mark} />
+        ))}
+      </div>
+      <div className="traits compact-only">
         {marked.map((mark, i) => {
           const more = mark.more > 0 ? `and ${mark.more} more` : null
           const name = more === null ? mark.name : `${mark.name} ${more}`
@@ -211,20 +215,23 @@ export function CrewRight({ data, actions, folio, id }: PageArgs & { id: string 
           )}
         </Pick>
         {holding !== null && item?.description ? (
-          <Pick
-            cue="Read"
-            label={named.item(holding)}
-            className="idesc"
-            rot={0.6}
-            onOpen={(anchor) =>
-              toggle(anchor, {
-                label: named.item(holding),
-                body: <EntryReading kind="Carries" name={named.item(holding)} line={item.description} />,
-              })
-            }
-          >
-            <span className="id-t">{item.description}</span>
-          </Pick>
+          <>
+            <p className="iwhole read-s whole-only">{item.description}</p>
+            <Pick
+              cue="Read"
+              label={named.item(holding)}
+              className="idesc compact-only"
+              rot={0.6}
+              onOpen={(anchor) =>
+                toggle(anchor, {
+                  label: named.item(holding),
+                  body: <EntryReading kind="Carries" name={named.item(holding)} line={item.description} />,
+                })
+              }
+            >
+              <span className="id-t">{item.description}</span>
+            </Pick>
+          </>
         ) : (
           <span />
         )}

@@ -1,12 +1,12 @@
 // The book's paper pieces, which draw and do nothing: placards, the title cartouche, the stage's
-// set pieces, cut-outs, a crew figure in its standing, the consequence card, the lanterns, the
-// glyph for an item with no picture yet, and the slip a refusal is written on. Markup and class
+// set pieces, cut-outs, a crew figure in its standing, the consequence card, the lanterns, a
+// piece's picture (or the glyph for one with no picture yet), and the slip a refusal is written on. Markup and class
 // names as the style kit's prototype (prototypes/wings.html, "Small markup helpers").
 
 import type { CSSProperties, ReactNode } from 'react'
 
 import type { Consequence } from '../api/types'
-import { itemArt, uiArt } from '../art'
+import { artOf, itemArt, uiArt } from '../art'
 import type { Shape } from './names'
 
 interface PlacardProps {
@@ -125,11 +125,16 @@ export function Glyph({ className = '' }: { className?: string }) {
   )
 }
 
-/** An item's picture: its cut-out, or the bundle glyph while it has none. */
-export function ItemPic({ item, className = '' }: { item: string; className?: string }) {
-  const src = Object.hasOwn(itemArt, item) ? itemArt[item] : undefined
+/** A piece's picture (an item, a rite, a custom): its cut-out, or the bundle glyph while it has
+ * none. */
+export function Pic({ src, className = '' }: { src: string | undefined; className?: string }) {
   if (src === undefined) return <Glyph className={className} />
   return <img className={`ipic ${className}`} src={src} alt="" draggable={false} />
+}
+
+/** An item's picture, by its id. */
+export function ItemPic({ item, className = '' }: { item: string; className?: string }) {
+  return <Pic src={artOf(itemArt, item)} className={className} />
 }
 
 const SPRIG_LEAVES: [number, number, number][] = [

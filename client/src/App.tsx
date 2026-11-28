@@ -3,10 +3,10 @@
 // (book/route.ts), the run end and the re-readings of crossed thresholds included. The game
 // turns the book itself only where the story moves on: a Set out the server took opens the first
 // step; the road going on, setting out again after an untold threshold, and a run begun open
-// Camp; and the road going on from a run's last threshold opens its end. The crew pick stands
-// outside the book and ignores the hash. The step the reader last opened, and the turn back to
-// step 1 when the teller begins again, are the live telling's alone: a re-reading is its own
-// kind of route.
+// Challenge; and the road going on from a run's last threshold opens its end. The crew pick
+// stands outside the book and ignores the hash. The step the reader last opened, and the turn
+// back to step 1 when the teller begins again, are the live telling's alone: a re-reading is its
+// own kind of route.
 
 import { useEffect, useRef, useState } from 'react'
 
@@ -14,7 +14,7 @@ import { isBook, useRun, type BookActions } from './api/useRun'
 import { Book } from './book/Book'
 import { PageTurn } from './book/PageTurn'
 import {
-  CAMP,
+  CHALLENGE,
   direction,
   drawn,
   END,
@@ -34,7 +34,7 @@ import { CrewPickPage } from './start/CrewPickPage'
 
 /** A frame's route; every frame key is a route's hash. */
 function routeOf(key: string): Route {
-  return parseHash(key) ?? CAMP
+  return parseHash(key) ?? CHALLENGE
 }
 
 function App() {
@@ -65,11 +65,11 @@ function App() {
     goOn: () => {
       const ended = book?.playback.after?.phase === 'ended'
       actions.goOn()
-      navigate(ended ? END : CAMP)
+      navigate(ended ? END : CHALLENGE)
     },
     begin: async (request) => {
       const taken = await actions.begin(request)
-      if (taken) navigate(CAMP)
+      if (taken) navigate(CHALLENGE)
       return taken
     },
   }

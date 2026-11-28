@@ -1,7 +1,8 @@
-// The road band across the foot of the Camp spread, as the prototype draws it (its `road(side)`,
-// with no fork): the track, the wells behind in umber, the camp's fire, the next threshold's arch
-// with its name, the wells ahead in sand with a tent where the caravan camps at a settlement, and
-// the city at the end. Each page draws its half of the one band.
+// The road band across the foot of the History spread while the run is on the road, above its
+// tickets, as the prototype draws it (its `road(side)`, with no fork): the track, the wells
+// behind in umber, the camp's fire, the next threshold's arch with its name, the wells ahead in
+// sand with a tent where the caravan camps at a settlement, and the city at the end. Each page
+// draws its half of the one band.
 
 import type { RunView } from '../api/types'
 import { uiArt } from '../art'

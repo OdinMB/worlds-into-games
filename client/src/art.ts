@@ -39,6 +39,26 @@ export const itemArt: Readonly<Record<string, string>> = {
   'well-water-gourd': `${ART}/items/well-water-gourd.webp`,
 }
 
+/** Rite emblems, by rite id (content/data/salt_caravan/rites.yaml). */
+export const riteArt: Readonly<Record<string, string>> = {
+  'ask-leave-aloud': `${ART}/rites/ask-leave-aloud.webp`,
+  'bury-a-loaf': `${ART}/rites/bury-a-loaf.webp`,
+  'count-the-shares': `${ART}/rites/count-the-shares.webp`,
+  'salt-ring': `${ART}/rites/salt-ring.webp`,
+  'silent-hour': `${ART}/rites/silent-hour.webp`,
+  'smoke-the-robes': `${ART}/rites/smoke-the-robes.webp`,
+}
+
+/** Custom emblems, by custom id (content/data/salt_caravan/customs.yaml). */
+export const customArt: Readonly<Record<string, string>> = {
+  'debts-said-plain': `${ART}/customs/debts-said-plain.webp`,
+  'first-water-to-the-ground': `${ART}/customs/first-water-to-the-ground.webp`,
+  'no-strangers-salt': `${ART}/customs/no-strangers-salt.webp`,
+  'no-true-names': `${ART}/customs/no-true-names.webp`,
+  'no-whistling-after-dark': `${ART}/customs/no-whistling-after-dark.webp`,
+  'none-left-behind': `${ART}/customs/none-left-behind.webp`,
+}
+
 /** Trait emblems, by trait id (the traits in crew.yaml). */
 export const traitArt: Readonly<Record<string, string>> = {
   'musa-work-whistle': `${ART}/traits/musa-work-whistle.webp`,
@@ -64,9 +84,14 @@ export const tableauArt: Readonly<Record<string, string>> = {
   'lender-of-shade-asks-water-at-the-root': `${ART}/tableaux/lender-of-shade-asks-water-at-the-root.webp`,
 }
 
+/** A content id's art in one of the tables above, or undefined where it has none yet. */
+export function artOf(art: Readonly<Record<string, string>>, id: string): string | undefined {
+  return Object.hasOwn(art, id) ? art[id] : undefined
+}
+
 /**
- * The art for a picture id an episode names: `crew.<id>`, `item.<id>` and
- * `challenge.<id>.main` have art; moods, rites, customs and vignettes have none yet.
+ * The art for a picture id an episode names: `crew.<id>`, `item.<id>`, `rite.<id>`,
+ * `custom.<id>` and `challenge.<id>.main` have art; moods and vignettes have none yet.
  */
 export function pictureArt(pictureId: string): string | undefined {
   const [kind, ...rest] = pictureId.split('.')
@@ -74,12 +99,13 @@ export function pictureArt(pictureId: string): string | undefined {
   const byKind: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     crew: crewArt,
     item: itemArt,
+    rite: riteArt,
+    custom: customArt,
     challenge: challengeArt,
   }
   const art = Object.hasOwn(byKind, kind) ? byKind[kind] : undefined
   if (art === undefined || id === '') return undefined
-  const key = kind === 'challenge' ? pictureId : id
-  return Object.hasOwn(art, key) ? art[key] : undefined
+  return artOf(art, kind === 'challenge' ? pictureId : id)
 }
 
 /**
