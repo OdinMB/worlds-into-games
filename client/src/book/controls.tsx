@@ -67,15 +67,17 @@ export function ReadingChip({
   title,
   line,
   rot,
+  className = '',
   onOpen,
 }: {
   title: string
   line: string
   rot?: number
+  className?: string
   onOpen: (anchor: HTMLElement) => void
 }) {
   return (
-    <Pick cue="Read" label={`${title}, ${line}`} className="read-pick" rot={rot} onOpen={onOpen}>
+    <Pick cue="Read" label={`${title}, ${line}`} className={`read-pick ${className}`} rot={rot} onOpen={onOpen}>
       <span className="rp-t">{title}</span>
       <span className="rp-c">{line}</span>
     </Pick>

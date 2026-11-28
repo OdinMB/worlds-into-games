@@ -195,8 +195,12 @@ comment.
   crew know* (with an italic count line) on the Challenge spread, *What the crew said* and
   *Turned face-up* on the told spread, and, on a book narrower than 1100px only, each *Gift*,
   *Wound* and the *Scars* by name and the item's description on a crew spread and every entry of
-  Items and Rites & Customs (a chip with its cut-out and name). A wider book writes those out on
-  the page (`client/src/book/Article.tsx` for an entry; ADR-0026).
+  Items and Rites & Customs (a chip with its cut-out and name), and, on a compact book only, *The
+  whole crossing* (with an italic line on what the page leaves out) under a busy History entry,
+  which keeps there only its name and threshold, its Gained and Lost lines cut to one line each
+  and who stayed behind
+  (`client/src/history/busy.ts`). A wider book writes those out on the page
+  (`client/src/book/Article.tsx` for an entry; ADR-0026).
 - **Watch-job action** (anything that spends a watch job: Learn more and Tend, on the Challenge
   spread's left page). A double
   frame, umber outside and ochre inside, a dashed stitched border, terracotta lozenges in the
@@ -263,7 +267,8 @@ comment.
   the silhouette. Apply both to every cut-out.
 - Three or four paper depths, faint fibre, torn deckled edges, small soft shadows between
   layers, light from the upper left. Terracotta is the only accent; no outlines, no gloss, no
-  gradients, no text, never pure black.
+  gradients, no text, never pure black. Night is umber paper with a sand crescent and stars,
+  never blue: the palette has none, so a description asking for an indigo sky gets umber.
 - A working salt caravan: plain labourers' clothes and headwraps, camels, wells, ropes, salt
   cakes. No palaces, onion domes, sultans, genies or magic lamps; spirits are only "the unseen".
 - **Pictures carry mood, never clues.** A challenge plate shows only the challenge's fixed core,
@@ -299,7 +304,7 @@ reference from `assets/paper/`. WebP references are fine: the script re-encodes 
 |---|---|---|---|
 | Crew figure | 1024x1536 | `crew-selma.webp` (or the crew member's own figure when redrawing them) | A full-length standing figure of `<name>`, `<age, build>`, `<role>` of the salt caravan, in `<plain clothes and headwrap>`, holding `<their props>`, `<a pose that shows their gift>`, standing on a small torn scrap of ground. |
 | Item | 1024x1024 | `item-camel-bell.webp` | A single `<item>`: `<material, size, wear>`, shown whole and slightly turned, as if lifted off the page; no hands, no ground. |
-| Rite or custom | 1024x1024 | `tableau-pouring.webp` where the description has figures, else `item-camel-bell.webp` | A small emblem for a caravan `<rite \| custom>`: `<its picture.description, whole>`, drawn as one compact cut-out group, figures small and plain in labourers' clothes, any sky or dunes only as a torn scrap behind them; no frame. (The first twelve, 2026-11-28, came back as busy scenes with wells and caravans around an object-only description; add "no figures, no landscape" for those.) |
+| Rite or custom | 1024x1024 | `tableau-pouring.webp` where the description has figures, else `item-camel-bell.webp` | A small emblem for a caravan `<rite \| custom>`: `<its picture.description, whole>`, drawn as one compact cut-out group, figures small and plain in labourers' clothes, any sky or dunes only as a torn scrap behind them; no frame. These show at about 57px on a wide book and 22px on a chip, so one clear subject, distinct in outline from its neighbours on the spread. The first twelve (2026-11-28) came back as busy scenes with wells and caravans, which the style block's "desert of wells" invites. What worked on the redo: an object-only description as "a still-life emblem with nobody in it" ending "objects only: no people, no figures, no hands, no faces, no landscape, no sky, no wells, no camels"; figures as "two figures only, large in the picture", headwraps not hats; and after the subject, "Use the reference image for its cut-paper style, palette and finish only, not its subject." |
 | Challenge plate | 1536x1024 | `lender-of-shade.webp` | `<The challenge's fixed core: place, being, hazard or rite>` as one staged set piece with `<its always-true signs>`; low dune layers behind; no crew. |
 | Scene vignette or tableau | 1536x1024 | `tableau-pouring.webp`, plus the crew figures who appear | `<Who>` `<doing what>` at `<place>`, each with their own props, on a ground strip with a few far dune layers, the whole scene an irregular torn-edged island. |
 | Wide frieze | 3072x1024 | `frieze-caravan.webp` | `<A procession or landscape>` in a long low strip, figures small, torn top and bottom edges. |

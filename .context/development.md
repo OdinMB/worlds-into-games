@@ -83,8 +83,14 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   Items and Rites & Customs entries are drawn both ways, whole and as a chip, and the book's
   container query shows the whole form on those pages, and the Challenge's chosen rite's and
   customs' words, only on a book wider than 1100px, and elsewhere above the compact layout's
-  860px (`whole-only` and `compact-only` in `book.css`, ADR-0026). The book prints no page
-  numbers.
+  860px (`whole-only` and `compact-only` in `book.css`, ADR-0026). A busy History entry is
+  drawn both ways too (`client/src/history/Entry.tsx`): on a compact book it keeps its Gained
+  and Lost lines cut to one line each and who stayed behind, and a *The whole crossing* Read chip
+  beside *Read it again* opens it whole. Busy is a line count, not a measurement
+  (`client/src/history/busy.ts`): each line reckoned by its characters at what a 722px book fits,
+  more than six lines counting the night's rule as one, calibrated at 844x390 against the
+  content's consequence sentences (71–100 characters, two or three lines each there); change it
+  there if the History page's room or its type changes. The book prints no page numbers.
 
 ### A live run
 

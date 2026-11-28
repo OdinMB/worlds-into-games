@@ -661,10 +661,11 @@ a.plain{ text-decoration:none; }
 .v-history .entry{ --rot:-.8deg; width:94%; margin-top:calc(var(--bh) * 3); }
 .v-history .r .entry{ --rot:.9deg; }
 .entry .who{ margin-bottom:.5em; }
-.entry .gl{ position:relative; padding-left:1.4em; margin:.3em 0 0; }
-.entry .gl::before{ content:''; position:absolute; left:0; top:.28em; width:.8em; height:.8em; }
-.entry .gl.g::before{ background:var(--sage); clip-path:polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-.entry .gl.x::before{ background:var(--terra); clip-path:polygon(0 18%, 18% 0, 50% 32%, 82% 0, 100% 18%, 68% 50%, 100% 82%, 82% 100%, 50% 68%, 18% 100%, 0 82%, 32% 50%); }
+/* client: the entry's lines, on its placard and in the reading a busy entry's chip opens */
+:is(.entry, .entry-read) .gl{ position:relative; padding-left:1.4em; margin:.3em 0 0; }
+:is(.entry, .entry-read) .gl::before{ content:''; position:absolute; left:0; top:.28em; width:.8em; height:.8em; }
+:is(.entry, .entry-read) .gl.g::before{ background:var(--sage); clip-path:polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+:is(.entry, .entry-read) .gl.x::before{ background:var(--terra); clip-path:polygon(0 18%, 18% 0, 50% 32%, 82% 0, 100% 18%, 68% 50%, 100% 82%, 82% 100%, 50% 68%, 18% 100%, 0 82%, 32% 50%); }
 .h-pic{ position:relative; z-index:6; flex:1 1 0; min-height:0; }
 .h-pic .cut{ left:50%; bottom:6%; translate:-50% 0; max-height:88%; max-width:96%; }
 /* client: the History's picture gives way first; squeezed under a long entry it would be a speck,
@@ -672,12 +673,19 @@ a.plain{ text-decoration:none; }
 .v-history .h-pic{ container-type:size; }
 @container (max-height: 30px){ .v-history .h-pic .cut{ display:none; } }
 /* client: the night before a crossing, under its gains and losses */
-.entry .nightof{ list-style:none; margin:.5em 0 0; padding:.45em 0 0; border-top:1.5px dashed rgba(124,90,60,.55); }
-.entry .nightof li{ margin:.1em 0; font-style:italic; color:var(--umber); }
+:is(.entry, .entry-read) .nightof{ list-style:none; margin:.5em 0 0; padding:.45em 0 0; border-top:1.5px dashed rgba(124,90,60,.55); }
+:is(.entry, .entry-read) .nightof li{ margin:.1em 0; font-style:italic; color:var(--umber); }
 /* client: Read it again under each crossing, and the plain placard a re-reading shows while its
    episode is fetched */
-.reread{ position:relative; z-index:8; display:flex; justify-content:flex-end; margin:calc(var(--bh) * 1.6) 3% 0 0; }
+.reread{ position:relative; z-index:8; display:flex; align-items:center; justify-content:flex-end; margin:calc(var(--bh) * 1.6) 3% 0 0; }
 .v-history .past-wait .read-s{ font-style:italic; }
+/* client: on a compact book a busy entry (history/busy.ts) keeps its headline: its Gained and Lost
+   lines one line each, who stayed behind; Given up and the night wait for the reading its Read
+   chip opens, at the left of Read it again's row */
+.reread .entry-more{ margin:0 auto 0 2%; }
+@container book (max-width: 860px){
+  .entry.busy .cq{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+}
 /* client: on a book just above the compact one a long entry and its Read it again reach down into
    the road's labels: a shorter road with a smaller gate, and tighter space round the entry */
 @container book (width > 860px) and (max-width: 960px){
@@ -757,7 +765,8 @@ a.plain{ text-decoration:none; }
    push the foot off the page; room is kept for its placards' tilt and shadow.
    No other page scrolls: what the crew know and the told page's debrief and reveal open from a
    chip in a reading (book/Reading.tsx), and so, on a book narrower than about 1100px, do a crew
-   member's marks and item and every entry of Items and Rites & Customs (the classes below). */
+   member's marks and item and every entry of Items and Rites & Customs (the classes below), and,
+   on a compact book, a busy History entry whole (history/busy.ts). */
 .fit{ position:relative; z-index:7; display:flex; flex-direction:column; flex:0 1 auto; min-height:0; overflow:hidden auto; overscroll-behavior:contain;
   margin-left:calc(var(--bu) * -1); margin-right:calc(var(--bu) * -1); padding:calc(var(--bh) * .6) calc(var(--bu) * 1) calc(var(--bh) * 1.2);
   scrollbar-width:thin; scrollbar-color:var(--far) transparent; }

@@ -1,10 +1,12 @@
 // The History: one crossed threshold to a page, two to a spread, newest first. Each page holds
 // the crossing's Gained and Lost lines, what was given up, who stayed behind, and the night's
 // jobs and clues before it, with Read it again under it, which opens that threshold's episode
-// again. Earlier turns back to the two before; Later forward again. Before any crossing, one
-// placard says so. While the run is open the road band runs across the foot of both pages, above
-// their tickets, and the newest spread's right foot offers to begin a new run; an ended run's road
-// is on the run end.
+// again (history/Entry.tsx draws the entry). On a compact book a busy entry (history/busy.ts)
+// keeps its headline, and a Read chip beside Read it again opens it whole in a reading
+// (ADR-0026's whole and chip forms). Earlier turns back to the two before; Later forward again.
+// Before any crossing, one placard says so. While the run is open the road band runs across the
+// foot of both pages, above their tickets, and the newest spread's right foot offers to begin a
+// new run; an ended run's road is on the run end.
 
 import type { ReactNode } from 'react'
 
@@ -13,73 +15,16 @@ import { isOpen, type BookData } from '../api/useRun'
 import { pictureArt, uiArt } from '../art'
 import { Page, type Side } from '../book/Book'
 import { Ticket } from '../book/controls'
-import { names, ordinal, type Names } from '../book/names'
+import { names } from '../book/names'
 import { Cut, Placard } from '../book/paper'
 import { RoadBand } from '../book/RoadBand'
 import { FIRST_STEP, toHash } from '../book/route'
 import { reading, type PageArgs } from '../book/spread'
-import { JobLine } from '../camp/JobLine'
+import { usePicker } from '../book/usePicker'
 import { BeginAnew } from './BeginAnew'
+import { isBusy } from './busy'
+import { CrossingChip, Entry } from './Entry'
 import { historyPages } from './pages'
-
-/** One crossing, as the History shows it. */
-function Entry({
-  entry,
-  catalogue,
-  named,
-  side,
-  start,
-}: {
-  entry: HistoryEntry
-  catalogue: Catalogue
-  named: Names
-  side: Side
-  /** The page's heading, where focus lands after a turn. */
-  start: boolean
-}) {
-  return (
-    <Placard className="entry" backed back={side === 'r' ? 'var(--terra)' : undefined}>
-      <h2 className="name" tabIndex={start ? -1 : undefined} data-start={start || undefined}>
-        {entry.name}
-      </h2>
-      <p className="who">{ordinal(entry.index + 1).toLowerCase()} threshold</p>
-      {entry.gained.map((line) => (
-        <p key={`gained:${line}`} className="read-s gl g">
-          <span className="lab gain">Gained:</span> {line}
-        </p>
-      ))}
-      {entry.lost.map((line) => (
-        <p key={`lost:${line}`} className="read-s gl x">
-          <span className="lab loss">Lost:</span> {line}
-        </p>
-      ))}
-      {entry.spent.length > 0 && (
-        <p className="read-s gl x">
-          <span className="lab loss">Given up:</span> {entry.spent.join(', ')}
-        </p>
-      )}
-      {entry.stayed_behind.map((member) => (
-        <p key={member} className="read-s gl x">
-          {named.crew(member)} stayed behind.
-        </p>
-      ))}
-      {(entry.jobs.length > 0 || entry.clues.length > 0) && (
-        <ul className="nightof read-s">
-          {entry.jobs.map((job) => (
-            <li key={job.member}>
-              <JobLine job={job} catalogue={catalogue} />
-            </li>
-          ))}
-          {entry.clues.map((clue) => (
-            <li key={clue.wording}>
-              {named.crew(clue.member)} remembered: “{clue.wording}”
-            </li>
-          ))}
-        </ul>
-      )}
-    </Placard>
-  )
-}
 
 function HistoryPage({
   side,
@@ -101,7 +46,10 @@ function HistoryPage({
   problems?: string[]
   empty: boolean
 }) {
+  const { toggle, picker } = usePicker()
   const picture = entry?.picture ? pictureArt(entry.picture) : undefined
+  const named = names(catalogue)
+  const busy = entry !== null && isBusy(entry)
   return (
     <Page side={side} view="history" foot={foot} back={back} problems={problems}>
       {entry !== null ? (
@@ -109,11 +57,15 @@ function HistoryPage({
           <Entry
             entry={entry}
             catalogue={catalogue}
-            named={names(catalogue)}
+            named={named}
             side={side}
             start={side === 'l'}
+            busy={busy}
           />
           <div className="reread">
+            {busy && (
+              <CrossingChip entry={entry} catalogue={catalogue} named={named} side={side} toggle={toggle} />
+            )}
             <Ticket href={toHash({ kind: 'past', crossing: entry.index + 1, part: FIRST_STEP })}>
               Read it again
             </Ticket>
@@ -138,6 +90,7 @@ function HistoryPage({
           <RoadBand run={road} side={side} />
         </>
       )}
+      {picker}
     </Page>
   )
 }
