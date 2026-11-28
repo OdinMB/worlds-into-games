@@ -1,9 +1,8 @@
 """One change the server made to an episode, recorded so the bake-off and the game can see it.
 
 Shared by `arbiter.enforce` and `arbiter.enforce_story` (references, pictures, shape),
-`arbiter.piece_credit` (what an id named as a piece stands for) and `arbiter.consequences` (fresh
-at once, once per encounter, the grave rule, the wound caps), so none imports another's
-internals.
+`arbiter.piece_credit` (what an id named as a piece stands for) and `arbiter.consequences` (once
+per encounter, the grave rule, the wound caps), so none imports another's internals.
 """
 
 from dataclasses import dataclass
@@ -14,7 +13,7 @@ CorrectionKind = Literal[
     "invented_reference",
     "invented_liability",
     "liability_as_piece",
-    # a member's own trait, scar, wound or Spent named beside the member, merged into the entry
+    # a member's own trait, scar or wound named beside the member, merged into the entry
     # the member keeps: bookkeeping, which the bake-off counts apart from every repair
     "liability_merged",
     "misplaced_id",
@@ -22,13 +21,10 @@ CorrectionKind = Literal[
     "bad_picture",
     "shape",
     # consequences, which also records `invalid_consequence` for a pick that breaks once per
-    # encounter (an entry picked already, an item lost already, a second rest on a member already
-    # fresh, a wound card laid twice on one member, a member Lost already)
+    # encounter (an entry picked already, an item lost already, a wound card laid twice on one
+    # member, a member Lost already)
     "grave_without_cause",
     "wound_cap",
-    # a `spent` listed after a kept `rest` made its member fresh: a stale state, which the bake-off
-    # counts apart from the inventions (ADR-0011)
-    "stale_spent",
 ]
 
 # The kinds that drop or clear something the arbiter invented: what the bake-off's gate 5 counts,

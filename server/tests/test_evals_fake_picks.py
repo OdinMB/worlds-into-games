@@ -19,8 +19,8 @@ RUNNING = "singing-dune-forbids-running"
 ENCOUNTERS = {
     # Alone: no per-member cap, so the crew cap and a card taken twice decide.
     "lone": listed_dune("tariq"),
-    # Three members to wound, so the crew cap binds on its own; two arrived Spent to rest; three
-    # items to lose; and a grave `lost`.
+    # Three members to wound, so the crew cap binds on its own; three items to lose; and a grave
+    # `lost`.
     "trio": listed_dune("idris", "tariq", "nadira"),
     # A held wound to be Lost by, and a grave wound outside the caps whose card a bad one lays.
     "with-hasna-running": listed_dune("hasna", "idris", forbids=RUNNING),

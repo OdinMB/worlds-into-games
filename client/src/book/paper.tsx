@@ -1,5 +1,5 @@
 // The book's paper pieces, which draw and do nothing: placards, the title cartouche, the stage's
-// set pieces, cut-outs, a crew figure in its standing, the consequence card, the lanterns, a
+// set pieces, cut-outs, a crew figure on its pool of light, the consequence card, the lanterns, a
 // member's standing icons (a job tonight, a wound) and the exchange arrows, a piece's picture (or
 // the glyph for one with no picture yet), a gift's picture, and the slip a refusal is written on.
 // Markup and class names as the style kit's prototype (prototypes/wings.html, "Small markup
@@ -9,7 +9,7 @@ import type { CSSProperties, ReactNode } from 'react'
 
 import type { Consequence } from '../api/types'
 import { artOf, itemArt, traitArt, uiArt } from '../art'
-import type { Flag, Shape } from './names'
+import type { Flag } from './names'
 
 interface PlacardProps {
   className?: string
@@ -82,27 +82,22 @@ export function Stage({
   )
 }
 
-/** A crew figure in its standing: a pool of light under the feet; seated low behind a cake of
- * salt when weary. */
+/** A crew figure with a pool of light under the feet. */
 export function FigBox({
   src,
   alt,
-  shape = 'fresh',
   className = '',
 }: {
   src: string | undefined
   alt: string
-  shape?: Shape
   className?: string
 }) {
-  const weary = shape === 'weary'
   return (
-    <span className={`fig-box ${weary ? 'weary' : ''} ${className}`}>
+    <span className={`fig-box ${className}`}>
       <span className="pc pool">
         <i />
       </span>
       {src && <img className="cut" src={src} alt={alt} draggable={false} />}
-      {weary && <img className="cut bundle" src={itemArt['cargo-salt-cake']} alt="" />}
     </span>
   )
 }
@@ -211,9 +206,8 @@ export function Lanterns({ slots, left }: { slots: number; left: number }) {
   )
 }
 
-/** A small icon for how a member stands: the lantern for one who works a job tonight, and so
- * arrives spent; a cut-paper bandage for the wounded. Decoration only: the words beside it say the
- * same. */
+/** A small icon for how a member stands: the lantern for one who works a job tonight; a cut-paper
+ * bandage for the wounded. Decoration only: the words beside it say the same. */
 export function FlagIcon({ flag }: { flag: Flag }) {
   if (flag === 'job') {
     return <img className="flag-ic" src={uiArt.lantern} alt="" draggable={false} />
@@ -232,8 +226,8 @@ export function FlagIcon({ flag }: { flag: Flag }) {
 }
 
 /** A member's standing icons together, the same on a loadout card, in the Crew lineup and header
- * and in the who-picker; nothing for none. Hidden from a screen reader: the words beside them come
- * from the same flags (`flagWords`, `forwardStatus`). */
+ * and in the who-picker; nothing for none. Hidden from a screen reader: the words beside them say
+ * the same (`flagWords`, `campWords`, the who-picker's line). */
 export function Flags({ flags, className = '' }: { flags: Flag[]; className?: string }) {
   if (flags.length === 0) return null
   return (

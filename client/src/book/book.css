@@ -289,13 +289,10 @@ a.plain{ text-decoration:none; }
 .glyph{ filter:drop-shadow(var(--sh)); }
 .glyph svg{ display:block; width:100%; height:100%; }
 
-/* status shapes: weary members sit behind a salt bundle; the wounded keep their sling and staff */
+/* a crew figure standing on its pool of light; the wounded keep their own sling and staff */
 .fig-box{ position:relative; display:block; }
 .fig-box .pool{ position:absolute; left:50%; translate:-50% 0; bottom:-4%; width:86%; height:13%; }
 .fig-box > img{ position:absolute; left:50%; bottom:0; height:100%; translate:-50% 0; }
-.fig-box.weary{ overflow:hidden; }
-.fig-box.weary > img{ height:124%; bottom:-27%; }
-.fig-box > img.bundle{ z-index:2; height:36%; bottom:-6%; translate:-50% 0; }
 
 /* client: a refusal from the server, a torn umber slip pinned at the foot of the right page */
 .slip{ position:absolute; z-index:30; left:var(--pl); right:var(--pr); bottom:calc(var(--pb) + var(--bh) * 3.6);
@@ -957,14 +954,12 @@ img.flag-ic{ object-fit:contain; }
   .jobs .watch-act.has-wk .wa-in{ padding-right:calc(var(--cam) * var(--wkn, 1) * .62 + .3em); }
   .wa-t{ font-size:13.5px; letter-spacing:.03em; }
   .v-history .entry{ margin-top:calc(var(--bh) * 2); }
-  /* client: a smaller stage under the challenge's longer words and the night's jobs; a weary
-     member's bundle cropped with their bust; and an old trade on one line in a card (the picker
-     gives it whole) */
+  /* client: a smaller stage under the challenge's longer words and the night's jobs; and an old
+     trade on one line in a card (the picker gives it whole) */
   .v-challenge.l .s-ch{ min-height:0; }
   .v-challenge.l .act-row, .v-challenge.l .jobs{ margin-top:calc(var(--bh) * 1.2); }
   .v-challenge.l .free, .v-challenge.l .carried, .v-challenge.l .night-over{ margin-top:calc(var(--bh) * .6); }
   .v-challenge.l .free, .v-challenge.l .night-over{ line-height:1.2; }
-  .crew-row .fig-box > img.bundle{ height:48%; top:auto; bottom:-8%; left:74%; }
   .card .ln{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   /* client: Items and Rites & Customs as chips in two columns */
   .articles{ align-content:center; gap:calc(var(--bh) * 1.6) calc(var(--bu) * 1); margin-top:calc(var(--bh) * .8); }

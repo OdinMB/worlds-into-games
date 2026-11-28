@@ -15,13 +15,13 @@
 import { crewArt, uiArt } from '../art'
 import { Page } from '../book/Book'
 import { ExchangeIcon, Pick } from '../book/controls'
-import { campStatus, campWords, crewStatus, flagsOf, flagWords, names, shapeOf, type Names } from '../book/names'
+import { campStatus, campWords, flagsOf, flagWords, names, type Names } from '../book/names'
 import { Cartouche, Cut, FigBox, Flags, GiftPic, ItemPic, Piece, Placard } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
 import { toHash } from '../book/route'
 import { reading, type PageArgs } from '../book/spread'
 import { usePicker, type PickerSpec, type Toggle } from '../book/usePicker'
-import { exchangeOptions, walking, type ExchangeOption } from '../camp/night'
+import { exchangeOptions, onJob, walking, type ExchangeOption } from '../camp/night'
 import { EntryReading } from './EntryReading'
 import { marks, type Mark } from './marks'
 
@@ -50,8 +50,7 @@ export function CrewLeft({ data, id }: PageArgs & { id: string }) {
           {walking(run).map((member) => {
             const name = named.crew(member.member)
             const status = campStatus(run, member)
-            const shape = shapeOf(run, member)
-            const watching = shape === 'weary'
+            const watching = onJob(run, member.member)
             const shown = member.member === id
             return (
               <a
@@ -62,7 +61,7 @@ export function CrewLeft({ data, id }: PageArgs & { id: string }) {
                 aria-label={`${name}, ${campWords(run, member).join(', ')}`}
               >
                 <span className="cf-fig">
-                  <FigBox src={crewArt[member.member]} alt="" shape={shape} />
+                  <FigBox src={crewArt[member.member]} alt="" />
                   <Flags flags={flagsOf(run, member)} />
                 </span>
                 <span className="tag">
@@ -267,7 +266,7 @@ export function CrewRight({ data, actions, id }: PageArgs & { id: string }) {
       <header className="cr-head">
         <h2 className="name">{named.crew(id)}</h2>
         <p className="who">{named.member(id)?.old_trade}</p>
-        {member && <span className="status">{crewStatus(run, member)}</span>}
+        {member && <span className="status">{member.status}</span>}
         <Flags flags={flags} />
         {flagged && <span className="vh">{flagged}</span>}
       </header>

@@ -19,25 +19,26 @@ stakes: >-
 consequences:
   - id: empty-waystation-good-hearth
     severity: good
-    effect: camp-job-gained
+    effect: item-gained
     ask: met
-    name: A good hearth and a sound night leave the crew strength for a third job at the next camp.
+    name: A good hearth and a sound night, and at dawn a full gourd from the house's jars waits by the gate.
     when: >-
       Only once what the house asks is met: a forward member also thanked the keeper aloud,
       wherever the keeper is, welcoming the old man home, thanking the house itself, or speaking
       kindly through the shut door without opening it, because a keeper thanked by guests who
-      kept the law lets them sleep sound, and walkers who rest a night by a warm hearth wake with
-      a day's work to spare.
+      kept the law lets them sleep sound, and sends them on with water from the house's jars.
+    item: well-water-gourd
   - id: empty-waystation-unwelcome-night
     severity: bad
-    effect: camp-job-lost
+    effect: wound
     ask: unmet-at-end
-    name: Unwelcome at the house, nobody sleeps that night, and the next camp has a job fewer.
+    name: Unwelcome at the house, nobody sleeps that night, and one walker carries its dark away with them.
     when: >-
       By the end of the night, what the house asks was still unmet, so the house never took the
       crew in as its guests, because a house that has not taken its guests in gives them no rest,
-      inside its walls or out, and walkers who never slept have a day's work fewer in them at the
-      next camp.
+      inside its walls or out, and a night spent starting at its sounds stays with whoever sat up
+      through it.
+    card: night-terrors
   - id: empty-waystation-camels-loose
     severity: bad
     effect: item-lost
@@ -60,12 +61,13 @@ asks:
       consequences:
         - id: empty-waystation-word-among-keepers
           severity: good
-          effect: tend-waived
-          name: Word of good guests goes ahead, and the next camp asks no item for Tend.
+          effect: item-gained
+          name: Word of good guests goes ahead, and the house sets a clay lamp in the asker's hands to show at the next gate.
           when: >-
             Leave was asked aloud at the gate and the asker waited for the lamp to flicker in
             answer, because the house lets in guests who ask, as any keeper would, and keepers on
-            the road tell each other of such guests.
+            the road know such guests by the house's lamp.
+          item: clay-lamp
     - id: empty-waystation-asks-the-meal-eaten
       facts: >-
         The keeper wants the meal that is laid out eaten, every bowl of it, by the crew together,
@@ -79,12 +81,13 @@ asks:
       consequences:
         - id: empty-waystation-meal-restores
           severity: good
-          effect: rest
-          name: The laid meal, eaten together, puts a spent walker back on their feet.
+          effect: item-gained
+          name: The laid meal, eaten together, restores the crew, and a skin of sour milk is left out for their road.
           when: >-
-            The crew ate every bowl of the laid meal together and washed the bowls after, and a
-            forward member arrived spent, because salt offered at a host's table and taken there
-            restores a guest.
+            The crew ate every bowl of the laid meal together and washed the bowls after, because
+            salt offered at a host's table and taken there makes the guests the host's own, and a
+            host provides for its own on the road.
+          item: sour-milk-skin
     - id: empty-waystation-asks-the-lamp-kept
       facts: >-
         The keeper wants the gate lamp kept burning all night by someone sitting awake beside it.

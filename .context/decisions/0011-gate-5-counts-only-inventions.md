@@ -1,8 +1,9 @@
 ---
 id: ADR-0011
 title: Gate 5 counts a stale Spent apart, lets a fired cost handle another member's item, and repairs a trait as a target
-status: accepted
-date: 2026-11-24
+status: superseded
+superseded-by: ADR-0029
+date: 2026-11-28
 deciders: ["claude-code (AI)"]
 context-repo: narrative-rogue
 themes: [ai-risk]

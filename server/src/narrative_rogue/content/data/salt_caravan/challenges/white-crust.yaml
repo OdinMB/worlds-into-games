@@ -27,14 +27,15 @@ consequences:
     item: cargo-salt-cake
   - id: white-crust-round-by-the-shore
     severity: bad
-    effect: camp-job-lost
+    effect: wound
     ask: unmet-at-end
-    name: The crew go round by the shore, and the long way eats a day of the next camp.
+    name: The crew go round by the shore, and hauling the camels through its brine mud cracks a walker's ribs.
     when: >-
       By the end, what the crust asks was still unmet, so the crust would not bear the crew across
       and they went round by the shore, because a crust crossed without what it asks gives way
-      under its walkers, and the shore road round the flat is a day longer, a day that comes out
-      of the next camp.
+      under its walkers, and the shore road round the flat runs through brine mud the camels must
+      be hauled out of.
+    card: cracked-ribs
   - id: white-crust-split-sole
     severity: bad
     effect: wound
@@ -59,12 +60,13 @@ asks:
       consequences:
         - id: white-crust-one-sure-track
           severity: good
-          effect: camp-job-gained
-          name: Stepping in one sure track, the crew cross fast, and the next camp has a third job.
+          effect: item-gained
+          name: Stepping in one sure track, the crew cross safe, and beside the hole where the other track ends lies a coil of palm rope.
           when: >-
             The first walker tested each step with a stick and everyone behind stepped only in
-            those prints, because a print that held one walker holds the next, and a crossing made
-            without guessing loses no time.
+            those prints, because a print that held one walker holds the next, and the sure track
+            passes close by what the lost walker dropped.
+          item: palm-rope
     - id: white-crust-asks-cold-crossing
       facts: >-
         The crust bears weight only while it is cold, from the dead of night until an hour after
@@ -76,12 +78,13 @@ asks:
       consequences:
         - id: white-crust-heat-sat-out
           severity: good
-          effect: rest
-          name: Across in the cold, a spent walker rests out the heat on the far shore and is fresh.
+          effect: item-gained
+          name: Across in the cold, the crew sit out the heat on the far shore, and find a salt-cutter's iron spade left in the shade of its rocks.
           when: >-
-            The crew crossed between the dead of night and an hour after sunrise, and a forward
-            member arrived spent, because a crossing finished while the crust is hard leaves the
-            day's heat for rest, not walking.
+            The crew crossed between the dead of night and an hour after sunrise, because a
+            crossing finished while the crust is hard leaves the day's heat for rest on the far
+            shore, where the salt-cutters leave their tools.
+          item: iron-spade
     - id: white-crust-asks-salt-toll
       facts: >-
         The brine beneath belongs to the unseen who made the salt. They let a caravan cross if a
@@ -97,12 +100,13 @@ asks:
       consequences:
         - id: white-crust-makers-answer
           severity: good
-          effect: scout
-          name: Paid in salt, the crust tells the crew what waits at the next threshold.
+          effect: item-gained
+          name: Paid in salt, the salt-makers answer, and the crust gives up a copper camel bell from a string it swallowed long ago.
           when: >-
             A walker left a cake of salt they carried at the middle stake and asked leave aloud,
-            because salt given back makes the crossing a trade, and the salt-makers below answer
-            a fair trader's questions.
+            because salt given back makes the crossing a trade, and the salt-makers below pay a
+            fair trader back with what the brine has kept.
+          item: copper-camel-bell
 forbids:
   variants:
     - id: white-crust-forbids-running

@@ -72,33 +72,12 @@ export function counted(n: number, one: string, many: string): string | null {
   return `${n} ${n === 1 ? one : many}`
 }
 
-/** A member's standing on the Crew spread's right page: wounded, weary after a job tonight, else
- * as the run has them. */
-export function crewStatus(run: RunView, member: Member): string {
-  if (member.wounds.length > 0) return 'wounded'
-  if (onJob(run, member.member)) return 'weary'
-  return member.status
-}
-
-/** How a member is drawn: seated behind a salt bundle when they work a job tonight, else with
- * their own sling and staff when wounded, else standing. */
-export type Shape = 'weary' | 'wounded' | 'fresh'
-
-export function shapeOf(run: RunView, member: Member): Shape {
-  if (onJob(run, member.member)) return 'weary'
-  return member.wounds.length > 0 ? 'wounded' : 'fresh'
-}
-
-/** A member's standing in a loadout picker: what being sent forward means tonight, a wound and a
- * job both where they have both (the picker's icons, `flagsOf`, show the same). */
-export function forwardStatus(run: RunView, member: Member): string {
-  const spent = onJob(run, member.member)
-  if (member.wounds.length > 0) {
-    const wounded = `wounded · ${member.wounds.map((w) => w.name).join(', ')}`
-    return spent ? `${wounded} · if sent, arrives spent` : wounded
-  }
-  if (spent) return 'weary · if sent, arrives spent'
-  return 'fresh'
+/** A member's standing in a loadout picker: the wounds they would carry forward, else fresh. A
+ * job tonight costs nothing at the threshold (ADR-0029); the picker's icons, `flagsOf`, still
+ * show it. */
+export function forwardStatus(member: Member): string {
+  if (member.wounds.length === 0) return 'fresh'
+  return `wounded · ${member.wounds.map((w) => w.name).join(', ')}`
 }
 
 /** A standing icon beside a member (on a loadout card, in the Crew lineup and header, in the
@@ -123,7 +102,7 @@ export function flagWords(flags: Flag[]): string | null {
 /** A member's tag in the Crew spread's lineup and in the watch picker: their standing, and a second
  * line where there is one. */
 export function campStatus(run: RunView, member: Member): [string, string | null] {
-  if (onJob(run, member.member)) return ['on watch', 'weary tomorrow']
+  if (onJob(run, member.member)) return ['on watch', null]
   if (member.wounds.length > 0) return ['wounded', member.wounds[0].name]
   return ['fresh', null]
 }

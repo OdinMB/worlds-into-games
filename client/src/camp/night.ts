@@ -37,7 +37,7 @@ function wounded(member: Member): boolean {
   return member.wounds.length > 0
 }
 
-/** Whether the member works a job tonight, and so arrives weary at the threshold. */
+/** Whether the member works a job tonight. */
 export function onJob(run: RunView, member: string): boolean {
   return run.night?.jobs.some((job) => job.member === member) ?? false
 }

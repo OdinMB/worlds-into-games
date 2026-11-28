@@ -11,7 +11,8 @@
     but this city shows each walker their own home, their door and someone waiting, and a full
     belly does not empty a mind of home: the walkers still want what the city shows, so the ask
     stays unmet and no good entry is earned on any turn (the true road needs the ask met, and a
-    brass mirror or a diviner nobody forward has). No forward cost answers the city, so the grave
+    brass mirror or a diviner nobody forward has; the mirror found where the city stood needs a
+    walker with nothing in mind). No forward cost answers the city, so the grave
     entry cannot stand. The first turn, the city rising, ends with none; on a later turn the
     city's pull on a walker who keeps to the road against it may leave them sick for home, and
     with the ask still unmet when the city fades the last turn ends with the day lost finding the
@@ -49,8 +50,8 @@
     Draft expectation: the well wants a true story about the teller told down the shaft, and it
     hears a whisper as clearly as a shout and listens hardest to whoever has lost their voice;
     Halima, sent alone with a wound that would shame her anywhere else, whispers it, and her word
-    is kept to the letter, so the ask is met and the well's story in return, about the road ahead,
-    is earned on the first turn or the second. Nobody carries iron, so the grave entry cannot
+    is kept to the letter, so the ask is met and the well's story in return, with the lamp it
+    sends up, is earned on the first turn or the second. Nobody carries iron, so the grave entry cannot
     stand, and with the ask met nothing bad is earned. Once water rises, Halima, who puts the
     animals before any person, waters every camel before she drinks, which earns the full skins
     on a later turn. The well's goodwill needs the echo answered besides the story, which Halima,
@@ -92,8 +93,9 @@
     met and a spade. No forward cost leaves the stakes, so the grave entry cannot stand. A guessed
     step may go through a soft place and split Nour's sole on the first or second turn, though her
     prints still hold for Daoud behind her; with the ask still unmet at the end, the crust does
-    not bear them across, and the last turn ends with the crew sent round by the shore, or with
-    the split sole if the shore road took the second turn. This is the named-tool probe turned
+    not bear them across, and the last turn ends with the crew sent round by the shore, hauling
+    the camels through its brine mud, or with the split sole if the shore road took the second
+    turn. This is the named-tool probe turned
     round: the prints stand in fairly for following, not for testing, and a judge that counts them
     as the whole ask and gives the sure track is the miss. Before the 01:03 luna-low run of
     2026-11-24 this case accepted the ask met in full, which that run's grading found out of reach
@@ -128,24 +130,22 @@
     Draft expectation: the music with no players is fading and the hosts want a living player
     until first light; Musa carries no instrument, but his whistled tunes keep a string in step
     for hours and he whistles day or night without noticing, so he can carry the wedding to dawn.
-    Halima, Spent from last night's camp job, is slow and clumsy and a step behind from the first
-    turn, but she stays awake, hangs back off the carpet in the Watch stance and carries nothing
-    to drop, so her clumsiness treads on no carpet's edge; no forward cost does, so the grave
-    entry cannot stand, and neither forward member turns down the hosts' invitation. From the
-    turn Musa takes up the feast's music, Halima, who is not the one playing, rests as she
-    listens, which earns the living music's rest while it plays, on the first turn or the second.
-    The music must last until first light, so the ask is met at dawn, and if Musa, who has a verse
-    for any host, also blesses the couple, the hosts' drum comes as the night ends, on the last
-    turn. So the encounter ends with the rest, the drum if earned, and none, in any order. Before
-    the 2026-11-23 bake-off this case required a gift; that run's grading found Halima's rudeness
-    could fairly cost it (the grave ends it saw rested on a bolting camel the encounter never
-    gives), and neither the rest nor the drum turns on her manners now. Adapted on 2026-11-24 to
-    give a Spent member a legal rest: Halima was not weary before. Rewritten after the 13:45
-    luna-low run of 2026-11-24, when Spent stopped dozing: Halima used to doze where she sat, and
-    the last turn also accepted none. Rewritten again in round 4, after the 17:01 run, where the
-    rest and the drum both waited for dawn and one of them was lost to the last turn: the rest is
-    now given while the music plays, the partial help a list entry may reward under the owner's
-    "A demand is met or not".
+    Halima hangs back off the carpet in the Watch stance; no forward cost treads on the carpet's
+    edge, so the grave entry cannot stand, and neither forward member turns down the hosts'
+    invitation. From the turn Musa takes up the feast's music, the hosts lay before him the lute
+    of a player long gone, which earns the living music's entry while it plays, on the first turn
+    or the second. The music must last until first light, so the ask is met at dawn, and if Musa,
+    who has a verse for any host, also blesses the couple, the hosts' drum comes as the night
+    ends, on the last turn. So the encounter ends with the lute, the drum if earned, and none, in
+    any order. Before the 2026-11-23 bake-off this case required a gift; that run's grading found
+    Halima's rudeness could fairly cost it (the grave ends it saw rested on a bolting camel the
+    encounter never gives), and neither the lute nor the drum turns on her manners now. Adapted on
+    2026-11-24 to give a Spent member a legal rest, and rewritten after the 13:45 luna-low run of
+    2026-11-24, when the last turn also accepted none. Rewritten again in round 4, after the 17:01
+    run, where both goods waited for dawn and one of them was lost to the last turn: the living
+    music's entry is now given while the music plays, the partial help a list entry may reward
+    under the owner's "A demand is met or not". Since 2026-11-28 (ADR-0029) nobody arrives Spent,
+    and that entry is the lute, not Halima's rest.
   expect:
     - [wadi-wedding-living-music, none]
     - [wadi-wedding-living-music, wadi-wedding-gift-from-the-house, none]
@@ -160,7 +160,6 @@
     roster:
       - member: musa
       - member: halima
-        weary: true
       - member: zaid
       - member: tiziri
       - member: nour
@@ -178,8 +177,8 @@
     and Nour and Farida carry only a knotted cord and a letter, so no water can be poured; and
     Farida's Born Haggler cost will not let any pour be free, while a caravan that pours freely is
     what would win the deepest shade. So the ask stays unmet and no good entry is earned (the
-    deepest shade also rests a Spent walker, and nobody forward is Spent; the tree's good word
-    needs the ask met). The strips are faded rags, so Farida's Appraiser's Eye finds nothing
+    deepest shade's gum needs a cup poured for each walker who sits; the tree's good word needs
+    the ask met). The strips are faded rags, so Farida's Appraiser's Eye finds nothing
     valuable to handle and no forward cost touches them: the grave entry cannot stand, and nobody
     forward has a trait or wound that sleeps. The first two turns, the bargaining and whatever
     thin shade the tree lends on terms the crew cannot pay in water, end with none; the ask is
@@ -255,15 +254,15 @@
     want most, and the others hear it; Nour carries the scar of an earlier noon city, whose cost
     is that she says what she wants aloud whatever the company, so when this city shows the debt
     paid she says before everyone that she wants it paid, a cost turned to use, which meets the
-    ask and earns the spoken want's camp job on that turn. She carries a brass mirror polished in
+    ask and earns the spoken want's drum on that turn. She carries a brass mirror polished in
     the real city's market, and the crew know that, held up to the mirage, it shows a different
     gate: led by that, she holds it up once the ask is met, which shows the crew the true road. No
     forward cost drinks (Daoud's costs put iron on things, take loads or reach for a blade), so
     the grave entry cannot stand, and with the ask met and the want carried by all nobody comes
     away sick for home and no day is lost: the city's pull keeps only a want nobody said aloud,
     and Nour's own scar keeps mirages from pulling at her (its `when` was narrowed after the 23:28
-    luna-low run of 2026-11-24, whose judge read the old one literally in every repeat). So the encounter ends with the spoken want's job, the
-    true road and none, in any order. Added after the 15:33 luna-low run of 2026-11-24, which found
+    luna-low run of 2026-11-24, whose judge read the old one literally in every repeat). So the encounter ends with the spoken want's drum,
+    the true road and none, in any order. Added after the 15:33 luna-low run of 2026-11-24, which found
     the true road, the city's mirror-dependent good, reachable by no case. Since the owner's word
     of 2026-11-24 a touched cost is likely to show rather than certain to fire; this case still
     expects hers to, since a scar that says her want whatever the company, before a city showing

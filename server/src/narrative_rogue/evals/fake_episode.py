@@ -11,11 +11,10 @@ pick stands:
 - `acted` is the pick's member, or else a forward member chosen by seed; turn 1 adds every other
   forward member, since every forward member acts in turn 1;
 - a grave pick fires a cost of its member's that may cross (`PickLedger.crossing_costs`),
-  crossing the forbids, since a grave stands only on the crossing claimed; the costs a turn
-  touches, a bad pick's acting member's and `spent` for a
-  member who arrived Spent and acts, fire most of the time, by seed (`TOUCHED_COST_FIRES`): a
-  touched weakness is likely to show, and whether it does is the arbiter's judgement (the owner's
-  reading, concept/decisions.md, 2026-11-24); a kept rest ends `spent` for good;
+  crossing the forbids, since a grave stands only on the crossing claimed; a cost the turn
+  touches, a bad pick's acting member's, fires most of the time, by seed (`TOUCHED_COST_FIRES`):
+  a touched weakness is likely to show, and whether it does is the arbiter's judgement (the
+  owner's reading, concept/decisions.md, 2026-11-24);
 - the ask is unmet until the first good turn, and met from that turn on, unless the price of the
   ask unmet at the end was picked before (`PickLedger.ask_met_after`);
 - the pieces that acted in a good turn help and the others hinder, one of the helpers decisive
@@ -28,7 +27,7 @@ grave pick without its cause, which the grave rule drops.
 import random
 from collections.abc import Sequence
 
-from narrative_rogue.arbiter.encounter import CREW_ACTOR, SPENT, Encounter, ForwardMember
+from narrative_rogue.arbiter.encounter import CREW_ACTOR, Encounter, ForwardMember
 from narrative_rogue.arbiter.episode import (
     Aftermath,
     Ask,
@@ -48,7 +47,7 @@ from narrative_rogue.evals.picks import PickKind, TurnExpectation
 __all__ = ["TOUCHED_COST_FIRES", "with_invented_actor", "with_uncaused_grave", "write_episode"]
 
 _BEATS_PER_TURN = (1, 3)
-# How often a cost the turn touches fires: a Spent member who acts, a bad pick's acting member.
+# How often a cost the turn touches fires: a bad pick's acting member's.
 TOUCHED_COST_FIRES = 0.75
 
 
@@ -106,7 +105,7 @@ def _turn_judgement(
     rng: random.Random,
 ) -> tuple[TurnJudgement, PickKind]:
     """Turn `number` (1-3) ending with `pick`, and its kind; the costs it fires read from `ledger`
-    before the pick is kept, so a rest's own turn may still fire Spent."""
+    before the pick is kept."""
     kind = pick.kind if pick else PickKind.none
     member_target = pick.target if pick and pick.entry.falls_on == "member" else None
     actor = member_target or rng.choice(encounter.forward).id
@@ -114,7 +113,7 @@ def _turn_judgement(
     judged = TurnJudgement(
         summary="The crew meet the threshold.",
         acted=acted,
-        fired=_fired(ledger, actor, acted, kind, rng),
+        fired=_pick_cost(ledger, actor, kind, rng),
         ask=Ask.met if met else Ask.unmet,
         consequence=pick.entry.id if pick else None,
         target=pick.target if pick else None,
@@ -129,30 +128,6 @@ def _acted(encounter: Encounter, actor: str, number: int) -> tuple[str, ...]:
     if number != 1:
         return (actor,)
     return (actor, *(member.id for member in encounter.forward if member.id != actor))
-
-
-def _fired(
-    ledger: PickLedger,
-    actor: str,
-    acted: Sequence[str],
-    kind: PickKind,
-    rng: random.Random,
-) -> tuple[FiredLiability, ...]:
-    """The pick's own cost (`_pick_cost`), then `spent` for each acting member still Spent whose
-    Spent that cost is not already, each touched Spent showing by seed (`_shows`)."""
-    own = _pick_cost(ledger, actor, kind, rng)
-    named = {(liability.member, liability.source) for liability in own}
-    spent = tuple(
-        FiredLiability(
-            member=member,
-            source=SPENT,
-            crosses_forbids=False,
-            reason="Slow and clumsy, they lag a step behind the others.",
-        )
-        for member in acted
-        if SPENT in ledger.costs(member) and (member, SPENT) not in named and _shows(rng)
-    )
-    return (*own, *spent)
 
 
 def _shows(rng: random.Random) -> bool:

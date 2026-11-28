@@ -28,12 +28,11 @@ def fixture_content() -> Content:
 
 
 # The Singing Dune with every kind of piece in play. Rolled: the first asks (a voice, whose entry
-# is a `rest`), the first forbids (whistling, which Idris's work-song can cross; its grave entry is
-# a `lost`) and the first third variant (the one with a vignette, and no entries). Idris is weary
-# and steps forward, so he arrives Spent; Nadira is weary in the back row. Hasna holds the wound
-# the hook needs, which is also the card the core bad wound lays; Tariq carries a scar. The clue on
-# asks is true, the clue on forbids-running is false, the rumour points at asks-silence (not
-# rolled, so false), and the third slot was scouted.
+# is an `item-gained`), the first forbids (whistling, which Idris's work-song can cross; its grave
+# entry is a `lost`) and the first third variant (the one with a vignette, and no entries). Hasna
+# holds the wound the hook needs, which is also the card the core sand wound lays; Tariq carries a
+# scar. The clue on asks is true, the clue on forbids-running is false, the rumour points at
+# asks-silence (not rolled, so false), and the third slot was scouted.
 _DUNE: SetupData = {
     "challenge": "singing-dune",
     "rolled": {
@@ -46,8 +45,8 @@ _DUNE: SetupData = {
     "hook_subject": "hasna",
     "roster": [
         {"member": "hasna", "wounds": ["sand-in-the-lungs"]},
-        {"member": "idris", "weary": True},
-        {"member": "nadira", "weary": True},
+        {"member": "idris"},
+        {"member": "nadira"},
         {"member": "tariq", "scars": ["rope-hard-hands"]},
     ],
     "beliefs": {
@@ -123,13 +122,12 @@ def dune_encounter(*members: str) -> Encounter:
 
 # --- a consequence list long enough for every consequence rule ------------------------------------
 
-# A fixture list holds one bad wound and no item-lost, so the caps and the item rule need more:
+# A fixture list holds two bad wounds and no item-lost, so the caps and the item rule need more:
 # these join the dune's core list in `listed_dune`.
 CUT, DEBT, TOUCH = "dune-cut", "dune-debt", "dune-touch"
 # Two more bad wounds whose cards another entry lays too: CUT's, and the grave running wound's.
 SCRAPE, LEG_CAUGHT = "dune-scrape", "dune-leg-caught"
 SAND_TAKES, WIND_TAKES = "dune-sand-takes", "dune-wind-takes"
-DOZE = "dune-doze"  # a second rest
 
 
 def extra(entry_id: str, severity: Severity, effect: Effect, **named: str) -> ConsequenceEntry:
@@ -153,7 +151,6 @@ EXTRAS = (
     extra(LEG_CAUGHT, "bad", "wound", card="singing-dune-half-buried"),
     extra(SAND_TAKES, "bad", "item-lost"),
     extra(WIND_TAKES, "bad", "item-lost"),
-    extra(DOZE, "good", "rest"),
 )
 
 

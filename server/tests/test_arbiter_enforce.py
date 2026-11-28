@@ -27,12 +27,12 @@ from tests.arbiter_support import (
     staged_for,
 )
 
-# Idris (weary, so Spent; carries the blue bead and the iron needle) and Tariq (carries the salt
-# cake; carries the scar rope-hard-hands). The rite is ask-leave-at-sunset and the custom
-# we-pour-the-first-water. Hasna and Nadira stay in the back row. The third rolled variant has a
-# vignette, allowed in turn 3 only. The list: the dune's core entries (among them a bad wound
-# laying sand-in-the-lungs, and day-lost on the caravan), the rest `lulled` from the asks, and
-# the grave `whistler-taken` from the forbids.
+# Idris (carries the blue bead and the iron needle) and Tariq (carries the salt cake; carries the
+# scar rope-hard-hands). The rite is ask-leave-at-sunset and the custom we-pour-the-first-water.
+# Hasna and Nadira stay in the back row. The third rolled variant has a vignette, allowed in turn
+# 3 only. The list: the dune's core entries (among them two bad wounds, day-lost laying
+# singing-dune-sand-deaf and sand-swallowed laying sand-in-the-lungs), the caravan's gift `lulled`
+# from the asks, and the grave `whistler-taken` from the forbids.
 PAIR = dune_encounter()
 # Nadira (carries the brass scales) and Hasna (carries nothing); the broker's core list has an
 # item-lost, `long-road`.
@@ -93,8 +93,8 @@ def test_a_legal_episode_comes_back_unchanged() -> None:
     )
     data["turns"][2]["beats"] = [a_beat("tariq", pictures=[TARIQ, VIGNETTE])]
     data["judgement"]["turns"] = [
-        judged(LULLED, "idris", fired=[liability("idris", "spent", crosses_forbids=False)]),
-        judged(DAY_LOST, acted=["tariq", "salt-cake"]),
+        judged(LULLED, fired=[liability("idris", "idris-work-song", crosses_forbids=False)]),
+        judged(DAY_LOST, "idris", acted=["idris", "tariq", "salt-cake"]),
         judged(SWALLOWED, "tariq", acted=["tariq", "we-pour-the-first-water"]),
     ]
     episode = Episode.model_validate(data)
@@ -330,21 +330,18 @@ def test_a_member_whose_cost_fired_that_turn_may_handle_another_forward_members_
     assert corrections == ([] if kept else [("misplaced_id", "turns[0].beats[0].item")])
 
 
-def test_a_fired_cost_never_brings_an_item_nobody_forward_carries_and_spent_takes_nothing() -> None:
+def test_a_fired_cost_never_brings_an_item_nobody_forward_carries() -> None:
     data = with_beats(a_beat("tariq", item="gourd-of-water"), a_beat("idris", item="salt-cake"))
     data["judgement"]["turns"][0] = judged(
         fired=[
             liability("tariq", "tariq-quick-feet", crosses_forbids=False),
-            liability("idris", "spent", crosses_forbids=False),
+            liability("idris", "idris-work-song", crosses_forbids=False),
         ]
     )
     episode, corrections = enforced(data)
-    assert [b.item for b in episode.turns[0].beats] == [None, None]
-    assert corrections == [
-        ("invented_reference", "turns[0].beats[0].item"),
-        # Tariq carries the cake: in Spent Idris's hands it is misplaced, not invented.
-        ("misplaced_id", "turns[0].beats[1].item"),
-    ]
+    # Idris's fired trait cost may take the cake Tariq carries; nobody carries the gourd.
+    assert [b.item for b in episode.turns[0].beats] == [None, "salt-cake"]
+    assert corrections == [("invented_reference", "turns[0].beats[0].item")]
 
 
 def test_the_crew_may_use_any_carried_item_and_the_challenge_none() -> None:
@@ -418,8 +415,8 @@ def test_a_piece_assessment_of_an_uncommitted_piece_is_dropped() -> None:
 
 # --- a member's own trait, scar or wound named as a piece -----------------------------------------
 
-# Hasna steps forward holding her wound, beside Idris (Spent); Tariq, with his scar, and Nadira
-# stay in the back row.
+# Hasna steps forward holding her wound, beside Idris; Tariq, with his scar, and Nadira stay in
+# the back row.
 HASNA_AND_IDRIS = dune_encounter("hasna", "idris")
 
 
@@ -430,7 +427,7 @@ def test_a_forward_members_own_trait_or_wound_in_the_judgement_is_credited_to_th
             ("sand-in-the-lungs", "hinders"),  # a wound card Hasna holds
             ("tariq-quick-feet", "helps"),  # a back-row member's trait
             ("rope-hard-hands", "helps"),  # a back-row member's scar
-            ("spent", "hinders"),  # Idris arrived Spent, and is assessed already
+            ("idris-sweet-tongue", "hinders"),  # Idris's other trait, and he is assessed already
         ),
         HASNA_AND_IDRIS,
     )
@@ -445,14 +442,20 @@ def test_a_forward_members_own_trait_or_wound_in_the_judgement_is_credited_to_th
 
 
 def test_a_forward_members_own_trait_or_wound_lit_on_a_beat_is_credited_to_them() -> None:
-    lights = ["idris-sweet-tongue", "sand-in-the-lungs", "rope-hard-hands", "spent", "blue-bead"]
+    lights = [
+        "idris-sweet-tongue",
+        "sand-in-the-lungs",
+        "rope-hard-hands",
+        "idris-work-song",
+        "blue-bead",
+    ]
     episode, corrections = enforced(with_beats(a_beat(lights=lights)), HASNA_AND_IDRIS)
     assert first_beat(episode).lights == ("idris", "hasna", "blue-bead")
     assert corrections == [
         ("invented_reference", "turns[0].beats[0].lights[2]"),
         ("liability_as_piece", "turns[0].beats[0].lights[0]"),
         ("liability_as_piece", "turns[0].beats[0].lights[1]"),
-        # Spent, Idris's, who is lit already.
+        # Idris's other trait, and he is lit already.
         ("liability_merged", "turns[0].beats[0].lights[3]"),
     ]
 
@@ -518,28 +521,6 @@ def test_the_challenge_in_picture_form_as_a_beats_actor_or_target_becomes_its_id
         ("misplaced_id", "turns[0].beats[0].actor"),
         ("misplaced_id", "turns[0].beats[1].target"),
     ]
-
-
-def test_spent_named_as_a_piece_is_credited_to_the_one_member_who_arrived_spent() -> None:
-    # Idris arrived Spent; Tariq did not.
-    episode, corrections = enforced(named_as_a_piece("spent"))
-    assert as_pieces(episode) == (["idris"], ("idris",), ("idris",))
-    assert corrections == [("liability_as_piece", where) for where in AS_A_PIECE]
-
-
-def test_spent_named_as_a_piece_is_dropped_when_two_members_arrived_spent() -> None:
-    encounter = dune_encounter("idris", "nadira")
-    episode, corrections = enforced(named_as_a_piece("spent", encounter), encounter)
-    assert as_pieces(episode) == ([], (), ())
-    assert corrections == [("liability_as_piece", where) for where in AS_A_PIECE]
-
-
-def test_spent_named_as_a_piece_when_nobody_arrived_spent_is_an_invention() -> None:
-    # Gate 5 counts it, as it counts `spent` fired for a member who did not arrive Spent.
-    encounter = dune_encounter("tariq")
-    episode, corrections = enforced(named_as_a_piece("spent", encounter), encounter)
-    assert as_pieces(episode) == ([], (), ())
-    assert corrections == [("invented_reference", where) for where in AS_A_PIECE]
 
 
 @pytest.mark.parametrize(
@@ -687,22 +668,20 @@ def with_turn(turn: dict[str, Any], index: int = 1, spent: tuple[str, ...] = ())
 
 def test_a_fired_cost_the_member_could_not_have_is_dropped() -> None:
     fired = [
-        liability("idris", "spent"),  # weary and forward: Spent
         liability("nadira", "nadira-light-fingers"),  # back row
         liability("idris", "idris-work-song"),
         liability("idris", "tariq-quick-feet"),  # another member's trait
         liability("tariq", "rope-hard-hands"),  # a scar
-        liability("tariq", "spent"),  # not weary
+        liability("tariq", "spent"),  # no source since nobody arrives Spent (ADR-0029)
         liability("tariq", "sand-in-the-lungs"),  # a wound Tariq does not hold
     ]
     episode, corrections = enforced(with_turn(judged(fired=fired)))
     assert [(f.member, f.source) for f in episode.judgement.turns[1].fired] == [
-        ("idris", "spent"),
         ("idris", "idris-work-song"),
         ("tariq", "rope-hard-hands"),
     ]
     assert corrections == [
-        ("invented_liability", f"judgement.turns[1].fired[{index}]") for index in (1, 3, 5, 6)
+        ("invented_liability", f"judgement.turns[1].fired[{index}]") for index in (0, 2, 4, 5)
     ]
 
 
@@ -747,7 +726,6 @@ HASNA_AND_IDRIS = dune_encounter("hasna", "idris")
         pytest.param(PAIR, SWALLOWED, None, (), id="member-entry-without-a-target"),
         pytest.param(PAIR, SWALLOWED, "blue-bead", (), id="item-on-a-member-entry"),
         pytest.param(PAIR, SWALLOWED, "nadira", (), id="member-in-the-back-row"),
-        pytest.param(PAIR, LULLED, "tariq", (), id="rest-on-a-member-not-spent"),
         pytest.param(HASNA_AND_IDRIS, SWALLOWED, "hasna", (), id="wound-on-its-cards-holder"),
         pytest.param(BROKER, "salt-pan-broker-long-road", None, (), id="item-entry-without-one"),
         pytest.param(BROKER, "salt-pan-broker-long-road", "nadira", (), id="member-on-an-item"),
@@ -776,7 +754,7 @@ def test_a_pick_its_encounter_does_not_allow_is_cleared_with_its_target(
 @pytest.mark.parametrize(
     ("consequence", "kept"),
     [
-        pytest.param(DAY_LOST, DAY_LOST, id="on-a-caravan-entry"),
+        pytest.param(LULLED, LULLED, id="on-a-caravan-entry"),
         pytest.param(None, None, id="beside-no-pick"),
     ],
 )
@@ -845,16 +823,6 @@ def test_a_crossing_the_arbiter_claims_for_its_members_own_cost_stands_as_claime
     assert corrections == []
 
 
-def test_a_spent_after_a_rest_is_dropped_on_the_way_through() -> None:
-    # The rule itself is the consequence rules' (`test_arbiter_consequences.py`); enforce hands
-    # them the episode and returns their corrections after its own.
-    spent = liability("idris", "spent", crosses_forbids=False)
-    data = episode_data([judged(LULLED, "idris"), judged(fired=[spent]), judged()])
-    episode, corrections = enforced(data)
-    assert episode.judgement.turns[1].fired == ()
-    assert corrections == [("stale_spent", "judgement.turns[1].fired[0]")]
-
-
 # --- items spent on the ask -----------------------------------------------------------------------
 
 
@@ -890,7 +858,7 @@ def test_an_item_carried_by_someone_who_stayed_back_cannot_be_spent() -> None:
 def test_items_spent_on_the_ask_leave_the_episode_as_it_was() -> None:
     # Every carried item spent, and every turn ending with a good consequence.
     episode = make_episode(
-        [judged(LULLED, "idris"), judged("singing-dune-name-carried"), judged()],
+        [judged(LULLED), judged("singing-dune-name-carried"), judged()],
         spent=["blue-bead", "iron-needle", "salt-cake"],
     )
     result = enforce(episode, PAIR)
@@ -1039,7 +1007,7 @@ def effects(data: EpisodeData, encounter: Encounter = PAIR) -> dict[tuple[str, s
     [
         pytest.param(liability("idris", "tariq-quick-feet"), id="another-members-trait"),
         pytest.param(liability("idris", "sand-in-the-lungs"), id="a-wound-not-held"),
-        pytest.param(liability("tariq", "spent"), id="spent-for-a-member-not-spent"),
+        pytest.param(liability("tariq", "spent"), id="spent-which-no-member-arrives"),
     ],
 )
 def test_an_invented_crossing_whose_drop_lost_the_grave_it_licensed_changed_the_outcome(

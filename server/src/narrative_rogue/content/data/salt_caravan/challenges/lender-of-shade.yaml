@@ -13,17 +13,18 @@ signs:
   - The shade does not move with the sun; it lies in the same place all day.
   - Strips of cloth are tied to the low branches, each faded to a different colour.
   - Long white thorns ring the trunk, and not one of them is broken.
-stakes: Rest the crew through the noon heat in the shade, or walk on through it and arrive worn out.
+stakes: Rest the crew through the noon heat in the shade, or walk on through it under the open sun.
 consequences:
   - id: lender-of-shade-walked-on-worn-out
     severity: bad
-    effect: camp-job-lost
+    effect: wound
     ask: unmet-at-end
-    name: The crew walk on through the noon heat and reach camp too worn out for a full day's work.
+    name: The crew walk on through the noon heat, and one walker comes out of it sun-struck.
     when: >-
       By the end, what the tree asks was still unmet, so the tree lent the crew no rest and they
-      walked on through the noon heat, because walkers who cross the plain at noon without rest
-      have nothing left for the next camp's jobs.
+      walked on through the noon heat, because a walker who crosses the plain at noon without
+      shade carries the sun in their head for days.
+    card: sun-struck
   - id: lender-of-shade-borrowed-cold
     severity: bad
     effect: wound
@@ -64,11 +65,12 @@ asks:
       consequences:
         - id: lender-of-shade-deepest-shade
           severity: good
-          effect: rest
-          name: Watered at the root, the shade goes deep, and a spent walker rises from it fresh.
+          effect: item-gained
+          name: Watered at the root, the shade goes deep, and the tree weeps a lump of amber gum for the fair trade.
           when: >-
-            A cup was poured at the root for each walker who sat, and a forward member arrived
-            spent, because shade is water the tree drank, and a fair trade buys it at its deepest.
+            A cup was poured at the root for each walker who sat, because shade is water the tree
+            drank, and a tree given water gives back what it makes of it.
+          item: acacia-gum
     - id: lender-of-shade-asks-a-term-named
       facts: >-
         The tree wants a term named aloud for each walker who sits, how long they will stay.
@@ -84,12 +86,13 @@ asks:
       consequences:
         - id: lender-of-shade-borrowers-news
           severity: good
-          effect: scout
-          name: The tree tells borrowers who kept their word what waits at the next threshold.
+          effect: item-gained
+          name: The tree tells borrowers who kept their word where an earlier string left a short iron spade, half buried at its root.
           when: >-
             A term was named aloud for each walker who sat, and the crew left when it ended,
-            because a borrower who keeps a term is one the tree lends to again, and it lends what
-            it has heard from every string that rested under it.
+            because a borrower who keeps a term is one the tree lends to again, and it tells them
+            what earlier strings left in its keeping.
+          item: iron-spade
 forbids:
   variants:
     - id: lender-of-shade-forbids-sleeping
@@ -162,13 +165,14 @@ third:
       consequences:
         - id: lender-of-shade-good-word-for-the-merchants-loan
           severity: good
-          effect: tend-waived
+          effect: item-gained
           ask: met
-          name: The tree's good word goes ahead on the road, and the next camp asks no item for Tend.
+          name: Paid in full, the tree speaks well of its borrowers and passes them a string of blue beads an old borrower paid it.
           when: >-
             Only once what the tree asks is met: a forward member also owned the merchants' old
             loan aloud and repaid it, because a lender paid its old due as well as its new speaks
-            well of its borrowers, and its word travels the road ahead.
+            well of its borrowers, and passes on to them what others paid it.
+          item: blue-beads
     - id: lender-of-shade-owed-water
       facts: >-
         The tree is owed water. The last three caravans rested here and poured none, and it is dry
@@ -182,13 +186,14 @@ third:
       consequences:
         - id: lender-of-shade-good-word-for-water
           severity: good
-          effect: tend-waived
+          effect: item-gained
           ask: met
-          name: The tree's good word goes ahead on the road, and the next camp asks no item for Tend.
+          name: Paid in full, the tree speaks well of its borrowers and passes them a string of blue beads an old borrower paid it.
           when: >-
             Only once what the tree asks is met: a forward member also poured water freely at its
             root, because a lender paid its old due as well as its new speaks well of its
-            borrowers, and its word travels the road ahead.
+            borrowers, and passes on to them what others paid it.
+          item: blue-beads
     - id: lender-of-shade-owed-company
       facts: >-
         Nobody owes the tree anything; it has lent to no one in a long time. It is lonely, and it
@@ -202,13 +207,14 @@ third:
       consequences:
         - id: lender-of-shade-good-word-for-company
           severity: good
-          effect: tend-waived
+          effect: item-gained
           ask: met
-          name: The tree's good word goes ahead on the road, and the next camp asks no item for Tend.
+          name: Kept company, the tree speaks well of its borrowers and passes them a string of blue beads an old borrower paid it.
           when: >-
             Only once what the tree asks is met: a forward member also sat awake and talked with
             the tree until the heat broke, because a lonely lender kept company speaks well of
-            its borrowers, and its word travels the road ahead.
+            its borrowers, and passes on to them what others paid it.
+          item: blue-beads
 condition_notes:
   scouring-wind: >-
     In a scouring wind the shade is the only place a walker can breathe, and everyone wants in at

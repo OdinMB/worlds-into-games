@@ -75,8 +75,7 @@ class ThresholdRoll(_State):
 
 class CrewState(_State):
     """One crew member as the run stands: the item they hold, the wound cards they hold
-    unscarred, their scars, and the threshold they were lost at. Whether they are weary is the
-    night's to say: they are when they work one of its jobs (`Night.workers`)."""
+    unscarred, their scars, and the threshold they were lost at."""
 
     member: Id
     item: Id | None = None
@@ -101,8 +100,9 @@ class ScoutJob(_State):
 
 
 class TendJob(_State):
-    """A member who tended a patient's wound into its scar, paying an item from the spares, or
-    nothing (`item` None) where a good word waived it."""
+    """A member who tended a patient's wound into its scar, paying an item from the spares.
+    `item` None would mark a waived payment, which no consequence grants any more (ADR-0029);
+    the field goes with the night."""
 
     kind: Literal["tend"] = "tend"
     member: Id
@@ -122,12 +122,12 @@ class HeardClue(_State):
 
 
 class Night(_State):
-    """The night before a threshold. What the last threshold's consequences carried into it: a
-    job more or fewer (`job_change`), Tend's item waived by a good word (`waivers`), and the parts
-    of the threshold ahead turned face-up, in the order turned (a free scout's, then each
-    Scout's). What the player did in it: the jobs assigned and the clue heard. `closed` once the
-    crew set out from it and the threshold was left untold: Set out ended the night, so it takes
-    no more jobs or asks, while what it holds stands for the next Set out."""
+    """The night before a threshold: the parts of the threshold ahead turned face-up by Scout, in
+    the order turned, and what the player did in it, the jobs assigned and the clue heard.
+    `closed` once the crew set out from it and the threshold was left untold: Set out ended the
+    night, so it takes no more jobs or asks, while what it holds stands for the next Set out.
+    `job_change` and `waivers` stay 0: no consequence lands on the night any more (ADR-0029), and
+    they go with the night."""
 
     job_change: int = 0
     waivers: int = 0
@@ -138,7 +138,7 @@ class Night(_State):
 
     @property
     def workers(self) -> tuple[str, ...]:
-        """The members on a job tonight, who arrive weary at the threshold."""
+        """The members on a job tonight."""
         return tuple(job.member for job in self.jobs)
 
     @property

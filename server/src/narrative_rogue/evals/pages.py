@@ -28,10 +28,8 @@ def scene(encounter: Encounter) -> list[str]:
         lines.append(f"- Conditions: {names}.")
     for member in encounter.forward:
         items = ", ".join(item.name for item in member.items) or "nothing"
-        spent = ", arrives Spent" if member.spent else ""
-        lines.append(
-            f"- {member.crew.name} steps forward ({member.stance.name}{spent}), carrying {items}."
-        )
+        stance = member.stance.name
+        lines.append(f"- {member.crew.name} steps forward ({stance}), carrying {items}.")
     if encounter.rite:
         lines.append(f"- Rite: {encounter.rite.name}.")
     if encounter.customs:

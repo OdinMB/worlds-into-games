@@ -6,16 +6,15 @@ problem found, and every action is refused once the run has ended. A job takes e
 it is given and cannot be taken back. Set out ends the night: once the crew set out from it and
 the threshold was left untold, it is `closed` (`run.aftermath.record_spend`) and takes no job or
 ask, while an exchange stays free (questions 3 and 16). The rules read only the run's `Night`,
-never an effect or a record: the consequences that land in the night are applied when it opens
-(`run.aftermath`).
+never an effect or a record; no consequence lands in the night any more (ADR-0029), so its job
+change and waivers stay 0 until the night itself goes.
 
-- Slots: two at a wild camp, three at a settlement, plus the job change carried in, never fewer
-  than one. The camp after every third threshold is a settlement; there are no holy places.
+- Slots: two at a wild camp, three at a settlement, never fewer than one. The camp after every
+  third threshold is a settlement; there are no holy places.
 - Scout: a member who is not wounded turns a part of the threshold ahead face-up, the one the
   player chose.
 - Tend: a patient's wound becomes its scar. A wounded worker tends only themselves. It costs one
-  item from the spares, or nothing while a good word is left to waive it; the player moves a held
-  item to the spares first, since exchange is free.
+  item from the spares; the player moves a held item to the spares first, since exchange is free.
 - Ask: free, once a night, and the member asked works no job. They tell one clue of the rolled
   variant of a part still face-down, drawn from the seed, so it is always true.
 - Exchange: free. A member takes a spare, swaps with another walking member, or puts their item

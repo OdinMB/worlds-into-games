@@ -17,13 +17,14 @@ stakes: Water for the camels and the crew, or a dry march to the next well.
 consequences:
   - id: seven-ropes-wells-goodwill
     severity: good
-    effect: tend-waived
+    effect: item-gained
     ask: met
-    name: The well's goodwill goes ahead on the road, and the next camp asks no item for Tend.
+    name: The voice in the echo speaks well of its drinkers, and tells them where a brass mirror lies in the sand by the well-head.
     when: >-
       Only once what the well asks is met: a forward member also answered the voice that speaks
       from the echo, kindly and promising it nothing they could not keep, because a well whose
-      echo is answered like a guest speaks well of its drinkers to every water ahead.
+      echo is answered like a guest gives its guests what the sand around it has kept.
+    item: brass-mirror
   - id: seven-ropes-full-skins
     severity: good
     effect: item-gained
@@ -38,13 +39,14 @@ consequences:
     item: well-water-gourd
   - id: seven-ropes-dry-march
     severity: bad
-    effect: camp-job-lost
+    effect: wound
     ask: unmet-at-end
-    name: The buckets come up empty, and the dry march to the next well eats a day of the next camp.
+    name: The buckets come up empty, and on the dry march to the next well a walker goes sun-struck with thirst.
     when: >-
       By the end, what the well asks was still unmet, so every bucket came up empty, because a
       well not given its due gives no water, and a caravan that leaves a well dry must march on to
-      the next, and that day comes out of the next camp.
+      the next with nothing to drink.
+    card: sun-struck
   - id: seven-ropes-words-come-back
     severity: bad
     effect: wound
@@ -71,12 +73,13 @@ asks:
       consequences:
         - id: seven-ropes-sweet-water
           severity: good
-          effect: rest
-          name: Water rises sweet to the old greeting, and a spent walker drinks and is fresh again.
+          effect: item-gained
+          name: Water rises sweet to the old greeting, and the first bucket brings up a purse of copper thrown in for luck long ago.
           when: >-
             Someone who meant it said the old drovers' greeting over the shaft before any rope was
-            touched, and a forward member arrived spent, because the well answers the words it was
-            raised on with its best water.
+            touched, because the well answers the words it was raised on with its best water, and
+            gives back what it was given.
+          item: purse-of-copper
     - id: seven-ropes-asks-a-cup-returned
       facts: >-
         The well wants water poured back down the shaft before any is drawn: a cup or more,
@@ -92,12 +95,13 @@ asks:
       consequences:
         - id: seven-ropes-fair-trade
           severity: good
-          effect: camp-job-gained
-          name: Traded with as an equal, the well gives fast, and the next camp has a third job.
+          effect: item-gained
+          name: Traded with as an equal, the well gives fast and full, and sends a gourd of its water on with the crew.
           when: >-
             Water brought from somewhere else was poured down the shaft before any was drawn,
-            because a well traded with as an equal holds nothing back, and a caravan watered
-            quickly marches on with a day in hand.
+            because a well traded with as an equal holds nothing back, and gives more than it was
+            given.
+          item: well-water-gourd
     - id: seven-ropes-asks-a-story
       facts: >-
         The well wants a true story told down the shaft, about the teller, before it lets any
@@ -111,12 +115,13 @@ asks:
       consequences:
         - id: seven-ropes-story-for-a-story
           severity: good
-          effect: scout
-          name: The well answers a true story with one of its own, about the next threshold.
+          effect: item-gained
+          name: The well answers a true story with one of its own, of a drover who dropped his lamp down the shaft, and sends the lamp up.
           when: >-
             A walker told a true story about themselves down the shaft before any water rose,
             because a story is company, and a well paid in company pays back with what it has
-            heard of the road.
+            kept.
+          item: clay-lamp
 forbids:
   variants:
     - id: seven-ropes-forbids-people-first

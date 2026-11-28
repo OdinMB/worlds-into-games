@@ -66,7 +66,7 @@ __all__ = [
 ]
 
 Phase = Literal["night", "telling", "ended"]
-Status = Literal["lost", "wounded", "weary", "fresh"]
+Status = Literal["lost", "wounded", "fresh"]
 
 _SLOT_LABELS: dict[SlotName, str] = {"asks": "What it asks", "forbids": "What it forbids"}
 
@@ -223,8 +223,7 @@ class ThresholdView(_View):
 
 
 class JobView(_View):
-    """A job worked at the night: a Scout's part, or a Tend's patient and the item it cost (None
-    when a good word waived it)."""
+    """A job worked at the night: a Scout's part, or a Tend's patient and the item it cost."""
 
     kind: Literal["scout", "tend"]
     member: str
@@ -235,9 +234,10 @@ class JobView(_View):
 
 class NightView(_View):
     """The night before the threshold ahead: whether it is a settlement, its job slots and how
-    many are left, the job change carried from the road, the good words left to waive Tend's
-    item, who was asked what they remember, the jobs worked, and whether it is closed (the crew
-    set out from it and the threshold was left untold: no more jobs or asks)."""
+    many are left, who was asked what they remember, the jobs worked, and whether it is closed
+    (the crew set out from it and the threshold was left untold: no more jobs or asks).
+    `job_change` and `waivers_left` are always 0, since no consequence lands on the night any
+    more (ADR-0029); they go with the night."""
 
     settlement: bool
     slots: int
@@ -304,7 +304,7 @@ def run_view(state: RunState, content: Content, *, telling: bool) -> RunView:
         position=state.position,
         road_length=len(state.road),
         settlements=tuple(p for p in range(len(state.road)) if is_settlement(p)),
-        crew=tuple(_member(member, state.night, content) for member in state.crew),
+        crew=tuple(_member(member, content) for member in state.crew),
         spares=state.spares,
         next=_threshold(state.position, threshold, state.night, content) if threshold else None,
         night=_night(state) if threshold else None,
@@ -319,12 +319,10 @@ def _phase(state: RunState, *, telling: bool) -> Phase:
     return "ended" if state.ended else "night"
 
 
-def _status(member: CrewState, night: Night) -> Status:
+def _status(member: CrewState) -> Status:
     if not member.walking:
         return "lost"
-    if member.wounds:
-        return "wounded"
-    return "weary" if member.member in night.workers else "fresh"
+    return "wounded" if member.wounds else "fresh"
 
 
 def _night(state: RunState) -> NightView:
@@ -358,10 +356,10 @@ def _clues(heard: tuple[HeardClue, ...], content: Content) -> tuple[ClueView, ..
     )
 
 
-def _member(member: CrewState, night: Night, content: Content) -> MemberView:
+def _member(member: CrewState, content: Content) -> MemberView:
     return MemberView(
         member=member.member,
-        status=_status(member, night),
+        status=_status(member),
         item=member.item,
         wounds=tuple(
             WoundView(id=card.id, name=card.name, cost=card.cost)

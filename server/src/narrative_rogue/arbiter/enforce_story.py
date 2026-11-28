@@ -14,7 +14,7 @@ corrections are therefore ordered beat by beat.
 from collections.abc import Callable, Sequence
 
 from narrative_rogue.arbiter.corrections import CorrectionKind
-from narrative_rogue.arbiter.encounter import SPENT, Encounter
+from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.arbiter.episode import Aftermath, Beat, Turn, TurnJudgement
 from narrative_rogue.arbiter.held_things import unheld_thing
 from narrative_rogue.arbiter.near_ids import (
@@ -40,10 +40,9 @@ __all__ = ["TurnRepair", "cost_takers", "enforce_aftermath", "enforce_turn"]
 
 
 def cost_takers(turn: TurnJudgement) -> frozenset[str]:
-    """The members a cost of theirs other than Spent fired for in this turn, as checked: a cost
-    can take what another forward member holds (Strong Back takes loads out of other people's
-    hands), Spent only drops things."""
-    return frozenset(liability.member for liability in turn.fired if liability.source != SPENT)
+    """The members a cost of theirs fired for in this turn, as checked: a cost can take what
+    another forward member holds (Strong Back takes loads out of other people's hands)."""
+    return frozenset(liability.member for liability in turn.fired)
 
 
 class TurnRepair:

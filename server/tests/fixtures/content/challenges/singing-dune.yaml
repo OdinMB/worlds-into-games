@@ -17,9 +17,10 @@ stakes: Cross the dune tonight, or wait a day for it to fall quiet.
 consequences:
   - id: singing-dune-name-carried
     severity: good
-    effect: camp-job-gained
-    name: The song carries the caravan's name ahead, and the next well greets them as guests.
+    effect: item-gained
+    name: The song carries the caravan's name ahead, and a drover at the next well sends back a gourd for the guests.
     when: The crew crossed as the dune asked, because the dune sings of those who walk it well.
+    item: gourd-of-water
   - id: singing-dune-salt-unburied
     severity: good
     effect: item-gained
@@ -28,9 +29,10 @@ consequences:
     item: salt-cake
   - id: singing-dune-day-lost
     severity: bad
-    effect: camp-job-lost
-    name: The caravan waits a day at the dune's foot for it to fall quiet.
+    effect: wound
+    name: The caravan waits a day at the dune's foot, and its song settles in a walker's ears.
     when: The crew turned back from the face, because the dune lets no one on twice in one night.
+    card: singing-dune-sand-deaf
   - id: singing-dune-sand-swallowed
     severity: bad
     effect: wound
@@ -48,9 +50,10 @@ asks:
       consequences:
         - id: singing-dune-lulled
           severity: good
-          effect: rest
-          name: The dune's note lulls a weary walker, who reaches the far side fresh.
-          when: A walker who arrived spent held the note with the dune, because the dune rests its kin.
+          effect: item-gained
+          name: The dune's note lulls the walker who holds it, who wakes on the far side with a blue bead in hand.
+          when: A walker held the note with the dune all the way across, because the dune gives to its kin.
+          item: blue-bead
     - id: singing-dune-asks-silence
       facts: The dune wants silence while it sings; no walker may speak until the far side.
       why: It is listening for something under its own song, and every word drowns it out.
@@ -66,9 +69,10 @@ asks:
       consequences:
         - id: singing-dune-leave-given
           severity: good
-          effect: scout
-          name: The dune answers the asker by name and sings of the road beyond.
+          effect: item-gained
+          name: The dune answers the asker by name and gives up a pair of brass scales from a buried pack.
           when: A walker asked leave aloud in their own name, because an owner answers someone it can name.
+          item: brass-scales
 forbids:
   variants:
     - id: singing-dune-forbids-whistling

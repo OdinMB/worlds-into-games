@@ -61,12 +61,13 @@ asks:
       consequences:
         - id: wadi-wedding-true-guests
           severity: good
-          effect: tend-waived
-          name: Word of the crew's gift goes ahead, and the next camp asks no item for Tend.
+          effect: item-gained
+          name: The bride answers a true guest's gift with one from the heap beside her, a string of blue beads.
           when: >-
             A guest put into the bride's hands a gift worth something to them, because a gift
-            that costs the giver makes a true guest, and a house speaks well of its true guests
-            all along the road.
+            that costs the giver makes a true guest, and a house answers its true guests' gifts
+            in kind.
+          item: blue-beads
     - id: wadi-wedding-asks-a-musician
       facts: >-
         The music with no players is fading, and the hosts want a musician from the caravan to play
@@ -80,12 +81,13 @@ asks:
       consequences:
         - id: wadi-wedding-living-music
           severity: good
-          effect: rest
-          name: Living music holds up the feast, and a spent walker who listens rests easy.
+          effect: item-gained
+          name: Living music holds up the feast, and the hosts lay before the player a three-string lute from a player long gone.
           when: >-
-            From the turn a musician from the caravan takes up the feast's music, while they play,
-            a forward member who is not the one playing and who arrived spent rests as they
-            listen, because a feast held up by living music lets its other guests rest easy.
+            From the turn a musician from the caravan takes up the feast's music and plays on,
+            because a feast held up by living music gives its living player an instrument of one
+            long gone.
+          item: three-string-lute
     - id: wadi-wedding-asks-a-witness
       facts: >-
         The hosts want one living guest to stand beside the couple while the marriage terms are
@@ -99,12 +101,13 @@ asks:
       consequences:
         - id: wadi-wedding-witness-told
           severity: good
-          effect: scout
-          name: The newly married tell their witness what waits at the next threshold.
+          effect: item-gained
+          name: The newly married give their witness a brass mirror from the bride's own things, to remember the words they heard.
           when: >-
             A living guest stood beside the couple through the terms and said aloud, in their own
             voice, that they heard every word, because a house whose marriage binds by that
-            witness owes them, and pays in what the unseen know of the road.
+            witness owes them, and pays them from the bride's own things.
+          item: brass-mirror
 forbids:
   variants:
     - id: wadi-wedding-forbids-eating

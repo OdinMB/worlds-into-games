@@ -17,15 +17,16 @@ stakes: Water for the camels at the cistern, or a dry push on to the next well.
 consequences:
   - id: returning-string-news-of-the-road
     severity: good
-    effect: scout
+    effect: item-gained
     ask: met
-    name: The other string's news of the city road shows the crew what waits at the next threshold.
+    name: The other string's news of the city road comes with their spade, for a well ahead they found choked with sand.
     when: >-
       Only once what the drovers ask is met: a forward member asked the returning drovers about
       the road they came by and what they carry home, and heard them out, because drovers coming
       back from the city tell a friendly string going out, when it asks, what they met on the
       road. Only a member led to ask by a committed piece counts; talk that drifts to the road
       does not. A warning the drovers give unasked is not this news.
+    item: iron-spade
   - id: returning-string-fair-share
     severity: good
     effect: item-gained
@@ -40,13 +41,14 @@ consequences:
     item: well-water-gourd
   - id: returning-string-dry-push
     severity: bad
-    effect: camp-job-lost
+    effect: wound
     ask: unmet-at-end
-    name: The camels go dry, and the push on to the next well eats a day of the next camp.
+    name: The camels go dry, and on the hard push to the next well a walker's sole splits on the hot gravel.
     when: >-
       By the end, what the returning drovers ask was still unmet, so they kept the cistern's water
       for their own camels, because a string not given what it asks shares no water, and a dry
-      push to the next well costs a day that the next camp must give back.
+      push to the next well is walked fast, over hot stone.
+    card: torn-sole
   - id: returning-string-kicked-in-the-crush
     severity: bad
     effect: wound
@@ -70,12 +72,13 @@ asks:
       consequences:
         - id: returning-string-vouched-for
           severity: good
-          effect: tend-waived
-          name: The drovers vouch for the crew ahead, and the next camp asks no item for Tend.
+          effect: item-gained
+          name: The drovers vouch for the crew ahead, and hand over the bell from their lead camel's neck, known at every settlement they came through.
           when: >-
             The crew gave the returning drovers news they could use, of the wells behind, their
             villages or the salt price, because news is the road's coin, and drovers paid in it
-            vouch for the payer at the settlements they came through.
+            vouch for the payer with something the settlements they came through will know.
+          item: copper-camel-bell
     - id: returning-string-asks-help-with-the-sick
       facts: >-
         One of their drovers is down with fever. They want help getting him onto a camel and
@@ -109,12 +112,13 @@ asks:
       consequences:
         - id: returning-string-debtors-hands
           severity: good
-          effect: camp-job-gained
-          name: The trusted drovers water the crew's camels for them; the next camp has a third job.
+          effect: item-gained
+          name: The trusted drovers water the crew's camels for them, and leave their lute with the crew as a pledge against the salt.
           when: >-
             The crew gave salt on credit, to be paid back on the drovers' next crossing, because a
-            string that is trusted becomes the crew's debtor, and debtors on a road make good
-            friends who lend a hand.
+            string that is trusted becomes the crew's debtor, and a debtor on the road leaves a
+            pledge with a friend.
+          item: three-string-lute
 forbids:
   variants:
     - id: returning-string-forbids-bargaining-for-water
@@ -192,15 +196,16 @@ third:
       consequences:
         - id: returning-string-warned-of-the-count
           severity: good
-          effect: scout
+          effect: item-gained
           ask: met
           name: >-
-            The drovers warn the crew that the merchants are counting the days, and tell them what
-            waits at the next threshold so they lose none.
+            The drovers warn the crew that the merchants are counting the days, and give them their
+            frame drum to keep a fast pace to.
           when: >-
             Only once what the drovers ask is met: the drovers, made friends by it, gave their
             warning of the merchants' count unasked, because a string that shares the road warns a
-            friendly one, and tells it what lies ahead so it reaches the gate in time.
+            friendly one, and helps it reach the gate in time.
+          item: frame-drum
     - id: returning-string-carries-faridas-debt
       facts: >-
         Their leader holds an old debt of Farida's. She sold him short-weight salt at her stall

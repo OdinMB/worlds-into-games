@@ -24,19 +24,17 @@ change is one `Correction`, whose `where` is a path into the episode as the mode
   picture's id, or a member's id joined to an item they carry) assessed, acted, lit or as a beat's
   target or close-up; a committed piece (the rite, a custom, an item) acting a beat, which it
   does only through `crew`; and a carried item as a beat's item in hands that cannot use it (a
-  member uses what they carry, and, on a turn a cost of theirs other than Spent fired, what
-  another forward member carries, which the cost may take from their hands; `crew` what any
+  member uses what they carry, and, on a turn a cost of theirs fired, what another forward
+  member carries, which the cost may take from their hands; `crew` what any
   forward member carries, the challenge nothing). An item spent on the ask and a fired cost, which
   the outcome reads, stay inventions when they name nothing real.
 - `liability_as_piece`, which gate 5 does not count: a forward member's own trait, scar or held
   wound card, or one of them shortened, assessed, acted or lit as a piece is credited to that
-  member, or dropped when several forward members hold it; so is `spent`, credited to the one
-  member who arrived Spent or dropped when none or several did. A credited entry for a piece
-  that keeps another entry is merged into that one as `liability_merged`, which the bake-off
-  counts apart from every repair (`arbiter.piece_credit`).
+  member, or dropped when several forward members hold it. A credited entry for a piece that
+  keeps another entry is merged into that one as `liability_merged`, which the bake-off counts
+  apart from every repair (`arbiter.piece_credit`).
 - `invented_liability`: a fired cost whose member is not forward or lacks the source, after the
-  source repair above. (A `spent` listed after a kept `rest` on its member is dropped by
-  `arbiter.consequences`, which knows which picks stand, as `stale_spent`.)
+  source repair above.
 - `invalid_consequence`: a turn's pick, cleared with its target, whose entry is not on the
   encounter's list, or whose target, for an entry on a member or an item, is not one
   `Encounter.targets_for` allows (a missing target included).
@@ -77,7 +75,7 @@ from dataclasses import dataclass
 from narrative_rogue.arbiter.consequences import clamp_consequences
 from narrative_rogue.arbiter.corrections import Correction
 from narrative_rogue.arbiter.dropped_effect import fired_put_back, spent_put_back, with_effects
-from narrative_rogue.arbiter.encounter import SPENT, Encounter
+from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.arbiter.enforce_story import cost_takers, enforce_aftermath, enforce_turn
 from narrative_rogue.arbiter.episode import (
     Episode,
@@ -269,7 +267,7 @@ def _real_source(liability: FiredLiability, encounter: Encounter) -> str | None:
     """The member's own trait, scar or held wound a fired cost's unknown source shortens, when it
     shortens that one and no other forward member's; None otherwise, and for a real id."""
     source = liability.source
-    if source == SPENT or encounter.holders_of(source):
+    if encounter.holders_of(source):
         return None
     match = shortened_liability(source, encounter)
     if match is None or match[0] != liability.member:

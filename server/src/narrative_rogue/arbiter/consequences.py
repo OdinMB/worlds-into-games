@@ -5,15 +5,11 @@ grade" and "Run end"). They read the episode after `enforce`'s reference checks,
 left names an entry on the encounter's list and a target `Encounter.targets_for` allows it, and
 every fired cost left is one its member could have fired. Turn by turn, in order:
 
-- Fresh at once, as `stale_spent`: a `rest` kept in an earlier turn ended its member's Spent, so
-  a `spent` that turn's fired costs list for them is dropped before anything below reads them. The
-  rest's own turn may still list it. A stale state, not an invention: the bake-off counts it apart
-  (ADR-0011).
 - Once per encounter, as `invalid_consequence`: an entry kept in an earlier turn, an `item-lost`
-  on an item already lost, a `rest` on a member an earlier rest made fresh, a wound whose card
-  its member took in an earlier turn (`Encounter.targets_for` checks only the cards held going
-  in, and two entries may lay the same card), and any pick on a member already Lost by an
-  earlier turn (taken by a grave `lost`, or wounded up to `WOUNDS_TO_LOSE`) are dropped.
+  on an item already lost, a wound whose card its member took in an earlier turn
+  (`Encounter.targets_for` checks only the cards held going in, and two entries may lay the same
+  card), and any pick on a member already Lost by an earlier turn (taken by a grave `lost`, or
+  wounded up to `WOUNDS_TO_LOSE`) are dropped.
 - The ask, as `invalid_consequence`: an entry that needs the ask met (`ConsequenceEntry.ask`)
   stands only on a turn whose recorded ask is met, or on an earlier turn when the last turn's ask
   is met and every later turn has its pick (the prompt moves an entry about how the encounter
@@ -30,17 +26,17 @@ every fired cost left is one its member could have fired. Turn by turn, in order
   or more step forward (a lone member has no per-member cap), or past two for the crew. A grave
   wound is outside both caps and does not count toward the crew's.
 
-A dropped pick clears its consequence and its target, and never counts as picked, so only the
-picks kept end a Spent. What the kept picks have used up, and the rules above but the grave one,
-live in `PickStanding`, which the bake-off's fake arbiter asks too (`evals.fake_picks`), so the
-two cannot disagree. The numbers are module constants, to be tuned by simulation.
+A dropped pick clears its consequence and its target, and never counts as picked. What the kept
+picks have used up, and the rules above but the grave one, live in `PickStanding`, which the
+bake-off's fake arbiter asks too (`evals.fake_picks`), so the two cannot disagree. The numbers
+are module constants, to be tuned by simulation.
 """
 
 from collections import Counter
 from dataclasses import dataclass
 
 from narrative_rogue.arbiter.corrections import Correction, CorrectionKind
-from narrative_rogue.arbiter.encounter import SPENT, Encounter
+from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.arbiter.episode import Ask, Episode, Judgement, TurnJudgement
 from narrative_rogue.arbiter.setup import WOUNDS_TO_LOSE
 from narrative_rogue.content.models import ConsequenceEntry
@@ -101,7 +97,6 @@ def clamp_judgement(
     final_ask = judgement.turns[-1].ask
     picked = [turn.consequence is not None for turn in judgement.turns]
     for index, turn in enumerate(judgement.turns):
-        turn = _without_ended_spent(turn, index, standing, corrections)
         entry = _entry_of(turn, encounter)
         ask = _AskRecord(turn.ask, final_ask, later_turns_picked=all(picked[index + 1 :]))
         refusal = _refusal(entry, turn, ask, standing) if entry else None
@@ -118,7 +113,7 @@ def clamp_judgement(
             )
             turns.append(turn.model_copy(update={"consequence": None, "target": None}))
         else:
-            standing.keep(entry, turn.target, index + 1)
+            standing.keep(entry, turn.target)
             turns.append(turn)
     if not corrections:
         return judgement, []
@@ -156,7 +151,7 @@ def members_lost_by_judgement(encounter: Encounter, judgement: Judgement) -> tup
     """`members_lost` for a judgement read before its story; pass the clamped one."""
     standing = PickStanding(encounter)
     for applied in applied_from_judgement(encounter, judgement):
-        standing.keep(applied.entry, applied.target, applied.turn)
+        standing.keep(applied.entry, applied.target)
     return tuple(
         member.id
         for member in (*encounter.forward, *encounter.back_row)
@@ -175,29 +170,6 @@ def _entry_of(turn: TurnJudgement, encounter: Encounter) -> ConsequenceEntry | N
             f"before the consequence rules"
         )
     return entry
-
-
-def _without_ended_spent(
-    turn: TurnJudgement, index: int, standing: "PickStanding", corrections: list[Correction]
-) -> TurnJudgement:
-    """The turn without a fired `spent` for a member a rest kept in an earlier turn made fresh;
-    each one dropped is recorded in `corrections`."""
-    kept = []
-    for position, liability in enumerate(turn.fired):
-        rested = standing.rested_in(liability.member) if liability.source == SPENT else None
-        if rested is None:
-            kept.append(liability)
-            continue
-        corrections.append(
-            Correction(
-                "stale_spent",
-                f"judgement.turns[{index}].fired[{position}]",
-                f"dropped: {liability.member!r} rested in turn {rested} and is no longer Spent",
-            )
-        )
-    if len(kept) == len(turn.fired):
-        return turn
-    return turn.model_copy(update={"fired": tuple(kept)})
 
 
 @dataclass(frozen=True)
@@ -261,7 +233,7 @@ class PickStanding:
     """What the picks kept so far in one encounter have used up, and whether one more may stand
     by once per encounter and the wound caps: the entries picked, the items lost, the wound cards
     each member took, each member's new wounds (bad or grave; bad alone count toward the caps),
-    the members a grave `lost` took, and the members a `rest` made fresh, with its turn (1-3).
+    and the members a grave `lost` took.
 
     The one home of these rules: `clamp_consequences` and `members_lost` read the arbiter's picks
     through it, and the bake-off's fake arbiter its own. The grave rule is not here, since it
@@ -276,7 +248,6 @@ class PickStanding:
         self._new_wounds: Counter[str] = Counter()
         self._bad_wounds: Counter[str] = Counter()
         self._taken: set[str] = set()
-        self._rested: dict[str, int] = {}
 
     def refusal(
         self, entry: ConsequenceEntry, target: str | None
@@ -291,8 +262,8 @@ class PickStanding:
             return "wound_cap", capped
         return None
 
-    def keep(self, entry: ConsequenceEntry, target: str | None, turn: int) -> None:
-        """Record a pick that stands, in `turn` (1-3)."""
+    def keep(self, entry: ConsequenceEntry, target: str | None) -> None:
+        """Record a pick that stands."""
         self._entries.add(entry.id)
         if target is None:
             return
@@ -307,14 +278,8 @@ class PickStanding:
                     self._cards_taken.add((target, entry.card))
             case "lost":
                 self._taken.add(target)
-            case "rest":
-                self._rested.setdefault(target, turn)
             case _:
                 pass
-
-    def rested_in(self, member_id: str) -> int | None:
-        """The turn of the rest that made the member fresh, or None if none has."""
-        return self._rested.get(member_id)
 
     def is_lost(self, member_id: str) -> bool:
         """Whether a grave `lost` took the member, or their held unscarred wounds plus their new
@@ -331,8 +296,6 @@ class PickStanding:
             return None
         if entry.effect == "item-lost" and target in self._items_lost:
             return f"{target!r} is lost already"
-        if entry.effect == "rest" and target in self._rested:
-            return f"{target!r} rested in turn {self._rested[target]} and is no longer Spent"
         if entry.effect == "wound" and (target, entry.card) in self._cards_taken:
             return f"{target!r} took {entry.card!r} in an earlier turn"
         if entry.falls_on == "member" and self.is_lost(target):

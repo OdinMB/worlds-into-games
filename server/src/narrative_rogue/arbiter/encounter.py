@@ -41,7 +41,6 @@ from narrative_rogue.content.models import (
 
 __all__ = [
     "CREW_ACTOR",
-    "SPENT",
     "ActiveCondition",
     "ActiveHook",
     "Belief",
@@ -57,8 +56,6 @@ __all__ = [
 
 # The actor id for the caravan as a whole (rites and customs act through it).
 CREW_ACTOR = "crew"
-# The liability source of a weary member who stepped forward anyway.
-SPENT = "spent"
 
 ALL_TURNS: tuple[int, ...] = (1, 2, 3)
 REVEAL_TURNS: tuple[int, ...] = (3,)
@@ -115,14 +112,11 @@ class Belief(_Frozen):
 
 
 class MemberState(_Frozen):
-    """A roster member as they stand at this threshold. Spent is set only for a weary member
-    who steps forward."""
+    """A roster member as they stand at this threshold: the wounds and scars they carry."""
 
     crew: CrewMember
     wounds: tuple[WoundCard, ...]
     scars: tuple[Trait, ...]
-    weary: bool
-    spent: bool
 
     @property
     def id(self) -> str:
@@ -221,17 +215,16 @@ class Encounter(_Frozen):
         return next((member for member in self.forward if member.id == member_id), None)
 
     def liability_sources(self, member_id: str) -> frozenset[str]:
-        """What can fire as a cost for a forward member: their traits and scars, the wounds they
-        hold, and `spent` if they arrived Spent. Empty for anyone not forward."""
+        """What can fire as a cost for a forward member: their traits and scars, and the wounds
+        they hold. Empty for anyone not forward."""
         member = self.forward_member(member_id)
         if member is None:
             return frozenset()
-        spent = {SPENT} if member.spent else set[str]()
-        return frozenset(member.trait_ids) | frozenset(member.wound_ids) | spent
+        return frozenset(member.trait_ids) | frozenset(member.wound_ids)
 
     def holders_of(self, liability_id: str) -> tuple[str, ...]:
         """The forward members, in forward order, whose own trait or scar, or a wound card they
-        hold, has this id. `spent` is a state, not something held, so it has no holder."""
+        hold, has this id."""
         return tuple(
             member.id
             for member in self.forward
@@ -302,10 +295,9 @@ class Encounter(_Frozen):
         self, entry: ConsequenceEntry, spent_on_ask: frozenset[str]
     ) -> frozenset[str]:
         """Every target `entry` may fall on here, the one home of target legality: for a member
-        entry the forward members (for `rest` only those who arrived Spent, for `wound` only
-        those who do not hold its card already); for an item entry the carried items, except
-        those in `spent_on_ask`, which are spent and never a bad consequence; for a caravan
-        entry none, since it takes no target."""
+        entry the forward members (for `wound` only those who do not hold its card already);
+        for an item entry the carried items, except those in `spent_on_ask`, which are spent and
+        never a bad consequence; for a caravan entry none, since it takes no target."""
         match entry.falls_on:
             case "member":
                 return frozenset(
@@ -318,11 +310,9 @@ class Encounter(_Frozen):
 
 
 def _may_fall_on(entry: ConsequenceEntry, member: ForwardMember) -> bool:
-    """Whether a member entry may fall on this forward member: a rest only on one who arrived
-    Spent, a wound only on one who does not hold its card already."""
+    """Whether a member entry may fall on this forward member: a wound only on one who does not
+    hold its card already."""
     match entry.effect:
-        case "rest":
-            return member.spent
         case "wound":
             return entry.card not in member.wound_ids
         case _:
@@ -399,8 +389,7 @@ def _named[T](
 def _crew(
     content: Content, setup: EncounterSetup
 ) -> tuple[tuple[ForwardMember, ...], tuple[MemberState, ...]]:
-    """The forward members in loadout order, and the rest of the roster in roster order. A weary
-    member who steps forward arrives Spent; a weary one in the back row only rests."""
+    """The forward members in loadout order, and the rest of the roster in roster order."""
     entries = {entry.member: entry for entry in setup.roster}
 
     def wounds(member_id: str) -> tuple[WoundCard, ...]:
@@ -414,8 +403,6 @@ def _crew(
             crew=content.crew[pick.member],
             wounds=wounds(pick.member),
             scars=scars(pick.member),
-            weary=entries[pick.member].weary,
-            spent=entries[pick.member].weary,
             stance=content.stances[pick.stance],
             items=tuple(content.items[item] for item in pick.items),
         )
@@ -427,8 +414,6 @@ def _crew(
             crew=content.crew[entry.member],
             wounds=wounds(entry.member),
             scars=scars(entry.member),
-            weary=entry.weary,
-            spent=False,
         )
         for entry in setup.roster
         if entry.member not in stepping

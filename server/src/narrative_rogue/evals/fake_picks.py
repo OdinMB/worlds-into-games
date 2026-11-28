@@ -24,8 +24,7 @@ rule, so a rule retuned there reaches the fake too:
   not met. The server checks the turns' recorded ask, which the fake writes from this plan
   (`ask_met_after`).
 
-The ledger also says which costs may fire for a member now: their liability sources, without
-`spent` once a kept `rest` made them fresh (`PickStanding.rested_in`).
+The ledger also says which costs may fire for a member now: their liability sources.
 """
 
 import random
@@ -33,7 +32,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from narrative_rogue.arbiter.consequences import PickStanding
-from narrative_rogue.arbiter.encounter import SPENT, Encounter
+from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.content.models import ConsequenceEntry
 from narrative_rogue.evals.crossings import lacks_means, line_needs_the_ask
 from narrative_rogue.evals.picks import KIND_ORDER, PickKind, TurnExpectation
@@ -63,7 +62,6 @@ class PickLedger:
     def __init__(self, encounter: Encounter) -> None:
         self._encounter = encounter
         self._standing = PickStanding(encounter)
-        self._turns = 0
         self._ask_met = False
         self._unmet_price_kept = False
 
@@ -98,12 +96,8 @@ class PickLedger:
         )
 
     def costs(self, member: str) -> tuple[str, ...]:
-        """The costs that may fire for a forward member now, sorted: their liability sources, less
-        `spent` once a kept rest has made them fresh."""
-        sources = self._encounter.liability_sources(member)
-        if self._standing.rested_in(member) is not None:
-            sources -= {SPENT}
-        return tuple(sorted(sources))
+        """The costs that may fire for a forward member now, sorted: their liability sources."""
+        return tuple(sorted(self._encounter.liability_sources(member)))
 
     def crossing_costs(self, member: str) -> tuple[str, ...]:
         """The costs that may fire for a forward member now and that the eval's tables would let
@@ -121,10 +115,9 @@ class PickLedger:
 
     def keep(self, pick: FakePick | None) -> None:
         """Record a turn's pick (None: the turn ended with none) before the next turn chooses."""
-        self._turns += 1
         self._ask_met = self.ask_met_after(pick)
         if pick is not None:
-            self._standing.keep(pick.entry, pick.target, self._turns)
+            self._standing.keep(pick.entry, pick.target)
             self._unmet_price_kept |= pick.entry.ask == "unmet-at-end"
 
     def _ask_allows(self, entry: ConsequenceEntry) -> bool:

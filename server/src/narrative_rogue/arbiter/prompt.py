@@ -16,7 +16,6 @@ from collections.abc import Iterable
 
 from narrative_rogue.arbiter.encounter import (
     ALL_TURNS,
-    SPENT,
     Encounter,
     ForwardMember,
     MenuPicture,
@@ -147,18 +146,6 @@ def _member(member: ForwardMember) -> str:
         f"{crew.name}, once a {crew.old_trade}. Stance: {member.stance.name} "
         f"({member.stance.description}).",
     ]
-    if member.spent:
-        lines.append(
-            f"Spent: weary from last night's camp job, they stepped forward anyway. Its source "
-            f"id is `{SPENT}`."
-        )
-        # What Spent costs follows the owner's decision "Spent means slow and clumsy"
-        # (concept/decisions.md, 2026-11-24): a step late, drops things, no dozing. The wording
-        # is the agent's draft, for the owner's review.
-        lines.append(
-            "Cost: they are slow and clumsy, a step behind the others, and they drop what they "
-            "hold. They stay awake."
-        )
     lines += ["Traits:", *(_trait(trait) for trait in crew.traits)]
     if member.scars:
         lines += ["Scars:", *(_trait(scar) for scar in member.scars)]
@@ -222,8 +209,6 @@ def _falls_on(entry: ConsequenceEntry) -> str:
     (`arbiter.consequences`) allow it."""
     match entry.falls_on:
         case "member":
-            if entry.effect == "rest":
-                return "a forward member who arrived Spent and has not rested yet"
             if entry.effect == "wound":
                 return "a forward member who neither holds its card nor took it earlier"
             return "a forward member"
@@ -289,13 +274,15 @@ The road is caravan labour, trade and debt. Spirits are only ever "the unseen"."
 # leads to it, with a case, since that run spoke one in every repeat of a case whose pieces lead
 # nobody to. The owner has not settled them. Round 4 (after the 17:01 run) states his own word that
 # a place's fixtures are there to use, where the line had said there was no rope or tool at all.
-# Round 5 softens the firing rule and states the ask marks, the grave rule's own-claim reading and
-# the Spent a rest ends, and keeps a grave entry on the turn its cost crosses, moving the other
-# entry instead, since the server reads only the pick's own turn for the crossing. Round 6 (after
-# the 23:28 run) states, among the id rules below, that a beat's action never calls its actor's
-# own a thing the scene lacks, which the server now drops (ADR-0015). Round 7 (after the
-# 2026-11-25 01:20 run, whose one grave swing came from a footprint cost claimed to step off the
-# stakes) states that a cost crosses only by its own described act; no server check reads it.
+# Round 5 softens the firing rule and states the ask marks and the grave rule's own-claim reading,
+# and keeps a grave entry on the turn its cost crosses, moving the other entry instead, since the
+# server reads only the pick's own turn for the crossing. Round 6 (after the 23:28 run) states,
+# among the id rules below, that a beat's action never calls its actor's own a thing the scene
+# lacks, which the server now drops (ADR-0015). Round 7 (after the 2026-11-25 01:20 run, whose one
+# grave swing came from a footprint cost claimed to step off the stakes) states that a cost
+# crosses only by its own described act; no server check reads it. Round 8 (2026-11-28, no paid
+# run yet) drops Spent with the night's camp work (ADR-0029): no member arrives Spent, and no
+# `rest` ends it.
 JUDGING_RULES = f"""\
 - The rolled truth is real. Reason from each part's why.
 - The crew do not know the rolled truth; they know only what their beliefs say.
@@ -331,11 +318,9 @@ fires is your judgement, and the story says so: a cost that fires goes among tha
 costs and is shown on its pages. A cost acts only through what its member is and carries: a \
 cost that puts iron on things acts only through iron its member carries, so with no blade \
 carried there is no knife to lay on a door. A gift helps when the scene gives it reason to. A \
-held wound and Spent are costs only.
-- Every forward member acts in turn 1: list each in turn 1's acted, so a touched cost or Spent \
-can show from the first page. When Spent shows in a turn its member acts in, list `{SPENT}` \
-among that turn's fired costs. A `rest` pick on that member ends their Spent at once: list no \
-`{SPENT}` for them after it.
+held wound is a cost only.
+- Every forward member acts in turn 1: list each in turn 1's acted, so a touched cost can show \
+from the first page.
 - What a committed piece gives or uses up to meet the ask, judged by the ask's why (a gift, a \
 toll, salt on credit), is spent, not lost: it goes in spent_on_ask and is never a bad \
 consequence.
@@ -400,21 +385,21 @@ you picked in its entry's own words; the game decides whether it stands.
 whole; on a page, the rite and the customs act through `crew`.
 - The committed pieces are the forward members, the items they carry, the rite and the customs. \
 In judgement.pieces, acted and lights, name the rite and each custom by its own id, and credit a \
-trait, scar, wound or Spent through its member's id; the challenge's id and `crew` are only a \
+trait, scar or wound through its member's id; the challenge's id and `crew` are only a \
 beat's actor or target.
 - lights marks the pieces that come into play on that page. Light every piece you judge decisive \
 on the page where it acts.
-- A beat's item is one its actor carries, or, in a turn a cost of the actor's other than Spent \
-fires, one another forward member carries, which that cost may take from their hands; `crew` may \
+- A beat's item is one its actor carries, or, in a turn a cost of the actor's fires, one another \
+forward member carries, which that cost may take from their hands; `crew` may \
 use any item a forward member carries, and the challenge carries none. A beat's target is an \
 actor or a committed piece; an item the challenge takes from a member is its target. A beat's \
 action calls a thing its actor's own ("his knife", "her rope") only when an item a forward member \
 carries, or one an entry gives, is that thing; a page whose action names any other is dropped.
 - close_up shows a carried item enlarged, on the page where the item that decides the encounter \
 does its work.
-- A fired liability names a forward member and one of their own sources: a trait or scar id, a \
-wound card id they hold, or `spent` for a member who arrived Spent. crosses_forbids is true only \
-when the cost made them break what the challenge forbids.
+- A fired liability names a forward member and one of their own sources: a trait or scar id, or \
+a wound card id they hold. crosses_forbids is true only when the cost made them break what the \
+challenge forbids.
 - Pictures come only from the picture menu, in the turns it allows. Give each page one or two: \
 the acting member's portrait, the item in play, the challenge's main plate, a mood plate for the \
 hour or the weather. Reveal vignettes belong to turn 3 and the aftermath.

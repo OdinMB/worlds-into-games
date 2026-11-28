@@ -8,7 +8,6 @@ import pytest
 
 from narrative_rogue.arbiter import AppliedConsequence, Resolution
 from narrative_rogue.arbiter.resolve import Timing
-from narrative_rogue.content.models import SLOT_NAMES
 from narrative_rogue.run.aftermath import apply_resolution, leave, record_spend
 from narrative_rogue.run.state import (
     CrewState,
@@ -34,10 +33,6 @@ SECOND_WOUND = extra("test-second-wound", "bad", "wound", card="cracked-ribs")
 GRAVE_LOST = extra("test-lost", "grave", "lost")
 ITEM_LOST = extra("test-item-lost", "bad", "item-lost")
 SPOIL = extra("test-spoil", "good", "item-gained", item="palm-rope")
-SCOUT = extra("test-scout", "good", "scout")
-JOB_GAINED = extra("test-job-gained", "good", "camp-job-gained")
-JOB_LOST = extra("test-job-lost", "bad", "camp-job-lost")
-WAIVED = extra("test-waived", "good", "tend-waived")
 
 
 def resolution(
@@ -143,36 +138,17 @@ def test_the_night_before_moves_into_the_record_and_the_next_opens_with_no_jobs(
     assert after.night.workers == ()
 
 
-def test_the_night_effects_open_the_next_night():
+def test_the_next_night_opens_plain_whatever_stood():
     told = resolution(
         [
-            AppliedConsequence(1, JOB_GAINED, None),
-            AppliedConsequence(2, JOB_GAINED, None),
-            AppliedConsequence(3, JOB_LOST, None),
-            AppliedConsequence(1, WAIVED, None),
-            AppliedConsequence(2, WAIVED, None),
-            AppliedConsequence(3, SCOUT, None),
-        ]
+            AppliedConsequence(1, WOUND, "halima"),
+            AppliedConsequence(2, SPOIL, None),
+            AppliedConsequence(3, ITEM_LOST, "blue-beads"),
+        ],
+        gone=["blue-beads"],
     )
-    after = applied_to(at_seven_ropes(), set_out("halima"), told)
-    assert (after.night.job_change, after.night.waivers) == (1, 2)
-    assert len(after.night.face_up) == 1
-    assert after.night.jobs == ()
-
-
-def test_free_scouts_turn_distinct_parts_face_up_at_most_three_fixed_by_the_seed():
-    four = resolution([AppliedConsequence(turn, SCOUT, None) for turn in (1, 2, 3, 3)])
-    two = resolution([AppliedConsequence(turn, SCOUT, None) for turn in (1, 2)])
-    turned = set()
-    for seed in range(20):
-        state = at_seven_ropes(seed=seed)
-        all_of_them = applied_to(state, set_out("halima"), four).night.face_up
-        assert sorted(all_of_them) == sorted(SLOT_NAMES)
-        first = applied_to(state, set_out("halima"), two).night.face_up
-        assert len(set(first)) == 2
-        assert applied_to(state, set_out("halima"), two).night.face_up == first
-        turned.add(first)
-    assert len(turned) > 1
+    after = applied_to(at_seven_ropes(), set_out("halima", "musa"), told)
+    assert after.night == Night()
 
 
 def test_the_spend_is_added_and_the_road_moves_on():
@@ -187,7 +163,7 @@ def test_the_record_holds_the_episode_the_hook_and_what_stood():
     state = at_seven_ropes()
     chosen = set_out("halima")
     told = resolution(
-        [AppliedConsequence(1, SCOUT, None), AppliedConsequence(2, WOUND, "halima")],
+        [AppliedConsequence(1, SPOIL, None), AppliedConsequence(2, WOUND, "halima")],
         gone=["hem-needle"],
     )
     record = applied_to(state, chosen, told).history[-1]
@@ -197,7 +173,7 @@ def test_the_record_holds_the_episode_the_hook_and_what_stood():
     assert (record.hook, record.hook_subject) == ("seven-ropes-knows-nobody", None)
     assert record.episode == EPISODE
     assert record.consequences == (
-        RecordedConsequence(turn=1, entry=SCOUT.id, target=None),
+        RecordedConsequence(turn=1, entry=SPOIL.id, target=None),
         RecordedConsequence(turn=2, entry=WOUND.id, target="halima"),
     )
     assert record.items_gone == ("hem-needle",)

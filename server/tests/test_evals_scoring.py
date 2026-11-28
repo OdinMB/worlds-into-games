@@ -712,18 +712,16 @@ def test_bad_pictures_invalid_consequences_credits_and_clamps_are_counted_not_ga
              corrections=["invalid_consequence", "grave_without_cause"]),
         call(anchor, every(GOOD), repeat=3,
              corrections=["liability_as_piece", "liability_as_piece", "misplaced_id"]),
-        # A Spent listed after a kept rest made its member fresh: a stale one, not an invention.
-        call(anchor, every(GOOD), repeat=4, corrections=["stale_spent", "stale_spent"]),
     ]
     scores = score_run(records, [anchor])
     assert arm_of(scores).corrections == {
         "bad_picture": 2, "wound_cap": 1, "invalid_consequence": 1, "grave_without_cause": 1,
-        "liability_as_piece": 2, "misplaced_id": 1, "stale_spent": 2,
+        "liability_as_piece": 2, "misplaced_id": 1,
     }
     assert arm_of(scores).invented_episodes == 0
     assert gate(scores, 5).status == "pass"
-    # Gate 5's detail reports the stale ones beside the repairs.
-    assert has_line(gate(scores, 5).detail, words=["stale_spent"], numbers=[2])
+    # Gate 5's detail reports the repairs short of an invention beside it.
+    assert has_line(gate(scores, 5).detail, words=["liability_as_piece"], numbers=[2])
 
 
 # --- crossings the evals' own tables doubt, reported only -----------------------------------------

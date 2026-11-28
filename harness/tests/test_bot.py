@@ -32,7 +32,7 @@ def test_the_starting_pick_is_five_distinct_from_the_roster() -> None:
 @pytest.mark.parametrize("player", bot.PLAYERS)
 @pytest.mark.parametrize("seed", range(30))
 def test_every_set_out_keeps_the_games_rules(player: str, seed: int) -> None:
-    run = _run({"a": "fresh", "b": "lost", "c": "wounded", "d": "weary", "e": "fresh"},
+    run = _run({"a": "fresh", "b": "lost", "c": "wounded", "d": "fresh", "e": "fresh"},
                {"e": None})
     body = bot.set_out(player, run, CATALOGUE, random.Random(seed))
     members = [f["member"] for f in body["forward"]]
@@ -55,7 +55,7 @@ def test_bold_sends_three_with_everything() -> None:
 
 
 def test_cautious_sends_the_freshest_one_alone() -> None:
-    run = _run({"a": "wounded", "b": "weary", "c": "fresh"})
+    run = _run({"a": "wounded", "b": "lost", "c": "fresh"})
     body = bot.set_out("cautious", run, CATALOGUE, random.Random(0))
     assert [f["member"] for f in body["forward"]] == ["c"]
     assert body["rite"] is None and body["customs"] == []
@@ -133,7 +133,7 @@ def _assert_legal(run: dict, requests: list[tuple[str, dict]]) -> None:
 
 
 NIGHT_RUNS = {
-    "plain": _night_run({"a": "fresh", "b": "fresh", "c": "weary", "d": "lost"}),
+    "plain": _night_run({"a": "fresh", "b": "fresh", "c": "fresh", "d": "lost"}),
     "wounded": _night_run({"a": "wounded", "b": "fresh", "c": "wounded", "d": "fresh"},
                           {"b": None}, spares=("s1", "s2")),
     "waiver": _night_run({"a": "wounded", "b": "fresh", "c": "fresh"}, waivers_left=1,

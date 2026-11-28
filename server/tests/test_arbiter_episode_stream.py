@@ -38,7 +38,7 @@ def tricky_episode_data() -> dict[str, Any]:
                 fired=[liability("idris", "idris-work-song")],
                 acted=["idris", "blue-bead"],
             ),
-            judged("singing-dune-day-lost"),
+            judged("singing-dune-day-lost", "tariq"),
             judged(),
         ]
     )

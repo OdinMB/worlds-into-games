@@ -79,13 +79,6 @@ def test_a_wild_camp_has_two_jobs_and_a_settlement_three():
     assert job_slots(state.model_copy(update={"position": 6})) == 3
 
 
-def test_a_carried_job_change_moves_the_slots_but_never_below_one():
-    state = at_seven_ropes()
-    assert job_slots(tonight(state, job_change=1)) == 3
-    assert job_slots(tonight(state, job_change=-1)) == 1
-    assert job_slots(tonight(state, job_change=-3)) == 1
-
-
 # --- Scout ---------------------------------------------------------------------------------------
 
 
@@ -137,15 +130,7 @@ def test_tending_turns_the_wound_into_its_scar_and_takes_one_copy_of_a_spare():
     assert after.night.workers == ("halima",)
 
 
-def test_a_waiver_pays_for_the_tend_and_no_item_leaves():
-    state = tonight(at_seven_ropes(crew_with(WOUNDED_MUSA)), waivers=1)
-    after = assign_job(state, CONTENT, tend("musa", "musa"))
-    assert member(after, "musa").scars == ("hard-soled",)
-    assert after.spares == state.spares
-    assert after.night.waivers_left == 0
-
-
-def test_a_tend_with_neither_item_nor_waiver_is_refused():
+def test_a_tend_without_an_item_is_refused():
     state = at_seven_ropes(crew_with(WOUNDED_MUSA))
     assert job_refusal(state, tend("halima", "musa"))
 
@@ -156,24 +141,20 @@ def test_a_tend_paid_with_an_item_not_among_the_spares_is_refused():
     assert any("hem-needle" in problem for problem in problems)
 
 
-def test_a_tend_that_names_an_item_while_a_waiver_is_left_is_refused():
-    state = tonight(at_seven_ropes(crew_with(WOUNDED_MUSA)), waivers=1)
-    spare = state.spares[0]
-    assert any(spare in p for p in job_refusal(state, tend("halima", "musa", item=spare)))
-
-
 def test_a_wounded_worker_may_tend_only_themselves():
     wounded_halima = CrewState(member="halima", item="hem-needle", wounds=("cracked-ribs",))
-    state = tonight(at_seven_ropes(crew_with(wounded_halima, WOUNDED_MUSA)), waivers=1)
-    assert any("halima" in p for p in job_refusal(state, tend("halima", "musa")))
-    after = assign_job(state, CONTENT, tend("halima", "halima", wound="cracked-ribs"))
+    state = at_seven_ropes(crew_with(wounded_halima, WOUNDED_MUSA))
+    spare = state.spares[0]
+    assert any("halima" in p for p in job_refusal(state, tend("halima", "musa", item=spare)))
+    after = assign_job(state, CONTENT, tend("halima", "halima", wound="cracked-ribs", item=spare))
     assert member(after, "halima").scars == ("ribs-knit-crooked",)
 
 
 def test_a_patient_without_that_wound_is_refused():
-    state = tonight(at_seven_ropes(crew_with(WOUNDED_MUSA)), waivers=1)
-    assert any("daoud" in p for p in job_refusal(state, tend("halima", "daoud")))
-    assert job_refusal(state, tend("halima", "musa", wound="cracked-ribs"))
+    state = at_seven_ropes(crew_with(WOUNDED_MUSA))
+    spare = state.spares[0]
+    assert any("daoud" in p for p in job_refusal(state, tend("halima", "daoud", item=spare)))
+    assert job_refusal(state, tend("halima", "musa", wound="cracked-ribs", item=spare))
 
 
 # --- asking what a member remembers --------------------------------------------------------------
@@ -197,7 +178,7 @@ def test_asking_gives_a_clue_of_a_face_down_parts_rolled_variant():
     assert ask(state, CONTENT, "selma") == after
 
 
-def test_the_member_asked_works_no_job_and_is_not_weary():
+def test_the_member_asked_works_no_job():
     after = ask(at_seven_ropes(), CONTENT, "selma")
     assert "selma" not in after.night.workers
     assert after.night.jobs == ()
@@ -278,9 +259,10 @@ def test_an_item_the_member_already_holds_is_refused():
 
 
 def test_a_night_the_crew_set_out_from_takes_no_job_and_no_ask_but_still_an_exchange():
-    state = tonight(at_seven_ropes(crew_with(WOUNDED_MUSA)), waivers=1, closed=True)
+    state = tonight(at_seven_ropes(crew_with(WOUNDED_MUSA)), closed=True)
+    spare = state.spares[0]
     assert any("set out" in p for p in job_refusal(state, scout("halima")))
-    assert any("set out" in p for p in job_refusal(state, tend("musa", "musa")))
+    assert any("set out" in p for p in job_refusal(state, tend("musa", "musa", item=spare)))
     assert any("set out" in p for p in refusal_of(lambda: ask(state, CONTENT, "selma")))
     assert member(exchange(state, "selma", None), "selma").item is None
 
@@ -289,11 +271,11 @@ def test_a_night_the_crew_set_out_from_takes_no_job_and_no_ask_but_still_an_exch
 
 
 def test_an_ended_run_refuses_every_night_action():
-    state = tonight(at_seven_ropes(crew_with(WOUNDED_MUSA)), waivers=1).model_copy(
+    state = at_seven_ropes(crew_with(WOUNDED_MUSA)).model_copy(
         update={"ended": RunEnd(reason="too-few-walk", at=0)}
     )
     assert job_refusal(state, scout("halima"))
-    assert job_refusal(state, tend("musa", "musa"))
+    assert job_refusal(state, tend("musa", "musa", item=state.spares[0]))
     assert refusal_of(lambda: ask(state, CONTENT, "selma"))
     assert refusal_of(lambda: exchange(state, "selma", None))
 

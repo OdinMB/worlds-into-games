@@ -2,7 +2,7 @@
 # overrides and shuffle seeds, never on their wording or expectations. Every token names a kind or
 # an entry on the case's own consequence list, so the fake arbiter can satisfy it.
 - id: dune-pair-answers
-  why: Idris answers the dune's voice with a work-song, but he whistles and arrives Spent.
+  why: Idris answers the dune's voice with a work-song, but he whistles.
   expect:
     - [singing-dune-lulled, none]
     - [none, bad]
@@ -16,7 +16,6 @@
     roster:
       - member: hasna
       - member: idris
-        weary: true
       - member: nadira
       - member: tariq
     beliefs:

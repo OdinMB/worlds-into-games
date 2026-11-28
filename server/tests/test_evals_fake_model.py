@@ -15,7 +15,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel
 
 from narrative_rogue.arbiter.consequences import applied_consequences
-from narrative_rogue.arbiter.encounter import SPENT, Encounter
+from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce
 from narrative_rogue.arbiter.episode import Episode, PieceEffect
 from narrative_rogue.content.models import Severity
@@ -36,8 +36,8 @@ def asking() -> Encounter:
     on its list."""
     encounter = dune_encounter()
     entries = (
-        extra("dune-gift", "good", "camp-job-gained", ask="met"),
-        extra("dune-dry-crossing", "bad", "camp-job-lost", ask="unmet-at-end"),
+        extra("dune-gift", "good", "item-gained", item="salt-cake", ask="met"),
+        extra("dune-dry-crossing", "bad", "wound", card="owes-a-favour", ask="unmet-at-end"),
     )
     core = encounter.challenge.model_copy(
         update={"consequences": (*encounter.challenge.consequences, *entries)}
@@ -146,39 +146,19 @@ async def test_every_kind_a_turn_accepts_is_reached_across_seeds() -> None:
 
 
 async def test_a_turn_with_no_legal_token_left_ends_with_none() -> None:
-    encounter = ENCOUNTERS["broker"]
-    # A gift for the caravan can be picked once only, and nobody forward arrived Spent to rest.
-    once = by_ids(encounter, *[["salt-pan-broker-knot-cut"]] * 3)
-    never = by_ids(encounter, *[["salt-pan-broker-rest-on-the-mat"]] * 3)
+    # A gift for the caravan can be picked once only, and the sand wound cannot fall on Hasna,
+    # who holds its card already.
+    broker = ENCOUNTERS["broker"]
+    once = by_ids(broker, *[["salt-pan-broker-knot-cut"]] * 3)
+    hasna = dune_encounter("hasna")
+    never = by_ids(hasna, *[["singing-dune-sand-swallowed"]] * 3)
     for seed in SEEDS:
-        assert [p.entry for p in kept_picks(await written(encounter, once, seed), encounter)] == [
+        assert [p.entry for p in kept_picks(await written(broker, once, seed), broker)] == [
             "salt-pan-broker-knot-cut", None, None,
         ]
-        assert [p.kind for p in kept_picks(await written(encounter, never, seed), encounter)] == [
+        assert [p.kind for p in kept_picks(await written(hasna, never, seed), hasna)] == [
             NONE, NONE, NONE,
         ]
-
-
-async def test_a_member_rested_in_one_turn_never_fires_spent_in_a_later_one() -> None:
-    encounter = ENCOUNTERS["dune-pair"]
-    assert "idris" in {member.id for member in encounter.forward if member.spent}
-    rested = by_ids(encounter, ["singing-dune-lulled"], ["grave", "bad"], ["grave", "bad"])
-    unrested = by_ids(encounter, ["grave", "bad"], ["grave", "bad"], ["grave", "bad"])
-
-    def spent_fired(episode: Episode, turns: Sequence[int]) -> bool:
-        return any(
-            liability.member == "idris" and liability.source == SPENT
-            for index in turns
-            for liability in episode.judgement.turns[index].fired
-        )
-
-    without_rest = [await written(encounter, unrested, seed) for seed in range(30)]
-    # Without a rest, Spent is among the costs the fake fires for Idris.
-    assert any(spent_fired(episode, (0, 1, 2)) for episode in without_rest)
-    for seed in range(30):
-        episode = await written(encounter, rested, seed)
-        assert kept_picks(episode, encounter)[0].entry == "singing-dune-lulled"
-        assert not spent_fired(episode, (1, 2)), seed
 
 
 async def test_the_ask_is_unmet_until_the_first_good_turn_and_met_from_then_on() -> None:
@@ -204,14 +184,6 @@ async def test_every_forward_member_acts_in_turn_1(name: str) -> None:
         assert {member.id for member in encounter.forward} <= set(first), (seed, first)
 
 
-def rested_before(episode: Episode, encounter: Encounter, member: str, index: int) -> bool:
-    """Whether a rest kept in a turn before turn `index` (from 0) made `member` fresh."""
-    return any(
-        applied.entry.effect == "rest" and applied.target == member and applied.turn <= index
-        for applied in applied_consequences(encounter, episode)
-    )
-
-
 def fires_mostly(fired: Sequence[bool]) -> bool:
     """Whether a touched cost fired most of the times it was touched, and not every time: the
     owner's reading that a touched weakness is likely to show, the arbiter judging whether it
@@ -219,25 +191,8 @@ def fires_mostly(fired: Sequence[bool]) -> bool:
     return len(fired) > 30 and 0.5 < sum(fired) / len(fired) < 0.95
 
 
-@pytest.mark.parametrize("name", ["dune-pair", "dune-trio"])
-async def test_a_spent_member_shows_spent_in_most_turns_they_act_in_until_a_rest(
-    name: str,
-) -> None:
-    encounter = ENCOUNTERS[name]
-    (spent,) = [member.id for member in encounter.forward if member.spent]
-    fired: list[bool] = []
-    for seed in range(30):
-        episode = await written(encounter, OPEN, seed)
-        for index, turn in enumerate(episode.judgement.turns):
-            if spent not in turn.acted or rested_before(episode, encounter, spent, index):
-                continue
-            fired.append(any(f.member == spent and f.source == SPENT for f in turn.fired))
-    # Turn 1 alone gives one acting turn per seed, so the later turns were reached too.
-    assert fires_mostly(fired), fired
-
-
 async def test_a_bad_pick_comes_with_a_cost_of_the_acting_members_most_of_the_time() -> None:
-    encounter = ENCOUNTERS["dune-lone"]  # Tariq, who did not arrive Spent
+    encounter = ENCOUNTERS["dune-lone"]  # Tariq alone
     fired: list[bool] = []
     for seed in range(40):
         episode = await written(encounter, expecting(["bad"], ["bad"], ["bad"]), seed)

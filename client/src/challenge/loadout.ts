@@ -32,7 +32,7 @@ export interface SlotChoice {
   chosen: boolean
   /** Sits in another slot: choosing them here swaps the two. */
   elsewhere: boolean
-  /** What being sent forward tonight means for them (`flagsOf`). */
+  /** Their standing icons for the who-picker: a job tonight, a wound (`flagsOf`). */
   flags: Flag[]
 }
 

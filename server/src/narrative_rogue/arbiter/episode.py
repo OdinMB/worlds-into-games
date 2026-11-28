@@ -104,8 +104,8 @@ class FiredLiability(_Bound):
     member: str = Field(description="The forward member's id.")
     source: str = Field(
         description=(
-            "What fired: the id of one of that member's traits or scars, the id of a wound card "
-            "they hold, or `spent` if they arrived Spent."
+            "What fired: the id of one of that member's traits or scars, or the id of a wound "
+            "card they hold."
         )
     )
     crosses_forbids: bool = Field(
@@ -130,8 +130,8 @@ class TurnJudgement(_Bound):
     )
     fired: tuple[FiredLiability, ...] = Field(
         description=(
-            "Every cost that fires in this turn: a forward member's trait cost, a wound they "
-            "hold, or `spent` for a member who arrived Spent. Empty if none fired."
+            "Every cost that fires in this turn: a forward member's trait cost or a wound they "
+            "hold. Empty if none fired."
         )
     )
     ask: AskValue = Field(

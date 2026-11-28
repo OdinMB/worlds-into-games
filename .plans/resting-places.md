@@ -1,17 +1,13 @@
 ---
 plan-id: resting-places
 title: Resting places replace the night; rites and customs become run progression; Spent and the night's consequence effects retire
-status: approved
+status: in-progress
 created: 2026-11-28
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue
 themes: []
 decisions:
-  - id: ADR-0029
-    title: Spent, rest and the night's four consequence effects retire from content, arbiter and run; four effects remain
-    status: proposed
-    context: With no camp work nothing makes a member weary, and the effects that landed on the night (scout, tend-waived, camp-job-gained, camp-job-lost) lose their home.
-    decision: The closed effect table keeps item-gained, item-lost, wound and lost; the arbiter's Spent state, the rest effect and the stale_spent correction are deleted, and each retired entry is rewritten onto a remaining effect.
+  - ref: .context/decisions/0029-spent-and-the-nights-effects-retire.md
   - id: ADR-0030
     title: Resting places are fixed content rolled onto the road, with a closed table of action kinds the run applies
     status: proposed
@@ -94,6 +90,10 @@ truthful game and reviewed on its own; Phase 3, the pictures, waits for the owne
   camp picture.
 
 ### Phase 1 (ADR-0029)
+
+**Done on 2026-11-28** (recorded as ADR-0029, `.context/decisions/0029-spent-and-the-nights-effects-retire.md`;
+what the build settled beyond this text is in `.plans/2026-11-28_build-followup.md`). Phase 2
+waits for the owner's targeted luna-low check.
 
 **The agent's choices (claude-code, AI):**
 

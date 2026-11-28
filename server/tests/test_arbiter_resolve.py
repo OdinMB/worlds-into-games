@@ -149,21 +149,21 @@ async def test_a_good_episode_yields_a_resolution_with_the_calls_usage_and_cost(
 
 
 async def test_the_consequences_and_who_is_lost_follow_the_clamped_episode() -> None:
-    # A rest on Idris, who arrived Spent; a grave pick on him with no crossing cost, which the
-    # server drops; and a bad consequence on the caravan.
+    # A gift for the caravan; a grave pick on Idris with no crossing cost, which the server
+    # drops; and a bad wound on Tariq.
     raw = make_episode(
         [
-            judged("singing-dune-lulled", "idris"),
+            judged("singing-dune-lulled"),
             judged("singing-dune-whistler-taken", "idris"),
-            judged("singing-dune-day-lost"),
+            judged("singing-dune-day-lost", "tariq"),
         ]
     )
     resolution = await resolve_encounter(PAIR, chat_model=scripted(raw.model_dump_json()))
     assert [correction.kind for correction in resolution.corrections] == ["grave_without_cause"]
     assert resolution.consequences == applied_consequences(PAIR, resolution.episode)
     assert resolution.consequences == (
-        AppliedConsequence(1, CONTENT.consequences["singing-dune-lulled"], "idris"),
-        AppliedConsequence(3, CONTENT.consequences["singing-dune-day-lost"], None),
+        AppliedConsequence(1, CONTENT.consequences["singing-dune-lulled"], None),
+        AppliedConsequence(3, CONTENT.consequences["singing-dune-day-lost"], "tariq"),
     )
     # Taken as the model sent it, the grave pick would have made Idris Lost.
     assert members_lost(PAIR, resolution.raw_episode) == ("idris",)

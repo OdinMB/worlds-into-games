@@ -275,9 +275,9 @@ BROKEN = [
         id="item-gained-without-an-item",
     ),
     pytest.param(
-        in_yaml(BROKER, put("consequences", 1, "item", value="salt-cake")),
+        in_yaml(BROKER, put("consequences", 3, "item", value="salt-cake")),
         BROKER,
-        "consequences[1]",
+        "consequences[3]",
         id="item-on-an-effect-that-takes-none",
     ),
     pytest.param(

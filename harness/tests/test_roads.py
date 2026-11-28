@@ -61,27 +61,24 @@ def test_the_report_and_summary_are_written(tmp_path: Path) -> None:
     assert "arrived" in summary and "Violations: none" in summary
 
 
-def _view(*, face_up: tuple[str, ...] = (), clues: int = 0, jobs: tuple[str, ...] = (),
-          weary: tuple[str, ...] = (), jobs_left: int = 1) -> dict:
+def _view(*, face_up: tuple[str, ...] = (), clues: int = 0, jobs_left: int = 1) -> dict:
     return {
         "next": {"face_up": [{"slot": slot} for slot in face_up],
                  "clues": [{"wording": f"clue {i}", "member": "a"} for i in range(clues)]},
-        "night": {"jobs_left": jobs_left, "jobs": [{"member": member} for member in jobs]},
-        "crew": [{"member": member, "status": "weary" if member in weary else "fresh"}
-                 for member in ("a", "b", "c")],
+        "night": {"jobs_left": jobs_left},
     }
 
 
 def test_a_night_that_keeps_its_promises_shows_no_problem() -> None:
     scout = ("job", {"kind": "scout", "member": "a", "part": "asks"})
-    after = _view(face_up=("asks",), jobs=("a",), weary=("a",), jobs_left=0)
+    after = _view(face_up=("asks",), jobs_left=0)
     assert roads._night_problems(scout, _view(), after) == []
     assert roads._night_problems(("ask", {"member": "b"}), _view(), _view(clues=1)) == []
 
 
 def test_a_scout_that_left_its_part_face_down_is_flagged() -> None:
     scout = ("job", {"kind": "scout", "member": "a", "part": "asks"})
-    after = _view(face_up=("forbids",), jobs=("a",), weary=("a",))
+    after = _view(face_up=("forbids",))
     assert roads._night_problems(scout, _view(), after)
 
 
@@ -89,7 +86,6 @@ def test_an_ask_with_no_new_clue_is_flagged() -> None:
     assert roads._night_problems(("ask", {"member": "b"}), _view(clues=1), _view(clues=1))
 
 
-def test_a_weary_member_without_a_job_and_slots_below_zero_are_flagged() -> None:
+def test_slots_below_zero_are_flagged() -> None:
     exchange = ("exchange", {"member": "b", "item": None})
-    assert roads._night_problems(exchange, _view(), _view(weary=("b",)))
     assert roads._night_problems(exchange, _view(), _view(jobs_left=-1))

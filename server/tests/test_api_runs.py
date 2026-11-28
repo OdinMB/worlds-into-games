@@ -336,7 +336,7 @@ def _walkers(run: dict[str, Any]) -> list[str]:
     return [member["member"] for member in run["crew"] if member["status"] != "lost"]
 
 
-async def test_a_scout_answers_with_its_part_face_up_and_its_worker_weary(api: Api):
+async def test_a_scout_answers_with_its_part_face_up_and_a_slot_taken(api: Api):
     run = await api.start()
     worker = _walkers(run)[0]
     response = await api.night(run["id"], "job", {"kind": "scout", "member": worker,
@@ -346,7 +346,6 @@ async def test_a_scout_answers_with_its_part_face_up_and_its_worker_weary(api: A
     assert [part["slot"] for part in after["next"]["face_up"]] == ["forbids"]
     assert "forbids" not in [part["slot"] for part in after["next"]["face_down"]]
     assert after["night"]["jobs_left"] == run["night"]["jobs_left"] - 1
-    assert {m["member"]: m["status"] for m in after["crew"]}[worker] == "weary"
     assert (await api.client.get(f"/api/runs/{run['id']}")).json() == after
 
 

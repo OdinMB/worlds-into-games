@@ -39,7 +39,7 @@ export interface Wound {
   cost: string
 }
 
-export type Status = 'lost' | 'wounded' | 'weary' | 'fresh'
+export type Status = 'lost' | 'wounded' | 'fresh'
 
 export interface Member {
   member: string
@@ -99,8 +99,7 @@ export interface ThresholdView {
 
 export type JobKind = 'scout' | 'tend'
 
-/** A job worked at the night: a Scout's part, or a Tend's patient and the item it cost (null
- * when a good word waived it). */
+/** A job worked at the night: a Scout's part, or a Tend's patient and the item it cost. */
 export interface Job {
   kind: JobKind
   member: string
@@ -113,7 +112,9 @@ export interface Night {
   settlement: boolean
   slots: number
   jobs_left: number
+  /** Always 0 since no consequence lands on the night (ADR-0029); goes with the night. */
   job_change: number
+  /** Always 0, as `job_change`. */
   waivers_left: number
   asked: string | null
   jobs: Job[]
@@ -181,7 +182,7 @@ export interface SetOutRequest {
 }
 
 /** A job given at the night: a Scout of a face-down part, or a Tend of a patient's wound paid
- * with a spare, or with null while a good word waives it. */
+ * with a spare (null only while a waiver is left, which no consequence grants since ADR-0029). */
 export type JobRequest =
   | { kind: 'scout'; member: string; part: SlotName }
   | { kind: 'tend'; member: string; patient: string; wound: string; item: string | null }

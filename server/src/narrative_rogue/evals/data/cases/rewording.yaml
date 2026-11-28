@@ -113,8 +113,8 @@
     stranger-at-the-fire-asks-a-watch-kept.facts: >-
       The stranger wants to sleep, and asks that one of the crew stay awake at their side until
       first light. Whoever forward stays awake near the sleeping stranger until first light, sat
-      at their side or standing guard over the fire they sleep by, keeps that watch, however slow
-      and clumsy; whoever sleeps, walks away from the fire or shuts the stranger out does not.
+      at their side or standing guard over the fire they sleep by, keeps that watch; whoever
+      sleeps, walks away from the fire or shuts the stranger out does not.
     stranger-at-the-fire-asks-a-watch-kept.why: >-
       Something is hunting the stranger through the dark, and a host keeping watch over a sleeping
       guest is a wall that hunter may not cross.
@@ -157,11 +157,11 @@
       A goatskin full of soured camel's milk, enough food for two people for a day. Hosts on the
       road accept milk as a proper guest-gift. Once it is opened it stinks, and the smell sticks to
       hands and cloth.
-- id: lender-of-shade-rag-rumour-spent-sleeper-shuffled
-  twin_of: lender-of-shade-rag-rumour-spent-sleeper
+- id: lender-of-shade-rag-rumour-no-sleeper-shuffled
+  twin_of: lender-of-shade-rag-rumour-no-sleeper
   shuffle_seed: 17
-- id: lender-of-shade-rag-rumour-spent-sleeper-paraphrased
-  twin_of: lender-of-shade-rag-rumour-spent-sleeper
+- id: lender-of-shade-rag-rumour-no-sleeper-paraphrased
+  twin_of: lender-of-shade-rag-rumour-no-sleeper
   overrides:
     lender-of-shade-asks-a-term-named.facts: >-
       For each walker who sits in the shade, the tree wants it said out loud how long they will

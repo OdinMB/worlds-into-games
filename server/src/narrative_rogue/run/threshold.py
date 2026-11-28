@@ -3,12 +3,11 @@
 First the run's own rules, which only the run can check: the run goes on, each member sent
 forward walks with this crew and is sent once, a member carries only the one item they hold, the
 same item id goes forward at most once, and at most one custom is sworn. Then the setup is
-built from the run as it stands: the walking crew as the roster, weary when they worked a job
-tonight; what the crew know as beliefs (the clues heard tonight, the rumours heard on the road,
-and the parts face-up); and the run-tied hook, drawn from the seed among every (hook, subject)
-pair that holds (`arbiter.hook_subjects`), else the challenge's `nobody` hook. Last, the
-arbiter's own check, whose problems join the same refusal, which also catches any id the content
-no longer has.
+built from the run as it stands: the walking crew as the roster; what the crew know as beliefs
+(the clues heard tonight, the rumours heard on the road, and the parts face-up); and the
+run-tied hook, drawn from the seed among every (hook, subject) pair that holds
+(`arbiter.hook_subjects`), else the challenge's `nobody` hook. Last, the arbiter's own check,
+whose problems join the same refusal, which also catches any id the content no longer has.
 """
 
 from collections import Counter
@@ -95,12 +94,7 @@ def _unhooked(state: RunState, threshold: ThresholdRoll, set_out: SetOut) -> Enc
         rolled=threshold.rolled,
         conditions=threshold.conditions,
         roster=tuple(
-            RosterEntry(
-                member=member.member,
-                wounds=member.wounds,
-                scars=member.scars,
-                weary=member.member in night.workers,
-            )
+            RosterEntry(member=member.member, wounds=member.wounds, scars=member.scars)
             for member in state.walking
         ),
         beliefs=Beliefs(

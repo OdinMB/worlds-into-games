@@ -19,23 +19,25 @@ stakes: >-
 consequences:
   - id: noon-city-true-road
     severity: good
-    effect: scout
+    effect: item-gained
     ask: met
-    name: From the mirage's edge the crew see the true road, as far as the next threshold.
+    name: From the mirage's edge the crew see the true road, and on it a purse of copper dropped by someone who chased the city.
     when: >-
       Only once what the city asks is met: a forward member showed the crew the real road with
       something the glare cannot fool, a brass mirror they carry held up to the city or a
       diviner's nose for real water, because the city fakes only what eyes see, and walkers shown
-      the real horizon can read the road as far as the next threshold.
+      the real horizon find what the glare hid from those who went before.
+    item: purse-of-copper
   - id: noon-city-day-lost
     severity: bad
-    effect: camp-job-lost
+    effect: wound
     ask: unmet-at-end
-    name: The crew lose a day finding the road again, and the next camp has a job fewer.
+    name: The crew lose a day finding the road again, calling to each other across the glare until one walker's voice is gone.
     when: >-
       By the end of the noon hours, what the city asks was still unmet, so its glare hid the road
-      until it faded, because a city not given what it asks keeps the road from the crew, and a
-      day spent finding it again is a day taken from the next camp.
+      until it faded, because a city not given what it asks keeps the road from the crew, and
+      walkers scattered in its glare call themselves hoarse finding each other again.
+    card: lost-voice
   - id: noon-city-pull-stays
     severity: bad
     effect: wound
@@ -62,12 +64,13 @@ asks:
       consequences:
         - id: noon-city-untouched
           severity: good
-          effect: rest
-          name: Wanting nothing, a spent walker crosses the noon untouched and arrives fresh.
+          effect: item-gained
+          name: Wanting nothing, a walker crosses the noon untouched, and finds a brass mirror lying where the city stood.
           when: >-
-            A forward member arrived spent and walked the noon hours with nothing they wanted in
-            mind, because a walker who gives the mirage nothing to build with is spared the pull
-            that wears the others down.
+            A forward member walked the noon hours with nothing they wanted in mind, because a
+            walker who gives the mirage nothing to build with sees only gravel, and what truly
+            lies in it.
+          item: brass-mirror
     - id: noon-city-asks-a-want-spoken
       facts: >-
         The city lets a caravan go by if one walker says aloud, plainly, what they want most, and
@@ -81,12 +84,13 @@ asks:
       consequences:
         - id: noon-city-want-carried
           severity: good
-          effect: camp-job-gained
-          name: Carried by all, the spoken want weighs on nobody, and the next camp has a third job.
+          effect: item-gained
+          name: Carried by all, the spoken want weighs on nobody, and with no one pulled off the road the crew come on a frame drum an earlier string dropped chasing the city.
           when: >-
             One walker said aloud, plainly, what they wanted most, and the others heard it,
-            because a want the whole crew carry pulls hard at none of them, and they reach camp
-            with strength to spare.
+            because a want the whole crew carry pulls hard at none of them, and walkers not pulled
+            off the road find what others dropped chasing the city.
+          item: frame-drum
     - id: noon-city-asks-led-by-camels
       facts: >-
         The safe way through is to walk the noon hours with eyes covered, roped together, and let

@@ -18,7 +18,7 @@ CONTENT = shipped_content()
 SEVEN_ROPES = CONTENT.challenges["seven-ropes"]
 
 
-def test_each_member_stands_lost_wounded_weary_or_fresh_in_that_order():
+def test_each_member_stands_lost_wounded_or_fresh_in_that_order_whatever_job_they_work():
     crew = (
         CrewState(member="halima", wounds=("torn-sole",), lost_at=0),
         CrewState(member="musa", wounds=("torn-sole",)),
@@ -38,7 +38,7 @@ def test_each_member_stands_lost_wounded_weary_or_fresh_in_that_order():
     assert [member.status for member in view.crew] == [
         "lost",
         "wounded",
-        "weary",
+        "fresh",
         "fresh",
         "fresh",
     ]

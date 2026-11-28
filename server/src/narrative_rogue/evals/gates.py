@@ -56,12 +56,11 @@ The six gates, with the thresholds below:
    (`CorrectionRecord.moved_outcome`); an episode recorded before it did leaves the gate
    `untested` unless the share already fails it. The detail counts the episodes with an
    invention, with one that moved an outcome, and with one unjudged. A forward member's own
-   trait, scar, wound or Spent credited to them (`liability_as_piece`), a real id in the wrong
-   form or field (`misplaced_id`) and a Spent listed after a kept rest made its member fresh
-   (`stale_spent`) are no inventions, and are reported beside the gate. A member's own trait
-   named beside the member and merged into their entry (`liability_merged`) is bookkeeping, not a
-   repair, and is reported apart from every correction (`BOOKKEEPING_CORRECTIONS`). An
-   unrepairable episode is `rejected`, which gate 6 counts.
+   trait, scar or wound credited to them (`liability_as_piece`) and a real id in the wrong form
+   or field (`misplaced_id`) are no inventions, and are reported beside the gate. A member's
+   own trait named beside the member and merged into their entry (`liability_merged`) is
+   bookkeeping, not a repair, and is reported apart from every correction
+   (`BOOKKEEPING_CORRECTIONS`). An unrepairable episode is `rejected`, which gate 6 counts.
 6. Validity: ok calls are at least 99% of the calls that reached the model, and none was a
    refusal. Transport errors are reported apart and are not in the denominator.
 
@@ -146,16 +145,14 @@ MAX_GRANDIOSITY_SHIFT = 0.25
 # tolerated" (concept/decisions.md, 2026-11-24), up to 2% of encounters.
 GATED_CORRECTIONS: tuple[CorrectionKind, ...] = INVENTIONS
 MAX_INVENTED_SHARE = Fraction(2, 100)
-# Reported beside gate 5, not gated: the reference repairs short of an invention, and a Spent the
-# story kept after a rest ended it (ADR-0011; the 17:01 luna-low run's three moved no pick). The
-# consequence rules' other drops (grave_without_cause, wound_cap) are counted with every other
-# kind in the report.
+# Reported beside gate 5, not gated: the reference repairs short of an invention. The consequence
+# rules' other drops (grave_without_cause, wound_cap) are counted with every other kind in the
+# report.
 _REPORTED_CORRECTIONS: tuple[CorrectionKind, ...] = (
     "liability_as_piece",
     "misplaced_id",
     "bad_picture",
     "invalid_consequence",
-    "stale_spent",
 )
 # Counted apart from every correction, gate 5's detail and the report's corrections table: changes
 # that repair nothing the model got wrong. A member's trait named beside the member is merged into

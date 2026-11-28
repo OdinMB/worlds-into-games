@@ -36,9 +36,9 @@ from tests.arbiter_support import (
 
 DUNE = dune_encounter()
 
-LULLED = "singing-dune-lulled"  # a rest, on Idris who arrived Spent
+LULLED = "singing-dune-lulled"  # good, a gift for the caravan
 TAKEN = "singing-dune-whistler-taken"  # grave
-DAY_LOST = "singing-dune-day-lost"  # bad, on the caravan
+DAY_LOST = "singing-dune-day-lost"  # bad, a wound
 MAIN = "challenge.singing-dune.main"
 
 
@@ -110,9 +110,9 @@ def repaired_episode() -> EpisodeData:
     actor and a target, an invented item and lights; and picks the consequence rules clamp."""
     data = episode_data(
         [
-            judged(LULLED, "idris", fired=[liability("idris", "spent", crosses_forbids=False)]),
+            judged(LULLED, fired=[liability("idris", "idris-work-song", crosses_forbids=False)]),
             judged(TAKEN, "idris"),  # no crossing: dropped for none
-            judged(DAY_LOST),
+            judged(DAY_LOST, "idris"),
         ]
     )
     data["judgement"]["pieces"].append({"piece": "nadira", "effect": "helps", "reason": "No."})
@@ -177,7 +177,7 @@ def test_reasoning_in_a_chunk_is_not_read_as_the_episode():
         ),
         pytest.param(
             judged(TAKEN, "tariq", fired=[liability("tariq", "spent")]),
-            id="spent-for-a-member-not-spent",
+            id="spent-which-no-member-arrives",
         ),
     ],
 )
@@ -200,7 +200,7 @@ def test_a_judgement_whose_dropped_invention_moved_the_outcome_shows_nothing(
         ),
         pytest.param(
             episode_data([judged(), judged(fired=[liability("nadira", "spent")]), judged()]),
-            id="a-back-row-spent",
+            id="a-back-row-member-with-no-such-source",
         ),
         pytest.param(episode_data(spent=["gourd-of-water"]), id="an-uncarried-spent-item"),
     ],

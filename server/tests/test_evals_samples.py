@@ -22,7 +22,7 @@ from tests.arbiter_support import dune_encounter, dune_setup, episode_data, judg
 from tests.evals_support import BAD, GOOD, GRAVE, NONE, SETUP, Kinds, call, case
 from tests.test_evals_cli import run_dirs, run_on_fixtures
 
-REST, DAY_LOST = "singing-dune-lulled", "singing-dune-day-lost"
+GIFT, DAY_LOST = "singing-dune-lulled", "singing-dune-day-lost"
 SWALLOWED = "singing-dune-sand-swallowed"
 
 
@@ -35,7 +35,7 @@ def text_of(lines: Sequence[str]) -> str:
 
 def test_an_episode_reads_as_the_player_sees_it_with_names_and_no_ids_or_judgement() -> None:
     encounter = dune_encounter()
-    episode = episode_data([judged(REST, "idris"), judged(), judged(DAY_LOST)])
+    episode = episode_data([judged(GIFT), judged(), judged(DAY_LOST, "tariq")])
 
     text = text_of(player_pages(episode, encounter))
 
@@ -48,16 +48,16 @@ def test_an_episode_reads_as_the_player_sees_it_with_names_and_no_ids_or_judgeme
         assert any("Idris" in line and beat in line for line in text.splitlines())
     assert "The dune falls quiet behind them." in text
     assert "It liked my humming." in text
-    # What was gained and lost, in the entries' own words, the gain on whom it fell.
-    rest, day = encounter.consequence(REST), encounter.consequence(DAY_LOST)
-    assert rest is not None and day is not None
-    (gained,) = [line for line in text.splitlines() if rest.name in line]
-    assert "Gained" in gained and "Idris" in gained
+    # What was gained and lost, in the entries' own words, the loss on whom it fell.
+    gift, day = encounter.consequence(GIFT), encounter.consequence(DAY_LOST)
+    assert gift is not None and day is not None
+    (gained,) = [line for line in text.splitlines() if gift.name in line]
+    assert "Gained" in gained
     (lost,) = [line for line in text.splitlines() if day.name in line]
-    assert "Lost" in lost
+    assert "Lost" in lost and "Tariq" in lost
     # No ids, no judgement internals, no kind word.
     for hidden in (
-        "idris", "singing-dune", REST, DAY_LOST, "blue-bead",
+        "idris", "singing-dune", GIFT, DAY_LOST, "blue-bead",
         "A turn.", "It followed from the facts.", "The bead was taken as a fair coin.",
         "It was offered.", "Reveal", "decisive", "grave", "Pictures", "Lights",
     ):

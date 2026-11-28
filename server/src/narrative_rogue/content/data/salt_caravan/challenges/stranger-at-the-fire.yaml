@@ -62,12 +62,13 @@ asks:
       consequences:
         - id: stranger-at-the-fire-truce-road
           severity: good
-          effect: scout
-          name: Bound by the salt, the stranger tells the crew what waits at the next threshold.
+          effect: item-gained
+          name: Bound by the salt, the stranger gives the crew a guest's gift for the road ahead, a brass mirror in a felt pouch.
           when: >-
             A crew member gave the stranger salt from their own hand and the two ate it together
-            at the fire, because salt shared is a three-day truce, and the stranger shares the
-            road ahead with those they made it with.
+            at the fire, because salt shared is a three-day truce, and the stranger shares what
+            they carry for the road ahead with those they made it with.
+          item: brass-mirror
     - id: stranger-at-the-fire-asks-no-questions
       facts: >-
         The stranger wants only a place at the fire, and to be asked nothing at all. The place is
@@ -81,19 +82,19 @@ asks:
       consequences:
         - id: stranger-at-the-fire-courtesy-known
           severity: good
-          effect: tend-waived
-          name: Word of the old courtesy goes ahead, and the next camp asks no item for Tend.
+          effect: item-gained
+          name: Seated and asked nothing, the stranger presses a lump of acacia gum into the host's hand, the old courtesy answered in kind.
           when: >-
             From the turn a forward member invites the stranger to sit, with nobody forward having
             asked them anything, because the stranger came to see whether the old courtesy is
-            still kept, and the welcome itself is the answer they carry to the hosts ahead.
+            still kept, and a guest welcomed in the old way gives the host a guest-gift.
+          item: acacia-gum
     - id: stranger-at-the-fire-asks-a-watch-kept
       facts: >-
         The stranger wants to sleep, and wants one of the crew to sit awake beside them until first
         light. A forward member who stays awake within reach of the sleeping stranger until first
-        light keeps that watch, sitting beside them or standing guard over the fire they sleep at,
-        slow and clumsy or not; one who sleeps, leaves the fire or shuts the stranger out does
-        not.
+        light keeps that watch, sitting beside them or standing guard over the fire they sleep at;
+        one who sleeps, leaves the fire or shuts the stranger out does not.
       why: >-
         Something hunts the stranger in the dark, and a host who watches over a sleeping guest is a
         wall the hunter may not cross.
@@ -103,12 +104,13 @@ asks:
       consequences:
         - id: stranger-at-the-fire-walled-camp
           severity: good
-          effect: rest
-          name: With the watch kept, nothing hunts the camp, and a spent walker rests easy and rises fresh.
+          effect: item-gained
+          name: With the watch kept, nothing hunts the camp, and at first light the stranger leaves their clay lamp burning for the watcher.
           when: >-
-            A forward member kept the watch over the sleeping stranger until first light, and a
-            forward member arrived spent, because a host who watches is a wall the hunter may not
-            cross, and the camp behind that wall rests easy.
+            A forward member kept the watch over the sleeping stranger until first light, because
+            a host who watches is a wall the hunter may not cross, and a guest kept safe repays
+            the watch.
+          item: clay-lamp
 forbids:
   variants:
     - id: stranger-at-the-fire-forbids-asking-names

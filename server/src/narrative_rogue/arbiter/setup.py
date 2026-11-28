@@ -53,13 +53,11 @@ class RolledParts(_Setup):
 
 
 class RosterEntry(_Setup):
-    """A living crew member: unscarred wound card ids, scar trait ids, and whether they worked a
-    camp job last night (weary)."""
+    """A living crew member: unscarred wound card ids and scar trait ids."""
 
     member: Id
     wounds: tuple[Id, ...] = ()
     scars: tuple[Id, ...] = ()
-    weary: bool = False
 
 
 class ForwardPick(_Setup):

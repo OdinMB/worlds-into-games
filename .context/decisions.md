@@ -19,7 +19,7 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0008 · The server checks a crossing against the thing its cost needs and a pick against the recorded ask](decisions/0008-picks-checked-against-what-they-need.md) — superseded by ADR-0013
 - [ADR-0009 · Gates 2 and 3 count calls as one outcome when their losses match and their gains differ by at most one](decisions/0009-steady-within-one-gain.md)
 - [ADR-0010 · A grave entry can need the ask met on its own turn, and a crossing of its line on an unmet turn is invented](decisions/0010-grave-needs-the-ask-met-on-its-turn.md) — superseded by ADR-0013
-- [ADR-0011 · Gate 5 counts a stale Spent apart, lets a fired cost handle another member's item, and repairs a trait as a target](decisions/0011-gate-5-counts-only-inventions.md)
+- [ADR-0011 · Gate 5 counts a stale Spent apart, lets a fired cost handle another member's item, and repairs a trait as a target](decisions/0011-gate-5-counts-only-inventions.md) — superseded by ADR-0029
 - [ADR-0012 · The engine runs every tier on one provider and keeps no backup model on another](decisions/0012-no-backup-model.md)
 - [ADR-0013 · The server keeps only guardrails, each stated to the arbiter; what a cost needs and when a line opens move to the evals](decisions/0013-guardrails-stated-deciders-measured.md)
 - [ADR-0014 · Gate 5 tolerates inventions in at most 2% of ok episodes, none of whose drop changed a gain or loss](decisions/0014-gate-5-tolerates-graceful-inventions.md)
@@ -31,9 +31,10 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0021 · The client receives only what the player may know, projected on the server](decisions/0021-client-sees-only-what-the-player-may-know.md)
 - [ADR-0022 · Two development stand-ins tell encounters without OpenAI spend, a keyless rehearsal and Claude Haiku through the Claude Code CLI; development defaults to the rehearsal and production refuses both](decisions/0022-development-stand-in-arbiters.md) — superseded by ADR-0025
 - [ADR-0018 · Beats stream to the player as each is written, through the same incremental turn repair the whole episode uses, and are held back only when a detail the judgement dropped moved the outcome](decisions/0018-beats-stream-through-the-same-turn-repair.md)
-- [ADR-0023 · Every consequence lands on the run in one place, the aftermath, and the night's four effects open the next night, which the night's rules read instead of the record](decisions/0023-consequences-land-on-the-run-in-one-place.md)
+- [ADR-0023 · Every consequence lands on the run in one place, the aftermath, and the night's four effects open the next night, which the night's rules read instead of the record](decisions/0023-consequences-land-on-the-run-in-one-place.md) — superseded by ADR-0029
 - [ADR-0024 · The book's look is the style kit's prototype stylesheet, ported whole as one global stylesheet over the Tailwind theme tokens, and components carry its class names](decisions/0024-book-css-ported-from-the-prototype.md)
 - [ADR-0025 · The live arbiter is the default everywhere, and a live server without an OpenAI key refuses to start](decisions/0025-live-arbiter-by-default.md)
 - [ADR-0026 · Entries whole on a wide book and Read chips on a narrower one are both drawn and switched by the book's container query](decisions/0026-whole-or-chip-by-container-query.md)
 - [ADR-0027 · The book turns a page per spread, not per hash; choosing a crew member redraws the Crew spread's right page in place](decisions/0027-page-turn-per-spread-not-per-hash.md)
 - [ADR-0028 · A small pictured mark names itself in the cue tag and opens a reading on press; the book has no separate tooltip](decisions/0028-pictured-mark-names-itself-and-opens-a-reading.md)
+- [ADR-0029 · Spent, rest and the night's four consequence effects retire from content, arbiter and run; four effects remain](decisions/0029-spent-and-the-nights-effects-retire.md)

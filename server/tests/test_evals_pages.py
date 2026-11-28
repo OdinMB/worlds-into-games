@@ -19,24 +19,22 @@ def turn_line(lines: list[str], number: int) -> str:
 
 def test_the_reveal_names_each_turns_pick_by_its_entry_and_kind() -> None:
     encounter = dune_encounter()
-    rest = encounter.consequence("singing-dune-lulled")
+    gift = encounter.consequence("singing-dune-lulled")
     day = encounter.consequence("singing-dune-day-lost")
-    assert rest is not None and day is not None
-    episode = episode_data(
-        [judged(rest.id, "idris"), judged(), judged(day.id)]
-    )
+    assert gift is not None and day is not None
+    episode = episode_data([judged(gift.id), judged(), judged(day.id, "idris")])
 
     lines = episode_pages(episode, encounter)
 
     first, second, third = (turn_line(lines, number) for number in (1, 2, 3))
-    assert rest.name in first and rest.severity in first
-    # What a pick falls on is named too, by the encounter's name for it.
-    assert "Idris" in first and "idris" not in first
+    assert gift.name in first and gift.severity in first
     assert day.name in third and day.severity in third
-    assert rest.name not in second and day.name not in second
+    # What a pick falls on is named too, by the encounter's name for it.
+    assert "Idris" in third and "idris" not in third
+    assert gift.name not in second and day.name not in second
     assert "none" in second
     # The reveal never shows an entry's id where it has its name.
-    assert not any(entry.id in line for line in reveal(lines) for entry in (rest, day))
+    assert not any(entry.id in line for line in reveal(lines) for entry in (gift, day))
 
 
 def test_a_pick_the_encounter_does_not_list_keeps_its_id() -> None:

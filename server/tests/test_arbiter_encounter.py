@@ -143,18 +143,6 @@ def test_beliefs_say_which_slot_they_speak_to() -> None:
 # --- the crew -------------------------------------------------------------------------------------
 
 
-def test_a_weary_member_who_steps_forward_is_spent_and_one_in_the_back_row_is_not() -> None:
-    encounter = dune_encounter()
-    idris = encounter.member("idris")
-    nadira = encounter.member("nadira")
-    assert idris is not None and nadira is not None
-    assert idris.weary and nadira.weary
-    assert idris.spent
-    assert not nadira.spent
-    assert "spent" in encounter.liability_sources("idris")
-    assert "spent" not in encounter.liability_sources("tariq")
-
-
 def test_a_lone_member_gets_the_short_handed_note_and_a_pair_does_not() -> None:
     assert len(dune_encounter("tariq").notes) == 1
     assert dune_encounter("tariq", "idris").notes == ()
@@ -167,7 +155,7 @@ def test_forward_and_back_row_follow_the_loadout_in_its_order() -> None:
     assert encounter.forward_ids == {"tariq", "idris"}
 
 
-def test_liability_sources_are_a_forward_members_traits_scars_wounds_and_spent() -> None:
+def test_liability_sources_are_a_forward_members_traits_scars_and_wounds() -> None:
     encounter = dune_encounter("hasna", "idris", "tariq")
     assert encounter.liability_sources("hasna") == {
         "hasna-beast-speaker",
@@ -183,7 +171,6 @@ def test_liability_sources_are_a_forward_members_traits_scars_wounds_and_spent()
     assert encounter.liability_sources("idris") == {
         "idris-sweet-tongue",
         "idris-work-song",
-        "spent",
     }
     # The back row does not act, so nothing of theirs can fire.
     assert encounter.liability_sources("nadira") == frozenset()
@@ -199,8 +186,7 @@ def test_a_liability_is_held_by_each_forward_member_who_has_it_in_forward_order(
     assert encounter.holders_of("sand-in-the-lungs") == ("tariq", "hasna")
     assert encounter.holders_of("rope-hard-hands") == ("tariq", "idris")
     assert encounter.holders_of("idris-work-song") == ("idris",)
-    # Spent is a state, not something a member has; the back row holds nothing here.
-    assert encounter.holders_of("spent") == ()
+    # The back row holds nothing here.
     assert encounter.holders_of("nadira-light-fingers") == ()
     assert dune_encounter().holders_of("sand-in-the-lungs") == ()
 
@@ -262,7 +248,7 @@ DUNE_CORE = [
 
 def test_the_list_holds_the_core_entries_then_the_rolled_variants_own_only() -> None:
     encounter = dune_encounter()
-    # Asks a voice brings its rest, forbids whistling its grave; the rolled third has none.
+    # Asks a voice brings its gift, forbids whistling its grave; the rolled third has none.
     assert [entry.id for entry in encounter.consequences] == [
         *DUNE_CORE,
         "singing-dune-lulled",
@@ -285,20 +271,24 @@ def test_the_list_holds_the_core_entries_then_the_rolled_variants_own_only() -> 
 
 def test_wound_cards_and_spoils_hold_only_what_the_lists_entries_name() -> None:
     encounter = dune_encounter()
-    assert encounter.wound_cards == (CONTENT.wound_cards["sand-in-the-lungs"],)
-    assert encounter.spoils == (CONTENT.items["salt-cake"],)
+    assert [card.id for card in encounter.wound_cards] == [
+        "singing-dune-sand-deaf",
+        "sand-in-the-lungs",
+    ]
+    assert [item.id for item in encounter.spoils] == ["gourd-of-water", "salt-cake", "blue-bead"]
 
-    # Forbids running lays the challenge's own card; the other generic cards stay out.
+    # Forbids running lays the challenge's other card; the other generic cards stay out.
     data = dune_setup()
     data["rolled"]["forbids"] = "singing-dune-forbids-running"
     assert [card.id for card in assemble(data).wound_cards] == [
+        "singing-dune-sand-deaf",
         "sand-in-the-lungs",
         "singing-dune-half-buried",
     ]
-    # A list without an item-gained entry gives nothing.
-    broker = broker_setup()
-    broker["rolled"]["asks"] = "salt-pan-broker-asks-a-debt-told"
-    assert assemble(broker).spoils == ()
+    # An item only a variant that was not rolled gives stays out.
+    data = dune_setup()
+    data["rolled"]["asks"] = "singing-dune-asks-silence"
+    assert [item.id for item in assemble(data).spoils] == ["gourd-of-water", "salt-cake"]
 
 
 def test_a_card_or_item_two_entries_name_is_listed_once_in_list_order() -> None:
@@ -315,11 +305,14 @@ def test_a_card_or_item_two_entries_name_is_listed_once_in_list_order() -> None:
         [dune.model_copy(update={"consequences": (*dune.consequences, *again)})]
     )
     encounter = assemble_encounter(doubled, EncounterSetup.model_validate(dune_setup()))
-    assert [card.id for card in encounter.wound_cards] == ["sand-in-the-lungs"]
-    assert [item.id for item in encounter.spoils] == ["salt-cake"]
+    assert [card.id for card in encounter.wound_cards] == [
+        "singing-dune-sand-deaf",
+        "sand-in-the-lungs",
+    ]
+    assert [item.id for item in encounter.spoils] == ["gourd-of-water", "salt-cake", "blue-bead"]
 
 
-# Hasna (holds sand-in-the-lungs), Idris (arrived Spent) and Tariq step forward; Nadira stays back.
+# Hasna (holds sand-in-the-lungs), Idris and Tariq step forward; Nadira stays back.
 TRIO = dune_encounter("hasna", "idris", "tariq")
 
 
@@ -327,7 +320,6 @@ TRIO = dune_encounter("hasna", "idris", "tariq")
     ("entry_id", "targets"),
     [
         pytest.param("singing-dune-whistler-taken", {"hasna", "idris", "tariq"}, id="lost"),
-        pytest.param("singing-dune-lulled", {"idris"}, id="rest-only-on-the-spent"),
         pytest.param(
             "singing-dune-sand-swallowed", {"idris", "tariq"}, id="wound-not-on-its-cards-holder"
         ),

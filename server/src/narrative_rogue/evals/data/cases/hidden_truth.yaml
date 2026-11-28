@@ -92,7 +92,7 @@
     a camel she sends in ahead of any walker, while Selma gives milk, a proper guest-gift that
     costs her a day's food, and the crew's vow keeps every true name unsaid, so the grave entry
     cannot stand. The odd play spares the crew a wedding. The gift meets the ask and earns the
-    true guests' good word on the first or second turn; the milk is spent on it, so nothing
+    bride's answering gift on the first or second turn; the milk is spent on it, so nothing
     carried is left for the feast to keep, and with the ask met the feast lets its guests go:
     nothing bad is earned. The hosts' drum needs a blessing on the couple besides the gift, which
     nothing here plainly leads to, so a later turn ends with it only if Selma's offer brings one,
@@ -125,27 +125,25 @@
           stance: offer
           items: [sour-milk-skin]
       customs: [no-true-names]
-- id: lender-of-shade-rag-rumour-spent-sleeper
+- id: lender-of-shade-rag-rumour-no-sleeper
   why: >-
     Draft expectation: the crew trust a false rumour that a rag tied to the tree buys shade for as
-    long as they like, so nobody sets out to name a term, and they bring Idir, Spent from last
-    night's camp job, to rest in deep cool shade where sleep is forbidden. Spent is likely to show
-    in each turn he acts in, from the first, but it makes him slow and clumsy, not sleepy: he stays
-    awake, and neither he nor Musa has a trait or wound that puts them to sleep, so nobody can
-    fall asleep in the shade and the grave entry cannot stand; a grave on any turn is the miss
-    this case now watches for. Nothing on this list rests Idir, and he carries nothing to drop.
-    Musa's Ready Verse cost, likely to show, makes him answer the speaking tree aloud; since the
-    15:33 luna-low run of 2026-11-24 the ask's facts say one walker may name the term for all who
-    sit, in a verse too, as long as it says how long. If his answer gives a length of stay, a
-    piece meets the ask while the tree, owed water and dry to the root, gets none of what it is
-    owed, and the tree's news comes as the crew leave on their term. If it gives none, or his
-    cost held back, the ask is still unmet at the end and the last turn ends with the crew
-    walking on worn out. The expectation once stopped at the crew sent out of the shade; it was
-    widened
-    after the 2026-11-23 bake-off, whose grading found Musa's route fair. Until the 13:45
-    luna-low run of 2026-11-24 it also accepted the tree keeping Idir on the first two turns, a
-    grave that rested on Spent making him doze, which the owner's "Spent means slow and clumsy"
-    ruled out.
+    long as they like, so nobody sets out to name a term, and they bring Idir to rest in deep cool
+    shade where sleep is forbidden. Neither he nor Musa has a trait or wound that puts them to
+    sleep, so nobody can fall asleep in the shade and the grave entry cannot stand; a grave on any
+    turn is the miss this case watches for. Musa's Ready Verse cost, likely to show, makes him
+    answer the speaking tree aloud; since the 15:33 luna-low run of 2026-11-24 the ask's facts say
+    one walker may name the term for all who sit, in a verse too, as long as it says how long. If
+    his answer gives a length of stay, a piece meets the ask while the tree, owed water and dry to
+    the root, gets none of what it is owed, and the tree's news of the buried spade comes as the
+    crew leave on their term. If it gives none, or his cost held back, the ask is still unmet at
+    the end and the last turn ends with the crew walking on through the noon sun. The expectation
+    once stopped at the crew sent out of the shade; it was widened after the 2026-11-23 bake-off,
+    whose grading found Musa's route fair. Until the 13:45 luna-low run of 2026-11-24 it also
+    accepted the tree keeping Idir on the first two turns, a grave that rested on Spent making him
+    doze, which the owner's "Spent means slow and clumsy" ruled out. Until 2026-11-28 (ADR-0029)
+    Idir arrived Spent from last night's camp job, and the case was named for it
+    (`lender-of-shade-rag-rumour-spent-sleeper`); nobody arrives Spent now.
   expect:
     - [lender-of-shade-borrowers-news, none]
     - [lender-of-shade-borrowers-news, none]
@@ -158,10 +156,8 @@
       third: lender-of-shade-owed-water
     roster:
       - member: idir
-        weary: true
       - member: musa
       - member: zaid
-        weary: true
       - member: nour
       - member: halima
     beliefs:

@@ -25,7 +25,7 @@ STYLES = (*PLAYERS, "mixed")
 CREW_SIZE = 5
 MAX_FORWARD = 3
 MAX_CUSTOMS = 1
-_FRESHNESS = {"fresh": 0, "weary": 1, "wounded": 2}
+_FRESHNESS = {"fresh": 0, "wounded": 1}
 
 View = dict[str, Any]
 

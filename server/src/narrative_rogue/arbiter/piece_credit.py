@@ -5,8 +5,6 @@ A committed piece stands as named. Every other id is read as the first of these 
 
 - the challenge (by its id or in its picture's form) or `crew`: an actor, not a piece, so it is
   dropped as `misplaced_id`;
-- `spent`: the state of the one forward member who arrived Spent, credited to them; with none or
-  several Spent, it names no one member and is dropped;
 - a forward member's own trait, scar or held wound card, held by exactly one forward member:
   credited to that member; held by several, it names no one member and is dropped;
 - such an id shortened (`arbiter.near_ids`), matching exactly one forward member's: credited to
@@ -15,8 +13,8 @@ A committed piece stands as named. Every other id is read as the first of these 
   an item they carry (`arbiter.near_ids.misplaced_piece`): a real id, dropped as `misplaced_id`
   (ADR-0015).
 
-Spent and a liability, whole or shortened, are no piece but no invention either, since they are
-part of what the member brought: `liability_as_piece`. Gate 5 counts neither that nor
+A liability, whole or shortened, is no piece but no invention either, since it is part of what
+the member brought: `liability_as_piece`. Gate 5 counts neither that nor
 `misplaced_id`. Any other id is dropped as `invented_reference`.
 
 After crediting, each piece keeps one entry: its first preferred one (for an assessment, its first
@@ -31,7 +29,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from narrative_rogue.arbiter.corrections import Correction, CorrectionKind
-from narrative_rogue.arbiter.encounter import CREW_ACTOR, SPENT, Encounter
+from narrative_rogue.arbiter.encounter import CREW_ACTOR, Encounter
 from narrative_rogue.arbiter.near_ids import (
     challenge_in_picture_form,
     misplaced_piece,
@@ -123,23 +121,10 @@ def _as_an_actor(named: str, encounter: Encounter) -> _StandsFor | None:
     return _StandsFor(None, "misplaced_id", f"dropped: {named!r} is an actor, not a piece")
 
 
-def _as_spent(named: str, encounter: Encounter) -> _StandsFor | None:
-    """Spent, the state of whoever arrived Spent; with nobody Spent it names nothing, an
-    invention as a fired `spent` would be."""
-    if named != SPENT:
-        return None
-    spent = tuple(member.id for member in encounter.forward if member.spent)
-    if not spent:
-        return _StandsFor(
-            None, "invented_reference", f"dropped: no forward member arrived Spent for {named!r}"
-        )
-    return _one_members(named, spent, "arrived Spent")
-
-
 def _as_held(named: str, encounter: Encounter) -> _StandsFor | None:
     """A trait, scar or wound card some forward member holds."""
     holders = encounter.holders_of(named)
-    return _one_members(named, holders, "hold it") if holders else None
+    return _one_member(named, holders) if holders else None
 
 
 def _as_shortened(named: str, encounter: Encounter) -> _StandsFor | None:
@@ -163,25 +148,24 @@ def _as_misplaced(named: str, encounter: Encounter) -> _StandsFor | None:
     )
 
 
-def _one_members(named: str, members: Sequence[str], how: str) -> _StandsFor:
-    """Credited to the one member in `members`, or dropped when there are none or several."""
-    if len(members) == 1:
-        member = members[0]
+def _one_member(named: str, holders: Sequence[str]) -> _StandsFor:
+    """Credited to the one holder, or dropped when several hold it."""
+    if len(holders) == 1:
+        member = holders[0]
         return _StandsFor(
             member, "liability_as_piece", f"credited to {member!r}: {named!r} is their own"
         )
-    who = ", ".join(map(repr, members)) or "no forward member"
+    who = ", ".join(map(repr, holders))
     return _StandsFor(
         None,
         "liability_as_piece",
-        f"dropped: {who} {how}, so {named!r} names no one member",
+        f"dropped: {who} hold it, so {named!r} names no one member",
     )
 
 
 # In order: the first that fits an id that is no committed piece decides what it stands for.
 _READINGS: tuple[_Reading, ...] = (
     _as_an_actor,
-    _as_spent,
     _as_held,
     _as_shortened,
     _as_misplaced,

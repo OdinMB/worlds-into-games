@@ -1,6 +1,6 @@
 """Turning the player's Set out into the arbiter's setup for the next threshold: the run's own
-rules, the roster as the run stands and who worked tonight, what the crew know, and the run-tied
-hook chosen by the seed among those who meet one."""
+rules, the roster as the run stands, what the crew know, and the run-tied hook chosen by the seed
+among those who meet one."""
 
 import pytest
 
@@ -12,7 +12,6 @@ from narrative_rogue.run.state import (
     Night,
     RunEnd,
     RunState,
-    ScoutJob,
     SetOut,
 )
 from narrative_rogue.run.threshold import LoadoutRefused, encounter_setup
@@ -119,17 +118,6 @@ def test_the_roster_carries_each_walking_members_wounds_and_scars():
     daoud = next(entry for entry in setup.roster if entry.member == "daoud")
     assert daoud.wounds == ("torn-sole",)
     assert [entry.member for entry in setup.roster] == [member.member for member in crew]
-
-
-def test_the_members_who_worked_a_job_tonight_arrive_weary_and_no_one_else():
-    night = Night(
-        face_up=("asks",),
-        jobs=(ScoutJob(member="daoud", part="asks"),),
-        clues=(HeardClue(member="selma", clue="seven-ropes-clue-worn-lip"),),
-    )
-    state = at_seven_ropes(PLAIN).model_copy(update={"night": night})
-    setup = encounter_setup(state, CONTENT, set_out("halima", "daoud"))
-    assert {entry.member for entry in setup.roster if entry.weary} == {"daoud"}
 
 
 # --- what the crew know --------------------------------------------------------------------------

@@ -95,17 +95,7 @@ def _count(low: int, high: int | None) -> AfterValidator:
 # --- consequences: what a turn of an encounter can end with ------------------------------------
 
 Severity = Literal["good", "bad", "grave"]
-Effect = Literal[
-    "rest",
-    "scout",
-    "item-gained",
-    "tend-waived",
-    "camp-job-gained",
-    "item-lost",
-    "camp-job-lost",
-    "wound",
-    "lost",
-]
+Effect = Literal["item-gained", "item-lost", "wound", "lost"]
 # What an effect falls on: a forward member, a carried item, or the caravan as a whole.
 FallsOn = Literal["member", "item", "caravan"]
 # Where the encounter's ask must stand for an entry to be earned, an authored fact about the entry
@@ -134,18 +124,11 @@ class EffectRule:
 # handling wherever effects are read by name: today `Encounter.targets_for`'s member restrictions,
 # the prompt's `_falls_on` wording, `PickStanding`'s `refusal` and `keep` (arbiter.consequences),
 # `items_gone` (arbiter.inventory) and `apply_resolution` (run/aftermath.py). The last is the
-# run's one place for every effect, the night's included (it opens the next `Night`, which the
-# night's rules read instead of effects), and its exhaustive match fails the type check for a new
-# effect.
+# run's one place for every effect, and its exhaustive match fails the type check for a new effect.
 EFFECTS: Mapping[Effect, EffectRule] = MappingProxyType(
     {
-        "rest": EffectRule(frozenset({"good"}), "member"),
-        "scout": EffectRule(frozenset({"good"}), "caravan"),
         "item-gained": EffectRule(frozenset({"good"}), "caravan", needs="item"),
-        "tend-waived": EffectRule(frozenset({"good"}), "caravan"),
-        "camp-job-gained": EffectRule(frozenset({"good"}), "caravan"),
         "item-lost": EffectRule(frozenset({"bad"}), "item"),
-        "camp-job-lost": EffectRule(frozenset({"bad"}), "caravan"),
         "wound": EffectRule(frozenset({"bad", "grave"}), "member", needs="card"),
         "lost": EffectRule(frozenset({"grave"}), "member"),
     }

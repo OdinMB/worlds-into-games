@@ -20,7 +20,6 @@ from narrative_rogue.arbiter.episode import Episode
 from tests.arbiter_support import (
     CUT,
     DEBT,
-    DOZE,
     LEG_CAUGHT,
     SAND_TAKES,
     SCRAPE,
@@ -40,12 +39,11 @@ CONTENT = fixture_content()
 TAKEN = "singing-dune-whistler-taken"
 # With forbids running rolled instead, the grave entry is a wound with the dune's own card.
 BURIED = "singing-dune-runner-buried"
-DAY_LOST = "singing-dune-day-lost"  # bad, on the caravan
-LULLED = "singing-dune-lulled"  # good, a rest on a member who arrived Spent
+DAY_LOST = "singing-dune-day-lost"  # bad, a wound with the dune's sand-deaf card
+LULLED = "singing-dune-lulled"  # good, an item gained by the caravan
 
 RUNNING = "singing-dune-forbids-running"
-# Idris (arrived Spent; carries the blue bead and the iron needle) and Tariq (carries the salt
-# cake; a scar).
+# Idris (carries the blue bead and the iron needle) and Tariq (carries the salt cake; a scar).
 PAIR = listed_dune("idris", "tariq")
 PAIR_RUNNING = listed_dune("idris", "tariq", forbids=RUNNING)
 # The pair plus Nadira.
@@ -91,7 +89,7 @@ def clamped(
 
 def test_an_episode_within_every_rule_comes_back_unchanged() -> None:
     episode = make_episode(
-        [judged(LULLED, "idris"), judged(CUT, "tariq"), grave(TAKEN, "idris")]
+        [judged(LULLED), judged(CUT, "tariq"), grave(TAKEN, "idris")]
     )
     result, corrections = clamp_consequences(episode, PAIR)
     assert result == episode
@@ -152,8 +150,8 @@ def asking(encounter: Encounter) -> Encounter:
     """The encounter with a good that needs the ask met (`GIFT`) and a bad that is the price of
     the ask still unmet at the end (`DRY`) on its list."""
     entries = (
-        extra(GIFT, "good", "camp-job-gained", ask="met"),
-        extra(DRY, "bad", "camp-job-lost", ask="unmet-at-end"),
+        extra(GIFT, "good", "item-gained", item="salt-cake", ask="met"),
+        extra(DRY, "bad", "wound", card="owes-a-favour", ask="unmet-at-end"),
     )
     core = encounter.challenge.model_copy(
         update={"consequences": (*encounter.challenge.consequences, *entries)}
@@ -176,30 +174,31 @@ ASKING = asking(PAIR)
             id="good-on-a-turn-whose-ask-is-unmet",
         ),
         pytest.param(
-            [judged(), judged(GIFT), judged(LULLED, "idris", ask="met")], True,
+            [judged(), judged(GIFT), judged(LULLED, ask="met")], True,
             id="good-moved-back-from-a-picked-last-turn-whose-ask-is-met",
         ),
         pytest.param(
-            [judged(GIFT), judged(), judged(LULLED, "idris", ask="met")], False,
+            [judged(GIFT), judged(), judged(LULLED, ask="met")], False,
             id="good-on-an-unmet-turn-before-one-left-without-a-pick",
         ),
         pytest.param(
-            [judged(), judged(GIFT), judged(LULLED, "idris")], False,
+            [judged(), judged(GIFT), judged(LULLED)], False,
             id="good-before-a-picked-last-turn-whose-ask-is-unmet",
         ),
         pytest.param(
-            [judged(), judged(DRY), judged()], True, id="price-with-the-ask-unmet-to-the-end"
+            [judged(), judged(DRY, "idris"), judged()], True,
+            id="price-with-the-ask-unmet-to-the-end",
         ),
         pytest.param(
-            [judged(), judged(DRY), judged(ask="met")], False,
+            [judged(), judged(DRY, "idris"), judged(ask="met")], False,
             id="price-with-the-ask-met-at-the-end",
         ),
         pytest.param(
-            [judged(ask="met"), judged(ask="met"), judged(DRY, ask="met")], False,
+            [judged(ask="met"), judged(ask="met"), judged(DRY, "idris", ask="met")], False,
             id="price-on-a-turn-whose-ask-is-met",
         ),
         pytest.param(
-            [judged(), judged(LULLED, "idris"), judged()], True, id="an-entry-that-needs-no-ask"
+            [judged(), judged(LULLED), judged()], True, id="an-entry-that-needs-no-ask"
         ),
     ],
 )
@@ -298,8 +297,10 @@ def test_a_wound_dropped_by_a_cap_does_not_count_toward_lost() -> None:
 
 
 def test_an_entry_picked_again_is_dropped() -> None:
-    result, corrections, _ = clamped(PAIR, judged(DAY_LOST), judged(), judged(DAY_LOST))
-    assert result == [(DAY_LOST, None), (None, None), (None, None)]
+    result, corrections, _ = clamped(
+        PAIR, judged(DAY_LOST, "idris"), judged(), judged(DAY_LOST, "tariq")
+    )
+    assert result == [(DAY_LOST, "idris"), (None, None), (None, None)]
     assert corrections == [("invalid_consequence", at(2))]
 
 
@@ -320,7 +321,7 @@ def test_an_item_already_lost_is_not_lost_again() -> None:
         # Taken by the grave pick in turn 1, so turn 2's wound cannot fall on Tariq.
         pytest.param(
             PAIR,
-            [grave(TAKEN, "tariq"), judged(CUT, "tariq"), judged(LULLED, "idris")],
+            [grave(TAKEN, "tariq"), judged(CUT, "tariq"), judged(LULLED)],
             1,
             id="taken",
         ),
@@ -380,76 +381,6 @@ def test_a_wound_card_one_member_took_may_still_be_laid_on_another() -> None:
     assert corrections == []
 
 
-# --- a rest makes a Spent member fresh at once ----------------------------------------------------
-
-
-def spent_fired(member: str = "idris", *, crosses_forbids: bool = False) -> dict[str, Any]:
-    return liability(member, "spent", crosses_forbids=crosses_forbids)
-
-
-def fired_sources(episode: Episode) -> list[list[tuple[str, str]]]:
-    return [
-        [(liability.member, liability.source) for liability in turn.fired]
-        for turn in episode.judgement.turns
-    ]
-
-
-def test_spent_after_a_rest_on_its_member_is_dropped_but_not_in_the_rests_own_turn() -> None:
-    work_song = liability("idris", "idris-work-song", crosses_forbids=False)
-    _, corrections, episode = clamped(
-        PAIR,
-        judged(LULLED, "idris", fired=[spent_fired()]),
-        judged(fired=[spent_fired(), work_song]),
-        judged(fired=[spent_fired()]),
-    )
-    assert fired_sources(episode) == [
-        [("idris", "spent")],
-        [("idris", "idris-work-song")],
-        [],
-    ]
-    # A Spent the story kept after the rest ended it is a stale one, counted apart from the
-    # inventions: the 17:01 luna-low run's three such drops moved no pick.
-    assert corrections == [
-        ("stale_spent", "judgement.turns[1].fired[0]"),
-        ("stale_spent", "judgement.turns[2].fired[0]"),
-    ]
-
-
-def test_spent_still_fires_after_a_rest_the_server_dropped() -> None:
-    # Idris and Nadira both arrive Spent; the rest is kept for Idris in turn 1, so its second
-    # pick, for Nadira, is dropped and leaves her Spent.
-    _, corrections, episode = clamped(
-        TRIO,
-        judged(LULLED, "idris"),
-        judged(LULLED, "nadira"),
-        judged(fired=[spent_fired("nadira")]),
-    )
-    assert fired_sources(episode)[2] == [("nadira", "spent")]
-    assert corrections == [("invalid_consequence", at(1))]
-
-
-def test_a_second_rest_on_a_member_already_fresh_is_dropped() -> None:
-    result, corrections, _ = clamped(
-        PAIR, judged(LULLED, "idris"), judged(DOZE, "idris"), judged()
-    )
-    assert result == [(LULLED, "idris"), (None, None), (None, None)]
-    assert corrections == [("invalid_consequence", at(1))]
-
-
-def test_spent_after_a_rest_cannot_bring_a_grave_consequence() -> None:
-    result, corrections, _ = clamped(
-        PAIR,
-        judged(LULLED, "idris"),
-        judged(TAKEN, "idris", fired=[spent_fired(crosses_forbids=True)]),
-        judged(),
-    )
-    assert result == [(LULLED, "idris"), (None, None), (None, None)]
-    assert corrections == [
-        ("grave_without_cause", at(1)),
-        ("stale_spent", "judgement.turns[1].fired[0]"),
-    ]
-
-
 # --- who is Lost ----------------------------------------------------------------------------------
 
 
@@ -481,12 +412,12 @@ def test_the_lost_come_in_roster_order() -> None:
 
 def test_the_consequences_that_stand_come_in_turn_order_with_their_targets() -> None:
     _, _, episode = clamped(
-        PAIR, judged(LULLED, "idris"), judged(TAKEN, "tariq"), judged(DAY_LOST)
+        PAIR, judged(LULLED), judged(TAKEN, "tariq"), judged(DAY_LOST, "idris")
     )
     # The grave pick without a cause was dropped, so it is not applied.
     assert applied_consequences(PAIR, episode) == (
-        AppliedConsequence(turn=1, entry=CONTENT.consequences[LULLED], target="idris"),
-        AppliedConsequence(turn=3, entry=CONTENT.consequences[DAY_LOST], target=None),
+        AppliedConsequence(turn=1, entry=CONTENT.consequences[LULLED], target=None),
+        AppliedConsequence(turn=3, entry=CONTENT.consequences[DAY_LOST], target="idris"),
     )
 
 
@@ -511,7 +442,7 @@ def test_a_judgement_is_clamped_alone_as_within_its_episode() -> None:
 
 def test_the_consequences_that_stand_read_from_a_judgement_alone_as_from_its_episode() -> None:
     _, _, episode = clamped(
-        PAIR, judged(LULLED, "idris"), judged(CUT, "tariq"), judged(DAY_LOST)
+        PAIR, judged(LULLED), judged(CUT, "tariq"), judged(DAY_LOST, "idris")
     )
     applied = applied_from_judgement(PAIR, episode.judgement)
     assert len(applied) == 3

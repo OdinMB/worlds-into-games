@@ -210,7 +210,7 @@ comment.
   disabled, and the wounded can be picked only for Tend. The loadout's who-picker fades a member
   already on another card to .55, still choosable (choosing moves them, and the cards swap),
   adds *on another card* to their line, and flags with the standing icons beside the picture who
-  works a job tonight (the lantern: they arrive spent) and who is wounded (a cut-paper bandage). The
+  works a job tonight (the lantern) and who is wounded (a cut-paper bandage). The
   rite and custom pickers show each one's cut-out, as the item pickers do.
 - **Confirming picker.** A step that cannot be undone asks first, in the same picker with a
   title and two options, the safe one first and focused: *Begin a new run* on History's newest
@@ -254,10 +254,11 @@ comment.
   text. Grave: torn soot paper with a red wax seal. Under it, *Gained:* in sage or *Lost:* in
   terracotta, then the story's words. History entries repeat this with a sage diamond for gains
   and a terracotta cross for losses.
-- **Crew state as shapes.** Stepping forward or hovered: a pool of light under the feet. Weary:
-  seated, cropped low behind a cake of salt. Wounded: the figure's own sling and staff, and the
-  bandage icon beside it. On watch: an ochre name tag and the lantern icon beside the figure. Status words are lowercase italic: fresh,
-  weary, wounded, on watch, spent.
+- **Crew state as shapes.** Stepping forward or hovered: a pool of light under the feet. Wounded:
+  the figure's own sling and staff, and the bandage icon beside it. On watch: an ochre name tag
+  and the lantern icon beside the figure. Status words are lowercase italic: fresh, wounded, on
+  watch. (Weary and Spent, a seated figure behind a cake of salt, retired with ADR-0029; the
+  prototypes still draw them.)
 - **The camp road.** A band across the foot of both History pages while the run is on the road,
   at the same height on both, above the foot's tickets (*Earlier*, *Later*, *Begin a new run*),
   shorter on a narrow book: an SVG road with a hand-cut wobble (`#rough` filter), umber edge, far tan behind the
@@ -362,13 +363,14 @@ files; the interface never invents game facts and never shows a grade.
 | *spends a watch job · 1 left tonight* | Cost: 1 AP (1/2 remaining) |
 | *Who else steps forward?* | Select unit |
 | *Selma scouted* | Assigned: Selma |
-| weary · if sent, arrives spent | Fatigue debuff active |
+| wounded · Torn Sole | Wounded (-1 move) |
 | Ask Leave Aloud · We pour the first water | Ritual 2 · Custom slot A |
 | the unseen | djinn, demons, spirits of the sands |
 
 - **Theatrical restraint:** a staged moment, lit from the side, held still; no melodrama.
 - **Handmade:** things are cut, tied, poured, carried; labour you can feel, not slick UI talk.
-- **Crew warmth:** weary crew sit down; we notice and say so plainly, without sentiment.
+- **Crew warmth:** a wounded walker keeps their sling and staff; we notice and say so plainly,
+  without sentiment.
 - No grade words anywhere a player looks (success, triumph, mixed, setback, catastrophe), and
   the book never narrates a death.
 

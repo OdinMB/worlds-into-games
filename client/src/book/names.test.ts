@@ -6,12 +6,10 @@ import {
   campStatus,
   campWords,
   counted,
-  crewStatus,
   flagWords,
   flagsOf,
   forwardStatus,
   ordinal,
-  shapeOf,
 } from './names'
 
 const watch = (who: string): Job => ({
@@ -45,37 +43,21 @@ describe('a member’s standing', () => {
     night: { ...tonight, jobs: [watch('musa'), watch('selma')] },
   })
 
-  it('reads wounded before weary on a member’s own page', () => {
-    expect(crewStatus(run, hurt)).toBe('wounded')
-    expect(crewStatus(run, fresh)).toBe('weary')
-    expect(crewStatus(runView([fresh]), fresh)).toBe('fresh')
-    expect(crewStatus(run, lost)).toBe('lost')
-  })
-
-  it('draws a worker seated, a wounded walker with a sling, the rest standing', () => {
-    expect(shapeOf(run, hurt)).toBe('weary')
-    expect(shapeOf(runView([hurt]), hurt)).toBe('wounded')
-    expect(shapeOf(runView([fresh]), fresh)).toBe('fresh')
-  })
-
-  it('tells the loadout picker what sending someone forward means', () => {
-    expect(forwardStatus(runView([hurt]), hurt)).toBe("wounded · selma's wound")
-    // wounded and on a job tonight: the words say both, as the picker's two icons do
-    expect(forwardStatus(run, hurt)).toBe("wounded · selma's wound · if sent, arrives spent")
-    expect(forwardStatus(run, fresh)).toBe('weary · if sent, arrives spent')
-    expect(forwardStatus(runView([fresh]), fresh)).toBe('fresh')
+  it('tells the loadout picker the wounds someone would carry forward', () => {
+    expect(forwardStatus(hurt)).toBe("wounded · selma's wound")
+    expect(forwardStatus(fresh)).toBe('fresh')
   })
 
   it('tags a member at camp with their job first, then their wound', () => {
-    expect(campStatus(run, fresh)).toEqual(['on watch', 'weary tomorrow'])
+    expect(campStatus(run, fresh)).toEqual(['on watch', null])
     expect(campStatus(runView([hurt]), hurt)).toEqual(['wounded', "selma's wound"])
     expect(campStatus(runView([fresh]), fresh)).toEqual(['fresh', null])
   })
 
   it('names a lineup figure with every word of its tag, and a wound its icon shows that the tag leaves out', () => {
-    expect(campWords(run, hurt)).toEqual(['on watch', 'weary tomorrow', 'wounded'])
+    expect(campWords(run, hurt)).toEqual(['on watch', 'wounded'])
     expect(campWords(runView([hurt]), hurt)).toEqual(['wounded', "selma's wound"])
-    expect(campWords(run, fresh)).toEqual(['on watch', 'weary tomorrow'])
+    expect(campWords(run, fresh)).toEqual(['on watch'])
     expect(campWords(runView([fresh]), fresh)).toEqual(['fresh'])
   })
 
@@ -96,6 +78,6 @@ describe('a member’s standing', () => {
   })
 
   it('has no job to read when the run has no night', () => {
-    expect(crewStatus(runView([fresh], { night: null }), fresh)).toBe('fresh')
+    expect(campStatus(runView([fresh], { night: null }), fresh)).toEqual(['fresh', null])
   })
 })

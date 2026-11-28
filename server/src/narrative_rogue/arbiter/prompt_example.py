@@ -16,10 +16,10 @@ forward member acting in turn 1; the ask met in turn 1 by a committed piece that
 there, with water a forward member carries, and met in every turn after; that water-skin spent on
 the ask, so it leaves the loadout without being a bad consequence; the asks variant's good entry
 picked on the turn the ask is met, on the caravan, its target null, and told in its turn's story
-as the cairn speaks of the road; a decisive piece lit where it acts and shown in close-up; Spent
-as slow and clumsy, never asleep, judged to show in each turn its member acts in, without crossing
-the forbids, while the traits this scene does not touch stay quiet; the bad wound picked on the turn
-the member whose Spent earned it falls against the stones; a turn that ends with none, the crew
+as the cairn gives its guests a gift; a decisive piece lit where it acts and shown in close-up; a
+trait's cost judged to show in the turn the scene touches it, without crossing the forbids, while
+the traits this scene does not touch stay quiet; the bad wound picked on the turn the member whose
+cost earned it lies against the stones; a turn that ends with none, the crew
 acting through a custom, its story telling no entry's outcome; a reveal vignette in turn 3; and a
 false rumour no committed piece can act on (nobody forward carries a stone of their own). Keep it
 true to the prompt's rules: it is the one whole episode the model sees.
@@ -55,12 +55,14 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
                 {
                     "id": "ex-thirsty-cairn-well-fills",
                     "severity": "good",
-                    "effect": "camp-job-gained",
-                    "name": "The dry well fills overnight, and the next camp has water to spare.",
+                    "effect": "item-gained",
+                    "name": "The dry well fills, and the crew carry away a gourd of its sweet "
+                    "water.",
                     "when": (
                         "The crew poured out more water than they drank, because the well "
                         "gives back twice what it is given."
                     ),
+                    "item": "ex-sweet-water-gourd",
                 },
                 {
                     "id": "ex-thirsty-cairn-round-by-the-dunes",
@@ -105,15 +107,16 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
             ),
             "consequences": (
                 {
-                    "id": "ex-thirsty-cairn-road-told",
+                    "id": "ex-thirsty-cairn-guest-gift",
                     "severity": "good",
-                    "effect": "scout",
-                    "name": "The cairn, made a host, tells its guests what waits at the next "
-                    "threshold.",
+                    "effect": "item-gained",
+                    "name": "The cairn, made a host, gives its guests a token left between its "
+                    "stones by an earlier guest.",
                     "when": (
                         "Someone poured at its foot and drank from the same cup, because a host "
-                        "tells its guests of the road."
+                        "gives its guests a gift."
                     ),
+                    "item": "ex-travellers-token",
                 },
             ),
         },
@@ -209,8 +212,6 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
                 },
                 "wounds": (),
                 "scars": (),
-                "weary": False,
-                "spent": False,
                 "stance": {"id": "offer", "name": "Offer", "description": "gives something freely"},
                 "items": (
                     {
@@ -252,8 +253,6 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
                 },
                 "wounds": (),
                 "scars": (),
-                "weary": True,
-                "spent": True,
                 "stance": {
                     "id": "watch",
                     "name": "Watch",
@@ -300,8 +299,6 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
                 },
                 "wounds": (),
                 "scars": (),
-                "weary": False,
-                "spent": False,
             },
         ),
         "rite": None,
@@ -372,7 +369,26 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
                 },
             },
         ),
-        "spoils": (),
+        "spoils": (
+            {
+                "id": "ex-sweet-water-gourd",
+                "name": "Gourd of Sweet Water",
+                "description": "A gourd filled at the cairn's well, cool even at noon.",
+                "picture": {
+                    "id": "item.ex-sweet-water-gourd",
+                    "description": "A round gourd beaded with cold water, its neck tied with cord.",
+                },
+            },
+            {
+                "id": "ex-travellers-token",
+                "name": "Traveller's Token",
+                "description": "A worn bronze token an earlier guest left between the stones.",
+                "picture": {
+                    "id": "item.ex-travellers-token",
+                    "description": "A worn bronze disc pierced for a cord, green at its edges.",
+                },
+            },
+        ),
     }
 )
 
@@ -426,8 +442,8 @@ EXAMPLE_EPISODE = Episode.model_validate(
                 {
                     "piece": "ex-bilal",
                     "effect": "hinders",
-                    "reason": "Spent, slow and clumsy, he tripped and fell against the sweating "
-                    "stones, and took their cold into his bones.",
+                    "reason": "Sure he could mend the upturned cups, he lay against the sweating "
+                    "stones to take them apart, and took their cold into his bones.",
                 },
                 {
                     "piece": "ex-we-pay-our-water",
@@ -439,44 +455,36 @@ EXAMPLE_EPISODE = Episode.model_validate(
             "spent_on_ask": ("ex-water-skin",),
             "turns": (
                 {
-                    "summary": "Bilal, Spent, fumbles his water-skin open and empties it slowly "
-                    "into the copper cup; Yusra drinks from it and pours the rest at the cairn's "
-                    "foot. The cairn takes it as a shared drink and, made a host, tells the crew "
-                    "of the road ahead.",
+                    "summary": "Bilal empties his water-skin into the copper cup; Yusra drinks "
+                    "from it and pours the rest at the cairn's foot. The cairn takes it as a "
+                    "shared drink and, made a host, gives its guests a token from between its "
+                    "stones.",
                     "acted": ("ex-bilal", "ex-water-skin", "ex-yusra", "ex-copper-cup"),
-                    "fired": (
-                        {
-                            "member": "ex-bilal",
-                            "source": "spent",
-                            "crosses_forbids": False,
-                            "reason": "Slow and clumsy, he fumbles the skin's knot and takes a "
-                            "long while to empty it; he moves no stone.",
-                        },
-                    ),
+                    "fired": (),
                     "ask": "met",
-                    "consequence": "ex-thirsty-cairn-road-told",
+                    "consequence": "ex-thirsty-cairn-guest-gift",
                     "target": None,
                     "reason": "Yusra drank from the cup she poured from, so the cairn is a host, "
-                    "and a host tells its guests of the road.",
+                    "and a host gives its guests a gift.",
                 },
                 {
-                    "summary": "The cairn shows the last caravan's unpaid drinks. Bilal, Spent and "
-                    "a step behind the others, trips over the upturned cups and falls against the "
-                    "sweating stones, and their cold settles in his bones.",
+                    "summary": "The cairn shows the last caravan's unpaid drinks. Bilal, sure he "
+                    "can mend the upturned cups at its foot, lies against the sweating stones to "
+                    "take them apart, and their cold settles in his bones.",
                     "acted": ("ex-bilal",),
                     "fired": (
                         {
                             "member": "ex-bilal",
-                            "source": "spent",
+                            "source": "ex-bilal-mender",
                             "crosses_forbids": False,
-                            "reason": "Slow and clumsy, he trips over the cups and falls against "
-                            "the stones; he moves none.",
+                            "reason": "He takes apart the cups he thinks he can fix, lying "
+                            "against the stones to reach them; he moves no stone.",
                         },
                     ),
                     "ask": "met",
                     "consequence": "ex-thirsty-cairn-cold-in-the-bones",
                     "target": "ex-bilal",
-                    "reason": "He fell against the sweating stones, and the cairn drinks the "
+                    "reason": "He lay against the sweating stones, and the cairn drinks the "
                     "warmth of whoever lies on it.",
                 },
                 {
@@ -494,7 +502,7 @@ EXAMPLE_EPISODE = Episode.model_validate(
             ),
             "deciding": (
                 "Yusra drank before she poured, so the cairn took it as a shared drink.",
-                "Bilal, spent and clumsy, fell against the cold stones.",
+                "Bilal lay against the cold stones to take apart cups he thought he could mend.",
                 "The crew's vow paid for their drink, so the old debt passed them by.",
             ),
         },
@@ -510,9 +518,9 @@ EXAMPLE_EPISODE = Episode.model_validate(
                     ),
                     _beat(
                         "ex-bilal",
-                        "empties his skin into the cup, slowly",
-                        "Bilal tips his water-skin over Yusra's copper cup, so slowly that the sun "
-                        "moves, until the last drop is gone.",
+                        "empties his skin into the cup",
+                        "Bilal tips his water-skin over Yusra's copper cup until the last drop is "
+                        "gone.",
                         ("crew.ex-bilal", "item.ex-water-skin"),
                         target="ex-copper-cup",
                         item="ex-water-skin",
@@ -531,9 +539,9 @@ EXAMPLE_EPISODE = Episode.model_validate(
                     ),
                     _beat(
                         "ex-thirsty-cairn",
-                        "speaks of the road",
-                        "The stones drink, and a voice like water over gravel tells its guests "
-                        "what waits at the next threshold.",
+                        "gives a guest-gift",
+                        "The stones drink, and a worn bronze token slides from between them into "
+                        "Yusra's palm.",
                         (_MAIN,),
                         target="crew",
                     ),
@@ -551,9 +559,9 @@ EXAMPLE_EPISODE = Episode.model_validate(
                     ),
                     _beat(
                         "ex-bilal",
-                        "stumbles against the stones",
-                        "A step behind the others, Bilal catches his foot on the upturned cups "
-                        "and falls against the stones, and their cold creeps into his bones.",
+                        "takes apart the cups at the cairn's foot",
+                        "Sure he can mend them, Bilal lies against the stones to prise the "
+                        "upturned cups apart, and their cold creeps into his bones.",
                         ("crew.ex-bilal", "mood.ex-white-noon"),
                         target="ex-thirsty-cairn",
                         lights=("ex-bilal",),
@@ -587,7 +595,7 @@ EXAMPLE_EPISODE = Episode.model_validate(
             "picture": "vignette.ex-thirsty-cairn-old-tally",
             "debrief": (
                 {"member": "ex-yusra", "line": "Half a cup. That is all it ever wanted."},
-                {"member": "ex-bilal", "line": "Those cups were not there a moment ago."},
+                {"member": "ex-bilal", "line": "Every one of those cups wanted mending."},
             ),
         },
     }

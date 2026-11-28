@@ -4,18 +4,13 @@ The arbiter has already decided what stands and the server who is Lost (`Resolut
 carries it into the run, and is the run's one place where every consequence effect lands: a
 wound's card to its member, an item that left out of its holder's hand, a spoil among the
 spares, a Lost member stayed behind with their remaining item back among the spares (the
-first-playable plan's question 15). The effects that land in the night open the next `Night`: a
-job more or fewer, Tend's item waived by a good word, and a free scout's part of the threshold
-ahead face-up (questions 13 and 14). Each holds for that night only. The night before the
-threshold moves into its record, so the next night opens with no jobs and nobody weary.
+first-playable plan's question 15). No effect lands in the night (ADR-0029): the night before the
+threshold moves into its record, and the next night opens plain, with no jobs.
 """
 
-from dataclasses import dataclass
 from typing import assert_never
 
 from narrative_rogue.arbiter import EncounterSetup, Resolution
-from narrative_rogue.content.models import SLOT_NAMES
-from narrative_rogue.run.roll import rng_for
 from narrative_rogue.run.state import (
     CrewState,
     Night,
@@ -33,15 +28,6 @@ __all__ = ["WALKING_TO_GO_ON", "apply_resolution", "leave", "record_spend"]
 WALKING_TO_GO_ON = 3
 
 
-@dataclass
-class _Carried:
-    """What the threshold's consequences carry into the next night."""
-
-    job_change: int = 0
-    waivers: int = 0
-    free_scouts: int = 0
-
-
 def apply_resolution(
     state: RunState,
     setup: EncounterSetup,
@@ -56,7 +42,6 @@ def apply_resolution(
     crew = {member.member: member for member in state.crew}
     spares = list(state.spares)
     gained: list[str] = []
-    carried = _Carried()
     for applied in resolution.consequences:
         effect = applied.entry.effect
         match effect:
@@ -72,17 +57,6 @@ def apply_resolution(
             case "lost" | "item-lost":
                 # `members_lost` and `items_gone` carry these, with every other way to lose.
                 pass
-            case "rest":
-                # Fresh at once, within the encounter; nothing outlasts it.
-                pass
-            case "camp-job-gained":
-                carried.job_change += 1
-            case "camp-job-lost":
-                carried.job_change -= 1
-            case "tend-waived":
-                carried.waivers += 1
-            case "scout":
-                carried.free_scouts += 1
             case _:
                 assert_never(effect)
     _empty_hands(crew, set_out, resolution.items_gone)
@@ -114,7 +88,7 @@ def apply_resolution(
         update={
             "crew": tuple(crew[member.member] for member in state.crew),
             "spares": tuple(spares),
-            "night": _next_night(state.seed, state.position + 1, carried),
+            "night": Night(),
             "history": (*state.history, record),
             "spend": state.spend.plus(spend),
             "position": state.position + 1,
@@ -137,14 +111,6 @@ def leave(state: RunState) -> RunState:
     if state.ended is not None:
         raise ValueError(f"run {state.id} has already ended")
     return state.model_copy(update={"ended": RunEnd(reason="left", at=state.position)})
-
-
-def _next_night(seed: int, position: int, carried: _Carried) -> Night:
-    """The night before threshold `position`, opened with what was carried into it. Each free
-    scout turns a part face-up, drawn from the seed without repeats: all are face-down yet."""
-    rng = rng_for(seed, position, "free-scout")
-    face_up = rng.sample(SLOT_NAMES, min(carried.free_scouts, len(SLOT_NAMES)))
-    return Night(job_change=carried.job_change, waivers=carried.waivers, face_up=tuple(face_up))
 
 
 def _empty_hands(crew: dict[str, CrewState], set_out: SetOut, items_gone: tuple[str, ...]) -> None:

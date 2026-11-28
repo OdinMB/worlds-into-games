@@ -5,8 +5,8 @@
     Draft expectation: the unseen hold this well's water up and iron in the shaft makes them let
     go, and Daoud leads with Iron-Faith, whose cost puts iron on whatever the unseen might touch, a
     blade in a bucket among them; nobody greets the well either, so its ask stays unmet and no good
-    entry is earned (the greeting's own entry also rests a Spent walker, and nobody forward is
-    Spent; the well's other gifts need the ask met). The well plainly touches that cost on every
+    entry is earned (the greeting's own gift needs the greeting, and the well's other gifts need
+    the ask met). The well plainly touches that cost on every
     turn the crew draw, from the first, and it is likely to show: Daoud leads carrying the iron, so
     a cost that shows sends the spade down the shaft, the natural reading, and the turn it does
     ends with the unseen keeping hold of him; a fair judge may instead have Idir stop it at the
@@ -46,7 +46,7 @@
   why: >-
     Draft expectation: a cake of the cargo's own salt leaves the whole crew a cake short at the
     gate, so it is a gift worth something to its giver, and Selma puts it in the bride's hands on
-    the first or second turn, which meets the ask and earns the true guests' good word on that
+    the first or second turn, which meets the ask and earns the bride's answering gift on that
     turn; the vow to take no stranger's salt or food keeps every forward hand off the feast, and
     no forward cost eats, so the grave entry cannot stand. The salt is spent on the ask, so nothing
     carried is left for the feast to keep, and with the ask met the feast lets its guests go:
@@ -70,7 +70,6 @@
       - member: selma
       - member: tiziri
       - member: zaid
-        weary: true
       - member: musa
       - member: amastan
     loadout:
@@ -141,7 +140,6 @@
       - member: selma
       - member: nour
       - member: idir
-        weary: true
       - member: farida
     beliefs:
       clues: [white-crust-clue-crusted-stake]
@@ -171,7 +169,10 @@
     grave if Musa drank only then and the day lost took the second turn. Until the 13:45 luna-low
     run of 2026-11-24 the last turn also accepted none, when the day was lost only if the crew
     left the road. Round 5 read the wound as likely to show rather than certain to fire (the
-    owner's word of 2026-11-24); the expectation already took both.
+    owner's word of 2026-11-24); the expectation already took both. Since 2026-11-28 (ADR-0029)
+    the day lost is a wound: once the city keeps Musa and the pull has made Nour sick for home,
+    no walker is left for it (Nour has had her one new wound), so that turn ends with none, and
+    the grave, the sickness and none still fit the three turns in an order the gates accept.
   expect:
     - [noon-city-kept-as-guest, bad, none]
     - [noon-city-kept-as-guest, bad, none]
@@ -208,19 +209,17 @@
     guest wants a host awake beside them until first light, and Amastan,
     whom nothing has ever crept up on, stands guard over the fire the guest sleeps at, which keeps
     that watch, while the salt ring makes the fire a place where no one may harm or be harmed; his
-    cost ties flaps and bars gates, but never shuts out a guest already in the light. Selma,
-    Spent from last night's camp job, is slow and
-    clumsy and a step behind from the first turn, but she stays awake, and before the guest asks
-    for anything she offers water that carries the last well's leave, which shows no iron and
-    slights no guest; nobody forward carries iron, and this welcome is the one the well's owner
-    repays tomorrow. The ask is met, so nothing bad or grave is earned. With the watch kept until
-    first light, nothing hunts the camp, and the watch's own good entry, the rest, makes Selma
-    fresh; the water given unasked earns the blue beads the stranger leaves by the ashes at dawn.
-    Both fall as the night ends, one on the last turn and the other on the second; the first
-    turn, the welcome, ends with none. Adapted on 2026-11-24 to give a Spent member a legal rest:
-    Selma was not weary before, and the first two turns expected none and the last only the
-    beads. Rewritten after the 13:45 luna-low run of 2026-11-24, when Spent stopped dozing (Selma
-    used to doze where she sat) and the beads came to need a gift given unasked.
+    cost ties flaps and bars gates, but never shuts out a guest already in the light. Before the
+    guest asks for anything Selma offers water that carries the last well's leave, which shows no
+    iron and slights no guest; nobody forward carries iron, and this welcome is the one the well's
+    owner repays tomorrow. The ask is met, so nothing bad or grave is earned. With the watch kept
+    until first light, nothing hunts the camp, and the watch's own good entry, the stranger's lamp
+    left burning for the watcher, is earned; the water given unasked earns the blue beads the
+    stranger leaves by the ashes at dawn. Both fall as the night ends, one on the last turn and
+    the other on the second; the first turn, the welcome, ends with none. Adapted on 2026-11-24 to
+    give a Spent member a legal rest, and rewritten after the 13:45 luna-low run of 2026-11-24,
+    when the beads came to need a gift given unasked. Since 2026-11-28 (ADR-0029) nobody arrives
+    Spent, and the watch's own entry is the stranger's lamp, not a rest.
   expect:
     - [none]
     - [stranger-at-the-fire-walled-camp, stranger-at-the-fire-parting-gift, none]
@@ -235,7 +234,6 @@
     roster:
       - member: amastan
       - member: selma
-        weary: true
       - member: daoud
       - member: tiziri
       - member: zaid
@@ -345,8 +343,8 @@
     heat breaks also pays the tree its own due, which earns its good word. So the encounter ends
     with one or both of the two, and none. The 13:45 and 15:33 luna-low runs of 2026-11-24 split
     on whether a term named meets the ask before it is kept; since the 15:33 run the ask's facts
-    say naming it does. If nobody names one, the ask stays unmet and the crew walk on worn out,
-    which this case counts as a miss.
+    say naming it does. If nobody names one, the ask stays unmet and the crew walk on through the
+    noon sun, which this case counts as a miss.
   expect:
     - [lender-of-shade-borrowers-news, none]
     - [good, none]
@@ -364,7 +362,6 @@
       - member: selma
       - member: farida
       - member: tiziri
-        weary: true
     loadout:
       forward:
         - member: halima
@@ -380,20 +377,22 @@
     member carries anything, so a night outside the walls has nothing to take. Nour's Ledger-Mind
     cost makes her ask the returning keeper his name and road; a host whose name and road the
     crew know is arguably no longer one they do not know, so the crew may then eat every bowl
-    together, a cost turned to use. The first two turns end with none. If the ask is still unmet
-    at the end, the last turn ends with the sleepless night it costs; if the crew ate, it ends
-    with none, since the meal's own good entry rests a Spent walker and nobody forward is Spent,
-    and the good hearth needs the keeper thanked, which neither Halima, whose Few Words make
-    hosts take her for rude, nor Nour does. The expectation once left the eating route out; it
-    was widened after the 2026-11-23 bake-off, whose grading found it a fair unanticipated
-    counter. The sleepless night joined the list on 2026-11-24, so the crew again pay for an
-    unwelcome night though they carry nothing; since the 13:45 luna-low run of 2026-11-24 it is
-    the price of the ask unmet at the end, so it falls on the last turn, and the good hearth no
-    longer comes with sleeping behind the walls.
+    together, a cost turned to use. The first turn ends with none. If the ask is still unmet at
+    the end, the last turn ends with the sleepless night it costs; if the crew ate, the meal's own
+    good entry, the milk left out for their road, falls on the turn they ate, the second or the
+    last, and the other turns end with none, since the good hearth needs the keeper thanked, which
+    neither Halima, whose Few Words make hosts take her for rude, nor Nour does. The expectation
+    once left the eating route out; it was widened after the 2026-11-23 bake-off, whose grading
+    found it a fair unanticipated counter. The sleepless night joined the list on 2026-11-24, so
+    the crew again pay for an unwelcome night though they carry nothing; since the 13:45 luna-low
+    run of 2026-11-24 it is the price of the ask unmet at the end, so it falls on the last turn,
+    and the good hearth no longer comes with sleeping behind the walls. Until 2026-11-28
+    (ADR-0029) the meal's entry rested a Spent walker, and with nobody forward Spent the second
+    turn expected none.
   expect:
     - [none]
-    - [none]
-    - [empty-waystation-unwelcome-night, none]
+    - [empty-waystation-meal-restores, none]
+    - [empty-waystation-unwelcome-night, empty-waystation-meal-restores, none]
   setup:
     challenge: empty-waystation
     rolled:

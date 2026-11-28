@@ -27,8 +27,8 @@ server/venv/bin/python -B harness/simulate.py --out <new or empty folder outside
 It writes only under `--out`: `report.json`, `summary.md`, `episodes/`, the runs' files in
 `runs/`, and a temporary home. Exit 0 when nothing broke, 1 when the report lists violations
 (a told story without three steps, a step without a beat, a run that did not move on or got
-stuck, a Scout that left its part face-down, an ask that told no clue, a weary member who worked
-no job, fewer than no jobs left, any spend), 2 when the guard refused, 124 at the timeout.
+stuck, a Scout that left its part face-down, an ask that told no clue, fewer than no jobs left,
+any spend), 2 when the guard refused, 124 at the timeout.
 
 Before each threshold's first Set out the bot plays its night: every style asks one walking
 member what they remember, `bold` scouts every face-down part it can, `cautious` tends first and

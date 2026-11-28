@@ -17,19 +17,22 @@ stakes: Cross the pan by the short road, or go round by the long one.
 consequences:
   - id: salt-pan-broker-knot-cut
     severity: good
-    effect: tend-waived
-    name: A knot is cut from the broker's tally, and the next camp asks nothing for Tend.
+    effect: item-gained
+    name: A knot is cut from the broker's tally, and a blue bead is tied on in its place for the crew.
     when: The broker was paid as it asked, because a debt settled on the road is spoken of at every well.
+    item: blue-bead
   - id: salt-pan-broker-short-road-shown
     severity: good
-    effect: scout
-    name: The broker points out the short road, and what waits at the end of it.
+    effect: item-gained
+    name: The broker points out the short road, and fills a gourd for the walk.
     when: The crew kept the truce of the mat, because the broker trades news only with guests.
+    item: gourd-of-water
   - id: salt-pan-broker-rest-on-the-mat
     severity: good
-    effect: rest
-    name: A weary walker sleeps an hour on the broker's mat and wakes fresh.
-    when: A walker who arrived spent sat as a guest, because a guest's sleep on the mat is safe.
+    effect: item-gained
+    name: A walker rests an hour on the broker's mat, and is sent off with a cake of salt.
+    when: A walker sat as a guest on the mat, because the broker gives to those who keep its truce.
+    item: salt-cake
   - id: salt-pan-broker-long-road
     severity: bad
     effect: item-lost
@@ -67,9 +70,10 @@ asks:
       consequences:
         - id: salt-pan-broker-debt-heard
           severity: good
-          effect: scout
-          name: The broker repays a told debt with word of the next threshold.
+          effect: item-gained
+          name: The broker repays a told debt with an old pair of brass scales.
           when: A walker told a debt plainly and in full, because a told debt is worth more than salt.
+          item: brass-scales
     - id: salt-pan-broker-asks-a-promised-share
       facts: The broker wants a walker's promise of a share of the salt, to be paid at the city gate.
       why: A promise binds the unseen to its exact words, and it binds the one who made it just as hard.
@@ -128,8 +132,8 @@ third:
       consequences:
         - id: salt-pan-broker-old-debt-called
           severity: bad
-          effect: camp-job-lost
-          name: The last caravan's debt falls due, and a day at the next camp goes to paying it.
+          effect: item-lost
+          name: The last caravan's debt falls due, and the broker takes something a walker carried to pay it.
           when: Nobody took up the last caravan's debt, because a debt left on the road passes on.
     - id: salt-pan-broker-holds-nothing
       facts: The broker holds no knot against this caravan; its tally for you is clean.

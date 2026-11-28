@@ -14,7 +14,7 @@ import { artOf, challengeArt, crewArt, customArt, riteArt, traitArt } from '../a
 import { ArticleWhole, type Entry } from '../book/Article'
 import { Page } from '../book/Book'
 import { GiftBadge, Pick, ReadingChip, SetOut } from '../book/controls'
-import { flagsOf, flagWords, forwardStatus, names, shapeOf, type Names } from '../book/names'
+import { flagsOf, flagWords, forwardStatus, names, type Names } from '../book/names'
 import { Cartouche, Cut, FigBox, Flags, ItemPic, Pic, Placard, Stage } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
 import { reading, type PageArgs } from '../book/spread'
@@ -224,7 +224,7 @@ function FilledCard({
         label={flagged ? `${name}, ${flagged}` : name}
         className="who"
         busy={busy}
-        before={<FigBox src={crewArt[slot.member]} alt="" shape={m ? shapeOf(run, m) : 'fresh'} />}
+        before={<FigBox src={crewArt[slot.member]} alt="" />}
         onOpen={onWho}
       >
         <span className="nm">{name}</span>
@@ -332,7 +332,8 @@ export function ChallengeRight({ data, actions }: PageArgs) {
           label: named.crew(choice.member),
           sub: [
             named.member(choice.member)?.old_trade,
-            m && forwardStatus(run, m),
+            m && forwardStatus(m),
+            choice.flags.includes('job') ? 'works a job tonight' : null,
             choice.elsewhere ? 'on another card' : null,
           ]
             .filter(Boolean)

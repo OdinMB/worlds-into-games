@@ -5,8 +5,8 @@ What it can show: whether the game loop carries a crew from the first threshold 
 where runs end and how, what the crew gain and lose along the road, what the bots did at each
 night and what the night refused, refused Set outs, untold and retold thresholds, and broken
 promises of the telling stream (a step with no beat, a told threshold that does not move the run
-on) and of the night (a Scout that left its part face-down, an ask that told no clue, a weary
-member who worked no job, fewer than no jobs left). What it can't: the rehearsal judge's
+on) and of the night (a Scout that left its part face-down, an ask that told no clue, fewer than
+no jobs left). What it can't: the rehearsal judge's
 outcomes are drawn at random within each encounter's legal picks, so its statistics say nothing
 about balance or about whether outcomes follow from the loadout; under the Haiku judge they say a
 little, and nothing about the real arbiter.
@@ -95,9 +95,6 @@ def _night_problems(request: tuple[str, View], before: View, after: View) -> lis
     night = after["night"]
     if night["jobs_left"] < 0:
         problems.append(f"the night has {night['jobs_left']} jobs left")
-    workers = {job["member"] for job in night["jobs"]}
-    problems += [f"{member['member']} is weary without a job" for member in after["crew"]
-                 if member["status"] == "weary" and member["member"] not in workers]
     return problems
 
 

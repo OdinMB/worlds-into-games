@@ -186,8 +186,11 @@ the player sees only what was gained and lost:
   (`CorrectionRecord.moved_outcome`); a run folder from before 2026-11-24's round 5 lacks it, so
   rescoring one with an invention leaves gate 5 `untested` (ADR-0014).
 - **Corrections:** the summary's table counts the server's real repairs; `liability_merged` (a
-  member's own trait named beside them) is bookkeeping, on a line of its own (ADR-0008); a Spent
-  listed after a kept rest (`stale_spent`) is counted beside gate 5, not gated (ADR-0011).
+  member's own trait named beside them) is bookkeeping, on a line of its own (ADR-0008); the
+  repairs short of an invention (`liability_as_piece`, `misplaced_id`, `bad_picture`,
+  `invalid_consequence`) are counted beside gate 5, not gated. The `stale_spent` kind went with
+  Spent (ADR-0029): a run folder from before 2026-11-28 rescores against the changed content and
+  cases, with a warning, so its scores do not compare with a new run's.
 - **Crossings the evals' tables doubt**, reported and gating nothing: the game takes each crossing
   as the arbiter claims it, and `evals/crossings.py` holds the bake-off's own tables of what a
   cost acts through and of a line only the met ask opens; scoring counts the crossings and graves
