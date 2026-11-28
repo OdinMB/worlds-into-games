@@ -3,6 +3,8 @@ it, the crew the player picked or the seed drew, their items, and the rites and 
 starts knowing; every random choice drawn from the run's seed."""
 
 import shutil
+from itertools import combinations
+from pathlib import Path
 
 import pytest
 import yaml
@@ -16,7 +18,7 @@ from narrative_rogue.arbiter import (
     assemble_encounter,
 )
 from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
-from narrative_rogue.content.models import SLOT_NAMES
+from narrative_rogue.content.models import SLOT_NAMES, RestingPlace, TendEffect
 from narrative_rogue.run.roll import (
     CREW_SIZE,
     MAX_FALSE_RUMOURS,
@@ -29,11 +31,13 @@ from narrative_rogue.run.roll import (
     new_run,
     rng_for,
 )
-from narrative_rogue.run.state import RunState
+from narrative_rogue.run.state import RunState, ThresholdRoll
 from tests.run_support import five, rolled, roster_ids, shipped_content, stance
 
 CONTENT = shipped_content()
 SEEDS = range(60)
+# Enough seeds for every set of resting places a road may draw to come up on the shipped content.
+DRAW_SEEDS = range(300)
 
 
 def _rolled_part(state: RunState) -> dict[str, object]:
@@ -121,6 +125,85 @@ def test_content_with_too_few_resting_places_for_the_road_is_refused(tmp_path):
     places.write_text(yaml.safe_dump(only_one, sort_keys=False), encoding="utf-8")
     with pytest.raises(ValueError, match="resting place"):
         new_run(load_content(setting), seed=1, crew=five())
+
+
+def _tends(place: RestingPlace) -> bool:
+    return any(isinstance(action.effect, TendEffect) for action in place.actions)
+
+
+def _rest_places(road: tuple[ThresholdRoll, ...]) -> list[str]:
+    return [threshold.rest for threshold in road if threshold.rest]
+
+
+def test_a_road_draws_every_set_of_resting_places_holding_a_tend_and_no_other():
+    places = CONTENT.resting_places
+    per_road = len(range(RESTS_EVERY, ROAD_LENGTH, RESTS_EVERY))
+    every_draw = {frozenset(draw) for draw in combinations(places, per_road)}
+    with_a_tend = {draw for draw in every_draw if any(_tends(places[p]) for p in draw)}
+    assert with_a_tend < every_draw, "every draw holds a tend here, so the rule cannot bite"
+    assert {frozenset(_rest_places(rolled(seed).road)) for seed in DRAW_SEEDS} == with_a_tend
+
+
+def test_a_seed_whose_first_draw_holds_a_tend_keeps_its_places():
+    pool = sorted(CONTENT.resting_places)
+    per_road = len(range(RESTS_EVERY, ROAD_LENGTH, RESTS_EVERY))
+    kept = 0
+    for seed in DRAW_SEEDS:
+        first = rng_for(seed, "rests").sample(pool, per_road)
+        if any(_tends(CONTENT.resting_places[place]) for place in first):
+            assert _rest_places(rolled(seed).road) == first
+            kept += 1
+    assert kept
+
+
+def _free_recon_in_place_of(action: dict[str, object]) -> dict[str, object]:
+    return {
+        **action,
+        "id": f"{action['id']}-recon",
+        "cost": 0,
+        "effect": {"kind": "recon", "reveals": "clue", "ahead": 1},
+    }
+
+
+def _setting_tending_only_at(tmp_path: Path, keeper: str | None) -> Path:
+    """A copy of the shipped setting in which only the place `keeper` (None: no place) offers a
+    tend: every other place's tend actions become free recon."""
+    setting = tmp_path / "setting"
+    shutil.copytree(DEFAULT_SETTING_DIR, setting)
+    path = setting / "resting_places.yaml"
+    places = yaml.safe_load(path.read_text(encoding="utf-8"))
+    for place in places:
+        if place["id"] != keeper:
+            place["actions"] = [
+                _free_recon_in_place_of(action) if action["effect"]["kind"] == "tend" else action
+                for action in place["actions"]
+            ]
+    path.write_text(yaml.safe_dump(places, sort_keys=False), encoding="utf-8")
+    return setting
+
+
+def test_where_one_place_alone_tends_every_road_draws_it_beside_each_other_place(tmp_path):
+    keeper = next(place.id for place in CONTENT.resting_places.values() if _tends(place))
+    content = load_content(_setting_tending_only_at(tmp_path, keeper))
+    beside: set[str] = set()
+    for seed in SEEDS:
+        places = _rest_places(new_run(content, seed=seed, crew=five()).road)
+        assert keeper in places
+        beside.update(places)
+    assert beside - {keeper} == set(CONTENT.resting_places) - {keeper}
+
+
+def test_content_where_no_resting_place_tends_is_refused(tmp_path):
+    content = load_content(_setting_tending_only_at(tmp_path, None))
+    with pytest.raises(ValueError, match="tend"):
+        new_run(content, seed=1, crew=five())
+
+
+def test_a_road_too_short_for_a_resting_place_rolls_where_no_place_tends(tmp_path):
+    content = load_content(_setting_tending_only_at(tmp_path, None))
+    road = new_run(content, seed=1, crew=five(), road_length=RESTS_EVERY).road
+    assert len(road) == RESTS_EVERY
+    assert _rest_places(road) == []
 
 
 def test_a_run_starts_knowing_a_few_distinct_rites_and_customs_drawn_from_the_seed():

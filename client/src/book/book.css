@@ -238,8 +238,9 @@ body{
 .watch-act[aria-disabled="true"]:hover{ translate:none; filter:drop-shadow(var(--sh)); }
 .watch-act[aria-disabled="true"] .wa-tok{ filter:url(#cut) grayscale(.8) drop-shadow(var(--sh)); }
 /* client: an action taken this visit: a pale tag pinned over its frame's bottom right corner,
-   unfaded while the frame fades (where a job's worker was pinned) */
-.wa-taken{ position:absolute; z-index:3; right:-.25em; bottom:-.6em; rotate:-2.5deg; filter:drop-shadow(var(--sh)); pointer-events:none; }
+   unfaded while the frame fades (where a job's worker was pinned); it dips at most a hair below
+   the frame, so it covers neither what the action does, written under it, nor the action below */
+.wa-taken{ position:absolute; z-index:3; right:-.25em; bottom:-.1em; rotate:-2.5deg; filter:drop-shadow(var(--sh)); pointer-events:none; }
 .wa-taken > span{ display:block; clip-path:var(--dk-chip); background-color:var(--pale); background-image:var(--fibre), var(--grain); padding:.18em .6em .24em 1em; white-space:nowrap;
   font:400 13px/1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; color:var(--soot); }
 .wa-taken .pin{ left:.25em; top:-.15em; font-size:13px; }

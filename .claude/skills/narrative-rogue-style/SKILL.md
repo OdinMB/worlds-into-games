@@ -271,7 +271,9 @@ comment.
   *all of it known*, *nothing to pay with* (`client/src/rest/words.ts`). Not offered, it is `aria-disabled`
   and opens nothing: frame and lantern fade to .55 and the lantern greys. Once taken, a pale
   *taken* tag on a brass pin sits over the frame's bottom right corner, unfaded while the frame
-  fades. One that opens a picker first says so (`aria-haspopup`).
+  fades, and dips at most a hair below the frame: hung lower, it covers the first line of what the
+  action does and, on a compact book, the top of the action below. One that opens a picker first
+  says so (`aria-haspopup`).
 - **Set out.** The grandest button: a picture of the caravan setting off (`ui/set-out.webp`:
   two laden camels and three walkers turned to the road), the picture itself the button, over a
   small caption on a terracotta ribbon in sand SC, turned −1.5°; bottom right of the

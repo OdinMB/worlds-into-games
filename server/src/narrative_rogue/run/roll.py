@@ -2,7 +2,8 @@
 the resting places on it, the crew and the items they start with, and the rites and customs the
 run starts knowing.
 
-Where resting places stand is decided here alone (`RESTS_EVERY`): each is rolled onto its
+Where resting places stand is decided here alone (`RESTS_EVERY`), and which places stand there:
+distinct ones, at least one of them offering a tend (`_drawn_places`). Each is rolled onto its
 threshold's `ThresholdRoll.rest`, and the rest of the run reads it from there.
 
 The whole road is rolled when the run starts; the run-tied hook waits for Set out
@@ -23,7 +24,7 @@ from uuid import uuid4
 
 from narrative_rogue.arbiter import RolledParts
 from narrative_rogue.content.library import Content
-from narrative_rogue.content.models import Challenge, Condition
+from narrative_rogue.content.models import Challenge, Condition, RestingPlace, TendEffect
 from narrative_rogue.run.state import CrewState, RunState, ThresholdRoll
 
 __all__ = [
@@ -51,7 +52,8 @@ TWO_CONDITIONS_CHANCE = 0.5
 # The chance the crew heard a rumour about a threshold before reaching it.
 RUMOUR_CHANCE = 0.75
 # A resting place stands before every third threshold after the first: after the crew crossed
-# three and six on the 8-road (the owner's decisions, 2026-11-28). Each is a different place.
+# three and six on the 8-road (the owner's decisions, 2026-11-28). Each is a different place, and
+# one at least offers a tend (`_drawn_places`).
 RESTS_EVERY = 3
 # Rites and customs the run starts knowing; the rest are learned at resting places.
 START_RITES = 2
@@ -82,7 +84,8 @@ def new_run(
     """A new run on `content`: the given five crew members (in any order), or, for None, five
     drawn from the seed. Raises `CrewRefused` for a pick that is not five distinct crew members,
     and `ValueError` when the content holds too few challenges, resting places, crew, items,
-    rites or customs for a run."""
+    rites or customs for a run, or, for a road with resting places, no place that offers a
+    tend."""
     members = _picked(content, crew) if crew is not None else _drawn_crew(content, seed)
     items = list(content.items)
     if len(items) < CREW_SIZE + SPARES:
@@ -164,20 +167,37 @@ def _has_rest(position: int) -> bool:
 def _with_rests(
     content: Content, seed: int, road: tuple[ThresholdRoll, ...]
 ) -> tuple[ThresholdRoll, ...]:
-    """The road with a distinct resting place, drawn uniformly, before each threshold that has
-    one."""
+    """The road with a resting place (`_drawn_places`) before each threshold that has one."""
     positions = [index for index in range(len(road)) if _has_rest(index)]
-    pool = sorted(content.resting_places)
-    if len(pool) < len(positions):
-        raise ValueError(
-            f"a road of {len(road)} needs {len(positions)} resting places; the content has "
-            f"{len(pool)}"
-        )
-    places = dict(zip(positions, rng_for(seed, "rests").sample(pool, len(positions)), strict=True))
+    places = dict(zip(positions, _drawn_places(content, seed, len(positions)), strict=True))
     return tuple(
         threshold.model_copy(update={"rest": places[index]}) if index in places else threshold
         for index, threshold in enumerate(road)
     )
+
+
+def _drawn_places(content: Content, seed: int, count: int) -> list[str]:
+    """`count` distinct resting places for a road, at least one of which offers a tend, so no
+    road leaves the crew without a place to treat a wound (the owner's decision, ADR-0032). A
+    draw without one is drawn again on the same stream: every draw that holds one stays equally
+    likely, and a seed whose first draw holds one keeps its places."""
+    if count == 0:
+        return []
+    pool = sorted(content.resting_places)
+    if len(pool) < count:
+        raise ValueError(f"a road needs {count} resting places; the content has {len(pool)}")
+    tending = {place for place in pool if _offers_tend(content.resting_places[place])}
+    if not tending:
+        raise ValueError("a road with resting places needs one that offers a tend; none does")
+    rng = rng_for(seed, "rests")
+    while True:
+        drawn = rng.sample(pool, count)
+        if tending.intersection(drawn):
+            return drawn
+
+
+def _offers_tend(place: RestingPlace) -> bool:
+    return any(isinstance(action.effect, TendEffect) for action in place.actions)
 
 
 def _known_at_start(

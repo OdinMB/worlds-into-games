@@ -28,6 +28,16 @@
       effect:
         kind: trade
         gains: [letter-of-passage, purse-of-copper]
+    # DRAFT, new 2026-11-28: the town's great scale, so cargo salt and the tally cord can be gained.
+    - id: salt-market-great-scale
+      name: Weigh In at the Great Scale
+      description: >-
+        For a spare the weighers weigh every load on the great beam, press the overweight into a
+        stamped cake, and knot the count on a new tally cord.
+      cost: 1
+      effect:
+        kind: trade
+        gains: [cargo-salt-cake, tally-cord]
     - id: salt-market-debt-keepers
       name: Sit with the Debt-Keepers
       description: >-
@@ -160,6 +170,7 @@
       effect:
         kind: trade
         gains: [brass-mirror, blue-beads]
+    # DRAFT, changed 2026-11-28: teaches no stranger's salt in place of no whistling after dark.
     - id: homeward-caravan-drovers-ways
       name: Learn Their Drovers' Ways
       description: >-
@@ -168,7 +179,17 @@
       cost: 1
       effect:
         kind: learn
-        teaches: [none-left-behind, no-true-names, no-whistling-after-dark]
+        teaches: [none-left-behind, no-true-names, no-strangers-salt]
+    # DRAFT, new 2026-11-28: a second place teaching the count and the debts.
+    - id: homeward-caravan-reckoning
+      name: Sit In at Their Reckoning
+      description: >-
+        Give their master a gift and sit in as the shares are counted for home: learn one of the
+        ways they keep it honest.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [count-the-shares, debts-said-plain]
 - id: herders-camp
   name: The Herders' Tents
   description: >-
@@ -189,14 +210,16 @@
       effect:
         kind: trade
         gains: [sour-milk-skin]
-    - id: herders-camp-rope-and-bell
-      name: Trade for Rope and a Bell
+    # DRAFT, changed 2026-11-28: a drum in place of the palm rope, which the Garden still trades.
+    - id: herders-camp-bell-and-drum
+      name: Trade for a Bell and a Drum
       description: >-
-        The herders take a spare for a coil of palm rope and a copper bell off their lead camel.
+        The herders take a spare for a copper bell off their lead camel and the drum they call the
+        herds home with.
       cost: 1
       effect:
         kind: trade
-        gains: [palm-rope, copper-camel-bell]
+        gains: [copper-camel-bell, frame-drum]
     - id: herders-camp-butter-and-ash
       name: Let the Old Herder Salve It
       description: >-
@@ -256,15 +279,16 @@
         kind: recon
         reveals: part
         ahead: 2
+    # DRAFT, changed 2026-11-28: the last string also left a lute.
     - id: ruined-waystation-cache-stone
       name: Open the Cache Stone
       description: >-
-        Leave a spare under the cache stone, as the custom is, and take the lamp and oil the last
-        string left.
+        Leave a spare under the cache stone, as the custom is, and take the lamp, its oil and the
+        lute the last string left.
       cost: 1
       effect:
         kind: trade
-        gains: [clay-lamp]
+        gains: [clay-lamp, three-string-lute]
     - id: ruined-waystation-choked-well
       name: Dig Out the Choked Well
       description: >-
@@ -282,6 +306,16 @@
       effect:
         kind: learn
         teaches: [no-true-names, none-left-behind, bury-a-loaf]
+    # DRAFT, new 2026-11-28: a second place teaching the salt ring, the silent hour and the smoke.
+    - id: ruined-waystation-cold-hearth
+      name: Sleep by the Cold Hearth
+      description: >-
+        Leave a gift on the cold hearth and learn one of the rites strings keep to sleep safe in a
+        ruin.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [salt-ring, silent-hour, smoke-the-robes]
 - id: kept-well
   name: The Well Kept for the Unseen
   description: >-
