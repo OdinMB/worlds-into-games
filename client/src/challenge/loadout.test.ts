@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Job, Member } from '../api/types'
-import { member, runView, tonight } from '../testing/fixtures'
+import type { Catalogue, Member, Piece } from '../api/types'
+import { member, runView } from '../testing/fixtures'
 import {
   canCarry,
   canSetOut,
+  customChoices,
   emptyLoadout,
   itemChoices,
   reconcile,
+  riteChoices,
   setCustom,
   setRite,
   setSlot,
@@ -95,14 +97,34 @@ describe('the custom', () => {
   })
 })
 
-describe('the who-picker', () => {
-  const work = (who: string): Job => ({
-    kind: 'scout',
-    member: who,
-    part: 'asks',
-    patient: null,
-    item: null,
+describe('the rite and the custom offered', () => {
+  const piece = (id: string): Piece => ({ id, name: id, description: '', picture: null })
+  const catalogue: Catalogue = {
+    crew: [],
+    items: [],
+    stances: [],
+    rites: ['salt-ring', 'bury-a-loaf', 'silent-hour'].map(piece),
+    customs: ['no-true-names', 'debts-said-plain', 'none-left-behind'].map(piece),
+  }
+  const ids = (pieces: Piece[]) => pieces.map((p) => p.id)
+
+  it('offers only the rites and customs the crew know, in the catalogue’s order', () => {
+    const view = runView(crew, {
+      rites: ['silent-hour', 'salt-ring'],
+      customs: ['none-left-behind', 'no-true-names'],
+    })
+    expect(ids(riteChoices(view, catalogue))).toEqual(['salt-ring', 'silent-hour'])
+    expect(ids(customChoices(view, catalogue))).toEqual(['no-true-names', 'none-left-behind'])
   })
+
+  it('offers none of a kind the crew know nothing of', () => {
+    const view = runView(crew, { rites: [], customs: ['debts-said-plain'] })
+    expect(riteChoices(view, catalogue)).toEqual([])
+    expect(ids(customChoices(view, catalogue))).toEqual(['debts-said-plain'])
+  })
+})
+
+describe('the who-picker', () => {
   const team: Member[] = [
     member('halima', 'hem-needle'),
     member('musa', 'hem-needle', 'wounded'),
@@ -110,7 +132,7 @@ describe('the who-picker', () => {
     member('selma', null),
     member('nour', 'tally-cord', 'lost'),
   ]
-  const view = runView(team, { night: { ...tonight, jobs: [work('halima'), work('daoud')] } })
+  const view = runView(team)
 
   it('offers each walking member, marking who sits on another card and who on this one, then no one', () => {
     const form = slots('halima', 'musa')
@@ -124,12 +146,12 @@ describe('the who-picker', () => {
     expect(slotChoices(view, form, 2).find((choice) => choice.member === null)?.chosen).toBe(true)
   })
 
-  it('flags each member for a job tonight and a wound, and no one for nothing', () => {
+  it('flags each wounded member, and no one else', () => {
     const flags = slotChoices(view, emptyLoadout, 0).map((choice) => [choice.member, choice.flags])
     expect(flags).toEqual([
-      ['halima', ['job']],
+      ['halima', []],
       ['musa', ['wounded']],
-      ['daoud', ['job', 'wounded']],
+      ['daoud', ['wounded']],
       ['selma', []],
       [null, []],
     ])

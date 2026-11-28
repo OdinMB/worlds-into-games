@@ -38,3 +38,5 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0027 · The book turns a page per spread, not per hash; choosing a crew member redraws the Crew spread's right page in place](decisions/0027-page-turn-per-spread-not-per-hash.md)
 - [ADR-0028 · A small pictured mark names itself in the cue tag and opens a reading on press; the book has no separate tooltip](decisions/0028-pictured-mark-names-itself-and-opens-a-reading.md)
 - [ADR-0029 · Spent, rest and the night's four consequence effects retire from content, arbiter and run; four effects remain](decisions/0029-spent-and-the-nights-effects-retire.md)
+- [ADR-0030 · Resting places are fixed content rolled onto the road, with a closed table of action kinds the run applies](decisions/0030-resting-places-rolled-onto-the-road.md)
+- [ADR-0031 · What the crew know of the road ahead is kept once on the run by threshold and shown for each threshold recon reached](decisions/0031-road-ahead-known-once-on-the-run.md)

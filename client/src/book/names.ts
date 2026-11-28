@@ -1,8 +1,7 @@
-// The catalogue's names for the ids a run carries, and the words the book uses for a member's
-// standing. Pieces travel by id; the catalogue names them.
+// The catalogue's names for the ids a run carries, the book's ways of counting and listing them,
+// and the words it uses for a member's standing. Pieces travel by id; the catalogue names them.
 
-import type { Catalogue, CrewMember, Member, RunView } from '../api/types'
-import { onJob } from '../camp/night'
+import type { Catalogue, CrewMember, Member } from '../api/types'
 
 export interface Names {
   crew: (id: string) => string
@@ -66,51 +65,40 @@ export function ordinal(n: number): string {
   return ORDINALS[n - 1] ?? `${n}th`
 }
 
+const CARDINALS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
+
+/** The book's word for how many, from 1: One, Two, ...; in figures past ten. */
+export function cardinal(n: number): string {
+  return CARDINALS[n - 1] ?? `${n}`
+}
+
 /** How many of a thing, in figures as the book counts ("1 clue", "3 parts"), or null for none. */
 export function counted(n: number, one: string, many: string): string | null {
   if (n === 0) return null
   return `${n} ${n === 1 ? one : many}`
 }
 
-/** A member's standing in a loadout picker: the wounds they would carry forward, else fresh. A
- * job tonight costs nothing at the threshold (ADR-0029); the picker's icons, `flagsOf`, still
- * show it. */
+/** Names in a sentence: "A", "A and B", "A, B and C". */
+export function listed(words: string[]): string {
+  if (words.length <= 1) return words.join('')
+  return `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`
+}
+
+/** A member's standing in a loadout picker: the wounds they would carry forward, else fresh. */
 export function forwardStatus(member: Member): string {
   if (member.wounds.length === 0) return 'fresh'
   return `wounded · ${member.wounds.map((w) => w.name).join(', ')}`
 }
 
 /** A standing icon beside a member (on a loadout card, in the Crew lineup and header, in the
- * who-picker): works a job tonight, or carries a wound. */
-export type Flag = 'job' | 'wounded'
+ * who-picker): a wound carried. */
+export type Flag = 'wounded'
 
-export function flagsOf(run: RunView, member: Member): Flag[] {
-  const flags: Flag[] = []
-  if (onJob(run, member.member)) flags.push('job')
-  if (member.wounds.length > 0) flags.push('wounded')
-  return flags
+export function flagsOf(member: Member): Flag[] {
+  return member.wounds.length > 0 ? ['wounded'] : []
 }
 
-/** A member's flags in words, for whoever cannot see the icons: the wound first, null for none. */
+/** A member's flags in words, for whoever cannot see the icons; null for none. */
 export function flagWords(flags: Flag[]): string | null {
-  const said: string[] = []
-  if (flags.includes('wounded')) said.push('wounded')
-  if (flags.includes('job')) said.push('works a job tonight')
-  return said.length > 0 ? said.join(' and ') : null
-}
-
-/** A member's tag in the Crew spread's lineup and in the watch picker: their standing, and a second
- * line where there is one. */
-export function campStatus(run: RunView, member: Member): [string, string | null] {
-  if (onJob(run, member.member)) return ['on watch', null]
-  if (member.wounds.length > 0) return ['wounded', member.wounds[0].name]
-  return ['fresh', null]
-}
-
-/** The words a lineup figure is named by: every word of its tag, then the wound its icon shows
- * where the tag, which leads with a job, leaves it out. */
-export function campWords(run: RunView, member: Member): string[] {
-  const [first, second] = campStatus(run, member)
-  const said = second === null ? [first] : [first, second]
-  return member.wounds.length > 0 && first !== 'wounded' ? [...said, 'wounded'] : said
+  return flags.includes('wounded') ? 'wounded' : null
 }

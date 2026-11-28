@@ -1,8 +1,8 @@
 // What the player presses, each looking its part (the style kit's "Components"): the pinned
 // chip for anything they can change or read in full (and two bare-icon picks: the Exchange
 // arrows, and a gift's picture on a loadout card, whose cue tag names the gift), the adorned
-// watch-job action, Set out, and the plain ticket for ordinary moves. A control that waits on the
-// server is aria-disabled and opens nothing.
+// action of a resting place, Set out, and the plain ticket for ordinary moves. A control that
+// waits on the server is aria-disabled and opens nothing.
 
 import type { CSSProperties, MouseEvent, ReactNode } from 'react'
 
@@ -154,45 +154,30 @@ export function ReadingChip({
   )
 }
 
-export interface Worker {
-  name: string
-  picture: string | undefined
-}
-
-interface WatchActionProps {
+interface RestActionButtonProps {
   title: string
-  /** What it spends: "spends a watch job · 1 left tonight". */
+  /** What it costs, and why it is not offered where it is not: "a spare · nobody wounded". */
   cost: string
-  /** Who works the job tonight, pinned to its right end. */
-  workers: Worker[]
-  /** How a worker is named on their chip: "Selma", or "Selma scouted". */
-  label?: (name: string) => string
-  /** No job can be given here (none left, no one free, the night over, a threshold told). */
+  /** Taken this visit: a pale tag pinned to its right end says so (its fade is `disabled`'s). */
+  taken: boolean
+  /** Not offered (taken, none left, nothing to pay with, ...): aria-disabled, opening nothing. */
   disabled: boolean
+  /** Pressing it opens a picker first (what pays for it, whose wound, what to learn). */
+  asks: boolean
   busy?: boolean
   onClick: (anchor: HTMLElement) => void
 }
 
-/** An action that spends a watch job: a double frame with stitched border, lozenges and the
- * lantern hanging at its left, and whoever works it pinned at its right. */
-export function WatchAction({
-  title,
-  cost,
-  workers,
-  label = (name) => name,
-  disabled,
-  busy,
-  onClick,
-}: WatchActionProps) {
-  const names = workers.map((worker) => label(worker.name))
+/** An action at a resting place, adorned: a double frame with stitched border, lozenges and the
+ * lantern hanging at its left, its name and its cost; once taken, a pinned tag at its right end. */
+export function RestActionButton({ title, cost, taken, disabled, asks, busy, onClick }: RestActionButtonProps) {
   return (
     <button
       type="button"
-      className={`watch-act ${workers.length ? 'has-wk' : ''}`}
-      style={{ '--wkn': workers.length || 1 }}
+      className="watch-act"
       aria-disabled={disabled || busy || undefined}
-      aria-haspopup={disabled ? undefined : 'dialog'}
-      aria-label={`${title}, ${cost}${names.length ? ` · ${names.join(', ')}` : ''}`}
+      aria-haspopup={disabled || !asks ? undefined : 'dialog'}
+      aria-label={`${title}, ${cost}${taken ? ', taken' : ''}`}
       onClick={(event) => {
         if (!disabled && !busy) onClick(event.currentTarget)
       }}
@@ -206,19 +191,10 @@ export function WatchAction({
         </span>
       </span>
       <Cut src={uiArt.lantern} className="wa-tok" />
-      {workers.length > 0 && (
-        <span className="wks" aria-hidden="true">
-          {workers.map((worker, i) => (
-            <span key={worker.name} className="wk">
-              <span className="wk-cam">
-                <span>{worker.picture && <img src={worker.picture} alt="" />}</span>
-              </span>
-              <i className="pin" />
-              <span className="wk-tag">
-                <span>{names[i]}</span>
-              </span>
-            </span>
-          ))}
+      {taken && (
+        <span className="wa-taken" aria-hidden="true">
+          <i className="pin" />
+          <span>taken</span>
         </span>
       )}
     </button>

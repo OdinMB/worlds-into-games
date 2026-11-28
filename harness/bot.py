@@ -1,15 +1,20 @@
 """The bot that plays: it sees only what the player sees (the catalogue and the run view the API
-sends) and fills the starting pick, each night and each Set out from it, in one of a few styles.
+sends) and fills the starting pick, what it does before each threshold, and each Set out, in one
+of a few styles.
 
-- random: anything the rules allow, drawn evenly; at the night, each job and exchange by chance.
-- bold: as many forward as may go, each with their item, a rite and one custom; at the night it
-  scouts every face-down part it can, tends a wound if a slot is left, and fills empty hands.
-- cautious: the freshest member alone with their item, no rite, no customs; at the night it
-  tends first and keeps that freshest member off every job.
+- random: anything the rules allow, drawn evenly; at a resting place, any offered actions, how
+  many drawn; exchanges by chance.
+- bold: as many forward as may go, each with their item, a rite and one custom; at a resting
+  place it takes recon, then learns, then trades; it fills empty hands with the spares left.
+- cautious: the freshest member alone with their item, no rite, no customs; at a resting place
+  it tends, then takes recon, and nothing else.
 - mixed: each run plays one of the three, drawn by the run's seed.
 
-Every style asks one walking member what they remember while a part is face-down. A night's
-requests are planned at its start, each legal given the ones before it; an empty night is legal.
+At an open resting place each style takes up to the actions the visit has left, paying with the
+first spare where an action costs one and passing it over once no spare is left; a tend of one
+names a wounded walker and their wound, a learn a rite or custom the crew do not know. Every
+style swears only rites and customs the run says the crew know. The requests before a threshold
+are planned at once, each legal given the ones before it; none at all is legal.
 
 The game's own rules are the authority: a request or Set out it refuses is recorded by the
 simulator, and after a refused Set out the bot tries `fallback`, the plainest legal one.
@@ -26,6 +31,8 @@ CREW_SIZE = 5
 MAX_FORWARD = 3
 MAX_CUSTOMS = 1
 _FRESHNESS = {"fresh": 0, "wounded": 1}
+# The kinds of resting-place action each deliberate style takes, in the order it takes them.
+_KINDS_IN_ORDER = {"cautious": ("tend", "recon"), "bold": ("recon", "learn", "trade")}
 
 View = dict[str, Any]
 
@@ -54,8 +61,8 @@ def _forward(member: View, stance: str, carry: bool) -> View:
 def set_out(player: str, run: View, catalogue: View, rng: random.Random) -> View:
     walking = _walking(run)
     stances = _ids(catalogue["stances"])
-    rites = _ids(catalogue["rites"])
-    customs = _ids(catalogue["customs"])
+    rites = list(run["rites"])
+    customs = list(run["customs"])
     if player == "bold":
         chosen = rng.sample(walking, min(MAX_FORWARD, len(walking)))
         return {
@@ -84,55 +91,62 @@ def fallback(run: View, catalogue: View) -> View:
             "customs": []}
 
 
+# A request before Set out: the route under the run (`rest/action` or `exchange`) and its body.
 Request = tuple[str, View]
 
 
-class _Night:
-    """The night as the bot's planned requests leave it, so each next one is legal: slots left,
-    who is on a job, the parts face-down, the spares, the good words and who holds what."""
+class _Plan:
+    """The run as the bot's planned requests leave it, so each next one is legal: the actions
+    the resting place still offers and how many the visit has left, the spares, the wounds
+    walkers hold, the rites and customs known, and who holds what."""
 
     def __init__(self, run: View) -> None:
-        night = run["night"]
+        rest = run.get("rest")
+        is_open = rest is not None and not rest["closed"]
+        self.offered = [a for a in rest["actions"] if not a["taken"]] if is_open else []
+        self.left = rest["actions_left"] if is_open else 0
         self.walking = [m["member"] for m in _walking(run)]
         self.wounds = {m["member"]: [w["id"] for w in m["wounds"]] for m in _walking(run)
                        if m["wounds"]}
         self.held = {m["member"]: m["item"] for m in _walking(run)}
-        self.slots = night["jobs_left"]
-        self.waivers = night["waivers_left"]
-        self.face_down = [part["slot"] for part in run["next"]["face_down"]]
         self.spares = list(run["spares"])
-        self.busy: set[str] = set()
+        self.known = set(run["rites"]) | set(run["customs"])
 
-    def free(self, *, whole: bool, keep: str | None = None) -> list[str]:
-        """Walking members on no job (only the unwounded for `whole`), never `keep`."""
-        return [m for m in self.walking if m not in self.busy and m != keep
-                and not (whole and m in self.wounds)]
-
-    def scout(self, member: str, part: str) -> Request:
-        self.slots -= 1
-        self.busy.add(member)
-        self.face_down.remove(part)
-        return "job", {"kind": "scout", "member": member, "part": part}
-
-    def tend(self, patient: str, *, keep: str | None = None,
-             rng: random.Random | None = None) -> Request | None:
-        """Tend the patient's first wound, by themselves if free, else by a whole member, paid
-        with a good word or the first spare; None when no slot, worker or payment allows."""
-        workers = [patient] if patient in self.free(whole=False, keep=keep) else \
-            self.free(whole=True, keep=keep)
-        if self.slots <= 0 or not workers or not (self.waivers or self.spares):
+    def take(self, action: View, rng: random.Random | None = None) -> Request | None:
+        """Take `action` if the visit allows it now, its picks drawn by `rng` or else the first
+        that fit; None when no action is left, no spare pays for it, nobody is wounded for a
+        tend, or the crew know everything a learn teaches."""
+        effect = action["effect"]
+        if self.left <= 0 or (action["cost"] and not self.spares):
             return None
-        worker = rng.choice(workers) if rng else workers[0]
-        item = None
-        if self.waivers:
-            self.waivers -= 1
-        else:
-            item = self.spares.pop(0)
-        self.slots -= 1
-        self.busy.add(worker)
-        wound = self.wounds.pop(patient)[0]
-        return "job", {"kind": "tend", "member": worker, "patient": patient, "wound": wound,
-                       "item": item}
+        body: View = {"action": action["id"], "paid": None}
+        if effect["kind"] == "tend":
+            if not self.wounds:
+                return None
+            body |= self._tend(effect["scope"], rng)
+        elif effect["kind"] == "learn":
+            unknown = [piece for piece in effect["teaches"] if piece not in self.known]
+            if not unknown:
+                return None
+            body["learned"] = rng.choice(unknown) if rng else unknown[0]
+            self.known.add(body["learned"])
+        if action["cost"]:
+            body["paid"] = self.spares.pop(0)
+        if effect["kind"] == "trade":
+            self.spares += effect["gains"]
+        self.left -= 1
+        return "rest/action", body
+
+    def _tend(self, scope: str, rng: random.Random | None) -> View:
+        """The picks a tend needs, and the wounds it closes taken off the plan."""
+        if scope == "all":
+            self.wounds.clear()
+            return {}
+        patient = rng.choice(list(self.wounds)) if rng else next(iter(self.wounds))
+        wound = self.wounds[patient].pop(0)
+        if not self.wounds[patient]:
+            del self.wounds[patient]
+        return {"patient": patient, "wound": wound}
 
     def take_spare(self, member: str) -> Request | None:
         """An empty hand takes the first spare."""
@@ -149,41 +163,41 @@ class _Night:
         return "exchange", {"member": member, "item": None}
 
 
-def night(player: str, run: View, catalogue: View, rng: random.Random) -> list[Request]:
-    """The night's requests in order, as (action, body): `job`, `ask` or `exchange`."""
-    if run.get("night") is None or run.get("next") is None:
-        return []
-    plan = _Night(run)
-    requests: list[Request | None] = []
-    if plan.face_down and plan.walking:
-        requests.append(("ask", {"member": rng.choice(plan.walking)}))
-    if player == "bold":
-        for part in list(plan.face_down):
-            whole = plan.free(whole=True)
-            if plan.slots > 0 and whole:
-                requests.append(plan.scout(rng.choice(whole), part))
-        requests += [plan.tend(patient) for patient in list(plan.wounds)]
-        requests += [plan.take_spare(member) for member in plan.walking]
-    elif player == "cautious":
-        walking = _walking(run)
-        keep = min(walking, key=lambda m: _FRESHNESS.get(m["status"], 3))["member"] if walking \
-            else None
-        requests += [plan.tend(patient, keep=keep) for patient in list(plan.wounds)
-                     if patient != keep]
-        for part in list(plan.face_down):
-            whole = plan.free(whole=True, keep=keep)
-            if plan.slots > 0 and whole:
-                requests.append(plan.scout(whole[0], part))
-    elif player == "random":
-        for part in list(plan.face_down):
-            whole = plan.free(whole=True)
-            if plan.slots > 0 and whole and rng.random() < 0.5:
-                requests.append(plan.scout(rng.choice(whole), part))
-        requests += [plan.tend(patient, rng=rng) for patient in list(plan.wounds)
-                     if rng.random() < 0.5]
-        for member in plan.walking:
-            if rng.random() < 0.3:
-                requests.append(plan.take_spare(member) or plan.put_down(member))
-    else:
+def prepare(player: str, run: View, rng: random.Random) -> list[Request]:
+    """The requests before the threshold's first Set out, in order: the actions taken at an open
+    resting place, then the exchanges."""
+    if player not in PLAYERS:
         raise ValueError(f"unknown player {player!r}")
+    if run.get("next") is None:
+        return []
+    plan = _Plan(run)
+    requests = _at_rest(player, plan, rng) + _exchanges(player, plan, rng)
     return [request for request in requests if request is not None]
+
+
+def _at_rest(player: str, plan: _Plan, rng: random.Random) -> list[Request | None]:
+    if player == "random":
+        offered = list(plan.offered)
+        rng.shuffle(offered)
+        wanted = rng.randint(0, plan.left)
+        requests: list[Request | None] = []
+        for action in offered:
+            if len(requests) == wanted:
+                break
+            request = plan.take(action, rng)
+            if request is not None:
+                requests.append(request)
+        return requests
+    kinds = _KINDS_IN_ORDER[player]
+    ranked = sorted((a for a in plan.offered if a["effect"]["kind"] in kinds),
+                    key=lambda action: kinds.index(action["effect"]["kind"]))
+    return [plan.take(action) for action in ranked]
+
+
+def _exchanges(player: str, plan: _Plan, rng: random.Random) -> list[Request | None]:
+    if player == "bold":
+        return [plan.take_spare(member) for member in plan.walking]
+    if player == "random":
+        return [plan.take_spare(member) or plan.put_down(member) for member in plan.walking
+                if rng.random() < 0.3]
+    return []

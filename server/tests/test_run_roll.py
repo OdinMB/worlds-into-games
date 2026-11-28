@@ -1,7 +1,11 @@
-"""Rolling a run: the road, each threshold's parts, conditions and rumour, the crew the player
-picked or the seed drew, and their items; every random choice drawn from the run's seed."""
+"""Rolling a run: the road, each threshold's parts, conditions and rumour, the resting places on
+it, the crew the player picked or the seed drew, their items, and the rites and customs the run
+starts knowing; every random choice drawn from the run's seed."""
+
+import shutil
 
 import pytest
+import yaml
 
 from narrative_rogue.arbiter import (
     Beliefs,
@@ -11,12 +15,16 @@ from narrative_rogue.arbiter import (
     RosterEntry,
     assemble_encounter,
 )
+from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
 from narrative_rogue.content.models import SLOT_NAMES
 from narrative_rogue.run.roll import (
     CREW_SIZE,
     MAX_FALSE_RUMOURS,
+    RESTS_EVERY,
     ROAD_LENGTH,
     SPARES,
+    START_CUSTOMS,
+    START_RITES,
     CrewRefused,
     new_run,
     rng_for,
@@ -29,7 +37,7 @@ SEEDS = range(60)
 
 
 def _rolled_part(state: RunState) -> dict[str, object]:
-    return state.model_dump(include={"road", "crew", "spares"})
+    return state.model_dump(include={"road", "crew", "spares", "rites", "customs"})
 
 
 def test_the_same_seed_and_crew_roll_the_same_run():
@@ -87,6 +95,50 @@ def test_a_run_hears_at_most_two_false_rumours_and_some_runs_hear_them():
     assert max(false_counts) == MAX_FALSE_RUMOURS
     heard = [len(t.rumours) for seed in SEEDS for t in rolled(seed).road]
     assert set(heard) == {0, 1}
+
+
+def test_a_resting_place_stands_before_every_third_threshold_after_the_first_never_twice():
+    every_third = list(range(RESTS_EVERY, ROAD_LENGTH, RESTS_EVERY))
+    assert every_third
+    for seed in SEEDS:
+        road = rolled(seed).road
+        assert [index for index, threshold in enumerate(road) if threshold.rest] == every_third
+        places = [threshold.rest for threshold in road if threshold.rest]
+        assert len(set(places)) == len(places)
+        assert all(place in CONTENT.resting_places for place in places)
+
+
+def test_every_resting_place_comes_up_on_some_road():
+    drawn = {threshold.rest for seed in SEEDS for threshold in rolled(seed).road}
+    assert drawn - {None} == set(CONTENT.resting_places)
+
+
+def test_content_with_too_few_resting_places_for_the_road_is_refused(tmp_path):
+    setting = tmp_path / "setting"
+    shutil.copytree(DEFAULT_SETTING_DIR, setting)
+    places = setting / "resting_places.yaml"
+    only_one = yaml.safe_load(places.read_text(encoding="utf-8"))[:1]
+    places.write_text(yaml.safe_dump(only_one, sort_keys=False), encoding="utf-8")
+    with pytest.raises(ValueError, match="resting place"):
+        new_run(load_content(setting), seed=1, crew=five())
+
+
+def test_a_run_starts_knowing_a_few_distinct_rites_and_customs_drawn_from_the_seed():
+    for seed in SEEDS:
+        state = rolled(seed)
+        assert len(set(state.rites)) == START_RITES
+        assert len(set(state.customs)) == START_CUSTOMS
+        assert set(state.rites) <= set(CONTENT.rites)
+        assert set(state.customs) <= set(CONTENT.customs)
+    assert len({rolled(seed).rites for seed in SEEDS}) > 1
+    assert len({rolled(seed).customs for seed in SEEDS}) > 1
+
+
+def test_the_crew_pick_never_moves_the_rites_and_customs():
+    first, second = rolled(3, roster_ids()[:5]), rolled(3, roster_ids()[5:])
+    assert first.rites
+    assert first.customs
+    assert (first.rites, first.customs) == (second.rites, second.customs)
 
 
 def test_the_picked_five_are_the_crew_in_roster_order_each_holding_a_distinct_item():

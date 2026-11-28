@@ -1,8 +1,9 @@
 // The Crew spread, under the Crew tab: one spread for the whole crew. Left: the crew's cartouche,
-// whether tonight is a settlement or a wild camp, the camp under the moon, and the walking crew
-// lined up under it in camp-line order, each in their standing (beside the figure the icons of a
-// job tonight and a wound) with their status and a link to their details; the one shown is marked
-// current. Right: that member's name, old trade, status and the same icons; their marks
+// where they camp (the resting place they stand at, by name, or a camp on the road), its picture
+// under the moon (the resting place's, the wild camp's on the road), and the walking crew lined
+// up under it in camp-line order, each in their standing (beside the figure the icon of a wound)
+// with their status and a link to their details; the one shown is marked current. Right: that
+// member's name, old trade, status and the same icon; their marks
 // (crew/marks.ts), on a wide book each gift with its picture and cost on a paper slip of its own,
 // the wound and a lone scar written out and two or more scars on their one chip, and on a
 // narrower one chips with their names (a gift's with its picture) that open the same in a reading
@@ -12,63 +13,77 @@
 // rest; and what they remember. Choosing a member on the left redraws the right page in place,
 // with no turn (ADR-0027). Who stayed behind is told on History and at the run's end, not here.
 
-import { crewArt, uiArt } from '../art'
+import type { Member } from '../api/types'
+import { crewArt, placePicture, uiArt } from '../art'
 import { Page } from '../book/Book'
 import { ExchangeIcon, Pick } from '../book/controls'
-import { campStatus, campWords, flagsOf, flagWords, names, type Names } from '../book/names'
+import { flagsOf, flagWords, names, type Names } from '../book/names'
 import { Cartouche, Cut, FigBox, Flags, GiftPic, ItemPic, Piece, Placard } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
 import { toHash } from '../book/route'
 import { reading, type PageArgs } from '../book/spread'
 import { usePicker, type PickerSpec, type Toggle } from '../book/usePicker'
-import { exchangeOptions, onJob, walking, type ExchangeOption } from '../camp/night'
+import { exchangeOptions, walking, type ExchangeOption } from '../items/holding'
 import { EntryReading } from './EntryReading'
 import { marks, type Mark } from './marks'
+
+/** A lineup tag's words: the member's status, and the first wound they carry. */
+function statusWords(member: Member): string[] {
+  const wound = member.wounds.at(0)
+  return wound === undefined ? [member.status] : [member.status, wound.name]
+}
 
 export function CrewLeft({ data, id }: PageArgs & { id: string }) {
   const { run, catalogue } = data
   const named = names(catalogue)
+  const rest = run.rest
   return (
     <Page side="l" view="crew">
       <Cartouche>
         <h2 className="title" tabIndex={-1} data-start>
           The Crew
         </h2>
-        <p className="who">{run.night.settlement ? 'a settlement' : 'a wild camp'}</p>
+        <p className="who">{rest === null ? 'camped on the road' : `at ${rest.name}`}</p>
       </Cartouche>
       <div className="campstage">
         <Piece className="moon" />
-        <Cut
-          src={uiArt.campWild}
-          className="vign"
-          alt="The camp: a tent, a fire, the well frame and a kneeling camel"
-        />
+        {rest === null ? (
+          <Cut
+            src={uiArt.campWild}
+            className="vign"
+            alt="The camp: a tent, a fire, the well frame and a kneeling camel"
+          />
+        ) : (
+          <Cut src={placePicture(rest.place)} className="vign" alt={rest.name} />
+        )}
       </div>
       <nav className="lineup" aria-label="The crew">
         <Piece className="floor" />
         <div className="crewline">
           {walking(run).map((member) => {
             const name = named.crew(member.member)
-            const status = campStatus(run, member)
-            const watching = onJob(run, member.member)
+            const status = statusWords(member)
             const shown = member.member === id
             return (
               <a
                 key={member.member}
-                className={`campfig ${watching ? 'watching' : ''}`}
+                className="campfig"
                 href={toHash({ kind: 'crew', id: member.member })}
                 aria-current={shown || undefined}
-                aria-label={`${name}, ${campWords(run, member).join(', ')}`}
+                aria-label={`${name}, ${status.join(', ')}`}
               >
                 <span className="cf-fig">
                   <FigBox src={crewArt[member.member]} alt="" />
-                  <Flags flags={flagsOf(run, member)} />
+                  <Flags flags={flagsOf(member)} />
                 </span>
                 <span className="tag">
                   <span>
                     <span className="nm">{name}</span>
-                    <span className="st">{status[0]}</span>
-                    {status[1] && <span className="st">{status[1]}</span>}
+                    {status.map((word) => (
+                      <span key={word} className="st">
+                        {word}
+                      </span>
+                    ))}
                   </span>
                 </span>
               </a>
@@ -146,9 +161,8 @@ function Marks({ marked, toggle }: { marked: Mark[]; toggle: Toggle }) {
   )
 }
 
-/** The Exchange picker for a member: what they hold, marked, then the night's exchanges (a spare,
- * another walker's item, or putting it down); choosing one hands on its item, or null to put it
- * down. */
+/** The Exchange picker for a member: what they hold, marked, then the exchanges (a spare, another
+ * walker's item, or putting it down); choosing one hands on its item, or null to put it down. */
 function exchangePicker(
   named: Names,
   holding: string | null,
@@ -259,7 +273,7 @@ export function CrewRight({ data, actions, id }: PageArgs & { id: string }) {
   const named = names(catalogue)
   const { toggle, picker } = usePicker()
   const member = walking(run).find((m) => m.member === id)
-  const flags = member ? flagsOf(run, member) : []
+  const flags = member ? flagsOf(member) : []
   const flagged = flagWords(flags)
   return (
     <Page side="r" view="crew" problems={data.problems}>

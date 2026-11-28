@@ -4,8 +4,9 @@ The arbiter has already decided what stands and the server who is Lost (`Resolut
 carries it into the run, and is the run's one place where every consequence effect lands: a
 wound's card to its member, an item that left out of its holder's hand, a spoil among the
 spares, a Lost member stayed behind with their remaining item back among the spares (the
-first-playable plan's question 15). No effect lands in the night (ADR-0029): the night before the
-threshold moves into its record, and the next night opens plain, with no jobs.
+first-playable plan's question 15). The visit to the resting place before the threshold, if any,
+moves into its record; when the run goes on and the road brings the crew to a resting place
+before their next threshold (`ThresholdRoll.rest`), a visit there opens with nothing taken.
 """
 
 from typing import assert_never
@@ -13,8 +14,8 @@ from typing import assert_never
 from narrative_rogue.arbiter import EncounterSetup, Resolution
 from narrative_rogue.run.state import (
     CrewState,
-    Night,
     RecordedConsequence,
+    RestStop,
     RunEnd,
     RunState,
     SetOut,
@@ -69,7 +70,7 @@ def apply_resolution(
     record = ThresholdRecord(
         index=state.position,
         challenge=setup.challenge,
-        night=state.night,
+        rest=state.rest,
         set_out=set_out,
         hook=setup.hook,
         hook_subject=setup.hook_subject,
@@ -88,21 +89,23 @@ def apply_resolution(
         update={
             "crew": tuple(crew[member.member] for member in state.crew),
             "spares": tuple(spares),
-            "night": Night(),
+            "rest": None,
             "history": (*state.history, record),
             "spend": state.spend.plus(spend),
             "position": state.position + 1,
         }
     )
-    return after.model_copy(update={"ended": _end(after, state.position)})
+    ended = _end(after, state.position)
+    rest = _next_rest(after) if ended is None else None
+    return after.model_copy(update={"ended": ended, "rest": rest})
 
 
 def record_spend(state: RunState, spend: Spend) -> RunState:
-    """The run after a threshold was left untold: what the attempts cost is added, and the night
-    is closed, since Set out ended it (the first-playable plan's question 21). Its jobs, clue and
-    face-up parts stand for the next Set out (question 16)."""
-    night = state.night.model_copy(update={"closed": True})
-    return state.model_copy(update={"spend": state.spend.plus(spend), "night": night})
+    """The run after a threshold was left untold: what the attempts cost is added, and the visit
+    to the resting place, if the crew stand at one, is closed, since Set out ended it (the
+    first-playable plan's question 21). What its actions did stands for the next Set out."""
+    rest = state.rest.model_copy(update={"closed": True}) if state.rest is not None else None
+    return state.model_copy(update={"spend": state.spend.plus(spend), "rest": rest})
 
 
 def leave(state: RunState) -> RunState:
@@ -120,6 +123,13 @@ def _empty_hands(crew: dict[str, CrewState], set_out: SetOut, items_gone: tuple[
         member = crew[choice.member]
         if choice.carries_item and member.item in items_gone:
             crew[choice.member] = member.model_copy(update={"item": None})
+
+
+def _next_rest(state: RunState) -> RestStop | None:
+    """The resting place the road brings the crew to before their next threshold, if any; the
+    caller has checked the run goes on, so that threshold is on the road."""
+    place = state.road[state.position].rest
+    return RestStop(place=place) if place is not None else None
 
 
 def _end(state: RunState, at: int) -> RunEnd | None:

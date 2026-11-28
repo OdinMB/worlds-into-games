@@ -1,13 +1,16 @@
 // The road band across the foot of the History spread while the run is on the road, above its
 // tickets, as the prototype draws it (its `road(side)`, with no fork): the track, the wells
 // behind in umber, the camp's fire, the next threshold's arch with its name, the wells ahead in
-// sand with a tent where the caravan camps at a settlement, and the city at the end. Each page
-// draws its half of the one band.
+// sand, a tent at each well a resting place follows, and the city at the end. A resting place
+// ahead is labelled as one; one reached is its tent alone, named only to a screen reader, since
+// the wells behind sit too close together for a label and the book has no hover-only tooltip
+// (ADR-0028): the camp's placard names the resting place the crew stand at, and the History's
+// visits the ones behind. Each page draws its half of the one band.
 
 import type { RunView } from '../api/types'
 import { uiArt } from '../art'
 import type { Side } from './Book'
-import { roadStops, type RoadStop } from './road'
+import { roadStops, type RoadStop, type Tent as TentMark } from './road'
 
 const Y = 58
 
@@ -42,22 +45,33 @@ function City() {
   )
 }
 
-function Settlement({ x, tent }: { x: number; tent: boolean }) {
+/** A resting place on the road: its tent over the well it follows (none under the next
+ * threshold's arch), labelled *resting place* while ahead; once reached, the tent alone, which
+ * names the place to a screen reader. */
+function RestingPlace({ x, tent, glyph }: { x: number; tent: TentMark; glyph: boolean }) {
+  const at = { left: `${x}%`, top: `${Y}%` }
+  if (tent.name !== null) {
+    return (
+      <span className="rd-mark rd-glyph" style={at} role="img" aria-label={tent.name}>
+        <Tent />
+      </span>
+    )
+  }
   return (
     <>
-      {tent && (
-        <span className="rd-mark rd-glyph" style={{ left: `${x}%`, top: `${Y}%` }} aria-hidden="true">
+      {glyph && (
+        <span className="rd-mark rd-glyph" style={at} aria-hidden="true">
           <Tent />
         </span>
       )}
       <span className="rd-lab small" style={{ left: `${x}%`, top: '70%' }}>
-        settlement
+        resting place
       </span>
     </>
   )
 }
 
-function Stop({ stop }: { stop: RoadStop }) {
+function Stop({ stop, resting }: { stop: RoadStop; resting: string | null }) {
   const at = { left: `${stop.x}%`, top: `${Y}%` }
   switch (stop.kind) {
     case 'past':
@@ -65,7 +79,7 @@ function Stop({ stop }: { stop: RoadStop }) {
       return (
         <>
           <span className={`rd-mark well ${stop.kind}`} style={at} />
-          {stop.settlement && <Settlement x={stop.x} tent />}
+          {stop.tent && <RestingPlace x={stop.x} tent={stop.tent} glyph />}
         </>
       )
     case 'here':
@@ -74,9 +88,14 @@ function Stop({ stop }: { stop: RoadStop }) {
           <span className="rd-mark rd-fire" style={at} aria-hidden="true">
             <Fire />
           </span>
-          <span className="rd-place rd-here" style={{ left: `${stop.x}%`, top: '88%', '--rot': '-1.5deg' }}>
+          <span
+            className="rd-place rd-here"
+            style={{ left: `${stop.x}%`, top: '88%', '--rot': '-1.5deg' }}
+            tabIndex={resting === null ? undefined : 0}
+          >
             <span>
               <span className="nm">You camp here</span>
+              {resting !== null && <span className="hint">at {resting}</span>}
             </span>
           </span>
         </>
@@ -89,7 +108,7 @@ function Stop({ stop }: { stop: RoadStop }) {
             <span className="small">next threshold</span>
             <span className="nm">{stop.name}</span>
           </span>
-          {stop.settlement && <Settlement x={stop.x} tent={false} />}
+          {stop.tent && <RestingPlace x={stop.x} tent={stop.tent} glyph={false} />}
         </>
       )
     case 'city':
@@ -122,7 +141,7 @@ export function RoadBand({ run, side }: { run: RunView; side: Side }) {
           </g>
         </svg>
         {stops.map((stop, i) => (
-          <Stop key={`${stop.kind}-${i}`} stop={stop} />
+          <Stop key={`${stop.kind}-${i}`} stop={stop} resting={run.rest?.name ?? null} />
         ))}
       </div>
     </div>

@@ -11,7 +11,7 @@ function ahead(change: Partial<ThresholdView>, signs: string[] = []): ThresholdV
 
 const dusk = { id: 'dusk', name: 'Dusk', description: 'The sun is down.' }
 const calm = { id: 'calm', name: 'Dead Calm', description: 'Not a breath of wind.' }
-const clue = (wording: string) => ({ wording, member: 'selma' })
+const clue = (wording: string) => ({ wording, place: 'The Salt Market' })
 const part = { slot: 'asks', label: 'What it asks', facts: 'Water at the root.' } as const
 
 describe('knownCount', () => {

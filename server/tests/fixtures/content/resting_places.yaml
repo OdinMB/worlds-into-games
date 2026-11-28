@@ -1,0 +1,75 @@
+# Test fixture: throwaway wording in the Salt Caravan's voice. Tests rely on its ids and its
+# structure, never on its words. Between them the two places offer every kind of action, at both
+# costs.
+- id: salt-town
+  name: The Salt Town
+  description: A walled town round a great scale, where everything has its price.
+  picture:
+    id: place.salt-town
+    description: Traders under awnings round a tall beam scale in a mud-walled square.
+  actions:
+    - id: salt-town-barter
+      name: Barter in the Square
+      description: A spare buys a cake of salt and a set of scales.
+      cost: 1
+      effect:
+        kind: trade
+        gains: [salt-cake, brass-scales]
+    - id: salt-town-gate-talk
+      name: Listen at the Gate
+      description: Drovers at the gate say what one part of the next threshold is.
+      cost: 0
+      effect:
+        kind: recon
+        reveals: part
+        ahead: 1
+    - id: salt-town-bonesetter
+      name: Pay the Bonesetter
+      description: One walker's wound closes into a scar.
+      cost: 1
+      effect:
+        kind: tend
+        scope: one
+    - id: salt-town-debt-keepers
+      name: Sit with the Debt-Keepers
+      description: Learn one of the ways they keep a fair count.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [salt-circle, we-eat-no-strangers-salt]
+- id: date-oasis
+  name: The Date Oasis
+  description: Palms over a spring, and gardeners who sell shade by the day.
+  picture:
+    id: place.date-oasis
+    description: Date palms over a spring, water running in a channel past a garden wall.
+  actions:
+    - id: date-oasis-date-buyers
+      name: Ask the Date Buyers
+      description: A true clue about each of the next two thresholds.
+      cost: 0
+      effect:
+        kind: recon
+        reveals: clue
+        ahead: 2
+    - id: date-oasis-shade
+      name: Rest a Day in the Shade
+      description: Every walker's wounds close into scars.
+      cost: 1
+      effect:
+        kind: tend
+        scope: all
+    - id: date-oasis-spring
+      name: Ask Leave at the Spring
+      description: The gardeners fill a gourd for the road.
+      cost: 0
+      effect:
+        kind: trade
+        gains: [gourd-of-water]
+    - id: date-oasis-gardens
+      name: Work in the Gardens
+      description: Learn one of the ways they keep the water.
+      cost: 0
+      effect:
+        kind: learn
+        teaches: [ask-leave-at-sunset, we-pour-the-first-water]

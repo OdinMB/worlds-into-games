@@ -1,25 +1,28 @@
 // One crossing as the History draws it: its name and which threshold it was, its Gained and Lost
-// lines, what was given up, who stayed behind, and the night before it (the jobs and the clue
-// heard). A busy entry (busy.ts) is drawn two ways, and the book's container query shows one
-// (ADR-0026): whole on a wide book, and on a compact one its headline, the Gained and Lost lines
-// cut to one line each and who stayed behind, with a Read chip that opens it whole in a reading.
+// lines, what was given up, who stayed behind, and the visit to the resting place before it, where
+// one stood and took an action: the place's name on a dashed rule, then each action taken
+// (rest/RestLine.tsx). A busy entry (busy.ts) is drawn two ways, and the book's container query
+// shows one (ADR-0026): whole on a wide book, and on a compact one its headline, the Gained and
+// Lost lines cut to one line each and who stayed behind, with a Read chip that opens it whole in a
+// reading.
 
-import type { Catalogue, HistoryEntry } from '../api/types'
+import type { HistoryEntry, RestVisit } from '../api/types'
 import type { Side } from '../book/Book'
 import { ReadingChip } from '../book/controls'
 import { ordinal, type Names } from '../book/names'
 import { Placard } from '../book/paper'
 import type { ReadingSpec } from '../book/usePicker'
-import { JobLine } from '../camp/JobLine'
+import { RestLine } from '../rest/RestLine'
 import { leftOut } from './busy'
 
 interface Crossing {
   entry: HistoryEntry
-  catalogue: Catalogue
   named: Names
 }
 
-const hasNight = (entry: HistoryEntry) => entry.jobs.length + entry.clues.length > 0
+/** The visit before the crossing, where it took an action; null where there was none. */
+const visitOf = (entry: HistoryEntry): RestVisit | null =>
+  entry.rest !== null && entry.rest.taken.length > 0 ? entry.rest : null
 
 /** Gained, Lost, Given up and who stayed behind; on a busy entry's compact page Gained and Lost
  * keep one line each (`cq`) and Given up waits for the reading. */
@@ -50,28 +53,28 @@ function Outcome({ entry, named, busy }: { entry: HistoryEntry; named: Names; bu
   )
 }
 
-/** The night before a crossing: its jobs, then the clue heard. */
-function Night({ entry, catalogue, named, className }: Crossing & { className: string }) {
+/** The visit to the resting place before a crossing: its name on the rule, then each action
+ * taken, in order. */
+function Visit({ visit, named, className }: { visit: RestVisit; named: Names; className: string }) {
   return (
-    <ul className={className}>
-      {entry.jobs.map((job) => (
-        <li key={job.member}>
-          <JobLine job={job} catalogue={catalogue} />
-        </li>
-      ))}
-      {entry.clues.map((clue) => (
-        <li key={clue.wording}>
-          {named.crew(clue.member)} remembered: “{clue.wording}”
-        </li>
-      ))}
-    </ul>
+    <div className={`restof ${className}`}>
+      <p className="rest-at">
+        <span className="lab">{visit.name}</span>
+      </p>
+      <ul>
+        {visit.taken.map((line) => (
+          <li key={line.action}>
+            <RestLine line={line} named={named} />
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
 /** The crossing's placard on its page. */
 export function Entry({
   entry,
-  catalogue,
   named,
   side,
   start,
@@ -82,6 +85,7 @@ export function Entry({
   start: boolean
   busy: boolean
 }) {
+  const visit = visitOf(entry)
   return (
     <Placard className={`entry ${busy ? 'busy' : ''}`} backed back={side === 'r' ? 'var(--terra)' : undefined}>
       <h2 className="name" tabIndex={start ? -1 : undefined} data-start={start || undefined}>
@@ -89,14 +93,7 @@ export function Entry({
       </h2>
       <p className="who">{ordinal(entry.index + 1).toLowerCase()} threshold</p>
       <Outcome entry={entry} named={named} busy={busy} />
-      {hasNight(entry) && (
-        <Night
-          entry={entry}
-          catalogue={catalogue}
-          named={named}
-          className={`nightof read-s ${busy ? 'whole-only' : ''}`}
-        />
-      )}
+      {visit && <Visit visit={visit} named={named} className={`read-s ${busy ? 'whole-only' : ''}`} />}
     </Placard>
   )
 }
@@ -106,7 +103,6 @@ const WHOLE = 'The whole crossing'
 /** A busy entry's chip on a compact page, which opens the crossing whole in a reading. */
 export function CrossingChip({
   entry,
-  catalogue,
   named,
   side,
   toggle,
@@ -115,6 +111,7 @@ export function CrossingChip({
   /** The page's picker. */
   toggle: (anchor: HTMLElement, spec: ReadingSpec) => void
 }) {
+  const visit = visitOf(entry)
   return (
     <ReadingChip
       title={WHOLE}
@@ -130,9 +127,7 @@ export function CrossingChip({
                 <span className="lab">{entry.name}</span>
               </div>
               <Outcome entry={entry} named={named} busy={false} />
-              {hasNight(entry) && (
-                <Night entry={entry} catalogue={catalogue} named={named} className="nightof read-s" />
-              )}
+              {visit && <Visit visit={visit} named={named} className="read-s" />}
             </div>
           ),
         })

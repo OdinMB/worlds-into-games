@@ -1,7 +1,7 @@
 // One page's popover: which is open, on which anchor, and what it holds: a picker, where choosing
 // an option acts, or a reading, which only shows words. A choice may open the next picker on the
-// same anchor (a watch job's who, then which part), so choosing closes first and then acts. Only
-// a live page shows its popover.
+// same anchor (a rest action's payment, then whose wound), so choosing closes first and then
+// acts. Only a live page shows its popover.
 
 import { useRef, useState, type ReactNode } from 'react'
 

@@ -2,8 +2,9 @@
 // can do to it are useRun's; the open spread is the URL's hash as the run resolves it
 // (book/route.ts), the run end and the re-readings of crossed thresholds included. The game
 // turns the book itself only where the story moves on: a Set out the server took opens the first
-// step; the road going on, setting out again after an untold threshold, and a run begun open
-// Challenge; and the road going on from a run's last threshold opens its end. The crew pick
+// step; the road going on opens where `onward` says (the resting place a told threshold led to,
+// Challenge after an untold one, the run's end after its last threshold); and a run begun opens
+// Challenge. The crew pick
 // stands outside the book and ignores the hash. The step the reader last opened, and the turn
 // back to step 1 when the teller begins again, are the live telling's alone: a re-reading is its
 // own kind of route.
@@ -17,12 +18,13 @@ import {
   CHALLENGE,
   direction,
   drawn,
-  END,
   FIRST_STEP,
   isEpisode,
+  onward,
   resolve,
   spreadKey,
   tabOf,
+  tabsFor,
   toHash,
   useRoute,
   type EpisodeRoute,
@@ -58,9 +60,9 @@ function App() {
       return taken
     },
     goOn: () => {
-      const ended = book?.playback.after?.phase === 'ended'
+      const after = book?.playback.after ?? book?.run
       actions.goOn()
-      navigate(ended ? END : CHALLENGE)
+      navigate(after ? onward(after) : CHALLENGE)
     },
     begin: async (request) => {
       const taken = await actions.begin(request)
@@ -137,9 +139,9 @@ function ShownBook({
     <Book
       tabs={
         <Tabs
+          tabs={tabsFor(book.run)}
           open={tabOf(shown)}
           challenge={telling ? toHash(lastStep) : '#challenge'}
-          ended={book.run.phase === 'ended'}
         />
       }
     >

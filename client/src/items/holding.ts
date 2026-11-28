@@ -1,9 +1,44 @@
-// Who holds an item kind in a run, and the line the book gives it: the walking members who carry
-// one, in crew order, and how many lie spare. A member who stayed behind holds nothing.
+// Who holds what in a run: the walking crew (a member who stayed behind holds nothing), the
+// walking members who carry an item kind, in crew order, and how many lie spare, with the line
+// the book gives them; and what a walking member may come to hold by an exchange, which is free
+// at any time before the run ends, at a resting place or not (run/exchange.py). The server stays
+// the authority.
 
-import type { RunView } from '../api/types'
-import type { Names } from '../book/names'
-import { walking } from '../camp/night'
+import type { Member, RunView } from '../api/types'
+import { listed, type Names } from '../book/names'
+
+/** One way a member may exchange: take a spare, swap with the walker who holds the item, or put
+ * their own item down among the spares. `item` is what the request sends. */
+export type ExchangeOption =
+  | { kind: 'spare'; item: string }
+  | { kind: 'swap'; item: string; holder: string }
+  | { kind: 'down'; item: null }
+
+/** The members still walking, in crew order. */
+export function walking(run: RunView): Member[] {
+  return run.crew.filter((member) => member.status !== 'lost')
+}
+
+/** What a walking member may come to hold: each kind of spare but what they hold, each other
+ * walker's item (unless it is among the spares too, which the server takes first), or nothing. */
+export function exchangeOptions(run: RunView, member: string): ExchangeOption[] {
+  const self = walking(run).find((m) => m.member === member)
+  if (self === undefined) return []
+  const spares = new Set(run.spares)
+  const options: ExchangeOption[] = [...spares]
+    .filter((item) => item !== self.item)
+    .map((item) => ({ kind: 'spare', item }))
+  const offered = new Set<string>()
+  for (const other of walking(run)) {
+    const item = other.item
+    if (other.member === member || item === null || item === self.item) continue
+    if (spares.has(item) || offered.has(item)) continue
+    offered.add(item)
+    options.push({ kind: 'swap', item, holder: other.member })
+  }
+  if (self.item !== null) options.push({ kind: 'down', item: null })
+  return options
+}
 
 export interface Holders {
   /** The walking members carrying the item, by id, in crew order. */
@@ -19,12 +54,6 @@ export function holdersOf(run: RunView, item: string): Holders {
       .map((member) => member.member),
     spares: run.spares.filter((spare) => spare === item).length,
   }
-}
-
-/** Names in a sentence: "A", "A and B", "A, B and C". */
-function listed(words: string[]): string {
-  if (words.length <= 1) return words.join('')
-  return `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`
 }
 
 /** The holders of an item the caravan has, as the book says them: its carriers, its spares, both

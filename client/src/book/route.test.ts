@@ -2,15 +2,26 @@ import { describe, expect, it } from 'vitest'
 
 import type { TellingEvent } from '../api/types'
 import { initialPlayback } from '../episode/playback'
-import { entry, member, played, runView, step, stepEnd } from '../testing/fixtures'
+import {
+  atRest,
+  entry,
+  member,
+  played,
+  restingPlace,
+  runView,
+  step,
+  stepEnd,
+} from '../testing/fixtures'
 import {
   direction,
   drawn,
+  onward,
   parseHash,
   rank,
   resolve,
   spreadKey,
   tabOf,
+  tabsFor,
   toHash,
   type Asked,
   type EpisodeRoute,
@@ -18,9 +29,11 @@ import {
 } from './route'
 
 const crew = [member('halima'), member('musa'), member('nour', null, 'lost'), member('selma')]
-const night = runView(crew)
+const road = runView(crew)
 const telling = runView(crew, { phase: 'telling' })
 const CREW: Asked = { kind: 'crew', id: null }
+const REST: Route = { kind: 'rest' }
+const CHALLENGE: Route = { kind: 'challenge' }
 const firstStep: EpisodeRoute = { kind: 'step', n: 1 }
 const told: TellingEvent = {
   name: 'told',
@@ -29,12 +42,13 @@ const told: TellingEvent = {
     picture: '',
     debrief: [],
     reveal: { parts: [], hook: null, deciding: [] },
-    run: night,
+    run: road,
   },
 }
 
 const ROUTES: Route[] = [
   { kind: 'challenge' },
+  { kind: 'rest' },
   { kind: 'items' },
   { kind: 'rites' },
   { kind: 'history', page: 1 },
@@ -55,14 +69,15 @@ describe('routes', () => {
     expect(parseHash('#history')).toEqual({ kind: 'history', page: 1 })
   })
 
-  it('names the spreads by their tab: the crew with no member named yet, the items, the rites', () => {
+  it('names the spreads by their tab: the crew with no member named yet, the items, the rites, the resting place', () => {
     expect(parseHash('#crew')).toEqual(CREW)
     expect(parseHash('#items')).toEqual({ kind: 'items' })
     expect(parseHash('#rites')).toEqual({ kind: 'rites' })
+    expect(parseHash('#rest')).toEqual(REST)
   })
 
   it('knows no other hash, an old Camp link among them', () => {
-    for (const hash of ['', '#', '#nowhere', '#camp', '#step-0', '#step-x', '#history-0', '#crew-']) {
+    for (const hash of ['', '#', '#nowhere', '#camp', '#step-0', '#step-x', '#history-0', '#crew-', '#rest-1']) {
       expect(parseHash(hash)).toBeNull()
     }
   })
@@ -97,7 +112,7 @@ describe('resolve', () => {
 describe('resolve, where the ask opens nothing of its own', () => {
   const second: EpisodeRoute = { kind: 'step', n: 2 }
 
-  it('opens Challenge at a night for no hash, an unknown one, a step or the told page, and the run end', () => {
+  it('opens Challenge on the road for no hash, an unknown one, a step or the told page, and the run end', () => {
     const asked: (Asked | null)[] = [
       null,
       parseHash('#camp'),
@@ -108,7 +123,7 @@ describe('resolve, where the ask opens nothing of its own', () => {
       { kind: 'challenge' },
     ]
     for (const route of asked) {
-      expect(resolve(route, night, second)).toEqual({ kind: 'challenge' })
+      expect(resolve(route, road, second)).toEqual(CHALLENGE)
     }
   })
 
@@ -121,6 +136,48 @@ describe('resolve, where the ask opens nothing of its own', () => {
       { kind: 'challenge' },
     ]
     for (const route of asked) expect(resolve(route, telling, second)).toEqual(second)
+  })
+})
+
+describe('resolve, at a resting place', () => {
+  const resting = atRest(crew)
+  const closed = atRest(crew, { rest: restingPlace({ closed: true }) })
+  const second: EpisodeRoute = { kind: 'step', n: 2 }
+
+  it('opens the resting place while its visit is open, on the road and during a telling', () => {
+    expect(resolve(REST, resting, firstStep)).toEqual(REST)
+    expect(resolve(REST, { ...resting, phase: 'telling' }, firstStep)).toEqual(REST)
+  })
+
+  it('opens what an ask with no spread of its own opens once the visit is closed or with none', () => {
+    expect(resolve(REST, closed, second)).toEqual(CHALLENGE)
+    expect(resolve(REST, road, second)).toEqual(CHALLENGE)
+    expect(resolve(REST, telling, second)).toEqual(second)
+  })
+
+  it('opens the resting place where the told threshold left the reader, and Challenge when asked', () => {
+    // The road goes on from the told page onto a run standing at an open visit.
+    for (const asked of [null, { kind: 'told' }, { kind: 'step', n: 3 }, { kind: 'end' }] as (Asked | null)[]) {
+      expect(resolve(asked, resting, second)).toEqual(REST)
+    }
+    expect(resolve({ kind: 'challenge' }, resting, second)).toEqual(CHALLENGE)
+    expect(resolve({ kind: 'told' }, closed, second)).toEqual(CHALLENGE)
+  })
+
+  it('opens the run end for the resting place once the run has ended', () => {
+    const ended = runView(crew, { phase: 'ended', next: null, end: { reason: 'arrived', at: 7 } })
+    expect(resolve(REST, ended, firstStep)).toEqual({ kind: 'end' })
+  })
+})
+
+describe('where the road going on opens', () => {
+  it('opens the open resting place, else Challenge, and the run end once the run has ended', () => {
+    expect(onward(atRest(crew))).toEqual(REST)
+    expect(onward(road)).toEqual(CHALLENGE)
+    // Setting out again after an untold threshold: the visit is closed.
+    expect(onward(atRest(crew, { rest: restingPlace({ closed: true }) }))).toEqual(CHALLENGE)
+    const ended = runView(crew, { phase: 'ended', next: null, end: { reason: 'arrived', at: 7 } })
+    expect(onward(ended)).toEqual({ kind: 'end' })
   })
 })
 
@@ -139,39 +196,40 @@ describe('drawn', () => {
     expect(drawn({ kind: 'told' }, two)).toEqual({ kind: 'step', n: 2 })
     const done = played([step(1), stepEnd(1), told])
     expect(drawn({ kind: 'told' }, done)).toEqual({ kind: 'told' })
-    const untold = played([{ name: 'untold', data: { failure: 'refusal', run: night } }])
+    const untold = played([{ name: 'untold', data: { failure: 'refusal', run: road } }])
     expect(drawn({ kind: 'told' }, untold)).toEqual({ kind: 'told' })
   })
 
   it('draws any other spread as it is', () => {
     expect(drawn({ kind: 'items' }, initialPlayback)).toEqual({ kind: 'items' })
+    expect(drawn(REST, initialPlayback)).toEqual(REST)
   })
 })
 
 describe('resolve, beyond the episode', () => {
   it('opens a walking member as asked', () => {
-    expect(resolve({ kind: 'crew', id: 'musa' }, night, firstStep)).toEqual({
+    expect(resolve({ kind: 'crew', id: 'musa' }, road, firstStep)).toEqual({
       kind: 'crew',
       id: 'musa',
     })
   })
 
   it('opens the first walking member in camp-line order for Crew with no member named', () => {
-    expect(resolve(CREW, night, firstStep)).toEqual({ kind: 'crew', id: 'halima' })
+    expect(resolve(CREW, road, firstStep)).toEqual({ kind: 'crew', id: 'halima' })
     const firstStayedBehind = runView([member('nour', null, 'lost'), member('musa'), member('selma')])
     expect(resolve(CREW, firstStayedBehind, firstStep)).toEqual({ kind: 'crew', id: 'musa' })
   })
 
   it('opens the first walking member for a member who stayed behind or is not in the crew', () => {
     for (const id of ['nour', 'nobody']) {
-      expect(resolve({ kind: 'crew', id }, night, firstStep)).toEqual({ kind: 'crew', id: 'halima' })
+      expect(resolve({ kind: 'crew', id }, road, firstStep)).toEqual({ kind: 'crew', id: 'halima' })
     }
   })
 
-  it('opens Crew, Items and Rites at a night and during a telling', () => {
+  it('opens Crew, Items and Rites on the road and during a telling', () => {
     const asked: Route[] = [{ kind: 'crew', id: 'selma' }, { kind: 'items' }, { kind: 'rites' }]
     for (const route of asked) {
-      expect(resolve(route, night, firstStep)).toEqual(route)
+      expect(resolve(route, road, firstStep)).toEqual(route)
       expect(resolve(route, telling, firstStep)).toEqual(route)
     }
     expect(resolve(CREW, telling, firstStep)).toEqual({ kind: 'crew', id: 'halima' })
@@ -182,7 +240,7 @@ describe('resolve, beyond the episode', () => {
     const second: EpisodeRoute = { kind: 'step', n: 2 }
     const asks: Asked[] = [CREW, { kind: 'crew', id: 'nour' }]
     for (const asked of asks) {
-      expect(resolve(asked, runView(allBehind), second)).toEqual({ kind: 'challenge' })
+      expect(resolve(asked, runView(allBehind), second)).toEqual(CHALLENGE)
       expect(resolve(asked, runView(allBehind, { phase: 'telling' }), second)).toEqual(second)
     }
   })
@@ -197,7 +255,7 @@ describe('resolve, beyond the episode', () => {
       kind: 'history',
       page: 2,
     })
-    expect(resolve({ kind: 'history', page: 2 }, night, firstStep)).toEqual({
+    expect(resolve({ kind: 'history', page: 2 }, road, firstStep)).toEqual({
       kind: 'history',
       page: 1,
     })
@@ -210,7 +268,6 @@ describe('resolve, the run’s frame', () => {
     phase: 'ended',
     position: 3,
     next: null,
-    night: null,
     history: three,
     end: { reason: 'too-few-walk', at: 2 },
   })
@@ -227,6 +284,7 @@ describe('resolve, the run’s frame', () => {
       { kind: 'crew', id: 'musa' },
       { kind: 'items' },
       { kind: 'rites' },
+      REST,
       { kind: 'end' },
     ]
     for (const route of asked) expect(resolve(route, ended, firstStep)).toEqual({ kind: 'end' })
@@ -237,7 +295,7 @@ describe('resolve, the run’s frame', () => {
     expect(resolve(reading(3), ended, firstStep)).toEqual(reading(3))
   })
 
-  it('opens a re-reading at a night and during a telling, and History for one not crossed', () => {
+  it('opens a re-reading on the road and during a telling, and History for one not crossed', () => {
     const told: Route = { kind: 'past', crossing: 2, part: { kind: 'told' } }
     expect(resolve(told, crossed, firstStep)).toEqual(told)
     const tellingOn = runView(crew, { phase: 'telling', history: three, position: 3 })
@@ -245,7 +303,7 @@ describe('resolve, the run’s frame', () => {
     for (const run of [crossed, ended]) {
       expect(resolve(reading(4), run, firstStep)).toEqual({ kind: 'history', page: 1 })
     }
-    expect(resolve(reading(1), night, firstStep)).toEqual({ kind: 'history', page: 1 })
+    expect(resolve(reading(1), road, firstStep)).toEqual({ kind: 'history', page: 1 })
   })
 })
 
@@ -262,6 +320,8 @@ describe('the book’s order', () => {
       { kind: 'past', crossing: 3, part: { kind: 'told' } },
       { kind: 'history', page: 1 },
       { kind: 'past', crossing: 5, part: { kind: 'step', n: 1 } },
+      { kind: 'past', crossing: 5, part: { kind: 'told' } },
+      { kind: 'rest' },
       { kind: 'challenge' },
       { kind: 'crew', id: 'selma' },
       { kind: 'items' },
@@ -269,7 +329,7 @@ describe('the book’s order', () => {
       { kind: 'end' },
     ]
     const ranks = order.map((route) => rank(route, 5))
-    expect(ranks.every((r, i) => i === 0 || r >= ranks[i - 1])).toBe(true)
+    expect(ranks.every((r, i) => i === 0 || r > ranks[i - 1])).toBe(true)
     // a re-reading turns forward from its History spread, and back to it
     const from = { kind: 'history', page: 2 } as const
     expect(rank(order[5], 5)).toBeGreaterThan(rank(from, 5))
@@ -286,10 +346,11 @@ describe('the book’s order', () => {
     expect(drawn(route, initialPlayback)).toEqual(route)
   })
 
-  it('ranks History, Challenge, the steps, the told page, Crew, Items, Rites, then the run end', () => {
+  it('ranks History, the resting place, Challenge, the steps, the told page, Crew, Items, Rites, then the run end', () => {
     const order: Route[] = [
       { kind: 'history', page: 2 },
       { kind: 'history', page: 1 },
+      { kind: 'rest' },
       { kind: 'challenge' },
       { kind: 'step', n: 1 },
       { kind: 'step', n: 2 },
@@ -312,19 +373,47 @@ describe('the book’s order', () => {
   it('turns forward to Crew from the telling and back to it from Items, whichever member is open', () => {
     for (const id of ['halima', 'selma']) {
       const member: Route = { kind: 'crew', id }
-      expect(direction({ kind: 'told' }, member, night)).toBe(1)
-      expect(direction({ kind: 'items' }, member, night)).toBe(-1)
-      expect(direction(member, { kind: 'rites' }, night)).toBe(1)
+      expect(direction({ kind: 'told' }, member, road)).toBe(1)
+      expect(direction({ kind: 'items' }, member, road)).toBe(-1)
+      expect(direction(member, { kind: 'rites' }, road)).toBe(1)
     }
   })
 
-  it('puts the steps and the told page under Challenge, the crew under Crew, and Items and Rites under their own', () => {
+  it('turns forward from the resting place to Challenge, and back to it', () => {
+    const resting = atRest(crew)
+    expect(direction(REST, CHALLENGE, resting)).toBe(1)
+    expect(direction(CHALLENGE, REST, resting)).toBe(-1)
+    expect(direction({ kind: 'history', page: 1 }, REST, resting)).toBe(1)
+  })
+
+  it('puts the steps and the told page under Challenge, the crew under Crew, and the resting place, Items and Rites under their own', () => {
     expect(tabOf({ kind: 'history', page: 2 })).toBe('history')
     expect(tabOf({ kind: 'step', n: 2 })).toBe('challenge')
     expect(tabOf({ kind: 'told' })).toBe('challenge')
     expect(tabOf({ kind: 'crew', id: 'musa' })).toBe('crew')
     expect(tabOf({ kind: 'items' })).toBe('items')
     expect(tabOf({ kind: 'rites' })).toBe('rites')
+    expect(tabOf(REST)).toBe('rest')
+  })
+})
+
+describe('the tabs on show', () => {
+  const ROAD_TABS = ['history', 'challenge', 'crew', 'items', 'rites']
+
+  it('shows the Rest tab between History and Challenge while the visit is open, during a telling too', () => {
+    const resting = atRest(crew)
+    expect(tabsFor(resting)).toEqual(['history', 'rest', 'challenge', 'crew', 'items', 'rites'])
+    expect(tabsFor({ ...resting, phase: 'telling' })).toEqual(tabsFor(resting))
+  })
+
+  it('shows no Rest tab away from a resting place or once its visit is closed', () => {
+    expect(tabsFor(road)).toEqual(ROAD_TABS)
+    expect(tabsFor(atRest(crew, { rest: restingPlace({ closed: true }) }))).toEqual(ROAD_TABS)
+  })
+
+  it('shows History and the run end once the run has ended', () => {
+    const ended = runView(crew, { phase: 'ended', next: null, end: { reason: 'arrived', at: 7 } })
+    expect(tabsFor(ended)).toEqual(['history', 'end'])
   })
 })
 

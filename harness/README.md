@@ -16,7 +16,7 @@ server/venv/bin/python -B harness/simulate.py --out <new or empty folder outside
 |---|---|---|
 | `--runs N` | how many roads, played one after another | 20 |
 | `--seed S` | the first road's seed; road *i* uses S + *i*, so a road replays exactly | 1 |
-| `--player random\|bold\|cautious\|mixed` | how the bot plays each night and fills each Set out (`bot.py`); `mixed` draws one per road | mixed |
+| `--player random\|bold\|cautious\|mixed` | how the bot plays each resting place and fills each Set out (`bot.py`); `mixed` draws one per road | mixed |
 | `--crew pick\|randomize` | the bot picks the starting five, or asks the game to draw them | pick |
 | `--judge rehearsal\|haiku` | who tells the encounters: the game's canned rehearsal judge (instant), or Claude Haiku through the Claude Code CLI (about a minute an encounter) | rehearsal |
 | `--episodes K` | how many roads to keep as a reader reads them, in `episodes/` | 1 |
@@ -27,18 +27,23 @@ server/venv/bin/python -B harness/simulate.py --out <new or empty folder outside
 It writes only under `--out`: `report.json`, `summary.md`, `episodes/`, the runs' files in
 `runs/`, and a temporary home. Exit 0 when nothing broke, 1 when the report lists violations
 (a told story without three steps, a step without a beat, a run that did not move on or got
-stuck, a Scout that left its part face-down, an ask that told no clue, fewer than no jobs left,
-any spend), 2 when the guard refused, 124 at the timeout.
+stuck, a recon that revealed nothing new, a visit to a resting place with more than three
+actions taken, any spend), 2 when the guard refused, 124 at the timeout.
 
-Before each threshold's first Set out the bot plays its night: every style asks one walking
-member what they remember, `bold` scouts every face-down part it can, `cautious` tends first and
-keeps its freshest member off every job, `random` does each by chance. An untold threshold's
-night is not played again; its jobs stand. The summary's `Nights` line counts the scouts, tends,
-asks and exchanges the game took, and the problems of those it refused.
+Before each threshold's first Set out the bot plays what comes before it. At an open resting
+place (before thresholds 4 and 7 of the 8-road) each style takes up to three of the place's
+actions: `cautious` tends, then takes recon; `bold` takes recon, then learns, then trades;
+`random` takes any offered, how many drawn. An action that costs an item is paid with the first
+spare and passed over once no spare is left; a tend of one names a wounded walker and their
+wound, a learn a rite or custom the crew do not know. Then `bold` fills empty hands from the
+spares and `random` exchanges by chance. Every style swears only the rites and customs the run
+says the crew know. After an untold threshold none of this is played again; what was taken
+stands. The summary's `Resting places` line counts the actions the game took by kind, the items
+paid for them and gained by trades, the exchanges, and the problems of the requests it refused.
 
 What it shows: whether the loop carries a crew from the first threshold to the end, where and
-how runs end, gains and losses per threshold, what the nights did, refused Set outs, untold and
-retold thresholds.
+how runs end, gains and losses per threshold, what the resting places did, refused Set outs,
+untold and retold thresholds.
 What it can't: the rehearsal judge picks outcomes at random among each encounter's legal ones
 and never a grave one, so its numbers say nothing about balance; Haiku's say a little, and
 nothing about the real arbiter. The live OpenAI route is not offered.

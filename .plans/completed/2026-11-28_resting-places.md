@@ -1,28 +1,22 @@
 ---
 plan-id: resting-places
 title: Resting places replace the night; rites and customs become run progression; Spent and the night's consequence effects retire
-status: in-progress
+status: implemented
 created: 2026-11-28
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue
 themes: []
 decisions:
   - ref: .context/decisions/0029-spent-and-the-nights-effects-retire.md
-  - id: ADR-0030
-    title: Resting places are fixed content rolled onto the road, with a closed table of action kinds the run applies
-    status: proposed
-    context: The owner replaces the night with resting places after thresholds 3 and 6, each with its own 4-6 actions, up to 3 taken per visit, some paid with an item.
-    decision: A resting_places.yaml list file holds places whose actions each carry one of four kinds (trade, recon, tend, learn); new_run rolls distinct places onto ThresholdRoll.rest; RunState.rest replaces the Night and run/rest.py applies the actions; the run knows its rites and customs and refuses an unlearned one.
-  - id: ADR-0031
-    title: What the crew know of the road ahead is kept once on the run, per threshold, and projected for every threshold recon reached
-    status: proposed
-    context: Recon at a resting place must reach thresholds beyond the next, since only two resting places serve eight thresholds.
-    decision: RunState keeps face-up parts and heard clues keyed by threshold index and by the action that revealed them; threshold.py reads the entries for its position as Beliefs; views.py sends, for a later threshold, only its core and what recon turned up, extending ADR-0021 and its leak test.
+  - ref: .context/decisions/0030-resting-places-rolled-onto-the-road.md
+  - ref: .context/decisions/0031-road-ahead-known-once-on-the-run.md
 type: feature
 complexity: complex
 ---
 
 # Resting places replace the night
+
+Archived on 2026-11-28.
 
 Confirmed by Odin Mühlenbein on 2026-11-28: every decision this plan states. His answers to the
 questions at the end, in session: 1 (a) rewrite onto items and wounds; 2 (a) name and picture;

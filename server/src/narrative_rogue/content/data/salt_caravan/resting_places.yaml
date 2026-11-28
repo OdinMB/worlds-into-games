@@ -1,0 +1,341 @@
+# DRAFT resting places, not final: the agent's draft for the owner's read.
+- id: salt-market
+  name: The Salt-Weighers' Town
+  description: >-
+    Mud walls, a gate open to four roads, and in the square a great beam scale where every
+    string's salt is weighed. Debt-keepers sit under the awnings with their cords, and everything
+    here has its price.
+  picture:
+    id: place.salt-market
+    description: >-
+      Traders seated under cloth awnings round a tall beam scale hung with salt cakes in a
+      mud-walled market square, camels kneeling by an open gate, under an ochre afternoon sky.
+  actions:
+    - id: salt-market-smiths-row
+      name: Barter in the Smiths' Row
+      description: >-
+        The smiths take a spare in trade for a short iron spade and a needle to sew into a hem.
+      cost: 1
+      effect:
+        kind: trade
+        gains: [iron-spade, hem-needle]
+    - id: salt-market-merchants-agent
+      name: Call on the Merchants' Agent
+      description: >-
+        The house that holds the debt takes a spare in pledge, advances copper and seals a new
+        letter of passage.
+      cost: 1
+      effect:
+        kind: trade
+        gains: [letter-of-passage, purse-of-copper]
+    - id: salt-market-debt-keepers
+      name: Sit with the Debt-Keepers
+      description: >-
+        Pay the debt-keepers for a day under their awning and learn one of the ways they keep a
+        fair count.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [debts-said-plain, count-the-shares, no-strangers-salt]
+    - id: salt-market-gate-talk
+      name: Listen at the Gate
+      description: >-
+        Drovers at the gate trade talk of the road: hear one true clue about the next threshold.
+      cost: 0
+      effect:
+        kind: recon
+        reveals: clue
+        ahead: 1
+    - id: salt-market-bonesetter
+      name: Pay the Bonesetter
+      description: >-
+        A bonesetter in the lanes binds one walker's wound until it closes into a scar.
+      cost: 1
+      effect:
+        kind: tend
+        scope: one
+- id: palm-oasis
+  name: The Garden Under the Palms
+  description: >-
+    Palms stand close over a spring, and its water runs in channels between walled gardens of
+    dates and barley. The gardeners own every channel and sell shade and water by the day. For the
+    first time in days the crew can lie down.
+  picture:
+    id: place.palm-oasis
+    description: >-
+      Two gardeners in headwraps lifting a bucket on a well sweep under tall date palms, water
+      running in a narrow channel past a garden wall, camels drinking at its end.
+  actions:
+    - id: palm-oasis-day-in-the-shade
+      name: Rest a Day in the Shade
+      description: >-
+        Buy a whole day of shade and spring water, and every walker's wounds close into scars.
+      cost: 1
+      effect:
+        kind: tend
+        scope: all
+    - id: palm-oasis-spring
+      name: Ask Leave at the Spring
+      description: >-
+        Ask leave aloud and wait; the gardeners fill a gourd of spring water for the road.
+      cost: 0
+      effect:
+        kind: trade
+        gains: [well-water-gourd]
+    - id: palm-oasis-rope-walk
+      name: Trade at the Rope Walk
+      description: >-
+        The rope-makers take a spare for a coil of new palm rope and a lump of gum from the
+        grove's acacias.
+      cost: 1
+      effect:
+        kind: trade
+        gains: [palm-rope, acacia-gum]
+    - id: palm-oasis-gardens
+      name: Work a Day in the Gardens
+      description: >-
+        Bring the gardeners a gift, clear their channels with them, and learn one of the ways they
+        keep the water.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [first-water-to-the-ground, ask-leave-aloud, bury-a-loaf]
+    - id: palm-oasis-date-buyers
+      name: Ask the Date Buyers
+      description: >-
+        Date buyers up from the road ahead take a gift and tell a true clue about each of the next
+        two thresholds.
+      cost: 1
+      effect:
+        kind: recon
+        reveals: clue
+        ahead: 2
+- id: homeward-caravan
+  name: The Homeward Caravan
+  description: >-
+    A long string bound home from the city shares the well tonight, its camels laden with cloth
+    and copper. Its drovers walked the road ahead not ten days ago, and over a shared fire they
+    will talk.
+  picture:
+    id: place.homeward-caravan
+    description: >-
+      Two caravans camped on either side of one fire at dusk, laden camels kneeling in two rows,
+      drovers in headwraps seated close and talking across the flames.
+  actions:
+    - id: homeward-caravan-shared-fire
+      name: Share Their Fire
+      description: >-
+        Sit with their drovers over the fire and hear one true clue about the next threshold.
+      cost: 0
+      effect:
+        kind: recon
+        reveals: clue
+        ahead: 1
+    - id: homeward-caravan-their-guide
+      name: Pay Their Guide
+      description: >-
+        Their guide takes a gift and says plainly what the next threshold hides: one hidden part
+        turns face-up.
+      cost: 1
+      effect:
+        kind: recon
+        reveals: part
+        ahead: 1
+    - id: homeward-caravan-whole-road
+      name: Hear the Whole Road
+      description: >-
+        Their leader takes a gift and tells the road they came by: a true clue for each threshold
+        up to three ahead.
+      cost: 1
+      effect:
+        kind: recon
+        reveals: clue
+        ahead: 3
+    - id: homeward-caravan-city-goods
+      name: Buy from Their Packs
+      description: >-
+        A spare buys a brass mirror and a string of blue beads out of the city goods in their
+        packs.
+      cost: 1
+      effect:
+        kind: trade
+        gains: [brass-mirror, blue-beads]
+    - id: homeward-caravan-drovers-ways
+      name: Learn Their Drovers' Ways
+      description: >-
+        Give their drovers a gift and learn one of the customs that brought every one of them
+        home.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [none-left-behind, no-true-names, no-whistling-after-dark]
+- id: herders-camp
+  name: The Herders' Tents
+  description: >-
+    Low goat-hair tents stand in a ring around the herds on a gravel rise. The herders come out
+    with milk before the camels have knelt, for a guest is fed first and asked questions after.
+  picture:
+    id: place.herders-camp
+    description: >-
+      A ring of low goat-hair tents on a gravel rise, goats and camels penned between them, a
+      herder holding out a bowl of milk to a kneeling traveller in a headwrap.
+  actions:
+    - id: herders-camp-guest-milk
+      name: Take the Guest's Milk
+      description: >-
+        Accept what a guest is given, and the herders fill a skin of sour milk for the crew's
+        road.
+      cost: 0
+      effect:
+        kind: trade
+        gains: [sour-milk-skin]
+    - id: herders-camp-rope-and-bell
+      name: Trade for Rope and a Bell
+      description: >-
+        The herders take a spare for a coil of palm rope and a copper bell off their lead camel.
+      cost: 1
+      effect:
+        kind: trade
+        gains: [palm-rope, copper-camel-bell]
+    - id: herders-camp-butter-and-ash
+      name: Let the Old Herder Salve It
+      description: >-
+        An old herder works butter and ash into one walker's wound until it closes into a scar.
+      cost: 1
+      effect:
+        kind: tend
+        scope: one
+    - id: herders-camp-grazing-news
+      name: Ask Where the Herds Have Been
+      description: >-
+        The herders graze far; for a gift they tell a true clue about each of the next two
+        thresholds.
+      cost: 1
+      effect:
+        kind: recon
+        reveals: clue
+        ahead: 2
+    - id: herders-camp-dung-fire
+      name: Sit Up at the Dung Fire
+      description: >-
+        Sit the night at their fire, give the host a gift, and learn one of the ways herders keep
+        the herd.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [smoke-the-robes, first-water-to-the-ground, no-whistling-after-dark]
+- id: ruined-waystation
+  name: The Roofless Waystation
+  description: >-
+    Half its walls are down and its roof beams long burned, but strings still stop here. Each one
+    that does cuts a sign in the gate stones or adds to a cairn, telling the next what lies down
+    the road.
+  picture:
+    id: place.ruined-waystation
+    description: >-
+      Broken mud-brick walls with no roof around a courtyard of drifted sand, small stone cairns
+      along the wall tops, a lone walker in a headwrap running a hand over marks cut in a gatepost.
+  actions:
+    - id: ruined-waystation-gate-signs
+      name: Read the Signs on the Gate
+      description: >-
+        Signs cut in the gate stones by strings before: one hidden part of the next threshold turns
+        face-up.
+      cost: 0
+      effect:
+        kind: recon
+        reveals: part
+        ahead: 1
+    - id: ruined-waystation-ridge-cairns
+      name: Climb to the Ridge Cairns
+      description: >-
+        Leave a gift on the ridge cairns and read them: a hidden part of each of the next two
+        thresholds turns face-up.
+      cost: 1
+      effect:
+        kind: recon
+        reveals: part
+        ahead: 2
+    - id: ruined-waystation-cache-stone
+      name: Open the Cache Stone
+      description: >-
+        Leave a spare under the cache stone, as the custom is, and take the lamp and oil the last
+        string left.
+      cost: 1
+      effect:
+        kind: trade
+        gains: [clay-lamp]
+    - id: ruined-waystation-choked-well
+      name: Dig Out the Choked Well
+      description: >-
+        Ask leave, dig the sand out of the old well, and fill a gourd from the water that seeps in.
+      cost: 0
+      effect:
+        kind: trade
+        gains: [well-water-gourd]
+    - id: ruined-waystation-scratched-walls
+      name: Read the Scratched Walls
+      description: >-
+        Leave a gift in the niche and learn one of the ways of the strings whose road-names cover
+        the walls.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [no-true-names, none-left-behind, bury-a-loaf]
+- id: kept-well
+  name: The Well Kept for the Unseen
+  description: >-
+    A stone well-head stands alone in the sand, swept clean, a cup hung on a chain from its beam.
+    Its old keeper lives in a lean-to beside it and draws for nobody: the water is kept for the
+    unseen, and travellers drink only what is given.
+  picture:
+    id: place.kept-well
+    description: >-
+      A lone swept stone well-head in open sand, a cup hanging on a chain from its beam, an old
+      keeper in a headwrap seated beside it with a clay lamp, under an umber night with a crescent.
+  actions:
+    - id: kept-well-silent-night
+      name: Sit Silent by the Well
+      description: >-
+        Sit the night at the well's lip without a word, and hear a true clue about each of the
+        next two thresholds.
+      cost: 0
+      effect:
+        kind: recon
+        reveals: clue
+        ahead: 2
+    - id: kept-well-offering
+      name: Give the Well a Gift
+      description: >-
+        Drop a spare into the well as the keeper bids, and one hidden part of the next threshold
+        turns face-up.
+      cost: 1
+      effect:
+        kind: recon
+        reveals: part
+        ahead: 1
+    - id: kept-well-keepers-rites
+      name: Learn the Keeper's Rites
+      description: >-
+        Give the keeper a gift and learn one of the rites by which the well is kept.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [ask-leave-aloud, salt-ring, silent-hour]
+    - id: kept-well-draw-for-the-keeper
+      name: Draw Water for the Keeper
+      description: >-
+        Draw and pour as the keeper says, and learn one of the customs that well keepers live by.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [first-water-to-the-ground, no-whistling-after-dark]
+    - id: kept-well-cup-on-the-chain
+      name: Wash a Wound from the Cup
+      description: >-
+        The keeper lets down the cup for one walker; washed in the well's water, their wound
+        closes into a scar.
+      cost: 1
+      effect:
+        kind: tend
+        scope: one

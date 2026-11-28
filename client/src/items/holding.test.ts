@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import type { Catalogue, CrewMember } from '../api/types'
 import { names } from '../book/names'
-import { member, runView } from '../testing/fixtures'
-import { holdersOf, holdingLine } from './holding'
+import { atRest, member, restingPlace, runView } from '../testing/fixtures'
+import { exchangeOptions, holdersOf, holdingLine, walking } from './holding'
 
 function crewEntry(id: string, name: string): CrewMember {
   return { id, name, old_trade: '', history: '', picture: '', traits: [] }
@@ -30,6 +30,56 @@ describe('holdersOf', () => {
     expect(holdersOf(run, 'palm-rope')).toEqual({ carriers: ['selma', 'halima'], spares: 2 })
     expect(holdersOf(run, 'clay-lamp')).toEqual({ carriers: [], spares: 1 })
     expect(holdersOf(run, 'frame-drum')).toEqual({ carriers: [], spares: 0 })
+  })
+})
+
+describe('walking', () => {
+  it('keeps the crew in crew order, without who stayed behind', () => {
+    const crew = [member('selma'), member('nour', null, 'lost'), member('musa', null, 'wounded')]
+    expect(walking(runView(crew)).map((m) => m.member)).toEqual(['selma', 'musa'])
+  })
+})
+
+describe('exchangeOptions', () => {
+  const crew = [
+    member('halima', 'hem-needle'),
+    member('musa', 'blue-beads', 'wounded'),
+    member('daoud', null),
+    member('selma', 'clay-lamp', 'wounded'),
+    member('nour', 'tally-cord', 'lost'),
+  ]
+  const run = runView(crew, { spares: ['salt-cake', 'salt-cake'] })
+
+  it('offers each spare, each other walker’s item, and putting one’s own down', () => {
+    expect(exchangeOptions(run, 'halima')).toEqual([
+      { kind: 'spare', item: 'salt-cake' },
+      { kind: 'swap', item: 'blue-beads', holder: 'musa' },
+      { kind: 'swap', item: 'clay-lamp', holder: 'selma' },
+      { kind: 'down', item: null },
+    ])
+    expect(exchangeOptions(run, 'daoud').map((option) => option.kind)).toEqual([
+      'spare',
+      'swap',
+      'swap',
+      'swap',
+    ])
+    expect(exchangeOptions(run, 'nour')).toEqual([])
+  })
+
+  it('takes an item both spare and held from the spares, and never offers one already held', () => {
+    const view = runView(crew, { spares: ['blue-beads', 'hem-needle'] })
+    expect(exchangeOptions(view, 'halima')).toEqual([
+      { kind: 'spare', item: 'blue-beads' },
+      { kind: 'swap', item: 'clay-lamp', holder: 'selma' },
+      { kind: 'down', item: null },
+    ])
+  })
+
+  it('offers the same at a resting place, open or closed, as away from one', () => {
+    const open = atRest(crew, { spares: run.spares })
+    const closed = atRest(crew, { spares: run.spares, rest: restingPlace({ closed: true }) })
+    expect(exchangeOptions(open, 'halima')).toEqual(exchangeOptions(run, 'halima'))
+    expect(exchangeOptions(closed, 'halima')).toEqual(exchangeOptions(run, 'halima'))
   })
 })
 

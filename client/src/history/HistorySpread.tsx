@@ -1,9 +1,10 @@
 // The History: one crossed threshold to a page, two to a spread, newest first. Each page holds
-// the crossing's Gained and Lost lines, what was given up, who stayed behind, and the night's
-// jobs and clues before it, with Read it again under it, which opens that threshold's episode
-// again (history/Entry.tsx draws the entry). On a compact book a busy entry (history/busy.ts)
-// keeps its headline, and a Read chip beside Read it again opens it whole in a reading
-// (ADR-0026's whole and chip forms). Earlier turns back to the two before; Later forward again.
+// the crossing's Gained and Lost lines, what was given up, who stayed behind, and the visit to the
+// resting place before it with each action taken there, with Read it again under it, which opens
+// that threshold's episode again (history/Entry.tsx draws the entry). On a compact book a busy
+// entry (history/busy.ts) keeps its headline, and a Read chip beside Read it again opens it whole
+// in a reading (ADR-0026's whole and chip forms). Earlier turns back to the two before; Later
+// forward again.
 // Before any crossing, one placard says so. While the run is open the road band runs across the
 // foot of both pages, above their tickets, and the newest spread's right foot offers to begin a
 // new run; an ended run's road is on the run end.
@@ -49,23 +50,14 @@ function HistoryPage({
   const { toggle, picker } = usePicker()
   const picture = entry?.picture ? pictureArt(entry.picture) : undefined
   const named = names(catalogue)
-  const busy = entry !== null && isBusy(entry)
+  const busy = entry !== null && isBusy(entry, named)
   return (
     <Page side={side} view="history" foot={foot} back={back} problems={problems}>
       {entry !== null ? (
         <>
-          <Entry
-            entry={entry}
-            catalogue={catalogue}
-            named={named}
-            side={side}
-            start={side === 'l'}
-            busy={busy}
-          />
+          <Entry entry={entry} named={named} side={side} start={side === 'l'} busy={busy} />
           <div className="reread">
-            {busy && (
-              <CrossingChip entry={entry} catalogue={catalogue} named={named} side={side} toggle={toggle} />
-            )}
+            {busy && <CrossingChip entry={entry} named={named} side={side} toggle={toggle} />}
             <Ticket href={toHash({ kind: 'past', crossing: entry.index + 1, part: FIRST_STEP })}>
               Read it again
             </Ticket>

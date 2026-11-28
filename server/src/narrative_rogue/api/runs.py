@@ -1,21 +1,21 @@
-"""The HTTP routes of a run: the catalogue, starting a run, reading it, the night's actions (a
-job, an ask, an exchange), Set out, following a telling as server-sent events, reading a crossed
-threshold again, and ending a run on the player's word.
+"""The HTTP routes of a run: the catalogue, starting a run, reading it, an action at a resting
+place, an exchange of items, Set out, following a telling as server-sent events, reading a
+crossed threshold again, and ending a run on the player's word.
 
 The content, the store, the tellings and the spend cap per run come from the app's state through
 dependencies, and a new run's seed from one, all of which tests and a simulator override; the
 per-player quota and daily spend cut-off a deployed game needs attach here. Every run id is
-checked before anything else: 404 otherwise. A night action, Set out and ending the run answer
-409 once the run has ended or while its threshold is being told; a night action and Set out
-answer 422 with the problems when the rules refuse it, and Set out 409 once the run has spent
-its allowance (a threshold already being told finishes).
+checked before anything else: 404 otherwise. A resting-place action, an exchange, Set out and
+ending the run answer 409 once the run has ended or while its threshold is being told; an action,
+an exchange and Set out answer 422 with the problems when the rules refuse it, and Set out 409
+once the run has spent its allowance (a threshold already being told finishes).
 """
 
 import secrets
 from collections.abc import AsyncIterator, Callable
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Depends, Header, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from loguru import logger
 from pydantic import BaseModel, ConfigDict
@@ -32,9 +32,10 @@ from narrative_rogue.api.views import (
 )
 from narrative_rogue.content.library import Content
 from narrative_rogue.run.aftermath import leave
-from narrative_rogue.run.night import NightRefused, ask, assign_job, exchange
+from narrative_rogue.run.exchange import ExchangeRefused, exchange
+from narrative_rogue.run.rest import RestRefused, TakeAction, take_action
 from narrative_rogue.run.roll import CrewRefused, new_run
-from narrative_rogue.run.state import RunState, ScoutJob, SetOut, TendJob
+from narrative_rogue.run.state import RunState, SetOut
 from narrative_rogue.run.store import RunNotFound, RunStore, RunUnreadable, is_run_id
 from narrative_rogue.run.threshold import LoadoutRefused, encounter_setup
 
@@ -81,24 +82,13 @@ class NewRun(BaseModel):
     randomize: bool = False
 
 
-class Ask(BaseModel):
-    """Asking a member at the night what they remember."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    member: str
-
-
 class Exchange(BaseModel):
-    """An exchange at the night: the item the member is to hold, or None to put theirs down."""
+    """An exchange: the item the member is to hold, or None to put theirs down."""
 
     model_config = ConfigDict(extra="forbid")
 
     member: str
     item: str | None = None
-
-
-JobBody = Annotated[ScoutJob | TendJob, Body(discriminator="kind")]
 
 
 def _refused(problems: tuple[str, ...] | list[str]) -> JSONResponse:
@@ -117,9 +107,9 @@ def _load(store: RunStore, run_id: str) -> RunState:
         ) from None
 
 
-def _load_at_night(store: RunStore, tellings: Tellings, run_id: str) -> RunState:
-    """The run, which must stand at a night: 409 once it has ended or while its threshold is
-    being told, since a telling saves the state it started from when it ends."""
+def _load_open(store: RunStore, tellings: Tellings, run_id: str) -> RunState:
+    """The run, which must stand open before its next threshold: 409 once it has ended or while
+    that threshold is being told, since a telling saves the state it started from when it ends."""
     state = _load(store, run_id)
     if state.ended is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "the run has ended")
@@ -182,52 +172,44 @@ async def end_run(
     run_id: str, content: ContentDep, store: StoreDep, tellings: TellingsDep
 ) -> RunView:
     """Ends the open run on the player's word (`left`), so a new one can begin."""
-    after = leave(_load_at_night(store, tellings, run_id))
+    after = leave(_load_open(store, tellings, run_id))
     store.save(after)
     log_run_end(after)
     return run_view(after, content, telling=False)
 
 
-@router.post("/runs/{run_id}/night/job", response_model=RunView)
-async def night_job(
-    run_id: str, body: JobBody, content: ContentDep, store: StoreDep, tellings: TellingsDep
+@router.post("/runs/{run_id}/rest/action", response_model=RunView)
+async def rest_action(
+    run_id: str, body: TakeAction, content: ContentDep, store: StoreDep, tellings: TellingsDep
 ) -> RunView | JSONResponse:
-    return _night_action(
-        run_id, content, store, tellings, lambda state: assign_job(state, content, body)
-    )
+    """One action at the resting place the crew stand at."""
+    return _act(run_id, content, store, tellings, lambda state: take_action(state, content, body))
 
 
-@router.post("/runs/{run_id}/night/ask", response_model=RunView)
-async def night_ask(
-    run_id: str, body: Ask, content: ContentDep, store: StoreDep, tellings: TellingsDep
-) -> RunView | JSONResponse:
-    return _night_action(
-        run_id, content, store, tellings, lambda state: ask(state, content, body.member)
-    )
-
-
-@router.post("/runs/{run_id}/night/exchange", response_model=RunView)
-async def night_exchange(
+@router.post("/runs/{run_id}/exchange", response_model=RunView)
+async def exchange_items(
     run_id: str, body: Exchange, content: ContentDep, store: StoreDep, tellings: TellingsDep
 ) -> RunView | JSONResponse:
-    return _night_action(
+    """A member takes, swaps or puts down an item; free at any time before Set out."""
+    return _act(
         run_id, content, store, tellings, lambda state: exchange(state, body.member, body.item)
     )
 
 
-def _night_action(
+def _act(
     run_id: str,
     content: Content,
     store: RunStore,
     tellings: Tellings,
     action: Callable[[RunState], RunState],
 ) -> RunView | JSONResponse:
-    """Load the run, check its night is open, take the action and save. Synchronous from the
-    check to the save, so no Set out can start between them on the event loop."""
-    state = _load_at_night(store, tellings, run_id)
+    """Load the run, check it is open, take the action and save; 422 with the problems when the
+    rules refuse it. Synchronous from the check to the save, so no Set out can start between
+    them on the event loop."""
+    state = _load_open(store, tellings, run_id)
     try:
         after = action(state)
-    except NightRefused as refusal:
+    except (RestRefused, ExchangeRefused) as refusal:
         return _refused(refusal.problems)
     store.save(after)
     return run_view(after, content, telling=False)
@@ -242,7 +224,7 @@ async def set_out(
     tellings: TellingsDep,
     spend_cap: SpendCapDep,
 ) -> RunView | JSONResponse:
-    state = _load_at_night(store, tellings, run_id)
+    state = _load_open(store, tellings, run_id)
     if state.spend.dollars >= spend_cap:
         raise HTTPException(status.HTTP_409_CONFLICT, "This run has spent its allowance.")
     try:

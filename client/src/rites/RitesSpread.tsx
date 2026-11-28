@@ -1,22 +1,26 @@
-// The Rites & Customs spread: every rite on the left page and every custom on the right, in the
-// catalogue's order (all of them are open every night), each with its picture and its
-// description (book/Article.tsx): whole on a paper slip on a wide book, a chip that reads it on a
-// narrower one. The rite and the custom chosen for the coming threshold are marked, with an
-// italic line naming it: the loadout as the player chooses it at the night, the one sent during
-// a telling, none after a reload (the form is empty then, as the wait shows). It chooses
-// nothing; the loadout's rite and custom are chosen on the Challenge spread.
+// The Rites & Customs spread: every rite on the left page and every custom on the right, those
+// the crew know first and those not yet learned after them, subdued with an italic *Not yet
+// learned*, as a resting place may teach them (rites/shelf.ts), each group in the catalogue's
+// order; each with its picture and its description (book/Article.tsx): whole on a paper slip on a
+// wide book, a chip that reads it on a narrower one. The rite and the custom chosen for the coming
+// threshold are marked, with an italic line naming it: the loadout as the player chooses it, the
+// one sent during a telling, none after a reload (the form is empty then, as the wait shows). It
+// chooses nothing; the loadout's rite and custom are chosen on the Challenge spread.
 
 import type { Piece } from '../api/types'
 import { artOf, customArt, riteArt } from '../art'
-import { Articles } from '../book/Article'
+import { Articles, type Entry } from '../book/Article'
 import { Page, type Side } from '../book/Book'
 import { Cartouche } from '../book/paper'
 import type { PageArgs } from '../book/spread'
+import { shelved } from './shelf'
 
 interface Shelf {
   side: Side
   title: string
   pieces: Piece[]
+  /** The ids of those the crew know. */
+  known: string[]
   art: Readonly<Record<string, string>>
   /** The piece chosen for the coming threshold, if any. */
   chosen: string | null
@@ -25,8 +29,20 @@ interface Shelf {
   problems?: string[]
 }
 
-function ShelfPage({ side, title, pieces, art, chosen, challenge, problems }: Shelf) {
+function ShelfPage({ side, title, pieces, known, art, chosen, challenge, problems }: Shelf) {
   const start = side === 'l'
+  const entries = shelved(pieces, known).map(({ piece, learned }): Entry => {
+    const picked = piece.id === chosen
+    return {
+      id: piece.id,
+      picture: artOf(art, piece.id),
+      name: piece.name,
+      words: piece.description,
+      chosen: picked,
+      meta: !learned ? 'Not yet learned' : picked ? `Chosen for ${challenge}` : undefined,
+      subdued: !learned,
+    }
+  })
   return (
     <Page side={side} view="rites" problems={problems}>
       <Cartouche>
@@ -34,16 +50,7 @@ function ShelfPage({ side, title, pieces, art, chosen, challenge, problems }: Sh
           {title}
         </h2>
       </Cartouche>
-      <Articles
-        entries={pieces.map((piece) => ({
-          id: piece.id,
-          picture: artOf(art, piece.id),
-          name: piece.name,
-          words: piece.description,
-          chosen: piece.id === chosen,
-          meta: piece.id === chosen ? `Chosen for ${challenge}` : undefined,
-        }))}
-      />
+      <Articles entries={entries} />
     </Page>
   )
 }
@@ -54,6 +61,7 @@ export function RitesLeft({ data }: PageArgs) {
       side="l"
       title="Rites"
       pieces={data.catalogue.rites}
+      known={data.run.rites}
       art={riteArt}
       chosen={data.form.rite}
       challenge={data.run.next.challenge.name}
@@ -67,6 +75,7 @@ export function RitesRight({ data }: PageArgs) {
       side="r"
       title="Customs"
       pieces={data.catalogue.customs}
+      known={data.run.customs}
       art={customArt}
       chosen={data.form.custom}
       challenge={data.run.next.challenge.name}

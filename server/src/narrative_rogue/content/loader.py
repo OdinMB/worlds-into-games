@@ -25,6 +25,7 @@ from narrative_rogue.content.models import (
     Item,
     MoodPlate,
     Piece,
+    RestingPlace,
     Rite,
     Stance,
     WoundCard,
@@ -44,6 +45,7 @@ _LIST_FILES: dict[str, type[Piece]] = {
     "conditions.yaml": Condition,
     "moods.yaml": MoodPlate,
     "wounds.yaml": WoundCard,
+    "resting_places.yaml": RestingPlace,
 }
 _REQUIRED_FILES = sorted(_LIST_FILES)
 _YAML_SUFFIXES = {".yaml", ".yml"}

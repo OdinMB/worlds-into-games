@@ -1,7 +1,7 @@
 """The run's HTTP routes end to end, on a temp store and the rehearsal arbiter with no pause:
-start a run with a picked or drawn crew, read it, the night's actions, Set out, follow the
-telling to its end, read a crossing again, end a run, the spend cap, a whole road, and what the
-player may never see before a threshold is crossed."""
+start a run with a picked or drawn crew, read it, an action at a resting place, an exchange, Set
+out, follow the telling to its end, read a crossing again, end a run, the spend cap, a whole
+road, and what the player may never see of the road ahead."""
 
 import asyncio
 import json
@@ -26,23 +26,56 @@ from narrative_rogue.api.runs import (
 )
 from narrative_rogue.api.stand_ins import rehearsal
 from narrative_rogue.api.tellings import Tellings
-from narrative_rogue.content.models import SLOT_NAMES
+from narrative_rogue.content.models import (
+    SLOT_NAMES,
+    LearnEffect,
+    Picture,
+    ReconEffect,
+    RestAction,
+    RestEffect,
+    RestingPlace,
+    TradeEffect,
+)
 from narrative_rogue.run.roll import new_run
-from narrative_rogue.run.state import RecordedConsequence, RunEnd, RunState, Spend
+from narrative_rogue.run.state import RecordedConsequence, RestStop, RunEnd, RunState, Spend
 from narrative_rogue.run.store import RunStore
 from narrative_rogue.run.telling import Untold
 from tests.run_support import five, roster_ids, shipped_content
 
-CONTENT = shipped_content()
+
+def _action(action_id: str, effect: RestEffect, cost: int) -> RestAction:
+    fields = {"name": f"Name of {action_id}", "description": f"About {action_id}.", "cost": cost}
+    return RestAction.model_validate({"id": action_id, **fields, "effect": effect})
+
+
+# One of the shipped places re-described, so the tests do not hang on the draft places: it turns
+# a part face-up and hears a clue on each threshold within reach, both reaching past the next.
+LOOKOUT = RestingPlace(
+    id="kept-well",
+    name="The Test Lookout",
+    description="A lookout for tests.",
+    picture=Picture(id="place.kept-well", description="A lookout for tests."),
+    actions=(
+        _action("test-part", ReconEffect(reveals="part", ahead=2), cost=0),
+        _action("test-clue", ReconEffect(reveals="clue", ahead=3), cost=1),
+        _action("test-trade", TradeEffect(gains=("palm-rope", "acacia-gum")), cost=1),
+        _action("test-learn", LearnEffect(teaches=("silent-hour", "no-true-names")), cost=1),
+    ),
+)
+CONTENT = shipped_content().with_replaced([LOOKOUT])
 # The spend cap per run the tests' app answers with.
 CAP = 0.10
+
+
+def _suits_the_leak_test(seed: int) -> bool:
+    road = new_run(CONTENT, seed=seed, crew=five()).road
+    return all(threshold.rumours for threshold in road[:2]) and road[3].rest == LOOKOUT.id
+
+
 # A seed whose first two thresholds each have a rumour heard, so the leak test sees one before
-# and one after the first crossing.
-SEED = next(
-    seed
-    for seed in range(1000)
-    if all(threshold.rumours for threshold in new_run(CONTENT, seed=seed, crew=five()).road[:2])
-)
+# and one after the first crossing, and whose resting place before threshold 3 is the lookout,
+# so it sees a part and a clue of a later threshold revealed.
+SEED = next(seed for seed in range(1000) if _suits_the_leak_test(seed))
 
 
 @dataclass
@@ -71,8 +104,22 @@ class Api:
         headers = {"Last-Event-ID": str(last_event_id)} if last_event_id is not None else {}
         return await self.client.get(f"/api/runs/{run_id}/telling", headers=headers)
 
-    async def night(self, run_id: str, action: str, body: dict[str, Any]) -> httpx.Response:
-        return await self.client.post(f"/api/runs/{run_id}/night/{action}", json=body)
+    async def act(self, run_id: str, body: dict[str, Any]) -> httpx.Response:
+        return await self.client.post(f"/api/runs/{run_id}/rest/action", json=body)
+
+    async def exchange(self, run_id: str, body: dict[str, Any]) -> httpx.Response:
+        return await self.client.post(f"/api/runs/{run_id}/exchange", json=body)
+
+    async def at_rest(self, run: dict[str, Any]) -> dict[str, Any]:
+        """The run standing at the resting place the road holds before its threshold 3, with
+        nothing taken, as read back."""
+        state = self.store.load(run["id"])
+        place = state.road[3].rest
+        assert place is not None
+        self.store.save(state.model_copy(update={"rest": RestStop(place=place)}))
+        at_rest = (await self.client.get(f"/api/runs/{run['id']}")).json()
+        assert at_rest["rest"] is not None, "the view does not show the resting place"
+        return at_rest
 
     async def past(self, run_id: str, index: int | str) -> httpx.Response:
         return await self.client.get(f"/api/runs/{run_id}/history/{index}")
@@ -142,7 +189,7 @@ def events(response: httpx.Response) -> list[tuple[int, str, dict[str, Any]]]:
 async def test_a_run_starts_with_the_five_picked_and_is_read_back(api: Api):
     picked = list(reversed(roster_ids()[2:7]))
     run = await api.start({"crew": picked})
-    assert run["phase"] == "night"
+    assert run["phase"] == "road"
     assert run["position"] == 0
     assert [member["member"] for member in run["crew"]] == list(roster_ids()[2:7])
     assert run["next"]["index"] == 0
@@ -204,7 +251,7 @@ async def test_set_out_tells_the_threshold_and_the_run_moves_on(api: Api):
 
     after = told[-1][2]["run"]
     assert after["position"] == 1
-    assert after["phase"] == "night"
+    assert after["phase"] == "road"
     assert len(after["history"]) == 1
     assert (await api.client.get(f"/api/runs/{run['id']}")).json() == after
     assert api.store.load(run["id"]).position == 1
@@ -291,9 +338,8 @@ async def test_an_invalid_loadout_is_refused_with_its_problems(api: Api):
 
 _POSTED: dict[str, dict[str, Any]] = {
     "/set-out": {"forward": []},
-    "/night/job": {"kind": "scout", "member": "halima", "part": "asks"},
-    "/night/ask": {"member": "halima"},
-    "/night/exchange": {"member": "halima", "item": None},
+    "/rest/action": {"action": "salt-market-gate-talk"},
+    "/exchange": {"member": "halima", "item": None},
     "/end": {},
 }
 
@@ -326,129 +372,121 @@ async def test_a_failure_while_applying_the_outcome_ends_untold_and_keeps_the_ru
     assert told[-1][1] == "untold"
     assert told[-1][2]["failure"] == "error"
     assert api.store.load(run["id"]) == saved
-    assert (await api.client.get(f"/api/runs/{run['id']}")).json()["phase"] == "night"
+    assert (await api.client.get(f"/api/runs/{run['id']}")).json()["phase"] == "road"
 
 
-# --- the night -----------------------------------------------------------------------------------
+# --- a resting place and exchanges ---------------------------------------------------------------
 
 
 def _walkers(run: dict[str, Any]) -> list[str]:
     return [member["member"] for member in run["crew"] if member["status"] != "lost"]
 
 
-async def test_a_scout_answers_with_its_part_face_up_and_a_slot_taken(api: Api):
-    run = await api.start()
-    worker = _walkers(run)[0]
-    response = await api.night(run["id"], "job", {"kind": "scout", "member": worker,
-                                                  "part": "forbids"})
+def _found(run: dict[str, Any]) -> int:
+    """How many things recon has turned up on the road ahead, as the view shows them."""
+    ahead = [run["next"], *run["ahead"]] if run["next"] else run["ahead"]
+    return sum(len(threshold["face_up"]) + len(threshold["clues"]) for threshold in ahead)
+
+
+def _recons(run: dict[str, Any]) -> list[dict[str, Any]]:
+    """The recon actions of the resting place the run stands at, the farthest-reaching first."""
+    recons = [a for a in run["rest"]["actions"] if a["effect"]["kind"] == "recon"]
+    return sorted(recons, key=lambda action: -action["effect"]["ahead"])
+
+
+def _paying(action: dict[str, Any], run: dict[str, Any]) -> dict[str, Any]:
+    """The body that takes `action`, paid with the first spare when it costs one."""
+    return {"action": action["id"], "paid": run["spares"][0] if action["cost"] else None}
+
+
+async def test_a_rest_action_answers_with_it_taken_and_what_it_revealed(api: Api):
+    run = await api.at_rest(await api.start())
+    recon = _recons(run)[0]
+    response = await api.act(run["id"], _paying(recon, run))
     assert response.status_code == 200, response.text
     after = response.json()
-    assert [part["slot"] for part in after["next"]["face_up"]] == ["forbids"]
-    assert "forbids" not in [part["slot"] for part in after["next"]["face_down"]]
-    assert after["night"]["jobs_left"] == run["night"]["jobs_left"] - 1
+    taken = {action["id"]: action["taken"] for action in after["rest"]["actions"]}
+    assert taken[recon["id"]] and sum(taken.values()) == 1
+    assert after["rest"]["actions_left"] == run["rest"]["actions_left"] - 1
+    assert _found(after) > _found(run)
     assert (await api.client.get(f"/api/runs/{run['id']}")).json() == after
 
 
-async def test_a_tend_answers_with_the_wound_scarred_and_a_spare_paid(api: Api):
+async def test_a_rest_action_away_from_a_rest_answers_422_with_its_problems(api: Api):
     run = await api.start()
-    state = api.store.load(run["id"])
-    patient = state.crew[0].model_copy(update={"wounds": ("torn-sole",)})
-    api.store.save(state.model_copy(update={"crew": (patient, *state.crew[1:])}))
-    body = {"kind": "tend", "member": patient.member, "patient": patient.member,
-            "wound": "torn-sole", "item": state.spares[0]}
-    response = await api.night(run["id"], "job", body)
-    assert response.status_code == 200, response.text
-    tended = response.json()["crew"][0]
-    assert tended["wounds"] == [] and [scar["id"] for scar in tended["scars"]] == ["hard-soled"]
-    assert len(response.json()["spares"]) == len(state.spares) - 1
+    response = await api.act(run["id"], {"action": "salt-market-gate-talk"})
+    assert response.status_code == 422
+    assert any("resting place" in problem for problem in response.json()["problems"])
 
 
-async def test_an_ask_answers_with_a_clue_told(api: Api):
-    run = await api.start()
-    response = await api.night(run["id"], "ask", {"member": _walkers(run)[1]})
-    assert response.status_code == 200, response.text
-    after = response.json()
-    assert [clue["member"] for clue in after["next"]["clues"]] == [_walkers(run)[1]]
-    assert after["night"]["asked"] == _walkers(run)[1]
+async def test_an_action_the_rest_does_not_offer_answers_422_with_its_problems(api: Api):
+    run = await api.at_rest(await api.start())
+    response = await api.act(run["id"], {"action": "no-such-action"})
+    assert response.status_code == 422
+    assert any("no-such-action" in problem for problem in response.json()["problems"])
 
 
 async def test_an_exchange_answers_with_the_item_put_down(api: Api):
     run = await api.start()
     holder = run["crew"][0]
-    response = await api.night(run["id"], "exchange", {"member": holder["member"], "item": None})
+    response = await api.exchange(run["id"], {"member": holder["member"], "item": None})
     assert response.status_code == 200, response.text
     after = response.json()
     assert after["crew"][0]["item"] is None
     assert after["spares"] == [*run["spares"], holder["item"]]
 
 
-@pytest.mark.parametrize(
-    ("action", "body"),
-    [
-        ("job", {"kind": "scout", "member": "nobody-here", "part": "asks"}),
-        ("ask", {"member": "nobody-here"}),
-        ("exchange", {"member": "nobody-here", "item": None}),
-    ],
-)
-async def test_a_night_action_the_rules_refuse_answers_422_with_its_problems(
-    api: Api, action: str, body: dict[str, Any]
-):
+async def test_an_exchange_the_rules_refuse_answers_422_with_its_problems(api: Api):
     run = await api.start()
-    response = await api.night(run["id"], action, body)
+    response = await api.exchange(run["id"], {"member": "nobody-here", "item": None})
     assert response.status_code == 422
     assert any("nobody-here" in problem for problem in response.json()["problems"])
 
 
-def _legal_night_bodies(run: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    worker = _walkers(run)[0]
-    return {
-        "job": {"kind": "scout", "member": worker, "part": "asks"},
-        "ask": {"member": worker},
-        "exchange": {"member": worker, "item": None},
-    }
+def _legal_requests(run: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """A rest action and an exchange the rules would take, as (the `Api` method, body)."""
+    return [
+        ("act", _paying(_recons(run)[0], run)),
+        ("exchange", {"member": _walkers(run)[0], "item": None}),
+    ]
 
 
-async def test_the_night_is_closed_once_the_run_has_ended(api: Api):
-    run = await api.start()
+async def test_rest_actions_and_exchanges_are_refused_once_the_run_has_ended(api: Api):
+    run = await api.at_rest(await api.start())
     state = api.store.load(run["id"])
-    api.store.save(state.model_copy(update={"ended": RunEnd(reason="arrived", at=7)}))
-    for action, body in _legal_night_bodies(run).items():
-        assert (await api.night(run["id"], action, body)).status_code == 409, action
+    api.store.save(state.model_copy(update={"ended": RunEnd(reason="left", at=0)}))
+    for route, body in _legal_requests(run):
+        assert (await getattr(api, route)(run["id"], body)).status_code == 409, route
 
 
-async def test_the_night_is_closed_while_a_telling_runs(
+async def test_rest_actions_and_exchanges_are_refused_while_a_telling_runs(
     api: Api, monkeypatch: pytest.MonkeyPatch
 ):
     gate = _hold_tellings(monkeypatch)
-    run = await api.start()
+    run = await api.at_rest(await api.start())
     assert (await api.set_out(run)).status_code == 202
-    for action, body in _legal_night_bodies(run).items():
-        assert (await api.night(run["id"], action, body)).status_code == 409, action
+    for route, body in _legal_requests(run):
+        assert (await getattr(api, route)(run["id"], body)).status_code == 409, route
     gate.set()
     assert events(await api.follow(run["id"]))[-1][1] == "told"
 
 
-async def test_after_an_untold_telling_the_night_takes_no_job_or_ask_but_an_exchange(
+async def test_after_an_untold_telling_the_rest_takes_no_action_but_an_exchange(
     api: Api, monkeypatch: pytest.MonkeyPatch
 ):
     async def untold(*args: Any, **kwargs: Any) -> Untold:
         return Untold(attempts=3, spend=Spend(calls=3, unreported=3), failure="refusal")
 
     monkeypatch.setattr(tellings_module, "tell", untold)
-    run = await api.start()
+    run = await api.at_rest(await api.start())
     await api.set_out(run)
     assert events(await api.follow(run["id"]))[-1][1] == "untold"
     after = (await api.client.get(f"/api/runs/{run['id']}")).json()
-    assert after["night"]["closed"]
-    worker = _walkers(after)[1]
-    for action, body in (
-        ("job", {"kind": "scout", "member": worker, "part": "asks"}),
-        ("ask", {"member": worker}),
-    ):
-        response = await api.night(run["id"], action, body)
-        assert response.status_code == 422, action
-        assert any("set out" in problem for problem in response.json()["problems"])
-    exchanged = await api.night(run["id"], "exchange", {"member": worker, "item": None})
+    assert after["rest"]["closed"]
+    response = await api.act(run["id"], _paying(_recons(after)[0], after))
+    assert response.status_code == 422
+    assert any("set out" in problem for problem in response.json()["problems"])
+    exchanged = await api.exchange(run["id"], {"member": _walkers(after)[1], "item": None})
     assert exchanged.status_code == 200
 
 
@@ -652,13 +690,47 @@ def _secrets_of(challenge_ids: list[str], held_wounds: set[str]) -> set[str]:
 
 
 def _known(state: RunState) -> set[str]:
-    """What the crew know of the threshold ahead: the facts of its parts face-up and the
-    wording of each clue a member told."""
-    threshold = state.next_threshold
-    if threshold is None:
-        return set()
-    facts = {CONTENT.variants[threshold.rolled.of(slot)].facts for slot in state.night.face_up}
-    return facts | {CONTENT.clues[heard.clue].wording for heard in state.night.clues}
+    """What the crew know of the thresholds not yet crossed: the facts of each part recon turned
+    face-up and the wording of each clue it heard."""
+    facts = {
+        CONTENT.variants[state.road[face.threshold].rolled.of(face.part)].facts
+        for face in state.face_up
+        if face.threshold >= state.position
+    }
+    return facts | {
+        CONTENT.clues[known.clue].wording
+        for known in state.clues
+        if known.threshold >= state.position
+    }
+
+
+def _beyond_reach(state: RunState) -> set[str]:
+    """What must stay hidden of the road past the threshold ahead: every later threshold's
+    opening, signs and stakes (only its challenge's id, name and picture go out, once recon
+    reached it), the challenge's id, name and picture of each one recon did not reach, and
+    everything of each resting place the crew have not reached."""
+    reached = {face.threshold for face in state.face_up} | {c.threshold for c in state.clues}
+    hidden: set[str] = set()
+    for index in range(state.position + 1, len(state.road)):
+        challenge = CONTENT.challenges[state.road[index].challenge]
+        hidden |= {challenge.opening, challenge.stakes, *challenge.signs}
+        if index not in reached:
+            hidden |= {challenge.id, challenge.name, challenge.picture.id}
+    visited = {record.rest.place for record in state.history if record.rest is not None}
+    if state.rest is not None:
+        visited.add(state.rest.place)
+    for place in CONTENT.resting_places.values():
+        if place.id not in visited:
+            hidden |= {place.name, place.description, place.picture.id}
+            hidden |= {text for action in place.actions for text in (action.id, action.name)}
+    return hidden
+
+
+def _hidden(state: RunState, run: dict[str, Any]) -> set[str]:
+    """Everything the player may not see as the run stands: what each threshold not yet crossed
+    hides, less what recon revealed of it, and what lies beyond recon's reach."""
+    road = [threshold.challenge for threshold in state.road[state.position :]]
+    return (_secrets_of(road, _held_wounds(run)) - _known(state)) | _beyond_reach(state)
 
 
 def _held_wounds(run: dict[str, Any]) -> set[str]:
@@ -673,30 +745,66 @@ def _leaks(documents: list[object], hidden: set[str]) -> list[str]:
     return sorted(secret for secret in hidden if any(secret in text for text in texts))
 
 
-async def test_no_view_or_event_shows_what_a_threshold_not_yet_crossed_hides(api: Api):
+async def _take_every_recon(api: Api, run: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every run view answered while the run takes each recon its resting place offers, the
+    farthest-reaching first, as many as the visit allows; where one costs a spare and none is
+    left, a walker puts their item down first. A recon with nothing left to reveal is skipped."""
+    answered: list[dict[str, Any]] = []
+    for recon in _recons(run)[: run["rest"]["actions_left"]]:
+        if recon["cost"] and not run["spares"]:
+            holder = next((m for m in run["crew"] if m["status"] != "lost" and m["item"]), None)
+            if holder is None:
+                continue
+            put_down = await api.exchange(run["id"], {"member": holder["member"], "item": None})
+            run = put_down.json()
+            answered.append(run)
+        response = await api.act(run["id"], _paying(recon, run))
+        if response.status_code == 422:
+            continue
+        assert response.status_code == 200, response.text
+        run = response.json()
+        answered.append(run)
+    return answered
+
+
+async def test_no_view_or_event_shows_what_the_road_ahead_hides(api: Api):
+    """Plays the shipped content to the resting place before threshold 3, the lookout, takes
+    every recon it offers, and crosses that threshold. Before each Set out and after each
+    telling, no view or event holds what a threshold not yet crossed hides beyond what recon
+    revealed, nothing of a later threshold recon did not reach, and nothing of a resting place
+    not reached."""
     catalogue = (await api.client.get("/api/content")).json()
     run = await api.start()
-    road = [threshold.challenge for threshold in api.store.load(run["id"]).road]
+    while run["end"] is None and run["position"] <= 3:
+        before: list[object] = [catalogue, run]
+        assert (run["rest"] is not None) == (run["position"] == 3), run["position"]
+        if run["rest"] is not None:
+            before += await _take_every_recon(api, run)
+            run = before[-1]
+            assert isinstance(run, dict)
+            later = run["ahead"]
+            assert any(entry["face_up"] for entry in later), "no later part was turned face-up"
+            assert any(entry["clues"] for entry in later), "no clue of a later threshold was heard"
+        state = api.store.load(run["id"])
+        before.append((await api.set_out(run, *_walkers(run)[:3])).json())
+        assert _leaks(before, _hidden(state, run)) == [], f"before threshold {state.position}"
 
-    worker, asked = _walkers(run)[:2]
-    scouted = await api.night(
-        run["id"], "job", {"kind": "scout", "member": worker, "part": "forbids"}
-    )
-    told_a_clue = await api.night(run["id"], "ask", {"member": asked})
-    tonight = told_a_clue.json()
-    known = _known(api.store.load(run["id"]))
-    assert len(known) == 2
-    assert all(any(text == fact for text in _texts(tonight)) for fact in known)
+        told = events(await api.follow(run["id"]))
+        assert told[-1][1] == "told"
+        run = told[-1][2]["run"]
+        past = (await api.past(run["id"], run["position"] - 1)).json()
+        after = [*(payload for _, _, payload in told), past]
+        state = api.store.load(run["id"])
+        assert _leaks(after, _hidden(state, run)) == [], f"after threshold {state.position - 1}"
+        # The crossed threshold's reveal names its rolled parts, by design.
+        assert [part["slot"] for part in told[-1][2]["reveal"]["parts"]] == list(SLOT_NAMES)
 
-    before = [catalogue, run, scouted.json(), tonight, (await api.set_out(tonight)).json()]
-    assert _leaks(before, _secrets_of(road, held_wounds=set()) - known) == []
-
-    told = events(await api.follow(run["id"]))
-    after_run = (await api.client.get(f"/api/runs/{run['id']}")).json()
-    past = (await api.past(run["id"], 0)).json()
-    after = [*(payload for _, _, payload in told), after_run, past]
-    hidden = _secrets_of(road[1:], held_wounds=_held_wounds(after_run))
-    assert _leaks(after, hidden - _known(api.store.load(run["id"]))) == []
-    # The crossed threshold's reveal names its rolled parts, by design.
-    reveal = told[-1][2]["reveal"]
-    assert [part["slot"] for part in reveal["parts"]] == list(SLOT_NAMES)
+    assert run["position"] == 4, "the road did not reach past its first resting place"
+    visit = run["history"][3]["rest"]
+    assert visit is not None, "the History does not keep the visit"
+    recons = [line for line in visit["taken"] if line["kind"] == "recon"]
+    # The History's recon lines carry a part and a clue of a threshold past the one crossed, still
+    # ahead when the check after it read them.
+    for finds in ("face_up", "clues"):
+        indices = [find["index"] for line in recons for find in line[finds]]
+        assert any(index >= run["position"] for index in indices), finds

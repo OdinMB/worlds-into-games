@@ -6,7 +6,7 @@ mid-call, and its `TellingFeed`, kept until the run's next Set out so a reloaded
 the story again. A closed tab does not stop the task: it tells the threshold, applies the outcome
 (or records the spend of an untold one), saves the run, publishes `told` or `untold` with the run
 view, and closes the feed. The run file changes only then, so a restart mid-story leaves the run
-at its night with nothing lost but the call. Any exception on that path is logged with its
+before its threshold with nothing lost but the call. Any exception on that path is logged with its
 traceback and ends the telling as `untold` with the run as last saved, so no listener hangs.
 
 The run's spend reaches the log here: each telling logs its threshold's calls and dollars with

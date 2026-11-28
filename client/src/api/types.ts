@@ -81,10 +81,11 @@ export interface Part {
   label: string
 }
 
-/** A clue as a member told it; never which part it speaks to. */
+/** A clue recon heard: its wording and the name of the resting place it was heard at; never
+ * which part it speaks to. */
 export interface HeardClue {
   wording: string
-  member: string
+  place: string
 }
 
 export interface ThresholdView {
@@ -97,29 +98,108 @@ export interface ThresholdView {
   clues: HeardClue[]
 }
 
-export type JobKind = 'scout' | 'tend'
-
-/** A job worked at the night: a Scout's part, or a Tend's patient and the item it cost. */
-export interface Job {
-  kind: JobKind
-  member: string
-  part: SlotName | null
-  patient: string | null
-  item: string | null
+/** A threshold after the next that recon reached (ADR-0031): its challenge's id, name and
+ * picture, and what recon turned up there; nothing more of it. */
+export interface Ahead {
+  index: number
+  challenge: string
+  name: string
+  picture: string
+  face_up: FaceUp[]
+  clues: HeardClue[]
 }
 
-export interface Night {
-  settlement: boolean
-  slots: number
-  jobs_left: number
-  /** Always 0 since no consequence lands on the night (ADR-0029); goes with the night. */
-  job_change: number
-  /** Always 0, as `job_change`. */
-  waivers_left: number
-  asked: string | null
-  jobs: Job[]
-  /** The crew set out from this night and the threshold was left untold: no more jobs or asks. */
+// --- a resting place ---
+
+/** What a resting place's action does, by kind: the items a trade gains, how far a recon looks
+ * and what it turns up, whether a tend closes one wound or every walker's, the rites or customs a
+ * learn teaches (one is learned). */
+export type RestEffect =
+  | { kind: 'trade'; gains: string[] }
+  | { kind: 'recon'; reveals: 'part' | 'clue'; ahead: number }
+  | { kind: 'tend'; scope: 'one' | 'all' }
+  | { kind: 'learn'; teaches: string[] }
+
+export type RestKind = RestEffect['kind']
+
+/** One action of the resting place the crew stand at: its price in spares (0 or 1), whether it
+ * is taken this visit, and its effect. */
+export interface RestAction {
+  id: string
+  name: string
+  description: string
+  cost: number
+  taken: boolean
+  effect: RestEffect
+}
+
+/** The resting place the crew stand at before the threshold ahead, and its visit: how many more
+ * actions it allows, and whether it is closed (the crew set out from it and the threshold was
+ * left untold). */
+export interface Rest {
+  place: string
+  name: string
+  /** `place.<id>`. */
+  picture: string
+  description: string
+  actions: RestAction[]
+  actions_left: number
   closed: boolean
+}
+
+/** A resting place on the road: the threshold it stands before, and its name once the crew have
+ * reached it; null for one ahead. */
+export interface RestMark {
+  index: number
+  name: string | null
+}
+
+/** A wound a tend closed into its scar: the member, and the wound card's name. */
+export interface Tended {
+  member: string
+  wound: string
+}
+
+/** A part a recon turned face-up: the threshold's index and challenge name, and the part. */
+export interface RevealedPart {
+  index: number
+  name: string
+  slot: SlotName
+  label: string
+  facts: string
+}
+
+/** A clue a recon heard: the threshold's index and challenge name, and its wording. */
+export interface RevealedClue {
+  index: number
+  name: string
+  wording: string
+}
+
+/** One action taken at a resting place, as History says it, flat as the server sends it: the
+ * spare paid, and what it gave in the field its kind fills (the others stay empty or null). */
+export interface RestLine {
+  kind: RestKind
+  action: string
+  name: string
+  paid: string | null
+  /** trade: the items gained. */
+  gained: string[]
+  /** tend: the wounds closed. */
+  tended: Tended[]
+  /** learn: the rite or custom learned. */
+  learned: string | null
+  /** recon: the parts turned face-up. */
+  face_up: RevealedPart[]
+  /** recon: the clues heard. */
+  clues: RevealedClue[]
+}
+
+/** The visit to the resting place before a crossed threshold, each action taken in order. */
+export interface RestVisit {
+  place: string
+  name: string
+  taken: RestLine[]
 }
 
 export interface Consequence {
@@ -138,11 +218,11 @@ export interface HistoryEntry {
   lost: string[]
   spent: string[]
   stayed_behind: string[]
-  jobs: Job[]
-  clues: HeardClue[]
+  /** The visit to the resting place before this threshold, where one stood. */
+  rest: RestVisit | null
 }
 
-export type Phase = 'night' | 'telling' | 'ended'
+export type Phase = 'road' | 'telling' | 'ended'
 
 /** How the run ended: the road walked (`arrived`) or too few walking (`too-few-walk`), at the
  * threshold crossed last; or the player left it for a new run (`left`), at the one ahead. */
@@ -156,12 +236,19 @@ export interface RunView {
   phase: Phase
   position: number
   road_length: number
-  /** The positions on the road whose camp, the night before that threshold, is a settlement. */
-  settlements: number[]
+  /** The resting places on the road, by the threshold each stands before. */
+  rests: RestMark[]
   crew: Member[]
   spares: string[]
+  /** The rite ids the crew know. */
+  rites: string[]
+  /** The custom ids the crew know. */
+  customs: string[]
   next: ThresholdView | null
-  night: Night | null
+  /** The resting place the crew stand at; null away from one and once the run has ended. */
+  rest: Rest | null
+  /** The thresholds after the next that recon reached, in road order; none once ended. */
+  ahead: Ahead[]
   history: HistoryEntry[]
   end: RunEnd | null
 }
@@ -181,14 +268,14 @@ export interface SetOutRequest {
   customs: string[]
 }
 
-/** A job given at the night: a Scout of a face-down part, or a Tend of a patient's wound paid
- * with a spare (null only while a waiver is left, which no consequence grants since ADR-0029). */
-export type JobRequest =
-  | { kind: 'scout'; member: string; part: SlotName }
-  | { kind: 'tend'; member: string; patient: string; wound: string; item: string | null }
-
-export interface AskRequest {
-  member: string
+/** An action taken at the resting place: the spare that pays it (null when free), a tend of
+ * one's patient and their wound, a learn's rite or custom. The kind comes from the action id. */
+export interface RestActionRequest {
+  action: string
+  paid?: string | null
+  patient?: string | null
+  wound?: string | null
+  learned?: string | null
 }
 
 /** The item the member is to hold, or null to put theirs down. */

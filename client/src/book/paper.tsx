@@ -1,14 +1,14 @@
 // The book's paper pieces, which draw and do nothing: placards, the title cartouche, the stage's
-// set pieces, cut-outs, a crew figure on its pool of light, the consequence card, the lanterns, a
-// member's standing icons (a job tonight, a wound) and the exchange arrows, a piece's picture (or
-// the glyph for one with no picture yet), a gift's picture, and the slip a refusal is written on.
-// Markup and class names as the style kit's prototype (prototypes/wings.html, "Small markup
-// helpers").
+// set pieces, cut-outs, a crew figure on its pool of light, the consequence card, the lanterns of
+// a resting place's actions left, a member's standing icon (a wound) and the exchange arrows, a
+// piece's picture (or the glyph for one with no picture yet), a gift's picture, a member's
+// portrait in a picker, and the slip a refusal is written on. Markup and class names as the style
+// kit's prototype (prototypes/wings.html, "Small markup helpers").
 
 import type { CSSProperties, ReactNode } from 'react'
 
 import type { Consequence } from '../api/types'
-import { artOf, itemArt, traitArt, uiArt } from '../art'
+import { artOf, crewArt, itemArt, traitArt, uiArt } from '../art'
 import type { Flag } from './names'
 
 interface PlacardProps {
@@ -137,6 +137,13 @@ export function GiftPic({ trait, className = '' }: { trait: string; className?: 
   return <img className={`ipic gpic ${className}`} src={src} alt="" draggable={false} />
 }
 
+/** A member's portrait, by crew id, as a picker option shows it, or nothing where they have none. */
+export function CrewPic({ member, className = '' }: { member: string; className?: string }) {
+  const src = artOf(crewArt, member)
+  if (src === undefined) return null
+  return <img className={`ipic ${className}`} src={src} alt="" draggable={false} />
+}
+
 const SPRIG_LEAVES: [number, number, number][] = [
   [22, 45, -30],
   [36, 41, -30],
@@ -188,15 +195,15 @@ export function ConsequenceCard({
   )
 }
 
-/** One lit lantern per free watch slot, then one spent lantern per slot used: the watch shown
- * only in pictures, its count in the accessible name. */
+/** One lit lantern per action left at a resting place, then one spent lantern per action taken:
+ * the count shown only in pictures, and in the accessible name. */
 export function Lanterns({ slots, left }: { slots: number; left: number }) {
   const lanterns = [
     ...Array<string>(Math.max(0, left)).fill('lit'),
     ...Array<string>(Math.max(0, slots - left)).fill('spent'),
   ]
   return (
-    <div className="lanterns" role="img" aria-label={`${left} of ${slots} watch jobs left tonight`}>
+    <div className="lanterns" role="img" aria-label={`${left} of ${slots} actions left`}>
       {lanterns.map((state, i) => (
         <span key={i} className={`lant ${state}`}>
           <Cut src={uiArt.lantern} />
@@ -206,28 +213,28 @@ export function Lanterns({ slots, left }: { slots: number; left: number }) {
   )
 }
 
-/** A small icon for how a member stands: the lantern for one who works a job tonight; a cut-paper
- * bandage for the wounded. Decoration only: the words beside it say the same. */
+/** A small icon for how a member stands: a cut-paper bandage for the wounded. Decoration only:
+ * the words beside it say the same. */
 export function FlagIcon({ flag }: { flag: Flag }) {
-  if (flag === 'job') {
-    return <img className="flag-ic" src={uiArt.lantern} alt="" draggable={false} />
+  switch (flag) {
+    case 'wounded':
+      return (
+        <span className="flag-ic">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <g transform="rotate(-35 50 50)">
+              <path d="M13 37 C 8 44 8 56 13 63 L 87 62 C 92 55 92 45 87 38 Z" fill="#EFDDBC" stroke="#7A4E26" strokeWidth="4" />
+              <path d="M37 37 L 63 38 L 62 62 L 38 63 Z" fill="#E2B57A" stroke="#7A4E26" strokeWidth="3" />
+              <path d="M50 43 V 57 M 43 50 H 57" stroke="#B4532A" strokeWidth="5" strokeLinecap="round" />
+            </g>
+          </svg>
+        </span>
+      )
   }
-  return (
-    <span className="flag-ic">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <g transform="rotate(-35 50 50)">
-          <path d="M13 37 C 8 44 8 56 13 63 L 87 62 C 92 55 92 45 87 38 Z" fill="#EFDDBC" stroke="#7A4E26" strokeWidth="4" />
-          <path d="M37 37 L 63 38 L 62 62 L 38 63 Z" fill="#E2B57A" stroke="#7A4E26" strokeWidth="3" />
-          <path d="M50 43 V 57 M 43 50 H 57" stroke="#B4532A" strokeWidth="5" strokeLinecap="round" />
-        </g>
-      </svg>
-    </span>
-  )
 }
 
 /** A member's standing icons together, the same on a loadout card, in the Crew lineup and header
  * and in the who-picker; nothing for none. Hidden from a screen reader: the words beside them say
- * the same (`flagWords`, `campWords`, the who-picker's line). */
+ * the same (`flagWords`, the lineup's status, the who-picker's line). */
 export function Flags({ flags, className = '' }: { flags: Flag[]; className?: string }) {
   if (flags.length === 0) return null
   return (

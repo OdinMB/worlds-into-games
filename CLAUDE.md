@@ -66,13 +66,14 @@ is the environment's setup script.
   source and the date checked; a model without one is refused for any paid bake-off run.
 - Server packages: `api/` (FastAPI: routes, the projection of what the player may see, the
   running tellings), `engine/` (LLM calls), `arbiter/` (encounter resolution: prompts, episode
-  schema, validation, consequence caps), `run/` (the run engine: rolling a run, the night
-  before each threshold with its jobs, asking and exchange, turning a Set out into an encounter,
-  the retry rule, applying an outcome, storage), `content/` (loading the fixed
+  schema, validation, consequence caps), `run/` (the run engine: rolling a run with its
+  resting places, a resting place's actions and recon, exchange, turning a Set out into an
+  encounter, the retry rule, applying an outcome, storage), `content/` (loading the fixed
   YAML game content), `evals/` (the judging harness).
 - `run/` and `api/` import only what `narrative_rogue.arbiter` exports (ADR-0017, held by
   `test_run_import_boundary.py`); `api/views.py` is the only projection of run state and content
-  into responses, and never sends what a threshold not yet crossed hides (ADR-0021).
+  into responses (`api/rest_views.py`, the resting place's part, builds on it), and never sends
+  what a threshold not yet crossed hides, recon's finds included (ADR-0021, ADR-0031).
 - The server, not the arbiter, enforces the consequence caps and decides who is lost.
 - The game holds no table of what a weakness needs or can cross: a server check only bounds
   outcomes, never decides one, and each such guardrail is also stated in `arbiter/prompt.py`.

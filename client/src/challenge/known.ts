@@ -1,6 +1,7 @@
 // What the crew know of the threshold ahead, counted for the chip that opens it: its signs (the
-// hour and weather it is crossed in among them), the rumours heard, the clues members remember
-// and the parts turned face-up. The stakes are always there, so they go uncounted.
+// hour and weather it is crossed in among them), the rumours heard on the road, the clues heard
+// at resting places (each with where) and the parts recon turned face-up. The stakes are always
+// there, so they go uncounted.
 
 import type { ThresholdView } from '../api/types'
 import { counted } from '../book/names'

@@ -15,6 +15,7 @@ from narrative_rogue.content.models import EFFECTS, ConsequenceEntry, Effect
 FIXTURE = Path(__file__).parent / "fixtures" / "content"
 BROKER = "challenges/salt-pan-broker.yaml"
 DUNE = "challenges/singing-dune.yaml"
+PLACES = "resting_places.yaml"
 
 # Parsed YAML is untyped by nature.
 Yaml = Any
@@ -78,6 +79,28 @@ def grave_lost(entry_id: str) -> dict[str, str]:
         "effect": "lost",
         "name": "The road keeps a walker.",
         "when": "A walker's cost crossed what is forbidden, because that is what grave answers.",
+    }
+
+
+def free_trade(action_id: str) -> dict[str, object]:
+    """A resting-place action that costs nothing and gains a salt cake, valid at any place."""
+    return {
+        "id": action_id,
+        "name": "Take a Cake of Salt",
+        "description": "A cake of salt for the road.",
+        "cost": 0,
+        "effect": {"kind": "trade", "gains": ["salt-cake"]},
+    }
+
+
+def free_recon(action_id: str) -> dict[str, object]:
+    """A resting-place action that costs nothing and turns a part of the next threshold up."""
+    return {
+        "id": action_id,
+        "name": "Read the Gate",
+        "description": "One part of the next threshold turns face-up.",
+        "cost": 0,
+        "effect": {"kind": "recon", "reveals": "part", "ahead": 1},
     }
 
 
@@ -165,12 +188,20 @@ def test_kind_lookups_hold_the_pieces_nested_in_challenges_crew_and_wound_cards(
     crew_traits = {trait.id for member in content.crew.values() for trait in member.traits}
     scars = {card.scar.id for card in content.wound_cards.values()}
     assert set(content.traits) == crew_traits | scars
+    places = yaml.safe_load((FIXTURE / PLACES).read_text(encoding="utf-8"))
+    assert set(content.resting_places) == {place["id"] for place in places}
+    actions = [action for place in content.resting_places.values() for action in place.actions]
+    assert {action.id: action for action in actions} == content.rest_actions
 
 
 def test_owner_of_names_the_piece_each_piece_sits_in() -> None:
     content = load_content(FIXTURE)
     assert content.challenges
     assert content.crew
+    assert content.resting_places
+    for place in content.resting_places.values():
+        assert content.owner_of(place.id) is None
+        assert all(content.owner_of(action.id) == place.id for action in place.actions)
     for challenge in content.challenges.values():
         variant = challenge.forbids.variants[1]
         card = challenge.wound_cards[0]
@@ -484,6 +515,75 @@ BROKEN = [
     ),
     pytest.param(delete("rites.yaml"), "rites.yaml", "", id="missing-file"),
     pytest.param(write("notes.yaml", "[]\n"), "notes.yaml", "", id="unknown-file"),
+    # Resting places: 4-6 actions each, at least one of them recon, each costing 0 or 1 item, its
+    # effect one of the closed kinds within its bounds, and what it gains or teaches landing.
+    pytest.param(delete(PLACES), PLACES, "", id="missing-resting-places"),
+    pytest.param(
+        in_yaml(PLACES, drop(0, "actions", 3)), PLACES, "[0].actions", id="place-with-3-actions"
+    ),
+    pytest.param(
+        in_yaml(
+            PLACES,
+            put(0, "actions", value=[free_recon("x-0"), *(free_trade(f"x-{i}") for i in range(6))]),
+        ),
+        PLACES,
+        "[0].actions",
+        id="place-with-7-actions",
+    ),
+    pytest.param(
+        in_yaml(PLACES, put(0, "actions", 1, value=free_trade("salt-town-gate-talk"))),
+        PLACES,
+        "[0]",
+        id="place-without-recon",
+    ),
+    pytest.param(
+        in_yaml(PLACES, put(0, "actions", 0, "cost", value=2)),
+        PLACES,
+        "[0].actions[0].cost",
+        id="action-costing-two-items",
+    ),
+    pytest.param(
+        in_yaml(PLACES, put(0, "actions", 0, "effect", "kind", value="pray")),
+        PLACES,
+        "[0].actions[0].effect",
+        id="action-of-an-unknown-kind",
+    ),
+    pytest.param(
+        in_yaml(PLACES, put(0, "actions", 1, "effect", "ahead", value=4)),
+        PLACES,
+        "[0].actions[1].effect.recon.ahead",
+        id="recon-four-ahead",
+    ),
+    pytest.param(
+        in_yaml(PLACES, put(0, "actions", 0, "effect", "gains", value=["salt-cake"] * 3)),
+        PLACES,
+        "[0].actions[0].effect.trade.gains",
+        id="trade-gaining-three-items",
+    ),
+    pytest.param(
+        in_yaml(PLACES, put(0, "actions", 3, "effect", "teaches", value=[])),
+        PLACES,
+        "[0].actions[3].effect.learn.teaches",
+        id="learn-teaching-nothing",
+    ),
+    pytest.param(
+        in_yaml(PLACES, put(0, "actions", 0, "effect", "gains", 1, value="salt-circle")),
+        PLACES,
+        "[0].actions[0].effect.gains[1]",
+        id="trade-gaining-a-rite",
+    ),
+    pytest.param(
+        in_yaml(PLACES, put(0, "actions", 3, "effect", "teaches", 0, value="iron-needle")),
+        PLACES,
+        "[0].actions[3].effect.teaches[0]",
+        id="learn-teaching-an-item",
+    ),
+    pytest.param(
+        in_yaml(PLACES, put(1, "picture", "id", value="item.date-oasis")),
+        PLACES,
+        "[1].picture",
+        id="place-picture-outside-its-namespace",
+    ),
 ]
 
 
@@ -534,6 +634,12 @@ def test_a_broken_setting_is_refused_naming_the_file_and_the_place(
             (DUNE, "asks.variants[0].consequences[0].id"),
             (BROKER, "consequences[0]"),
             id="variant-consequence-and-another-challenges-consequence",
+        ),
+        pytest.param(
+            in_yaml(PLACES, put(1, "actions", 2, "id", value="iron-needle")),
+            (PLACES, "[1].actions[2].id"),
+            ("items.yaml", "[0]"),
+            id="rest-action-and-item",
         ),
     ],
 )

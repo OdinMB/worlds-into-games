@@ -1,12 +1,13 @@
-// Which spread is open, and where it sits in the book. The URL's hash names the route, as the
-// style kit's routes do; the run decides what a hash may open, and the URL is rewritten to the
-// route that opened, so the two never disagree. Every crew member's route opens the one Crew
-// spread (`spreadKey`).
+// Which spread is open, and where it sits in the book, with the tabs on show. The URL's hash
+// names the route, as the style kit's routes do; the run decides what a hash may open, and the
+// URL is rewritten to the route that opened, so the two never disagree. Every crew member's route
+// opens the one Crew spread (`spreadKey`). The Resting place spread and its tab exist only while
+// the crew stand at a resting place whose visit is open.
 
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 
 import type { RunView } from '../api/types'
-import { walking } from '../camp/night'
+import { walking } from '../items/holding'
 import type { Playback } from '../episode/playback'
 import { historyPageOf, historySpreadCount } from '../history/pages'
 
@@ -15,6 +16,8 @@ export type EpisodeRoute = { kind: 'step'; n: number } | { kind: 'told' }
 
 export type Route =
   | { kind: 'challenge' }
+  /** The resting place the crew stand at, while its visit is open. */
+  | { kind: 'rest' }
   /** `page` counts spreads back from the newest crossing: 1 is the newest two. */
   | { kind: 'history'; page: number }
   /** The Crew spread, showing a walking member's details on its right page. */
@@ -37,12 +40,13 @@ export type PastRoute = Extract<Route, { kind: 'past' }>
 export type Asked = Route | { kind: 'crew'; id: null }
 
 /** A tab on the road; its id is the hash of the spread it opens. */
-export type Tab = 'history' | 'challenge' | 'crew' | 'items' | 'rites' | 'end'
+export type Tab = 'history' | 'rest' | 'challenge' | 'crew' | 'items' | 'rites' | 'end'
 
 /** The steps an episode has. */
 export const STEPS = 3
 
 export const CHALLENGE: Route = { kind: 'challenge' }
+export const REST: Route = { kind: 'rest' }
 export const END: Route = { kind: 'end' }
 export const FIRST_STEP: EpisodeRoute = { kind: 'step', n: 1 }
 const NEWEST_HISTORY: Route = { kind: 'history', page: 1 }
@@ -67,7 +71,7 @@ function parsePast(h: string): Route | null {
 /** The route a hash asks for, or null for one the book does not know. */
 export function parseHash(hash: string): Asked | null {
   const h = hash.replace(/^#/, '')
-  if (h === 'challenge' || h === 'items' || h === 'rites' || h === 'told' || h === 'end') {
+  if (h === 'challenge' || h === 'rest' || h === 'items' || h === 'rites' || h === 'told' || h === 'end') {
     return { kind: h }
   }
   if (h === 'crew') return { kind: 'crew', id: null }
@@ -83,6 +87,7 @@ export function parseHash(hash: string): Asked | null {
 export function toHash(route: Route): string {
   switch (route.kind) {
     case 'challenge':
+    case 'rest':
     case 'items':
     case 'rites':
     case 'told':
@@ -120,17 +125,35 @@ export function drawn(route: Route, playback: Playback): Route {
   return route.n > playback.steps.length ? last : route
 }
 
+/** Whether the crew stand at a resting place whose visit is still open: its spread and its tab
+ * exist only then. */
+export function restOpen(run: RunView): boolean {
+  return run.rest !== null && !run.rest.closed
+}
+
+/**
+ * The spread the road going on opens, from a told or untold threshold: the run end once the run
+ * has ended, the resting place where the told threshold led to one, else Challenge (after an
+ * untold threshold the visit is closed).
+ */
+export function onward(run: RunView): Route {
+  if (run.phase === 'ended') return END
+  return restOpen(run) ? REST : CHALLENGE
+}
+
 /**
  * The route an ask may open for this run. While the run is open, an ask with no spread of its
- * own (no hash, one the book does not know, Challenge, a step or the told page with no telling,
- * and the run end) opens Challenge at a night and, during a telling, the step the reader last
- * opened, `lastStep`, so the URL never passes through `#challenge` then. During a telling an
+ * own (no hash, one the book does not know, a step or the told page with no telling, the run end,
+ * and the resting place with no open visit) opens what the road going on opens, `onward`: the
+ * resting place while its visit is open, else Challenge; during a telling it opens the step the
+ * reader last opened, `lastStep`, so the URL never passes through `#challenge` then. Challenge
+ * opens Challenge, beside an open visit too, and `lastStep` during a telling. During a telling an
  * episode route is kept as asked; `drawn` says what shows of it yet. Crew opens the walking
  * member asked for, and the first walking member in camp-line order for `#crew` or a member not
- * walking; with no one walking it opens what an ask with no spread of its own opens. Crew, Items
- * and Rites open during a telling too. A History page past the oldest opens the oldest, and a
- * re-reading of a threshold not crossed opens the newest History spread. Once the run has ended,
- * every route but History and its re-readings opens the run end.
+ * walking; with no one walking it opens what an ask with no spread of its own opens. Crew, Items,
+ * Rites and an open resting place open during a telling too. A History page past the oldest
+ * opens the oldest, and a re-reading of a threshold not crossed opens the newest History spread.
+ * Once the run has ended, every route but History and its re-readings opens the run end.
  */
 export function resolve(
   asked: Asked | null,
@@ -143,15 +166,18 @@ export function resolve(
   if (asked?.kind === 'past') return asked.crossing <= run.history.length ? asked : NEWEST_HISTORY
   if (run.phase === 'ended') return END
   const telling = run.phase === 'telling'
-  const fallback = telling ? lastStep : CHALLENGE
+  const fallback = telling ? lastStep : onward(run)
   if (asked === null) return fallback
   switch (asked.kind) {
     case 'step':
     case 'told':
       return telling ? asked : fallback
     case 'challenge':
+      return telling ? lastStep : CHALLENGE
     case 'end':
       return fallback
+    case 'rest':
+      return restOpen(run) ? asked : fallback
     case 'crew':
       return crewMember(run, asked.id) ?? fallback
     case 'items':
@@ -175,14 +201,17 @@ function pastOffset(part: EpisodeRoute): number {
 }
 
 /** A route's place in the book's order: History (older spreads first, each followed by the
- * re-readings of its crossings), Challenge, the steps, the told page, Crew (one place, whichever
- * member is shown), Items, Rites, and the run end last. `historyLength` is the crossings made. */
+ * re-readings of its crossings), the resting place, Challenge, the steps, the told page, Crew (one
+ * place, whichever member is shown), Items, Rites, and the run end last. `historyLength` is the
+ * crossings made. */
 export function rank(route: Route, historyLength: number): number {
   switch (route.kind) {
     case 'history':
-      return -route.page
+      return -1 - route.page
     case 'past':
-      return -historyPageOf(route.crossing, historyLength) + pastOffset(route.part)
+      return -1 - historyPageOf(route.crossing, historyLength) + pastOffset(route.part)
+    case 'rest':
+      return -1
     case 'challenge':
       return 0
     case 'step':
@@ -211,11 +240,21 @@ export function tabOf(route: Route): Tab {
       return 'challenge'
     case 'crew':
       return 'crew'
+    case 'rest':
     case 'items':
     case 'rites':
     case 'end':
       return route.kind
   }
+}
+
+/** The tabs on show, in the book's order: on the road History, the resting place while its visit
+ * is open, Challenge, Crew, Items, and Rites & Customs; once the run has ended, History and the
+ * run end. */
+export function tabsFor(run: RunView): Tab[] {
+  if (run.phase === 'ended') return ['history', 'end']
+  const rest: Tab[] = restOpen(run) ? ['rest'] : []
+  return ['history', ...rest, 'challenge', 'crew', 'items', 'rites']
 }
 
 /** The History spread a re-reading turns back to, which holds its crossing. */

@@ -1,7 +1,8 @@
-// The game's paper cut-out illustrations, served from public/art/ and keyed by content id.
-// They are WebP copies of the generated PNGs; the first set of those also serves as the style
-// kit's references (.claude/skills/narrative-rogue-style/assets/paper/). Content without art yet
-// has no entry, so callers fall back.
+// The game's paper cut-out illustrations, served from public/art/ and keyed by content id, and
+// the lookups that resolve an id to its art or what stands in for it. They are WebP copies of the
+// generated PNGs; the first set of those also serves as the style kit's references
+// (.claude/skills/narrative-rogue-style/assets/paper/). Content without art yet has no entry, so
+// callers fall back.
 
 const ART = '/art'
 
@@ -100,6 +101,17 @@ export const challengeArt: Readonly<Record<string, string>> = {
   'challenge.white-crust.main': `${ART}/challenges/challenge.white-crust.main.webp`,
 }
 
+/** Resting-place pictures, by place id (content/data/salt_caravan/resting_places.yaml); a place
+ * without one shows the wild camp (`placePicture`). */
+export const placeArt: Readonly<Record<string, string>> = {
+  'herders-camp': `${ART}/places/herders-camp.webp`,
+  'homeward-caravan': `${ART}/places/homeward-caravan.webp`,
+  'kept-well': `${ART}/places/kept-well.webp`,
+  'palm-oasis': `${ART}/places/palm-oasis.webp`,
+  'ruined-waystation': `${ART}/places/ruined-waystation.webp`,
+  'salt-market': `${ART}/places/salt-market.webp`,
+}
+
 /**
  * Episode tableaux, by the asks/forbids variant id they show. Content has no picture id for
  * these yet.
@@ -111,6 +123,16 @@ export const tableauArt: Readonly<Record<string, string>> = {
 /** A content id's art in one of the tables above, or undefined where it has none yet. */
 export function artOf(art: Readonly<Record<string, string>>, id: string): string | undefined {
   return Object.hasOwn(art, id) ? art[id] : undefined
+}
+
+/** A resting place's picture, by place id, or the wild camp where it has none yet. */
+export function placePicture(place: string): string {
+  return artOf(placeArt, place) ?? uiArt.campWild
+}
+
+/** A rite's or a custom's emblem, by its id, or undefined where it has none yet. */
+export function prepArt(id: string): string | undefined {
+  return artOf(riteArt, id) ?? artOf(customArt, id)
 }
 
 /**
@@ -155,7 +177,7 @@ export const uiArt = {
   friezeCaravan: `${ART}/ui/frieze-caravan.webp`,
   /** The arch ornament that frames a page's heading. */
   arch: `${ART}/ui/arch.webp`,
-  /** A hanging lantern: one watch, or one lantern left. */
+  /** A hanging lantern: an action left at a resting place, and the token of each action. */
   lantern: `${ART}/ui/lantern.webp`,
   /** The caravan setting off, camels loaded and turned to the road: the Set out button. */
   setOut: `${ART}/ui/set-out.webp`,

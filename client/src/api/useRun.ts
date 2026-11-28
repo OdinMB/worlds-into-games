@@ -1,16 +1,14 @@
 // The run as the client holds it, and what the player can do to it: the catalogue and the open
 // run, loaded once; a telling followed from its first event (after a reload too); each action
 // wrapped with the busy flag and the server's refusals; and the loadout form, kept per threshold.
-// The run the book shows is open (at a night, or telling) or ended, never one passed off as the
-// other.
+// The run the book shows is open (on the road before a threshold, at a resting place or not, or
+// telling) or ended, never one passed off as the other.
 
 import { useEffect, useMemo, useState } from 'react'
 
 import { emptyLoadout, reconcile, type LoadoutForm } from '../challenge/loadout'
 import { initialPlayback, playback, type Playback } from '../episode/playback'
 import {
-  askMember,
-  assignJob,
   currentRun,
   endRun,
   exchangeItem,
@@ -19,13 +17,13 @@ import {
   getRun,
   setOut,
   startRun,
+  takeAction,
   wordsOf,
 } from './client'
 import type {
   Catalogue,
-  JobRequest,
   NewRunRequest,
-  Night,
+  RestActionRequest,
   RunEnd,
   RunView,
   SetOutRequest,
@@ -47,14 +45,15 @@ export interface RunData {
   problems: string[]
 }
 
-/** A run still on the road: at a night, or telling the threshold after it. */
-export type OpenRun = RunView & { phase: 'night' | 'telling'; next: ThresholdView; night: Night }
+/** A run still on the road: before its next threshold (at a resting place or not), or telling
+ * it. */
+export type OpenRun = RunView & { phase: 'road' | 'telling'; next: ThresholdView }
 
 /** A run whose road is over. */
 export type EndedRun = RunView & { phase: 'ended'; end: RunEnd }
 
 export function isOpen(run: RunView): run is OpenRun {
-  return run.phase !== 'ended' && run.next !== null && run.night !== null
+  return run.phase !== 'ended' && run.next !== null
 }
 
 export function isEnded(run: RunView): run is EndedRun {
@@ -66,8 +65,8 @@ export interface BookData extends RunData {
   run: OpenRun | EndedRun
 }
 
-/** The book open on a run still on the road, as its Challenge, crew, Items, Rites & Customs and
- * live episode spreads read it. */
+/** The book open on a run still on the road, as its Resting place, Challenge, crew, Items,
+ * Rites & Customs and live episode spreads read it. */
 export type OpenBook = BookData & { run: OpenRun }
 
 /** The book open on a run whose road is over. */
@@ -79,12 +78,12 @@ export function isBook(data: RunData): data is BookData {
 
 /** Each resolves to whether the server took it. */
 export interface BookActions {
-  job: (request: JobRequest) => Promise<boolean>
-  ask: (member: string) => Promise<boolean>
+  /** Takes an action at the resting place the crew stand at. */
+  rest: (request: RestActionRequest) => Promise<boolean>
   exchange: (member: string, item: string | null) => Promise<boolean>
   setOut: (request: SetOutRequest) => Promise<boolean>
   changeLoadout: (form: LoadoutForm) => void
-  /** After a telling, told or untold: the run at its next night. */
+  /** After a telling, told or untold: the run before its next threshold. */
   goOn: () => void
   begin: (request: NewRunRequest) => Promise<boolean>
   /** After the run's end: the crew pick again. */
@@ -179,8 +178,7 @@ export function useRun(): { failure: string | null; data: RunData | null; action
 
   const id = run?.id ?? ''
   const actions: BookActions = {
-    job: (request) => act(() => assignJob(id, request)),
-    ask: (member) => act(() => askMember(id, member)),
+    rest: (request) => act(() => takeAction(id, request)),
     exchange: (member, item) => act(() => exchangeItem(id, member, item)),
     setOut: (request) => act(() => setOut(id, request)),
     changeLoadout: (changed) => setLoadout({ threshold, form: changed }),

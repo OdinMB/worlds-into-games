@@ -2,12 +2,13 @@
 
 First the run's own rules, which only the run can check: the run goes on, each member sent
 forward walks with this crew and is sent once, a member carries only the one item they hold, the
-same item id goes forward at most once, and at most one custom is sworn. Then the setup is
-built from the run as it stands: the walking crew as the roster; what the crew know as beliefs
-(the clues heard tonight, the rumours heard on the road, and the parts face-up); and the
-run-tied hook, drawn from the seed among every (hook, subject) pair that holds
-(`arbiter.hook_subjects`), else the challenge's `nobody` hook. Last, the arbiter's own check,
-whose problems join the same refusal, which also catches any id the content no longer has.
+same item id goes forward at most once, at most one custom is sworn, and the rite and customs
+are ones the run has learned. Then the setup is built from the run as it stands: the walking crew
+as the roster; what the crew know of this threshold as beliefs (the clues recon told of it, the
+rumours heard on the road, and the parts recon turned face-up; ADR-0031); and the run-tied hook,
+drawn from the seed among every (hook, subject) pair that holds (`arbiter.hook_subjects`), else
+the challenge's `nobody` hook. Last, the arbiter's own check, whose problems join the same
+refusal, which also catches any id the content no longer has.
 """
 
 from collections import Counter
@@ -56,6 +57,12 @@ def encounter_setup(state: RunState, content: Content, set_out: SetOut) -> Encou
 
 
 def _run_problems(state: RunState, set_out: SetOut) -> Iterator[str]:
+    yield from _forward_problems(state, set_out)
+    yield from _rite_and_custom_problems(state, set_out)
+
+
+def _forward_problems(state: RunState, set_out: SetOut) -> Iterator[str]:
+    """Who is sent forward, and what they carry."""
     counts = Counter(choice.member for choice in set_out.forward)
     for member_id, count in counts.items():
         if count > 1:
@@ -76,8 +83,18 @@ def _run_problems(state: RunState, set_out: SetOut) -> Iterator[str]:
     for item_id, count in Counter(carried).items():
         if count > 1:
             yield f"the item {item_id!r} goes forward twice; one of a kind per threshold"
+
+
+def _rite_and_custom_problems(state: RunState, set_out: SetOut) -> Iterator[str]:
+    """The rite performed and the customs sworn: as many as the rules allow, all learned. The
+    arbiter's own check, which follows, knows only the content, not what this run learned."""
     if len(set_out.customs) > MAX_CUSTOMS:
         yield f"{len(set_out.customs)} customs are sworn; at most one may be"
+    if set_out.rite is not None and set_out.rite not in state.rites:
+        yield f"the crew have not learned the rite {set_out.rite!r}"
+    for custom in set_out.customs:
+        if custom not in state.customs:
+            yield f"the crew have not learned the custom {custom!r}"
 
 
 def _unhooked(state: RunState, threshold: ThresholdRoll, set_out: SetOut) -> EncounterSetup:
@@ -88,7 +105,6 @@ def _unhooked(state: RunState, threshold: ThresholdRoll, set_out: SetOut) -> Enc
         member = state.member(member_id)
         return (member.item,) if carries and member and member.item else ()
 
-    night = state.night
     return EncounterSetup(
         challenge=threshold.challenge,
         rolled=threshold.rolled,
@@ -98,9 +114,9 @@ def _unhooked(state: RunState, threshold: ThresholdRoll, set_out: SetOut) -> Enc
             for member in state.walking
         ),
         beliefs=Beliefs(
-            clues=tuple(heard.clue for heard in night.clues),
+            clues=tuple(known.clue for known in state.clues_at(state.position)),
             rumours=threshold.rumours,
-            scouted=night.face_up,
+            scouted=tuple(face.part for face in state.face_up_at(state.position)),
         ),
         loadout=Loadout(
             forward=tuple(

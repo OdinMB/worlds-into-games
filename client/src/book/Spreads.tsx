@@ -1,7 +1,7 @@
 // The one switch from an open route to its spread's two pages. The run is narrowed once here: a
-// run still on the road opens its Challenge, crew, Items, Rites & Customs and live episode
-// spreads, which read its threshold ahead and night; an ended one only History, its re-readings
-// and the run end.
+// run still on the road opens its Resting place (narrowed again to the visit the crew stand at),
+// Challenge, crew, Items, Rites & Customs and live episode spreads, which read its threshold
+// ahead; an ended one only History, its re-readings and the run end.
 
 import type { SetOutRequest } from '../api/types'
 import {
@@ -19,6 +19,7 @@ import { StepLeft, StepRight, ToldLeft, ToldRight, type Episode } from '../episo
 import { HistoryLeft, HistoryRight } from '../history/HistorySpread'
 import { PastLeft, PastRight } from '../history/PastSpread'
 import { ItemsLeft, ItemsRight } from '../items/ItemsSpread'
+import { RestLeft, RestRight } from '../rest/RestSpread'
 import { RitesLeft, RitesRight } from '../rites/RitesSpread'
 import { names } from './names'
 import type { SpreadPages } from './PageTurn'
@@ -74,6 +75,7 @@ function liveEpisode(data: OpenBook, actions: BookActions): Episode {
 function openSpread(route: Route, data: OpenBook, actions: BookActions): SpreadPages {
   const page = { data, actions }
   const named = names(data.catalogue)
+  const challenge = () => ({ left: <ChallengeLeft {...page} />, right: <ChallengeRight {...page} /> })
   switch (route.kind) {
     case 'history':
     case 'past':
@@ -81,7 +83,13 @@ function openSpread(route: Route, data: OpenBook, actions: BookActions): SpreadP
     case 'challenge':
     case 'end':
       // The run end opens the Challenge until the run has ended (`resolve`).
-      return { left: <ChallengeLeft {...page} />, right: <ChallengeRight {...page} /> }
+      return challenge()
+    case 'rest': {
+      // `resolve` opens the resting place only while the crew stand at one.
+      const rest = data.run.rest
+      if (rest === null) return challenge()
+      return { left: <RestLeft {...page} rest={rest} />, right: <RestRight {...page} rest={rest} /> }
+    }
     case 'crew':
       // One spread for the whole crew: the left page stays as it is from member to member, and
       // the right page is drawn anew for each, so a picker open for one closes on the next.

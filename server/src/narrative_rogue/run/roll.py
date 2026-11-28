@@ -1,5 +1,9 @@
 """Rolling a new run from the content: the road, each threshold's parts, conditions and rumour,
-the crew and the items they start with.
+the resting places on it, the crew and the items they start with, and the rites and customs the
+run starts knowing.
+
+Where resting places stand is decided here alone (`RESTS_EVERY`): each is rolled onto its
+threshold's `ThresholdRoll.rest`, and the rest of the run reads it from there.
 
 The whole road is rolled when the run starts; the run-tied hook waits for Set out
 (`run.threshold`), since an item hook holds only for an item carried forward. Every random choice
@@ -25,8 +29,11 @@ from narrative_rogue.run.state import CrewState, RunState, ThresholdRoll
 __all__ = [
     "CREW_SIZE",
     "MAX_FALSE_RUMOURS",
+    "RESTS_EVERY",
     "ROAD_LENGTH",
     "SPARES",
+    "START_CUSTOMS",
+    "START_RITES",
     "CrewRefused",
     "new_run",
     "rng_for",
@@ -43,6 +50,12 @@ MAX_FALSE_RUMOURS = 2
 TWO_CONDITIONS_CHANCE = 0.5
 # The chance the crew heard a rumour about a threshold before reaching it.
 RUMOUR_CHANCE = 0.75
+# A resting place stands before every third threshold after the first: after the crew crossed
+# three and six on the 8-road (the owner's decisions, 2026-11-28). Each is a different place.
+RESTS_EVERY = 3
+# Rites and customs the run starts knowing; the rest are learned at resting places.
+START_RITES = 2
+START_CUSTOMS = 2
 
 
 class CrewRefused(Exception):
@@ -68,7 +81,8 @@ def new_run(
 ) -> RunState:
     """A new run on `content`: the given five crew members (in any order), or, for None, five
     drawn from the seed. Raises `CrewRefused` for a pick that is not five distinct crew members,
-    and `ValueError` when the content holds too few challenges, crew or items for a run."""
+    and `ValueError` when the content holds too few challenges, resting places, crew, items,
+    rites or customs for a run."""
     members = _picked(content, crew) if crew is not None else _drawn_crew(content, seed)
     items = list(content.items)
     if len(items) < CREW_SIZE + SPARES:
@@ -79,12 +93,16 @@ def new_run(
         seed=seed,
         content_hash=content.content_hash(),
         created=datetime.now(UTC),
-        road=_road(content, seed, road_length),
+        road=_with_rests(content, seed, _road(content, seed, road_length)),
         crew=tuple(
             CrewState(member=member, item=item)
             for member, item in zip(members, drawn[:CREW_SIZE], strict=True)
         ),
         spares=tuple(drawn[CREW_SIZE:]),
+        rites=_known_at_start(list(content.rites), START_RITES, rng_for(seed, "rites"), "rites"),
+        customs=_known_at_start(
+            list(content.customs), START_CUSTOMS, rng_for(seed, "customs"), "customs"
+        ),
     )
 
 
@@ -136,6 +154,40 @@ def _road(content: Content, seed: int, length: int) -> tuple[ThresholdRoll, ...]
             )
         )
     return tuple(road)
+
+
+def _has_rest(position: int) -> bool:
+    """Whether the road brings the crew to a resting place before threshold `position`."""
+    return position > 0 and position % RESTS_EVERY == 0
+
+
+def _with_rests(
+    content: Content, seed: int, road: tuple[ThresholdRoll, ...]
+) -> tuple[ThresholdRoll, ...]:
+    """The road with a distinct resting place, drawn uniformly, before each threshold that has
+    one."""
+    positions = [index for index in range(len(road)) if _has_rest(index)]
+    pool = sorted(content.resting_places)
+    if len(pool) < len(positions):
+        raise ValueError(
+            f"a road of {len(road)} needs {len(positions)} resting places; the content has "
+            f"{len(pool)}"
+        )
+    places = dict(zip(positions, rng_for(seed, "rests").sample(pool, len(positions)), strict=True))
+    return tuple(
+        threshold.model_copy(update={"rest": places[index]}) if index in places else threshold
+        for index, threshold in enumerate(road)
+    )
+
+
+def _known_at_start(
+    pieces: list[str], count: int, rng: random.Random, kind: str
+) -> tuple[str, ...]:
+    """`count` of the content's `pieces` (its rites or its customs), in content order."""
+    if len(pieces) < count:
+        raise ValueError(f"a run starts knowing {count} {kind}; the content has {len(pieces)}")
+    known = set(rng.sample(pieces, count))
+    return tuple(piece for piece in pieces if piece in known)
 
 
 def _parts(challenge: Challenge, seed: int, index: int) -> RolledParts:

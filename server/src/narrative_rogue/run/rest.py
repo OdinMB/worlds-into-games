@@ -1,0 +1,259 @@
+"""A resting place's actions: trade, recon, tend and learn (ADR-0030).
+
+The run stands at a resting place when the road brought the crew to one before their next
+threshold (`RunState.rest`, opened by `run.aftermath`). There the player takes up to
+`ACTIONS_PER_REST` of the place's actions, each once, in any order. Each is a pure function from
+one `RunState` to the next, or `RestRefused` with every problem found, and every action is
+refused once the run has ended. An action takes effect as soon as it is taken and cannot be taken
+back. Set out ends the visit: once the crew set out from it and the threshold was left untold, it
+is `closed` (`run.aftermath.record_spend`) and takes no more actions. Exchange stays free
+throughout (`run.exchange`).
+
+- Cost: an action costs no item or one, and any spare pays; the player moves a held item to the
+  spares first, since exchange is free.
+- Trade: its items join the spares.
+- Recon: something still hidden about each threshold within its reach comes to light
+  (`run.recon`); a recon with nothing left to reveal there is refused.
+- Tend: the wound the player names, held by a walking member, or every walking member's wounds,
+  become their scars; tending all needs someone wounded.
+- Learn: the player names one of the rites or customs it teaches that the run does not know yet.
+"""
+
+from collections.abc import Iterator, Sequence
+
+from pydantic import BaseModel, ConfigDict
+
+from narrative_rogue.content.library import Content
+from narrative_rogue.content.models import (
+    Id,
+    LearnEffect,
+    ReconEffect,
+    RestAction,
+    TendEffect,
+    TradeEffect,
+)
+from narrative_rogue.run.exchange import walking_problems
+from narrative_rogue.run.recon import reveal
+from narrative_rogue.run.state import (
+    LearnTaken,
+    ReconTaken,
+    RestStop,
+    RunState,
+    TakenAction,
+    TendTaken,
+    TradeTaken,
+)
+
+__all__ = ["ACTIONS_PER_REST", "RestRefused", "TakeAction", "take_action"]
+
+# Actions the player may take at one resting place.
+ACTIONS_PER_REST = 3
+
+
+class TakeAction(BaseModel):
+    """The player's request to take one action at the resting place: the action, the spare paid
+    for it when it costs an item, the member and wound a `tend: one` heals, and the rite or
+    custom a learn teaches. The action's kind says which picks it reads; it ignores the rest."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    action: Id
+    paid: Id | None = None
+    patient: Id | None = None
+    wound: Id | None = None
+    learned: Id | None = None
+
+
+class RestRefused(Exception):
+    """An action the run cannot take at its resting place, with every problem found."""
+
+    def __init__(self, problems: Sequence[str]) -> None:
+        self.problems = tuple(problems)
+        super().__init__("; ".join(self.problems))
+
+
+def take_action(state: RunState, content: Content, request: TakeAction) -> RunState:
+    """The run after `request`'s action was taken at the resting place, or `RestRefused`."""
+    rest = _open_rest(state)
+    action = _offered(content, rest, request.action)
+    problems = list(_visit_problems(rest, request.action, action))
+    if action is not None:
+        problems.extend(_payment_problems(state, action, request.paid))
+        problems.extend(_effect_problems(state, content, action, request))
+    if problems or action is None:
+        raise RestRefused(problems)
+    after, taken = _applied(_paid(state, request.paid), content, action, request)
+    visit = rest.model_copy(update={"taken": (*rest.taken, taken)})
+    return after.model_copy(update={"rest": visit})
+
+
+def _open_rest(state: RunState) -> RestStop:
+    """The resting place the run stands at; `RestRefused` once the run has ended or away from
+    one."""
+    if state.next_threshold is None:
+        raise RestRefused(["the run has ended; no action is taken"])
+    if state.rest is None:
+        raise RestRefused(["the crew stand at no resting place; no action is taken"])
+    return state.rest
+
+
+def _offered(content: Content, rest: RestStop, action_id: str) -> RestAction | None:
+    """The action `action_id` of the place the crew stand at, or None if it offers none such."""
+    place = content.resting_places.get(rest.place)
+    if place is None:
+        return None
+    return next((action for action in place.actions if action.id == action_id), None)
+
+
+def _visit_problems(rest: RestStop, action_id: str, action: RestAction | None) -> Iterator[str]:
+    if rest.closed:
+        yield "the crew have set out; the visit is over, so no action is taken"
+    if len(rest.taken) >= ACTIONS_PER_REST:
+        yield f"{ACTIONS_PER_REST} actions are taken here already; that is all a visit allows"
+    if action is None:
+        yield f"{action_id!r} is not an action of the resting place {rest.place!r}"
+    elif any(taken.action == action_id for taken in rest.taken):
+        yield f"{action_id!r} is taken already; each action once a visit"
+
+
+def _payment_problems(state: RunState, action: RestAction, paid: str | None) -> Iterator[str]:
+    if action.cost == 0:
+        if paid is not None:
+            yield f"{action.id!r} costs nothing, so {paid!r} is not paid"
+    elif paid is None:
+        yield f"{action.id!r} costs an item from the spares; name the spare paid"
+    elif paid not in state.spares:
+        yield f"{paid!r} is not among the spares; move it there to pay with it"
+
+
+def _effect_problems(
+    state: RunState, content: Content, action: RestAction, request: TakeAction
+) -> Iterator[str]:
+    match action.effect:
+        case TradeEffect():
+            return
+        case ReconEffect() as effect:
+            if reveal(state, content, action.id, effect).nothing:
+                # The one refusal a player meets in play (the client cannot see what is still
+                # hidden ahead), so it names the action as the book does.
+                yield f"{action.name}: nothing is left to find out on the road it reaches"
+        case TendEffect() as effect:
+            yield from _tend_problems(state, content, effect, request)
+        case LearnEffect() as effect:
+            yield from _learn_problems(state, effect, request.learned)
+
+
+def _applied(
+    state: RunState, content: Content, action: RestAction, request: TakeAction
+) -> tuple[RunState, TakenAction]:
+    """The run after the action's effect, its price already paid, and the action as taken."""
+    match action.effect:
+        case TradeEffect(gains=gains):
+            after = state.model_copy(update={"spares": (*state.spares, *gains)})
+            return after, TradeTaken(action=action.id, paid=request.paid)
+        case ReconEffect() as effect:
+            revealed = reveal(state, content, action.id, effect)
+            after = state.model_copy(
+                update={
+                    "face_up": (*state.face_up, *revealed.face_up),
+                    "clues": (*state.clues, *revealed.clues),
+                }
+            )
+            return after, ReconTaken(action=action.id, paid=request.paid)
+        case TendEffect() as effect:
+            healed = _to_tend(state, effect, request)
+            taken = TendTaken(action=action.id, paid=request.paid, healed=healed)
+            return _tended(state, content, healed), taken
+        case LearnEffect():
+            assert request.learned is not None, "checked by _learn_problems"
+            taken = LearnTaken(action=action.id, paid=request.paid, learned=request.learned)
+            return _learned(state, content, request.learned), taken
+
+
+def _paid(state: RunState, paid: str | None) -> RunState:
+    """The run with one copy of the item paid taken out of the spares."""
+    if paid is None:
+        return state
+    spares = list(state.spares)
+    spares.remove(paid)
+    return state.model_copy(update={"spares": tuple(spares)})
+
+
+# --- tend ----------------------------------------------------------------------------------------
+
+
+def _to_tend(
+    state: RunState, effect: TendEffect, request: TakeAction
+) -> tuple[tuple[str, str], ...]:
+    """The (member, wound) pairs the tend heals: the one named, or every walking member's."""
+    match effect.scope:
+        case "one":
+            if request.patient is None or request.wound is None:
+                return ()
+            return ((request.patient, request.wound),)
+        case "all":
+            return tuple(
+                (member.member, wound) for member in state.walking for wound in member.wounds
+            )
+
+
+def _tend_problems(
+    state: RunState, content: Content, effect: TendEffect, request: TakeAction
+) -> Iterator[str]:
+    match effect.scope:
+        case "one":
+            problems = list(_patient_problems(state, request))
+        case "all":
+            wounded = any(member.wounds for member in state.walking)
+            problems = [] if wounded else ["no walker holds a wound to tend"]
+    if problems:
+        yield from problems
+        return
+    for _, wound in _to_tend(state, effect, request):
+        if wound not in content.wound_cards:
+            yield f"the content no longer has the wound card {wound!r}"
+
+
+def _patient_problems(state: RunState, request: TakeAction) -> Iterator[str]:
+    if request.patient is None or request.wound is None:
+        yield "name the walker and the wound to tend"
+        return
+    unable = list(walking_problems(state, request.patient, "be tended"))
+    yield from unable
+    patient = state.member(request.patient)
+    if not unable and patient is not None and request.wound not in patient.wounds:
+        yield f"{request.patient!r} holds no {request.wound!r} wound to tend"
+
+
+def _tended(state: RunState, content: Content, healed: tuple[tuple[str, str], ...]) -> RunState:
+    """Each healed wound turned into its scar."""
+    crew = {member.member: member for member in state.crew}
+    for member_id, wound in healed:
+        member = crew[member_id]
+        wounds = list(member.wounds)
+        wounds.remove(wound)
+        scar = content.wound_cards[wound].scar.id
+        crew[member_id] = member.model_copy(
+            update={"wounds": tuple(wounds), "scars": (*member.scars, scar)}
+        )
+    return state.model_copy(update={"crew": tuple(crew[member.member] for member in state.crew)})
+
+
+# --- learn ---------------------------------------------------------------------------------------
+
+
+def _learn_problems(state: RunState, effect: LearnEffect, learned: str | None) -> Iterator[str]:
+    if learned is None:
+        yield "name the rite or custom to learn"
+    elif learned not in effect.teaches:
+        yield f"{learned!r} is not taught here"
+    elif learned in state.rites or learned in state.customs:
+        yield f"the crew know {learned!r} already"
+
+
+def _learned(state: RunState, content: Content, learned: str) -> RunState:
+    """The run knowing `learned` too, among its rites or its customs by which it is (the content
+    checks keep a learn teaching only rites and customs)."""
+    if learned in content.rites:
+        return state.model_copy(update={"rites": (*state.rites, learned)})
+    return state.model_copy(update={"customs": (*state.customs, learned)})

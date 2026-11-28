@@ -1,6 +1,7 @@
 """The rules a setting keeps as a whole: one id space across every kind, unique picture ids, every
-reference landing on a piece of the kind it names, and each challenge's condition notes matching
-the setting's conditions one to one."""
+reference landing on a piece of the kind it names (a resting place's trade on items, its learn on
+rites or customs), and each challenge's condition notes matching the setting's conditions one to
+one."""
 
 import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
@@ -12,11 +13,16 @@ from narrative_rogue.content.models import (
     Condition,
     ConsequenceEntry,
     CrewMember,
+    Custom,
     Hook,
     Item,
+    LearnEffect,
     Piece,
+    RestAction,
+    Rite,
     Rumour,
     Tie,
+    TradeEffect,
     Trait,
     Variant,
     Vignette,
@@ -126,7 +132,14 @@ def _dangling_references(entry: Entry, by_id: Mapping[str, Entry]) -> Iterator[P
         case ConsequenceEntry(card=str(card)):
             yield from _card_out_of_reach(entry, card, by_id)
         case ConsequenceEntry(item=str(item)):
-            yield from _not_an_item(entry, item, by_id)
+            yield from _not_of_kind(entry, ("item",), item, (Item,), by_id)
+        case RestAction(effect=TradeEffect(gains=gains)):
+            for index, item in enumerate(gains):
+                yield from _not_of_kind(entry, ("effect", "gains", index), item, (Item,), by_id)
+        case RestAction(effect=LearnEffect(teaches=teaches)):
+            for index, piece in enumerate(teaches):
+                place = ("effect", "teaches", index)
+                yield from _not_of_kind(entry, place, piece, (Rite, Custom), by_id)
         case _:
             return
 
@@ -188,12 +201,19 @@ def _challenge_of(entry: Entry, by_id: Mapping[str, Entry]) -> str | None:
     return entry.owner
 
 
-def _not_an_item(entry: Entry, item: str, by_id: Mapping[str, Entry]) -> Iterator[Problem]:
-    """A problem at the entry's `item` unless `item` is an item's id."""
-    found = by_id.get(item)
-    if found is not None and isinstance(found.piece, Item):
+def _not_of_kind(
+    entry: Entry,
+    place: tuple[str | int, ...],
+    target: str,
+    kinds: tuple[type[Piece], ...],
+    by_id: Mapping[str, Entry],
+) -> Iterator[Problem]:
+    """A problem at `place` inside the entry unless `target` is the id of one of `kinds`."""
+    found = by_id.get(target)
+    if found is not None and isinstance(found.piece, kinds):
         return
-    yield Problem(entry.file, extend_path(entry.path, "item"), f"{item!r} is not an item")
+    wanted = " or ".join(_a(_kind_name(kind)) for kind in kinds)
+    yield Problem(entry.file, extend_path(entry.path, *place), f"{target!r} is not {wanted}")
 
 
 def _ties_to_nobody(

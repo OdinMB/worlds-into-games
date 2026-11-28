@@ -1,31 +1,32 @@
-// The Challenge spread, the night before a threshold, where everything before Set out is done.
-// Left: the challenge on its stage under the arch, its opening, the chip that opens what the crew
-// know of it (what is at stake, signs, the threshold's conditions, rumours, clues heard, parts
-// turned face-up) in a reading popover, and the night's actions (camp/NightActions.tsx): the
-// watch, Learn more and Tend, asking what they remember. Right: the three slots of who steps
-// forward (who, stance, item; over a member's figure the icons of a job tonight and a wound, and
-// their gifts' pictures, each opening the gift in a reading; the who-picker fades a member on
-// another card, who moves if chosen, and flags who works a job tonight or is wounded), the one
-// rite, the one custom, the chosen rite's and custom's words (on a book wider than 1100px), and
-// Set out, the picture of the caravan setting off.
+// The Challenge spread, before a threshold, where everything before Set out is done, beside the
+// Resting place spread while the crew stand at one. Left: the challenge on its stage under the
+// arch, its opening, and what the crew know of it (challenge/WhatTheCrewKnow.tsx: what is at
+// stake, signs, the threshold's conditions, rumours, parts turned face-up, clues heard at resting
+// places), written out on a wide book and a chip that reads it on a narrower one. Right: the
+// three slots of who steps forward (who, stance, item; over a member's figure the icon of a wound,
+// and their gifts' pictures, each opening the gift in a reading; the who-picker fades a member on
+// another card, who moves if chosen, and flags who is wounded), the one rite and the one custom,
+// of those the crew know, the chosen rite's and custom's words (on a book wider than 1100px), and
+// Set out, the picture of the caravan setting off, which ends a stay at a resting place.
 
-import type { Member, Piece, ThresholdView } from '../api/types'
+import type { Member, Piece } from '../api/types'
 import { artOf, challengeArt, crewArt, customArt, riteArt, traitArt } from '../art'
 import { ArticleWhole, type Entry } from '../book/Article'
 import { Page } from '../book/Book'
-import { GiftBadge, Pick, ReadingChip, SetOut } from '../book/controls'
+import { GiftBadge, Pick, SetOut } from '../book/controls'
 import { flagsOf, flagWords, forwardStatus, names, type Names } from '../book/names'
-import { Cartouche, Cut, FigBox, Flags, ItemPic, Pic, Placard, Stage } from '../book/paper'
+import { Cartouche, CrewPic, Cut, FigBox, Flags, ItemPic, Pic, Placard, Stage } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
 import { reading, type PageArgs } from '../book/spread'
 import { usePicker, type PickerSpec, type Toggle } from '../book/usePicker'
-import { NightActions, Watch } from '../camp/NightActions'
-import { crewPicture } from '../camp/watchPicker'
 import { EntryReading } from '../crew/EntryReading'
 import { giftEntry } from '../crew/marks'
+import { WhatTheCrewKnow } from './WhatTheCrewKnow'
 import {
   canSetOut,
+  customChoices,
   itemChoices,
+  riteChoices,
   setCustom,
   setRite,
   setSlot,
@@ -36,58 +37,10 @@ import {
   type ForwardSlot,
   type ItemChoice,
 } from './loadout'
-import { knownCount } from './known'
 
-const KNOWN = 'What the crew know'
-
-/** What the crew know of the threshold ahead, read in its popover: the stakes, its signs, the
- * hour and weather it is crossed in, rumours heard, clues remembered, parts turned face-up. */
-function Known({ threshold, named }: { threshold: ThresholdView; named: Names }) {
-  const { challenge } = threshold
-  return (
-    <>
-      <div className="pk-h">
-        <span className="lab">{KNOWN}</span>
-      </div>
-      <ul className="known">
-        <li>
-          <em>{challenge.stakes}</em>
-        </li>
-        {challenge.signs.map((sign) => (
-          <li key={sign}>{sign}</li>
-        ))}
-        {threshold.conditions.map((condition) => (
-          <li key={condition.id}>
-            <span className="lab">{condition.name}:</span> {condition.description}
-          </li>
-        ))}
-        {threshold.rumours.map((rumour) => (
-          <li key={rumour}>
-            <span className="lab">Rumour:</span> <em>{rumour}</em>
-          </li>
-        ))}
-        {threshold.clues.map((clue) => (
-          <li key={clue.wording}>
-            <span className="lab">{named.crew(clue.member)} remembers:</span>{' '}
-            <em>“{clue.wording}”</em>
-          </li>
-        ))}
-        {threshold.face_up.map((part) => (
-          <li key={part.slot}>
-            <span className="lab">{part.label}:</span> {part.facts}
-          </li>
-        ))}
-      </ul>
-    </>
-  )
-}
-
-export function ChallengeLeft({ data, actions }: PageArgs) {
-  const { run, catalogue } = data
-  const threshold = run.next
-  const { challenge } = threshold
-  const named = names(catalogue)
-  const { toggle, open, picker } = usePicker()
+export function ChallengeLeft({ data }: PageArgs) {
+  const { challenge } = data.run.next
+  const { toggle, picker } = usePicker()
   const plate = artOf(challengeArt, challenge.picture)
 
   return (
@@ -103,18 +56,7 @@ export function ChallengeLeft({ data, actions }: PageArgs) {
       <Placard className="ch-open">
         <p className="read dc">{challenge.opening}</p>
       </Placard>
-      <div className="act-row">
-        <ReadingChip
-          title={KNOWN}
-          line={knownCount(threshold)}
-          rot={0.9}
-          onOpen={(anchor) =>
-            toggle(anchor, { label: KNOWN, body: <Known threshold={threshold} named={named} /> })
-          }
-        />
-        <Watch night={run.night} />
-      </div>
-      <NightActions data={data} actions={actions} picker={{ toggle, open }} />
+      <WhatTheCrewKnow threshold={data.run.next} toggle={toggle} />
       {picker}
     </Page>
   )
@@ -187,8 +129,8 @@ function prepPicker({
 type Open = ((anchor: HTMLElement) => void) | null
 
 /** A filled loadout card: the member's figure as the *Choose who* chip (named with their flags'
- * words), over it the icons of a job tonight and a wound (top left) and the pictures of their
- * gifts that have one (top right, each opening the gift in a reading), then the stance and the
+ * words), over it the icon of a wound (top left) and the pictures of their gifts that have one
+ * (top right, each opening the gift in a reading), then the stance and the
  * item. Each `on*` opens its picker, or is null where it opens nothing (while a threshold is told,
  * or no item choices). */
 function FilledCard({
@@ -214,7 +156,7 @@ function FilledCard({
   const name = named.crew(slot.member)
   const holding = m?.item ?? null
   const stance = slot.stance === null ? null : named.stance(slot.stance)
-  const flags = m ? flagsOf(run, m) : []
+  const flags = m ? flagsOf(m) : []
   const flagged = flagWords(flags)
   const gifts = (named.member(slot.member)?.traits ?? []).filter((trait) => artOf(traitArt, trait.id) !== undefined)
   return (
@@ -333,12 +275,11 @@ export function ChallengeRight({ data, actions }: PageArgs) {
           sub: [
             named.member(choice.member)?.old_trade,
             m && forwardStatus(m),
-            choice.flags.includes('job') ? 'works a job tonight' : null,
             choice.elsewhere ? 'on another card' : null,
           ]
             .filter(Boolean)
             .join(' · '),
-          picture: crewPicture(choice.member),
+          picture: <CrewPic member={choice.member} className="opic" />,
           marks: choice.flags.length > 0 ? <Flags flags={choice.flags} /> : undefined,
           chosen: choice.chosen,
           // Still choosable: choosing a member on another card moves them here (`setSlot` swaps).
@@ -384,7 +325,7 @@ export function ChallengeRight({ data, actions }: PageArgs) {
       anchor,
       prepPicker({
         title: 'Change rite',
-        pieces: catalogue.rites,
+        pieces: riteChoices(run, catalogue),
         art: riteArt,
         none: 'No rite',
         current: form.rite,
@@ -397,7 +338,7 @@ export function ChallengeRight({ data, actions }: PageArgs) {
       anchor,
       prepPicker({
         title: 'Change custom',
-        pieces: catalogue.customs,
+        pieces: customChoices(run, catalogue),
         art: customArt,
         none: 'No custom',
         current: form.custom,

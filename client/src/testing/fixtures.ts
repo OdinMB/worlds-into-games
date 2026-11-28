@@ -1,9 +1,13 @@
 // Small run views for the client's unit tests: synthetic, never a real player's run.
 
 import type {
+  Ahead,
   HistoryEntry,
   Member,
-  Night,
+  Rest,
+  RestAction,
+  RestEffect,
+  RestLine,
   RunView,
   StepEndEvent,
   TellingEvent,
@@ -19,17 +23,6 @@ export function member(
   const wounds =
     status === 'wounded' ? [{ id: `${id}-wound`, name: `${id}'s wound`, cost: '' }] : []
   return { member: id, status, item, wounds, scars: [], lost_at: status === 'lost' ? 0 : null }
-}
-
-export const tonight: Night = {
-  settlement: false,
-  slots: 2,
-  jobs_left: 2,
-  job_change: 0,
-  waivers_left: 0,
-  asked: null,
-  jobs: [],
-  closed: false,
 }
 
 export function threshold(name = 'The Well of Seven Ropes'): ThresholdView {
@@ -48,6 +41,66 @@ export function threshold(name = 'The Well of Seven Ropes'): ThresholdView {
   }
 }
 
+/** A threshold after the next that recon reached, with nothing turned up yet. */
+export function ahead(index: number): Ahead {
+  return {
+    index,
+    challenge: `c${index}`,
+    name: `Threshold ${index}`,
+    picture: `challenge.c${index}.main`,
+    face_up: [],
+    clues: [],
+  }
+}
+
+export function restAction(id: string, cost: number, effect: RestEffect, taken = false): RestAction {
+  return { id, name: id, description: '', cost, taken, effect }
+}
+
+/** A resting place with one action of each kind (two tends), none taken yet; `change` adjusts
+ * the visit. */
+export function restingPlace(change: Partial<Rest> = {}): Rest {
+  return {
+    place: 'salt-market',
+    name: 'The Salt Market',
+    picture: 'place.salt-market',
+    description: '',
+    actions: [
+      restAction('barter', 1, { kind: 'trade', gains: ['palm-rope'] }),
+      restAction('ask-carters', 0, { kind: 'recon', reveals: 'clue', ahead: 2 }),
+      restAction('healer', 1, { kind: 'tend', scope: 'one' }),
+      restAction('bathhouse', 0, { kind: 'tend', scope: 'all' }),
+      restAction('elder', 0, { kind: 'learn', teaches: ['salt-ring', 'no-true-names'] }),
+    ],
+    actions_left: 3,
+    closed: false,
+    ...change,
+  }
+}
+
+/** The action of `rest` with this id. */
+export function actionOf(rest: Rest, id: string): RestAction {
+  const found = rest.actions.find((action) => action.id === id)
+  if (found === undefined) throw new Error(`no action ${id}`)
+  return found
+}
+
+/** An action taken at a resting place, as History has it, with nothing gained yet. */
+export function restLine(kind: RestLine['kind'], change: Partial<RestLine> = {}): RestLine {
+  return {
+    kind,
+    action: `${kind}-action`,
+    name: `A ${kind}`,
+    paid: null,
+    gained: [],
+    tended: [],
+    learned: null,
+    face_up: [],
+    clues: [],
+    ...change,
+  }
+}
+
 export function entry(index: number): HistoryEntry {
   return {
     index,
@@ -58,27 +111,52 @@ export function entry(index: number): HistoryEntry {
     lost: [],
     spent: [],
     stayed_behind: [],
-    jobs: [],
-    clues: [],
+    rest: null,
   }
 }
 
-/** A run at its night before the first threshold, walked by `crew`; `change` adjusts the rest. */
+/** A crossed threshold whose visit to the resting place before it took `taken`. */
+export function visited(index: number, taken: RestLine[]): HistoryEntry {
+  return { ...entry(index), rest: { place: 'salt-market', name: 'The Salt Market', taken } }
+}
+
+/** A run on the road before its first threshold, walked by `crew`; `change` adjusts the rest. */
 export function runView(crew: Member[], change: Partial<RunView> = {}): RunView {
   return {
     id: 'r',
-    phase: 'night',
+    phase: 'road',
     position: 0,
     road_length: 8,
-    settlements: [3, 6],
+    rests: [
+      { index: 3, name: null },
+      { index: 6, name: null },
+    ],
     crew,
     spares: [],
+    rites: [],
+    customs: [],
     next: threshold(),
-    night: tonight,
+    rest: null,
+    ahead: [],
     history: [],
     end: null,
     ...change,
   }
+}
+
+/** A run standing at an open resting place before threshold 3, walked by `crew`; `change`
+ * adjusts the rest. The place is named on the road, being reached. */
+export function atRest(crew: Member[], change: Partial<RunView> = {}): RunView {
+  return runView(crew, {
+    position: 3,
+    rests: [
+      { index: 3, name: 'The Salt Market' },
+      { index: 6, name: null },
+    ],
+    rest: restingPlace(),
+    history: [entry(0), entry(1), entry(2)],
+    ...change,
+  })
 }
 
 /** A telling's playback after these events. */

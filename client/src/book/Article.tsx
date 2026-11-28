@@ -4,8 +4,9 @@
 // picture and name, cue Read, that opens the same in a reading. Both forms are drawn and the
 // book's container query shows one (ADR-0026, book.css's `whole-only` and `compact-only`); the
 // hidden one is out of the accessibility tree. An entry chosen for the coming threshold is marked
-// on both: its slip backed in terracotta, its chip carrying the picker's terracotta diamond. The
-// whole form alone, without a slip, also draws the Challenge spread's chosen rite and custom.
+// on both: its slip backed in terracotta, its chip carrying the picker's terracotta diamond; a
+// subdued one (a rite or custom not yet learned) is faded on both. The whole form alone, without a
+// slip, also draws the Challenge spread's chosen rite and custom.
 
 import { Pick } from './controls'
 import { Pic, Placard } from './paper'
@@ -21,6 +22,8 @@ export interface Entry {
   words: string
   /** Chosen for the coming threshold. */
   chosen?: boolean
+  /** Drawn faded, slip and chip alike: a rite or custom the crew have not learned yet. */
+  subdued?: boolean
 }
 
 /** An entry written out: its cut-out beside its name, the meta line, its words. */
@@ -45,14 +48,15 @@ interface ArticleProps {
 /** One entry both ways: whole on its slip, and as a chip that reads it. */
 function Article({ entry, toggle, rot }: ArticleProps) {
   const chosen = entry.chosen ?? false
+  const meta = entry.meta === undefined ? '' : `, ${entry.meta.toLowerCase()}`
   return (
-    <article className="article">
+    <article className={`article ${entry.subdued ? 'subdued' : ''}`}>
       <Placard className="art-slip whole-only" rot={rot} backed={chosen} back="var(--terra)">
         <ArticleWhole entry={entry} />
       </Placard>
       <Pick
         cue="Read"
-        label={chosen ? `${entry.name}, chosen` : entry.name}
+        label={`${entry.name}${chosen ? ', chosen' : ''}${entry.subdued ? meta : ''}`}
         className="art-chip compact-only"
         rot={rot}
         onOpen={(anchor) =>

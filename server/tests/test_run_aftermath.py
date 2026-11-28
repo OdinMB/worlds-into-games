@@ -1,6 +1,6 @@
 """Applying a resolved encounter to the run: wounds, the Lost and their items, items gone and
-gained, the night it opens and the night before kept, spend, the record kept, and the run's
-end, the player's leaving included."""
+gained, the resting place it opens and the visit before kept, spend, the record kept, and the
+run's end, the player's leaving included."""
 
 from collections.abc import Sequence
 
@@ -11,14 +11,13 @@ from narrative_rogue.arbiter.resolve import Timing
 from narrative_rogue.run.aftermath import apply_resolution, leave, record_spend
 from narrative_rogue.run.state import (
     CrewState,
-    HeardClue,
-    Night,
     RecordedConsequence,
+    RestStop,
     RunEnd,
     RunState,
-    ScoutJob,
     SetOut,
     Spend,
+    TradeTaken,
 )
 from narrative_rogue.run.threshold import encounter_setup
 from tests.arbiter_support import extra, make_episode
@@ -124,31 +123,47 @@ def test_a_spoil_joins_the_spares_and_a_second_copy_is_kept():
     assert after.history[-1].items_gained == ("palm-rope", "palm-rope")
 
 
-def test_the_night_before_moves_into_the_record_and_the_next_opens_with_no_jobs():
-    night = Night(
-        waivers=1,
-        face_up=("asks", "third"),
-        jobs=(ScoutJob(member="daoud", part="third"),),
-        clues=(HeardClue(member="selma", clue="seven-ropes-clue-worn-lip"),),
-    )
-    state = at_seven_ropes().model_copy(update={"night": night})
+VISIT = RestStop(
+    place="salt-market",
+    taken=(TradeTaken(action="salt-market-smiths-row", paid="palm-rope"),),
+)
+
+
+def standing_before(position: int) -> RunState:
+    """A run before the Well of Seven Ropes, moved to `position` on the rolled road with that
+    threshold's resting place kept."""
+    state = at_seven_ropes()
+    seven_ropes = state.road[0].model_copy(update={"rest": state.road[position].rest})
+    road = (*state.road[:position], seven_ropes, *state.road[position + 1 :])
+    return state.model_copy(update={"road": road, "position": position})
+
+
+def test_the_visit_before_moves_into_the_record():
+    state = at_seven_ropes().model_copy(update={"rest": VISIT})
     after = applied_to(state, set_out("halima"), resolution())
-    assert after.history[-1].night == night
-    assert after.night == Night()
-    assert after.night.workers == ()
+    assert after.history[-1].rest == VISIT
+    assert after.rest is None
 
 
-def test_the_next_night_opens_plain_whatever_stood():
-    told = resolution(
-        [
-            AppliedConsequence(1, WOUND, "halima"),
-            AppliedConsequence(2, SPOIL, None),
-            AppliedConsequence(3, ITEM_LOST, "blue-beads"),
-        ],
-        gone=["blue-beads"],
-    )
-    after = applied_to(at_seven_ropes(), set_out("halima", "musa"), told)
-    assert after.night == Night()
+def test_a_resting_place_opens_only_before_a_threshold_the_road_brings_one_to():
+    opened: list[int] = []
+    for position in range(len(at_seven_ropes().road) - 1):
+        state = standing_before(position)
+        after = applied_to(state, set_out("halima"), resolution())
+        place = state.road[position + 1].rest
+        assert after.rest == (RestStop(place=place) if place else None)
+        if after.rest is not None:
+            opened.append(after.position)
+    assert opened
+    assert opened == [index for index, threshold in enumerate(state.road) if threshold.rest]
+
+
+def test_no_resting_place_opens_once_the_run_has_ended():
+    state = _lost(standing_before(2), "daoud", "selma")
+    assert state.road[3].rest is not None
+    after = applied_to(state, set_out("halima"), resolution([], lost=["halima"]))
+    assert after.ended is not None
+    assert after.rest is None
 
 
 def test_the_spend_is_added_and_the_road_moves_on():
@@ -212,20 +227,18 @@ def test_too_few_walking_wins_over_the_road_ending():
     assert after.ended.reason == "too-few-walk"
 
 
-def test_an_untold_threshold_adds_its_spend_and_closes_the_night_with_what_it_holds():
-    night = Night(face_up=("forbids",), jobs=(ScoutJob(member="daoud", part="forbids"),))
-    state = at_seven_ropes().model_copy(update={"night": night})
+def test_an_untold_threshold_adds_its_spend_and_closes_the_visit_with_what_it_holds():
+    state = at_seven_ropes().model_copy(update={"rest": VISIT})
     after = record_spend(state, SPEND)
-    assert after.night.closed
-    assert after.night == night.model_copy(update={"closed": True})
-    assert after == state.model_copy(
-        update={"spend": state.spend.plus(SPEND), "night": after.night}
+    assert after.rest == VISIT.model_copy(update={"closed": True})
+    assert after == state.model_copy(update={"spend": state.spend.plus(SPEND), "rest": after.rest})
+
+
+def test_an_untold_threshold_away_from_a_resting_place_only_adds_its_spend():
+    state = at_seven_ropes()
+    assert record_spend(state, SPEND) == state.model_copy(
+        update={"spend": state.spend.plus(SPEND)}
     )
-
-
-def test_a_told_threshold_opens_a_night_not_yet_closed():
-    state = at_seven_ropes().model_copy(update={"night": Night(closed=True)})
-    assert not applied_to(state, set_out("halima"), resolution()).night.closed
 
 
 def test_leaving_ends_an_open_run_where_it_stands():

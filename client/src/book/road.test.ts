@@ -6,6 +6,8 @@ import { roadStops, type RoadStop } from './road'
 const at = (position: number) =>
   roadStops(runView([member('halima')], { position, history: [] }))
 const kinds = (stops: RoadStop[]) => stops.map((stop) => stop.kind)
+/** Each well's tent in road order, crossed, next and ahead. */
+const tents = (stops: RoadStop[]) => stops.flatMap((stop) => ('tent' in stop ? [stop.tent] : []))
 
 describe('roadStops', () => {
   it('starts at the first camp with the whole road ahead', () => {
@@ -32,13 +34,24 @@ describe('roadStops', () => {
     }
   })
 
-  it('pitches a tent at each well where the caravan camps at a settlement', () => {
-    const wells = at(0).filter((stop) => stop.kind !== 'city' && stop.kind !== 'here')
-    expect(wells.map((stop) => 'settlement' in stop && stop.settlement)).toEqual([
-      false, false, true, false, false, true, false, false,
-    ])
-    const settled = roadStops(runView([member('halima')], { position: 0, settlements: [2] }))
-    expect(settled.filter((stop) => 'settlement' in stop && stop.settlement)).toHaveLength(1)
+  it('pitches a tent at each well a resting place follows, unnamed ahead', () => {
+    const unnamed = { name: null }
+    expect(tents(at(0))).toEqual([null, null, unnamed, null, null, unnamed, null, null])
+    const one = roadStops(runView([member('halima')], { rests: [{ index: 2, name: null }] }))
+    expect(tents(one)).toEqual([null, unnamed, null, null, null, null, null, null])
+  })
+
+  it('names a resting place on its tent once the caravan reached it', () => {
+    const reached = roadStops(
+      runView([member('halima')], {
+        position: 4,
+        rests: [
+          { index: 3, name: 'The Salt Market' },
+          { index: 6, name: null },
+        ],
+      }),
+    )
+    expect(tents(reached)).toEqual([null, null, { name: 'The Salt Market' }, null, null, { name: null }, null, null])
   })
 
   it('names the next threshold and none ahead of it', () => {

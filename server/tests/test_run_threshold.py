@@ -1,15 +1,15 @@
 """Turning the player's Set out into the arbiter's setup for the next threshold: the run's own
-rules, the roster as the run stands, what the crew know, and the run-tied hook chosen by the seed
-among those who meet one."""
+rules (the rites and customs it knows among them), the roster as the run stands, what the crew
+know of this threshold, and the run-tied hook chosen by the seed among those who meet one."""
 
 import pytest
 
 from narrative_rogue.arbiter import assemble_encounter, find_setup_problems
 from narrative_rogue.run.state import (
     CrewState,
+    FaceUp,
     ForwardChoice,
-    HeardClue,
-    Night,
+    KnownClue,
     RunEnd,
     RunState,
     SetOut,
@@ -83,15 +83,28 @@ def test_the_same_item_carried_twice_is_refused():
 
 def test_more_than_one_custom_is_refused():
     customs = tuple(CONTENT.customs)[:2]
+    state = at_seven_ropes(PLAIN).model_copy(update={"customs": customs})
     chosen = set_out("halima").model_copy(update={"customs": customs})
-    assert any("custom" in p for p in refusal(at_seven_ropes(PLAIN), chosen))
+    assert len(refusal(state, chosen)) == 1
 
 
-def test_one_custom_is_sworn_into_the_setup():
-    custom = next(iter(CONTENT.customs))
-    chosen = set_out("halima").model_copy(update={"customs": (custom,)})
-    setup = encounter_setup(at_seven_ropes(PLAIN), CONTENT, chosen)
-    assert setup.loadout.customs == (custom,)
+def test_a_learned_rite_and_custom_go_into_the_setup():
+    state = at_seven_ropes(PLAIN)
+    chosen = set_out("halima").model_copy(
+        update={"rite": state.rites[0], "customs": (state.customs[0],)}
+    )
+    setup = encounter_setup(state, CONTENT, chosen)
+    assert (setup.loadout.rite, setup.loadout.customs) == (state.rites[0], (state.customs[0],))
+
+
+def test_a_rite_or_custom_the_run_has_not_learned_is_refused():
+    state = at_seven_ropes(PLAIN)
+    rite = next(rite for rite in CONTENT.rites if rite not in state.rites)
+    custom = next(custom for custom in CONTENT.customs if custom not in state.customs)
+    chosen = set_out("halima").model_copy(update={"rite": rite, "customs": (custom,)})
+    problems = refusal(state, chosen)
+    assert any(rite in problem for problem in problems)
+    assert any(custom in problem for problem in problems)
 
 
 def test_an_ended_run_takes_no_set_out():
@@ -123,10 +136,21 @@ def test_the_roster_carries_each_walking_members_wounds_and_scars():
 # --- what the crew know --------------------------------------------------------------------------
 
 
-def test_the_beliefs_carry_the_clues_heard_the_parts_face_up_and_the_rumours():
+def test_the_beliefs_carry_this_thresholds_clues_and_parts_face_up_and_its_rumours_only():
     clue = SEVEN_ROPES.forbids.variants[0].clues[0].id
-    night = Night(face_up=("third", "asks"), clues=(HeardClue(member="selma", clue=clue),))
-    state = at_seven_ropes(PLAIN).model_copy(update={"night": night})
+    state = at_seven_ropes(PLAIN)
+    later = CONTENT.variants[state.road[1].rolled.asks].clues[0].id
+    later_clue = KnownClue(threshold=1, clue=later, action="recon")
+    state = state.model_copy(
+        update={
+            "face_up": (
+                FaceUp(threshold=0, part="third", action="recon"),
+                FaceUp(threshold=1, part="forbids", action="recon"),
+                FaceUp(threshold=0, part="asks", action="another-recon"),
+            ),
+            "clues": (later_clue, KnownClue(threshold=0, clue=clue, action="recon")),
+        }
+    )
     setup = encounter_setup(state, CONTENT, set_out("halima"))
     assert setup.beliefs.clues == (clue,)
     assert setup.beliefs.scouted == ("third", "asks")

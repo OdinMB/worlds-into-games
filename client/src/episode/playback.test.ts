@@ -18,7 +18,7 @@ function beat(turn: number, line: string): PastPart {
   return { name: 'beat', data }
 }
 
-const run = { id: 'r', phase: 'night' } as unknown as RunView
+const run = { id: 'r', phase: 'road' } as unknown as RunView
 const aftermath: Aftermath = {
   epilogue: 'They go on.',
   picture: 'challenge.seven-ropes.main',

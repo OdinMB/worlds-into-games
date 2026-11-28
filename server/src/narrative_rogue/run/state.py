@@ -1,11 +1,13 @@
 """A run's state, its records and the player's stored choices, as frozen models kept as JSON.
 
 Every action on a run is a pure function from one `RunState` to the next (`run.roll`,
-`run.night`, `run.aftermath`), and `run.store` keeps the latest one on disk (ADR-0016). The run
-always stands at the night before its next threshold: the `Night` holds what the night's
-consequences carried into it and what the player has done in it so far, and moves into that
-threshold's record once it is crossed. The state holds no personal data: content ids, the
-player's choices and the told episodes.
+`run.rest`, `run.exchange`, `run.aftermath`), and `run.store` keeps the latest one on disk
+(ADR-0016). The run stands before its next threshold, and where the road brings the crew to a
+resting place first, at that place: the `RestStop` holds the actions taken there, and moves into
+that threshold's record once it is crossed. What recon revealed of the road ahead is kept once on
+the run, by threshold and by the action that revealed it (ADR-0031), and the rites and customs
+the crew know grow at resting places. The state holds no personal data: content ids, the player's
+choices and the told episodes.
 """
 
 from datetime import datetime
@@ -14,24 +16,27 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from narrative_rogue.arbiter import Episode, RolledParts
-from narrative_rogue.content.models import Id, SlotName
+from narrative_rogue.content.models import SLOT_NAMES, Id, SlotName
 from narrative_rogue.engine.cost import LLMUsage
 
 __all__ = [
     "CrewState",
+    "FaceUp",
     "ForwardChoice",
-    "HeardClue",
-    "Job",
-    "Night",
+    "KnownClue",
+    "LearnTaken",
+    "ReconTaken",
     "RecordedConsequence",
+    "RestStop",
     "RunEnd",
     "RunState",
-    "ScoutJob",
     "SetOut",
     "Spend",
-    "TendJob",
+    "TakenAction",
+    "TendTaken",
     "ThresholdRecord",
     "ThresholdRoll",
+    "TradeTaken",
 ]
 
 
@@ -65,12 +70,14 @@ class SetOut(_State):
 
 class ThresholdRoll(_State):
     """One threshold as rolled when the run began: its challenge, the variant of each part, the
-    conditions there, and the rumours the crew heard about it before arriving."""
+    conditions there, the rumours the crew heard about it before arriving, and the resting place
+    the road brings them to before it, if any (`run.roll` decides where)."""
 
     challenge: Id
     rolled: RolledParts
     conditions: tuple[Id, ...]
     rumours: tuple[Id, ...] = ()
+    rest: Id | None = None
 
 
 class CrewState(_State):
@@ -88,70 +95,77 @@ class CrewState(_State):
         return self.lost_at is None
 
 
-# --- the night before a threshold ----------------------------------------------------------------
+# --- a resting place on the road -----------------------------------------------------------------
+# Each action taken records its action's id and the spare paid for it (None for an action that
+# costs nothing); its kind is its action's, copied so a record reads without the content.
 
 
-class ScoutJob(_State):
-    """A member sent to scout one part of the threshold ahead, which turned face-up."""
+class TradeTaken(_State):
+    """A trade taken: what it gained is its action's `gains`."""
 
-    kind: Literal["scout"] = "scout"
-    member: Id
-    part: SlotName
+    kind: Literal["trade"] = "trade"
+    action: Id
+    paid: Id | None = None
 
 
-class TendJob(_State):
-    """A member who tended a patient's wound into its scar, paying an item from the spares.
-    `item` None would mark a waived payment, which no consequence grants any more (ADR-0029);
-    the field goes with the night."""
+class ReconTaken(_State):
+    """A recon taken: what it revealed is on the run, in `face_up` and `clues` under its id."""
+
+    kind: Literal["recon"] = "recon"
+    action: Id
+    paid: Id | None = None
+
+
+class TendTaken(_State):
+    """A tend taken: each (member, wound card) it turned into its scar."""
 
     kind: Literal["tend"] = "tend"
-    member: Id
-    patient: Id
-    wound: Id
-    item: Id | None = None
+    action: Id
+    paid: Id | None = None
+    healed: tuple[tuple[Id, Id], ...]
 
 
-Job = Annotated[ScoutJob | TendJob, Field(discriminator="kind")]
+class LearnTaken(_State):
+    """A learn taken: the rite or custom the crew learned."""
+
+    kind: Literal["learn"] = "learn"
+    action: Id
+    paid: Id | None = None
+    learned: Id
 
 
-class HeardClue(_State):
-    """A clue a member told when asked what they remember: who told it, and the clue's id."""
-
-    member: Id
-    clue: Id
+TakenAction = Annotated[
+    TradeTaken | ReconTaken | TendTaken | LearnTaken, Field(discriminator="kind")
+]
 
 
-class Night(_State):
-    """The night before a threshold: the parts of the threshold ahead turned face-up by Scout, in
-    the order turned, and what the player did in it, the jobs assigned and the clue heard.
-    `closed` once the crew set out from it and the threshold was left untold: Set out ended the
-    night, so it takes no more jobs or asks, while what it holds stands for the next Set out.
-    `job_change` and `waivers` stay 0: no consequence lands on the night any more (ADR-0029), and
-    they go with the night."""
+class RestStop(_State):
+    """The crew's visit to a resting place before a threshold: the place, and the actions taken
+    there in order. `closed` once the crew set out from it and the threshold was left untold: Set
+    out ends the visit, so it takes no more actions."""
 
-    job_change: int = 0
-    waivers: int = 0
-    face_up: tuple[SlotName, ...] = ()
-    jobs: tuple[Job, ...] = ()
-    clues: tuple[HeardClue, ...] = ()
+    place: Id
+    taken: tuple[TakenAction, ...] = ()
     closed: bool = False
 
-    @property
-    def workers(self) -> tuple[str, ...]:
-        """The members on a job tonight."""
-        return tuple(job.member for job in self.jobs)
 
-    @property
-    def asked(self) -> str | None:
-        """The member asked what they remember tonight, if any: one ask a night."""
-        return self.clues[0].member if self.clues else None
+# --- what the crew know of the road ahead (ADR-0031) ---------------------------------------------
 
-    @property
-    def waivers_left(self) -> int:
-        """The good words not yet spent on a Tend."""
-        return self.waivers - sum(
-            1 for job in self.jobs if isinstance(job, TendJob) and job.item is None
-        )
+
+class FaceUp(_State):
+    """A part of a threshold turned face-up, and the recon action that turned it."""
+
+    threshold: int
+    part: SlotName
+    action: Id
+
+
+class KnownClue(_State):
+    """A true clue heard about a threshold, and the recon action it was heard at."""
+
+    threshold: int
+    clue: Id
+    action: Id
 
 
 class Spend(_State):
@@ -186,13 +200,13 @@ class RecordedConsequence(_State):
 
 
 class ThresholdRecord(_State):
-    """A crossed threshold: the night before it, the loadout committed, the hook and its
-    subject, the enforced episode, what stood, who was lost, which items left and which joined
-    the spares, and the attempts and spend it took."""
+    """A crossed threshold: the visit to the resting place before it, if any, the loadout
+    committed, the hook and its subject, the enforced episode, what stood, who was lost, which
+    items left and which joined the spares, and the attempts and spend it took."""
 
     index: int
     challenge: Id
-    night: Night
+    rest: RestStop | None
     set_out: SetOut
     hook: Id | None
     hook_subject: Id | None
@@ -217,8 +231,9 @@ class RunEnd(_State):
 class RunState(_State):
     """One run: its id (a uuid4 hex), the seed every random choice draws from, the hash of the
     content it was rolled on, the road, the index of the next threshold, the crew, the spare
-    items, the night before the next threshold (a run opens at one with nothing carried), the
-    crossed thresholds, the spend, and its end."""
+    items, the rites and customs the crew know, the resting place the crew stand at before the
+    next threshold (None between rests), what recon revealed of the road ahead (parts face-up and
+    clues heard, by threshold), the crossed thresholds, the spend, and its end."""
 
     id: str
     seed: int
@@ -228,7 +243,11 @@ class RunState(_State):
     position: int = 0
     crew: tuple[CrewState, ...]
     spares: tuple[Id, ...] = ()
-    night: Night = Night()
+    rites: tuple[Id, ...] = ()
+    customs: tuple[Id, ...] = ()
+    rest: RestStop | None = None
+    face_up: tuple[FaceUp, ...] = ()
+    clues: tuple[KnownClue, ...] = ()
     history: tuple[ThresholdRecord, ...] = ()
     spend: Spend = Spend()
     ended: RunEnd | None = None
@@ -247,3 +266,16 @@ class RunState(_State):
 
     def member(self, member_id: str) -> CrewState | None:
         return next((member for member in self.crew if member.member == member_id), None)
+
+    def face_up_at(self, index: int) -> tuple[FaceUp, ...]:
+        """The parts of threshold `index` recon turned face-up, in the order turned."""
+        return tuple(face for face in self.face_up if face.threshold == index)
+
+    def face_down_at(self, index: int) -> tuple[SlotName, ...]:
+        """The parts of threshold `index` still face-down, in slot order."""
+        up = {face.part for face in self.face_up_at(index)}
+        return tuple(slot for slot in SLOT_NAMES if slot not in up)
+
+    def clues_at(self, index: int) -> tuple[KnownClue, ...]:
+        """The clues recon heard of threshold `index`, in the order heard."""
+        return tuple(known for known in self.clues if known.threshold == index)

@@ -16,6 +16,8 @@ from narrative_rogue.content.models import (
     MoodPlate,
     Picture,
     Piece,
+    RestAction,
+    RestingPlace,
     Rite,
     Rumour,
     Stance,
@@ -84,6 +86,8 @@ def _inner_pieces(piece: Piece) -> Iterator[tuple[tuple[str | int, ...], Piece]]
                 yield ("traits", index), trait
         case WoundCard():
             yield ("scar",), piece.scar
+        case RestingPlace():
+            yield from _listed({"actions": piece.actions})
         case _:
             return
 
@@ -100,7 +104,16 @@ def _listed(
 def picture_of(piece: Piece) -> Picture | None:
     """The picture a piece carries, for the kinds that carry one."""
     match piece:
-        case Challenge() | Vignette() | CrewMember() | Item() | Rite() | Custom() | MoodPlate():
+        case (
+            Challenge()
+            | Vignette()
+            | CrewMember()
+            | Item()
+            | Rite()
+            | Custom()
+            | MoodPlate()
+            | RestingPlace()
+        ):
             return piece.picture
         case _:
             return None
@@ -143,6 +156,9 @@ class Content:
         self.consequences = self._of(ConsequenceEntry)
         self.conditions = self._of(Condition)
         self.moods = self._of(MoodPlate)
+        self.resting_places = self._of(RestingPlace)
+        # Every resting place's actions; `owner_of` gives an action's place.
+        self.rest_actions = self._of(RestAction)
         self.pictures: Mapping[str, Picture] = MappingProxyType(
             {
                 picture.id: picture
@@ -172,8 +188,8 @@ class Content:
 
     def owner_of(self, piece_id: str) -> str | None:
         """The id of the piece `piece_id` sits in (a clue's variant, a variant's challenge, a
-        consequence entry's challenge or variant, a trait's crew member, a scar's wound card), or
-        None for a top-level piece."""
+        consequence entry's challenge or variant, a trait's crew member, a scar's wound card, an
+        action's resting place), or None for a top-level piece."""
         return self._entry(piece_id).owner
 
     def content_hash(self) -> str:

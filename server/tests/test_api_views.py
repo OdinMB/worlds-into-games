@@ -1,121 +1,88 @@
-"""What the player sees of a run: each crew member's standing, the run's phase, the night, what
-the crew know of the threshold ahead, and the nights kept in the History."""
+"""What the player sees of a run: each crew member's standing, the run's phase, the rites and
+customs the crew know, the resting places on the road and the one the crew stand at, what recon
+revealed of the threshold ahead and of later ones, and the visits kept in the History."""
 
+from narrative_rogue.api.rest_views import (
+    LearnEffectView,
+    ReconClueView,
+    ReconEffectView,
+    ReconPartView,
+    RestMarkView,
+    TendedView,
+    TendEffectView,
+    TradeEffectView,
+)
 from narrative_rogue.api.views import run_view
+from narrative_rogue.content.models import (
+    LearnEffect,
+    Picture,
+    ReconEffect,
+    RestAction,
+    RestEffect,
+    RestingPlace,
+    TendEffect,
+    TradeEffect,
+)
 from narrative_rogue.run.state import (
     CrewState,
-    HeardClue,
-    Night,
+    FaceUp,
+    KnownClue,
+    LearnTaken,
+    ReconTaken,
+    RestStop,
     RunEnd,
-    ScoutJob,
-    TendJob,
+    RunState,
+    TendTaken,
     ThresholdRecord,
+    TradeTaken,
 )
 from tests.arbiter_support import make_episode
 from tests.run_support import PLAIN_CREW, at_seven_ropes, set_out, shipped_content
 
-CONTENT = shipped_content()
+
+def _action(action_id: str, effect: RestEffect, cost: int) -> RestAction:
+    fields = {"name": f"Name of {action_id}", "description": f"About {action_id}.", "cost": cost}
+    return RestAction.model_validate({"id": action_id, **fields, "effect": effect})
+
+
+# One of the shipped places re-described, so each action's kind, cost and reach is stated here.
+WELL = RestingPlace(
+    id="kept-well",
+    name="The Test Well",
+    description="A well for tests.",
+    picture=Picture(id="place.kept-well", description="A well for tests."),
+    actions=(
+        _action("test-trade", TradeEffect(gains=("palm-rope", "acacia-gum")), cost=1),
+        _action("test-part", ReconEffect(reveals="part", ahead=2), cost=0),
+        _action("test-clue", ReconEffect(reveals="clue", ahead=3), cost=1),
+        _action("test-tend", TendEffect(scope="one"), cost=1),
+        _action("test-learn", LearnEffect(teaches=("silent-hour", "no-true-names")), cost=1),
+    ),
+)
+CONTENT = shipped_content().with_replaced([WELL])
 SEVEN_ROPES = CONTENT.challenges["seven-ropes"]
 
 
-def test_each_member_stands_lost_wounded_or_fresh_in_that_order_whatever_job_they_work():
-    crew = (
-        CrewState(member="halima", wounds=("torn-sole",), lost_at=0),
-        CrewState(member="musa", wounds=("torn-sole",)),
-        CrewState(member="daoud", scars=("hard-soled",)),
-        CrewState(member="selma", scars=("hard-soled",)),
-        PLAIN_CREW[4],
-    )
-    night = Night(
-        jobs=(
-            ScoutJob(member="halima", part="asks"),
-            TendJob(member="musa", patient="musa", wound="cracked-ribs"),
-            ScoutJob(member="daoud", part="forbids"),
-        )
-    )
-    state = at_seven_ropes(crew).model_copy(update={"night": night})
-    view = run_view(state, CONTENT, telling=False)
-    assert [member.status for member in view.crew] == [
-        "lost",
-        "wounded",
-        "fresh",
-        "fresh",
-        "fresh",
-    ]
+def view(state: RunState, *, telling: bool = False):
+    return run_view(state, CONTENT, telling=telling)
 
 
-def test_the_phase_is_telling_while_told_else_ended_or_night():
-    state = at_seven_ropes()
-    ended = state.model_copy(update={"ended": RunEnd(reason="arrived", at=7)})
-    assert run_view(state, CONTENT, telling=True).phase == "telling"
-    assert run_view(state, CONTENT, telling=False).phase == "night"
-    assert run_view(ended, CONTENT, telling=False).phase == "ended"
-    assert run_view(ended, CONTENT, telling=False).next is None
+def ended(state: RunState) -> RunState:
+    return state.model_copy(update={"ended": RunEnd(reason="left", at=state.position)})
 
 
-def test_the_night_is_shown_until_the_run_ends_and_a_settlement_comes_after_every_third():
-    state = at_seven_ropes()
-    night = run_view(state, CONTENT, telling=False).night
-    assert night is not None
-    assert (night.settlement, night.slots, night.jobs_left) == (False, 2, 2)
-    settled = run_view(state.model_copy(update={"position": 3}), CONTENT, telling=False).night
-    assert settled is not None and settled.settlement
-    ended = state.model_copy(update={"ended": RunEnd(reason="arrived", at=7)})
-    assert run_view(ended, CONTENT, telling=False).night is None
+def a_clue_of(state: RunState, index: int):
+    """The first clue of a rolled variant of threshold `index`."""
+    rolled = state.road[index].rolled
+    variants = (CONTENT.variants[rolled.of(slot)] for slot in ("asks", "forbids", "third"))
+    return next(variant.clues[0] for variant in variants if variant.clues)
 
 
-def test_the_view_names_the_camps_on_the_road_that_are_settlements():
-    state = at_seven_ropes()
-    assert len(state.road) == 8
-    assert run_view(state, CONTENT, telling=False).settlements == (3, 6)
-
-
-def test_the_night_counts_its_jobs_and_the_waivers_left():
-    night = Night(
-        job_change=1,
-        waivers=2,
-        jobs=(TendJob(member="musa", patient="musa", wound="torn-sole"),),
-        clues=(HeardClue(member="selma", clue="seven-ropes-clue-worn-lip"),),
-    )
-    view = run_view(at_seven_ropes().model_copy(update={"night": night}), CONTENT, telling=False)
-    assert view.night is not None
-    assert (view.night.slots, view.night.jobs_left, view.night.waivers_left) == (3, 2, 1)
-    assert view.night.asked == "selma"
-    assert not view.night.closed
-    closed = at_seven_ropes().model_copy(update={"night": Night(closed=True)})
-    closed_night = run_view(closed, CONTENT, telling=False).night
-    assert closed_night is not None and closed_night.closed
-
-
-def test_the_parts_face_up_show_their_facts_and_the_rest_stay_face_down():
-    state = at_seven_ropes().model_copy(update={"night": Night(face_up=("third",))})
-    ahead = run_view(state, CONTENT, telling=False).next
-    assert ahead is not None
-    assert [part.slot for part in ahead.face_up] == ["third"]
-    assert ahead.face_up[0].facts == SEVEN_ROPES.third.variants[0].facts
-    assert ahead.face_up[0].label == SEVEN_ROPES.third.name
-    assert [part.slot for part in ahead.face_down] == ["asks", "forbids"]
-
-
-def test_a_heard_clue_is_shown_by_its_wording_and_who_told_it():
-    clue = SEVEN_ROPES.forbids.variants[0].clues[0]
-    night = Night(clues=(HeardClue(member="selma", clue=clue.id),))
-    ahead = run_view(at_seven_ropes().model_copy(update={"night": night}), CONTENT, telling=False)
-    assert ahead.next is not None
-    assert [(c.member, c.wording) for c in ahead.next.clues] == [("selma", clue.wording)]
-
-
-def test_the_history_keeps_the_night_before_each_threshold():
-    state = at_seven_ropes()
-    clue = SEVEN_ROPES.asks.variants[0].clues[0]
-    night = Night(
-        jobs=(ScoutJob(member="daoud", part="forbids"),),
-        clues=(HeardClue(member="selma", clue=clue.id),),
-    )
-    record = ThresholdRecord(
-        index=0,
-        challenge="seven-ropes",
-        night=night,
+def record(index: int, state: RunState, rest: RestStop | None) -> ThresholdRecord:
+    return ThresholdRecord(
+        index=index,
+        challenge=state.road[index].challenge,
+        rest=rest,
         set_out=set_out("halima"),
         hook=None,
         hook_subject=None,
@@ -127,9 +94,277 @@ def test_the_history_keeps_the_night_before_each_threshold():
         attempts=1,
         spend=state.spend,
     )
-    crossed = state.model_copy(update={"history": (record,), "position": 1})
-    entry = run_view(crossed, CONTENT, telling=False).history[0]
-    assert [(job.kind, job.member, job.part) for job in entry.jobs] == [
-        ("scout", "daoud", "forbids")
+
+
+# --- the run -------------------------------------------------------------------------------------
+
+
+def test_each_member_stands_lost_wounded_or_fresh_in_that_order():
+    crew = (
+        CrewState(member="halima", wounds=("torn-sole",), lost_at=0),
+        CrewState(member="musa", wounds=("torn-sole",)),
+        CrewState(member="daoud", scars=("hard-soled",)),
+        CrewState(member="selma", scars=("hard-soled",)),
+        PLAIN_CREW[4],
+    )
+    statuses = [member.status for member in view(at_seven_ropes(crew)).crew]
+    assert statuses == ["lost", "wounded", "fresh", "fresh", "fresh"]
+
+
+def test_the_phase_is_telling_while_told_else_ended_or_on_the_road():
+    state = at_seven_ropes()
+    assert view(state, telling=True).phase == "telling"
+    assert view(state).phase == "road"
+    assert view(ended(state)).phase == "ended"
+    assert view(ended(state)).next is None
+
+
+def test_the_run_shows_the_rites_and_customs_the_crew_know():
+    state = at_seven_ropes().model_copy(
+        update={"rites": ("salt-ring",), "customs": ("no-true-names", "bury-a-loaf")}
+    )
+    assert (view(state).rites, view(state).customs) == (
+        ("salt-ring",),
+        ("no-true-names", "bury-a-loaf"),
+    )
+
+
+# --- the resting places on the road --------------------------------------------------------------
+
+
+def test_the_rests_on_the_road_are_marked_and_named_only_once_reached():
+    state = at_seven_ropes()
+    first, second = state.road[3].rest, state.road[6].rest
+    assert first is not None and second is not None
+    first_name = CONTENT.resting_places[first].name
+    second_name = CONTENT.resting_places[second].name
+    assert view(state).rests == (
+        RestMarkView(index=3, name=None),
+        RestMarkView(index=6, name=None),
+    )
+
+    at_first = state.model_copy(update={"position": 3, "rest": RestStop(place=first)})
+    assert view(at_first).rests == (
+        RestMarkView(index=3, name=first_name),
+        RestMarkView(index=6, name=None),
+    )
+    assert second_name not in view(at_first).model_dump_json()
+
+    crossed = state.model_copy(
+        update={"position": 4, "history": (record(3, state, RestStop(place=first)),)}
+    )
+    assert [mark.name for mark in view(crossed).rests] == [first_name, None]
+
+
+def test_a_rest_not_reached_because_the_run_ended_before_it_stays_unnamed():
+    state = at_seven_ropes().model_copy(update={"position": 3})
+    assert [mark.name for mark in view(ended(state)).rests] == [None, None]
+
+
+# --- the resting place the crew stand at ---------------------------------------------------------
+
+
+def test_the_rest_shows_its_place_and_each_action_with_its_cost_effect_and_whether_taken():
+    taken = (TradeTaken(action="test-trade", paid="salt-cake"),)
+    state = at_seven_ropes().model_copy(update={"rest": RestStop(place="kept-well", taken=taken)})
+    rest = view(state).rest
+    assert rest is not None
+    assert (rest.place, rest.name, rest.picture, rest.description) == (
+        "kept-well",
+        "The Test Well",
+        "place.kept-well",
+        "A well for tests.",
+    )
+    assert [(a.id, a.name, a.cost, a.taken) for a in rest.actions] == [
+        ("test-trade", "Name of test-trade", 1, True),
+        ("test-part", "Name of test-part", 0, False),
+        ("test-clue", "Name of test-clue", 1, False),
+        ("test-tend", "Name of test-tend", 1, False),
+        ("test-learn", "Name of test-learn", 1, False),
     ]
-    assert [c.wording for c in entry.clues] == [clue.wording]
+    assert rest.actions[0].description == "About test-trade."
+    assert [a.effect for a in rest.actions] == [
+        TradeEffectView(gains=("palm-rope", "acacia-gum")),
+        ReconEffectView(reveals="part", ahead=2),
+        ReconEffectView(reveals="clue", ahead=3),
+        TendEffectView(scope="one"),
+        LearnEffectView(teaches=("silent-hour", "no-true-names")),
+    ]
+    assert (rest.actions_left, rest.closed) == (2, False)
+
+
+def test_a_closed_rest_says_so_and_none_is_shown_away_from_one_or_once_the_run_has_ended():
+    state = at_seven_ropes()
+    closed = state.model_copy(update={"rest": RestStop(place="kept-well", closed=True)})
+    shown = view(closed).rest
+    assert shown is not None and shown.closed and shown.actions_left == 3
+    assert view(state).rest is None
+    assert view(ended(closed)).rest is None
+
+
+# --- what recon revealed -------------------------------------------------------------------------
+
+
+def test_the_threshold_ahead_shows_the_parts_recon_turned_and_the_clues_heard_of_it():
+    state = at_seven_ropes()
+    clue = SEVEN_ROPES.forbids.variants[0].clues[0]
+    state = state.model_copy(
+        update={
+            "face_up": (
+                FaceUp(threshold=0, part="third", action="test-part"),
+                FaceUp(threshold=1, part="asks", action="test-part"),
+            ),
+            "clues": (
+                KnownClue(threshold=0, clue=clue.id, action="test-clue"),
+                KnownClue(threshold=2, clue=a_clue_of(state, 2).id, action="test-clue"),
+            ),
+        }
+    )
+    ahead = view(state).next
+    assert ahead is not None
+    assert [(part.slot, part.label, part.facts) for part in ahead.face_up] == [
+        ("third", SEVEN_ROPES.third.name, SEVEN_ROPES.third.variants[0].facts)
+    ]
+    assert [part.slot for part in ahead.face_down] == ["asks", "forbids"]
+    assert [(c.wording, c.place) for c in ahead.clues] == [(clue.wording, "The Test Well")]
+
+
+def test_ahead_holds_each_later_threshold_recon_reached_with_its_name_picture_and_finds():
+    state = at_seven_ropes()
+    clue = a_clue_of(state, 4)
+    state = state.model_copy(
+        update={
+            "face_up": (
+                FaceUp(threshold=0, part="asks", action="test-part"),
+                FaceUp(threshold=2, part="forbids", action="test-part"),
+            ),
+            "clues": (KnownClue(threshold=4, clue=clue.id, action="test-clue"),),
+        }
+    )
+    ahead = view(state).ahead
+    assert [entry.index for entry in ahead] == [2, 4]
+    second, fourth = (CONTENT.challenges[state.road[i].challenge] for i in (2, 4))
+    assert (ahead[0].challenge, ahead[0].name, ahead[0].picture) == (
+        second.id,
+        second.name,
+        second.picture.id,
+    )
+    assert [(part.slot, part.label, part.facts) for part in ahead[0].face_up] == [
+        ("forbids", "What it forbids", CONTENT.variants[state.road[2].rolled.forbids].facts)
+    ]
+    assert ahead[0].clues == ()
+    assert ahead[1].name == fourth.name and ahead[1].face_up == ()
+    assert [(c.wording, c.place) for c in ahead[1].clues] == [(clue.wording, "The Test Well")]
+
+
+def test_ahead_sends_nothing_of_a_later_threshold_but_its_name_picture_and_finds():
+    state = at_seven_ropes().model_copy(
+        update={"face_up": (FaceUp(threshold=2, part="asks", action="test-part"),)}
+    )
+    sent = view(state).model_dump_json()
+    challenge = CONTENT.challenges[state.road[2].challenge]
+    assert challenge.name in sent
+    for core in (challenge.opening, challenge.stakes, *challenge.signs):
+        assert core not in sent
+    for index in (1, 3, 5, 6, 7):
+        assert CONTENT.challenges[state.road[index].challenge].name not in sent
+
+
+def test_ahead_leaves_out_the_thresholds_crossed_and_is_empty_once_the_run_has_ended():
+    state = at_seven_ropes().model_copy(
+        update={
+            "position": 2,
+            "face_up": (
+                FaceUp(threshold=1, part="asks", action="test-part"),
+                FaceUp(threshold=3, part="asks", action="test-part"),
+            ),
+        }
+    )
+    assert [entry.index for entry in view(state).ahead] == [3]
+    assert view(ended(state)).ahead == ()
+
+
+# --- the History ---------------------------------------------------------------------------------
+
+
+def test_the_history_keeps_each_trade_tend_and_learn_taken_with_what_it_gave():
+    state = at_seven_ropes()
+    torn_sole = CONTENT.wound_cards["torn-sole"]
+    visit = RestStop(
+        place="kept-well",
+        taken=(
+            TradeTaken(action="test-trade", paid="salt-cake"),
+            TendTaken(action="test-tend", paid="palm-rope", healed=(("musa", "torn-sole"),)),
+            LearnTaken(action="test-learn", paid="acacia-gum", learned="silent-hour"),
+        ),
+    )
+    crossed = state.model_copy(update={"position": 1, "history": (record(0, state, visit),)})
+    rest = view(crossed).history[0].rest
+    assert rest is not None
+    assert (rest.place, rest.name) == ("kept-well", "The Test Well")
+    trade, tend, learn = rest.taken
+    assert (trade.kind, trade.action, trade.name, trade.paid, trade.gained) == (
+        "trade",
+        "test-trade",
+        "Name of test-trade",
+        "salt-cake",
+        ("palm-rope", "acacia-gum"),
+    )
+    assert (tend.kind, tend.paid, tend.tended) == (
+        "tend",
+        "palm-rope",
+        (TendedView(member="musa", wound=torn_sole.name),),
+    )
+    assert (learn.kind, learn.paid, learn.learned) == ("learn", "acacia-gum", "silent-hour")
+    assert (trade.learned, trade.tended, learn.gained) == (None, (), ())
+
+
+def test_the_history_keeps_what_each_recon_turned_up_and_only_that():
+    state = at_seven_ropes()
+    clue = a_clue_of(state, 2)
+    visit = RestStop(
+        place="kept-well",
+        taken=(ReconTaken(action="test-part"), ReconTaken(action="test-clue", paid="salt-cake")),
+    )
+    crossed = state.model_copy(
+        update={
+            "position": 1,
+            "history": (record(0, state, visit),),
+            "face_up": (
+                FaceUp(threshold=0, part="forbids", action="test-part"),
+                FaceUp(threshold=1, part="third", action="another-visits-recon"),
+                FaceUp(threshold=2, part="asks", action="test-part"),
+            ),
+            "clues": (KnownClue(threshold=2, clue=clue.id, action="test-clue"),),
+        }
+    )
+    rest = view(crossed).history[0].rest
+    assert rest is not None
+    by_parts, by_clue = rest.taken
+    second = CONTENT.challenges[state.road[2].challenge]
+    assert by_parts.kind == by_clue.kind == "recon"
+    assert by_parts.face_up == (
+        ReconPartView(
+            index=0,
+            name=SEVEN_ROPES.name,
+            slot="forbids",
+            label="What it forbids",
+            facts=SEVEN_ROPES.forbids.variants[0].facts,
+        ),
+        ReconPartView(
+            index=2,
+            name=second.name,
+            slot="asks",
+            label="What it asks",
+            facts=CONTENT.variants[state.road[2].rolled.asks].facts,
+        ),
+    )
+    assert by_parts.clues == ()
+    assert by_clue.clues == (ReconClueView(index=2, name=second.name, wording=clue.wording),)
+    assert by_clue.face_up == ()
+
+
+def test_a_threshold_reached_without_a_rest_keeps_none_in_the_history():
+    state = at_seven_ropes()
+    crossed = state.model_copy(update={"position": 1, "history": (record(0, state, None),)})
+    assert view(crossed).history[0].rest is None

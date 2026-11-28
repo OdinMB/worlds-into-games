@@ -57,18 +57,21 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
 - Runs are kept as `server/runs/<run id>.json` (gitignored), one file each, replaced after every
   change; a run picks up where it was last saved, after a reload or a server restart. One run is
   open at a time; *Begin a new run* on the History tab ends it first, after asking (`POST
-  /api/runs/{id}/end`, which ends it as `left`). Delete `server/runs/` to start fresh. Runs saved before milestone 2 (the night watch) no longer load: they are skipped with a
-  warning, so delete them.
+  /api/runs/{id}/end`, which ends it as `left`). Delete `server/runs/` to start fresh. Runs saved before the resting places (2026-11-28) no longer load: they are skipped with
+  a warning, so delete them.
 - A telling runs on the server (`api/tellings.py`), so closing the tab does not stop it; the
   reopened page follows it from its first event (`GET /api/runs/{id}/telling`, server-sent
-  events). Nothing is saved until it ends, so a restart mid-story leaves the run at its night.
+  events). Nothing is saved until it ends, so a restart mid-story leaves the run before its threshold.
 - Driving the API in-process (tests, a simulator): override the `get_content`, `get_store`,
   `get_tellings`, `get_seed` and `get_spend_cap` dependencies in `api/runs.py` (the app's
   lifespan, which sets the cap, does not run in-process); `RunStore` takes any folder and
   creates it on the first save; `Tellings(store, content, partial(rehearsal, pause_s=0),
   retry_pauses=())` tells without waiting (`server/tests/test_api_runs.py` does exactly this).
 - The book's spreads are hash routes, as in the style kit's prototype: `#challenge` (where the
-  book opens at a night), `#crew-<member id>` (the one Crew spread, showing that member on its
+  book opens on the road), `#rest` (the resting place, only while its visit is open: after a told
+  threshold that leads to one, the book opens there; it stays through the telling that sets out from it, every action then
+  refused, and once that telling ends it resolves to `#challenge`),
+  `#crew-<member id>` (the one Crew spread, showing that member on its
   right page; `#crew` opens the first walking member, and every crew route is one spread, so
   moving between members redraws without a page turn: `spreadKey`), `#items`, `#rites`,
   `#step-1` to `#step-3`, `#told`, `#history` (the newest crossings), `#history-<n>` (older
@@ -83,14 +86,15 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   nothing may spill off its page, and no block but a step's beats may scroll. Long reading opens
   from a chip in a reading (the style kit's "Readings"); a crew member's marks and item and the
   Items and Rites & Customs entries are drawn both ways, whole and as a chip, and the book's
-  container query shows the whole form on those pages, and the Challenge's chosen rite's and
-  custom's words, only on a book wider than 1100px, and elsewhere above the compact layout's
+  container query shows the whole form on those pages, on the Resting place spread (*Heard of
+  the road ahead*, each action's words) and on the Challenge (*What the crew know*, the chosen
+  rite's and custom's words) only on a book wider than 1100px, and elsewhere above the compact layout's
   860px (`whole-only` and `compact-only` in `book.css`, ADR-0026). A busy History entry is
   drawn both ways too (`client/src/history/Entry.tsx`): on a compact book it keeps its Gained
   and Lost lines cut to one line each and who stayed behind, and a *The whole crossing* Read chip
   beside *Read it again* opens it whole. Busy is a line count, not a measurement
   (`client/src/history/busy.ts`): each line reckoned by its characters at what a 722px book fits,
-  more than six lines counting the night's rule as one, calibrated at 844x390 against the
+  more than six lines counting the resting place's rule as one, calibrated at 844x390 against the
   content's consequence sentences (71–100 characters, two or three lines each there); change it
   there if the History page's room or its type changes. The book prints no page numbers.
 

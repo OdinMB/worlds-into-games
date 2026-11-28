@@ -1,11 +1,12 @@
 // The loadout form's rules, so the book offers only what the server will take: three slots for
 // walking members, each member in one slot at most and each with a stance, the one item a member
-// holds carried or left, an item id at most once per threshold, one rite or none, one custom or
-// none. The server stays the authority (run/threshold.py and the arbiter's own check).
+// holds carried or left, an item id at most once per threshold, one rite or none and one custom or
+// none, of those the crew know. The server stays the authority (run/threshold.py and the
+// arbiter's own check).
 
-import type { Member, RunView, SetOutRequest } from '../api/types'
+import type { Catalogue, Member, Piece, RunView, SetOutRequest } from '../api/types'
 import { flagsOf, type Flag } from '../book/names'
-import { exchangeOptions, walking, type ExchangeOption } from '../camp/night'
+import { exchangeOptions, walking, type ExchangeOption } from '../items/holding'
 
 export interface ForwardSlot {
   member: string
@@ -32,11 +33,11 @@ export interface SlotChoice {
   chosen: boolean
   /** Sits in another slot: choosing them here swaps the two. */
   elsewhere: boolean
-  /** Their standing icons for the who-picker: a job tonight, a wound (`flagsOf`). */
+  /** Their standing icons for the who-picker: a wound (`flagsOf`). */
   flags: Flag[]
 }
 
-/** An item chip's picker: carry it or leave it at camp, then the night's exchanges. */
+/** An item chip's picker: carry it or leave it at camp, then the exchanges. */
 export type ItemChoice =
   | { kind: 'carry'; chosen: boolean; allowed: boolean }
   | { kind: 'leave'; chosen: boolean }
@@ -131,7 +132,23 @@ export function setCustom(form: LoadoutForm, custom: string | null): LoadoutForm
   return { ...form, custom }
 }
 
-/** The form after the crew changed (an exchange at the night), with `canCarry`'s rule applied
+/** The pieces the crew know, in the catalogue's order. */
+function known(pieces: Piece[], ids: string[]): Piece[] {
+  const have = new Set(ids)
+  return pieces.filter((piece) => have.has(piece.id))
+}
+
+/** The rites the rite picker offers: those the crew know (`run.rites`), not the catalogue's all. */
+export function riteChoices(run: RunView, catalogue: Catalogue): Piece[] {
+  return known(catalogue.rites, run.rites)
+}
+
+/** The customs the custom picker offers: those the crew know (`run.customs`). */
+export function customChoices(run: RunView, catalogue: Catalogue): Piece[] {
+  return known(catalogue.customs, run.customs)
+}
+
+/** The form after the crew changed (an exchange), with `canCarry`'s rule applied
  * again: a member whose hand is now empty carries nothing, and of two members in slots now
  * holding the same item id only the earlier carries it. Unchanged, the same form comes back. */
 export function reconcile(form: LoadoutForm, crew: Member[]): LoadoutForm {
@@ -176,14 +193,14 @@ export function slotChoices(run: RunView, form: LoadoutForm, index: number): Slo
       member: m.member,
       chosen: m.member === here,
       elsewhere: form.forward.some((slot, i) => i !== index && slot?.member === m.member),
-      flags: flagsOf(run, m),
+      flags: flagsOf(m),
     })),
     { member: null, chosen: here === null, elsewhere: false, flags: [] },
   ]
 }
 
 /** What a member in a slot may do with their item: carry it or leave it at camp (carrying
- * refused while another carries the same item), then the night's exchanges. */
+ * refused while another carries the same item), then the exchanges. */
 export function itemChoices(run: RunView, form: LoadoutForm, member: string): ItemChoice[] {
   const exchanges = exchangeOptions(run, member)
   const slot = filled(form).find((s) => s.member === member)

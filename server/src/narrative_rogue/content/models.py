@@ -2,9 +2,9 @@
 
 Field validation only: ids are kebab-case, counts are what the challenge model sets, each picture
 sits in its kind's namespace, each consequence entry fits its effect's rule in `EFFECTS` and the
-ask it needs fits its severity, and grave entries sit only on forbids variants. Whether ids are
-unique, references land and condition notes match the conditions is checked over the whole
-setting by `content.checks`.
+ask it needs fits its severity, grave entries sit only on forbids variants, and each resting place
+offers recon. Whether ids are unique, references land and condition notes match the conditions is
+checked over the whole setting by `content.checks`.
 """
 
 import re
@@ -17,6 +17,7 @@ from pydantic import (
     AfterValidator,
     BaseModel,
     ConfigDict,
+    Field,
     StringConstraints,
     model_validator,
 )
@@ -69,6 +70,7 @@ ItemPicture = Annotated[Picture, _picture_in("item.<id>")]
 RitePicture = Annotated[Picture, _picture_in("rite.<id>")]
 CustomPicture = Annotated[Picture, _picture_in("custom.<id>")]
 MoodPicture = Annotated[Picture, _picture_in("mood.<id>")]
+PlacePicture = Annotated[Picture, _picture_in("place.<id>")]
 
 
 def _count(low: int, high: int | None) -> AfterValidator:
@@ -402,6 +404,79 @@ class MoodPlate(_Strict):
     picture: MoodPicture
 
 
+# --- resting places: where the road brings the crew between thresholds ------------------------
+
+
+class TradeEffect(_Strict):
+    """Items that join the spares."""
+
+    kind: Literal["trade"] = "trade"
+    gains: Annotated[tuple[Id, ...], _count(1, 2)]
+
+
+Reveals = Literal["part", "clue"]
+
+
+class ReconEffect(_Strict):
+    """Something still hidden about each of the next `ahead` thresholds comes to light: a part
+    turned face-up, or a true clue of a face-down part (`run.recon` draws which)."""
+
+    kind: Literal["recon"] = "recon"
+    reveals: Reveals
+    ahead: Annotated[int, Field(ge=1, le=3)]
+
+
+class TendEffect(_Strict):
+    """Wounds become their scars: one walking member's wound the player picks, or every walking
+    member's wounds."""
+
+    kind: Literal["tend"] = "tend"
+    scope: Literal["one", "all"]
+
+
+class LearnEffect(_Strict):
+    """The crew learn one of these rites or customs, the player's pick among those not known."""
+
+    kind: Literal["learn"] = "learn"
+    teaches: Annotated[tuple[Id, ...], _count(1, 3)]
+
+
+# The closed table of what a resting-place action does, which the run applies (`run.rest`); its
+# exhaustive matches fail the type check for a new kind.
+RestEffect = Annotated[
+    TradeEffect | ReconEffect | TendEffect | LearnEffect, Field(discriminator="kind")
+]
+
+
+class RestAction(_Strict):
+    """One thing the crew can do at a resting place: what the player reads, its price in items
+    from the spares (none or one), and its effect."""
+
+    id: Id
+    name: Text
+    description: Text
+    cost: Literal[0, 1]
+    effect: RestEffect
+
+
+class RestingPlace(_Strict):
+    """A place the road brings the crew to between thresholds (a market town, an oasis, another
+    caravan met), its arrival as the player reads it, and the actions it offers. Every place
+    offers recon, since recon has no other source."""
+
+    id: Id
+    name: Text
+    description: Text
+    picture: PlacePicture
+    actions: Annotated[tuple[RestAction, ...], _count(4, 6)]
+
+    @model_validator(mode="after")
+    def _offers_recon(self) -> Self:
+        if not any(isinstance(action.effect, ReconEffect) for action in self.actions):
+            raise ValueError("a resting place offers at least one recon action")
+        return self
+
+
 Piece = (
     Challenge
     | Variant
@@ -419,5 +494,7 @@ Piece = (
     | Stance
     | Condition
     | MoodPlate
+    | RestingPlace
+    | RestAction
 )
 """Anything with a content id."""

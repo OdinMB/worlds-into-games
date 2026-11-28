@@ -2,12 +2,11 @@
 
 import {
   TELLING_EVENT_NAMES,
-  type AskRequest,
   type Catalogue,
   type ExchangeRequest,
-  type JobRequest,
   type NewRunRequest,
   type PastView,
+  type RestActionRequest,
   type RunView,
   type SetOutRequest,
   type TellingEvent,
@@ -82,27 +81,20 @@ export function getRun(runId: string): Promise<RunView> {
   return call<RunView>(`/api/runs/${runId}`)
 }
 
-/** Gives a job at the night; one the server refuses throws `Refused` with its problems. */
-export function assignJob(runId: string, request: JobRequest): Promise<RunView> {
-  return call<RunView>(`/api/runs/${runId}/night/job`, {
+/** Takes an action at the resting place; one the server refuses throws `Refused` with its
+ * problems (a recon with nothing left hidden among them). */
+export function takeAction(runId: string, body: RestActionRequest): Promise<RunView> {
+  return call<RunView>(`/api/runs/${runId}/rest/action`, {
     method: 'POST',
-    body: JSON.stringify(request),
+    body: JSON.stringify(body),
   })
 }
 
-/** Asks a member at the night what they remember. */
-export function askMember(runId: string, member: string): Promise<RunView> {
-  const request: AskRequest = { member }
-  return call<RunView>(`/api/runs/${runId}/night/ask`, {
-    method: 'POST',
-    body: JSON.stringify(request),
-  })
-}
-
-/** Has a member hold `item` (a spare, or another walker's), or put theirs down with null. */
+/** Has a member hold `item` (a spare, or another walker's), or put theirs down with null; free
+ * at any time before the run ends. */
 export function exchangeItem(runId: string, member: string, item: string | null): Promise<RunView> {
   const request: ExchangeRequest = { member, item }
-  return call<RunView>(`/api/runs/${runId}/night/exchange`, {
+  return call<RunView>(`/api/runs/${runId}/exchange`, {
     method: 'POST',
     body: JSON.stringify(request),
   })
