@@ -68,7 +68,9 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   creates it on the first save; `Tellings(store, content, partial(rehearsal, pause_s=0),
   retry_pauses=())` tells without waiting (`server/tests/test_api_runs.py` does exactly this).
 - The book's spreads are hash routes, as in the style kit's prototype: `#challenge` (where the
-  book opens at a night), `#crew` (the crew overview), `#crew-<member id>`, `#items`, `#rites`,
+  book opens at a night), `#crew-<member id>` (the one Crew spread, showing that member on its
+  right page; `#crew` opens the first walking member, and every crew route is one spread, so
+  moving between members redraws without a page turn: `spreadKey`), `#items`, `#rites`,
   `#step-1` to `#step-3`, `#told`, `#history` (the newest crossings), `#history-<n>` (older
   spreads), `#past-<k>-step-<n>` and `#past-<k>-told` (re-reading the `k`th crossing, from 1)
   and `#end` (the run end). The run decides what a route may open (`client/src/book/route.ts`):
@@ -82,7 +84,7 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   from a chip in a reading (the style kit's "Readings"); a crew member's marks and item and the
   Items and Rites & Customs entries are drawn both ways, whole and as a chip, and the book's
   container query shows the whole form on those pages, and the Challenge's chosen rite's and
-  customs' words, only on a book wider than 1100px, and elsewhere above the compact layout's
+  custom's words, only on a book wider than 1100px, and elsewhere above the compact layout's
   860px (`whole-only` and `compact-only` in `book.css`, ADR-0026). A busy History entry is
   drawn both ways too (`client/src/history/Entry.tsx`): on a compact book it keeps its Gained
   and Lost lines cut to one line each and who stayed behind, and a *The whole crossing* Read chip

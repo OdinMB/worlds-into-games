@@ -14,7 +14,6 @@ import {
 import { toSetOutRequest, type LoadoutForm } from '../challenge/loadout'
 import { ChallengeLeft, ChallengeRight } from '../challenge/ChallengeSpread'
 import { CrewLeft, CrewRight } from '../crew/CrewSpread'
-import { RosterLeft, RosterRight } from '../crew/RosterSpread'
 import { EndLeft, EndRight } from '../end/EndSpread'
 import { StepLeft, StepRight, ToldLeft, ToldRight, type Episode } from '../episode/EpisodeSpreads'
 import { HistoryLeft, HistoryRight } from '../history/HistorySpread'
@@ -83,12 +82,12 @@ function openSpread(route: Route, data: OpenBook, actions: BookActions): SpreadP
     case 'end':
       // The run end opens the Challenge until the run has ended (`resolve`).
       return { left: <ChallengeLeft {...page} />, right: <ChallengeRight {...page} /> }
-    case 'roster':
-      return { left: <RosterLeft {...page} />, right: <RosterRight {...page} /> }
     case 'crew':
+      // One spread for the whole crew: the left page stays as it is from member to member, and
+      // the right page is drawn anew for each, so a picker open for one closes on the next.
       return {
         left: <CrewLeft {...page} id={route.id} />,
-        right: <CrewRight {...page} id={route.id} />,
+        right: <CrewRight key={route.id} {...page} id={route.id} />,
       }
     case 'items':
       return { left: <ItemsLeft {...page} />, right: <ItemsRight {...page} /> }

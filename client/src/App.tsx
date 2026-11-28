@@ -10,7 +10,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-import { isBook, useRun, type BookActions } from './api/useRun'
+import { isBook, useRun, type BookActions, type BookData } from './api/useRun'
 import { Book } from './book/Book'
 import { PageTurn } from './book/PageTurn'
 import {
@@ -20,8 +20,8 @@ import {
   END,
   FIRST_STEP,
   isEpisode,
-  parseHash,
   resolve,
+  spreadKey,
   tabOf,
   toHash,
   useRoute,
@@ -31,11 +31,6 @@ import {
 import { spreadPages } from './book/Spreads'
 import { Tabs } from './book/Tabs'
 import { CrewPickPage } from './start/CrewPickPage'
-
-/** A frame's route; every frame key is a route's hash. */
-function routeOf(key: string): Route {
-  return parseHash(key) ?? CHALLENGE
-}
 
 function App() {
   const { failure, data, actions } = useRun()
@@ -98,9 +93,46 @@ function App() {
       />
     )
   }
+  return <ShownBook book={book} route={route} lastStep={lastStep} moves={moves} />
+}
 
+/** What a spread is drawn from: the book as it was, and the route it showed. */
+interface Spread {
+  book: BookData
+  route: Route
+}
+
+/** The spread on show as one value that keeps its identity while neither the book nor the route's
+ * hash changes: PageTurn redraws in place on every new value, and the route is a new object on
+ * every render. */
+function useSpread(book: BookData, route: Route): Spread {
+  const [spread, setSpread] = useState<Spread>({ book, route })
+  if (spread.book === book && toHash(spread.route) === toHash(route)) return spread
+  const next = { book, route }
+  setSpread(next)
+  return next
+}
+
+/**
+ * The book on show, the run open or ended: its tabs, and the spread the route draws, turning a leaf from one spread to the
+ * next. Every crew member's route is the one Crew spread (`spreadKey`, ADR-0027), so choosing a
+ * member redraws its right page in place; each frame keeps the route it showed, so a turn's
+ * outgoing pages draw themselves as they were.
+ */
+function ShownBook({
+  book,
+  route,
+  lastStep,
+  moves,
+}: {
+  book: BookData
+  route: Route
+  lastStep: EpisodeRoute
+  moves: BookActions
+}) {
   const telling = book.run.phase === 'telling'
   const shown = drawn(route, book.playback)
+  const spread = useSpread(book, shown)
   return (
     <Book
       tabs={
@@ -112,10 +144,10 @@ function App() {
       }
     >
       <PageTurn
-        frameKey={toHash(shown)}
-        value={book}
-        forward={(from, to) => direction(routeOf(from.key), routeOf(to.key), to.value.run) > 0}
-        render={(frame) => spreadPages(routeOf(frame.key), frame.value, moves)}
+        frameKey={spreadKey(shown)}
+        value={spread}
+        forward={(from, to) => direction(from.value.route, to.value.route, to.value.book.run) > 0}
+        render={(frame) => spreadPages(frame.value.route, frame.value.book, moves)}
       />
     </Book>
   )

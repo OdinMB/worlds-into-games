@@ -32,7 +32,7 @@
         - member: hasna
           stance: watch
       rite: ask-leave-at-sunset
-      customs: [we-pour-the-first-water, we-eat-no-strangers-salt]
+      customs: [we-pour-the-first-water]
 - id: broker-full-measure
   why: Tariq weighs true, and the broker asks for full measure.
   expect:

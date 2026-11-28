@@ -154,8 +154,8 @@ def shuffled(setup: EncounterSetup, seed: int) -> EncounterSetup:
             return setup.model_copy(update={"loadout": reordered})
     raise ProbeError(
         [
-            "a shuffle needs something to reorder: two or more forward members, a member "
-            "carrying two items, or two or more customs"
+            "a shuffle needs something to reorder: two or more forward members, or a member "
+            "carrying two items"
         ]
     )
 

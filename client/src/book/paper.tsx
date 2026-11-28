@@ -1,13 +1,14 @@
 // The book's paper pieces, which draw and do nothing: placards, the title cartouche, the stage's
-// set pieces, cut-outs, a crew figure in its standing, the consequence card, the lanterns, a
-// piece's picture (or the glyph for one with no picture yet), and the slip a refusal is written on. Markup and class
-// names as the style kit's prototype (prototypes/wings.html, "Small markup helpers").
+// set pieces, cut-outs, a crew figure in its standing, the consequence card, the lanterns, the
+// loadout picker's standing icons and the exchange arrows, a piece's picture (or the glyph for
+// one with no picture yet), and the slip a refusal is written on. Markup and class names as the
+// style kit's prototype (prototypes/wings.html, "Small markup helpers").
 
 import type { CSSProperties, ReactNode } from 'react'
 
 import type { Consequence } from '../api/types'
 import { artOf, itemArt, uiArt } from '../art'
-import type { Shape } from './names'
+import type { Flag, Shape } from './names'
 
 interface PlacardProps {
   className?: string
@@ -78,11 +79,6 @@ export function Stage({
       <Piece className="lip" />
     </div>
   )
-}
-
-/** A pool of light under a figure. */
-export function Pool({ className = '' }: { className?: string }) {
-  return <Piece className={`pool ${className}`} />
 }
 
 /** A crew figure in its standing: a pool of light under the feet; seated low behind a cake of
@@ -188,8 +184,8 @@ export function ConsequenceCard({
   )
 }
 
-/** One lit lantern per free watch slot, then one spent lantern per slot used, then how many are
- * left. */
+/** One lit lantern per free watch slot, then one spent lantern per slot used: the watch shown
+ * only in pictures, its count in the accessible name. */
 export function Lanterns({ slots, left }: { slots: number; left: number }) {
   const lanterns = [
     ...Array<string>(Math.max(0, left)).fill('lit'),
@@ -202,10 +198,39 @@ export function Lanterns({ slots, left }: { slots: number; left: number }) {
           <Cut src={uiArt.lantern} />
         </span>
       ))}
-      <span className="left" aria-hidden="true">
-        {left} left tonight
-      </span>
     </div>
+  )
+}
+
+/** A small icon for how a member stands in a loadout picker: the lantern for one who works a job
+ * tonight, and so arrives spent; a cut-paper bandage for the wounded. Decoration only: the
+ * option's words say the same. */
+export function FlagIcon({ flag }: { flag: Flag }) {
+  if (flag === 'job') {
+    return <img className="flag-ic" src={uiArt.lantern} alt="" draggable={false} />
+  }
+  return (
+    <span className="flag-ic">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <g transform="rotate(-35 50 50)">
+          <path d="M13 37 C 8 44 8 56 13 63 L 87 62 C 92 55 92 45 87 38 Z" fill="#EFDDBC" stroke="#7A4E26" strokeWidth="4" />
+          <path d="M37 37 L 63 38 L 62 62 L 38 63 Z" fill="#E2B57A" stroke="#7A4E26" strokeWidth="3" />
+          <path d="M50 43 V 57 M 43 50 H 57" stroke="#B4532A" strokeWidth="5" strokeLinecap="round" />
+        </g>
+      </svg>
+    </span>
+  )
+}
+
+/** Two curved cut-paper arrows in terracotta: the exchange of an item. */
+export function ExchangeArrows() {
+  return (
+    <svg className="xarrows" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M20 46 C 24 25 54 15 71 29" fill="none" stroke="#B4532A" strokeWidth="9" strokeLinecap="round" />
+      <path d="M61 16 L 82 31 L 59 43 Z" fill="#B4532A" />
+      <path d="M80 54 C 76 75 46 85 29 71" fill="none" stroke="#B4532A" strokeWidth="9" strokeLinecap="round" />
+      <path d="M39 84 L 18 69 L 41 57 Z" fill="#B4532A" />
+    </svg>
   )
 }
 

@@ -1,19 +1,28 @@
-// The Items spread: every item the catalogue holds, in its order, half on each page, each with
-// its picture, who in this run holds it, and its description (book/Article.tsx): whole on a wide
-// book, a chip that reads it on a narrower one. It changes nothing; items change hands on the
-// Challenge and crew spreads.
+// The Items spread: what the caravan can use, the items a walking member carries or that lie
+// spare, in the catalogue's order, half on each page, each with its picture, who in this run
+// holds it, and its description (book/Article.tsx): whole on a paper slip on a wide book, a chip
+// that reads it on a narrower one. With nothing at all, the left page says so. It changes
+// nothing; items change hands on the Challenge and Crew spreads.
 
-import type { Piece } from '../api/types'
+import type { Piece, RunView } from '../api/types'
 import { artOf, itemArt } from '../art'
 import { Articles } from '../book/Article'
 import { Page, type Side } from '../book/Book'
 import { names } from '../book/names'
 import { Cartouche } from '../book/paper'
 import type { PageArgs } from '../book/spread'
-import { holdersOf, holdingLine } from './holding'
+import { holdersOf, holdingLine, type Holders } from './holding'
+
+/** The catalogue's items the caravan holds, each with who holds it: carried by someone walking,
+ * or spare. */
+function held(run: RunView, items: Piece[]): { item: Piece; holders: Holders }[] {
+  return items
+    .map((item) => ({ item, holders: holdersOf(run, item.id) }))
+    .filter(({ holders }) => holders.carriers.length > 0 || holders.spares > 0)
+}
 
 /** The items a page holds: the first half on the left, the rest on the right. */
-function onPage(items: Piece[], side: Side): Piece[] {
+function onPage<T>(items: T[], side: Side): T[] {
   const half = Math.ceil(items.length / 2)
   return side === 'l' ? items.slice(0, half) : items.slice(half)
 }
@@ -21,11 +30,12 @@ function onPage(items: Piece[], side: Side): Piece[] {
 function ItemsPage({ data, side }: PageArgs & { side: Side }) {
   const { run, catalogue } = data
   const named = names(catalogue)
-  const entries = onPage(catalogue.items, side).map((item) => ({
+  const items = held(run, catalogue.items)
+  const entries = onPage(items, side).map(({ item, holders }) => ({
     id: item.id,
     picture: artOf(itemArt, item.id),
     name: item.name,
-    meta: holdingLine(holdersOf(run, item.id), named),
+    meta: holdingLine(holders, named),
     words: item.description,
   }))
   return (
@@ -37,6 +47,7 @@ function ItemsPage({ data, side }: PageArgs & { side: Side }) {
           </h2>
         </Cartouche>
       )}
+      {side === 'l' && items.length === 0 && <p className="none-held">The caravan carries nothing.</p>}
       <Articles entries={entries} />
     </Page>
   )

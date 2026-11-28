@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Member } from '../api/types'
-import { member, runView } from '../testing/fixtures'
+import type { Job, Member } from '../api/types'
+import { member, runView, tonight } from '../testing/fixtures'
 import {
   canCarry,
   canSetOut,
-  customChoices,
   emptyLoadout,
   itemChoices,
   reconcile,
@@ -13,6 +12,7 @@ import {
   setRite,
   setSlot,
   setStance,
+  slotChoices,
   toggleCarry,
   toSetOutRequest,
   type LoadoutForm,
@@ -86,28 +86,52 @@ describe('the loadout’s slots', () => {
   })
 })
 
-describe('the rite and the customs', () => {
-  it('sets, clears and swaps a custom', () => {
-    const one = setCustom(emptyLoadout, 0, 'no-true-names')
-    expect(one.customs).toEqual(['no-true-names', null])
-    const two = setCustom(one, 1, 'debts-said-plain')
-    expect(two.customs).toEqual(['no-true-names', 'debts-said-plain'])
-    expect(setCustom(two, 1, 'no-true-names').customs).toEqual(['debts-said-plain', 'no-true-names'])
-    expect(setCustom(two, 0, null).customs).toEqual([null, 'debts-said-plain'])
+describe('the custom', () => {
+  it('swears one custom, replaces it with another and clears it', () => {
+    const one = setCustom(emptyLoadout, 'no-true-names')
+    expect(one.custom).toBe('no-true-names')
+    expect(setCustom(one, 'debts-said-plain').custom).toBe('debts-said-plain')
+    expect(setCustom(one, null).custom).toBeNull()
+  })
+})
+
+describe('the who-picker', () => {
+  const work = (who: string): Job => ({
+    kind: 'scout',
+    member: who,
+    part: 'asks',
+    patient: null,
+    item: null,
+  })
+  const team: Member[] = [
+    member('halima', 'hem-needle'),
+    member('musa', 'hem-needle', 'wounded'),
+    member('daoud', 'iron-spade', 'wounded'),
+    member('selma', null),
+    member('nour', 'tally-cord', 'lost'),
+  ]
+  const view = runView(team, { night: { ...tonight, jobs: [work('halima'), work('daoud')] } })
+
+  it('offers each walking member, marking who sits on another card and who on this one, then no one', () => {
+    const form = slots('halima', 'musa')
+    expect(slotChoices(view, form, 1).map(({ member, chosen, elsewhere }) => [member, chosen, elsewhere])).toEqual([
+      ['halima', false, true],
+      ['musa', true, false],
+      ['daoud', false, false],
+      ['selma', false, false],
+      [null, false, false],
+    ])
+    expect(slotChoices(view, form, 2).find((choice) => choice.member === null)?.chosen).toBe(true)
   })
 
-  it('offers each slot the customs not sworn in the other, and no custom', () => {
-    const form = setCustom(emptyLoadout, 1, 'b')
-    expect(customChoices(['a', 'b', 'c'], form, 0)).toEqual([
-      { custom: 'a', chosen: false },
-      { custom: 'c', chosen: false },
-      { custom: null, chosen: true },
-    ])
-    expect(customChoices(['a', 'b', 'c'], form, 1).map((choice) => choice.custom)).toEqual([
-      'a',
-      'b',
-      'c',
-      null,
+  it('flags each member for a job tonight and a wound, and no one for nothing', () => {
+    const flags = slotChoices(view, emptyLoadout, 0).map((choice) => [choice.member, choice.flags])
+    expect(flags).toEqual([
+      ['halima', ['job']],
+      ['musa', ['wounded']],
+      ['daoud', ['job', 'wounded']],
+      ['selma', []],
+      [null, []],
     ])
   })
 })
@@ -159,15 +183,10 @@ describe('after an exchange', () => {
 })
 
 describe('the request', () => {
-  it('sends the filled slots in slot order, and the customs sworn', () => {
-    const form = setRite(
-      setCustom(
-        setStance(setStance(slots(null, 'selma', 'daoud'), 'daoud', 'lead'), 'selma', 'watch'),
-        1,
-        'no-true-names',
-      ),
-      'salt-ring',
-    )
+  const ready = setStance(setStance(slots(null, 'selma', 'daoud'), 'daoud', 'lead'), 'selma', 'watch')
+
+  it('sends the filled slots in slot order, the rite and the one custom sworn', () => {
+    const form = setRite(setCustom(ready, 'no-true-names'), 'salt-ring')
     expect(toSetOutRequest(form)).toEqual({
       forward: [
         { member: 'selma', stance: 'watch', carries_item: false },
@@ -176,5 +195,10 @@ describe('the request', () => {
       rite: 'salt-ring',
       customs: ['no-true-names'],
     })
+  })
+
+  it('sends no custom when none is sworn', () => {
+    expect(toSetOutRequest(ready).customs).toEqual([])
+    expect(toSetOutRequest(setCustom(setCustom(ready, 'no-true-names'), null)).customs).toEqual([])
   })
 })

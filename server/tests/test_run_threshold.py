@@ -82,10 +82,17 @@ def test_the_same_item_carried_twice_is_refused():
     assert any("hem-needle" in problem for problem in problems)
 
 
-def test_more_than_two_customs_are_refused():
-    customs = tuple(CONTENT.customs)[:3]
+def test_more_than_one_custom_is_refused():
+    customs = tuple(CONTENT.customs)[:2]
     chosen = set_out("halima").model_copy(update={"customs": customs})
     assert any("custom" in p for p in refusal(at_seven_ropes(PLAIN), chosen))
+
+
+def test_one_custom_is_sworn_into_the_setup():
+    custom = next(iter(CONTENT.customs))
+    chosen = set_out("halima").model_copy(update={"customs": (custom,)})
+    setup = encounter_setup(at_seven_ropes(PLAIN), CONTENT, chosen)
+    assert setup.loadout.customs == (custom,)
 
 
 def test_an_ended_run_takes_no_set_out():

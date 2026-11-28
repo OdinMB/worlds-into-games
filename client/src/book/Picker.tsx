@@ -1,6 +1,7 @@
 // The picker: a pasted sand placard that opens on the chip or action that asked for it, lists
-// its options (a picture or a diamond each, the chosen one marked, the disabled ones faded), and
-// moves by keyboard as the prototype's does. Its placement and closing are the popover's.
+// its options (a picture or a diamond each, small icons beside it where an option has them, the
+// chosen one marked, the disabled ones faded and the subdued ones faded less, still choosable),
+// and moves by keyboard as the prototype's does. Its placement and closing are the popover's.
 
 import type { KeyboardEvent, ReactNode } from 'react'
 
@@ -13,8 +14,13 @@ export interface PickerOption {
   sub?: string
   /** A 30px picture; a diamond when there is none. */
   picture?: ReactNode
+  /** Small icons beside the picture, decoration only: the sub line says the same in words. */
+  marks?: ReactNode
   chosen?: boolean
   disabled?: boolean
+  /** Faded but still choosable: an option that takes something from elsewhere (a member on
+   * another card, who moves). */
+  subdued?: boolean
 }
 
 interface PickerProps {
@@ -50,7 +56,7 @@ export function Picker({ anchor, title, options, onChoose, onClose }: PickerProp
             <li key={option.key}>
               <button
                 type="button"
-                className="opt"
+                className={`opt ${option.subdued ? 'subdued' : ''}`}
                 aria-pressed={option.chosen ?? false}
                 aria-disabled={option.disabled || undefined}
                 onClick={() => {
@@ -61,6 +67,11 @@ export function Picker({ anchor, title, options, onChoose, onClose }: PickerProp
                   <span className="opic">{option.picture}</span>
                 ) : (
                   <i className="omark" aria-hidden="true" />
+                )}
+                {option.marks && (
+                  <span className="omarks" aria-hidden="true">
+                    {option.marks}
+                  </span>
                 )}
                 <span className="ot">
                   <span className="on">{option.label}</span>

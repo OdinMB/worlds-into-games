@@ -3,8 +3,10 @@
 // know of it (what is at stake, signs, the threshold's conditions, rumours, clues heard, parts
 // turned face-up) in a reading popover, and the night's actions (camp/NightActions.tsx): the
 // watch, Learn more and Tend, asking what they remember. Right: the three slots of who steps
-// forward (who, stance, item), the rite, the two customs, the chosen rite's and customs' words
-// (on a book wider than 1100px), and Set out.
+// forward (who, stance, item; the who-picker fades a member on another card, who moves if chosen,
+// and flags who works a job tonight or is wounded), the one rite, the one custom, the chosen
+// rite's and custom's words (on a book wider than 1100px), and Set out, the picture of the
+// caravan setting off.
 
 import type { Member, Piece, ThresholdView } from '../api/types'
 import { artOf, challengeArt, crewArt, customArt, riteArt } from '../art'
@@ -12,15 +14,14 @@ import { ArticleWhole, type Entry } from '../book/Article'
 import { Page } from '../book/Book'
 import { Pick, ReadingChip, SetOut } from '../book/controls'
 import { forwardStatus, names, shapeOf, type Names } from '../book/names'
-import { Cartouche, Cut, FigBox, ItemPic, Pic, Placard, Stage } from '../book/paper'
+import { Cartouche, Cut, FigBox, FlagIcon, ItemPic, Pic, Placard, Stage } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
 import { reading, type PageArgs } from '../book/spread'
-import { usePicker } from '../book/usePicker'
+import { usePicker, type PickerSpec } from '../book/usePicker'
 import { NightActions, Watch } from '../camp/NightActions'
 import { crewPicture } from '../camp/watchPicker'
 import {
   canSetOut,
-  customChoices,
   itemChoices,
   setCustom,
   setRite,
@@ -150,9 +151,39 @@ function itemOption(named: Names, member: string, holding: string | null, choice
   }
 }
 
-/** The chosen rite and customs, each whole with its picture, name and words, under the loadout;
- * nothing for an empty slot. A book 1100px wide or narrower has no room for them (book.css): it
- * reads them on the Rites & Customs spread. */
+/** A rite's or a custom's picker: the title, the pieces with their cut-outs, then none. */
+function prepPicker({
+  title,
+  pieces,
+  art,
+  none,
+  current,
+  choose,
+}: {
+  title: string
+  pieces: Piece[]
+  art: Readonly<Record<string, string>>
+  /** The option for none: *No rite*, *No custom*. */
+  none: string
+  current: string | null
+  choose: (id: string | null) => void
+}): PickerSpec {
+  const ids = [...pieces.map((piece) => piece.id), null]
+  return {
+    title,
+    options: ids.map((id, i) => ({
+      key: id ?? none,
+      label: id === null ? none : pieces[i].name,
+      picture: id === null ? undefined : <Pic src={artOf(art, id)} className="opic" />,
+      chosen: current === id,
+    })),
+    onChoose: (i) => choose(ids[i]),
+  }
+}
+
+/** The chosen rite and custom (a list, empty or of one), each whole with its picture, name and
+ * words, under the loadout; nothing for an empty slot. A book 1100px wide or narrower has no
+ * room for them (book.css): it reads them on the Rites & Customs spread. */
 function ChosenPrep({ rite, customs }: { rite: Piece | undefined; customs: Piece[] }) {
   const entry = (piece: Piece, art: Readonly<Record<string, string>>): Entry => ({
     id: piece.id,
@@ -194,11 +225,21 @@ export function ChallengeRight({ data, actions }: PageArgs) {
         return {
           key: choice.member,
           label: named.crew(choice.member),
-          sub: [named.member(choice.member)?.old_trade, m && forwardStatus(run, m)]
+          sub: [
+            named.member(choice.member)?.old_trade,
+            m && forwardStatus(run, m),
+            choice.elsewhere ? 'on another card' : null,
+          ]
             .filter(Boolean)
             .join(' · '),
           picture: crewPicture(choice.member),
+          marks:
+            choice.flags.length > 0
+              ? choice.flags.map((flag) => <FlagIcon key={flag} flag={flag} />)
+              : undefined,
           chosen: choice.chosen,
+          // Still choosable: choosing a member on another card moves them here (`setSlot` swaps).
+          subdued: choice.elsewhere,
         }
       }),
       onChoose: (i) => change(setSlot(form, run.crew, index, choices[i].member)),
@@ -235,40 +276,31 @@ export function ChallengeRight({ data, actions }: PageArgs) {
     })
   }
 
-  function chooseRite(anchor: HTMLElement) {
-    const rites = [...catalogue.rites.map((rite) => rite.id), null]
-    toggle(anchor, {
-      title: 'Change rite',
-      options: rites.map((rite) => ({
-        key: rite ?? 'no rite',
-        label: rite === null ? 'No rite' : named.rite(rite),
-        picture: rite === null ? undefined : <Pic src={artOf(riteArt, rite)} className="opic" />,
-        chosen: form.rite === rite,
-      })),
-      onChoose: (i) => change(setRite(form, rites[i])),
-    })
-  }
-
-  function chooseCustom(index: number, anchor: HTMLElement) {
-    const choices = customChoices(
-      catalogue.customs.map((custom) => custom.id),
-      form,
-      index,
+  const chooseRite = (anchor: HTMLElement) =>
+    toggle(
+      anchor,
+      prepPicker({
+        title: 'Change rite',
+        pieces: catalogue.rites,
+        art: riteArt,
+        none: 'No rite',
+        current: form.rite,
+        choose: (rite) => change(setRite(form, rite)),
+      }),
     )
-    toggle(anchor, {
-      title: 'Change custom',
-      options: choices.map((choice) => ({
-        key: choice.custom ?? 'no custom',
-        label: choice.custom === null ? 'No custom' : named.custom(choice.custom),
-        picture:
-          choice.custom === null ? undefined : (
-            <Pic src={artOf(customArt, choice.custom)} className="opic" />
-          ),
-        chosen: choice.chosen,
-      })),
-      onChoose: (i) => change(setCustom(form, index, choices[i].custom)),
-    })
-  }
+
+  const chooseCustom = (anchor: HTMLElement) =>
+    toggle(
+      anchor,
+      prepPicker({
+        title: 'Change custom',
+        pieces: catalogue.customs,
+        art: customArt,
+        none: 'No custom',
+        current: form.custom,
+        choose: (custom) => change(setCustom(form, custom)),
+      }),
+    )
 
   const cards = form.forward.map((slot, i) => {
     const rot = { '--rot': `${CARD_ROT[i]}deg` }
@@ -365,6 +397,7 @@ export function ChallengeRight({ data, actions }: PageArgs) {
   })
 
   const rite = form.rite === null ? null : named.rite(form.rite)
+  const custom = form.custom === null ? null : named.custom(form.custom)
   return (
     <Page
       side="r"
@@ -396,31 +429,22 @@ export function ChallengeRight({ data, actions }: PageArgs) {
           </Pick>
         </div>
         <div>
-          <div className="lab sec">Customs</div>
-          <div className="cust-pair">
-            {form.customs.map((custom, i) => (
-              <Pick
-                key={i}
-                cue="Change custom"
-                label={custom === null ? 'Add a custom' : named.custom(custom)}
-                className="custom"
-                rot={i ? 0.9 : -0.7}
-                busy={busy}
-                onOpen={opens((anchor) => chooseCustom(i, anchor))}
-              >
-                {custom === null ? (
-                  <span className="empty-t">Add a custom</span>
-                ) : (
-                  named.custom(custom)
-                )}
-              </Pick>
-            ))}
-          </div>
+          <div className="lab sec">Custom</div>
+          <Pick
+            cue="Change custom"
+            label={custom ?? 'Add a custom'}
+            className="custom"
+            rot={0.9}
+            busy={busy}
+            onOpen={opens(chooseCustom)}
+          >
+            {custom ?? <span className="empty-t">Add a custom</span>}
+          </Pick>
         </div>
       </div>
       <ChosenPrep
         rite={catalogue.rites.find((piece) => piece.id === form.rite)}
-        customs={form.customs.flatMap((id) => catalogue.customs.filter((piece) => piece.id === id))}
+        customs={catalogue.customs.filter((piece) => piece.id === form.custom)}
       />
       {picker}
     </Page>

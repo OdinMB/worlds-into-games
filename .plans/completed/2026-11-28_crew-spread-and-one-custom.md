@@ -1,22 +1,20 @@
 ---
 plan-id: crew-spread-and-one-custom
 title: One Crew spread, paper slips on Crew, Items and Rites & Customs, one custom per threshold, a clearer who-picker and a pictured Set out
-status: approved
+status: implemented
 created: 2026-11-28
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue
 themes: []
 decisions:
-  - id: ADR-0027
-    title: The book turns a page per spread, not per hash; choosing a crew member redraws the Crew spread's right page in place
-    status: proposed
-    context: The crew overview and the five crew pages become one spread whose right page follows the member chosen on its left, while #crew-<id> stays addressable.
-    decision: PageTurn's frame key becomes the spread's key (every crew route is '#crew'), and the frame's value carries the route, so a change of member re-renders without a leaf turn.
+  - ref: .context/decisions/0027-page-turn-per-spread-not-per-hash.md
 type: feature
 complexity: complex
 ---
 
 # One Crew spread, paper slips, one custom per threshold, a clearer who-picker, a pictured Set out
+
+Archived on 2026-11-28.
 
 Confirmed by Odin Mühlenbein on 2026-11-28: every decision this plan states
 

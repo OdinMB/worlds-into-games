@@ -91,6 +91,11 @@ body{
   /* client: the height of a ticket at the foot (Earlier, Later, Read on), which the History's road
      band and a refusal slip keep clear of */
   --footh:calc(clamp(13.5px, calc(var(--bu) * 1.35), 19px) * 2.6);
+  /* client: Set out's picture, its caption's type, and the two together, which a refusal slip
+     keeps clear of */
+  --soh:clamp(52px, calc(var(--bh) * 15), 140px);
+  --socapf:clamp(14px, calc(var(--bu) * 1.5), 21px);
+  --setouth:calc(var(--soh) + var(--socapf) * 1.4);
   --sh:calc(var(--bu) * .22) calc(var(--bu) * .34) calc(var(--bu) * .3) rgba(44,31,22,.38);
   --sh-lift:calc(var(--bu) * .45) calc(var(--bu) * .7) calc(var(--bu) * .55) rgba(44,31,22,.42);
 }
@@ -98,7 +103,7 @@ body{
 .page.r{ left:50%; --pl:var(--pg); --pr:var(--po); padding:var(--pt) var(--pr) var(--pb) var(--pl); }
 .page > *{ flex:none; }
 
-/* client: a running head only on a step, told or crew page; the book prints no page numbers (the
+/* client: a running head only on a step or told page; the book prints no page numbers (the
    prototype's folios are left out) */
 .rh{ position:relative; z-index:7; text-align:center; margin:0 0 calc(var(--bh) * .8);
   font:400 clamp(13px, calc(var(--bu) * 1.1), 17px)/1.2 'IM Fell English SC', Georgia, serif;
@@ -246,27 +251,21 @@ body{
   font:400 13px/1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; color:var(--soot); }
 
 /* ================= the grandest action: Set out =================
-   A cut-paper arch, three layers deep, with a star at its head and two tassels. */
+   client: the picture of the caravan setting off is the button (the prototype's three-layer arch,
+   star and tassels are gone), over a small caption on a terracotta ribbon that names it. Hover
+   lifts it; nothing else looks like it. */
 .setout{
   appearance:none; border:0; background:none; margin:0; padding:0; font:inherit; cursor:pointer;
-  position:relative; display:inline-block; rotate:-1.5deg;
-  filter:drop-shadow(var(--sh-lift)); transition:translate .16s ease;
+  position:relative; display:inline-flex; flex-direction:column; align-items:center; transition:translate .16s ease;
 }
 .setout:hover{ translate:0 -3px; }
 .setout:focus-visible{ outline:2px dashed var(--terra); outline-offset:4px; }
-.so-a{ display:block; clip-path:var(--dk-niche); background:var(--umber) var(--grain); padding:max(calc(var(--bu) * .34), 3px) max(calc(var(--bu) * .34), 3px) 0; }
-.so-b{ display:block; clip-path:var(--dk-niche); background:var(--ochre) var(--grain); padding:max(calc(var(--bu) * .22), 2px) max(calc(var(--bu) * .22), 2px) 0; }
-.so-c{ position:relative; display:block; clip-path:var(--dk-niche); background-color:var(--terra); background-image:var(--fibre), var(--grain);
-  color:var(--sky); white-space:nowrap; letter-spacing:.1em;
-  font:400 clamp(17px, calc(var(--bu) * 2.25), 32px)/1 'IM Fell English SC', Georgia, serif;
-  padding:calc(var(--bu) * 1.55) calc(var(--bu) * 3.1) calc(var(--bu) * .85); }
-.so-star{ position:absolute; left:50%; top:calc(var(--bu) * .35); width:max(calc(var(--bu) * .95), 8px); aspect-ratio:1; translate:-50% 0;
-  clip-path:var(--dk-star); background:var(--ochre); }
-.tas{ position:absolute; top:calc(100% - 3px); width:max(calc(var(--bu) * 1), 9px); height:max(calc(var(--bu) * 1.9), 15px); }
-.tas.l{ left:max(calc(var(--bu) * .25), 2px); } .tas.r{ right:max(calc(var(--bu) * .25), 2px); }
-.tas::before{ content:''; position:absolute; left:50%; top:0; width:2px; height:40%; background:var(--umber); translate:-50% 0; }
-.tas::after{ content:''; position:absolute; left:0; right:0; top:32%; bottom:0; background:linear-gradient(var(--ochre), var(--terra));
-  clip-path:polygon(38% 0,62% 0,66% 18%,100% 100%,86% 90%,74% 100%,62% 88%,50% 100%,38% 88%,26% 100%,14% 90%,0 100%,34% 18%); }
+.so-pic{ display:block; height:var(--soh); width:auto; filter:url(#cut) drop-shadow(var(--sh)); }
+.setout:hover .so-pic{ filter:url(#cut) drop-shadow(var(--sh-lift)); }
+.so-cap{ position:relative; z-index:2; display:block; margin-top:calc(var(--soh) * -.12); rotate:-1.5deg; filter:drop-shadow(var(--sh)); }
+.so-cap > span{ display:block; clip-path:var(--dk-ribbon); background-color:var(--terra); background-image:var(--fibre), var(--grain);
+  color:var(--sky); white-space:nowrap; letter-spacing:.1em; padding:.2em 1.4em .22em;
+  font:400 var(--socapf)/1 'IM Fell English SC', Georgia, serif; }
 /* client: Set out waits, faded, until every member in a slot has a stance */
 .setout[aria-disabled="true"]{ cursor:not-allowed; opacity:.62; }
 .setout[aria-disabled="true"]:hover{ translate:none; }
@@ -303,11 +302,12 @@ a.plain{ text-decoration:none; }
   font-style:italic; font-size:clamp(13px, calc(var(--bu) * 1.2), 17px); line-height:1.2; }
 .slip > .pp p{ margin:0; }
 .slip > .pin{ left:.6em; top:.15em; font-size:clamp(13px, calc(var(--bu) * 1.2), 17px); }
-/* client: on a page with a foot the slip sits above it: above a ticket, or above Set out's arch */
+/* client: on a page with a foot the slip sits above it: above a ticket, or above Set out's picture
+   and caption */
 .page:has(> .foot) > .slip{ bottom:calc(var(--pb) + var(--footh) + var(--bh) * 1.2); }
-.page:has(> .foot .setout) > .slip{ bottom:calc(var(--pb) + clamp(17px, calc(var(--bu) * 2.25), 32px) + var(--bu) * 3 + var(--bh) * 3.6); }
+.page:has(> .foot .setout) > .slip{ bottom:calc(var(--pb) + var(--setouth) + var(--bh) * 2.4); }
 /* and on the crew pick above its whole begin row: Draw five at random over Set out with these five */
-.page:has(> .begin .setout) > .slip{ bottom:calc(var(--pb) + clamp(17px, calc(var(--bu) * 2.25), 32px) + clamp(13.5px, calc(var(--bu) * 1.35), 19px) * 2.1 + var(--bu) * 3 + var(--bh) * 7.5); }
+.page:has(> .begin .setout) > .slip{ bottom:calc(var(--pb) + var(--setouth) + clamp(13.5px, calc(var(--bu) * 1.35), 19px) * 2.1 + var(--bh) * 6); }
 
 /* ========================= Challenge spread ========================= */
 .v-challenge.l .ttl{ align-self:center; --rot:-1.2deg; --brot:-.8deg; }
@@ -368,11 +368,11 @@ a.plain{ text-decoration:none; }
 .card.empty .fig-box{ flex:1 1 auto; }
 .card.empty .hole{ left:50%; translate:-50% 0; bottom:0; height:92%; aspect-ratio:.62; }
 .card.empty .chip > .pp{ --pbg:#CFB386; }
-.prep-row{ position:relative; z-index:7; display:grid; grid-template-columns:1fr 2fr; gap:calc(var(--bu) * 1.1); margin-top:calc(var(--bh) * 1.6); }
-.cust-pair{ display:grid; grid-template-columns:1fr 1fr; gap:calc(var(--bu) * .9); }
+/* client: one rite and one custom, a column each */
+.prep-row{ position:relative; z-index:7; display:grid; grid-template-columns:1fr 1fr; gap:calc(var(--bu) * 1.1); margin-top:calc(var(--bh) * 1.6); }
 .prep-row .pick .chip > .pp{ font-style:italic; }
 .prep-row .rite .chip > .pp{ font:400 1em/1.15 'IM Fell English SC', Georgia, serif; font-style:normal; letter-spacing:.03em; }
-/* client: the chosen rite's and customs' words under their chips (on a book wider than 1100px),
+/* client: the chosen rite's and custom's words under their chips (on a book wider than 1100px),
    as the Rites & Customs spread draws an entry */
 .chosen{ position:relative; z-index:7; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:calc(var(--bu) * 1.1); margin-top:calc(var(--bh) * 1.4); }
 .chosen > .art-whole{ min-width:0; }
@@ -391,7 +391,7 @@ a.plain{ text-decoration:none; }
 .foot{ position:relative; z-index:8; margin-top:auto; display:grid; grid-template-columns:1fr 1fr; align-items:end; }
 .foot > button, .foot > a{ grid-column:2; justify-self:end; }
 .foot > .back{ grid-column:1; grid-row:1; justify-self:start; }
-.foot .setout{ margin-bottom:max(calc(var(--bh) * 1.6), 12px); }
+.foot .setout{ margin-bottom:max(calc(var(--bh) * .6), 4px); }
 
 /* ========================= Turn spread ========================= */
 .v-turn .step{ position:relative; z-index:7; text-align:center; margin:0 0 calc(var(--bh) * .6); color:var(--terra); }
@@ -467,16 +467,17 @@ a.plain{ text-decoration:none; }
 .wait-cap .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1.05 'IM Fell English SC', Georgia, serif; white-space:nowrap; }
 .wait-cap .st{ display:block; font-style:italic; font-size:13px; line-height:1.12; color:var(--terra); white-space:nowrap; }
 
-/* ========================= client: the crew overview ========================= */
-/* The prototype's Camp spread split in two: the camp under the moon on the left, and the crew line
-   on a stage of its own on the right, with no gap left for the camp between them. */
-.v-roster .ttl, .v-items .ttl, .v-rites .ttl{ align-self:center; --rot:-1deg; --brot:1deg; }
-.v-roster .ttl .who{ margin:.1em 0 0; }
+/* ========================= client: the Crew spread, its left page ========================= */
+/* The prototype's Camp spread, its crew under the camp: the camp under the moon, and the walking
+   crew lined up on a floor of their own below it, each a link to their details on the right page;
+   the one shown stands lifted on a terracotta tag. */
+.v-crew.l .ttl, .v-items .ttl, .v-rites .ttl{ align-self:center; --rot:-1deg; --brot:1deg; }
+.v-crew.l .ttl .who{ margin:.1em 0 0; }
 .campstage{ position:relative; z-index:6; flex:1 1 0; min-height:0; container-type:size; margin-top:calc(var(--bh) * .6); }
 .campstage .moon{ right:22%; top:2cqh; width:min(11cqh, 8cqw); aspect-ratio:1; }
 .campstage .vign{ left:50%; translate:-50% 0; bottom:8cqh; height:min(76cqh, 60cqw); }
-.rosterstage{ position:relative; z-index:6; flex:1 1 0; min-height:0; container-type:size; margin-top:calc(var(--bh) * 2); }
-.rosterstage .floor{ left:-3%; right:-3%; bottom:0; height:max(12cqh, 10px); }
+.lineup{ position:relative; z-index:6; flex:none; height:calc(var(--bh) * 31); container-type:size; margin-top:calc(var(--bh) * -2); }
+.lineup .floor{ left:-3%; right:-3%; bottom:0; height:max(12cqh, 10px); }
 .crewline{ position:absolute; inset:0 0 4cqh; display:flex; justify-content:space-evenly; align-items:flex-end; }
 .campfig{ position:relative; z-index:3; display:flex; flex-direction:column; align-items:center; width:17%; height:100%; justify-content:flex-end;
   color:inherit; text-decoration:none; cursor:pointer; transition:translate .16s ease; }
@@ -491,10 +492,12 @@ a.plain{ text-decoration:none; }
 .campfig .tag .st{ display:block; font-style:italic; font-size:13px; line-height:1.12; color:var(--mid); }
 .campfig .lantern{ position:absolute; z-index:3; right:-14%; bottom:23%; height:min(18cqh, 12cqw); }
 .campfig.watching .tag > span{ background-color:var(--ochre); }
+.campfig[aria-current="true"]{ translate:0 -4px; }
+.campfig[aria-current="true"] .tag > span{ background-color:var(--terra); color:var(--sky); }
+.campfig[aria-current="true"] .tag .st{ color:var(--pale); }
 
 /* the night's watch and jobs, on the Challenge spread's left page */
-.watch{ position:relative; z-index:7; display:grid; grid-template-columns:auto 1fr; align-items:center; gap:calc(var(--bu) * 1.4); margin-top:calc(var(--bh) * .6); }
-.watch .sec{ margin:0; flex-direction:row; }
+.watch{ position:relative; z-index:7; display:grid; grid-template-columns:auto; align-items:center; margin-top:calc(var(--bh) * .6); }
 /* the lanterns: one per watch slot, lit while free, spent once a job is taken; no names here */
 .lanterns{ --th:max(calc(var(--bh) * 9.5), 38px); display:flex; align-items:center; gap:calc(var(--bu) * .9); }
 .lant{ position:relative; display:block; height:var(--th); margin:0 calc(var(--th) * -.22); }
@@ -503,7 +506,6 @@ a.plain{ text-decoration:none; }
 .lant.lit::before{ content:''; position:absolute; left:50%; top:58%; width:calc(var(--th) * 1.15); aspect-ratio:1; translate:-50% -50%; border-radius:50%;
   background:radial-gradient(circle, rgba(244,214,150,.85) 0, rgba(226,181,122,.45) 38%, rgba(226,181,122,0) 70%); }
 .lant.spent .cut{ filter:url(#cut) grayscale(.85) brightness(.72) drop-shadow(var(--sh)); opacity:.62; }
-.lanterns .left{ margin-left:.2em; font-style:italic; color:var(--umber); font-size:clamp(13px, calc(var(--bu) * 1.3), 19px); line-height:1.15; }
 .jobs{ position:relative; z-index:7; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:calc(var(--bu) * 1.2); align-items:start; }
 .job .watch-act{ width:100%; }
 .job .watch-act.has-wk{ width:calc(100% - var(--cam) * .12); }
@@ -513,7 +515,7 @@ a.plain{ text-decoration:none; }
 /* client: the lines carried from the road, the ask as a ticket, and the clue it brought */
 .carried{ position:relative; z-index:7; margin:calc(var(--bh) * 1.2) 0 0; font-style:italic; color:var(--umber); font-size:clamp(13px, calc(var(--bu) * 1.2), 18px); line-height:1.2; }
 .carried p{ margin:0; }
-.free .plain{ margin-left:.4em; vertical-align:middle; font-style:normal; }
+.free .plain{ vertical-align:middle; font-style:normal; }
 .free .plain > span{ font-size:13px; padding:.34em 1.7em .38em 1.15em; }
 .free .clue{ display:block; margin-top:.3em; color:var(--soot); }
 /* client: the game has two jobs, Scout and Tend, so they share the row between them */
@@ -572,13 +574,10 @@ a.plain{ text-decoration:none; }
 .rd-end .hint{ display:block; font-style:italic; font-size:13px; color:var(--umber); }
 
 /* ========================= Crew spread ========================= */
-.v-crew .s-crew{ --ah:min(100cqh, 150cqw); --aw:min(calc(var(--ah) * 1.2), 96cqw); }
-.s-crew .sky{ bottom:calc(var(--ah) * .05); width:calc(var(--aw) * .7); height:calc(var(--aw) * .55); }
-.s-crew .dfar{ bottom:calc(var(--ah) * .06); width:calc(var(--aw) * .7); height:calc(var(--aw) * .16); }
-.s-crew .arch{ bottom:calc(var(--ah) * .03); width:var(--aw); }
-.s-crew .pool{ bottom:calc(var(--ah) * -.01); width:calc(var(--ah) * .44); height:calc(var(--ah) * .08); }
-.s-crew .big{ bottom:0; height:calc(var(--ah) * 1); }
-.v-crew .ttl{ align-self:center; --rot:-1deg; --brot:.9deg; margin-top:calc(var(--bh) * -2); }
+/* client: its right page, the member chosen on the left: a small header (name, old trade,
+   status) where the member's own left page used to name them */
+.cr-head{ position:relative; z-index:7; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.6em; margin:0 0 calc(var(--bh) * .4); }
+.cr-head .who{ margin:0; }
 .v-crew .status{ display:inline-block; margin-top:.25em; font:400 clamp(13px, calc(var(--bu) * 1.2), 18px)/1 'IM Fell English SC', Georgia, serif; letter-spacing:.08em; color:var(--terra); }
 .trait{ font:400 clamp(16px, calc(var(--bu) * 2), 29px)/1.05 'IM Fell English SC', Georgia, serif; margin:0; }
 .gift .pp{ padding:calc(var(--bh) * 1.8) calc(var(--bu) * 2) calc(var(--bh) * 1.8) !important; }
@@ -610,7 +609,8 @@ a.plain{ text-decoration:none; }
 .mark-wound .chip > .pp{ --pbg:#E9D3AC; }
 .mark-wound .chip::before{ content:''; position:absolute; z-index:-1; inset:-.2em -.26em; clip-path:var(--dk-chip2); background:var(--terra) var(--grain); rotate:2.2deg; }
 /* client: on a wide book the marks are read whole on the page, each as its chip's reading draws
-   it, and the item's description sits beside it; the chips are for a narrower book (ADR-0026) */
+   it (two or more scars keep their chip), and the item is written out on its slip; the chips are
+   for a narrower book (ADR-0026) */
 .marks-whole{ position:relative; z-index:7; display:flex; flex-direction:column; gap:calc(var(--bh) * 1.4); margin-top:calc(var(--bh) * .6);
   font-size:clamp(13px, calc(var(--bu) * 1.2), 17px); line-height:1.22; }
 .marks-whole .mark-read .head{ display:flex; align-items:baseline; gap:.55em; flex-wrap:wrap; }
@@ -618,20 +618,64 @@ a.plain{ text-decoration:none; }
 .marks-whole .trait{ font-size:clamp(15px, calc(var(--bu) * 1.5), 22px); }
 .marks-whole .line{ margin:.15em 0 0; }
 .marks-whole .cost{ margin:.3em 0 0; padding-top:.25em; }
-.carries .iwhole{ margin:0; font-style:italic; font-size:clamp(13px, calc(var(--bu) * 1.2), 17px); line-height:1.22; }
+/* client: there each gift with its cost is on a paper slip of its own, turned a little, the slips
+   stepping left and right; the wound and a lone scar stay written out, and two or more scars keep
+   their one chip, so that a member with three gifts, a wound and the scars of a long road still
+   fits the page; the spacing is tighter than the prototype's for the same reason */
+.v-crew.r .marks-whole{ gap:calc(var(--bh) * .9); margin-top:calc(var(--bh) * .3); }
+.v-crew.r .carries, .v-crew.r .remem{ margin-top:calc(var(--bh) * 1.5); }
+.v-crew.r .carries > .lab{ margin-bottom:calc(var(--bh) * .3); }
+.marks-whole > .mark{ align-self:flex-start; margin-top:calc(var(--bh) * .4); }
+/* the wound and a lone scar are plain words, which do not read on the outer curtain swag: they keep
+   clear of it, as Items' and Rites & Customs' words do */
+.marks-whole > .mark-read{ margin-right:calc(var(--bu) * 3.2); }
+.gift-slip{ width:95%; }
+.gift-slip:nth-child(even){ align-self:flex-end; }
+.gift-slip > .pp{ padding:calc(var(--bh) * .8) calc(var(--bu) * 1.5); }
+/* and what they carry is one slip: the item's picture with the Exchange icon beside it, then its
+   name and words; with nothing carried, *nothing* where the name goes and the icon alone */
+.carry-slip{ grid-column:1 / -1; width:96%; }
+.carry-slip > .pp{ display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; column-gap:calc(var(--bu) * 1.2);
+  padding:calc(var(--bh) * .8) calc(var(--bu) * 1.5); }
+.cs-pics{ display:flex; align-items:center; gap:calc(var(--bu) * .4); }
+.cs-pic{ width:max(calc(var(--bu) * 5.2), 40px); height:max(calc(var(--bu) * 5.2), 40px); }
+.cs-text .trait{ font-size:clamp(15px, calc(var(--bu) * 1.5), 22px); }
+.cs-words{ margin:.15em 0 0; font-style:italic; font-size:clamp(13px, calc(var(--bu) * 1.2), 17px); line-height:1.22; }
+.cs-none{ margin:0; font-style:italic; color:var(--mid); font-size:clamp(15px, calc(var(--bu) * 1.5), 22px); }
+/* the Exchange pick as its icon: two terracotta arrows, lifting and cued as a chip is, its cue
+   tag to its right so the slip's deckled edge does not cut it */
+.xicon{ width:max(calc(var(--bu) * 2.7), 26px); height:max(calc(var(--bu) * 2.7), 26px); }
+.xicon .xarrows{ display:block; width:100%; height:100%; }
+.xicon::after{ right:auto; bottom:auto; left:calc(100% + .3em); top:50%; translate:3px -50%; }
+.xicon:hover::after, .xicon:focus-visible::after{ translate:0 -50%; }
+/* on a narrower book the chips stand in the Carries row as before; on a compact one the label
+   sits beside the item and its description's chip takes the row below */
+.carry-chips{ display:contents; }
+@container book (max-width: 860px){ .carries .idesc{ grid-column:1 / -1; margin-top:.25em; } }
+/* on a book up to 1100px wide a lineup tag keeps one status line (the second is in the link's
+   name and on the right page), as five tags there are narrow */
+@container book (max-width: 1100px){ .campfig .st + .st{ display:none; } }
 
 /* ========================= client: Items, and Rites & Customs ========================= */
-/* Every entry whole on a wide book, in two columns: its cut-out beside its name, the holder line
-   in italic, its words; on a narrower book a chip with its picture and name that reads it
-   (book/Article.tsx, ADR-0026; the switch is `whole-only` and `compact-only`, below). The
-   Challenge spread's chosen rite and customs use the same whole form. */
+/* Every entry whole on a wide book, on a slip of its own, in two columns: its cut-out beside its
+   name, the holder's or chosen line in italic, its words; on a narrower book a chip with its
+   picture and name that reads it (book/Article.tsx, ADR-0026; the switch is `whole-only` and
+   `compact-only`, below). The Challenge spread's chosen rite and custom use the same whole form,
+   without the slip. */
 .v-rites.r .ttl{ --rot:.8deg; --brot:-1deg; }
-/* client: where the entries are whole, their words keep clear of the swags at the outer edge
-   (plain words do not read on the curtain), and the Items title stays on one line to leave its
-   page to the entries */
+/* client: where the entries are whole the Items title stays on one line to leave its page to the
+   entries. Written out on their slips, the entries' words are on paper, so the slips may lie over
+   the outer curtain swag (as the Crew spread's gift slips do) and the page keeps its usual outer
+   margin, which all sixteen items need */
 @container book (width > 1100px){
-  .v-items, .v-rites{ --po:calc(var(--bu) * 6.2); }
   .v-items .ttl .title{ white-space:nowrap; }
+}
+/* client: written out, Items may hold every item the catalogue has (sixteen with all of them spare
+   or carried), so its slips flow down two balanced columns, each at its own height, and a long
+   entry leaves no gap beside it; the list is as tall as its slips, so no third column can form */
+@container book (width > 1100px){
+  .v-items .articles{ display:block; flex:none; columns:2; }
+  .v-items .article{ break-inside:avoid; padding-bottom:calc(var(--bh) * .8); }
 }
 /* client: just above that width the Items entries run past the left page's foot: wider columns
    (a narrower gutter and column gap) and closer lines keep them on it */
@@ -639,6 +683,10 @@ a.plain{ text-decoration:none; }
   .v-items{ --pg:calc(var(--bu) * 2.6); }
   .v-items .articles{ column-gap:calc(var(--bu) * 1.2); }
   .v-items .art-whole{ line-height:1.15; }
+  /* and their slips sit closer, so all sixteen items keep on the page (a book about 1110px wide,
+     a 1366x768 window) */
+  .v-items .art-slip > .pp{ padding-top:calc(var(--bh) * .35); padding-bottom:calc(var(--bh) * .35); }
+  .v-items .article{ padding-bottom:calc(var(--bh) * .3); }
 }
 .articles{ position:relative; z-index:7; flex:1 1 auto; min-height:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr));
   align-content:space-evenly; gap:calc(var(--bh) * .8) calc(var(--bu) * 1.8); margin-top:calc(var(--bh) * .6); }
@@ -649,6 +697,14 @@ a.plain{ text-decoration:none; }
 .art-nm{ font:400 clamp(14px, calc(var(--bu) * 1.4), 20px)/1.06 'IM Fell English SC', Georgia, serif; letter-spacing:.02em; margin:0; padding-top:.2em; }
 .art-meta{ margin:.12em 0 0; font-style:italic; color:var(--mid); }
 .art-words{ margin:.28em 0 0; }
+/* client: written out, each entry is on a paper slip of its own; one chosen for the coming
+   threshold is backed in terracotta, and its chip carries the picker's terracotta diamond */
+.art-slip > .pp{ padding:calc(var(--bh) * .6) calc(var(--bu) * 1); }
+.art-slip.backed::before{ --brot:-1.4deg; }
+.art-chip .omark{ display:block; width:.5em; height:.5em; flex:none; rotate:45deg; background:var(--terra); margin-left:.1em; }
+/* client: Items with nothing carried and nothing spare */
+.none-held{ position:relative; z-index:7; margin:calc(var(--bh) * 2) 0 0; text-align:center; font-style:italic; color:var(--mid);
+  font-size:clamp(14px, calc(var(--bu) * 1.5), 22px); }
 .art-chip{ width:max-content; max-width:100%; }
 .art-chip .chip > .pp{ display:flex; align-items:center; gap:.35em; padding-left:.45em; }
 .art-chip .art-cpic{ width:22px; height:22px; }
@@ -715,6 +771,15 @@ a.plain{ text-decoration:none; }
 .opt[aria-disabled="true"]{ opacity:.45; cursor:not-allowed; }
 /* client: a crew member's picture in an option, sized to its box */
 .opt img.opic{ object-fit:contain; }
+/* client: in the who-picker, a member on another card is faded but choosable (choosing moves
+   them), and small icons beside a member's picture flag a job tonight (the lantern) and a wound
+   (a bandage) */
+.opt.subdued{ opacity:.55; }
+.opt.subdued:hover, .opt.subdued:focus-visible{ opacity:.85; }
+.omarks{ display:flex; flex-direction:column; justify-content:center; gap:2px; flex:none; margin-left:-.3em; }
+.flag-ic{ display:block; width:15px; height:15px; filter:url(#cut) drop-shadow(0 1px 1px rgba(44,31,22,.35)); }
+img.flag-ic{ object-fit:contain; }
+.flag-ic svg{ display:block; width:100%; height:100%; }
 /* client: the reading, the picker's placard holding words to read and nothing to choose (what the
    crew know, a member's gift). Wider, and its words sized as the book's short reading text, from
    the book's width; it scrolls inside itself only where it is taller than the screen. */
@@ -779,8 +844,8 @@ a.plain{ text-decoration:none; }
 /* client: what a page draws two ways (ADR-0026): whole on a book wide enough to hold it, and
    otherwise a chip that reads it, or nothing. The book's own query hides the other form, which
    takes it out of the accessibility tree too. Most pages switch with the compact layout, at
-   860px. Items, Rites & Customs, a crew member's page and the Challenge's chosen rite and customs
-   switch at 1100px: below that the 13px floor makes their written-out entries taller than their
+   860px. Items, Rites & Customs, the Crew spread's right page and the Challenge's chosen rite and
+   custom switch at 1100px: below that the 13px floor makes their written-out entries taller than their
    pages (Items by up to about 230px at an 880px book; the Challenge's right page by up to 140px
    at 870), so their chips, or nothing, hold from there down. */
 @container book (width > 860px){ .page:not(.v-items, .v-rites, .v-crew) .compact-only{ display:none !important; } }
@@ -798,7 +863,7 @@ a.plain{ text-decoration:none; }
   .card{ gap:3px; padding:5px 5px 6px; }
   .pick{ line-height:1.08; }
   .chip > .pp{ padding:.36em 1.45em .4em .8em; }
-  /* challenge page: wider cards, bust crops, rite and customs on two short rows */
+  /* challenge page: wider cards, bust crops, the rite and the custom on two short rows */
   .v-challenge.r{ --pg:calc(var(--bu) * 2.2); --po:calc(var(--bu) * 1.6); }
   .crew-row .fig-box{ overflow:hidden; }
   .crew-row .fig-box > img{ height:205%; bottom:auto; top:3%; }
@@ -810,9 +875,7 @@ a.plain{ text-decoration:none; }
   .prep-row{ grid-template-columns:1fr; gap:5px; margin-top:calc(var(--bh) * 1.4); }
   .prep-row > div{ display:flex; align-items:center; gap:.6em; }
   .prep-row .sec{ margin:0; white-space:nowrap; flex:none; }
-  .cust-pair{ flex:1 1 auto; }
-  .so-c{ font-size:17px; padding:calc(var(--bu) * 1.25) calc(var(--bu) * 2.6) calc(var(--bu) * .7); }
-  .foot .setout{ margin-bottom:9px; }
+  .foot .setout{ margin-bottom:2px; }
   /* the History's road: shorter; the long hints open on hover or focus */
   .v-history{ --bandh:80px; }
   .rd-arch{ height:18px; }
@@ -871,50 +934,6 @@ a.plain{ text-decoration:none; }
   .articles{ align-content:center; gap:calc(var(--bh) * 1.6) calc(var(--bu) * 1); margin-top:calc(var(--bh) * .8); }
 }
 
-/* ==================================================================
-   CREW SWITCHER · variant "Stage wings" · CSS
-   The other four members wait offstage, half hidden behind a tall
-   curtain leg at the outer edge of each page (two per page). Hovering
-   or focusing one brings them half a step out; choosing one turns the
-   page and brings them centre stage.
-   ================================================================== */
-.sw-pad-l{ --po:calc(var(--bu) * 8.6) !important; }
-.sw-pad-r{ --po:calc(var(--bu) * 8.2) !important; }
-/* the item and memory lines leave room for the name tags of those waiting in the right wing */
-.sw-pad-r .carries, .sw-pad-r .remem{ margin-right:calc(var(--bu) * 1.6); }
-/* the page between the wings is narrow on a phone: the item's line goes under the item, not beside it */
-@container book (max-width: 860px){
-  .sw-pad-r .carries .idesc{ grid-column:1 / -1; margin-top:.25em; }
-}
-/* on crew pages the swags are tied up short, so the legs and the waiting crew show below them */
-.sw-pad-l .wing.w1, .sw-pad-r .wing.w1{ height:34%; }
-.sw-pad-l .wing.w2, .sw-pad-r .wing.w2{ height:30%; }
-.sw-wing{ position:absolute; z-index:4; top:0; bottom:0; width:calc(var(--bu) * 9); isolation:isolate; }
-.sw-wing.l{ left:0; } .sw-wing.r{ right:0; }
-.sw-leg{ position:absolute; z-index:3; top:calc(var(--bh) * 2); bottom:calc(var(--bh) * -.5); width:calc(var(--bu) * 5.2); pointer-events:none; filter:drop-shadow(var(--sh)); }
-.sw-wing.l .sw-leg{ left:calc(var(--bu) * -.3); } .sw-wing.r .sw-leg{ right:calc(var(--bu) * -.3); }
-.sw-leg i{ position:absolute; inset:0; background-color:var(--terra);
-  background-image:repeating-linear-gradient(90deg, rgba(44,31,22,0) 0 14%, rgba(44,31,22,.2) 18%, rgba(44,31,22,0) 24%), var(--fibre), var(--grain); }
-.sw-wing.l .sw-leg i{ clip-path:var(--dk-leg-l); } .sw-wing.r .sw-leg i{ clip-path:var(--dk-leg-r); }
-/* no z-index here: the figure paints behind the curtain leg, its name tag in front */
-.sw-who{ position:absolute; display:block; color:inherit; text-decoration:none; cursor:pointer;
-  width:calc(var(--h) * .62); height:var(--h); --edge:calc(var(--bu) * 4.3 - var(--h) * .31); transition:left .25s ease, right .25s ease; }
-.sw-who img{ position:absolute; left:50%; bottom:0; height:100%; translate:-50% 0; }
-.sw-who .sw-pool{ position:absolute; left:50%; bottom:-3%; width:90%; height:9%; translate:-50% 0; opacity:0; transition:opacity .2s ease; }
-.sw-who:hover .sw-pool, .sw-who:focus-visible .sw-pool{ opacity:1; }
-.sw-who.s0{ --h:calc(var(--bh) * 24); bottom:calc(var(--bh) * 41); }
-.sw-who.s1{ --h:calc(var(--bh) * 29); bottom:calc(var(--bh) * 6); }
-.sw-wing.l .sw-who{ left:var(--edge); }
-.sw-wing.r .sw-who{ right:var(--edge); }
-.sw-wing.l .sw-who:hover, .sw-wing.l .sw-who:focus-visible{ left:calc(var(--edge) + var(--bu) * 2.2); }
-.sw-wing.r .sw-who:hover, .sw-wing.r .sw-who:focus-visible{ right:calc(var(--edge) + var(--bu) * 2.2); }
-.sw-who:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
-.sw-tag{ position:absolute; z-index:5; top:100%; left:50%; translate:-50% -40%; filter:drop-shadow(var(--sh)); rotate:-2deg; pointer-events:none; }
-.sw-tag > span{ display:block; clip-path:var(--dk-chip); background:var(--sky) var(--grain); padding:.2em .55em .25em; white-space:nowrap;
-  font:400 13px/1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; }
-.sw-who:hover .sw-tag > span, .sw-who:focus-visible .sw-tag > span{ background-color:var(--ochre); }
-/* ==================== END CREW SWITCHER · CSS ==================== */
-
 /* ========================= client: the crew pick and the run end =========================
    The crew pick stands outside the run's tabs: the book's shell, placards, cards and tickets, no
    tabs. The run end is a spread of the book, under its own tab. */
@@ -970,5 +989,5 @@ a.road-pick{ text-decoration:none; }
 }
 
 @media (prefers-reduced-motion: reduce){
-  .pick, .watch-act, .setout, .tab, .campfig, .sw-who, .signon{ transition:none; }
+  .pick, .watch-act, .setout, .tab, .campfig, .signon{ transition:none; }
 }

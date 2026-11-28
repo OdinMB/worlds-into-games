@@ -2,7 +2,7 @@
 sends) and fills the starting pick, each night and each Set out from it, in one of a few styles.
 
 - random: anything the rules allow, drawn evenly; at the night, each job and exchange by chance.
-- bold: as many forward as may go, each with their item, a rite and two customs; at the night it
+- bold: as many forward as may go, each with their item, a rite and one custom; at the night it
   scouts every face-down part it can, tends a wound if a slot is left, and fills empty hands.
 - cautious: the freshest member alone with their item, no rite, no customs; at the night it
   tends first and keeps that freshest member off every job.
@@ -24,7 +24,7 @@ PLAYERS = ("random", "bold", "cautious")
 STYLES = (*PLAYERS, "mixed")
 CREW_SIZE = 5
 MAX_FORWARD = 3
-MAX_CUSTOMS = 2
+MAX_CUSTOMS = 1
 _FRESHNESS = {"fresh": 0, "weary": 1, "wounded": 2}
 
 View = dict[str, Any]

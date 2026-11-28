@@ -1,10 +1,11 @@
 // The night before a threshold as the Challenge spread's left page offers it, under the
-// challenge's opening: the watch's lanterns; the two watch jobs, Learn more (a Scout) and Tend, as
-// watch-job actions with their workers pinned and what each does; the lines carried from the road
-// and the line once the night is over; and what is free tonight: swapping items (the Exchange
-// chips on the right page), asking what they remember, and the clue it brought. On a compact book
-// the lanterns, the jobs' lines and the clues are left out (whole-only): Learn more's cost says
-// how many jobs are left, and the clues are in What the crew know.
+// challenge's opening: the watch's lanterns, with no words; the two watch jobs, Learn more (a
+// Scout) and Tend, as watch-job actions with their workers pinned and what each does; the lines
+// carried from the road and the line once the night is over; and what costs no job: asking what
+// they remember, and the clue it brought (swapping items is the Exchange chips' on the right
+// page, unannounced). On a compact book the lanterns, the jobs' lines and the clues are left out
+// (whole-only): Learn more's cost says how many jobs are left, and the clues are in What the
+// crew know.
 
 import type { JobKind, Night } from '../api/types'
 import { crewArt } from '../art'
@@ -15,16 +16,10 @@ import { reading, type PageArgs } from '../book/spread'
 import { canAsk, NIGHT_OVER, walking, workersFor } from './night'
 import { crewPicture, giveJob, type WatchPicker } from './watchPicker'
 
-/** The watch's slots as lanterns, lit while free. */
+/** The watch's slots as lanterns, lit while free; the lanterns alone show it. */
 export function Watch({ night }: { night: Night }) {
   return (
     <div className="watch whole-only">
-      <div className="lab sec">
-        Tonight’s watch{' '}
-        <span className="soft">
-          · {night.slots} {night.slots === 1 ? 'slot' : 'slots'}
-        </span>
-      </div>
       <Lanterns slots={night.slots} left={night.jobs_left} />
     </div>
   )
@@ -134,18 +129,10 @@ export function NightActions({ data, actions, picker }: PageArgs & { picker: Wat
         </div>
       )}
       <div className="free">
-        {!still && (
-          <>
-            Free tonight: swap items
-            {asking && (
-              <>
-                {' · '}
-                <Ticket disabled={busy} onClick={ask}>
-                  Ask what they remember
-                </Ticket>
-              </>
-            )}
-          </>
+        {asking && (
+          <Ticket disabled={busy} onClick={ask}>
+            Ask what they remember
+          </Ticket>
         )}
         {run.next.clues.map((clue) => (
           <span key={clue.wording} className="clue whole-only">

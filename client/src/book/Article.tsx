@@ -1,12 +1,14 @@
-// A reference entry, as the Items and Rites & Customs spreads show it: whole on a wide book (its
-// picture, its name, an italic line on who holds it, its words), and on a narrower one, the
-// compact book among them, a chip with its picture and name, cue Read, that opens the same in a
-// reading. Both forms are drawn and the book's container query shows one (ADR-0026, book.css's
-// `whole-only` and `compact-only`); the hidden one is out of the accessibility tree. The whole
-// form alone also draws the Challenge spread's chosen rite and customs.
+// A reference entry, as the Items and Rites & Customs spreads show it: whole on a wide book, on a
+// paper slip of its own (its picture, its name, an italic line on who holds it or what it is
+// chosen for, its words), and on a narrower one, the compact book among them, a chip with its
+// picture and name, cue Read, that opens the same in a reading. Both forms are drawn and the
+// book's container query shows one (ADR-0026, book.css's `whole-only` and `compact-only`); the
+// hidden one is out of the accessibility tree. An entry chosen for the coming threshold is marked
+// on both: its slip backed in terracotta, its chip carrying the picker's terracotta diamond. The
+// whole form alone, without a slip, also draws the Challenge spread's chosen rite and custom.
 
 import { Pick } from './controls'
-import { Pic } from './paper'
+import { Pic, Placard } from './paper'
 import { usePicker, type ReadingSpec } from './usePicker'
 
 export interface Entry {
@@ -14,9 +16,11 @@ export interface Entry {
   /** The art's URL; the bundle glyph where there is none yet. */
   picture: string | undefined
   name: string
-  /** An italic line under the name: who holds an item. */
+  /** An italic line under the name: who holds an item, or what a rite or custom is chosen for. */
   meta?: string
   words: string
+  /** Chosen for the coming threshold. */
+  chosen?: boolean
 }
 
 /** An entry written out: its cut-out beside its name, the meta line, its words. */
@@ -38,14 +42,17 @@ interface ArticleProps {
   rot: number
 }
 
-/** One entry both ways: whole, and as a chip that reads it. */
+/** One entry both ways: whole on its slip, and as a chip that reads it. */
 function Article({ entry, toggle, rot }: ArticleProps) {
+  const chosen = entry.chosen ?? false
   return (
     <article className="article">
-      <ArticleWhole entry={entry} className="whole-only" />
+      <Placard className="art-slip whole-only" rot={rot} backed={chosen} back="var(--terra)">
+        <ArticleWhole entry={entry} />
+      </Placard>
       <Pick
         cue="Read"
-        label={entry.name}
+        label={chosen ? `${entry.name}, chosen` : entry.name}
         className="art-chip compact-only"
         rot={rot}
         onOpen={(anchor) =>
@@ -54,6 +61,7 @@ function Article({ entry, toggle, rot }: ArticleProps) {
       >
         <Pic src={entry.picture} className="art-cpic" />
         <span className="tn">{entry.name}</span>
+        {chosen && <i className="omark" aria-hidden="true" />}
       </Pick>
     </article>
   )

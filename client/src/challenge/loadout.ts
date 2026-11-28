@@ -1,11 +1,11 @@
 // The loadout form's rules, so the book offers only what the server will take: three slots for
 // walking members, each member in one slot at most and each with a stance, the one item a member
-// holds carried or left, an item id at most once per threshold, one rite or none, two custom
-// slots with distinct customs. The server stays the authority (run/threshold.py and the
-// arbiter's own check).
+// holds carried or left, an item id at most once per threshold, one rite or none, one custom or
+// none. The server stays the authority (run/threshold.py and the arbiter's own check).
 
 import type { Member, RunView, SetOutRequest } from '../api/types'
-import { exchangeOptions, onJob, walking, type ExchangeOption } from '../camp/night'
+import { flagsOf, type Flag } from '../book/names'
+import { exchangeOptions, walking, type ExchangeOption } from '../camp/night'
 
 export interface ForwardSlot {
   member: string
@@ -17,22 +17,23 @@ export interface LoadoutForm {
   /** Three slots, in the card order on the page; null is an empty slot. */
   forward: (ForwardSlot | null)[]
   rite: string | null
-  /** Two slots; null is an empty one. */
-  customs: (string | null)[]
+  custom: string | null
 }
 
 export const emptyLoadout: LoadoutForm = {
   forward: [null, null, null],
   rite: null,
-  customs: [null, null],
+  custom: null,
 }
 
 /** A slot's picker: each walking member, then no one. */
 export interface SlotChoice {
   member: string | null
   chosen: boolean
-  /** Worked a job tonight: if sent, arrives spent. */
-  weary: boolean
+  /** Sits in another slot: choosing them here swaps the two. */
+  elsewhere: boolean
+  /** What being sent forward tonight means for them (`flagsOf`). */
+  flags: Flag[]
 }
 
 /** An item chip's picker: carry it or leave it at camp, then the night's exchanges. */
@@ -40,11 +41,6 @@ export type ItemChoice =
   | { kind: 'carry'; chosen: boolean; allowed: boolean }
   | { kind: 'leave'; chosen: boolean }
   | ExchangeOption
-
-export interface CustomChoice {
-  custom: string | null
-  chosen: boolean
-}
 
 function filled(form: LoadoutForm): ForwardSlot[] {
   return form.forward.filter((slot): slot is ForwardSlot => slot !== null)
@@ -130,14 +126,9 @@ export function setRite(form: LoadoutForm, rite: string | null): LoadoutForm {
   return { ...form, rite }
 }
 
-/** The form with `custom` in custom slot `index`, or that slot emptied for null; a custom
- * already in the other slot swaps places. */
-export function setCustom(form: LoadoutForm, index: number, custom: string | null): LoadoutForm {
-  const customs = [...form.customs]
-  const there = custom === null ? -1 : customs.indexOf(custom)
-  if (there >= 0 && there !== index) customs[there] = customs[index]
-  customs[index] = custom
-  return { ...form, customs }
+/** The form with `custom` sworn, or none for null. */
+export function setCustom(form: LoadoutForm, custom: string | null): LoadoutForm {
+  return { ...form, custom }
 }
 
 /** The form after the crew changed (an exchange at the night), with `canCarry`'s rule applied
@@ -173,7 +164,7 @@ export function toSetOutRequest(form: LoadoutForm): SetOutRequest {
       carries_item: slot.carriesItem,
     })),
     rite: form.rite,
-    customs: form.customs.filter((custom): custom is string => custom !== null),
+    customs: form.custom === null ? [] : [form.custom],
   }
 }
 
@@ -184,9 +175,10 @@ export function slotChoices(run: RunView, form: LoadoutForm, index: number): Slo
     ...walking(run).map((m) => ({
       member: m.member,
       chosen: m.member === here,
-      weary: onJob(run, m.member),
+      elsewhere: form.forward.some((slot, i) => i !== index && slot?.member === m.member),
+      flags: flagsOf(run, m),
     })),
-    { member: null, chosen: here === null, weary: false },
+    { member: null, chosen: here === null, elsewhere: false, flags: [] },
   ]
 }
 
@@ -204,19 +196,5 @@ export function itemChoices(run: RunView, form: LoadoutForm, member: string): It
     },
     { kind: 'leave', chosen: !slot.carriesItem },
     ...exchanges,
-  ]
-}
-
-/** What custom slot `index` may hold: every custom but the other slot's, then no custom. */
-export function customChoices(
-  customs: string[],
-  form: LoadoutForm,
-  index: number,
-): CustomChoice[] {
-  const other = form.customs[1 - index] ?? null
-  const here = form.customs[index] ?? null
-  return [
-    ...customs.filter((c) => c !== other).map((c) => ({ custom: c, chosen: c === here })),
-    { custom: null, chosen: here === null },
   ]
 }

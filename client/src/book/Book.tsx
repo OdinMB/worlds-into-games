@@ -93,14 +93,12 @@ export type Side = 'l' | 'r'
 
 interface PageProps {
   side: Side
-  /** The spread's look, as the prototype's view classes: challenge, turn, roster, crew, items,
-   * rites, history, end, pick. */
+  /** The spread's look, as the prototype's view classes: challenge, turn, crew, items, rites,
+   * history, end, pick. */
   view: string
   className?: string
-  /** The running head, on the step, told and crew pages only. */
+  /** The running head, on the step and told pages only. */
   head?: string
-  /** What stands in the page's wings besides the swags (the crew waiting offstage). */
-  wings?: ReactNode
   /** The action at the foot's right: Set out, Read on, a turn of the page. */
   foot?: ReactNode
   /** A ticket at the foot's left. */
@@ -115,7 +113,6 @@ export function Page({
   view,
   className = '',
   head,
-  wings,
   foot,
   back,
   problems,
@@ -131,7 +128,6 @@ export function Page({
       inert={mode !== 'live'}
     >
       <Wings />
-      {wings}
       {head !== undefined && <div className="rh">{head}</div>}
       {children}
       {problems && <Slip problems={problems} />}

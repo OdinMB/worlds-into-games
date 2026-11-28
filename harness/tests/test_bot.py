@@ -42,8 +42,8 @@ def test_every_set_out_keeps_the_games_rules(player: str, seed: int) -> None:
     assert all(f["stance"] in {"lead", "offer", "guard"} for f in body["forward"])
     assert all(not f["carries_item"] for f in body["forward"] if f["member"] == "e")
     assert body["rite"] in (None, "r1", "r2")
-    assert len(body["customs"]) <= bot.MAX_CUSTOMS
-    assert len(set(body["customs"])) == len(body["customs"])
+    assert len(body["customs"]) <= 1  # one custom or none, as run/threshold.py takes
+    assert set(body["customs"]) <= {"c1", "c2", "c3"}
 
 
 def test_bold_sends_three_with_everything() -> None:
@@ -51,7 +51,7 @@ def test_bold_sends_three_with_everything() -> None:
     body = bot.set_out("bold", run, CATALOGUE, random.Random(0))
     assert len(body["forward"]) == 3
     assert all(f["carries_item"] for f in body["forward"])
-    assert body["rite"] is not None and len(body["customs"]) == 2
+    assert body["rite"] is not None and len(body["customs"]) == 1
 
 
 def test_cautious_sends_the_freshest_one_alone() -> None:

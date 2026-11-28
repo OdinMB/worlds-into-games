@@ -2,7 +2,7 @@
 
 First the run's own rules, which only the run can check: the run goes on, each member sent
 forward walks with this crew and is sent once, a member carries only the one item they hold, the
-same item id goes forward at most once, and at most two customs are sworn. Then the setup is
+same item id goes forward at most once, and at most one custom is sworn. Then the setup is
 built from the run as it stands: the walking crew as the roster, weary when they worked a job
 tonight; what the crew know as beliefs (the clues heard tonight, the rumours heard on the road,
 and the parts face-up); and the run-tied hook, drawn from the seed among every (hook, subject)
@@ -30,7 +30,7 @@ from narrative_rogue.run.state import RunState, SetOut, ThresholdRoll
 __all__ = ["MAX_CUSTOMS", "LoadoutRefused", "encounter_setup"]
 
 # Customs the crew may swear at one threshold.
-MAX_CUSTOMS = 2
+MAX_CUSTOMS = 1
 
 
 class LoadoutRefused(Exception):
@@ -78,7 +78,7 @@ def _run_problems(state: RunState, set_out: SetOut) -> Iterator[str]:
         if count > 1:
             yield f"the item {item_id!r} goes forward twice; one of a kind per threshold"
     if len(set_out.customs) > MAX_CUSTOMS:
-        yield f"{len(set_out.customs)} customs are sworn; at most {MAX_CUSTOMS} may be"
+        yield f"{len(set_out.customs)} customs are sworn; at most one may be"
 
 
 def _unhooked(state: RunState, threshold: ThresholdRoll, set_out: SetOut) -> EncounterSetup:

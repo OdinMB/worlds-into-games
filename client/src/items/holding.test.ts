@@ -52,8 +52,4 @@ describe('holdingLine', () => {
   it('joins the carriers and the spares', () => {
     expect(holdingLine({ carriers: ['selma'], spares: 1 }, named)).toBe('Carried by Selma · Spare')
   })
-
-  it('says the caravan has none when nobody carries it and none is spare', () => {
-    expect(holdingLine({ carriers: [], spares: 0 }, named)).toBe('Not with the caravan')
-  })
 })

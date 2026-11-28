@@ -1,6 +1,7 @@
-// Which spread is open, and where it sits in the book. The URL's hash names the spread, as the
+// Which spread is open, and where it sits in the book. The URL's hash names the route, as the
 // style kit's routes do; the run decides what a hash may open, and the URL is rewritten to the
-// spread that opened, so the two never disagree.
+// route that opened, so the two never disagree. Every crew member's route opens the one Crew
+// spread (`spreadKey`).
 
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 
@@ -16,9 +17,7 @@ export type Route =
   | { kind: 'challenge' }
   /** `page` counts spreads back from the newest crossing: 1 is the newest two. */
   | { kind: 'history'; page: number }
-  /** The crew overview, at `#crew`. */
-  | { kind: 'roster' }
-  /** A walking member's page. */
+  /** The Crew spread, showing a walking member's details on its right page. */
   | { kind: 'crew'; id: string }
   /** The items overview. */
   | { kind: 'items' }
@@ -33,6 +32,10 @@ export type Route =
 
 export type PastRoute = Extract<Route, { kind: 'past' }>
 
+/** A route as a hash asks for it: `#crew` names the Crew spread with no member yet, and
+ * `resolve` picks one. */
+export type Asked = Route | { kind: 'crew'; id: null }
+
 /** A tab on the road; its id is the hash of the spread it opens. */
 export type Tab = 'history' | 'challenge' | 'crew' | 'items' | 'rites' | 'end'
 
@@ -40,7 +43,6 @@ export type Tab = 'history' | 'challenge' | 'crew' | 'items' | 'rites' | 'end'
 export const STEPS = 3
 
 export const CHALLENGE: Route = { kind: 'challenge' }
-const ROSTER: Route = { kind: 'roster' }
 export const END: Route = { kind: 'end' }
 export const FIRST_STEP: EpisodeRoute = { kind: 'step', n: 1 }
 const NEWEST_HISTORY: Route = { kind: 'history', page: 1 }
@@ -62,13 +64,13 @@ function parsePast(h: string): Route | null {
   return n > STEPS ? null : { kind: 'past', crossing: Number(crossing), part: { kind: 'step', n } }
 }
 
-/** The route a hash names, or null for one the book does not know. */
-export function parseHash(hash: string): Route | null {
+/** The route a hash asks for, or null for one the book does not know. */
+export function parseHash(hash: string): Asked | null {
   const h = hash.replace(/^#/, '')
   if (h === 'challenge' || h === 'items' || h === 'rites' || h === 'told' || h === 'end') {
     return { kind: h }
   }
-  if (h === 'crew') return { kind: 'roster' }
+  if (h === 'crew') return { kind: 'crew', id: null }
   if (h === 'history') return { kind: 'history', page: 1 }
   if (h.startsWith('past-')) return parsePast(h)
   const [, kind, rest] = /^(history|crew|step)-(.+)$/.exec(h) ?? []
@@ -86,8 +88,6 @@ export function toHash(route: Route): string {
     case 'told':
     case 'end':
       return `#${route.kind}`
-    case 'roster':
-      return '#crew'
     case 'history':
       return route.page === 1 ? '#history' : `#history-${route.page}`
     case 'crew':
@@ -121,18 +121,19 @@ export function drawn(route: Route, playback: Playback): Route {
 }
 
 /**
- * The spread a route may open for this run. While the run is open, an ask with no spread of its
+ * The route an ask may open for this run. While the run is open, an ask with no spread of its
  * own (no hash, one the book does not know, Challenge, a step or the told page with no telling,
  * and the run end) opens Challenge at a night and, during a telling, the step the reader last
  * opened, `lastStep`, so the URL never passes through `#challenge` then. During a telling an
- * episode route is kept as asked; `drawn` says what shows of it yet. A member not walking opens
- * the crew overview; the overview, Items and Rites open as asked, during a telling too. A History
- * page past the oldest opens the oldest, and a re-reading of a threshold not crossed opens the
- * newest History spread. Once the run has ended, every route but History and its re-readings
- * opens the run end.
+ * episode route is kept as asked; `drawn` says what shows of it yet. Crew opens the walking
+ * member asked for, and the first walking member in camp-line order for `#crew` or a member not
+ * walking; with no one walking it opens what an ask with no spread of its own opens. Crew, Items
+ * and Rites open during a telling too. A History page past the oldest opens the oldest, and a
+ * re-reading of a threshold not crossed opens the newest History spread. Once the run has ended,
+ * every route but History and its re-readings opens the run end.
  */
 export function resolve(
-  asked: Route | null,
+  asked: Asked | null,
   run: RunView,
   lastStep: EpisodeRoute,
 ): Route {
@@ -152,12 +153,19 @@ export function resolve(
     case 'end':
       return fallback
     case 'crew':
-      return walking(run).some((member) => member.member === asked.id) ? asked : ROSTER
-    case 'roster':
+      return crewMember(run, asked.id) ?? fallback
     case 'items':
     case 'rites':
       return asked
   }
+}
+
+/** The Crew route for member `id` while they walk, else for the first walking member in
+ * camp-line order; null when no one walks. */
+function crewMember(run: RunView, id: string | null): Route | null {
+  const camp = walking(run)
+  const shown = camp.find((member) => member.member === id) ?? camp.at(0)
+  return shown === undefined ? null : { kind: 'crew', id: shown.member }
 }
 
 /** A re-reading's place within its History spread's: its steps in order, then its told page,
@@ -166,12 +174,10 @@ function pastOffset(part: EpisodeRoute): number {
   return (part.kind === 'step' ? part.n : STEPS + 1) / (STEPS + 2)
 }
 
-/** A spread's place in the book's order: History (older spreads first, each followed by the
- * re-readings of its crossings), Challenge, the steps, the told page, the crew overview, the
- * walking crew in camp-line order (`crew`), Items, Rites, and the run end last. `historyLength`
- * is the crossings made. */
-export function rank(route: Route, crew: string[], historyLength: number): number {
-  const afterCrew = STEPS + 3 + crew.length
+/** A route's place in the book's order: History (older spreads first, each followed by the
+ * re-readings of its crossings), Challenge, the steps, the told page, Crew (one place, whichever
+ * member is shown), Items, Rites, and the run end last. `historyLength` is the crossings made. */
+export function rank(route: Route, historyLength: number): number {
   switch (route.kind) {
     case 'history':
       return -route.page
@@ -183,16 +189,14 @@ export function rank(route: Route, crew: string[], historyLength: number): numbe
       return route.n
     case 'told':
       return STEPS + 1
-    case 'roster':
-      return STEPS + 2
     case 'crew':
-      return STEPS + 3 + Math.max(0, crew.indexOf(route.id))
+      return STEPS + 2
     case 'items':
-      return afterCrew
+      return STEPS + 3
     case 'rites':
-      return afterCrew + 1
+      return STEPS + 4
     case 'end':
-      return afterCrew + 2
+      return STEPS + 5
   }
 }
 
@@ -205,7 +209,6 @@ export function tabOf(route: Route): Tab {
     case 'step':
     case 'told':
       return 'challenge'
-    case 'roster':
     case 'crew':
       return 'crew'
     case 'items':
@@ -222,9 +225,15 @@ export function historyOf(route: PastRoute, historyLength: number): Route {
 
 /** Which way the book turns from one spread to another: 1 forward, -1 back. */
 export function direction(from: Route, to: Route, run: RunView): 1 | -1 {
-  const crew = walking(run).map((member) => member.member)
   const length = run.history.length
-  return rank(to, crew, length) >= rank(from, crew, length) ? 1 : -1
+  return rank(to, length) >= rank(from, length) ? 1 : -1
+}
+
+/** The spread a route draws on, as the book's page-turn key: one for every crew member's route,
+ * so choosing another member redraws the Crew spread in place rather than turning a leaf
+ * (ADR-0027); every other route's own hash. */
+export function spreadKey(route: Route): string {
+  return route.kind === 'crew' ? '#crew' : toHash(route)
 }
 
 // --- the hash, as React reads it ---
@@ -250,11 +259,11 @@ function replaceHash(hash: string): void {
 }
 
 /**
- * The open spread: the hash's route as `open` resolves it, or null where the book is not open
- * (`open` returns null). When the resolved route differs from the hash, the hash is rewritten
- * in place. `navigate` opens a route as a new history entry.
+ * The open route: what the hash asks for as `open` resolves it, or null where the book is not
+ * open (`open` returns null). When the resolved route differs from the hash, the hash is
+ * rewritten in place. `navigate` opens a route as a new history entry.
  */
-export function useRoute(open: (asked: Route | null) => Route | null): {
+export function useRoute(open: (asked: Asked | null) => Route | null): {
   route: Route | null
   navigate: (route: Route) => void
 } {

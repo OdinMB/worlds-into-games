@@ -133,4 +133,6 @@ export const uiArt = {
   arch: `${ART}/ui/arch.webp`,
   /** A hanging lantern: one watch, or one lantern left. */
   lantern: `${ART}/ui/lantern.webp`,
+  /** The caravan setting off, camels loaded and turned to the road: the Set out button. */
+  setOut: `${ART}/ui/set-out.webp`,
 } as const

@@ -27,13 +27,13 @@ function listed(words: string[]): string {
   return `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`
 }
 
-/** The item's holders as the book says them: its carriers, its spares, both joined by ` · `, or
- * that the caravan has none. */
+/** The holders of an item the caravan has, as the book says them: its carriers, its spares, both
+ * joined by ` · `. The Items spread shows no item the caravan lacks, so neither does this line. */
 export function holdingLine(holders: Holders, named: Names): string {
   const parts: string[] = []
   const carriers = holders.carriers.map((id) => named.crew(id))
   if (carriers.length > 0) parts.push(`Carried by ${listed(carriers)}`)
   if (holders.spares === 1) parts.push('Spare')
   if (holders.spares > 1) parts.push(`${holders.spares} spare`)
-  return parts.length > 0 ? parts.join(' · ') : 'Not with the caravan'
+  return parts.join(' · ')
 }

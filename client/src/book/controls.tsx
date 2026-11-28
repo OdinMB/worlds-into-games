@@ -1,12 +1,12 @@
 // What the player presses, each looking its part (the style kit's "Components"): the pinned
-// chip for anything they can change or read in full, the adorned watch-job action, Set out, and
-// the plain ticket for ordinary moves. A control that waits on the server is aria-disabled and
-// opens nothing.
+// chip for anything they can change or read in full (and the Exchange pick as its bare icon), the
+// adorned watch-job action, Set out, and the plain ticket for ordinary moves. A control that waits
+// on the server is aria-disabled and opens nothing.
 
-import type { MouseEvent, ReactNode } from 'react'
+import type { CSSProperties, MouseEvent, ReactNode } from 'react'
 
 import { uiArt } from '../art'
-import { Cut } from './paper'
+import { Cut, ExchangeArrows } from './paper'
 
 interface PickProps {
   /** The change cue shown on hover and focus: Choose who, Change stance, Exchange, ... */
@@ -21,6 +21,43 @@ interface PickProps {
   /** Opens the chip's picker on its own button; null draws a plain placard that opens nothing. */
   onOpen: ((anchor: HTMLElement) => void) | null
   busy?: boolean
+}
+
+/** A pick's button: named by its cue and what it holds, opening its picker on itself, and
+ * aria-disabled, opening nothing, while the server answers. */
+function PickButton({
+  cue,
+  label,
+  className,
+  style,
+  busy,
+  onOpen,
+  children,
+}: {
+  cue: string
+  label: string
+  className: string
+  style?: CSSProperties
+  busy?: boolean
+  onOpen: (anchor: HTMLElement) => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      className={className}
+      data-cue={cue}
+      aria-label={`${cue}: ${label}`}
+      aria-haspopup="dialog"
+      aria-disabled={busy || undefined}
+      style={style}
+      onClick={(event) => {
+        if (!busy) onOpen(event.currentTarget)
+      }}
+    >
+      {children}
+    </button>
+  )
 }
 
 /** The clickable chip: a pinned paper chip with a terracotta chevron. */
@@ -42,21 +79,29 @@ export function Pick({ cue, label, className = '', rot = 0, before, children, on
     )
   }
   return (
-    <button
-      type="button"
-      className={`pick ${className}`}
-      data-cue={cue}
-      aria-label={`${cue}: ${label}`}
-      aria-haspopup="dialog"
-      aria-disabled={busy || undefined}
-      style={style}
-      onClick={(event) => {
-        if (!busy) onOpen(event.currentTarget)
-      }}
-    >
+    <PickButton cue={cue} label={label} className={`pick ${className}`} style={style} busy={busy} onOpen={onOpen}>
       {before}
       {chip}
-    </button>
+    </PickButton>
+  )
+}
+
+/** The Exchange pick drawn as its icon alone, two curved arrows, beside an item's picture where
+ * the item is written out on a slip; the same picker and the same contract as the chip. */
+export function ExchangeIcon({
+  item,
+  busy,
+  onOpen,
+}: {
+  /** What the member carries, for its name: the item's name, or "nothing". */
+  item: string
+  busy?: boolean
+  onOpen: (anchor: HTMLElement) => void
+}) {
+  return (
+    <PickButton cue="Exchange" label={item} className="pick xicon" busy={busy} onOpen={onOpen}>
+      <ExchangeArrows />
+    </PickButton>
   )
 }
 
@@ -155,7 +200,8 @@ export function WatchAction({
   )
 }
 
-/** The grandest action: a three-layer arch with a star at its head and two tassels. */
+/** The grandest action: the picture of the caravan setting off, the picture the button, over a
+ * small terracotta caption that names it. */
 export function SetOut({
   children,
   disabled,
@@ -174,16 +220,10 @@ export function SetOut({
         if (!disabled) onClick()
       }}
     >
-      <span className="so-a">
-        <span className="so-b">
-          <span className="so-c">
-            <i className="so-star" aria-hidden="true" />
-            {children}
-          </span>
-        </span>
+      <img className="so-pic" src={uiArt.setOut} alt="" draggable={false} />
+      <span className="so-cap">
+        <span>{children}</span>
       </span>
-      <i className="tas l" aria-hidden="true" />
-      <i className="tas r" aria-hidden="true" />
     </button>
   )
 }
