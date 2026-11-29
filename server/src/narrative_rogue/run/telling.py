@@ -3,8 +3,10 @@
 Up to `MAX_ATTEMPTS` calls on the same model, each bounded by `ATTEMPT_TIMEOUT_S`:
 
 - a timeout or transport error (`engine.retry.is_retryable_error`) is retried after the next
-  pause in `RETRY_PAUSES_S`, the doubling `retry_with_backoff` uses; that loop is not reused, since
-  a telling also retries a kept episode and publishes between attempts;
+  pause in `RETRY_PAUSES_S`, the doubling `retry_with_backoff` uses, or as long as a transport
+  error's Retry-After asks where that is longer, up to `engine.retry.RETRY_AFTER_CEILING_S`
+  (`pause_before_retry`, ADR-0040); that loop is not reused, since a telling also retries a kept
+  episode and publishes between attempts;
 - an `ArbiterFailure` (a refusal, an unreadable, truncated or rejected reply) is retried at once;
 - any other error (an auth error, a missing key, a bug) never succeeds on retry, so it ends the
   telling at once, logged with its traceback;
@@ -41,7 +43,7 @@ from narrative_rogue.arbiter import (
     parts_of,
     resolve_encounter,
 )
-from narrative_rogue.engine.retry import is_retryable_error
+from narrative_rogue.engine.retry import is_retryable_error, pause_before_retry
 from narrative_rogue.run.state import Spend
 
 __all__ = [
@@ -60,7 +62,8 @@ __all__ = [
 MAX_ATTEMPTS = 3
 # Seconds one attempt may take; Luna low's slowest whole episode in the bake-off took about 20 s.
 ATTEMPT_TIMEOUT_S = 120.0
-# Seconds before the attempt after a timeout or transport error: after the first, after the second.
+# Seconds before the attempt after a timeout or transport error: after the first, after the second;
+# longer where a transport error's Retry-After asks for longer (`pause_before_retry`).
 RETRY_PAUSES_S: tuple[float, ...] = (1.0, 2.0)
 
 
@@ -120,7 +123,8 @@ async def tell(
     that showed parts.
 
     `model_for` gives each attempt's model, or is None for the live arbiter; `pauses` and
-    `timeout_s` default to the game's own, and a simulator may pass none."""
+    `timeout_s` default to the game's own, and a simulator may pass no pauses (a transport
+    error's Retry-After still sets one)."""
     spend = Spend()
     failure: UntoldKind = "error"
     for attempt in range(1, MAX_ATTEMPTS + 1):
@@ -145,7 +149,7 @@ async def tell(
                 )
                 _discard(live, publish)
                 return Untold(attempts=attempt, spend=spend, failure="error")
-            failure, pause = "transport", _pause(pauses, attempt)
+            failure, pause = "transport", pause_before_retry(error, _pause(pauses, attempt))
         else:
             spend = spend.plus(Spend.of_call(resolution.usage))
             if not _moved_by_inventions(resolution):
@@ -162,6 +166,12 @@ async def tell(
             failure,
         )
         if pause and attempt < MAX_ATTEMPTS:
+            logger.info(
+                "Telling {} waits {:.1f} s before attempt {}",
+                encounter.challenge.id,
+                pause,
+                attempt + 1,
+            )
             await asyncio.sleep(pause)
     return Untold(attempts=MAX_ATTEMPTS, spend=spend, failure=failure)
 

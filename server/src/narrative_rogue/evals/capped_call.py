@@ -1,6 +1,7 @@
 """One model call made within a run's budget cap and its limits: every attempt reserves its worst
 case with the `SpendGuard` before it is made, a transport error or a timeout is retried with
-backoff, and each attempt's reservation settles to what it reported it cost.
+backoff, or after as long as the provider's Retry-After asks where that is longer (`engine.retry`),
+and each attempt's reservation settles to what it reported it cost.
 
 Shared by the arbiter's calls (`evals.runner`) and the grader's (`evals.grader`), so the cap and
 the limits (`CallLimits`) are held one way. The call returns its outcome, a model's own failure

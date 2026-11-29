@@ -1,6 +1,10 @@
-"""Application-level retry with exponential backoff."""
+"""Application-level retry with exponential backoff, and the longer pause a provider's
+Retry-After asks for (`pause_before_retry`)."""
 
 import asyncio
+import email.utils
+import math
+import time
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -21,6 +25,11 @@ _TRANSIENT_CLASSES = frozenset(
 
 # HTTP statuses below 500 worth another try: a request timeout, a conflict, a rate limit.
 _RETRYABLE_STATUSES = frozenset({408, 409, 429})
+
+# The longest a provider's Retry-After may stretch one pause before a retry, in seconds. A telling
+# pauses at most twice between its three attempts, so this adds at most a minute to its worst
+# case; the OpenAI SDK, while its own retries were on, honoured up to two minutes (ADR-0040).
+RETRY_AFTER_CEILING_S = 30.0
 
 
 def is_retryable_error(error: Exception) -> bool:
@@ -54,6 +63,43 @@ def is_retryable_error(error: Exception) -> bool:
     return any(pattern in error_str for pattern in retryable)
 
 
+def pause_before_retry(
+    error: BaseException, fixed_s: float, *, ceiling_s: float = RETRY_AFTER_CEILING_S
+) -> float:
+    """The pause before retrying after `error`: `fixed_s`, or as long as the provider's
+    Retry-After asks where that is longer, never stretched past `ceiling_s` (ADR-0040).
+    An error without a readable Retry-After keeps `fixed_s`."""
+    asked = _retry_after_s(error)
+    # Only a positive, finite wait counts, as in the SDK's `_calculate_retry_timeout`.
+    if asked is None or not math.isfinite(asked) or asked <= 0:
+        return fixed_s
+    return max(fixed_s, min(asked, ceiling_s))
+
+
+def _retry_after_s(error: BaseException) -> float | None:
+    """The seconds the Retry-After on `error`'s response asks for, or None without one, read as
+    the OpenAI SDK's `_parse_retry_after_header` reads it: `retry-after-ms`, then `retry-after`
+    as a number (the first that reads as one decides), then `retry-after` as an HTTP date."""
+    headers = getattr(getattr(error, "response", None), "headers", None)
+    if headers is None:
+        return None
+    for header, divisor in (("retry-after-ms", 1000), ("retry-after", 1)):
+        value = headers.get(header)
+        if value is None:
+            continue
+        try:
+            return float(value) / divisor
+        except ValueError:
+            continue
+    try:
+        date = email.utils.parsedate_tz(headers.get("retry-after"))
+        if date is None:
+            return None
+        return float(email.utils.mktime_tz(date) - time.time())
+    except (TypeError, ValueError, OverflowError, OSError):
+        return None
+
+
 async def retry_with_backoff(
     func: Callable[..., Awaitable[Any]],
     *,
@@ -68,7 +114,8 @@ async def retry_with_backoff(
     Args:
         func: Zero-arg async callable to execute (use functools.partial or a lambda).
         max_retries: Maximum number of attempts (including the first).
-        base_delay: Base delay in seconds (doubles each retry).
+        base_delay: Base delay in seconds (doubles each retry); an error whose Retry-After asks
+            for longer waits that long, up to `RETRY_AFTER_CEILING_S`.
         timeout: Optional per-attempt timeout in seconds.
         operation_name: Label for log messages.
 
@@ -109,7 +156,7 @@ async def retry_with_backoff(
             retryable = is_retryable_error(e)
 
             if retryable and attempt < max_retries - 1:
-                delay = base_delay * (2 ** attempt)
+                delay = pause_before_retry(e, base_delay * (2 ** attempt))
                 logger.warning(
                     "{} error (attempt {}), retrying in {:.1f}s: {}",
                     operation_name, attempt + 1, delay, e,

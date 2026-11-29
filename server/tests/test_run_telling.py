@@ -9,6 +9,8 @@ import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+import httpx
+import openai
 import pytest
 
 from narrative_rogue.api.stand_ins import rehearsal
@@ -55,6 +57,12 @@ class Shown:
 
 async def _a_resolution() -> Resolution:
     return await resolve_encounter(DUNE, chat_model=rehearsed(DUNE, 0))
+
+
+def rate_limit_error_with_retry_after_ms(milliseconds: str) -> openai.RateLimitError:
+    request = httpx.Request("POST", "https://api.openai.com/v1/responses")
+    response = httpx.Response(429, headers={"retry-after-ms": milliseconds}, request=request)
+    return openai.RateLimitError("Error code: 429", response=response, body=None)
 
 
 def invented(moved: bool) -> Correction:
@@ -151,6 +159,14 @@ async def test_a_transport_error_is_retried_after_its_pause(script):
     assert outcome.attempts == 2
     assert scripted.called_at[1] - scripted.called_at[0] >= 0.05
     assert outcome.spend.calls == 2 and outcome.spend.unreported == 1
+
+
+async def test_a_transport_error_waits_as_long_as_its_retry_after_asks(script):
+    scripted = script([rate_limit_error_with_retry_after_ms("80"), await _a_resolution()])
+    outcome = await tell(DUNE, model_for=rehearsed, publish=Shown(), pauses=(0.01, 0.01))
+    assert isinstance(outcome, Told)
+    assert outcome.attempts == 2
+    assert scripted.called_at[1] - scripted.called_at[0] >= 0.08
 
 
 @pytest.mark.parametrize(
