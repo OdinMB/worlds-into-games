@@ -1,7 +1,7 @@
 ---
 plan-id: book-polish-and-two-gift-crew
 title: Book polish batch (crew pick, loadout, Crew, Items, Rites, step page, Settings, Rest) and a two-gift crew that brings its own items
-status: approved
+status: implemented
 created: 2026-11-29
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue
@@ -15,6 +15,8 @@ complexity: complex
 ---
 
 # Book polish batch and a two-gift crew that brings its own items
+
+Archived on 2026-11-29.
 
 Confirmed by Odin Mühlenbein on 2026-11-29: every decision this plan states, with two changes he
 made in session, which override the text below wherever it says otherwise:
