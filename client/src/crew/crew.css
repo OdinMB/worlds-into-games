@@ -76,6 +76,11 @@
 .cr-part{ position:relative; z-index:7; }
 .v-crew.r .marks-whole{ gap:calc(var(--bh) * .9); margin-top:calc(var(--bh) * .3); }
 .v-crew.r .carries, .v-crew.r .remem{ margin-top:calc(var(--bh) * 1.5); }
+/* plain words do not read on the outer curtain swag: what they remember keeps as clear of it as the
+   Resting place's words do (6.2bu from the page's edge); the marks, the item and their chips are
+   paper and may lie over it. On a book between the compact one and 1100px the line ran onto the
+   swag, by about 15px at 870 */
+.v-crew.r .remem{ margin-right:calc(var(--bu) * 3.2); }
 .v-crew.r .carries > .lab{ margin-bottom:calc(var(--bh) * .3); }
 .marks-whole > .mark{ align-self:flex-start; margin-top:calc(var(--bh) * .4); }
 .gift-slip{ width:95%; }

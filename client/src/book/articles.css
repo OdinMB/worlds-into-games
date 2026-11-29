@@ -39,12 +39,15 @@
   .v-items .art-slip > .pp{ padding-top:calc(var(--bh) * .35); padding-bottom:calc(var(--bh) * .35); }
   .v-items .article{ padding-bottom:calc(var(--bh) * .3); }
 }
-/* the list's scale: 1 for a page of three entries or fewer, falling to 0 at eight, the most a page
-   holds (sixteen items); the picture, the name and the words grow with it */
+/* the list's scale: 1 for a page of three entries or fewer (one column), and in two columns by the
+   entries the longer column holds, as its height is what has to fit: .6 for two, .2 for three, 0
+   for four, the most a page holds (sixteen items); the picture, the name and the words grow with
+   it. client: scaled by the entries alone (falling to 0 at eight), five and six on a page ran
+   their longer column of three past the page's foot above 1160px, five by up to 140px */
 .articles{ position:relative; z-index:7; flex:1 1 auto; min-height:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr));
   align-content:space-evenly; gap:calc(var(--bh) * .8) calc(var(--bu) * 1.8); margin-top:calc(var(--bh) * .6);
-  --s:clamp(0, (8 - var(--n, 8)) / 5, 1); }
-.articles.few{ grid-template-columns:minmax(0, 1fr); }
+  --rows:min(round(up, var(--n, 8) / 2, 1), 4); --s:clamp(0, (4 - var(--rows)) * (5 - var(--rows)) / 10, 1); }
+.articles.few{ grid-template-columns:minmax(0, 1fr); --s:1; }
 @container book (width > 860px){ .v-items .articles{ margin-top:calc(var(--bh) * 2.2); } }
 .article{ position:relative; min-width:0; }
 .art-whole{ font-size:clamp(13px, calc(var(--bu) * 1.1), 16px); line-height:1.2; }
@@ -86,6 +89,13 @@
 .carriers .spare{ position:relative; display:block; width:calc(var(--bust) * .72); height:var(--bust); }
 .carriers .spare .hole{ left:0; right:0; bottom:0; height:100%; filter:none; }
 .art-att{ position:absolute; z-index:9; top:calc(var(--bh) * -1.4); right:calc(var(--bu) * -.4); pointer-events:none; }
+/* client: the name keeps clear of that mark, which reaches into the slip past its padding: room for
+   one bust, and .72 of one more for each bust or niche after it (two carriers' busts covered the
+   end of Copper Camel Bell's first line) */
+.article:has(> .art-att) .art-nm{ padding-right:calc(var(--bu) * (1.3 + .3 * var(--s, 0)) + var(--more, 0) * var(--bu) * (1.9 + .6 * var(--s, 0))); }
+.article:has(> .art-att .carriers > :nth-child(2)){ --more:1; }
+.article:has(> .art-att .carriers > :nth-child(3)){ --more:2; }
+.article:has(> .art-att .carriers > :nth-child(4)){ --more:3; }
 .art-chip .carriers{ --bust:22px; margin-left:.1em; }
 @container book (max-width: 860px){
   /* client: Items and Rites & Customs as chips in two columns */

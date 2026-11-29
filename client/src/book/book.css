@@ -772,8 +772,9 @@ a.plain{ text-decoration:none; }
   .card-flags{ top:5px; left:4px; }
   .card-flags .flag-ic{ width:15px; height:15px; }
   .prep-row{ gap:5px .6em; margin-top:calc(var(--bh) * 1.4); }
-  /* TEMPORARY comparison (2026-11-29): the row arrangement over a compact card's shorter chip */
-  .card-gifts[data-arrange="row"]{ bottom:2.3em; }
+  /* TEMPORARY comparison (2026-11-29): the row arrangement over a compact card's shorter chip,
+     clear of the name's capitals (at 2.3em the badges touched them) */
+  .card-gifts[data-arrange="row"]{ bottom:2.55em; }
   .foot .setout{ margin-bottom:2px; }
   /* the History's road: shorter; the long hints open on hover or focus */
   .v-history{ --bandh:80px; }
@@ -845,6 +846,16 @@ a.plain{ text-decoration:none; }
 .pick-slots > .card:nth-child(4){ grid-column:2 / span 2; }
 .pick-slots .who .chip > .pp{ padding-right:.95em; }
 .pick-slots .card.empty .fig-box{ min-height:calc(var(--figh) + 2.6em); }
+/* client: above the compact book the two rows share what the page leaves them and the figures give
+   way, as on the Challenge's cards: at their fixed height five picked ran past both the label and
+   Set out, by 18px each on a book about 870px wide (the 13px type does not shrink with the book) */
+@container book (width > 860px){
+  .pick-slots{ grid-template-rows:repeat(2, minmax(0, 1fr)); }
+  .pick-slots > .card{ min-height:0; }
+  .pick-slots .card-who{ flex:1 1 auto; }
+  .pick-slots .who{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+  .pick-slots .who .fig-box{ height:auto; flex:1 1 var(--figh); min-height:calc(var(--bh) * 7); }
+}
 /* the item a member brings, under their tag: its cut-out beside its name in italic */
 .slot-item{ position:relative; z-index:3; display:flex; align-items:center; justify-content:center; gap:.3em; margin:calc(var(--bh) * .6) 0 0;
   font-style:italic; font-size:clamp(13px, calc(var(--bu) * 1.15), 17px); line-height:1.08; text-align:left; }
