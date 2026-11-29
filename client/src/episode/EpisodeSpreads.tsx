@@ -4,19 +4,22 @@
 // A step: its title and its beats on the left, picture beside placard, alternating sides, each
 // actor captioned; on the right the challenge on its stage at the top of the page, the step's
 // consequence by paper under it (or, for a step that ended with none, a quiet slip saying so), and
-// Read on once the step has ended. After the threshold: on the left the epilogue, then *The
-// crossing*, every Gained and Lost of its steps, what was given up and who stayed behind
-// (episode/TheCrossing.tsx); on the right the told picture, smaller, at the top, the chip that
-// opens the debrief (each forward member's line) in a reading popover, and the told foot; an
-// untold threshold shows its one line and Set out again. What the threshold kept hidden (its
-// rolled parts, its hook, what decided it) stays hidden after the crossing too. Each page takes
-// the episode as data, not the run's threshold ahead, with where its spreads lead, so a past
-// episode is read the same way.
+// Read on once the step has ended. After the threshold: on the left the epilogue, set smaller the
+// longer it runs, then *The crossing*, every Gained and Lost of its steps, what was given up and
+// who stayed behind (episode/TheCrossing.tsx); on the right the told picture at the top, giving
+// way to what the crew said, each forward member's line written out under it
+// (episode/WhatTheCrewSaid.tsx), and the told foot, its ticket larger than a plain one; an untold
+// threshold shows its one line and Set out again. What the threshold kept hidden (its rolled
+// parts, its hook, what decided it) stays hidden after the crossing too. Each page takes the
+// episode as data, not the run's threshold ahead, with where its spreads lead, so a past episode
+// is read the same way. Its own styles, so far the told page's: episode/episode.css.
 
-import type { BeatEvent, Challenge, Consequence, Aftermath, HistoryEntry, SetOutRequest } from '../api/types'
+import './episode.css'
+
+import type { BeatEvent, Challenge, Consequence, HistoryEntry, SetOutRequest } from '../api/types'
 import { beatPictures, challengeArt, crewArt, itemArt, pictureArt } from '../art'
 import { Page } from '../book/Book'
-import { ReadingChip, Ticket } from '../book/controls'
+import { Ticket } from '../book/controls'
 import { ordinal, speaksOf, type Names } from '../book/names'
 import { Cartouche, Cut, ConsequenceCard, FigBox, Placard, QuietCard, Stage } from '../book/paper'
 import type { EpisodeRoute } from '../book/route'
@@ -25,6 +28,7 @@ import { crossingOf } from './crossing'
 import { readOn } from './reading'
 import { beginsAgain, type Playback } from './playback'
 import { TheCrossing } from './TheCrossing'
+import { WhatTheCrewSaid } from './WhatTheCrewSaid'
 
 /** Where an episode's spreads lead: the hash of each of its spreads, and what the told page's
  * foot does: go on with the run (The road goes on, or Set out again after an untold threshold),
@@ -218,11 +222,16 @@ function WaitRight({ episode, named }: EpisodePage) {
   )
 }
 
-/** The told page's foot, and a step's once the telling is untold. */
+/** The told page's foot, and a step's once the telling is untold: going on with the run is the
+ * story's next page, so its ticket is larger than a plain one. */
 function ToldFoot({ links, told }: { links: EpisodeLinks; told: boolean }) {
   const { foot } = links
   if (foot.kind === 'back') return <Ticket href={foot.href}>Back to History</Ticket>
-  return <Ticket onClick={foot.goOn}>{told ? 'The road goes on' : 'Set out again'}</Ticket>
+  return (
+    <Ticket className="go-on" onClick={foot.goOn}>
+      {told ? 'The road goes on' : 'Set out again'}
+    </Ticket>
+  )
 }
 
 export function StepLeft({ episode, named, n }: EpisodePage & { n: number }) {
@@ -282,27 +291,6 @@ export function StepRight({ episode, named, n }: EpisodePage & { n: number }) {
   )
 }
 
-const SAID = 'What the crew said'
-
-/** The debrief, read in its popover: each forward member's line in their own voice. */
-function Said({ debrief, named }: { debrief: Aftermath['debrief']; named: Names }) {
-  return (
-    <>
-      <div className="pk-h">
-        <span className="lab">{SAID}</span>
-      </div>
-      <ul className="said">
-        {debrief.map((line) => (
-          <li key={line.member}>
-            <p className="who">{named.crew(line.member)}</p>
-            <p>“{line.line}”</p>
-          </li>
-        ))}
-      </ul>
-    </>
-  )
-}
-
 export function ToldLeft({ episode, named }: EpisodePage) {
   const { challenge, playback } = episode
   const told = playback.told
@@ -320,7 +308,10 @@ export function ToldLeft({ episode, named }: EpisodePage) {
       ) : (
         <>
           <Placard className="epi">
-            <p className="read dc">{told.epilogue}</p>
+            {/* its length sets its type (book.css): the longer, the smaller */}
+            <p className="read dc" style={{ '--chars': told.epilogue.length }}>
+              {told.epilogue}
+            </p>
           </Placard>
           <TheCrossing
             crossing={crossingOf(playback.steps, episode.crossing)}
@@ -349,14 +340,7 @@ export function ToldRight({ episode, named }: EpisodePage) {
       foot={<ToldFoot links={links} told={told !== null} />}
     >
       <div className="h-pic">{picture && <Cut src={picture} />}</div>
-      {told !== null && told.debrief.length > 0 && (
-        <ReadingChip
-          title={SAID}
-          line={told.debrief.map((line) => named.crew(line.member)).join(' · ')}
-          rot={0.6}
-          onOpen={(anchor) => toggle(anchor, { label: SAID, body: <Said debrief={told.debrief} named={named} /> })}
-        />
-      )}
+      {told !== null && <WhatTheCrewSaid debrief={told.debrief} named={named} toggle={toggle} />}
       {picker}
     </Page>
   )

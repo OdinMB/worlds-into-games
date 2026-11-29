@@ -104,11 +104,10 @@ export function FigBox({
   )
 }
 
-/** A slot nobody fills: a recessed cut-paper niche, with no words; `className` is its box (a
- * card's figure box, or a spare's place in an item's mark). */
-export function EmptyNiche({ className = 'fig-box' }: { className?: string }) {
+/** A slot nobody fills: a recessed cut-paper niche in a card's figure box, with no words. */
+export function EmptyNiche() {
   return (
-    <span className={className}>
+    <span className="fig-box">
       <span className="hole">
         <i />
         <i />

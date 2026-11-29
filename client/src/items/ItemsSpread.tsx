@@ -1,10 +1,11 @@
 // The Items spread: what the caravan can use, the items a walking member carries or that lie
 // spare, in the catalogue's order, half on each page, each with its picture and its description
 // (book/Article.tsx), whole on a paper slip on a wide book, a chip that reads it on a narrower
-// one, and who in this run holds it as a mark of pictures (items/Carriers.tsx): its carriers'
-// busts and an empty niche per spare, pinned over the slip's corner and beside the chip's name.
-// With nothing at all, the left page says so. It changes nothing; items change hands on the
-// Challenge and Crew spreads.
+// one, and who in this run carries it as a mark of pictures (items/Carriers.tsx): its carriers'
+// busts, pinned over the slip's corner, each naming them on hover and focus and opening their
+// reading on press, and beside the chip's name; a spare copy draws nothing, and a screen reader
+// and the chip's reading get carriers and spares in words. With nothing at all, the left page
+// says so. It changes nothing; items change hands on the Challenge and Crew spreads.
 
 import type { Piece, RunView } from '../api/types'
 import { artOf, itemArt } from '../art'
@@ -13,6 +14,7 @@ import { Page, type Side } from '../book/Book'
 import { names } from '../book/names'
 import { Cartouche } from '../book/paper'
 import type { PageArgs } from '../book/spread'
+import type { OpenReading } from '../book/usePicker'
 import { Carriers } from './Carriers'
 import { holdersOf, holdingLine, type Holders } from './holding'
 
@@ -39,7 +41,13 @@ function ItemsPage({ data, side }: PageArgs & { side: Side }) {
     picture: artOf(itemArt, item.id),
     name: item.name,
     words: item.description,
-    attached: { mark: <Carriers holders={holders} />, words: holdingLine(holders, named) },
+    attached: {
+      words: holdingLine(holders, named),
+      mark:
+        holders.carriers.length === 0
+          ? null
+          : (open: OpenReading | null) => <Carriers holders={holders} item={item.name} named={named} open={open} />,
+    },
   }))
   return (
     <Page side={side} view="items" problems={side === 'r' ? data.problems : undefined}>

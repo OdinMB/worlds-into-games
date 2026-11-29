@@ -1,7 +1,9 @@
-// Small run views for the client's unit tests: synthetic, never a real player's run.
+// Small run views and catalogue entries for the client's unit tests: synthetic, never a real
+// player's run.
 
 import type {
   Ahead,
+  CrewMember,
   HistoryEntry,
   Member,
   Rest,
@@ -14,6 +16,11 @@ import type {
   ThresholdView,
 } from '../api/types'
 import { initialPlayback, playback, type Playback } from '../episode/playback'
+
+/** A crew member as the catalogue lists them, with a name and nothing else of note. */
+export function crewEntry(id: string, name: string): CrewMember {
+  return { id, name, old_trade: '', history: '', picture: '', traits: [], starting_item: 'palm-rope' }
+}
 
 export function member(
   id: string,

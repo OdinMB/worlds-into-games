@@ -11,6 +11,8 @@ import { Reading } from './Reading'
 
 export interface PickerSpec {
   title: string
+  /** A line under the title on what the chip holds (Picker). */
+  about?: ReactNode
   options: PickerOption[]
   onChoose: (index: number) => void
 }
@@ -30,6 +32,9 @@ interface Open {
 
 /** Opens the popover on `anchor`, or closes it when it is already open there. */
 export type Toggle = (anchor: HTMLElement, spec: PickerSpec | ReadingSpec) => void
+
+/** A `Toggle` that only opens readings. */
+export type OpenReading = (anchor: HTMLElement, spec: ReadingSpec) => void
 
 export function usePicker(): {
   toggle: Toggle
@@ -77,6 +82,7 @@ export function usePicker(): {
         key={shown.id}
         anchor={shown.anchor}
         title={spec.title}
+        about={spec.about}
         options={spec.options}
         onChoose={(index) => choose(spec, index)}
         onClose={close}

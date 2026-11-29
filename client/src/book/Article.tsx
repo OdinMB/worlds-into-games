@@ -5,9 +5,12 @@
 // shows one (ADR-0026, book.css's `whole-only` and `compact-only`); the hidden one is out of the
 // accessibility tree. An entry chosen for the coming threshold is marked on both: its slip backed
 // in terracotta, its chip carrying the picker's terracotta diamond. A mark attached to an entry
-// (an item's carriers) is pinned over its slip's top right corner and drawn beside its chip's
-// name. The entries are larger the fewer a page holds. The whole form alone, without a slip, also
-// draws the Challenge spread's chosen rite and custom. Its styles: book/articles.css.
+// (an item's carriers) is pinned over its slip's top right corner, where its pictures may be picks
+// that open readings on the page's picker, and drawn beside its chip's name as pictures only;
+// the words it stands for are on the slip for a screen reader, in the chip's name, and in the
+// chip's reading. The entries are larger the fewer a page holds. The whole form, on slips of its
+// caller's, also draws the Challenge spread's chosen rite and custom. Its styles:
+// book/articles.css.
 
 import './articles.css'
 
@@ -15,7 +18,7 @@ import type { ReactNode } from 'react'
 
 import { Pick } from './controls'
 import { Pic, Placard } from './paper'
-import { usePicker, type ReadingSpec } from './usePicker'
+import { usePicker, type OpenReading } from './usePicker'
 
 export interface Entry {
   id: string
@@ -27,9 +30,10 @@ export interface Entry {
   words: string
   /** Chosen for the coming threshold. */
   chosen?: boolean
-  /** A mark drawn with the entry (who holds an item), hidden from a screen reader, and the words
-   * that say the same to one. */
-  attached?: { mark: ReactNode; words: string }
+  /** Who holds an item: the words a screen reader is given, and the mark drawn with the entry, or
+   * null for none. The mark is drawn over the slip with the page's picker, its pictures may be
+   * picks, and inside the chip with null, pictures only. */
+  attached?: { words: string; mark: ((open: OpenReading | null) => ReactNode) | null }
 }
 
 /** An entry written out: its cut-out beside its name, the meta line, its words. */
@@ -47,7 +51,7 @@ export function ArticleWhole({ entry, className = '' }: { entry: Entry; classNam
 interface ArticleProps {
   entry: Entry
   /** The page's picker, which opens the reading where the chip shows. */
-  toggle: (anchor: HTMLElement, spec: ReadingSpec) => void
+  toggle: OpenReading
   rot: number
 }
 
@@ -55,30 +59,35 @@ interface ArticleProps {
 function Article({ entry, toggle, rot }: ArticleProps) {
   const chosen = entry.chosen ?? false
   const { attached } = entry
+  const mark = attached?.mark ?? null
   return (
     <article className="article">
       <Placard className="art-slip whole-only" rot={rot} backed={chosen} back="var(--terra)">
         <ArticleWhole entry={entry} />
         {attached && <span className="vh">{attached.words}</span>}
       </Placard>
-      {attached && (
-        <span className="art-att whole-only" aria-hidden="true">
-          {attached.mark}
-        </span>
-      )}
+      {mark && <span className="art-att whole-only">{mark(toggle)}</span>}
       <Pick
         cue="Read"
         label={`${entry.name}${chosen ? ', chosen' : ''}${attached ? `, ${attached.words}` : ''}`}
         className="art-chip compact-only"
         rot={rot}
         onOpen={(anchor) =>
-          toggle(anchor, { label: entry.name, body: <ArticleWhole entry={entry} className="art-read" /> })
+          toggle(anchor, {
+            label: entry.name,
+            body: (
+              <>
+                <ArticleWhole entry={entry} className="art-read" />
+                {attached && <p className="art-held">{attached.words}</p>}
+              </>
+            ),
+          })
         }
       >
         <Pic src={entry.picture} className="art-cpic" />
         <span className="tn">{entry.name}</span>
         {chosen && <i className="omark" aria-hidden="true" />}
-        {attached && <span aria-hidden="true">{attached.mark}</span>}
+        {mark && <span aria-hidden="true">{mark(null)}</span>}
       </Pick>
     </article>
   )

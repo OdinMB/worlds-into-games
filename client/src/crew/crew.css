@@ -10,8 +10,9 @@
 /* ========================= the left page ========================= */
 /* The prototype's Camp spread, its crew under the camp: the camp under the moon, and the walking
    crew lined up on a floor of their own below it, each a link to their details on the right page;
-   the one shown stands lifted on a terracotta tag, on the pool of light the kit gives those who
-   step forward (as the crew pick's .signon draws it), which the others lack. */
+   the one shown stands lifted and a little larger on a terracotta tag, in a warm glow on the pool
+   of light the kit gives those who step forward (as the crew pick's .signon draws it), while the
+   others' figures stand back, faded, until hovered or focused. */
 .lineup{ position:relative; z-index:6; flex:none; height:calc(var(--bh) * 31); container-type:size; margin-top:calc(var(--bh) * -2); }
 .lineup .floor{ left:-3%; right:-3%; bottom:0; height:max(12cqh, 10px); }
 .crewline{ position:absolute; inset:0 0 4cqh; display:flex; justify-content:space-evenly; align-items:flex-end; }
@@ -29,10 +30,16 @@
 .campfig .tag .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1.05 'IM Fell English SC', Georgia, serif; }
 .campfig .tag .st{ display:block; font-style:italic; font-size:13px; line-height:1.12; color:var(--mid); }
 .campfig .fig-box .pool{ opacity:0; transition:opacity .2s ease; }
-.campfig[aria-current="true"]{ translate:0 calc(-1 * max(var(--bh) * 1.4, 8px)); }
+.campfig .fig-box{ transform-origin:50% 100%; transition:scale .2s ease, opacity .2s ease, filter .2s ease; }
+.campfig[aria-current="true"]{ z-index:4; translate:0 calc(-1 * max(var(--bh) * 2.2, 10px)); }
+.campfig[aria-current="true"] .fig-box{ scale:1.14; }
 .campfig[aria-current="true"] .fig-box .pool{ opacity:1; }
+/* the warm glow of the lit lanterns, behind the one shown */
+.campfig[aria-current="true"] .cf-fig::before{ content:''; position:absolute; z-index:-1; left:50%; bottom:2%; width:150%; aspect-ratio:1; translate:-50% 0; border-radius:50%;
+  background:radial-gradient(circle, rgba(244,214,150,.85) 0, rgba(226,181,122,.45) 38%, rgba(226,181,122,0) 70%); pointer-events:none; }
 .campfig[aria-current="true"] .tag > span{ background-color:var(--terra); color:var(--sky); }
 .campfig[aria-current="true"] .tag .st{ color:var(--pale); }
+.crewline:has(> [aria-current="true"]) > .campfig:not([aria-current="true"], :hover, :focus-visible) .fig-box{ opacity:.6; filter:saturate(.6); }
 
 /* ========================= the right page ========================= */
 /* client: its right page, the member chosen on the left: a small header (name, old trade,
@@ -129,5 +136,5 @@
 }
 
 @media (prefers-reduced-motion: reduce){
-  .campfig, .campfig .fig-box .pool{ transition:none; }
+  .campfig, .campfig .fig-box, .campfig .fig-box .pool{ transition:none; }
 }

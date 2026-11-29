@@ -1,19 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Catalogue, CrewMember, HistoryEntry, Piece, RestLine, RevealedClue, RevealedPart } from '../api/types'
+import type { Catalogue, HistoryEntry, Piece, RestLine, RevealedClue, RevealedPart } from '../api/types'
 import { names } from '../book/names'
-import { entry, restLine, visited } from '../testing/fixtures'
+import { crewEntry, entry, restLine, visited } from '../testing/fixtures'
 import { isBusy, leftOut } from './busy'
-
-const crewEntry = (id: string, name: string): CrewMember => ({
-  id,
-  name,
-  old_trade: '',
-  history: '',
-  picture: '',
-  traits: [],
-  starting_item: 'palm-rope',
-})
 const piece = (id: string, name: string): Piece => ({ id, name, description: '', picture: null })
 
 /** Names as long as the shipped content's. */

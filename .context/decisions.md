@@ -45,3 +45,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0036 · A crossed threshold's rolled parts, hook and deciding lines stay on the server; the told page sums up the crossing](decisions/0036-no-reveal-after-a-crossing.md)
 - [ADR-0037 · Each crew member brings one fixed starting item, named in content, and a run starts with no spares](decisions/0037-each-member-brings-a-fixed-starting-item.md)
 - [ADR-0038 · A resting place's price is paid with any spare or carried item the player picks](decisions/0038-player-picks-what-pays-at-a-resting-place.md)
+- [ADR-0039 · Loadout gift badges and the item show their details in a hover and focus tip; a press reaches the same words](decisions/0039-loadout-tips-on-hover-and-focus.md)

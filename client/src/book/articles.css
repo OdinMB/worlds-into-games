@@ -10,7 +10,7 @@
    item's carriers are a mark pinned over its slip's top right corner, and beside the chip's name.
    The entries are larger the fewer a page holds (`--n`, set on the list), one column while a page
    holds three or fewer. The Challenge spread's chosen rite and custom use the same whole form,
-   without the slip. */
+   on slips of that spread's own (challenge/challenge.css). */
 .v-rites.r .ttl{ --rot:.8deg; --brot:-1deg; }
 /* client: where the entries are whole the Items title stays on one line to leave its page to the
    entries. Written out on their slips, the entries' words are on paper, so the slips may lie over
@@ -69,28 +69,39 @@
   font-size:clamp(14px, calc(var(--bu) * 1.5), 22px); }
 .art-chip{ width:max-content; max-width:100%; }
 .art-chip .chip > .pp{ display:flex; align-items:center; gap:.35em; padding-left:.45em; }
+/* client: on a chip that carries a mark, the chip's paper is drawn behind its words, so a
+   carrier's name, shown under their bust on hover, is not cut off by the chip's deckled edge */
+.art-chip:has(.carriers) .chip > .pp{ position:relative; isolation:isolate; clip-path:none; background:none; }
+.art-chip:has(.carriers) .chip > .pp::before{ content:''; position:absolute; inset:0; z-index:-1; clip-path:var(--dk-chip); background-color:var(--pbg, var(--sky)); background-image:var(--fibre), var(--grain); }
 .art-chip .art-cpic{ width:calc(22px + 12px * var(--s, 0)); height:calc(22px + 12px * var(--s, 0)); }
 .art-chip .tn{ min-width:0; font:400 1em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.03em; }
 .reading .art-read{ font-size:inherit; line-height:inherit; }
 .reading .art-read .art-pic{ width:64px; height:64px; }
 .reading .art-nm{ font-size:1.15em; }
-/* client: who holds an item, pinned over its slip's top right corner and beside its chip's name:
-   each walking carrier's bust on a cut sand blob, overlapping when there are several, then one
-   empty niche for each spare copy, so two spares read as two (the words a screen reader gets are
-   beside it, hidden) */
+/* client: who carries an item, pinned over its slip's top right corner and beside its chip's
+   name: each walking carrier's bust on a cut sand blob, overlapping when there are several; a
+   spare copy draws nothing (the words a screen reader gets are on the slip, hidden). Each bust
+   names its carrier in the pick's own cue tag, below it: over the slip a bare-icon pick, which
+   lifts on hover; in the chip, which is the button, the pick's look alone, held still (the chip's
+   reading names the holders in words) */
 .carriers{ display:inline-flex; align-items:flex-end; filter:drop-shadow(var(--sh)); --bust:max(calc(var(--bu) * (2.6 + .8 * var(--s, 0))), 24px); }
-.carrier{ position:relative; display:block; width:var(--bust); height:var(--bust); clip-path:var(--dk-gift-b);
-  background-color:var(--sky); background-image:var(--fibre), var(--grain); }
-.carrier:nth-child(2n){ clip-path:var(--dk-gift-c); }
-.carrier + .carrier, .carrier + .spare, .spare + .spare{ margin-left:calc(var(--bust) * -.28); }
-.carrier .fig-box{ position:absolute; inset:0; overflow:hidden; }
+.carrier{ position:relative; display:block; flex:none; isolation:isolate; width:var(--bust); height:var(--bust); --blob:var(--dk-gift-b); }
+.carrier:nth-child(2n){ --blob:var(--dk-gift-c); }
+.carrier::before{ content:''; position:absolute; z-index:-1; inset:0; clip-path:var(--blob); background-color:var(--sky); background-image:var(--fibre), var(--grain); }
+.carrier + .carrier{ margin-left:calc(var(--bust) * -.28); }
+.carrier .fig-box{ position:absolute; inset:0; overflow:hidden; clip-path:var(--blob); }
 .carrier .fig-box > img{ height:200%; bottom:auto; top:6%; }
 .carrier .fig-box .pool{ display:none; }
-.carriers .spare{ position:relative; display:block; width:calc(var(--bust) * .72); height:var(--bust); }
-.carriers .spare .hole{ left:0; right:0; bottom:0; height:100%; filter:none; }
-.art-att{ position:absolute; z-index:9; top:calc(var(--bh) * -1.4); right:calc(var(--bu) * -.4); pointer-events:none; }
+.pick.carrier{ --rot:0deg; }
+.pick.carrier, .pick.carrier:hover{ filter:none; }
+.pick.carrier::after{ bottom:auto; top:calc(100% + .2em); right:auto; left:50%; translate:-50% 3px; }
+.pick.carrier:hover::after, .pick.carrier:focus-visible::after{ translate:-50% 0; }
+.art-chip .pick.carrier:hover{ translate:none; }
+.art-att{ position:absolute; z-index:9; top:calc(var(--bh) * -1.4); right:calc(var(--bu) * -.4); }
+/* the chip's reading says who holds the item, in the words a screen reader gets */
+.reading .art-held{ margin:.45em 0 0; font-style:italic; color:var(--mid); }
 /* client: the name keeps clear of that mark, which reaches into the slip past its padding: room for
-   one bust, and .72 of one more for each bust or niche after it (two carriers' busts covered the
+   one bust, and .72 of one more for each bust after it (two carriers' busts covered the
    end of Copper Camel Bell's first line) */
 .article:has(> .art-att) .art-nm{ padding-right:calc(var(--bu) * (1.3 + .3 * var(--s, 0)) + var(--more, 0) * var(--bu) * (1.9 + .6 * var(--s, 0))); }
 .article:has(> .art-att .carriers > :nth-child(2)){ --more:1; }

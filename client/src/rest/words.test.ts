@@ -1,19 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Catalogue, CrewMember, Piece } from '../api/types'
+import type { Catalogue, Piece } from '../api/types'
 import { names } from '../book/names'
-import { actionOf, atRest, member, restingPlace, restLine } from '../testing/fixtures'
+import { actionOf, atRest, crewEntry, member, restingPlace, restLine } from '../testing/fixtures'
 import { costLine, costWords, takenWords, WHY_NOT } from './words'
-
-const crewEntry = (id: string, name: string): CrewMember => ({
-  id,
-  name,
-  old_trade: '',
-  history: '',
-  picture: '',
-  traits: [],
-  starting_item: 'clay-lamp',
-})
 const piece = (id: string, name: string): Piece => ({ id, name, description: '', picture: null })
 
 const catalogue: Catalogue = {

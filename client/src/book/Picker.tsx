@@ -1,7 +1,9 @@
 // The picker: a pasted sand placard that opens on the chip or action that asked for it, lists
 // its options (a picture or a diamond each, small icons beside it where an option has them, the
 // chosen one marked, the disabled ones faded and the subdued ones faded less, still choosable),
-// and moves by keyboard as the prototype's does. Its placement and closing are the popover's.
+// and moves by keyboard as the prototype's does. Under its title it may say in a line what the
+// chip holds (a loadout card's item, its description), the words its tip shows on hover, so a tap
+// reaches them too (ADR-0039). Its placement and closing are the popover's.
 
 import type { KeyboardEvent, ReactNode } from 'react'
 
@@ -26,6 +28,8 @@ export interface PickerOption {
 interface PickerProps {
   anchor: HTMLElement
   title: string
+  /** A line under the title on what the chip holds; nothing to choose. */
+  about?: ReactNode
   options: PickerOption[]
   onChoose: (index: number) => void
   /** Closes the picker; `refocus` returns focus to the anchor. */
@@ -44,13 +48,14 @@ function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
   buttons[next]?.focus()
 }
 
-export function Picker({ anchor, title, options, onChoose, onClose }: PickerProps) {
+export function Picker({ anchor, title, about, options, onChoose, onClose }: PickerProps) {
   return (
     <Popover anchor={anchor} label={title} focus={FOCUS} onClose={onClose} onKeyDown={onKeyDown}>
       <div className="pp">
         <div className="pk-h">
           <span className="lab">{title}</span>
         </div>
+        {about && <p className="pk-about">{about}</p>}
         <ul className="pk-list">
           {options.map((option, index) => (
             <li key={option.key}>

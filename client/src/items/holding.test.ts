@@ -1,13 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Catalogue, CrewMember } from '../api/types'
+import type { Catalogue } from '../api/types'
 import { names } from '../book/names'
-import { atRest, member, restingPlace, runView } from '../testing/fixtures'
+import { atRest, crewEntry, member, restingPlace, runView } from '../testing/fixtures'
 import { exchangeOptions, holdersOf, holdingLine, paymentOptions, walking } from './holding'
-
-function crewEntry(id: string, name: string): CrewMember {
-  return { id, name, old_trade: '', history: '', picture: '', traits: [], starting_item: 'palm-rope' }
-}
 
 const catalogue: Catalogue = {
   crew: [crewEntry('selma', 'Selma'), crewEntry('idir', 'Idir'), crewEntry('nour', 'Nour')],

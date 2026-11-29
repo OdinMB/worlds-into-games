@@ -1,11 +1,11 @@
-// Who holds what in a run: the walking crew (a member who stayed behind holds nothing), the
-// walking members who carry an item kind, in crew order, and how many lie spare, with the words
-// a screen reader is given for them; what a walking member may come to hold by an exchange, which is free
-// at any time before the run ends, at a resting place or not (run/exchange.py); and what may pay
-// for a resting place's action, a spare or a walker's carried item (run/rest.py). The server
-// stays the authority.
+// Who holds what in a run: the catalogue's entry for what a member holds, the walking crew (a
+// member who stayed behind holds nothing), the walking members who carry an item kind, in crew
+// order, and how many lie spare, with the words a screen reader is given for them; what a walking
+// member may come to hold by an exchange, which is free at any time before the run ends, at a
+// resting place or not (run/exchange.py); and what may pay for a resting place's action, a spare
+// or a walker's carried item (run/rest.py). The server stays the authority.
 
-import type { Member, RunView } from '../api/types'
+import type { Catalogue, Member, Piece, RunView } from '../api/types'
 import { listed, type Names } from '../book/names'
 
 /** One way a member may exchange: take a spare, swap with the walker who holds the item, or put
@@ -30,6 +30,13 @@ export function paymentOptions(run: RunView): PaymentOption[] {
     member.item === null ? [] : [{ kind: 'carried', item: member.item, carrier: member.member }],
   )
   return [...spares, ...carried]
+}
+
+/** The catalogue's entry for what a member holds, or nothing where they hold nothing: what a
+ * loadout card's item tip and its Exchange picker say of it. */
+export function heldItem(catalogue: Catalogue, member: Member | undefined): Piece | undefined {
+  const holding = member?.item ?? null
+  return holding === null ? undefined : catalogue.items.find((piece) => piece.id === holding)
 }
 
 /** The members still walking, in crew order. */
@@ -75,8 +82,9 @@ export function holdersOf(run: RunView, item: string): Holders {
 }
 
 /** The holders of an item the caravan has, in words: its carriers, its spares, both joined by
- * ` · `. The Items spread draws them as a mark of pictures (items/Carriers.tsx) and gives a screen
- * reader these words; it shows no item the caravan lacks, so neither does this line. */
+ * ` · `. The Items spread draws the carriers as a mark of pictures (items/Carriers.tsx) and the
+ * spares not at all, and gives a screen reader, and the chip's reading, these words; it shows no
+ * item the caravan lacks, so neither does this line. */
 export function holdingLine(holders: Holders, named: Names): string {
   const parts: string[] = []
   const carriers = holders.carriers.map((id) => named.crew(id))

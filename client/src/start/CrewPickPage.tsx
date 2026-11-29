@@ -63,7 +63,6 @@ function FilledSlot({
           </span>
         </button>
         <CardGifts
-          member={member.id}
           name={member.name}
           traits={member.traits}
           onOpen={(anchor, trait) => toggle(anchor, giftReading(trait))}

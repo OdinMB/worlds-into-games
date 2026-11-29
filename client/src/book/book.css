@@ -203,6 +203,19 @@ body{
   background:var(--umber) var(--grain); padding:.32em .65em .38em; clip-path:var(--dk-chip2);
 }
 .pick:hover::after, .pick:focus-visible::after{ opacity:1; translate:0 0; }
+/* client: a pick's tip (book/controls.tsx), the cue tag grown into a card of its details, shown
+   below the pick on hover and keyboard focus on the same umber paper with a placard's deckle: a
+   gift's name, words and cost, an item's name and description; its press reaches the same words
+   (a reading, the Exchange picker's line; ADR-0039). Centred under the pick unless its card says
+   otherwise (the Challenge spread's cards) */
+.tip{ position:absolute; z-index:31; top:calc(100% + .35em); left:50%; --tx:-50%; translate:var(--tx) 3px; display:block; width:max-content; max-width:17em;
+  pointer-events:none; opacity:0; transition:opacity .14s ease, translate .14s ease; text-align:left; white-space:normal;
+  font:italic 400 13px/1.25 'IM Fell English', Georgia, serif; letter-spacing:0; color:var(--sky);
+  background:var(--umber) var(--grain); padding:.55em .9em .65em; clip-path:var(--dk-pb); }
+.pick:hover > .tip, .pick:focus-visible > .tip{ opacity:1; translate:var(--tx) 0; }
+.tip-nm{ display:block; font:400 14px/1.1 'IM Fell English SC', Georgia, serif; font-style:normal; letter-spacing:.04em; color:var(--ochre); }
+.tip-t, .tip-c{ display:block; margin-top:.3em; }
+.tip-c .lab{ font-size:13px; letter-spacing:.06em; color:var(--ochre); font-style:normal; }
 .pick .empty-t{ font-style:italic; color:var(--mid); }
 /* client: while the server answers, a chip opens nothing; while a threshold is told it is a
    plain placard, with no pin, chevron or cue */
@@ -351,24 +364,26 @@ a.plain{ text-decoration:none; }
 .card .who .fig-box{ height:var(--figh); margin:0 0 calc(var(--bh) * .9); }
 .card .who .chip > .pp{ --pbg:var(--pale); }
 .card .nm{ display:block; font:400 clamp(14px, calc(var(--bu) * 1.7), 25px)/1.05 'IM Fell English SC', Georgia, serif; }
-.card .ln{ display:block; font-style:italic; color:var(--mid); font-size:max(13px, .86em); }
-.card .stance .chip > .pp{ font:400 1em/1.1 'IM Fell English SC', Georgia, serif; color:var(--terra); letter-spacing:.04em; }
+/* client: an old trade keeps one line on a card (the picker gives it whole) */
+.card .ln{ display:block; font-style:italic; color:var(--mid); font-size:max(13px, .86em); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card .stance .chip > .pp{ font:400 1em/1.1 'IM Fell English SC', Georgia, serif; color:var(--terra); letter-spacing:.04em; white-space:nowrap; }
 .card .item .chip > .pp{ display:flex; align-items:center; gap:.35em; padding-left:.5em; padding-right:1.4em; }
 .card .item .ipic{ width:max(calc(var(--bu) * 2.6), 22px); height:max(calc(var(--bu) * 2.6), 22px); }
 .card .item .in{ min-width:0; }
 /* client: an item left at camp is drawn faded beside its name */
 .card .item .ipic.left{ opacity:.45; }
 /* client: over a filled card's figure, outside its Choose who button, the icon of a wound (top
-   left, drawn only) and the pictures of the member's gifts (top right), each a
-   bare-icon pick whose cue tag, below it, names the gift and which opens it in a reading; the cue
-   of Choose who is drawn above the card */
-.card{ --gb:max(calc(var(--bu) * 2.2), 28px); }
+   left, drawn only) and, in a row centred along the bottom of the figure just above the name chip
+   (the owner's pick of 2026-11-29), the pictures of the member's gifts, each a bare-icon pick whose
+   tip, below it, gives the gift and its cost and which opens it in a reading; the cue of Choose who
+   is drawn above the card */
+.card{ --gb:max(calc(var(--bu) * 2.8), 34px); }
 .card-flags{ position:absolute; z-index:22; left:calc(var(--bu) * .7); top:calc(var(--bh) * 1.2); flex-direction:column; pointer-events:none; }
 .card-flags .flag-ic{ width:max(calc(var(--bu) * 1.6), 18px); height:max(calc(var(--bu) * 1.6), 18px); }
 /* client: the member's figure and their gifts together (book/controls.tsx CardGifts), on a loadout
    card and a crew pick slot; its type is the chip's, so the gifts can sit clear of the name */
 .card-who{ position:relative; display:flex; flex-direction:column; min-height:0; font-size:clamp(13px, calc(var(--bu) * 1.35), 20px); }
-.card-gifts{ position:absolute; z-index:22; right:calc(var(--bu) * -.25); top:calc(var(--bh) * -.3); display:flex; gap:3px; }
+.card-gifts{ position:absolute; z-index:22; left:50%; bottom:3.4em; translate:-50% 0; display:flex; gap:3px; }
 .card .gift-badge{ width:var(--gb); height:var(--gb); flex:none; --rot:0deg; }
 /* client: each gift's picture lies on a cut sand-paper blob, the three outlines taking turns so
    neighbouring badges differ (the kit forbids rounded corners on paper) */
@@ -376,20 +391,27 @@ a.plain{ text-decoration:none; }
 .gift-badge:nth-child(3n + 2)::before{ clip-path:var(--dk-gift-b); }
 .gift-badge:nth-child(3n)::before{ clip-path:var(--dk-gift-c); }
 .gift-badge .gpic{ width:78%; height:78%; margin:11%; }
-.gift-badge::after{ bottom:auto; top:calc(100% + .2em); right:0; }
-/* TEMPORARY comparison (2026-11-29): the owner sees both ways of arranging a figure's gifts, each
-   figure taking one at random (book/giftArrangement.ts): stacked down from the figure's top right,
-   or in a row centred over the bottom of the figure, just above the name chip. The compact book's
-   block below has its own row rule. Once he picks, book/giftArrangement.ts says what goes. */
-.card-gifts[data-arrange="stack"]{ flex-direction:column; }
-.card-gifts[data-arrange="row"]{ top:auto; right:auto; left:50%; translate:-50% 0; bottom:3.4em; }
-/* end of the TEMPORARY comparison */
+/* the tip names the gift, so it needs no cue tag */
+.gift-badge::after{ display:none; }
+/* client: the figure lifts on hover, and its gifts and the icon of a wound lift with it, whether
+   the pointer is on the figure or on a gift; a figure that opens nothing (while a threshold is
+   told, or the server answers) stays put, and so do they */
+.card-gifts, .card-flags{ transition:translate .16s ease; }
+.card-who:has(> .who:not(.still, [aria-disabled="true"])):has(> .who:hover, > .card-gifts:hover) > .card-gifts{ translate:-50% -2px; }
+.card:has(> .card-who > .who:not(.still, [aria-disabled="true"])):has(> .card-who > .who:hover, > .card-who > .card-gifts:hover) > .card-flags{ translate:0 -2px; }
+.card-who:has(> .card-gifts:hover) > .who:not(.still, [aria-disabled="true"]){ translate:0 -2px; filter:drop-shadow(var(--sh-lift)); }
 /* client: room above the crew row for the Choose who cue tag, on the page and clear of the tabs */
 .v-challenge.r .crew-row{ margin-top:max(12px, calc(var(--bh) * 1.4)); }
 .card.empty .who{ flex:1 1 auto; display:flex; flex-direction:column; }
 .card.empty .fig-box{ flex:1 1 auto; }
 .card.empty .hole{ left:50%; translate:-50% 0; bottom:0; height:92%; aspect-ratio:.62; }
 .card.empty .chip > .pp{ --pbg:#CFB386; }
+/* client: a card's tips are kept from the book's edges by the outer cards: the first card's run
+   right from their pick, the last card's run left; and a shown tip lies over what follows the
+   cards (the rite and custom, Set out) */
+:is(.crew-row > .card:first-child, .pick-slots > .card:nth-child(3n + 1)) .tip{ left:0; --tx:0; }
+:is(.crew-row > .card:last-child, .pick-slots > .card:nth-child(3)) .tip{ left:auto; right:0; --tx:0; }
+:is(.crew-row, .pick-slots):is(:hover, :focus-within){ z-index:9; }
 /* client: one rite and one custom, stacked across the page's width, each label beside its chip */
 .prep-row{ position:relative; z-index:7; display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center;
   gap:calc(var(--bh) * 1) calc(var(--bu) * 1.1); margin-top:calc(var(--bh) * 1.6); }
@@ -398,10 +420,6 @@ a.plain{ text-decoration:none; }
 .prep-row .pick{ justify-self:start; max-width:100%; }
 .prep-row .pick .chip > .pp{ font-style:italic; }
 .prep-row .rite .chip > .pp{ font:400 1em/1.15 'IM Fell English SC', Georgia, serif; font-style:normal; letter-spacing:.03em; }
-/* client: the chosen rite's and custom's words under their chips (on a book wider than 1100px),
-   as the Rites & Customs spread draws an entry */
-.chosen{ position:relative; z-index:7; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:calc(var(--bu) * 1.1); margin-top:calc(var(--bh) * 1.4); }
-.chosen > .art-whole{ min-width:0; }
 /* client: where a filled card and three long ones fill the page, the crew's figures give way (as
    the stage does on the left page): the row shrinks, and the figures with it, down to a floor low
    enough that a card's chips keep clear of each other on a book down to about 960px */
@@ -483,11 +501,13 @@ a.plain{ text-decoration:none; }
 .v-told .crossing{ --rot:.6deg; width:94%; align-self:flex-end; margin-top:calc(var(--bh) * 1.6); }
 .crossing .pp > .lab{ display:block; margin-bottom:.1em; }
 .crossing .crossing-none{ margin:.3em 0 0; font-style:italic; color:var(--umber); }
-/* client: what the crew said runs longer than the kit's deck, so it is a chip that opens its
-   reading, under the told picture, which keeps a fixed share at the top of the right page */
+/* client: the told picture keeps half the right page at most and gives way to what the crew said
+   under it (episode/episode.css); squeezed to a speck, it goes. A Read chip on the told page (the
+   crossing's on a compact book, what the crew said where too long for one) hangs at the right */
 .v-told .read-pick{ z-index:7; align-self:flex-end; margin-top:calc(var(--bh) * .6); }
 .v-told.l .read-pick{ margin-top:calc(var(--bh) * 1.4); }
-.v-told.r .h-pic{ flex:none; height:calc(var(--bh) * 50); }
+.v-told.r .h-pic{ flex:0 1 calc(var(--bh) * 50); container-type:size; }
+@container (max-height: 30px){ .v-told.r .h-pic .cut{ display:none; } }
 /* client: the wait before the first beat, step 1's spread until it opens. Left: the opening on
    its placard (fixed content, as on the Challenge spread), the rite and customs sent as small
    ribbons under it, and the line that the crew step up. Right: the challenge on its stage with
@@ -508,8 +528,11 @@ a.plain{ text-decoration:none; }
 /* ========================= client: titles and the camp's stage ========================= */
 /* The spreads' own styles live beside their components (ADR-0035): the Crew spread's in
    crew/crew.css, the Resting place's in rest/rest.css, Items' and Rites & Customs' entries in
-   book/articles.css, the Settings spread's in settings/settings.css. Here stay what they share: their titles, and the camp's stage under the moon
-   that the Crew and Resting place spreads both draw (the prototype's Camp spread). */
+   book/articles.css, the Settings spread's in settings/settings.css, and what the Challenge's
+   loadout cards and the told page gained since in challenge/challenge.css and episode/episode.css
+   (their older rules are still above). Here stay what they share: their titles, and the camp's
+   stage under the moon that the Crew and Resting place spreads both draw (the prototype's Camp
+   spread). */
 .v-crew.l .ttl, .v-rest.l .ttl, .v-items .ttl, .v-rites .ttl, .v-settings .ttl{ align-self:center; --rot:-1deg; --brot:1deg; }
 .v-crew.l .ttl .who, .v-rest.l .ttl .who{ margin:.1em 0 0; }
 .campstage{ position:relative; z-index:6; flex:1 1 0; min-height:0; container-type:size; margin-top:calc(var(--bh) * .6); }
@@ -645,6 +668,8 @@ a.plain{ text-decoration:none; }
 .picker > .pp{ clip-path:var(--dk-pk); background-color:var(--sky); background-image:var(--fibre), var(--grain); padding:.75em .7em .8em; max-height:calc(100svh - 16px); overflow:auto; }
 .pk-h{ display:flex; align-items:center; gap:.5em; margin:0 .3em .35em; }
 .pk-h .lab{ color:var(--terra); }
+/* client: a picker's line on what its chip holds (the loadout item's description), under its title */
+.pk-about{ margin:0 .3em .5em; font-style:italic; font-size:.92em; line-height:1.25; color:var(--umber); }
 .pk-list{ list-style:none; margin:0; padding:0; }
 .opt{ appearance:none; border:0; background:none; width:100%; margin:0; font:inherit; color:inherit; text-align:left; cursor:pointer;
   display:flex; align-items:center; gap:.55em; padding:.3em .5em; min-height:30px; }
@@ -683,9 +708,6 @@ a.plain{ text-decoration:none; }
 .reading .mark-read .cost{ margin:.7em 0 0; padding-top:.55em; }
 .reading .mark-read + .mark-read{ margin-top:1em; }
 .reading .mark-read .er-pic{ width:56px; height:56px; }
-.reading .said{ list-style:none; margin:0; padding:0; }
-.reading .said li + li{ margin-top:.7em; }
-.reading .said p{ margin:0; }
 
 /* ========================= page turn ========================= */
 /* The leaf is a hinged chain of vertical strips, each a window on the same page,
@@ -717,11 +739,12 @@ a.plain{ text-decoration:none; }
 /* client: the game's words can run longer than the kit's deck (a step's many beats). Such a block
    takes what is left of its page and, where that is not enough, scrolls in place rather than
    push the foot off the page; room is kept for its placards' tilt and shadow.
-   No other page scrolls: the told page's debrief opens from a chip in a reading
-   (book/Reading.tsx), and so, on a book narrower than about 1100px, do what the crew know, a crew
+   No other page scrolls: on a book narrower than about 1100px what the crew know, a crew
    member's marks and item, every entry of Items and Rites & Customs, and what a resting place's
-   actions do and what the crew heard of the road ahead (the classes below), and, on a compact
-   book, a busy History entry whole (history/busy.ts) and the told page's crossing. */
+   actions do and what the crew heard of the road ahead open from a chip in a reading
+   (book/Reading.tsx; the classes below), and so, on a compact book, do a busy History entry whole
+   (history/busy.ts), the told page's crossing, and what the crew said where it runs too long
+   there (episode/said.ts). */
 .fit{ position:relative; z-index:7; display:flex; flex-direction:column; flex:0 1 auto; min-height:0; overflow:hidden auto; overscroll-behavior:contain;
   margin-left:calc(var(--bu) * -1); margin-right:calc(var(--bu) * -1); padding:calc(var(--bh) * .6) calc(var(--bu) * 1) calc(var(--bh) * 1.2);
   scrollbar-width:thin; scrollbar-color:var(--far) transparent; }
@@ -751,7 +774,7 @@ a.plain{ text-decoration:none; }
   .dc::first-letter{ font-size:2em; }
   .rh{ margin-bottom:calc(var(--bh) * .4); }
   .sec{ margin:0 0 calc(var(--bh) * .8); }
-  .crew-row{ --figh:calc(var(--bh) * 13); gap:calc(var(--bu) * .9); }
+  .crew-row{ --figh:calc(var(--bh) * 15); gap:calc(var(--bu) * .9); }
   .card{ gap:3px; padding:5px 5px 6px; }
   .pick{ line-height:1.08; }
   .chip > .pp{ padding:.36em 1.45em .4em .8em; }
@@ -765,16 +788,14 @@ a.plain{ text-decoration:none; }
   .card .chev{ right:.36em; width:.54em; }
   .card .item .chip > .pp{ padding-right:1.05em; padding-left:.3em; gap:.22em; }
   .card .item .ipic{ width:20px; height:20px; }
-  /* a filled card's gift pictures smaller over the bust, each still a 24px target */
-  .card{ --gb:24px; }
+  /* a filled card's gift pictures smaller over the bust, along its bottom over the card's shorter
+     chip and clear of the name's capitals (at 2.3em the badges touched them) */
+  .card{ --gb:28px; }
   .card .gift-badge{ padding:1px; }
-  .card-gifts{ top:-1px; right:-2px; gap:1px; }
+  .card-gifts{ bottom:2.55em; gap:1px; }
   .card-flags{ top:5px; left:4px; }
   .card-flags .flag-ic{ width:15px; height:15px; }
   .prep-row{ gap:5px .6em; margin-top:calc(var(--bh) * 1.4); }
-  /* TEMPORARY comparison (2026-11-29): the row arrangement over a compact card's shorter chip,
-     clear of the name's capitals (at 2.3em the badges touched them) */
-  .card-gifts[data-arrange="row"]{ bottom:2.55em; }
   .foot .setout{ margin-bottom:2px; }
   /* the History's road: shorter; the long hints open on hover or focus */
   .v-history{ --bandh:80px; }
@@ -809,11 +830,9 @@ a.plain{ text-decoration:none; }
   .wa-taken > span{ padding:.14em .45em .2em .85em; }
   .v-history .entry{ margin-top:calc(var(--bh) * 2); }
   /* client: a smaller stage under the challenge's longer words, and the Read chip's row closer
-     under the opening (on the Resting place, the description); and an old trade on one line in a
-     card (the picker gives it whole) */
+     under the opening (on the Resting place, the description) */
   .v-challenge.l .s-ch{ min-height:0; }
   :is(.v-challenge, .v-rest).l .act-row{ margin-top:calc(var(--bh) * 1.2); }
-  .card .ln{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 }
 
 /* ========================= client: the crew pick and the run end =========================

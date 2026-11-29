@@ -1,20 +1,21 @@
 // What the player presses, each looking its part (the style kit's "Components"): the pinned
-// chip for anything they can change or read in full (and two bare-icon picks: the Exchange
-// arrows, and a gift's picture on a loadout card or a crew pick slot, whose cue tag names the
-// gift, with the row of them over a member's figure), the adorned action of a resting place, Set
-// out, and the plain ticket for ordinary moves. A control that waits on the server is
-// aria-disabled and opens nothing.
+// chip for anything they can change or read in full (and three bare-icon picks: the Exchange
+// arrows, a gift's picture on a loadout card or a crew pick slot, with the row of them along a
+// member's figure, and a carrier's bust on an Items slip), the adorned action of a resting place,
+// Set out, and the plain ticket for ordinary moves. A control that waits on the server is
+// aria-disabled and opens nothing. A pick may carry a tip, its details shown on hover and keyboard
+// focus (a gift's words and cost, an item's description), whose words its press reaches too
+// (ADR-0039).
 
-import type { CSSProperties, MouseEvent, ReactNode } from 'react'
+import { useId, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 
 import type { Trait } from '../api/types'
 import { artOf, traitArt, uiArt } from '../art'
-import { giftArrangement } from './giftArrangement'
 import { Cut, ExchangeArrows, GiftPic } from './paper'
 
 interface PickProps {
   /** The cue shown on hover and focus: what pressing does (Choose who, Change stance, Exchange,
-   * Read), or, on a bare icon, what it holds (a gift's name). */
+   * Read), or, on a bare icon, what it holds (a carrier's name). */
   cue: string
   /** What the chip holds now, for its accessible name. */
   label: string
@@ -26,10 +27,29 @@ interface PickProps {
   /** Opens the chip's picker on its own button; null draws a plain placard that opens nothing. */
   onOpen: ((anchor: HTMLElement) => void) | null
   busy?: boolean
+  /** Details shown below it on hover and keyboard focus (`TipWords`), and a screen reader's
+   * description of it; its press reaches the same words. */
+  tip?: ReactNode
 }
 
-/** A pick's button: named by its cue and what it holds, opening its picker on itself, and
- * aria-disabled, opening nothing, while the server answers. */
+/** A tip's words: a name, then its words, then a cost where it has one, each on its own line, with
+ * a space between them for the description a screen reader hears. */
+export function TipWords({ name, words, cost }: { name: string; words?: string; cost?: string }) {
+  return (
+    <>
+      <span className="tip-nm">{name}</span>{' '}
+      {words && <span className="tip-t">{words}</span>}{' '}
+      {cost && (
+        <span className="tip-c">
+          <span className="lab">Cost</span> {cost}
+        </span>
+      )}
+    </>
+  )
+}
+
+/** A pick's button: named by its cue and what it holds, described by its tip, opening its picker
+ * on itself, and aria-disabled, opening nothing, while the server answers. */
 function PickButton({
   cue,
   label,
@@ -37,6 +57,7 @@ function PickButton({
   style,
   busy,
   onOpen,
+  tip,
   children,
 }: {
   cue: string
@@ -45,14 +66,17 @@ function PickButton({
   style?: CSSProperties
   busy?: boolean
   onOpen: (anchor: HTMLElement) => void
+  tip?: ReactNode
   children: ReactNode
 }) {
+  const tipId = useId()
   return (
     <button
       type="button"
       className={className}
       data-cue={cue}
       aria-label={`${cue}: ${label}`}
+      aria-describedby={tip ? tipId : undefined}
       aria-haspopup="dialog"
       aria-disabled={busy || undefined}
       style={style}
@@ -61,12 +85,18 @@ function PickButton({
       }}
     >
       {children}
+      {/* the tip, hidden from a screen reader, which hears it as the button's description */}
+      {tip && (
+        <span className="tip" id={tipId} aria-hidden="true">
+          {tip}
+        </span>
+      )}
     </button>
   )
 }
 
 /** The clickable chip: a pinned paper chip with a terracotta chevron. */
-export function Pick({ cue, label, className = '', rot = 0, before, children, onOpen, busy }: PickProps) {
+export function Pick({ cue, label, className = '', rot = 0, before, children, onOpen, busy, tip }: PickProps) {
   const chip = (
     <span className="chip">
       <span className="pp">{children}</span>
@@ -75,6 +105,7 @@ export function Pick({ cue, label, className = '', rot = 0, before, children, on
     </span>
   )
   const style = { '--rot': `${rot}deg` }
+  // A placard that opens nothing shows no tip either: no press would reach its words.
   if (onOpen === null) {
     return (
       <span className={`pick still ${className}`} style={style}>
@@ -84,7 +115,15 @@ export function Pick({ cue, label, className = '', rot = 0, before, children, on
     )
   }
   return (
-    <PickButton cue={cue} label={label} className={`pick ${className}`} style={style} busy={busy} onOpen={onOpen}>
+    <PickButton
+      cue={cue}
+      label={label}
+      className={`pick ${className}`}
+      style={style}
+      busy={busy}
+      onOpen={onOpen}
+      tip={tip}
+    >
       {before}
       {chip}
     </PickButton>
@@ -110,40 +149,41 @@ export function ExchangeIcon({
   )
 }
 
-/** A member's gift on a loadout card or a crew pick slot, drawn as its picture alone: hover and focus name it in the
- * cue tag, and pressing it opens its reading (the gift, its cost) in the page's popover (ADR-0028).
- * It changes nothing, so it is never busy and opens while a threshold is told. Drawn only for a
- * gift with a picture. */
+/** A member's gift on a loadout card or a crew pick slot, drawn as its picture alone: hover and
+ * keyboard focus show its tip (its name, what it gives and what it costs), and pressing it opens
+ * the same in the page's reading (ADR-0028, ADR-0039). It changes nothing, so it is never busy and
+ * opens while a threshold is told. Drawn only for a gift with a picture. */
 export function GiftBadge({
   trait,
-  name,
   member,
   onOpen,
 }: {
-  trait: string
-  name: string
+  trait: Trait
   /** Whose gift it is, for its accessible name: "Camel-Tongue: gift of Halima". */
   member: string
   onOpen: (anchor: HTMLElement) => void
 }) {
   return (
-    <PickButton cue={name} label={`gift of ${member}`} className="pick gift-badge" onOpen={onOpen}>
-      <GiftPic trait={trait} />
+    <PickButton
+      cue={trait.name}
+      label={`gift of ${member}`}
+      className="pick gift-badge"
+      onOpen={onOpen}
+      tip={<TipWords name={trait.name} words={trait.gift} cost={trait.cost} />}
+    >
+      <GiftPic trait={trait.id} />
     </PickButton>
   )
 }
 
-/** A member's gifts over their figure, on a loadout card and a crew pick slot: a badge for each
- * gift with a picture, each opening the gift in the page's reading through `onOpen`; nothing where
- * none has a picture. */
+/** A member's gifts in a row along the bottom of their figure, on a loadout card and a crew pick
+ * slot: a badge for each gift with a picture, each opening the gift in the page's reading through
+ * `onOpen`; nothing where none has a picture. */
 export function CardGifts({
-  member,
   name,
   traits,
   onOpen,
 }: {
-  /** The member's crew id, which picks the arrangement the owner is comparing (TEMPORARY). */
-  member: string
   /** Their name, for each badge's accessible name. */
   name: string
   traits: Trait[]
@@ -152,17 +192,34 @@ export function CardGifts({
   const pictured = traits.filter((trait) => artOf(traitArt, trait.id) !== undefined)
   if (pictured.length === 0) return null
   return (
-    <div className="card-gifts" data-arrange={giftArrangement(member)}>
+    <div className="card-gifts">
       {pictured.map((trait) => (
-        <GiftBadge
-          key={trait.id}
-          trait={trait.id}
-          name={trait.name}
-          member={name}
-          onOpen={(anchor) => onOpen(anchor, trait)}
-        />
+        <GiftBadge key={trait.id} trait={trait} member={name} onOpen={(anchor) => onOpen(anchor, trait)} />
       ))}
     </div>
+  )
+}
+
+/** A carrier's bust on an item's slip, a bare-icon pick: hover and keyboard focus name them in the
+ * cue tag, and pressing it opens their reading in the page's popover (ADR-0028). It changes
+ * nothing, so it is never busy. */
+export function CarrierBadge({
+  name,
+  item,
+  children,
+  onOpen,
+}: {
+  name: string
+  /** What they carry, for its accessible name: "Halima: carries Copper Camel Bell". */
+  item: string
+  /** The bust. */
+  children: ReactNode
+  onOpen: (anchor: HTMLElement) => void
+}) {
+  return (
+    <PickButton cue={name} label={`carries ${item}`} className="pick carrier" onOpen={onOpen}>
+      {children}
+    </PickButton>
   )
 }
 

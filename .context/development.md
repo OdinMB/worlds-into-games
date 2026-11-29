@@ -97,7 +97,9 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   (`client/src/history/busy.ts`): each line reckoned by its characters at what a 722px book fits,
   more than six lines counting the resting place's rule as one, calibrated at 844x390 against the
   content's consequence sentences (71–100 characters, two or three lines each there); change it
-  there if the History page's room or its type changes. The book prints no page numbers.
+  there if the History page's room or its type changes. *What the crew said* on the told page is
+  reckoned the same way (`client/src/episode/said.ts`): written out on every book, a chip on a
+  compact one only past twelve lines. The book prints no page numbers.
 
 ### A live run
 
