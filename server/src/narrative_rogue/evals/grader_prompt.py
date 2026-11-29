@@ -27,7 +27,7 @@ __all__ = ["GRADER_SYSTEM_PROMPT", "grader_message"]
 
 GRADER_SYSTEM_PROMPT = f"""\
 <role>
-You review verdicts in "Who Goes Through", a storybook game. A salt caravan's crew meets a \
+You review verdicts in a storybook game. A salt caravan's crew meets a \
 threshold. The player chose who steps forward, how each of them stands, what each carries, the \
 rite the crew performed beforehand and the customs the crew have sworn. A smaller model, the \
 arbiter, judged what happens: each of the encounter's three turns ends with one consequence from \

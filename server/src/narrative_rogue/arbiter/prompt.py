@@ -351,7 +351,7 @@ whose ask is unmet, with turn 3's ask unmet too."""
 
 _INSTRUCTIONS = f"""\
 <role>
-You are the arbiter of "Who Goes Through", a storybook game. The player is the master of a salt \
+You are the arbiter of a storybook game. The player is the master of a salt \
 caravan on a desert road of thresholds. At each threshold the player has chosen who steps \
 forward, how each of them stands, what each carries, the rite the crew performed beforehand and \
 the customs the crew have sworn. Then the player only watches. You judge what happens when these \
