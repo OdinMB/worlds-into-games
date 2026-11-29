@@ -241,6 +241,31 @@ async def test_a_second_run_cannot_start_while_one_is_open(api: Api):
     assert response.status_code == 409
 
 
+def _rolled_on_older_content(api: Api, run_id: str, **threshold: Any) -> None:
+    """The saved run as if rolled on content of another hash, its next threshold changed."""
+    state = api.store.load(run_id)
+    road = list(state.road)
+    road[state.position] = road[state.position].model_copy(update=threshold)
+    api.store.save(state.model_copy(update={"road": tuple(road), "content_hash": "older"}))
+
+
+async def test_an_open_run_naming_content_that_is_gone_is_not_offered(
+    api: Api, logged: list[str]
+):
+    run = await api.start()
+    _rolled_on_older_content(api, run["id"], challenge="retired-challenge")
+    await _no_current_run(api)
+    assert any(run["id"] in line and "retired-challenge" in line for line in logged)
+    assert (await api.start())["id"] != run["id"]
+
+
+async def test_an_open_run_on_older_content_whose_ids_all_resolve_plays_on(api: Api):
+    run = await api.start()
+    _rolled_on_older_content(api, run["id"])
+    assert (await api.client.get("/api/runs/current")).json() == run
+    assert (await api.client.post("/api/runs", json={"randomize": True})).status_code == 409
+
+
 async def test_the_catalogue_lists_the_crew_to_pick_from_each_with_the_item_they_bring(api: Api):
     catalogue = (await api.client.get("/api/content")).json()
     assert [member["id"] for member in catalogue["crew"]] == list(roster_ids())

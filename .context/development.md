@@ -58,7 +58,10 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   change; a run picks up where it was last saved, after a reload or a server restart. One run is
   open at a time; *Begin a new run* on the Settings tab ends it first, after asking (`POST
   /api/runs/{id}/end`, which ends it as `left`). Delete `server/runs/` to start fresh. Runs saved before the resting places (2026-11-28) no longer load: they are skipped with
-  a warning, so delete them.
+  a warning, so delete them. A run rolled on other content still loads, with a warning, and plays
+  on while every id it stands on resolves; one that names an id the content has since lost is
+  not offered (`run/stale.py`): its file stays, a warning names the missing ids, and a new run
+  may begin.
 - A telling runs on the server (`api/tellings.py`), so closing the tab does not stop it; the
   reopened page follows it from its first event (`GET /api/runs/{id}/telling`, server-sent
   events). Nothing is saved until it ends, so a restart mid-story leaves the run before its threshold.

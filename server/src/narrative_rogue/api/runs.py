@@ -35,6 +35,7 @@ from narrative_rogue.run.aftermath import leave
 from narrative_rogue.run.exchange import ExchangeRefused, exchange
 from narrative_rogue.run.rest import RestRefused, TakeAction, take_action
 from narrative_rogue.run.roll import CrewRefused, new_run
+from narrative_rogue.run.stale import missing_ids
 from narrative_rogue.run.state import RunState, SetOut
 from narrative_rogue.run.store import RunNotFound, RunStore, RunUnreadable, is_run_id
 from narrative_rogue.run.threshold import LoadoutRefused, encounter_setup
@@ -107,6 +108,22 @@ def _load(store: RunStore, run_id: str) -> RunState:
         ) from None
 
 
+def _open_run(store: RunStore, content: Content) -> RunState | None:
+    """The open run, unless it stands on content ids the loaded content no longer has
+    (`run.stale`): such a run cannot be shown, so it is not offered and a new one may begin. Its
+    file is left as it is."""
+    state = store.latest_open()
+    if state is None:
+        return None
+    missing = missing_ids(state, content)
+    if missing:
+        logger.warning(
+            "Run {} is not offered: the content no longer has {}", state.id, ", ".join(missing)
+        )
+        return None
+    return state
+
+
 def _load_open(store: RunStore, tellings: Tellings, run_id: str) -> RunState:
     """The run, which must stand open before its next threshold: 409 once it has ended or while
     that threshold is being told, since a telling saves the state it started from when it ends."""
@@ -129,7 +146,7 @@ async def start_run(
 ) -> RunView | JSONResponse:
     if body.randomize == (body.crew is not None):
         return _refused(["pick five crew members, or ask for them to be drawn; one of the two"])
-    if store.latest_open() is not None:
+    if _open_run(store, content) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "a run is open; end it first")
     try:
         state = new_run(content, seed=seed, crew=body.crew)
@@ -144,9 +161,9 @@ async def start_run(
 async def current_run(
     content: ContentDep, store: StoreDep, tellings: TellingsDep
 ) -> RunView | None:
-    """The open run, or null when none is open (every saved run unreadable included): a normal
-    state, not a missing resource, so no 4xx for a browser to log on every start."""
-    state = store.latest_open()
+    """The open run, or null when none is open (every saved run unreadable or dead included): a
+    normal state, not a missing resource, so no 4xx for a browser to log on every start."""
+    state = _open_run(store, content)
     if state is None:
         return None
     return run_view(state, content, telling=tellings.is_running(state.id))
