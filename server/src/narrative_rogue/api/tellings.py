@@ -7,7 +7,9 @@ the story again. A closed tab does not stop the task: it tells the threshold, ap
 (or records the spend of an untold one), saves the run, publishes `told` or `untold` with the run
 view, and closes the feed. The run file changes only then, so a restart mid-story leaves the run
 before its threshold with nothing lost but the call. Any exception on that path is logged with its
-traceback and ends the telling as `untold` with the run as last saved, so no listener hangs.
+traceback and ends the telling as `untold`, so no listener hangs: with the run as saved where its
+outcome was, else, once the model was called, as it was with only the calls' spend recorded, so
+the spend cap per run never misses a paid call; else as last saved.
 
 The run's spend reaches the log here: each telling logs its threshold's calls and dollars with
 the run's total so far, and a run that ends logs one line with its whole spend (`log_run_end`,
@@ -27,7 +29,7 @@ from narrative_rogue.content.library import Content
 from narrative_rogue.run.aftermath import apply_resolution, record_spend
 from narrative_rogue.run.state import RunState, SetOut
 from narrative_rogue.run.store import RunStore
-from narrative_rogue.run.telling import RETRY_PAUSES_S, ModelFactory, Retold, Told, tell
+from narrative_rogue.run.telling import RETRY_PAUSES_S, ModelFactory, Retold, Told, Untold, tell
 
 __all__ = ["TellingRunning", "Tellings", "log_run_end"]
 
@@ -113,6 +115,8 @@ class Tellings:
         def publish(part: ShownPart | Retold) -> None:
             feed.publish(*part_event(part))
 
+        outcome: Told | Untold | None = None
+        saved: RunState | None = None
         try:
             outcome = await tell(
                 encounter,
@@ -145,16 +149,19 @@ class Tellings:
                     spend=outcome.spend,
                 )
                 self._store.save(after)
+                saved = after
                 if after.ended is not None:
                     log_run_end(after)
                 feed.publish(*told_event(after, self._content))
             else:
                 after = record_spend(state, outcome.spend)
                 self._store.save(after)
+                saved = after
                 feed.publish(*untold_event(after, self._content, outcome.failure))
         except Exception:
             logger.exception("Telling of run {} threshold {} failed", state.id, state.position)
-            feed.publish(*untold_event(self._last_saved(state), self._content, "error"))
+            shown = self._after_failure(state, outcome, saved)
+            feed.publish(*untold_event(shown, self._content, "error"))
         finally:
             feed.close()
             self._tasks.pop(state.id, None)
@@ -169,6 +176,25 @@ class Tellings:
         return lambda encounter, attempt: model_for(
             encounter, f"{state.seed}:{index}:rehearsal:{attempt}"
         )
+
+    def _after_failure(
+        self, state: RunState, outcome: Told | Untold | None, saved: RunState | None
+    ) -> RunState:
+        """The run to show once its telling failed with an exception. The run as saved, if its
+        outcome was. Otherwise, once the model was called, the run as it was with the calls'
+        spend recorded and saved, and no resolution applied, so the spend cap counts calls that
+        were paid for (as last saved if that save fails too). Before any call, as last saved."""
+        if saved is not None:
+            return saved
+        if outcome is None:
+            return self._last_saved(state)
+        spent = record_spend(state, outcome.spend)
+        try:
+            self._store.save(spent)
+        except Exception:
+            logger.exception("Run {} could not record the spend of its failed telling", state.id)
+            return self._last_saved(state)
+        return spent
 
     def _last_saved(self, state: RunState) -> RunState:
         try:

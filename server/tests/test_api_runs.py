@@ -39,7 +39,7 @@ from narrative_rogue.content.models import (
 from narrative_rogue.run.roll import new_run
 from narrative_rogue.run.state import RecordedConsequence, RestStop, RunEnd, RunState, Spend
 from narrative_rogue.run.store import RunStore
-from narrative_rogue.run.telling import Untold
+from narrative_rogue.run.telling import Told, Untold
 from tests.run_support import five, roster_ids, shipped_content
 
 
@@ -446,21 +446,86 @@ async def test_a_run_never_told_has_no_telling_to_follow(api: Api):
     assert (await api.follow(run["id"])).status_code == 404
 
 
-async def test_a_failure_while_applying_the_outcome_ends_untold_and_keeps_the_run(
+def _capture_outcomes(monkeypatch: pytest.MonkeyPatch) -> list[Told | Untold]:
+    """Every telling's outcome, as `tell` returns it, in order."""
+    outcomes: list[Told | Untold] = []
+    real_tell = tellings_module.tell
+
+    async def capturing_tell(*args: Any, **kwargs: Any) -> Told | Untold:
+        outcome = await real_tell(*args, **kwargs)
+        outcomes.append(outcome)
+        return outcome
+
+    monkeypatch.setattr(tellings_module, "tell", capturing_tell)
+    return outcomes
+
+
+def _spent(state: RunState, outcomes: list[Told | Untold]) -> RunState:
+    """`state` with the spend of the one telling captured added, and nothing else changed."""
+    (outcome,) = outcomes
+    assert outcome.spend.calls >= 1
+    return state.model_copy(update={"spend": state.spend.plus(outcome.spend)})
+
+
+async def _ends_in_error(api: Api, run_id: str) -> None:
+    told = events(await api.follow(run_id))
+    assert told[-1][1] == "untold"
+    assert told[-1][2]["failure"] == "error"
+
+
+async def test_a_failure_while_applying_the_outcome_ends_untold_and_keeps_the_run_and_its_spend(
     api: Api, monkeypatch: pytest.MonkeyPatch
 ):
     def broken(*args: Any, **kwargs: Any) -> Any:
         raise RuntimeError("a bug in applying the outcome")
 
+    outcomes = _capture_outcomes(monkeypatch)
     monkeypatch.setattr(tellings_module, "apply_resolution", broken)
     run = await api.start()
     saved = api.store.load(run["id"])
     await api.set_out(run)
-    told = events(await api.follow(run["id"]))
-    assert told[-1][1] == "untold"
-    assert told[-1][2]["failure"] == "error"
-    assert api.store.load(run["id"]) == saved
+    await _ends_in_error(api, run["id"])
+    # The calls were paid for, so the run's spend, which the cap reads, counts them.
+    assert api.store.load(run["id"]) == _spent(saved, outcomes)
     assert (await api.client.get(f"/api/runs/{run['id']}")).json()["phase"] == "road"
+
+
+async def test_a_save_that_fails_after_the_call_still_records_the_calls_spend(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+):
+    outcomes = _capture_outcomes(monkeypatch)
+    run = await api.start()
+    saved = api.store.load(run["id"])
+    real_save = api.store.save
+    failures = [OSError("the disk is full")]
+
+    def save_failing_once(state: RunState) -> None:
+        if failures:
+            raise failures.pop()
+        real_save(state)
+
+    monkeypatch.setattr(api.store, "save", save_failing_once)
+    await api.set_out(run)
+    await _ends_in_error(api, run["id"])
+    assert not failures
+    assert api.store.load(run["id"]) == _spent(saved, outcomes)
+
+
+async def test_a_failure_after_the_told_run_is_saved_keeps_the_crossing(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+):
+    def broken(*args: Any, **kwargs: Any) -> Any:
+        raise RuntimeError("a bug in the told event")
+
+    outcomes = _capture_outcomes(monkeypatch)
+    monkeypatch.setattr(tellings_module, "told_event", broken)
+    run = await api.start()
+    saved = api.store.load(run["id"])
+    await api.set_out(run)
+    await _ends_in_error(api, run["id"])
+    after = api.store.load(run["id"])
+    assert after.position == 1
+    assert after.spend == _spent(saved, outcomes).spend
 
 
 # --- a resting place and exchanges ---------------------------------------------------------------
