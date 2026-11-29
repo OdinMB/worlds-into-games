@@ -61,7 +61,7 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   a warning, so delete them. A run rolled on other content still loads, with a warning, and plays
   on while every id it stands on resolves; one that names an id the content has since lost is
   not offered (`run/stale.py`): its file stays, a warning names the missing ids, and a new run
-  may begin.
+  may begin. Reading it, acting on it or ending it by id answers 409 and saves nothing.
 - A telling runs on the server (`api/tellings.py`), so closing the tab does not stop it; the
   reopened page follows it from its first event (`GET /api/runs/{id}/telling`, server-sent
   events). Nothing is saved until it ends, so a restart mid-story leaves the run before its threshold.

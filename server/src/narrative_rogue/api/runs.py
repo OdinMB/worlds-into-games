@@ -5,10 +5,13 @@ crossed threshold again, and ending a run on the player's word.
 The content, the store, the tellings and the spend cap per run come from the app's state through
 dependencies, and a new run's seed from one, all of which tests and a simulator override; the
 per-player quota and daily spend cut-off a deployed game needs attach here. Every run id is
-checked before anything else: 404 otherwise. A resting-place action, an exchange, Set out and
-ending the run answer 409 once the run has ended or while its threshold is being told; an action,
-an exchange and Set out answer 422 with the problems when the rules refuse it, and Set out 409
-once the run has spent its allowance (a threshold already being told finishes).
+checked before anything else: 404 otherwise. Reading a run, a resting-place action, an exchange,
+Set out and ending the run answer 409 for a run that stands on content ids the server no longer
+has (`run.stale`), before anything is saved; reading a crossed threshold again does not, since a
+crossed threshold's ids never make a run stale. The four that change a run also answer 409 once
+it has ended or while its threshold is being told; an action, an exchange and Set out answer 422
+with the problems when the rules refuse it, and Set out 409 once the run has spent its allowance
+(a threshold already being told finishes).
 """
 
 import secrets
@@ -127,10 +130,27 @@ def _open_run(store: RunStore, content: Content) -> RunState | None:
     return state
 
 
-def _load_open(store: RunStore, tellings: Tellings, run_id: str) -> RunState:
-    """The run, which must stand open before its next threshold: 409 once it has ended or while
-    that threshold is being told, since a telling saves the state it started from when it ends."""
+def _load_current(store: RunStore, content: Content, run_id: str) -> RunState:
+    """The run, which must stand only on content ids the loaded content has (`run.stale`): 409
+    otherwise, since its view cannot be built, and nothing is saved, so its file stays as it
+    is."""
     state = _load(store, run_id)
+    missing = missing_ids(state, content)
+    if missing:
+        logger.warning(
+            "Run {} is refused: the content no longer has {}", state.id, ", ".join(missing)
+        )
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "the run stands on content this server no longer has"
+        )
+    return state
+
+
+def _load_open(store: RunStore, content: Content, tellings: Tellings, run_id: str) -> RunState:
+    """The run, which must stand on content the server has and open before its next threshold:
+    409 for a run on lost content, once it has ended, or while that threshold is being told,
+    since a telling saves the state it started from when it ends."""
+    state = _load_current(store, content, run_id)
     if state.ended is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "the run has ended")
     if tellings.is_running(run_id):
@@ -176,7 +196,7 @@ async def current_run(
 async def read_run(
     run_id: str, content: ContentDep, store: StoreDep, tellings: TellingsDep
 ) -> RunView:
-    state = _load(store, run_id)
+    state = _load_current(store, content, run_id)
     return run_view(state, content, telling=tellings.is_running(run_id))
 
 
@@ -196,7 +216,7 @@ async def end_run(
     run_id: str, content: ContentDep, store: StoreDep, tellings: TellingsDep
 ) -> RunView:
     """Ends the open run on the player's word (`left`), so a new one can begin."""
-    after = leave(_load_open(store, tellings, run_id))
+    after = leave(_load_open(store, content, tellings, run_id))
     store.save(after)
     log_run_end(after)
     return run_view(after, content, telling=False)
@@ -230,7 +250,7 @@ def _act(
     """Load the run, check it is open, take the action and save; 422 with the problems when the
     rules refuse it. Synchronous from the check to the save, so no Set out can start between
     them on the event loop."""
-    state = _load_open(store, tellings, run_id)
+    state = _load_open(store, content, tellings, run_id)
     try:
         after = action(state)
     except (RestRefused, ExchangeRefused) as refusal:
@@ -248,7 +268,7 @@ async def set_out(
     tellings: TellingsDep,
     spend_cap: SpendCapDep,
 ) -> RunView | JSONResponse:
-    state = _load_open(store, tellings, run_id)
+    state = _load_open(store, content, tellings, run_id)
     if state.spend.dollars >= spend_cap:
         raise HTTPException(status.HTTP_409_CONFLICT, "This run has spent its allowance.")
     try:

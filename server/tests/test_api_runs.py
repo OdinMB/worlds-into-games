@@ -441,6 +441,24 @@ async def test_a_malformed_or_unknown_run_id_is_not_found(api: Api, path: str):
         assert response.status_code == 404, (run_id, path)
 
 
+@pytest.mark.parametrize("path", ["", *_POSTED])
+async def test_a_run_naming_content_that_is_gone_is_refused_before_anything_is_saved(
+    api: Api, tmp_path: Path, logged: list[str], path: str
+):
+    run = await api.start()
+    _rolled_on_older_content(api, run["id"], challenge="retired-challenge")
+    file = tmp_path / "runs" / f"{run['id']}.json"
+    before = file.read_bytes()
+    url = f"/api/runs/{run['id']}{path}"
+    response = await (
+        api.client.post(url, json=_POSTED[path]) if path in _POSTED else api.client.get(url)
+    )
+    assert response.status_code == 409, response.text
+    assert "content" in response.json()["detail"]
+    assert file.read_bytes() == before
+    assert any(run["id"] in line and "retired-challenge" in line for line in logged)
+
+
 async def test_a_run_never_told_has_no_telling_to_follow(api: Api):
     run = await api.start()
     assert (await api.follow(run["id"])).status_code == 404
