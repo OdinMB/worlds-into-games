@@ -1,4 +1,4 @@
-# Render blueprint for narrative-rogue ("Who Goes Through").
+# Render blueprint for narrative-rogue ("Salt Caravan").
 #
 # Services:
 # - narrative-rogue-api: the FastAPI server on Render's native `python` runtime.

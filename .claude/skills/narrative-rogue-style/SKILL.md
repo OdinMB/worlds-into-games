@@ -1,8 +1,8 @@
 ---
 name: narrative-rogue-style
 description: >
-  Visual identity and voice for "Who Goes Through" (narrative-rogue), the Paper Proscenium
-  storybook look of The Salt Caravan. Consult this skill BEFORE creating or changing any visual
+  Visual identity and voice for "Salt Caravan" (narrative-rogue), the Paper Proscenium
+  storybook look of the game. Consult this skill BEFORE creating or changing any visual
   or written asset for this game: UI screens, components and page layouts in client/, the book
   and its page turn, cut-paper illustrations and cut-outs (crew, items, challenge plates, scene
   vignettes, ornaments), image-generation prompts, marketing or social images, and any
@@ -10,7 +10,7 @@ description: >
 user-invocable: true
 ---
 
-# Who Goes Through: Paper Proscenium
+# Salt Caravan: Paper Proscenium
 
 ## The direction
 

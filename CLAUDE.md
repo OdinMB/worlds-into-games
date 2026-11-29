@@ -1,6 +1,6 @@
 # CLAUDE.md — narrative-rogue
 
-"Who Goes Through", a browser roguelike: the player leads a salt caravan's crew down a road of
+"Salt Caravan", a browser roguelike: the player leads a salt caravan's crew down a road of
 thresholds, fills a loadout from fixed slots, and an LLM arbiter (GPT-6 Luna on OpenAI, with no
 fallback to another provider) judges each encounter and writes it as a storybook episode. All
 game content is generated before release and fixed at ship; encounter resolution is the only LLM
