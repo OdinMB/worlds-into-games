@@ -2,7 +2,8 @@
 // or have five drawn at random. Left: the ten who might sign on, and under them the ticket that
 // draws five at random. Right: the crew of five as slots, each drawn as a loadout card draws its
 // member (the figure over the name and old trade on the pale tag, which takes the member off again
-// when pressed, and their gifts' pictures, each opening the gift in a reading), and under the tag
+// when pressed, and their gifts' pictures, each opening the gift in a reading, or on a compact
+// book one mark that reads them all, crew/CardGifts.tsx), and under the tag
 // the one item each brings, the run's only items at its start (ADR-0037); an empty slot the niche
 // alone; then Set out with these five.
 
@@ -11,11 +12,11 @@ import { useRef, useState } from 'react'
 import type { Catalogue, CrewMember, NewRunRequest } from '../api/types'
 import { crewArt } from '../art'
 import { Book, Page } from '../book/Book'
-import { CardGifts, SetOut, Ticket } from '../book/controls'
+import { SetOut, Ticket } from '../book/controls'
 import { names } from '../book/names'
 import { Cartouche, EmptyNiche, FigBox, ItemPic } from '../book/paper'
 import { usePicker, type Toggle } from '../book/usePicker'
-import { giftReading } from '../crew/giftReading'
+import { CardGifts } from '../crew/CardGifts'
 import { canBegin, CREW_SIZE, RANDOMIZE, togglePick, toNewRunRequest } from './crewPick'
 
 interface Props {
@@ -62,11 +63,7 @@ function FilledSlot({
             <i className="pin" aria-hidden="true" />
           </span>
         </button>
-        <CardGifts
-          name={member.name}
-          traits={member.traits}
-          onOpen={(anchor, trait) => toggle(anchor, giftReading(trait))}
-        />
+        <CardGifts name={member.name} traits={member.traits} open={toggle} />
       </div>
       <p className="slot-item">
         <ItemPic item={member.starting_item} />

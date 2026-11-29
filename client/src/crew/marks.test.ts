@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Trait } from '../api/types'
 import { member } from '../testing/fixtures'
-import { marks } from './marks'
+import { giftsMark, marks } from './marks'
 
 const trait = (id: string): Trait => ({ id, name: `${id} name`, gift: `${id} gift`, cost: `${id} cost` })
 
@@ -46,5 +46,30 @@ describe('marks', () => {
 
   it('shows only the gifts for a member the run no longer has', () => {
     expect(marks([trait('a')], undefined).map((mark) => mark.kind)).toEqual(['Gift'])
+  })
+})
+
+describe('giftsMark', () => {
+  const pictured = (...ids: string[]) => (one: Trait) => ids.includes(one.id)
+
+  it('shows the first gift with a picture and reads every gift, in order', () => {
+    const mark = giftsMark([trait('a'), trait('b'), trait('c')], pictured('b', 'c'))
+    expect(mark?.face).toBe('b')
+    expect(mark?.entries.map((entry) => [entry.kind, entry.name, entry.line, entry.cost, entry.trait])).toEqual([
+      ['Gift', 'a name', 'a gift', 'a cost', 'a'],
+      ['Gift', 'b name', 'b gift', 'b cost', 'b'],
+      ['Gift', 'c name', 'c gift', 'c cost', 'c'],
+    ])
+  })
+
+  it('counts the gifts beyond the one it shows, pictured or not', () => {
+    expect(giftsMark([trait('a'), trait('b')], pictured('a', 'b'))?.more).toBe(1)
+    expect(giftsMark([trait('a'), trait('b'), trait('c')], pictured('c'))?.more).toBe(2)
+    expect(giftsMark([trait('a')], pictured('a'))?.more).toBe(0)
+  })
+
+  it('is nothing where no gift has a picture, as the row of badges draws none', () => {
+    expect(giftsMark([trait('a'), trait('b')], pictured())).toBeNull()
+    expect(giftsMark([], pictured())).toBeNull()
   })
 })

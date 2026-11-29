@@ -1,7 +1,8 @@
 // A loadout card on the Challenge's right page, one of the three slots of who steps forward. A
 // filled card: the member's figure as the *Choose who* chip, over it the icon of a wound (top
 // left) and along its bottom their gifts' pictures, each showing the gift in a tip on hover and
-// focus and opening it in a reading; then the stance and the item, whose tip gives its
+// focus and opening it in a reading (on a compact book one mark at its bottom right that reads
+// them all, crew/CardGifts.tsx); then the stance and the item, whose tip gives its
 // description, as its Exchange picker does (ADR-0039). An empty card: the niche, asking who steps
 // forward. Both stand the same height, whatever their words, so choosing someone moves neither the
 // figures nor the page: each who chip makes room for both kinds of card's words, and an empty
@@ -10,12 +11,12 @@
 import type { ReactNode } from 'react'
 
 import { crewArt } from '../art'
-import { CardGifts, Pick, TipWords } from '../book/controls'
+import { Pick, TipWords } from '../book/controls'
 import { flagsOf, flagWords, names } from '../book/names'
 import { EmptyNiche, FigBox, Flags, ItemPic } from '../book/paper'
 import type { PageArgs } from '../book/spread'
 import type { Toggle } from '../book/usePicker'
-import { giftReading } from '../crew/giftReading'
+import { CardGifts } from '../crew/CardGifts'
 import { heldItem } from '../items/holding'
 import type { ForwardSlot } from './loadout'
 
@@ -124,11 +125,7 @@ export function FilledCard({
             <span className="ln">{named.member(slot.member)?.old_trade}</span>
           </WhoWords>
         </Pick>
-        <CardGifts
-          name={name}
-          traits={named.member(slot.member)?.traits ?? []}
-          onOpen={(anchor, trait) => toggle(anchor, giftReading(trait))}
-        />
+        <CardGifts name={name} traits={named.member(slot.member)?.traits ?? []} open={toggle} />
       </div>
       <Flags flags={flags} className="card-flags" />
       <Pick

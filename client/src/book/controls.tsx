@@ -1,16 +1,17 @@
 // What the player presses, each looking its part (the style kit's "Components"): the pinned
-// chip for anything they can change or read in full (and three bare-icon picks: the Exchange
-// arrows, a gift's picture on a loadout card or a crew pick slot, with the row of them along a
-// member's figure, and a carrier's bust on an Items slip), the adorned action of a resting place,
-// Set out, and the plain ticket for ordinary moves. A control that waits on the server is
-// aria-disabled and opens nothing. A pick may carry a tip, its details shown on hover and keyboard
-// focus (a gift's words and cost, an item's description), whose words its press reaches too
-// (ADR-0039).
+// chip for anything they can change or read in full (and four bare-icon picks: the Exchange
+// arrows, a gift's picture on a loadout card or a crew pick slot, the one mark that gathers a
+// member's gifts there on a compact book, and a carrier's bust on an Items slip), the adorned
+// action of a resting place, Set out, and the plain ticket for ordinary moves. A control that
+// waits on the server is aria-disabled and opens nothing. A pick may carry a tip, its details
+// shown on hover and keyboard focus (a gift's words and cost, an item's description), whose words
+// its press reaches too (ADR-0039).
 
 import { useId, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 
 import type { Trait } from '../api/types'
-import { artOf, traitArt, uiArt } from '../art'
+import { uiArt } from '../art'
+import { listed } from './names'
 import { Cut, ExchangeArrows, GiftPic } from './paper'
 
 interface PickProps {
@@ -149,10 +150,11 @@ export function ExchangeIcon({
   )
 }
 
-/** A member's gift on a loadout card or a crew pick slot, drawn as its picture alone: hover and
- * keyboard focus show its tip (its name, what it gives and what it costs), and pressing it opens
- * the same in the page's reading (ADR-0028, ADR-0039). It changes nothing, so it is never busy and
- * opens while a threshold is told. Drawn only for a gift with a picture. */
+/** A member's gift on a loadout card or a crew pick slot above a compact book, drawn as its
+ * picture alone: hover and keyboard focus show its tip (its name, what it gives and what it
+ * costs), and pressing it opens the same in the page's reading (ADR-0028, ADR-0039). It changes
+ * nothing, so it is never busy and opens while a threshold is told. Drawn only for a gift with a
+ * picture. */
 export function GiftBadge({
   trait,
   member,
@@ -176,27 +178,31 @@ export function GiftBadge({
   )
 }
 
-/** A member's gifts in a row along the bottom of their figure, on a loadout card and a crew pick
- * slot: a badge for each gift with a picture, each opening the gift in the page's reading through
- * `onOpen`; nothing where none has a picture. */
-export function CardGifts({
-  name,
-  traits,
+/** A member's gifts gathered on one bare-icon pick, where a row of gift badges would cover a small
+ * bust (a compact book's loadout card and crew pick slot, crew/CardGifts.tsx): the picture of one
+ * gift on its blob, backed by a second blob where they have more than one. Its cue tag says
+ * *Gifts*, and pressing it opens every gift in the page's reading (ADR-0028). It changes nothing,
+ * so it is never busy and opens while a threshold is told. */
+export function GiftsMarkBadge({
+  face,
+  gifts,
+  member,
+  className = '',
   onOpen,
 }: {
-  /** Their name, for each badge's accessible name. */
-  name: string
-  traits: Trait[]
-  onOpen: (anchor: HTMLElement, trait: Trait) => void
+  /** The trait id of the gift whose picture it shows. */
+  face: string
+  /** Every gift's name, for its accessible name: "Gifts: Halima's Camel-Tongue and Few Words". */
+  gifts: string[]
+  member: string
+  className?: string
+  onOpen: (anchor: HTMLElement) => void
 }) {
-  const pictured = traits.filter((trait) => artOf(traitArt, trait.id) !== undefined)
-  if (pictured.length === 0) return null
   return (
-    <div className="card-gifts">
-      {pictured.map((trait) => (
-        <GiftBadge key={trait.id} trait={trait} member={name} onOpen={(anchor) => onOpen(anchor, trait)} />
-      ))}
-    </div>
+    <PickButton cue="Gifts" label={`${member}'s ${listed(gifts)}`} className={`pick gifts-mark ${className}`} onOpen={onOpen}>
+      {gifts.length > 1 && <i className="gm-back" aria-hidden="true" />}
+      <GiftPic trait={face} />
+    </PickButton>
   )
 }
 

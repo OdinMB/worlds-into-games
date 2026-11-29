@@ -87,8 +87,8 @@ paragraph of a challenge, and a resting place's description, gets a terracotta S
 13.5px. The book's ratio widens from 1.6 to 2.1 when the viewport is landscape and at most
 540px tall, and a compact layout applies when the book is at most 860px wide
 (`@container book (max-width: 860px)`): busts instead of full figures on crew cards and crew pick
-slots, the Challenge's stage giving way first, long road hints on hover or
-focus. **Desktop full, phone taps:** a crew member's marks and item, every entry of Items and
+slots, each with one gifts mark in place of its row of gift badges, the Challenge's stage giving
+way first, long road hints on hover or focus. **Desktop full, phone taps:** a crew member's marks and item, every entry of Items and
 Rites & Customs, the Challenge's *What the crew know*, and the Resting place's *Heard of the road
 ahead* and what each action does are drawn twice, whole (on paper slips and placards) and as a
 *Read* chip, and the book's container query shows the whole form there only on a book wider than
@@ -121,7 +121,8 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
   question, and an empty card's hidden chips keep the stance's and the item's room; an old trade
   keeps one line and an item's name two, cut short, the tip and the pickers giving them whole;
   `client/src/challenge/LoadoutCard.tsx`), over a member's figure the icon of a wound (top
-  left) and along its bottom the pictures of their gifts (see Gift badge), then Before the
+  left) and along its bottom the pictures of their gifts (see Gift badge; on a compact book one
+  gifts mark at its bottom right, see Gifts mark), then Before the
   threshold (one rite) and Custom (one) stacked across the page's width, each label beside its
   chip, each of those the crew know, the chosen rite's and custom's words, each on a paper slip
   across the page, the custom's under the rite's, Set out, which also ends a stay at a resting
@@ -258,17 +259,27 @@ comment.
   written out on a slip (a crew page on a wide book), its *Exchange* pick is the bare icon, two
   small curved terracotta arrows pinned over the top right corner of the item's picture (still a
   24px target), with the chip's cue and busy behaviour.
-- **Gift badge** (ADR-0028, ADR-0039). On a filled loadout card and a crew pick slot each of the
-  member's gifts that has a picture is a bare-icon pick, the badges in a row centred along the
-  bottom of the figure, just above the name chip (`CardGifts` in `client/src/book/controls.tsx`;
-  the owner's pick of 2026-11-29 over badges stacked from the figure's top right), its picture on
-  a roughly circular hand-cut sand-paper blob (`gift-a/b/c`, taking turns so neighbours differ),
-  about 34–37px on a wide book and 28px on a compact one, where they cover the bust's lower half.
+- **Gift badge** (ADR-0028, ADR-0039). On a filled loadout card and a crew pick slot above a
+  compact book each of the member's gifts that has a picture is a bare-icon pick, the badges in a
+  row centred along the bottom of the figure, just above the name chip
+  (`client/src/crew/CardGifts.tsx`; the owner's pick of 2026-11-29 over badges stacked from the
+  figure's top right), its picture on a roughly circular hand-cut sand-paper blob (`gift-a/b/c`,
+  taking turns so neighbours differ), about 34–37px.
   Hover and keyboard focus show its tip below it (the gift's name, words and cost; no cue tag);
   pressing it (click, tap, Enter, Space) opens the gift, its picture, words and cost, in the
   page's reading, and pressing again or Escape closes it. It changes nothing, so it opens while a
   threshold is told. The figure lifts on hover, and its gifts and the bandage lift with it, from
   the figure or from a gift.
+- **Gifts mark** (compact book only; the owner's decision of 2026-11-29: the row of badges covered
+  half or more of a small bust). On a compact book a filled loadout card and a crew pick slot
+  show one bare-icon pick instead of the row (`GiftsMarkBadge`): 26px, at the figure's bottom
+  right beside the bust's shoulder, clear of its face, just above the name chip; the first gift's
+  picture on its sand blob, and where the member has more than one gift a second blob in tan
+  (`--far`) turned behind it, the stack saying there is more. Its cue tag says *Gifts*; pressing
+  it opens every gift of the member (picture, name, words and cost, one under the other) in the
+  page's reading. It changes nothing, so it opens while a threshold is told, and lifts with the
+  figure. The row and the mark are both drawn and switch with the compact layout at 860px on
+  every page, the Challenge's included (`whole-only`, `compact-only` and `layout-switch`; ADR-0026).
 - **Tip** (ADR-0039). A pick's details, drawn inside it and shown below it on hover and keyboard
   focus, on the cue tag's umber paper with a placard's deckle, 13px sand italic up to 17em wide:
   the name in ochre SC, its words, and a *Cost* where it has one; a screen reader hears it as the
@@ -281,8 +292,8 @@ comment.
   light and an ochre tag on those picked, and *Draw five at random* under them. Right: *The crew
   of five* with its count, then five slots, three over two, each drawn as a loadout card draws a
   member (the full figure, a bust on a compact book, over the name and old trade on the pale tag,
-  the gift badges over it, and under the tag the item they bring, its cut-out beside its name in
-  italic); pressing the figure takes the member off again (cue *Take off*), and an empty slot is
+  the gift badges over it, or on a compact book the one gifts mark, and under the tag the item
+  they bring, its cut-out beside its name in italic); pressing the figure takes the member off again (cue *Take off*), and an empty slot is
   the niche alone. *Set out with these five* at the foot.
 - **Standing icons** (`Flags` in `client/src/book/paper.tsx`, `Flag = 'wounded'` in
   `client/src/book/names.ts`): one icon, the cut-paper bandage for a wound, drawn the same on a
@@ -317,9 +328,9 @@ comment.
   inside, scrolling within itself only when taller than the screen, and open while a threshold is
   told. Long reading never scrolls in a page; it opens from a chip with the cue *Read*: *What the
   crew said* on the told spread on a compact book only, where its lines are too long for the
-  page, a gift from its badge on a loadout card or crew pick slot
-  (with its picture, as the Crew spread draws it, `client/src/crew/EntryReading.tsx`), the *Scars*
-  (two or more) on the Crew spread on any book, *The crossing* (with an italic count line,
+  page, a gift from its badge on a loadout card or crew pick slot, and on a compact book all a
+  member's gifts from their gifts mark (each with its picture, as the Crew spread draws it,
+  `client/src/crew/EntryReading.tsx`), the *Scars* (two or more) on the Crew spread on any book, *The crossing* (with an italic count line,
   *1 gained · 2 lost*) on the told spread on a compact book only,
   and, on a book narrower than 1100px only, *What the crew know* (with an italic count line) on
   the Challenge spread, *Heard of the road ahead* (with its count line) and *What each does*
@@ -519,12 +530,13 @@ files; the interface never invents game facts and never shows a grade.
 | The Resting place spread, *Heard of the road ahead*, an action's picker chain, and its words (cost, why not offered, History's lines) | `client/src/rest/RestSpread.tsx`, `client/src/rest/HeardAhead.tsx`, `client/src/rest/restPicker.tsx` (steps in `restFlow.ts`), `client/src/rest/words.ts` |
 | The rest action and the lanterns | `RestActionButton` in `client/src/book/controls.tsx`, `Lanterns` in `client/src/book/paper.tsx` |
 | The Crew spread (the crew line, and the member chosen on it) | `client/src/crew/CrewSpread.tsx` |
-| One mark or carried item read as an entry (on a crew page, in its readings, from a gift badge) | `client/src/crew/EntryReading.tsx` |
+| One mark or carried item read as an entry (on a crew page, in its readings, from a gift badge or the gifts mark) | `client/src/crew/EntryReading.tsx` |
 | Favicon: the tab icon, the 192px icon and the apple touch icon, linked in `client/index.html` | `client/public/favicon.ico`, `client/public/favicon-192.png`, `client/public/apple-touch-icon.png` |
 | Items, Rites & Customs, and the one entry both draw (whole, or a *Read* chip); an item's carriers mark | `client/src/items/ItemsSpread.tsx`, `client/src/rites/RitesSpread.tsx`, `client/src/book/Article.tsx`, `client/src/items/Carriers.tsx` |
 | The crew pick | `client/src/start/CrewPickPage.tsx` |
 | The wait, and the step and told spreads (live and re-read); the step counter's ribbons; the quiet slip; the told page's crossing and what the crew said | `client/src/episode/EpisodeSpreads.tsx`, `StepRibbons` and `QuietCard` in `client/src/book/paper.tsx`, `client/src/episode/TheCrossing.tsx` (lines from `crossing.ts`), `client/src/episode/WhatTheCrewSaid.tsx` (its compact fit counted in `said.ts`) |
-| A pick's tip, and the bare-icon picks (gift badge, carrier bust, Exchange arrows) | `TipWords`, `GiftBadge`, `CarrierBadge`, `ExchangeIcon` in `client/src/book/controls.tsx` |
+| A pick's tip, and the bare-icon picks (gift badge, gifts mark, carrier bust, Exchange arrows) | `TipWords`, `GiftBadge`, `GiftsMarkBadge`, `CarrierBadge`, `ExchangeIcon` in `client/src/book/controls.tsx` |
+| A member's gifts over their figure on a loadout card or crew pick slot (the row of badges, or the compact book's one mark) and the readings they open | `client/src/crew/CardGifts.tsx`, `client/src/crew/giftReading.tsx`, `giftsMark` in `client/src/crew/marks.ts` |
 | Re-reading a crossed threshold | `client/src/history/PastSpread.tsx` |
 | The Settings spread; *Begin a new run* and its picker; the tab's gear | `client/src/settings/SettingsSpread.tsx`, `client/src/settings/BeginAnew.tsx`, `client/src/book/Tabs.tsx` |
 | The run end spread | `client/src/end/EndSpread.tsx` |

@@ -375,31 +375,33 @@ a.plain{ text-decoration:none; }
 /* client: over a filled card's figure, outside its Choose who button, the icon of a wound (top
    left, drawn only) and, in a row centred along the bottom of the figure just above the name chip
    (the owner's pick of 2026-11-29), the pictures of the member's gifts, each a bare-icon pick whose
-   tip, below it, gives the gift and its cost and which opens it in a reading; the cue of Choose who
-   is drawn above the card */
+   tip, below it, gives the gift and its cost and which opens it in a reading (on a compact book
+   one mark instead, in the small books' rules); the cue of Choose who is drawn above the card */
 .card{ --gb:max(calc(var(--bu) * 2.8), 34px); }
 .card-flags{ position:absolute; z-index:22; left:calc(var(--bu) * .7); top:calc(var(--bh) * 1.2); flex-direction:column; pointer-events:none; }
 .card-flags .flag-ic{ width:max(calc(var(--bu) * 1.6), 18px); height:max(calc(var(--bu) * 1.6), 18px); }
-/* client: the member's figure and their gifts together (book/controls.tsx CardGifts), on a loadout
-   card and a crew pick slot; its type is the chip's, so the gifts can sit clear of the name */
+/* client: the member's figure and their gifts together (crew/CardGifts.tsx), on a loadout card
+   and a crew pick slot; its type is the chip's, so the gifts can sit clear of the name */
 .card-who{ position:relative; display:flex; flex-direction:column; min-height:0; font-size:clamp(13px, calc(var(--bu) * 1.35), 20px); }
 .card-gifts{ position:absolute; z-index:22; left:50%; bottom:3.4em; translate:-50% 0; display:flex; gap:3px; }
 .card .gift-badge{ width:var(--gb); height:var(--gb); flex:none; --rot:0deg; }
 /* client: each gift's picture lies on a cut sand-paper blob, the three outlines taking turns so
-   neighbouring badges differ (the kit forbids rounded corners on paper) */
-.gift-badge::before{ content:''; position:absolute; z-index:-1; inset:0; clip-path:var(--dk-gift-a); background-color:var(--sky); background-image:var(--fibre), var(--grain); }
+   neighbouring badges differ (the kit forbids rounded corners on paper); so does the picture on
+   a compact book's one gifts mark (its look is in the small books' rules) */
+.gift-badge::before, .gifts-mark::before{ content:''; position:absolute; z-index:-1; inset:0; clip-path:var(--dk-gift-a); background-color:var(--sky); background-image:var(--fibre), var(--grain); }
 .gift-badge:nth-child(3n + 2)::before{ clip-path:var(--dk-gift-b); }
 .gift-badge:nth-child(3n)::before{ clip-path:var(--dk-gift-c); }
-.gift-badge .gpic{ width:78%; height:78%; margin:11%; }
+.gift-badge .gpic, .gifts-mark .gpic{ width:78%; height:78%; margin:11%; }
 /* the tip names the gift, so it needs no cue tag */
 .gift-badge::after{ display:none; }
-/* client: the figure lifts on hover, and its gifts and the icon of a wound lift with it, whether
-   the pointer is on the figure or on a gift; a figure that opens nothing (while a threshold is
-   told, or the server answers) stays put, and so do they */
+/* client: the figure lifts on hover, and its gifts (or their one mark) and the icon of a wound
+   lift with it, whether the pointer is on the figure or on a gift; a figure that opens nothing
+   (while a threshold is told, or the server answers) stays put, and so do they */
 .card-gifts, .card-flags{ transition:translate .16s ease; }
 .card-who:has(> .who:not(.still, [aria-disabled="true"])):has(> .who:hover, > .card-gifts:hover) > .card-gifts{ translate:-50% -2px; }
-.card:has(> .card-who > .who:not(.still, [aria-disabled="true"])):has(> .card-who > .who:hover, > .card-who > .card-gifts:hover) > .card-flags{ translate:0 -2px; }
-.card-who:has(> .card-gifts:hover) > .who:not(.still, [aria-disabled="true"]){ translate:0 -2px; filter:drop-shadow(var(--sh-lift)); }
+.card-who:has(> .who:not(.still, [aria-disabled="true"])):has(> .who:hover) > .gifts-mark{ translate:0 -2px; }
+.card:has(> .card-who > .who:not(.still, [aria-disabled="true"])):has(> .card-who > .who:hover, > .card-who > :is(.card-gifts, .gifts-mark):hover) > .card-flags{ translate:0 -2px; }
+.card-who:has(> :is(.card-gifts, .gifts-mark):hover) > .who:not(.still, [aria-disabled="true"]){ translate:0 -2px; filter:drop-shadow(var(--sh-lift)); }
 /* client: room above the crew row for the Choose who cue tag, on the page and clear of the tabs */
 .v-challenge.r .crew-row{ margin-top:max(12px, calc(var(--bh) * 1.4)); }
 .card.empty .who{ flex:1 1 auto; display:flex; flex-direction:column; }
@@ -762,11 +764,13 @@ a.plain{ text-decoration:none; }
    their pages (Items by up to about 230px at an 880px book; the Challenge's right page, with a
    rite and customs chosen, by up to 140px at 870; the Resting place's actions with their words,
    and a long What the crew know, by reckoning), so their chips, or nothing, hold from there
-   down. */
-@container book (width > 860px){ .page:not(.v-items, .v-rites, .v-crew, .v-rest, .v-challenge) .compact-only{ display:none !important; } }
+   down. A pair also marked `layout-switch` switches with the compact layout on every page: a
+   member's gifts over their figure (crew/CardGifts.tsx), whose row gives way to one mark where
+   busts replace the figures, not where a page's words run out. */
+@container book (width > 860px){ .page:not(.v-items, .v-rites, .v-crew, .v-rest, .v-challenge) .compact-only, .compact-only.layout-switch{ display:none !important; } }
 @container book (max-width: 860px){ .whole-only{ display:none !important; } }
 @container book (width > 1100px){ .page:is(.v-items, .v-rites, .v-crew, .v-rest, .v-challenge) .compact-only{ display:none !important; } }
-@container book (max-width: 1100px){ .page:is(.v-items, .v-rites, .v-crew, .v-rest, .v-challenge) .whole-only{ display:none !important; } }
+@container book (max-width: 1100px){ .page:is(.v-items, .v-rites, .v-crew, .v-rest, .v-challenge) .whole-only:not(.layout-switch){ display:none !important; } }
 
 /* ========================= small books (phone held sideways) ========================= */
 @container book (max-width: 860px){
@@ -788,11 +792,14 @@ a.plain{ text-decoration:none; }
   .card .chev{ right:.36em; width:.54em; }
   .card .item .chip > .pp{ padding-right:1.05em; padding-left:.3em; gap:.22em; }
   .card .item .ipic{ width:20px; height:20px; }
-  /* a filled card's gift pictures smaller over the bust, along its bottom over the card's shorter
-     chip and clear of the name's capitals (at 2.3em the badges touched them) */
-  .card{ --gb:28px; }
-  .card .gift-badge{ padding:1px; }
-  .card-gifts{ bottom:2.55em; gap:1px; }
+  /* a filled card's gifts as one mark (crew/CardGifts.tsx; the row of badges covered half the
+     bust, the owner's decision of 2026-11-29): at the bust's bottom right, beside its shoulder and
+     clear of its face, over the card's shorter chip and clear of the name's capitals (at 2.3em the
+     badges touched them); the first gift's picture on its blob, and where there are more, a tan
+     blob turned behind it */
+  .card .gifts-mark{ position:absolute; z-index:22; right:0; bottom:2.55em; width:26px; height:26px; --rot:0deg; }
+  .gifts-mark .gm-back{ position:absolute; z-index:-2; inset:0; translate:5px -4px; rotate:22deg;
+    clip-path:var(--dk-gift-b); background-color:var(--far); background-image:var(--fibre), var(--grain); }
   .card-flags{ top:5px; left:4px; }
   .card-flags .flag-ic{ width:15px; height:15px; }
   .prep-row{ gap:5px .6em; margin-top:calc(var(--bh) * 1.4); }

@@ -2,6 +2,7 @@
 // its own, with its name, and the scars tended wounds left, one chip for a lone scar and one for
 // all of them once there are two, so the page holds them however many the road gives. Each
 // chip's reading holds its entries in full: a gift's or scar's gift and cost, a wound's cost.
+// And a member's gifts gathered on one mark, as a compact book draws them over a small figure.
 
 import type { Member, Trait } from '../api/types'
 
@@ -34,6 +35,25 @@ function entry(kind: 'Gift' | 'Scar', trait: Trait): Entry {
  * reads one: on a crew page and from a loadout card's gift badge. */
 export function giftEntry(trait: Trait): Entry {
   return { ...entry('Gift', trait), trait: trait.id }
+}
+
+/** A member's gifts on one mark: the gift whose picture it shows, how many more it holds, and
+ * every gift as an entry for its reading. */
+export interface GiftsMark {
+  /** The trait id of the gift on its face. */
+  face: string
+  more: number
+  entries: Entry[]
+}
+
+/** A member's gifts gathered on one mark, as a compact book's loadout card and crew pick slot
+ * draw them, where a row of badges would cover the small bust: the first gift with a picture on
+ * its face, and every gift, pictured or not, in its reading. Nothing where no gift has a picture,
+ * as the row draws none. */
+export function giftsMark(traits: Trait[], pictured: (trait: Trait) => boolean): GiftsMark | null {
+  const face = traits.find(pictured)
+  if (face === undefined) return null
+  return { face: face.id, more: traits.length - 1, entries: traits.map(giftEntry) }
 }
 
 function single(id: string, only: Entry): Mark {
