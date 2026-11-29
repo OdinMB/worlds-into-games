@@ -3,8 +3,6 @@
 import asyncio
 import time
 from collections import deque
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
 
 
 class SlidingWindowLimiter:
@@ -24,7 +22,7 @@ class SlidingWindowLimiter:
     def __init__(self, rpm: int | None = None, max_concurrent: int | None = None):
         self.capacity = rpm
         self.max_concurrent = max_concurrent
-        self.request_times: deque[float] = deque() if rpm else deque()
+        self.request_times: deque[float] = deque()
         self._lock: asyncio.Lock | None = None
         self._semaphore: asyncio.Semaphore | None = None
         self._needs_lock = rpm is not None
@@ -44,10 +42,18 @@ class SlidingWindowLimiter:
         return self._semaphore
 
     async def acquire(self) -> None:
-        """Acquire permission to make a request. Blocks until capacity is available."""
+        """Acquire permission to make a request. Blocks until capacity is available. A waiter
+        cancelled while the window is full gives back the concurrent slot it took."""
         if self.semaphore:
             await self.semaphore.acquire()
+        try:
+            await self._wait_for_the_window()
+        except BaseException:
+            self.release()
+            raise
 
+    async def _wait_for_the_window(self) -> None:
+        """Wait until the last 60 seconds hold fewer than `rpm` requests, then count this one."""
         if self.capacity and self.lock:
             while True:
                 async with self.lock:
@@ -72,33 +78,9 @@ class SlidingWindowLimiter:
         if self.semaphore:
             self.semaphore.release()
 
-    @asynccontextmanager
-    async def __aenter_impl(self) -> AsyncIterator[None]:
-        acquired = False
-        try:
-            await self.acquire()
-            acquired = True
-            yield
-        finally:
-            if acquired:
-                self.release()
-
     async def __aenter__(self) -> "SlidingWindowLimiter":
         await self.acquire()
         return self
 
     async def __aexit__(self, *exc: object) -> None:
         self.release()
-
-    def get_stats(self) -> dict[str, int | None]:
-        """Get current limiter statistics for monitoring."""
-        if not self.capacity:
-            return {"rpm_limit": None, "current_load": 0, "available": None}
-
-        now = time.time()
-        current = sum(1 for t in self.request_times if t >= now - 60)
-        return {
-            "rpm_limit": self.capacity,
-            "current_load": current,
-            "available": self.capacity - current,
-        }

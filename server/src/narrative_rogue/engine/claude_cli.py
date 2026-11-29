@@ -16,6 +16,7 @@ fails on.
 """
 
 import asyncio
+import contextlib
 import json
 import shutil
 import subprocess
@@ -57,6 +58,10 @@ class ClaudeCliChatModel(BaseChatModel):
     effort: str = CLAUDE_CLI_EFFORT
     # The command that starts the CLI; tests put a stand-in script here.
     command: tuple[str, ...] = ("claude",)
+    # A backstop for a caller that sets no bound of its own. The game's telling cancels an attempt
+    # sooner (run/telling.py's ATTEMPT_TIMEOUT_S, 120 s), which kills the CLI too. Kept above it
+    # on purpose: this timeout's ClaudeCliError does not say "timeout", so the telling would end
+    # at once on it instead of retrying, as it does after its own timeout.
     timeout_s: float = 300.0
     # The schema `with_structured_output` bound; a plain call has none.
     reply_schema: type[BaseModel] | None = None
@@ -188,11 +193,24 @@ class ClaudeCliChatModel(BaseChatModel):
                 stdout, stderr = await asyncio.wait_for(
                     process.communicate(user.encode()), self.timeout_s
                 )
-            except TimeoutError as error:
-                process.kill()
-                await process.wait()
-                raise ClaudeCliError(f"claude -p took over {self.timeout_s:.0f}s") from error
+            except BaseException as error:
+                # Whatever ends the wait, this call's own timeout or a cancellation from outside
+                # (the telling's bound on an attempt, a server shutdown), the CLI must not outlive
+                # the call; on Windows it would also keep the temporary folder, its working
+                # directory, from being removed.
+                await _stop(process)
+                if isinstance(error, TimeoutError):
+                    raise ClaudeCliError(f"claude -p took over {self.timeout_s:.0f}s") from error
+                raise
         return self._result(process.returncode or 0, stdout, stderr)
+
+
+async def _stop(process: asyncio.subprocess.Process) -> None:
+    """Kill the CLI if it still runs, and wait until it has exited."""
+    if process.returncode is None:
+        with contextlib.suppress(ProcessLookupError):
+            process.kill()
+    await process.wait()
 
 
 def _split(messages: Sequence[BaseMessage]) -> tuple[str, str]:

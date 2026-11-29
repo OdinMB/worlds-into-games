@@ -1,9 +1,11 @@
 """The Claude Code CLI chat model, against a stand-in CLI script: what it passes the CLI, how the
 CLI's JSON result becomes a structured reply with usage, and how its failures surface."""
 
+import asyncio
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 from pydantic import BaseModel
@@ -120,3 +122,52 @@ async def test_a_missing_cli_is_a_transport_error():
 def test_the_sync_path_answers_too(cli):
     reply = cli(SUCCESS).with_structured_output(Word).invoke("Salt?")
     assert reply == Word(word="halite")
+
+
+# --- a CLI that never answers ---------------------------------------------------------------------
+
+# A stand-in for `claude` that sleeps well past any test.
+_SILENT_CLI = "import time\ntime.sleep(30)\n"
+
+
+@pytest.fixture
+def started(monkeypatch: pytest.MonkeyPatch) -> list[asyncio.subprocess.Process]:
+    """Each CLI process a model starts, as it starts it."""
+    processes: list[asyncio.subprocess.Process] = []
+    real_start = asyncio.create_subprocess_exec
+
+    async def recording(*args: Any, **kwargs: Any) -> asyncio.subprocess.Process:
+        process = await real_start(*args, **kwargs)
+        processes.append(process)
+        return process
+
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", recording)
+    return processes
+
+
+def silent(tmp_path: Path, **fields: Any) -> ClaudeCliChatModel:
+    script = tmp_path / "silent_claude.py"
+    script.write_text(_SILENT_CLI)
+    return ClaudeCliChatModel(command=(sys.executable, str(script)), **fields)
+
+
+async def test_a_cancelled_call_kills_the_cli_and_waits_for_it(
+    tmp_path: Path, started: list[asyncio.subprocess.Process]
+):
+    # As the telling's bound on an attempt, or a server shutdown, cancels a call.
+    call = asyncio.create_task(silent(tmp_path).ainvoke("Salt?"))
+    async with asyncio.timeout(10):
+        while not started:
+            await asyncio.sleep(0.01)
+    call.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await call
+    assert started[0].returncode is not None
+
+
+async def test_a_cli_past_its_timeout_is_killed_and_a_transport_error(
+    tmp_path: Path, started: list[asyncio.subprocess.Process]
+):
+    with pytest.raises(ClaudeCliError, match="took over"):
+        await silent(tmp_path, timeout_s=0.5).ainvoke("Salt?")
+    assert started[0].returncode is not None
