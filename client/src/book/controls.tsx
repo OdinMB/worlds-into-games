@@ -185,6 +185,7 @@ export function GiftBadge({
  * so it is never busy and opens while a threshold is told. */
 export function GiftsMarkBadge({
   face,
+  more,
   gifts,
   member,
   className = '',
@@ -192,6 +193,8 @@ export function GiftsMarkBadge({
 }: {
   /** The trait id of the gift whose picture it shows. */
   face: string
+  /** How many more gifts it holds beyond its face; above none, the back blob says so. */
+  more: number
   /** Every gift's name, for its accessible name: "Gifts: Halima's Camel-Tongue and Few Words". */
   gifts: string[]
   member: string
@@ -200,7 +203,7 @@ export function GiftsMarkBadge({
 }) {
   return (
     <PickButton cue="Gifts" label={`${member}'s ${listed(gifts)}`} className={`pick gifts-mark ${className}`} onOpen={onOpen}>
-      {gifts.length > 1 && <i className="gm-back" aria-hidden="true" />}
+      {more > 0 && <i className="gm-back" aria-hidden="true" />}
       <GiftPic trait={face} />
     </PickButton>
   )

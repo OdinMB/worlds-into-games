@@ -271,7 +271,8 @@ comment.
   threshold is told. The figure lifts on hover, and its gifts and the bandage lift with it, from
   the figure or from a gift.
 - **Gifts mark** (compact book only; the owner's decision of 2026-11-29: the row of badges covered
-  half or more of a small bust). On a compact book a filled loadout card and a crew pick slot
+  half or more of a small bust; its look and the Challenge's 860px switch still wait for his word,
+  `concept/decisions.md`). On a compact book a filled loadout card and a crew pick slot
   show one bare-icon pick instead of the row (`GiftsMarkBadge`): 26px, at the figure's bottom
   right beside the bust's shoulder, clear of its face, just above the name chip; the first gift's
   picture on its sand blob, and where the member has more than one gift a second blob in tan

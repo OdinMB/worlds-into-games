@@ -35,6 +35,7 @@ export function CardGifts({
       </div>
       <GiftsMarkBadge
         face={mark.face}
+        more={mark.more}
         gifts={mark.entries.map((entry) => entry.name)}
         member={name}
         className="compact-only layout-switch"
