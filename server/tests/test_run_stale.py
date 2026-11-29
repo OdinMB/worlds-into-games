@@ -75,3 +75,9 @@ def test_an_id_named_twice_is_named_once():
 def test_a_crossed_threshold_is_not_checked_since_the_history_reads_it_by_name():
     state = _with_threshold(rolled(), 0, challenge=GONE).model_copy(update={"position": 1})
     assert missing_ids(state, CONTENT) == ()
+
+
+def test_a_clue_heard_about_a_crossed_threshold_is_not_checked():
+    clue = KnownClue(threshold=0, clue=GONE, action="test-recon")
+    state = rolled().model_copy(update={"position": 1, "clues": (clue,)})
+    assert missing_ids(state, CONTENT) == ()

@@ -27,8 +27,9 @@ def _stood_on(state: RunState, content: Content) -> Iterator[tuple[str, Mapping[
     """Every id the run still stands on, with the lookup of its kind: the road ahead (each
     threshold's challenge, rolled parts, conditions, rumours and resting place), the crew (who,
     what they hold, their wounds and scars), the spares, the rites and customs known, the visit
-    open now and the clues heard. A crossed threshold's record is left out: the History reads it
-    by name where the content still has one, and by id where it does not."""
+    open now and the clues heard about the road ahead. A crossed threshold's record, and a clue
+    heard about one, are left out: the History reads them by name where the content still has
+    one, and by id or not at all where it does not."""
     for threshold in state.road[state.position :]:
         yield threshold.challenge, content.challenges
         yield from ((threshold.rolled.of(slot), content.variants) for slot in SLOT_NAMES)
@@ -47,4 +48,6 @@ def _stood_on(state: RunState, content: Content) -> Iterator[tuple[str, Mapping[
     yield from ((custom, content.customs) for custom in state.customs)
     if state.rest is not None:
         yield state.rest.place, content.resting_places
-    yield from ((known.clue, content.clues) for known in state.clues)
+    yield from (
+        (known.clue, content.clues) for known in state.clues if known.threshold >= state.position
+    )

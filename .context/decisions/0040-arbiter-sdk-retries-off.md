@@ -1,7 +1,7 @@
 ---
 id: ADR-0040
 title: An arbiter model built for a call has the provider SDK's retries off; the caller's loop is the only retry layer
-status: accepted
+status: proposed
 date: 2026-11-29
 deciders: ["claude-code (AI)"]
 context-repo: narrative-rogue
@@ -28,6 +28,10 @@ own, and `evals/capped_call.py`'s `call_within_cap` retries a transport error or
 backoff, reserving one worst case against the budget cap per attempt. An architecture review of
 the codebase on 2026-11-29 found the gap.
 
+The code is in place, but the decision stays proposed until the owner reviews it: during a
+provider hiccup a player can see a threshold left untold that the SDK's retries would have saved
+(see Consequences), and a change a player may notice is the owner's call.
+
 ## Decision
 
 A model that `resolve_encounter` builds for its call, when no `chat_model` is given, is built with
@@ -37,7 +41,7 @@ belongs to the caller's loop alone: the game's telling (ADR-0020) and the bake-o
 `engine.llm.get_chat_model` keeps the SDK's default for other callers. The SDK's request timeout
 stays at its default: the telling's `asyncio.wait_for` bounds an attempt.
 
-This narrows ADR-0020: its sentence that the provider SDK retries its own timeouts first no longer
+This narrows ADR-0020 (the code already does): its sentence that the provider SDK retries its own timeouts first no longer
 holds. The rest of ADR-0020 stands.
 
 ## Consequences
