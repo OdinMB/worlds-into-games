@@ -21,6 +21,9 @@ def status_error(cls: type[openai.APIStatusError], status: int) -> openai.APISta
         # "Request timed out." names neither a timeout nor a connection.
         pytest.param(openai.APITimeoutError(request=REQUEST), id="openai-timeout"),
         pytest.param(openai.APIConnectionError(request=REQUEST), id="openai-connection"),
+        # The statuses the OpenAI SDK retried itself before ADR-0040 turned its retries off.
+        pytest.param(status_error(openai.APIStatusError, 408), id="openai-408"),
+        pytest.param(status_error(openai.ConflictError, 409), id="openai-409"),
         pytest.param(status_error(openai.RateLimitError, 429), id="openai-rate-limit"),
         pytest.param(status_error(openai.InternalServerError, 500), id="openai-500"),
         pytest.param(status_error(openai.InternalServerError, 503), id="openai-503"),
@@ -39,6 +42,8 @@ def test_a_slow_or_unreachable_provider_is_retried(error: Exception) -> None:
         pytest.param(status_error(openai.AuthenticationError, 401), id="openai-401"),
         pytest.param(status_error(openai.PermissionDeniedError, 403), id="openai-403"),
         pytest.param(status_error(openai.BadRequestError, 400), id="openai-400"),
+        pytest.param(status_error(openai.NotFoundError, 404), id="openai-404"),
+        pytest.param(status_error(openai.UnprocessableEntityError, 422), id="openai-422"),
         pytest.param(KeyError("a bug"), id="a-bug"),
     ],
 )

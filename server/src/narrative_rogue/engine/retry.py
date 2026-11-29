@@ -19,6 +19,9 @@ _TRANSIENT_CLASSES = frozenset(
     }
 )
 
+# HTTP statuses below 500 worth another try: a request timeout, a conflict, a rate limit.
+_RETRYABLE_STATUSES = frozenset({408, 409, 429})
+
 
 def is_retryable_error(error: Exception) -> bool:
     """
@@ -27,11 +30,12 @@ def is_retryable_error(error: Exception) -> bool:
     Returns False for auth errors (401/403) which will never succeed on retry.
     Returns True for rate limits, timeouts, server errors, and transient failures, read from the
     error's HTTP status, its class or a base class, or its text: an SDK's timeout need not say
-    "timeout" (OpenAI's says "Request timed out.").
+    "timeout" (OpenAI's says "Request timed out."). The statuses retried are the ones the OpenAI
+    SDK retried itself before its retries were turned off (408, 409, 429 and 5xx; ADR-0040).
     """
     status = getattr(error, "status_code", None)
     if isinstance(status, int):
-        return status == 429 or status >= 500
+        return status in _RETRYABLE_STATUSES or status >= 500
     if any(cls.__name__ in _TRANSIENT_CLASSES for cls in type(error).__mro__):
         return True
 

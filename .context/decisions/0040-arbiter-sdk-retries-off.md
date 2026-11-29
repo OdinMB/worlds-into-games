@@ -57,7 +57,7 @@ holds. The rest of ADR-0020 stands.
   telling's fixed pauses do not.
 - **Worse:** `engine.retry.is_retryable_error` now sees every transport error the SDK used to
   retry, so ADR-0020's caveat (an error worded outside its list ends the telling at once) is
-  reached more often.
+  reached more often. Its statuses match the SDK's: 408 and 409 are retried with 429 and 5xx.
 - Bake-off results recorded before this counted a request the SDK retried as one attempt; results
   after it count each request as its own attempt.
 - **Revisit** if real play shows thresholds left untold by transport errors: raise `MAX_ATTEMPTS`
