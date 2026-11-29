@@ -39,7 +39,9 @@ A model that `resolve_encounter` builds for its call, when no `chat_model` is gi
 belongs to the caller's loop alone: the game's telling (ADR-0020) and the bake-off's
 `call_within_cap`. An injected model comes configured and is left as it is, and
 `engine.llm.get_chat_model` keeps the SDK's default for other callers. The SDK's request timeout
-stays at its default: the telling's `asyncio.wait_for` bounds an attempt.
+stays at its default: the telling's `asyncio.wait_for` bounds an attempt. The bake-off grader's
+model, which `evals/grader.py` builds for each call when none is given, follows the same rule:
+`max_retries=0`, with `call_within_cap` its only retry layer.
 
 This narrows ADR-0020 (the code already does): its sentence that the provider SDK retries its own timeouts first no longer
 holds. The rest of ADR-0020 stands.

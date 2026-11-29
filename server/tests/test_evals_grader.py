@@ -9,7 +9,6 @@ No test reaches a provider: the keys are removed from the environment, and the f
 answers as the grader."""
 
 import math
-from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +24,7 @@ from narrative_rogue.arbiter.prompt import render_encounter
 from narrative_rogue.engine import llm
 from narrative_rogue.engine.cost import COST_PER_MILLION
 from narrative_rogue.engine.llm import MissingApiKeyError, model_id, model_provider
+from narrative_rogue.evals import grader as grader_module
 from narrative_rogue.evals.arms import ARMS
 from narrative_rogue.evals.capped_call import CallLimits
 from narrative_rogue.evals.cases import EvalCase, build_encounter, load_cases
@@ -437,10 +437,11 @@ async def test_a_paid_grading_refuses_an_unpriced_grader_model_before_any_call(
     assert not (tmp_path / "grader.jsonl").exists()
 
 
-@pytest.mark.parametrize(("stream", "streams"), [(None, True), (False, False)])
-async def test_a_paid_grading_builds_its_model_as_projected_streamed_unless_told_not_to(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stream: bool | None, streams: bool
-) -> None:
+async def paid_grading_models(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **grading: Any
+) -> list[ChatOpenAI]:
+    """The grader models a paid grading of a one-repeat luna-low run builds, one per call, each
+    built as a paid run builds it and then stood in for by the fake, so no call is made."""
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
     cases = fixture_cases()
     records = await arbiter_run(tmp_path, ["luna-low"], cases, repeats=1)
@@ -456,21 +457,59 @@ async def test_a_paid_grading_builds_its_model_as_projected_streamed_unless_told
         )
 
     monkeypatch.setattr(llm, "get_chat_model", build_then_stand_in)
-    paid = partial(
-        grade_modal_verdicts, records, cases, content, grader_path=tmp_path / "grader.jsonl",
-        guard=SpendGuard(cap_usd=1e9), dry_run=False, seed=0, limits=FAST,
+    result = await grade_modal_verdicts(
+        records, cases, content, grader_path=tmp_path / "grader.jsonl",
+        guard=SpendGuard(cap_usd=1e9), dry_run=False, seed=0, limits=FAST, **grading,
     )
-    result = await (paid() if stream is None else paid(stream=stream))
     assert result.records and all(record.status == "ok" for record in result.records)
     assert len(built) == len(result.records)
-    projected = grader_calls([ARMS["luna-low"]], cases, content)
+    assert all(isinstance(model, ChatOpenAI) for model in built)
+    return [model for model in built if isinstance(model, ChatOpenAI)]
+
+
+@pytest.mark.parametrize(("stream", "streams"), [(None, True), (False, False)])
+async def test_a_paid_grading_builds_its_model_as_projected_streamed_unless_told_not_to(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stream: bool | None, streams: bool
+) -> None:
+    grading = {} if stream is None else {"stream": stream}
+    built = await paid_grading_models(tmp_path, monkeypatch, **grading)
+    projected = grader_calls([ARMS["luna-low"]], fixture_cases(), fixture_content())
     for model in built:
-        assert isinstance(model, ChatOpenAI)
         assert model.streaming is streams
         # The effort the projection priced, and the output cap the guard reserved.
         assert (model.reasoning or {}).get("effort") == projected.effort
         payload = model._get_request_payload([HumanMessage("probe")])
         assert payload["max_output_tokens"] == GRADER_MAX_OUTPUT_TOKENS
+
+
+async def test_a_paid_grading_model_makes_one_request_and_leaves_retrying_to_the_capped_call(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for model in await paid_grading_models(tmp_path, monkeypatch):
+        # The OpenAI SDK client the integration calls through retries nothing itself, so each
+        # attempt the budget cap reserves a worst case for is one billed request (ADR-0040).
+        assert model.root_async_client is not None
+        assert model.root_async_client.max_retries == 0
+
+
+async def test_a_grader_model_given_to_the_grading_is_used_as_configured(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cases = fixture_cases()
+    records = await arbiter_run(tmp_path, ["luna-low"], cases, repeats=1)
+    asked: list[dict[str, Any]] = []
+    real_generate_structured = grader_module.generate_structured
+
+    async def recording(*args: Any, **kwargs: Any) -> Any:
+        asked.append(kwargs)
+        return await real_generate_structured(*args, **kwargs)
+
+    monkeypatch.setattr(grader_module, "generate_structured", recording)
+    result = await grade(tmp_path, records, cases)
+    assert asked and len(asked) == len(result.records)
+    for kwargs in asked:
+        assert kwargs["chat_model"] is not None
+        assert not {"max_tokens", "max_retries"} & kwargs.keys()
 
 
 async def test_a_paid_grading_without_its_providers_key_fails_before_any_call(

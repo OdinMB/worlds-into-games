@@ -4,11 +4,11 @@ within the run's budget cap.
 For every arm and scored case, the grader looks at the one modal episode `evals.modal` chooses by
 seed: an ok call that ends with the case's modal outcome and one of its typical good counts
 (`evals.outcomes`). An (arm, case) without one (its outcomes tied, or no ok call) is left
-unchosen, and the result says so. The grader
-(the large tier: GPT-6 Sol at the tier's own effort, its output capped at
-`GRADER_MAX_OUTPUT_TOKENS`, streamed unless the run says not to) is sent the case's encounter,
-rebuilt with the case's own overrides and shuffle, the episode's judgement, its picks and the
-case's expectation (`evals.grader_prompt`); it answers with a `GraderVerdict`, one kind per turn.
+unchosen, and the result says so. The grader (the large tier: GPT-6 Sol at the tier's own
+effort, its output capped at `GRADER_MAX_OUTPUT_TOKENS`, the SDK's own retries off, streamed
+unless the run says not to) is sent the case's encounter, rebuilt with the case's own overrides
+and shuffle, the episode's judgement, its picks and the case's expectation
+(`evals.grader_prompt`); it answers with a `GraderVerdict`, one kind per turn.
 A verdict with any other number of kinds is recorded as `invalid`, its kinds as given.
 
 Every grader call goes through the run's `SpendGuard`, the one the arbiter's calls used, so both
@@ -275,8 +275,12 @@ async def _ask(message: str, model: BaseChatModel | None, label: str, *, stream:
     tracking already running); a refusal or an unreadable or cut-off reply is an answer without
     a verdict, and a verdict without one kind per turn an invalid one, kept as given. Transport
     errors propagate."""
-    # Only a model built here takes the cap; an injected one comes configured.
-    overrides: dict[str, Any] = {"max_tokens": GRADER_MAX_OUTPUT_TOKENS} if model is None else {}
+    # Only a model built here takes these; an injected one comes configured. One attempt is one
+    # request: the SDK's own retries are off, since `call_within_cap` is the only retry layer and
+    # reserves a worst case for every attempt (ADR-0040).
+    overrides: dict[str, Any] = (
+        {"max_tokens": GRADER_MAX_OUTPUT_TOKENS, "max_retries": 0} if model is None else {}
+    )
     verdict: GraderVerdict | None = None
     status: GraderStatus = "ok"
     error: str | None = None
