@@ -140,8 +140,14 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
   it (its words, then *Gains* with the items' pictures or *Teaches one of* with the rites' and
   customs' pictures, those known faded with *, known*); below 1100px a *What each does* chip at
   the foot's left reads them all; the foot's ticket *To the Challenge*), Encounter step (left:
-  the step's beats, picture beside placard,
-  alternating sides; right: the tableau on its stage at the top of the page, half its height, and
+  the step in words over its title, *The second step*, then the step's beats, picture beside
+  placard, alternating sides; right: the step counter, three ribbon bookmarks hung by the fold from
+  just under the page's top, paper left between them and the tab row (a step passed short in tan,
+  a step to come short in pale sand, the step being read long in a terracotta muted toward umber,
+  never the active tab's bright terracotta; accessible name *The second step of three*;
+  `StepRibbons` in `client/src/book/paper.tsx`, the owner's pick of 2026-11-29: the crew are not
+  travelling during an encounter, so no road or tracks), then the tableau on its stage at the top
+  of the page, half its height, and
   right under it the consequence card, Gained/Lost, or for a step that ended with none the quiet
   slip, plain sand paper with no sprig or seal and an italic *Nothing was gained or lost.*; Read
   on), After the threshold (left: the epilogue on its placard with the drop cap, set smaller the
@@ -189,8 +195,9 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
   busts in camp-line order, each with one fixed line, Set out again; right: one chip per crossed
   threshold). The prototype's Camp spread is gone (`concept/decisions.md`, "Book structure"), and
   so is its stage wings crew switcher: the crew line on the Crew spread's left page chooses.
-- **Folios (removed):** no page numbers, and no running heads but a threshold's name and its
-  step on step pages and *After the threshold*. The foot keeps its ticket on the left
+- **Folios (removed):** no page numbers, and no running heads but a threshold's name on the left
+  of step pages and *After the threshold* (the right page of a step spread has its ribbons
+  instead). The foot keeps its ticket on the left
   (*Earlier*) and its action on the right (*Later*, *Read on*, *To the Challenge*, Set out). The
   book's order, which only sets which way a page turns: History (oldest first), the Resting place,
   Challenge, the steps, the told page, Crew, Items, Rites & Customs, Settings, the run end; a turn
@@ -516,7 +523,7 @@ files; the interface never invents game facts and never shows a grade.
 | Favicon: the tab icon, the 192px icon and the apple touch icon, linked in `client/index.html` | `client/public/favicon.ico`, `client/public/favicon-192.png`, `client/public/apple-touch-icon.png` |
 | Items, Rites & Customs, and the one entry both draw (whole, or a *Read* chip); an item's carriers mark | `client/src/items/ItemsSpread.tsx`, `client/src/rites/RitesSpread.tsx`, `client/src/book/Article.tsx`, `client/src/items/Carriers.tsx` |
 | The crew pick | `client/src/start/CrewPickPage.tsx` |
-| The wait, and the step and told spreads (live and re-read); the quiet slip; the told page's crossing and what the crew said | `client/src/episode/EpisodeSpreads.tsx`, `QuietCard` in `client/src/book/paper.tsx`, `client/src/episode/TheCrossing.tsx` (lines from `crossing.ts`), `client/src/episode/WhatTheCrewSaid.tsx` (its compact fit counted in `said.ts`) |
+| The wait, and the step and told spreads (live and re-read); the step counter's ribbons; the quiet slip; the told page's crossing and what the crew said | `client/src/episode/EpisodeSpreads.tsx`, `StepRibbons` and `QuietCard` in `client/src/book/paper.tsx`, `client/src/episode/TheCrossing.tsx` (lines from `crossing.ts`), `client/src/episode/WhatTheCrewSaid.tsx` (its compact fit counted in `said.ts`) |
 | A pick's tip, and the bare-icon picks (gift badge, carrier bust, Exchange arrows) | `TipWords`, `GiftBadge`, `CarrierBadge`, `ExchangeIcon` in `client/src/book/controls.tsx` |
 | Re-reading a crossed threshold | `client/src/history/PastSpread.tsx` |
 | The Settings spread; *Begin a new run* and its picker; the tab's gear | `client/src/settings/SettingsSpread.tsx`, `client/src/settings/BeginAnew.tsx`, `client/src/book/Tabs.tsx` |

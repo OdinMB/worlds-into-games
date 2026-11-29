@@ -1,10 +1,12 @@
-// The episode's spreads, read a step at a time. Before the first beat, the wait: on the left the
-// challenge's name and opening with the rite and customs sent as ribbons, and the line that the
-// crew step up; on the right the challenge on its stage with the members sent forward at its lip.
-// A step: its title and its beats on the left, picture beside placard, alternating sides, each
-// actor captioned; on the right the challenge on its stage at the top of the page, the step's
-// consequence by paper under it (or, for a step that ended with none, a quiet slip saying so), and
-// Read on once the step has ended. After the threshold: on the left the epilogue, set smaller the
+// The episode's spreads, read a step at a time, each step spread naming its step in words on the
+// left and counting it on the right with three ribbon bookmarks hung by the fold (the step read
+// long). Before the first beat, the wait: on the left the challenge's name and opening with the
+// rite and customs sent as ribbons, and the line that the crew step up; on the right the challenge
+// on its stage with the members sent forward at its lip. A step: its title and its beats on the
+// left, picture beside placard, alternating sides, each actor captioned; on the right the
+// challenge on its stage at the top of the page, the step's consequence by paper under it (or,
+// for a step that ended with none, a quiet slip saying so), and Read on once the step has ended.
+// After the threshold: on the left the epilogue, set smaller the
 // longer it runs, then *The crossing*, every Gained and Lost of its steps, what was given up and
 // who stayed behind (episode/TheCrossing.tsx); on the right the told picture at the top, giving
 // way to what the crew said, each forward member's line written out under it
@@ -12,7 +14,7 @@
 // threshold shows its one line and Set out again. What the threshold kept hidden (its rolled
 // parts, its hook, what decided it) stays hidden after the crossing too. Each page takes the
 // episode as data, not the run's threshold ahead, with where its spreads lead, so a past episode
-// is read the same way. Its own styles, so far the told page's: episode/episode.css.
+// is read the same way. Its own styles, so far the ribbons and the told page's: episode/episode.css.
 
 import './episode.css'
 
@@ -21,8 +23,8 @@ import { beatPictures, challengeArt, crewArt, itemArt, pictureArt } from '../art
 import { Page } from '../book/Book'
 import { Ticket } from '../book/controls'
 import { ordinal, speaksOf, type Names } from '../book/names'
-import { Cartouche, Cut, ConsequenceCard, FigBox, Placard, QuietCard, Stage } from '../book/paper'
-import type { EpisodeRoute } from '../book/route'
+import { Cartouche, Cut, ConsequenceCard, FigBox, Placard, QuietCard, Stage, StepRibbons } from '../book/paper'
+import { STEPS, type EpisodeRoute } from '../book/route'
 import { usePicker } from '../book/usePicker'
 import { crossingOf } from './crossing'
 import { readOn } from './reading'
@@ -199,7 +201,8 @@ function WaitRight({ episode, named }: EpisodePage) {
   const { challenge, committed } = episode
   const plate = plateOf(challenge)
   return (
-    <Page side="r" view="turn" className="v-wait" head={stepLabel(1)}>
+    <Page side="r" view="turn" className="v-wait">
+      <StepRibbons n={1} of={STEPS} />
       <Stage className="s-turn s-wait">
         {plate && <Cut src={plate} className="tab-pic cx" />}
         {committed !== null && committed.forward.length > 0 && (
@@ -281,7 +284,8 @@ export function StepRight({ episode, named, n }: EpisodePage & { n: number }) {
     <Ticket href={links.to(next)}>Read on</Ticket>
   ) : undefined
   return (
-    <Page side="r" view="turn" head={stepLabel(n)} foot={foot}>
+    <Page side="r" view="turn" foot={foot}>
+      <StepRibbons n={n} of={STEPS} />
       <Stage className="s-turn s-step">{plate && <Cut src={plate} className="tab-pic cx" />}</Stage>
       {step?.consequence && (
         <Outcome consequence={step.consequence} challenge={challenge} named={named} />

@@ -1,7 +1,7 @@
 // The book's paper pieces, which draw and do nothing: placards, the title cartouche, the stage's
 // set pieces, cut-outs, a crew figure on its pool of light, the empty niche of a slot nobody
 // fills, the consequence card and the quiet
-// slip of a step that ended with none, the lanterns of
+// slip of a step that ended with none, a step spread's ribbon bookmarks, the lanterns of
 // a resting place's actions left, a member's standing icon (a wound) and the exchange arrows, a
 // piece's picture (or the glyph for one with no picture yet), a gift's picture, a member's
 // portrait in a picker, and the slip a refusal is written on. Markup and class names as the style
@@ -11,7 +11,7 @@ import type { CSSProperties, ReactNode } from 'react'
 
 import type { Consequence } from '../api/types'
 import { artOf, crewArt, itemArt, traitArt, uiArt } from '../art'
-import type { Flag } from './names'
+import { cardinal, ordinal, type Flag } from './names'
 
 interface PlacardProps {
   className?: string
@@ -235,6 +235,21 @@ export function Lanterns({ slots, left }: { slots: number; left: number }) {
           <Cut src={uiArt.lantern} />
         </span>
       ))}
+    </div>
+  )
+}
+
+/** The step counter on a step spread: one ribbon bookmark per step of the threshold, hung from the
+ * top of the right page by the fold, a step passed short, the step being read long, a step to come
+ * short and pale. The count is in pictures only and in the accessible name ("The second step of
+ * three"). */
+export function StepRibbons({ n, of }: { n: number; of: number }) {
+  return (
+    <div className="ribbons" role="img" aria-label={`The ${ordinal(n).toLowerCase()} step of ${cardinal(of).toLowerCase()}`}>
+      {Array.from({ length: of }, (_, i) => {
+        const step = i + 1
+        return <i key={step} className={step < n ? 'past' : step === n ? 'now' : 'ahead'} />
+      })}
     </div>
   )
 }
