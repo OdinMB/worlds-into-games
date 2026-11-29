@@ -45,6 +45,12 @@ services:
         value: INFO
       - key: RUN_SPEND_CAP_USD
         value: "0.10"
+      # The run files' folder, relative to the working directory, which is rootDir (server/).
+      # The installed package cannot find server/ from its own location. The free plan's disk
+      # is ephemeral: every deploy or restart loses the runs, until a database store replaces
+      # RunStore (.context/deployment.md).
+      - key: RUNS_DIR
+        value: runs
       - key: OPENAI_API_KEY
         sync: false
       - key: LANGSMITH_API_KEY

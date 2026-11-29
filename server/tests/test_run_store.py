@@ -7,7 +7,7 @@ import pytest
 from loguru import logger
 
 from narrative_rogue.run.state import RunEnd, RunState
-from narrative_rogue.run.store import RUNS_DIR, RunNotFound, RunStore, RunUnreadable, is_run_id
+from narrative_rogue.run.store import RunNotFound, RunStore, RunUnreadable, is_run_id
 from tests.run_support import rolled
 
 
@@ -34,10 +34,6 @@ def test_the_store_writes_nothing_until_the_first_save(tmp_path: Path):
     assert store.latest_open() is None
     store.save(rolled())
     assert folder.is_dir()
-
-
-def test_the_default_folder_is_server_runs_whatever_the_working_directory():
-    assert RUNS_DIR.parts[-2:] == ("server", "runs")
 
 
 @pytest.mark.parametrize(

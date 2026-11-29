@@ -54,8 +54,8 @@ Under the default `live` a whole road costs about 1 cent at the bake-off's measu
 server logs each threshold's calls and spend with the run's id (start it as "A live run" below
 says); under `rehearsal` a telling takes a few seconds and costs nothing.
 
-- Runs are kept as `server/runs/<run id>.json` (gitignored), one file each, replaced after every
-  change; a run picks up where it was last saved, after a reload or a server restart. One run is
+- Runs are kept as `server/runs/<run id>.json` (gitignored; `RUNS_DIR` names another folder), one
+  file each, replaced after every change; a run picks up where it was last saved, after a reload or a server restart. One run is
   open at a time; *Begin a new run* on the Settings tab ends it first, after asking (`POST
   /api/runs/{id}/end`, which ends it as `left`). Delete `server/runs/` to start fresh. Runs saved before the resting places (2026-11-28) no longer load: they are skipped with
   a warning, so delete them. A run rolled on other content still loads, with a warning, and plays

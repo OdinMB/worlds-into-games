@@ -1,6 +1,8 @@
+from pathlib import Path
+
 import pytest
 
-from narrative_rogue.settings import DEFAULT_RUN_SPEND_CAP_USD, load_settings
+from narrative_rogue.settings import DEFAULT_RUN_SPEND_CAP_USD, DEFAULT_RUNS_DIR, load_settings
 
 
 def test_defaults():
@@ -45,6 +47,13 @@ def test_the_run_spend_cap_has_a_default_and_is_read():
 def test_a_run_spend_cap_that_is_not_a_positive_number_is_refused(value):
     with pytest.raises(ValueError, match="RUN_SPEND_CAP_USD"):
         load_settings({"RUN_SPEND_CAP_USD": value})
+
+
+def test_runs_are_kept_in_server_runs_unless_runs_dir_names_another_folder(tmp_path: Path):
+    assert load_settings({}).runs_dir == DEFAULT_RUNS_DIR
+    assert DEFAULT_RUNS_DIR.parts[-2:] == ("server", "runs")
+    assert load_settings({"RUNS_DIR": ""}).runs_dir == DEFAULT_RUNS_DIR
+    assert load_settings({"RUNS_DIR": str(tmp_path / "kept")}).runs_dir == tmp_path / "kept"
 
 
 def test_the_api_key_is_read_and_kept_out_of_repr():

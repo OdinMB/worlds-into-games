@@ -20,7 +20,9 @@ the blueprint later is set by hand on the service's Environment page.
 
 The backend's plain settings are in the blueprint too: among them `RUN_SPEND_CAP_USD` (`0.10`),
 the dollars one run may spend on model calls before Set out is refused (`.context/development.md`,
-"A live run").
+"A live run"), and `RUNS_DIR` (`runs`, under the service's root), the run files' folder. The
+blueprint must name it: the package is installed with `pip install .`, so its own default, found
+from the source tree, would point into the virtualenv.
 
 ## Not yet deployed
 
@@ -43,7 +45,7 @@ Waiting for the first deploy, with the owner at Render's dashboard:
 No database yet. When one is added it goes on the shared Postgres instance; its name, login,
 connection limit, join date and data sensitivity are recorded here.
 
-The first playable is local only: runs are files on the server's disk (`server/runs/`, which a
+The first playable is local only: runs are files on the server's disk (`RUNS_DIR`, which a
 Render instance loses on every deploy), and Set out has a cap per run but no per-player quota or
 daily spend cut-off. A
 deployed game needs a database store in place of `run/store.py`'s `RunStore`, the per-player

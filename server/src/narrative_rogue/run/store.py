@@ -4,8 +4,8 @@
 A save writes `<id>.json.tmp` and `os.replace`s it over the run's file, so a crash mid-write
 leaves the run as last saved. A run id is a uuid4 hex; anything else is refused before a path is
 built from it. The store creates its folder on the first save and writes nothing before, so a
-test or a simulator can point it at any folder. `RunStore` is the one class a database store
-would replace.
+test or a simulator can point it at any folder; the app's folder is the `RUNS_DIR` setting.
+`RunStore` is the one class a database store would replace.
 """
 
 import os
@@ -17,10 +17,7 @@ from pydantic import ValidationError
 
 from narrative_rogue.run.state import RunState
 
-__all__ = ["RUNS_DIR", "RunNotFound", "RunStore", "RunUnreadable", "is_run_id"]
-
-# server/runs, found from this file rather than the working directory (gitignored).
-RUNS_DIR = Path(__file__).resolve().parents[3] / "runs"
+__all__ = ["RunNotFound", "RunStore", "RunUnreadable", "is_run_id"]
 
 _UUID4_HEX = re.compile(r"[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}")
 
