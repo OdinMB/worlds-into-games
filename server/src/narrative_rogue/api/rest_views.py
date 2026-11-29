@@ -93,7 +93,7 @@ EffectView = Annotated[
 
 class RestActionView(View):
     """One action of the resting place the crew stand at: what the player reads, its price in
-    spares (0 or 1), whether it is taken this visit, and its effect."""
+    items (0 or 1), whether it is taken this visit, and its effect."""
 
     id: str
     name: str
@@ -232,7 +232,7 @@ class TendedView(View):
 
 
 class RestLineView(View):
-    """One action taken at a resting place, as History says it: its kind, id and name, the spare
+    """One action taken at a resting place, as History says it: its kind, id and name, the item
     paid for it, and what it gave, in the field its kind fills (the others stay empty): the items
     a trade gained, the wounds a tend closed, the rite or custom learned, the parts a recon
     turned face-up and the clues it heard."""

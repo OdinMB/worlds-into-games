@@ -12,6 +12,7 @@ const crewEntry = (id: string, name: string): CrewMember => ({
   history: '',
   picture: '',
   traits: [],
+  starting_item: 'palm-rope',
 })
 const piece = (id: string, name: string): Piece => ({ id, name, description: '', picture: null })
 
@@ -21,7 +22,7 @@ const named = names({
   items: [
     piece('palm-rope', 'Coil of Palm Rope'),
     piece('cargo-salt-cake', 'Cake of Cargo Salt'),
-    piece('letter-of-passage', 'Sealed Letter of Passage'),
+    piece('letter-of-passage', 'Letter of Passage'),
     piece('purse-of-copper', 'Purse of Copper'),
     piece('blue-beads', 'String of Blue Beads'),
   ],
@@ -65,8 +66,8 @@ describe('isBusy', () => {
     expect(isBusy(crossing({ gained: ['a'], lost: ['b', 'c'] }, [trade, learn, trade]), named)).toBe(true)
   })
 
-  it('measures each action by the words History writes for it, the spare paid and the content’s long names', () => {
-    // "Gained Sealed Letter of Passage and Purse of Copper for the Cake of Cargo Salt." runs to two
+  it('measures each action by the words History writes for it, the item paid and the content’s long names', () => {
+    // "Gained Letter of Passage and Purse of Copper for the Cake of Cargo Salt." runs to two
     const paidTrade = restLine('trade', {
       paid: 'cargo-salt-cake',
       gained: ['letter-of-passage', 'purse-of-copper'],

@@ -82,6 +82,15 @@ def grave_lost(entry_id: str) -> dict[str, str]:
     }
 
 
+# A third gift for a crew member, otherwise valid.
+THIRD_TRAIT = {
+    "id": "hasna-third-gift",
+    "name": "Third Gift",
+    "gift": "She can do one thing more.",
+    "cost": "It costs her one thing more.",
+}
+
+
 def free_trade(action_id: str) -> dict[str, object]:
     """A resting-place action that costs nothing and gains a salt cake, valid at any place."""
     return {
@@ -469,6 +478,37 @@ BROKEN = [
         "crew.yaml",
         "[1].grudges[0].member",
         id="grudge-points-at-nobody",
+    ),
+    # Each crew member has exactly two gifts and brings one item of the setting's (ADR-0037).
+    pytest.param(
+        in_yaml("crew.yaml", drop(0, "traits", 1)),
+        "crew.yaml",
+        "[0].traits",
+        id="member-with-one-trait",
+    ),
+    pytest.param(
+        in_yaml("crew.yaml", add(0, "traits", value=THIRD_TRAIT)),
+        "crew.yaml",
+        "[0].traits",
+        id="member-with-three-traits",
+    ),
+    pytest.param(
+        in_yaml("crew.yaml", put(2, "starting_item", value="no-such-item")),
+        "crew.yaml",
+        "[2].starting_item",
+        id="starting-item-names-nothing",
+    ),
+    pytest.param(
+        in_yaml("crew.yaml", put(0, "starting_item", value="salt-circle")),
+        "crew.yaml",
+        "[0].starting_item",
+        id="starting-item-names-a-rite",
+    ),
+    pytest.param(
+        in_yaml("crew.yaml", drop(1, "starting_item")),
+        "crew.yaml",
+        "[1].starting_item",
+        id="member-without-a-starting-item",
     ),
     pytest.param(
         in_yaml("crew.yaml", put(1, "favourite_song", value="The Long Road")),

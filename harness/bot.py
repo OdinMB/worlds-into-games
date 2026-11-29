@@ -10,9 +10,11 @@ of a few styles.
   it tends, then takes recon, and nothing else.
 - mixed: each run plays one of the three, drawn by the run's seed.
 
-At an open resting place each style takes up to the actions the visit has left, paying with the
-first spare where an action costs one and passing it over once no spare is left; a tend of one
-names a wounded walker and their wound, a learn a rite or custom the crew do not know. Every
+At an open resting place each style takes up to the actions the visit has left. Where an action
+costs an item the bot pays by its own simple rule, since the game leaves the choice to the player
+(ADR-0038): the first spare, else the item of the first walker in crew order who holds one, naming
+them as the payer; it passes the action over once nothing is held. A tend of one names a wounded
+walker and their wound, a learn a rite or custom the crew do not know. Every
 style swears only rites and customs the run says the crew know. The requests before a threshold
 are planned at once, each legal given the ones before it; none at all is legal.
 
@@ -114,10 +116,10 @@ class _Plan:
 
     def take(self, action: View, rng: random.Random | None = None) -> Request | None:
         """Take `action` if the visit allows it now, its picks drawn by `rng` or else the first
-        that fit; None when no action is left, no spare pays for it, nobody is wounded for a
+        that fit; None when no action is left, nothing held pays for it, nobody is wounded for a
         tend, or the crew know everything a learn teaches."""
         effect = action["effect"]
-        if self.left <= 0 or (action["cost"] and not self.spares):
+        if self.left <= 0 or (action["cost"] and not self._can_pay()):
             return None
         body: View = {"action": action["id"], "paid": None}
         if effect["kind"] == "tend":
@@ -131,11 +133,24 @@ class _Plan:
             body["learned"] = rng.choice(unknown) if rng else unknown[0]
             self.known.add(body["learned"])
         if action["cost"]:
-            body["paid"] = self.spares.pop(0)
+            body |= self._pay()
         if effect["kind"] == "trade":
             self.spares += effect["gains"]
         self.left -= 1
         return "rest/action", body
+
+    def _can_pay(self) -> bool:
+        return bool(self.spares) or any(item is not None for item in self.held.values())
+
+    def _pay(self) -> View:
+        """The bot's own rule for what pays (the game leaves it to the player, ADR-0038): the
+        first spare, else the item of the first walker in crew order who holds one, named as the
+        payer, whose hand then empties in the plan."""
+        if self.spares:
+            return {"paid": self.spares.pop(0)}
+        payer = next(member for member in self.walking if self.held[member] is not None)
+        paid, self.held[payer] = self.held[payer], None
+        return {"paid": paid, "payer": payer}
 
     def _tend(self, scope: str, rng: random.Random | None) -> View:
         """The picks a tend needs, and the wounds it closes taken off the plan."""

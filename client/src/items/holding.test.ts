@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest'
 import type { Catalogue, CrewMember } from '../api/types'
 import { names } from '../book/names'
 import { atRest, member, restingPlace, runView } from '../testing/fixtures'
-import { exchangeOptions, holdersOf, holdingLine, walking } from './holding'
+import { exchangeOptions, holdersOf, holdingLine, paymentOptions, walking } from './holding'
 
 function crewEntry(id: string, name: string): CrewMember {
-  return { id, name, old_trade: '', history: '', picture: '', traits: [] }
+  return { id, name, old_trade: '', history: '', picture: '', traits: [], starting_item: 'palm-rope' }
 }
 
 const catalogue: Catalogue = {
@@ -80,6 +80,31 @@ describe('exchangeOptions', () => {
     const closed = atRest(crew, { spares: run.spares, rest: restingPlace({ closed: true }) })
     expect(exchangeOptions(open, 'halima')).toEqual(exchangeOptions(run, 'halima'))
     expect(exchangeOptions(closed, 'halima')).toEqual(exchangeOptions(run, 'halima'))
+  })
+})
+
+describe('paymentOptions', () => {
+  it('lists each kind of spare once, then every walker’s carried item with its carrier', () => {
+    const crew = [
+      member('halima', 'hem-needle'),
+      member('musa', 'salt-cake', 'wounded'),
+      member('daoud', null),
+      member('nour', 'tally-cord', 'lost'),
+      member('selma', 'hem-needle'),
+    ]
+    const run = runView(crew, { spares: ['salt-cake', 'clay-lamp', 'salt-cake'] })
+    expect(paymentOptions(run)).toEqual([
+      { kind: 'spare', item: 'salt-cake' },
+      { kind: 'spare', item: 'clay-lamp' },
+      { kind: 'carried', item: 'hem-needle', carrier: 'halima' },
+      { kind: 'carried', item: 'salt-cake', carrier: 'musa' },
+      { kind: 'carried', item: 'hem-needle', carrier: 'selma' },
+    ])
+  })
+
+  it('offers nothing when no spare lies and nobody walking carries anything', () => {
+    const crew = [member('halima'), member('nour', 'tally-cord', 'lost')]
+    expect(paymentOptions(runView(crew))).toEqual([])
   })
 })
 

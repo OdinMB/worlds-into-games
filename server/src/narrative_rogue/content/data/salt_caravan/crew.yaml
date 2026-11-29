@@ -18,6 +18,7 @@
       name: Few Words
       gift: Her word, once given, is kept to the letter, and the unseen know it and take it.
       cost: She will not explain herself or apologise, and hosts take her for rude.
+  starting_item: copper-camel-bell
   history: >-
     Twenty-two crossings with salt strings. She signed on this time because the debt is her late
     husband's.
@@ -32,7 +33,7 @@
     description: A tall silhouette in a long trailing headcloth, a crooked camel stick in one hand, the other on a camel's neck.
 - id: musa
   name: Musa
-  old_trade: debt-singer in the salt market
+  old_trade: debt-singer
   traits:
     - id: musa-ready-verse
       name: Ready Verse
@@ -40,15 +41,11 @@
       cost: >-
         He cannot let a call, a riddle or an insult go unanswered. He answers at once, out loud,
         in front of everyone.
-    - id: musa-proud-name
-      name: Proud Name
-      gift: >-
-        He can recite his family back nine generations, and old hosts honour a name so well kept.
-      cost: He gives his full name and his father's to anyone who asks, and to many who do not.
     - id: musa-work-whistle
       name: Work-Whistle
       gift: His whistled tunes keep a string of camels in step for hours.
       cost: He whistles without noticing, day or night.
+  starting_item: three-string-lute
   history: >-
     He sang out who owed whom in the salt market, until one of the debts he sang turned out to be
     his own.
@@ -65,10 +62,6 @@
   name: Tiziri
   old_trade: well-diviner
   traits:
-    - id: tiziri-water-sense
-      name: Water-Sense
-      gift: She can find water under dry ground and tell sweet from bitter by its smell.
-      cost: She has to look into every well, pool and basin she passes, close up, to read it.
     - id: tiziri-well-kin
       name: Well-Kin
       gift: The unseen of the wells greet her as one of their own.
@@ -77,6 +70,7 @@
       name: Dreamer
       gift: She dreams where water lies, and her dreams are right more often than not.
       cost: She falls asleep wherever it is cool and quiet, sitting up, in the middle of a task.
+  starting_item: well-water-gourd
   history: >-
     She was raised by a well-keeper's family at the third well and has divined for caravans since
     she was twelve.
@@ -94,16 +88,13 @@
       name: Strong Back
       gift: He can lift a camel's load alone and haul a full bucket hand over hand from a deep well.
       cost: He takes loads out of other people's hands without asking, the crew's or a host's.
-    - id: daoud-short-temper
-      name: Short Temper
-      gift: Nobody pushes the caravan around while he stands at the front.
-      cost: An insult to the crew, or a hand laid on the cargo, makes him square up to whoever did it and reach for any blade he carries.
     - id: daoud-iron-faith
       name: Iron-Faith
       gift: He trusts iron to keep the unseen off, and he is never afraid of them.
       cost: >-
         He puts whatever iron he carries on anything the unseen might touch: a doorpost, a
         bucket, a guest's mat.
+  starting_item: iron-spade
   history: >-
     He cut salt slabs at the pans for twelve years and has the scars on his forearms to show for
     it.
@@ -132,6 +123,7 @@
       cost: >-
         She lost her little brother on this road as a girl, and she follows any sign of him, a
         voice, a scrap of cloth, a name, wherever it leads.
+  starting_item: sour-milk-skin
   history: >-
     She carried water for her family's string as a girl. On her ninth crossing her brother
     wandered from camp and was never found.
@@ -151,16 +143,11 @@
       name: Star-Reader
       gift: By night he can hold a straight line across any flat by the stars.
       cost: By day, in the glare, he trusts his eyes and walks toward whatever he can see.
-    - id: amastan-always-first
-      name: Always First
-      gift: He walks ahead, and the string follows him without a word.
-      cost: >-
-        He will not let anyone go before him; he pushes past to lead, even where nobody asked him
-        in.
     - id: amastan-wary-at-night
       name: Wary at Night
       gift: Nothing has ever crept up on a camp he has set.
       cost: At night he bars every gate and ties every flap shut, whoever's house it is.
+  starting_item: brass-mirror
   history: >-
     He has guided strings across the nine wells for thirty years and lost only one walker, a boy,
     whose name he will not say.
@@ -189,6 +176,7 @@
       cost: >-
         She has to handle whatever looks valuable, picking it up to weigh it in her palm, whoever
         it belongs to and wherever it lies.
+  starting_item: purse-of-copper
   history: >-
     She sold salt from a stall in the city for fifteen years, and came out on the road to see the
     debt paid with her own eyes.
@@ -210,6 +198,7 @@
       name: New Hand
       gift: Nobody on the road knows his face or holds a debt of his.
       cost: He does not know the guest law well yet, and breaks small courtesies without noticing.
+  starting_item: palm-rope
   history: This is his first crossing. He signed on to pay off his mother's part of the debt.
   bonds:
     - member: halima
@@ -229,12 +218,7 @@
       name: Fire-Gatherer
       gift: He has a fire going in a quarter of an hour, anywhere.
       cost: He picks up and breaks any dry wood he sees for the fire, whatever it is part of.
-    - id: zaid-full-pot
-      name: Full Pot
-      gift: Whoever eats from his pot counts as a guest of the caravan's fire.
-      cost: >-
-        He cooks with whatever stores he finds, whoever they belong to, and settles up later if
-        he remembers.
+  starting_item: cargo-salt-cake
   history: >-
     He cooked for three caravans and a wedding house before this one, and left each of them owing
     him money.
@@ -259,6 +243,7 @@
       name: Counts Aloud
       gift: She counts camels, sacks and walkers without a slip.
       cost: She counts out loud whatever is in front of her, even another caravan's camels and goods.
+  starting_item: tally-cord
   history: >-
     The merchants' house that holds the debt sent her to keep the caravan's accounts. The crew
     have not decided whose side she is on.

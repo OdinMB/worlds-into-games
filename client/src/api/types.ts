@@ -8,6 +8,7 @@ export interface Trait {
   cost: string
 }
 
+/** A member of the roster, with the item they bring to a run (ADR-0037). */
 export interface CrewMember {
   id: string
   name: string
@@ -15,6 +16,7 @@ export interface CrewMember {
   history: string
   picture: string
   traits: Trait[]
+  starting_item: string
 }
 
 /** An item, stance, rite or custom; stances have no picture. */
@@ -122,7 +124,7 @@ export type RestEffect =
 
 export type RestKind = RestEffect['kind']
 
-/** One action of the resting place the crew stand at: its price in spares (0 or 1), whether it
+/** One action of the resting place the crew stand at: its price in items (0 or 1), whether it
  * is taken this visit, and its effect. */
 export interface RestAction {
   id: string
@@ -177,7 +179,7 @@ export interface RevealedClue {
 }
 
 /** One action taken at a resting place, as History says it, flat as the server sends it: the
- * spare paid, and what it gave in the field its kind fills (the others stay empty or null). */
+ * item paid, and what it gave in the field its kind fills (the others stay empty or null). */
 export interface RestLine {
   kind: RestKind
   action: string
@@ -268,11 +270,14 @@ export interface SetOutRequest {
   customs: string[]
 }
 
-/** An action taken at the resting place: the spare that pays it (null when free), a tend of
- * one's patient and their wound, a learn's rite or custom. The kind comes from the action id. */
+/** An action taken at the resting place: the item that pays it (null when free) and, for an
+ * item a walker carries rather than a spare, that walker (the payer; null: a spare pays,
+ * ADR-0038); a tend of one's patient and their wound, a learn's rite or custom. The kind comes
+ * from the action id. */
 export interface RestActionRequest {
   action: string
   paid?: string | null
+  payer?: string | null
   patient?: string | null
   wound?: string | null
   learned?: string | null

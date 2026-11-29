@@ -290,15 +290,54 @@ def test_learning_a_piece_known_already_not_taught_here_or_unnamed_is_refused():
 # --- paying --------------------------------------------------------------------------------------
 
 
-def test_an_action_that_costs_an_item_needs_a_spare_paid():
+def test_a_spare_pays_when_no_payer_is_named_and_a_walker_carrying_the_same_keeps_it():
+    state = at(MARKET, CrewState(member="halima", item="salt-cake"))
+    after = take(state, "test-barter", paid="salt-cake")
+    assert after.spares == ("palm-rope", "salt-cake", "palm-rope", "acacia-gum")
+    assert member(after, "halima").item == "salt-cake"
+
+
+def test_a_named_walkers_carried_item_pays_their_hand_empties_and_the_spares_stay():
+    state = at(MARKET, CrewState(member="halima", item="salt-cake"))
+    after = take(state, "test-barter", paid="salt-cake", payer="halima")
+    assert member(after, "halima").item is None
+    assert after.spares == (*SPARES, "palm-rope", "acacia-gum")
+    assert rest(after).taken == (TradeTaken(action="test-barter", paid="salt-cake"),)
+
+
+def test_the_second_of_two_carriers_pays_when_named_and_the_first_keeps_theirs():
+    # Halima and Musa both carry blue beads; Halima comes first in crew order.
+    state = at(MARKET, CrewState(member="halima", item="blue-beads"))
+    after = take(state, "test-barter", paid="blue-beads", payer="musa")
+    assert member(after, "musa").item is None
+    assert member(after, "halima").item == "blue-beads"
+    assert after.spares == (*SPARES, "palm-rope", "acacia-gum")
+
+
+def test_a_priced_action_needs_the_item_paid_named():
     assert refusal(at(), "test-barter")
-    assert any(
-        "hem-needle" in problem for problem in refusal(at(), "test-barter", paid="hem-needle")
-    )
+    assert refusal(at(), "test-barter", payer="halima")
 
 
-def test_an_action_that_costs_nothing_takes_no_item():
+def test_with_no_payer_named_the_item_paid_must_be_a_spare():
+    problems = refusal(at(), "test-barter", paid="hem-needle")
+    assert any("hem-needle" in problem for problem in problems)
+
+
+def test_a_payer_who_does_not_carry_the_item_paid_is_refused():
+    problems = refusal(at(), "test-barter", paid="hem-needle", payer="musa")
+    assert any("musa" in problem for problem in problems)
+
+
+def test_a_payer_who_stayed_behind_is_refused():
+    lost = CrewState(member="halima", item="hem-needle", lost_at=0)
+    problems = refusal(at(MARKET, lost), "test-barter", paid="hem-needle", payer="halima")
+    assert any("halima" in problem for problem in problems)
+
+
+def test_an_action_that_costs_nothing_takes_no_item_and_no_payer():
     assert any("salt-cake" in p for p in refusal(at(), "test-gift", paid="salt-cake"))
+    assert any("halima" in p for p in refusal(at(), "test-gift", payer="halima"))
 
 
 # --- the visit -----------------------------------------------------------------------------------

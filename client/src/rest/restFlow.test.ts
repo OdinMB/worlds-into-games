@@ -30,11 +30,14 @@ function picker(step: RestStep) {
   return step.picker
 }
 
+/** A spare by its item, a carried item as `item@carrier`. */
 function offered(step: RestStep): string[] {
   return picker(step).options.map((option) => {
     switch (option.choice) {
       case 'paid':
-        return option.item
+        return option.payment.kind === 'spare'
+          ? option.payment.item
+          : `${option.payment.item}@${option.payment.carrier}`
       case 'wound':
         return `${option.patient}:${option.wound}`
       case 'learned':
@@ -66,23 +69,45 @@ describe('the picks an action needs', () => {
     })
   })
 
-  it('asks which spare pays a paid action, each kind once, then sends it', () => {
+  it('asks what pays a paid action: each kind of spare once, then each walker’s carried item', () => {
     const view = run({ spares: ['salt-cake', 'tally-cord', 'salt-cake'] })
     const paid = restStep(view, action('barter'), {})
     expect(picker(paid).choice).toBe('paid')
-    expect(offered(paid)).toEqual(['salt-cake', 'tally-cord'])
+    expect(offered(paid)).toEqual([
+      'salt-cake',
+      'tally-cord',
+      'hem-needle@halima',
+      'blue-beads@musa',
+      'clay-lamp@selma',
+    ])
     expect(walk(view, action('barter'), ['tally-cord'])).toEqual({
       request: { action: 'barter', paid: 'tally-cord' },
     })
   })
 
-  it('asks which spare pays even with one kind to pay with, so no press spends one unseen', () => {
-    expect(restStep(run(), action('barter'), {})).toEqual({
-      picker: { choice: 'paid', options: [{ choice: 'paid', item: 'salt-cake' }] },
+  it('pays with a walker’s carried item, naming them as the payer', () => {
+    expect(walk(run({ spares: [] }), action('barter'), ['blue-beads@musa'])).toEqual({
+      request: { action: 'barter', paid: 'blue-beads', payer: 'musa' },
     })
-    expect(walk(run(), action('barter'), ['salt-cake'])).toEqual({
+  })
+
+  it('offers each of two walkers carrying one kind, and the one chosen pays', () => {
+    const view = run({ crew: [member('halima', 'hem-needle'), member('selma', 'hem-needle')], spares: [] })
+    expect(offered(restStep(view, action('barter'), {}))).toEqual(['hem-needle@halima', 'hem-needle@selma'])
+    expect(walk(view, action('barter'), ['hem-needle@selma'])).toEqual({
+      request: { action: 'barter', paid: 'hem-needle', payer: 'selma' },
+    })
+  })
+
+  it('asks what pays even with one thing to pay with, so no press spends an item unseen', () => {
+    const emptyHanded = crew.map((m) => ({ ...m, item: null }))
+    const oneSpare = run({ crew: emptyHanded })
+    expect(offered(restStep(oneSpare, action('barter'), {}))).toEqual(['salt-cake'])
+    expect(walk(oneSpare, action('barter'), ['salt-cake'])).toEqual({
       request: { action: 'barter', paid: 'salt-cake' },
     })
+    const oneCarried = run({ crew: [member('halima', 'hem-needle')], spares: [] })
+    expect(offered(restStep(oneCarried, action('barter'), {}))).toEqual(['hem-needle@halima'])
   })
 
   it('asks for a tend of one the payment first, then whose wound among those walking', () => {
@@ -128,13 +153,20 @@ describe('the picks an action needs', () => {
 describe('a choice no longer offered', () => {
   it('sends the flow back to that choice', () => {
     const view = run({ spares: ['salt-cake', 'tally-cord'], customs: ['no-true-names'] })
-    expect(picker(restStep(view, action('barter'), { paid: 'clay-lamp' })).choice).toBe('paid')
+    const saltCake: RestChoice['paid'] = { kind: 'spare', item: 'salt-cake' }
+    for (const paid of [
+      { kind: 'spare', item: 'clay-lamp' }, // Selma carries it; none lies spare
+      { kind: 'carried', item: 'clay-lamp', carrier: 'halima' }, // Halima carries another
+      { kind: 'carried', item: 'tally-cord', carrier: 'nour' }, // Nour stayed behind
+    ] satisfies RestChoice['paid'][]) {
+      expect(picker(restStep(view, action('barter'), { paid })).choice).toBe('paid')
+    }
     expect(
-      picker(restStep(view, action('healer'), { paid: 'salt-cake', wound: { patient: 'daoud', wound: 'x' } }))
+      picker(restStep(view, action('healer'), { paid: saltCake, wound: { patient: 'daoud', wound: 'x' } }))
         .choice,
     ).toBe('wound')
     expect(
-      picker(restStep(view, action('healer'), { paid: 'salt-cake', wound: { patient: 'nour', wound: 'nour-wound' } }))
+      picker(restStep(view, action('healer'), { paid: saltCake, wound: { patient: 'nour', wound: 'nour-wound' } }))
         .choice,
     ).toBe('wound')
     expect(picker(restStep(view, scribe(0), { learned: 'no-true-names' })).choice).toBe('learned')
@@ -170,11 +202,17 @@ describe('why an action is not offered', () => {
     expect(reasons(run({ phase: 'telling' }))).toEqual(ids.map(() => 'telling'))
   })
 
-  it('offers no paid action with no spare to pay it, and still the free ones', () => {
-    const view = run({ spares: [] })
+  it('offers no paid action when no spare lies and nobody walking carries anything', () => {
+    // Nour, who stayed behind, still carries the tally cord: it pays nothing.
+    const emptyHanded = crew.map((m) => (m.status === 'lost' ? m : { ...m, item: null }))
+    const view = run({ crew: emptyHanded, spares: [] })
     expect(whyNot(view, action('barter'))).toBe('nothing to pay with')
     expect(whyNot(view, action('healer'))).toBe('nothing to pay with')
     expect(whyNot(view, action('ask-carters'))).toBeNull()
+  })
+
+  it('offers a paid action with no spare while a walker carries an item', () => {
+    expect(whyNot(run({ spares: [] }), action('barter'))).toBeNull()
   })
 
   it('offers no tend while nobody walking is wounded', () => {

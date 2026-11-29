@@ -1,8 +1,9 @@
 // Who holds what in a run: the walking crew (a member who stayed behind holds nothing), the
 // walking members who carry an item kind, in crew order, and how many lie spare, with the words
-// a screen reader is given for them; and what a walking member may come to hold by an exchange, which is free
-// at any time before the run ends, at a resting place or not (run/exchange.py). The server stays
-// the authority.
+// a screen reader is given for them; what a walking member may come to hold by an exchange, which is free
+// at any time before the run ends, at a resting place or not (run/exchange.py); and what may pay
+// for a resting place's action, a spare or a walker's carried item (run/rest.py). The server
+// stays the authority.
 
 import type { Member, RunView } from '../api/types'
 import { listed, type Names } from '../book/names'
@@ -13,6 +14,23 @@ export type ExchangeOption =
   | { kind: 'spare'; item: string }
   | { kind: 'swap'; item: string; holder: string }
   | { kind: 'down'; item: null }
+
+/** One thing that can pay for a resting place's action: a kind of spare, or the item one walking
+ * member carries, who then gives it up (run/rest.py, ADR-0038). */
+export type PaymentOption =
+  | { kind: 'spare'; item: string }
+  | { kind: 'carried'; item: string; carrier: string }
+
+/** What may pay for a resting place's action, as the player picks: each kind of spare once, then
+ * every walking member's carried item, one option per carrier, in crew order. No rule picks for
+ * the player, so two walkers carrying one kind are two options. */
+export function paymentOptions(run: RunView): PaymentOption[] {
+  const spares = [...new Set(run.spares)].map((item): PaymentOption => ({ kind: 'spare', item }))
+  const carried = walking(run).flatMap((member): PaymentOption[] =>
+    member.item === null ? [] : [{ kind: 'carried', item: member.item, carrier: member.member }],
+  )
+  return [...spares, ...carried]
+}
 
 /** The members still walking, in crew order. */
 export function walking(run: RunView): Member[] {

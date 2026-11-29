@@ -192,7 +192,7 @@ export function ReadingChip({
 
 interface RestActionButtonProps {
   title: string
-  /** What it costs, and why it is not offered where it is not: "a spare · nobody wounded". */
+  /** What it costs, and why it is not offered where it is not: "an item · nobody wounded". */
   cost: string
   /** Taken this visit: a pale tag pinned to its right end says so (its fade is `disabled`'s). */
   taken: boolean

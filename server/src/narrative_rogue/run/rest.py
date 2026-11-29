@@ -9,8 +9,9 @@ back. Set out ends the visit: once the crew set out from it and the threshold wa
 is `closed` (`run.aftermath.record_spend`) and takes no more actions. Exchange stays free
 throughout (`run.exchange`).
 
-- Cost: an action costs no item or one, and any spare pays; the player moves a held item to the
-  spares first, since exchange is free.
+- Cost: an action costs no item or one. The player picks what pays: a spare, or the item a
+  walking member carries, naming that member as the payer, whose hand then empties
+  (`run.exchange.given_up`; ADR-0038, narrowing ADR-0030). No rule picks it for them.
 - Trade: its items join the spares.
 - Recon: something still hidden about each threshold within its reach comes to light
   (`run.recon`); a recon with nothing left to reveal there is refused.
@@ -32,7 +33,7 @@ from narrative_rogue.content.models import (
     TendEffect,
     TradeEffect,
 )
-from narrative_rogue.run.exchange import walking_problems
+from narrative_rogue.run.exchange import given_up, giving_up_problems, walking_problems
 from narrative_rogue.run.recon import reveal
 from narrative_rogue.run.state import (
     LearnTaken,
@@ -51,14 +52,16 @@ ACTIONS_PER_REST = 3
 
 
 class TakeAction(BaseModel):
-    """The player's request to take one action at the resting place: the action, the spare paid
-    for it when it costs an item, the member and wound a `tend: one` heals, and the rite or
-    custom a learn teaches. The action's kind says which picks it reads; it ignores the rest."""
+    """The player's request to take one action at the resting place: the action; when it costs an
+    item, the item paid and, for an item a walker carries rather than a spare, that walker (the
+    payer; None: a spare pays); the member and wound a `tend: one` heals, and the rite or custom
+    a learn teaches. The action's kind says which picks it reads; it ignores the rest."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     action: Id
     paid: Id | None = None
+    payer: Id | None = None
     patient: Id | None = None
     wound: Id | None = None
     learned: Id | None = None
@@ -78,11 +81,11 @@ def take_action(state: RunState, content: Content, request: TakeAction) -> RunSt
     action = _offered(content, rest, request.action)
     problems = list(_visit_problems(rest, request.action, action))
     if action is not None:
-        problems.extend(_payment_problems(state, action, request.paid))
+        problems.extend(_payment_problems(state, action, request))
         problems.extend(_effect_problems(state, content, action, request))
     if problems or action is None:
         raise RestRefused(problems)
-    after, taken = _applied(_paid(state, request.paid), content, action, request)
+    after, taken = _applied(_paid(state, request), content, action, request)
     visit = rest.model_copy(update={"taken": (*rest.taken, taken)})
     return after.model_copy(update={"rest": visit})
 
@@ -116,14 +119,16 @@ def _visit_problems(rest: RestStop, action_id: str, action: RestAction | None) -
         yield f"{action_id!r} is taken already; each action once a visit"
 
 
-def _payment_problems(state: RunState, action: RestAction, paid: str | None) -> Iterator[str]:
+def _payment_problems(state: RunState, action: RestAction, request: TakeAction) -> Iterator[str]:
     if action.cost == 0:
-        if paid is not None:
-            yield f"{action.id!r} costs nothing, so {paid!r} is not paid"
-    elif paid is None:
-        yield f"{action.id!r} costs an item from the spares; name the spare paid"
-    elif paid not in state.spares:
-        yield f"{paid!r} is not among the spares; move it there to pay with it"
+        if request.paid is not None:
+            yield f"{action.id!r} costs nothing, so {request.paid!r} is not paid"
+        if request.payer is not None:
+            yield f"{action.id!r} costs nothing, so {request.payer!r} pays nothing"
+    elif request.paid is None:
+        yield f"{action.id!r} costs an item; name the item paid, and who carries it if not a spare"
+    else:
+        yield from giving_up_problems(state, request.paid, request.payer)
 
 
 def _effect_problems(
@@ -170,13 +175,12 @@ def _applied(
             return _learned(state, content, request.learned), taken
 
 
-def _paid(state: RunState, paid: str | None) -> RunState:
-    """The run with one copy of the item paid taken out of the spares."""
-    if paid is None:
+def _paid(state: RunState, request: TakeAction) -> RunState:
+    """The run with the item paid given up: one copy out of the spares, or out of the payer's
+    hand."""
+    if request.paid is None:
         return state
-    spares = list(state.spares)
-    spares.remove(paid)
-    return state.model_copy(update={"spares": tuple(spares)})
+    return given_up(state, request.paid, request.payer)
 
 
 # --- tend ----------------------------------------------------------------------------------------

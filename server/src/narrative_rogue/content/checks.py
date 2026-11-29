@@ -1,7 +1,7 @@
 """The rules a setting keeps as a whole: one id space across every kind, unique picture ids, every
-reference landing on a piece of the kind it names (a resting place's trade on items, its learn on
-rites or customs), and each challenge's condition notes matching the setting's conditions one to
-one."""
+reference landing on a piece of the kind it names (a crew member's starting item and a resting
+place's trade on items, its learn on rites or customs), and each challenge's condition notes
+matching the setting's conditions one to one."""
 
 import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
@@ -126,7 +126,8 @@ def _dangling_references(entry: Entry, by_id: Mapping[str, Entry]) -> Iterator[P
             yield from _missing_requirement(entry, requirement, target, by_id)
         case Rumour(variant=target) | Vignette(variant=target):
             yield from _not_own_variant(entry, target, by_id)
-        case CrewMember(bonds=bonds, grudges=grudges):
+        case CrewMember(starting_item=item, bonds=bonds, grudges=grudges):
+            yield from _not_of_kind(entry, ("starting_item",), item, (Item,), by_id)
             yield from _ties_to_nobody(entry, "bonds", bonds, by_id)
             yield from _ties_to_nobody(entry, "grudges", grudges, by_id)
         case ConsequenceEntry(card=str(card)):

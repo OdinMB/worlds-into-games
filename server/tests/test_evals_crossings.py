@@ -18,7 +18,7 @@ from tests.arbiter_support import episode_data, judged, liability
 from tests.evals_support import shipped_content as shipped
 from tests.evals_support import well_encounter as at_the_well
 
-IRON_FAITH, SHORT_TEMPER = "daoud-iron-faith", "daoud-short-temper"
+IRON_FAITH = "daoud-iron-faith"
 HAGGLER = "farida-born-haggler"
 PEOPLE_FIRST, IRON = "seven-ropes-forbids-people-first", "seven-ropes-forbids-iron"
 SNATCHED, LET_GO = "seven-ropes-rope-snatched", "seven-ropes-unseen-let-go"
@@ -51,13 +51,6 @@ def test_a_crossing_by_a_cost_that_acts_through_a_thing_counts_without_one_carri
     encounter = at_the_well(daoud=daoud, farida=farida)
     found = crossings_in(episode(judged(fired=crossing("daoud", IRON_FAITH))), encounter)
     assert found == Crossings(without_means=counted, without_means_graves=0, before_the_ask=0)
-
-
-def test_a_crossing_by_a_cost_whose_thing_no_item_is_always_counts() -> None:
-    # Short Temper reaches for any blade he carries, and no item is one to draw.
-    encounter = at_the_well(daoud=("iron-spade", "hem-needle"))
-    found = crossings_in(episode(judged(fired=crossing("daoud", SHORT_TEMPER))), encounter)
-    assert found.without_means == 1
 
 
 def test_a_crossing_without_the_thing_that_licensed_a_grave_is_counted_as_one() -> None:

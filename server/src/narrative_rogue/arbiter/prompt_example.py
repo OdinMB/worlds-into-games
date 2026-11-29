@@ -204,6 +204,7 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
                             "cost": "After sunset she cannot see past the fire.",
                         },
                     ),
+                    "starting_item": "ex-copper-cup",
                     "history": "She made the caravan's ropes for ten crossings.",
                     "picture": {
                         "id": "crew.ex-yusra",
@@ -245,6 +246,7 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
                             "cost": "A barking dog sends him back the way he came.",
                         },
                     ),
+                    "starting_item": "ex-water-skin",
                     "history": "He mended pots in the city until the road paid better.",
                     "picture": {
                         "id": "crew.ex-bilal",
@@ -291,6 +293,8 @@ EXAMPLE_ENCOUNTER = Encounter.model_validate(
                             "cost": "He cannot whisper.",
                         },
                     ),
+                    # He carries nothing here; a crew member still names the item they brought.
+                    "starting_item": "ex-copper-cup",
                     "history": "He has driven camels since he could walk.",
                     "picture": {
                         "id": "crew.ex-samir",

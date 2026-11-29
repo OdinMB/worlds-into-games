@@ -161,7 +161,8 @@ export function useRun(): { failure: string | null; data: RunData | null; action
   }
 
   const threshold = run === null ? '' : `${run.id}:${run.position}`
-  // An exchange can empty a forward member's hand; the form then carries nothing for them.
+  // An exchange, or paying at a resting place with what they carry, can empty a forward member's
+  // hand; the form then carries nothing for them.
   const form = useMemo(
     () =>
       reconcile(loadout.threshold === threshold ? loadout.form : emptyLoadout, run?.crew ?? []),

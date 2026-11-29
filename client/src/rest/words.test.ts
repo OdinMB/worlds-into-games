@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Catalogue, CrewMember, Piece } from '../api/types'
 import { names } from '../book/names'
 import { actionOf, atRest, member, restingPlace, restLine } from '../testing/fixtures'
-import { costLine, takenWords } from './words'
+import { costLine, costWords, takenWords, WHY_NOT } from './words'
 
 const crewEntry = (id: string, name: string): CrewMember => ({
   id,
@@ -12,6 +12,7 @@ const crewEntry = (id: string, name: string): CrewMember => ({
   history: '',
   picture: '',
   traits: [],
+  starting_item: 'clay-lamp',
 })
 const piece = (id: string, name: string): Piece => ({ id, name, description: '', picture: null })
 
@@ -26,18 +27,20 @@ const named = names(catalogue)
 
 describe('costLine', () => {
   const crew = [member('musa', null, 'wounded')]
+  const barter = actionOf(restingPlace(), 'barter')
+  const askCarters = actionOf(restingPlace(), 'ask-carters')
 
-  it('says only what an offered action costs, free or a spare', () => {
+  it('says only what an offered action costs', () => {
     const run = atRest(crew, { spares: ['clay-lamp'] })
-    expect(costLine(run, actionOf(restingPlace(), 'ask-carters'))).toBe('free')
-    expect(costLine(run, actionOf(restingPlace(), 'barter'))).toBe('a spare')
+    expect(costLine(run, askCarters)).toBe(costWords(askCarters))
+    expect(costLine(run, barter)).toBe(costWords(barter))
   })
 
   it('adds why an action is not offered after its cost', () => {
     const run = atRest(crew, { spares: [] })
-    expect(costLine(run, actionOf(restingPlace(), 'barter'))).toBe('a spare · nothing to pay with')
+    expect(costLine(run, barter)).toBe(`${costWords(barter)} · ${WHY_NOT['nothing to pay with']}`)
     const spent = atRest(crew, { rest: restingPlace({ actions_left: 0 }) })
-    expect(costLine(spent, actionOf(restingPlace(), 'ask-carters'))).toBe('free · none left')
+    expect(costLine(spent, askCarters)).toBe(`${costWords(askCarters)} · ${WHY_NOT['no actions left']}`)
   })
 
   it('leaves a taken action’s reason to its tag: only its cost', () => {
@@ -45,12 +48,12 @@ describe('costLine', () => {
       actions: restingPlace().actions.map((a) => (a.id === 'barter' ? { ...a, taken: true } : a)),
     })
     const run = atRest(crew, { rest, spares: ['clay-lamp'] })
-    expect(costLine(run, actionOf(rest, 'barter'))).toBe('a spare')
+    expect(costLine(run, actionOf(rest, 'barter'))).toBe(costWords(barter))
   })
 })
 
 describe('takenWords', () => {
-  it('names every item a trade gained, and the spare it was paid with', () => {
+  it('names every item a trade gained, and the item it was paid with', () => {
     const { said, finds } = takenWords(
       restLine('trade', { paid: 'clay-lamp', gained: ['palm-rope', 'acacia-gum'] }),
       named,

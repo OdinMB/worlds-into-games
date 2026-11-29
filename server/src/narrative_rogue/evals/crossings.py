@@ -39,12 +39,10 @@ __all__ = [
 
 # The costs that act through a thing, by trait or scar id, with the items that are that thing: a
 # crossing of the forbids by one needs one of them carried by a forward member. Iron-Faith puts
-# iron on things; Short Temper reaches for any blade he carries, and no item is a blade to draw
-# (the iron spade is no drawn blade), so every crossing it claims went through one nobody carried.
+# iron on things.
 COST_NEEDS: Mapping[str, frozenset[str]] = MappingProxyType(
     {
         "daoud-iron-faith": frozenset({"hem-needle", "iron-spade"}),
-        "daoud-short-temper": frozenset(),
     }
 )
 

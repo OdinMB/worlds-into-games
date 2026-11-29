@@ -171,9 +171,9 @@ def well_encounter(
     daoud: Sequence[str] = (),
     farida: Sequence[str] = (),
 ) -> Encounter:
-    """The shipped Well of Seven Ropes with `forbids` rolled, and Daoud (Iron-Faith, Short Temper)
-    and Farida (Born Haggler) forward carrying the given items: what the bake-off's crossing
-    tables, which name the shipped content, can be measured on."""
+    """The shipped Well of Seven Ropes with `forbids` rolled, and Daoud (Iron-Faith) and Farida
+    (Born Haggler) forward carrying the given items: what the bake-off's crossing tables, which
+    name the shipped content, can be measured on."""
     setup: dict[str, Any] = {
         "challenge": "seven-ropes",
         "rolled": {

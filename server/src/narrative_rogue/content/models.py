@@ -343,10 +343,13 @@ class Tie(_Strict):
 
 
 class CrewMember(_Strict):
+    """A member of the roster: two gifts, and the one item they bring to a run (ADR-0037)."""
+
     id: Id
     name: Text
     old_trade: Text
-    traits: Annotated[tuple[Trait, ...], _count(2, 3)]
+    traits: Annotated[tuple[Trait, ...], _count(2, 2)]
+    starting_item: Id
     history: Text
     bonds: tuple[Tie, ...] = ()
     grudges: tuple[Tie, ...] = ()
@@ -450,7 +453,7 @@ RestEffect = Annotated[
 
 class RestAction(_Strict):
     """One thing the crew can do at a resting place: what the player reads, its price in items
-    from the spares (none or one), and its effect."""
+    (none or one, a spare or an item a walking member carries: `run.rest`), and its effect."""
 
     id: Id
     name: Text

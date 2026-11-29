@@ -13,6 +13,7 @@
       name: Light Sleeper
       gift: She wakes at any sound in the night.
       cost: Short of sleep, she snaps at anyone who speaks to her.
+  starting_item: gourd-of-water
   history: She has driven salt for twenty crossings and still owes for her mother's last cargo.
   bonds:
     - member: nadira
@@ -32,6 +33,7 @@
       name: Work-Song
       gift: His work-songs keep the drovers in step for hours.
       cost: He whistles without noticing, day or night.
+  starting_item: salt-cake
   history: He cried salt prices in the city market until his own debts sent him out on the road.
   grudges:
     - member: tariq
@@ -51,6 +53,7 @@
       name: Light Fingers
       gift: Her hands are quick with knots, ropes and buckles.
       cost: She cannot leave a set of scales alone; she always tests them with a thumb.
+  starting_item: blue-bead
   history: She was found as a child beside a dry well that filled again the morning after.
   bonds:
     - member: hasna
@@ -62,10 +65,6 @@
   name: Tariq
   old_trade: salt weigher
   traits:
-    - id: tariq-true-weight
-      name: True Weight
-      gift: He can weigh anything by hand, to the grain.
-      cost: He will not let a short weight pass, even when it is in a host's favour.
     - id: tariq-quick-feet
       name: Quick Feet
       gift: He is the fastest runner in the caravan.
@@ -74,6 +73,7 @@
       name: Deep in Debt
       gift: He knows every money-lender and debt-keeper on the road.
       cost: He owes more than his share will pay, and anyone who keeps accounts can call it in.
+  starting_item: brass-scales
   history: He weighed salt at the pans for the merchants until they weighed his debts and found him owing.
   bonds:
     - member: idris

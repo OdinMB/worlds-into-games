@@ -129,9 +129,14 @@ def _assert_legal(run: dict, requests: list[tuple[str, dict]]) -> None:
             action = offered.pop(body["action"])  # offered, and taken once
             effect = action["effect"]
             if action["cost"]:
-                spares.remove(body["paid"])
+                payer = body.get("payer")
+                if payer is None:
+                    spares.remove(body["paid"])
+                else:
+                    assert payer in walking and held[payer] == body["paid"], "not the payer's"
+                    held[payer] = None
             else:
-                assert body.get("paid") is None
+                assert body.get("paid") is None and body.get("payer") is None
             if effect["kind"] == "trade":
                 spares += effect["gains"]
             elif effect["kind"] == "tend" and effect["scope"] == "one":
@@ -165,6 +170,8 @@ REST_RUNS = {
     "wounded": _rest_run({"a": "wounded", "b": "fresh", "c": "wounded", "d": "lost"},
                          {"b": None}),
     "no-spare": _rest_run({"a": "wounded", "b": "fresh", "c": "fresh"}, spares=()),
+    "nothing-held": _rest_run({"a": "wounded", "b": "fresh", "c": "lost"},
+                              {"a": None, "b": None}, spares=()),
     "one-left": _rest_run({"a": "wounded", "b": "fresh", "c": "fresh"}, actions_left=1),
     "closed": _rest_run({"a": "wounded", "b": "fresh", "c": "fresh"}, closed=True),
     "no-rest": _rest_run({"a": "fresh", "b": "fresh", "c": "fresh"}, {"a": None}, rest=False),
@@ -200,10 +207,31 @@ def test_bold_recons_then_learns_then_trades() -> None:
         ["recon", "learn", "trade"]
 
 
-def test_a_paid_action_is_skipped_once_no_spare_is_left() -> None:
+def _payments(requests: list[tuple[str, dict]]) -> list[tuple[str, str | None]]:
+    """Each priced action's item paid and its payer (None: a spare)."""
+    return [(body["paid"], body.get("payer")) for route, body in requests
+            if route == "rest/action" and body.get("paid")]
+
+
+def test_a_spare_pays_first() -> None:
+    requests = bot.prepare("bold", REST_RUNS["plain"], random.Random(0))
+    assert _payments(requests) == [("s1", None), ("s2", None)]
+
+
+def test_with_no_spare_a_priced_action_pays_with_the_first_walkers_carried_item() -> None:
+    run = _rest_run({"a": "lost", "b": "fresh", "c": "fresh"}, spares=())
+    requests = bot.prepare("bold", run, random.Random(0))
+    # The lost member's item is out of reach. Each payer's hand empties in the plan, so the trade
+    # after the learn falls to the next carrier, and both empty hands then take its gains.
+    assert _payments(requests) == [("item-b", "b"), ("item-c", "c")]
+    exchanges = [(body["member"], body["item"]) for route, body in requests if route == "exchange"]
+    assert exchanges == [("b", "g1"), ("c", "g2")]
+
+
+def test_a_priced_action_is_skipped_when_nobody_walking_holds_anything() -> None:
     for player in ("bold", "cautious"):
-        assert _rest_actions(bot.prepare(player, REST_RUNS["no-spare"], random.Random(0))) == \
-            ["recon"]
+        assert _rest_actions(bot.prepare(player, REST_RUNS["nothing-held"],
+                                         random.Random(0))) == ["recon"]
 
 
 def test_a_tend_names_a_wounded_walker_and_their_wound() -> None:

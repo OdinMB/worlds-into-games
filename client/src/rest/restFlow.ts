@@ -1,23 +1,25 @@
 // An action at the resting place taken through the book's pickers, one choice at a time, and why
-// an action is not offered. The picks follow the action's kind: first the spare that pays for it
-// when it costs one; then for a tend of one, whose wound among those walking; for a learn, which
-// of the rites and customs it teaches the crew do not know yet. A trade, a recon and a tend of
-// everyone need only the payment. The payment is always asked, even with one kind of spare to pay
-// with, so that no single press spends an item unseen; any other choice with one option is made
-// without asking. A choice no longer offered counts as not made. What each picker offers follows the server's rules
+// an action is not offered. The picks follow the action's kind: first what pays for it when it
+// costs an item, a kind of spare or the item a walking member carries (items/holding.ts'
+// `paymentOptions`; the player picks, and the request then names that member as the payer,
+// ADR-0038); then for a tend of one, whose wound among those walking; for a learn, which of the
+// rites and customs it teaches the crew do not know yet. A trade, a recon and a tend of everyone
+// need only the payment. The payment is always asked, even with one thing to pay with, so that no
+// single press spends an item unseen; any other choice with one option is made without asking. A
+// choice no longer offered counts as not made. What each picker offers follows the server's rules
 // (run/rest.py), so the flow ends only in a request the server takes, save one: whether a recon
 // has anything left hidden in reach is the server's to know, and its refusal shows as any other.
 
 import type { RestAction, RestActionRequest, RunView } from '../api/types'
-import { walking } from '../items/holding'
+import { paymentOptions, walking, type PaymentOption } from '../items/holding'
 
 export interface RestChoice {
-  paid?: string
+  paid?: PaymentOption
   wound?: { patient: string; wound: string }
   learned?: string
 }
 
-type PaidOption = { choice: 'paid'; item: string }
+type PaidOption = { choice: 'paid'; payment: PaymentOption }
 type WoundOption = { choice: 'wound'; patient: string; wound: string; name: string }
 /** A rite or custom to learn, by id. */
 type LearnedOption = { choice: 'learned'; piece: string }
@@ -42,7 +44,7 @@ export type WhyNot =
 export function withChoice(chosen: RestChoice, option: RestOption): RestChoice {
   switch (option.choice) {
     case 'paid':
-      return { ...chosen, paid: option.item }
+      return { ...chosen, paid: option.payment }
     case 'wound':
       return { ...chosen, wound: { patient: option.patient, wound: option.wound } }
     case 'learned':
@@ -78,16 +80,26 @@ function unlearned(run: RunView, teaches: string[]): string[] {
   return teaches.filter((piece) => !known.has(piece))
 }
 
+/** Whether `chosen` is the payment `option`: the same spare kind, or the same walker's item. */
+function samePayment(option: PaymentOption, chosen: PaymentOption | undefined): boolean {
+  if (chosen === undefined || option.kind !== chosen.kind || option.item !== chosen.item) return false
+  return option.kind === 'spare' || (chosen.kind === 'carried' && option.carrier === chosen.carrier)
+}
+
+/** What the request names for a payment: the item paid, and for a carried one its carrier. */
+function paying(payment: PaymentOption): Pick<RestActionRequest, 'paid' | 'payer'> {
+  return payment.kind === 'spare' ? { paid: payment.item } : { paid: payment.item, payer: payment.carrier }
+}
+
 /** The next picker of the action's flow, or the finished request. */
 export function restStep(run: RunView, action: RestAction, chosen: RestChoice): RestStep {
-  let paid: string | null = null
+  let request: RestActionRequest = { action: action.id, paid: null }
   if (action.cost > 0) {
-    const options: PaidOption[] = [...new Set(run.spares)].map((item) => ({ choice: 'paid', item }))
-    const payment = options.find((option) => option.item === chosen.paid)
-    if (payment === undefined) return { picker: { choice: 'paid', options } }
-    paid = payment.item
+    const options: PaidOption[] = paymentOptions(run).map((payment) => ({ choice: 'paid', payment }))
+    const chosenOne = options.find((option) => samePayment(option.payment, chosen.paid))
+    if (chosenOne === undefined) return { picker: { choice: 'paid', options } }
+    request = { ...request, ...paying(chosenOne.payment) }
   }
-  const request: RestActionRequest = { action: action.id, paid }
   const effect = action.effect
   switch (effect.kind) {
     case 'trade':
@@ -128,7 +140,7 @@ export function whyNot(run: RunView, action: RestAction): WhyNot | null {
   if (run.phase === 'telling') return 'telling'
   if (action.taken) return 'taken'
   if (run.rest.actions_left <= 0) return 'no actions left'
-  if (action.cost > 0 && run.spares.length === 0) return 'nothing to pay with'
+  if (action.cost > 0 && paymentOptions(run).length === 0) return 'nothing to pay with'
   const effect = action.effect
   switch (effect.kind) {
     case 'trade':

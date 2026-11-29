@@ -116,7 +116,7 @@ def _action_problems(request: tuple[str, View], before: View, after: View) -> li
 
 
 def _tally(tally: Counter[str], request: tuple[str, View], before: View) -> None:
-    """Count one request the game took: an exchange, or an action by its kind with the spare
+    """Count one request the game took: an exchange, or an action by its kind with the item
     paid for it and the items a trade gained."""
     route, body = request
     if route == "exchange":

@@ -1,6 +1,6 @@
 """Rolling a run: the road, each threshold's parts, conditions and rumour, the resting places on
-it, the crew the player picked or the seed drew, their items, and the rites and customs the run
-starts knowing; every random choice drawn from the run's seed."""
+it, the crew the player picked or the seed drew, each holding the item they bring, and the rites
+and customs the run starts knowing; every random choice drawn from the run's seed."""
 
 import shutil
 from itertools import combinations
@@ -24,7 +24,6 @@ from narrative_rogue.run.roll import (
     MAX_FALSE_RUMOURS,
     RESTS_EVERY,
     ROAD_LENGTH,
-    SPARES,
     START_CUSTOMS,
     START_RITES,
     CrewRefused,
@@ -224,15 +223,24 @@ def test_the_crew_pick_never_moves_the_rites_and_customs():
     assert (first.rites, first.customs) == (second.rites, second.customs)
 
 
-def test_the_picked_five_are_the_crew_in_roster_order_each_holding_a_distinct_item():
+def _holding_their_own(state: RunState) -> bool:
+    """Whether each member of the run's crew holds the item they bring (ADR-0037)."""
+    return all(member.item == CONTENT.crew[member.member].starting_item for member in state.crew)
+
+
+def test_the_picked_five_are_the_crew_in_roster_order_each_holding_their_own_item():
     picked = tuple(reversed(roster_ids()[3:8]))
     state = rolled(crew=picked)
     assert tuple(member.member for member in state.crew) == roster_ids()[3:8]
-    held = [member.item for member in state.crew]
-    assert None not in held
-    assert len(state.spares) == SPARES
-    assert len(set(held) | set(state.spares)) == CREW_SIZE + SPARES
-    assert all(item in CONTENT.items for item in [*held, *state.spares])
+    assert _holding_their_own(state)
+    assert state.spares == ()
+
+
+def test_a_drawn_crew_hold_their_own_items_and_the_run_has_no_spares():
+    for seed in range(10):
+        state = new_run(CONTENT, seed=seed, crew=None)
+        assert _holding_their_own(state)
+        assert state.spares == ()
 
 
 def test_the_pick_order_does_not_change_the_run():

@@ -96,8 +96,9 @@ class CrewState(_State):
 
 
 # --- a resting place on the road -----------------------------------------------------------------
-# Each action taken records its action's id and the spare paid for it (None for an action that
-# costs nothing); its kind is its action's, copied so a record reads without the content.
+# Each action taken records its action's id and the item paid for it, a spare or a walker's
+# (None for an action that costs nothing); its kind is its action's, copied so a record reads
+# without the content.
 
 
 class TradeTaken(_State):

@@ -14,7 +14,7 @@
     - id: salt-market-smiths-row
       name: Barter in the Smiths' Row
       description: >-
-        The smiths take a spare in trade for a short iron spade and a needle to sew into a hem.
+        The smiths take an item in trade for a short iron spade and a needle to sew into a hem.
       cost: 1
       effect:
         kind: trade
@@ -22,7 +22,7 @@
     - id: salt-market-merchants-agent
       name: Call on the Merchants' Agent
       description: >-
-        The house that holds the debt takes a spare in pledge, advances copper and seals a new
+        The house that holds the debt takes an item in pledge, advances copper and seals a new
         letter of passage.
       cost: 1
       effect:
@@ -32,7 +32,7 @@
     - id: salt-market-great-scale
       name: Weigh In at the Great Scale
       description: >-
-        For a spare the weighers weigh every load on the great beam, press the overweight into a
+        For an item the weighers weigh every load on the great beam, press the overweight into a
         stamped cake, and knot the count on a new tally cord.
       cost: 1
       effect:
@@ -95,7 +95,7 @@
     - id: palm-oasis-rope-walk
       name: Trade at the Rope Walk
       description: >-
-        The rope-makers take a spare for a coil of new palm rope and a lump of gum from the
+        The rope-makers take an item for a coil of new palm rope and a lump of gum from the
         grove's acacias.
       cost: 1
       effect:
@@ -164,7 +164,7 @@
     - id: homeward-caravan-city-goods
       name: Buy from Their Packs
       description: >-
-        A spare buys a brass mirror and a string of blue beads out of the city goods in their
+        An item buys a brass mirror and a string of blue beads out of the city goods in their
         packs.
       cost: 1
       effect:
@@ -214,7 +214,7 @@
     - id: herders-camp-bell-and-drum
       name: Trade for a Bell and a Drum
       description: >-
-        The herders take a spare for a copper bell off their lead camel and the drum they call the
+        The herders take an item for a copper bell off their lead camel and the drum they call the
         herds home with.
       cost: 1
       effect:
@@ -283,7 +283,7 @@
     - id: ruined-waystation-cache-stone
       name: Open the Cache Stone
       description: >-
-        Leave a spare under the cache stone, as the custom is, and take the lamp, its oil and the
+        Leave an item under the cache stone, as the custom is, and take the lamp, its oil and the
         lute the last string left.
       cost: 1
       effect:
@@ -341,7 +341,7 @@
     - id: kept-well-offering
       name: Give the Well a Gift
       description: >-
-        Drop a spare into the well as the keeper bids, and one hidden part of the next threshold
+        Drop an item into the well as the keeper bids, and one hidden part of the next threshold
         turns face-up.
       cost: 1
       effect:

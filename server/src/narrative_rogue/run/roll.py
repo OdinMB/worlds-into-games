@@ -1,6 +1,6 @@
 """Rolling a new run from the content: the road, each threshold's parts, conditions and rumour,
-the resting places on it, the crew and the items they start with, and the rites and customs the
-run starts knowing.
+the resting places on it, the crew, each holding the item they bring, and the rites and customs
+the run starts knowing.
 
 Where resting places stand is decided here alone (`RESTS_EVERY`), and which places stand there:
 distinct ones, at least one of them offering a tend (`_drawn_places`). Each is rolled onto its
@@ -13,8 +13,10 @@ resumed run, a test and a bug report reproduce the same roll, and no choice shif
 (ADR-0016).
 
 The player picks the starting five, or asks for them to be drawn from the seed (the owner's
-"Starting crew", 2026-11-25); their items and the spares are always drawn. The constants are the
-game's rules as the first-playable plan answered its questions 1-3 and 10.
+"Starting crew", 2026-11-25). Each member brings the one item the content names for them
+(`CrewMember.starting_item`), and the run starts with no spares: what the crew carry is all it
+has until a resting place or an encounter adds more (ADR-0037). The constants are the game's
+rules as the first-playable plan answered its questions 1-3 and 10.
 """
 
 import random
@@ -32,7 +34,6 @@ __all__ = [
     "MAX_FALSE_RUMOURS",
     "RESTS_EVERY",
     "ROAD_LENGTH",
-    "SPARES",
     "START_CUSTOMS",
     "START_RITES",
     "CrewRefused",
@@ -42,9 +43,9 @@ __all__ = [
 
 # Thresholds on the road. Going to 15 needs 15 challenges first; nothing else counts thresholds.
 ROAD_LENGTH = 8
-# Crew members who start the run, each holding one item, and items the caravan carries spare.
+# Crew members who start the run, each holding the one item they bring; the run starts with no
+# spares (ADR-0037).
 CREW_SIZE = 5
-SPARES = 3
 # False rumours a run may hear in all (a rumour is false when its variant was not rolled).
 MAX_FALSE_RUMOURS = 2
 # The chance a threshold has two conditions rather than one.
@@ -82,15 +83,11 @@ def new_run(
     road_length: int = ROAD_LENGTH,
 ) -> RunState:
     """A new run on `content`: the given five crew members (in any order), or, for None, five
-    drawn from the seed. Raises `CrewRefused` for a pick that is not five distinct crew members,
-    and `ValueError` when the content holds too few challenges, resting places, crew, items,
-    rites or customs for a run, or, for a road with resting places, no place that offers a
-    tend."""
+    drawn from the seed, each holding the item they bring, and no spares (ADR-0037). Raises
+    `CrewRefused` for a pick that is not five distinct crew members, and `ValueError` when the
+    content holds too few challenges, resting places, crew, rites or customs for a run, or, for a
+    road with resting places, no place that offers a tend."""
     members = _picked(content, crew) if crew is not None else _drawn_crew(content, seed)
-    items = list(content.items)
-    if len(items) < CREW_SIZE + SPARES:
-        raise ValueError(f"a run needs {CREW_SIZE + SPARES} items; the content has {len(items)}")
-    drawn = rng_for(seed, "items").sample(items, CREW_SIZE + SPARES)
     return RunState(
         id=uuid4().hex,
         seed=seed,
@@ -98,10 +95,9 @@ def new_run(
         created=datetime.now(UTC),
         road=_with_rests(content, seed, _road(content, seed, road_length)),
         crew=tuple(
-            CrewState(member=member, item=item)
-            for member, item in zip(members, drawn[:CREW_SIZE], strict=True)
+            CrewState(member=member, item=content.crew[member].starting_item)
+            for member in members
         ),
-        spares=tuple(drawn[CREW_SIZE:]),
         rites=_known_at_start(list(content.rites), START_RITES, rng_for(seed, "rites"), "rites"),
         customs=_known_at_start(
             list(content.customs), START_CUSTOMS, rng_for(seed, "customs"), "customs"

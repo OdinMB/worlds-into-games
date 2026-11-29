@@ -7,31 +7,8 @@ author: claude-code (AI)
 repo: OdinMB/narrative-rogue
 themes: []
 decisions:
-  - id: ADR-0033
-    title: Each crew member brings one fixed starting item, named in content, and a run starts with no spares
-    status: proposed
-    context: >-
-      Starting items were drawn from the seed, five held and three spare, so a member's item was
-      unknown until the run was rolled and the crew pick could not show it; the owner wants each
-      member to bring exactly one item and a run to start with only what its crew bring.
-    decision: >-
-      CrewMember gains a required `starting_item` (an Item id, checked at load); `new_run` gives
-      each picked or drawn member their own starting item and starts with no spares; the items
-      stream and SPARES retire. The catalogue sends each member's starting item to the client.
-  - id: ADR-0034
-    title: A resting place's price is paid with any spare or carried item the player picks
-    status: proposed
-    context: >-
-      ADR-0030 lets only a spare pay; with no spares at the start, every priced action at the first
-      resting place would read "nothing to pay with" until the player found the Crew spread's "Put
-      it down".
-    decision: >-
-      `take_action` accepts as payment a spare or an item a named walking member carries, as the
-      player picks: the Paid-with picker lists every spare and every carried item with its
-      carrier's figure, and the request names the payer, so no automatic rule decides whose hand
-      empties. The cost word becomes "an item". Narrows ADR-0030's cost rule, as ADR-0032 narrowed
-      its draw. The owner changed this stub on 2026-11-29 (the planner's draft was "spare first,
-      else the first walking carrier in crew order"), so it is promoted as his decision.
+  - ref: .context/decisions/0037-each-member-brings-a-fixed-starting-item.md
+  - ref: .context/decisions/0038-player-picks-what-pays-at-a-resting-place.md
   - ref: .context/decisions/0035-spread-styles-beside-their-components.md
 type: feature
 complexity: complex
@@ -42,7 +19,7 @@ complexity: complex
 Confirmed by Odin Mühlenbein on 2026-11-29: every decision this plan states, with two changes he
 made in session, which override the text below wherever it says otherwise:
 
-- **ADR-0034 changed: the player picks what pays.** At a resting place the Paid-with picker lists
+- **ADR-0038 changed: the player picks what pays.** At a resting place the Paid-with picker lists
   every spare and every carried item with its carrier's figure, and the player chooses; there is no
   automatic "first walking carrier" rule. The request names the payer (the planner's rejected
   `payer` field comes back). Every Phase 2 step, test and bot line that says "spare first, else the
@@ -303,9 +280,9 @@ The agent's decisions are marked *(agent)* with their reasons.
       it.
     - `render_encounter` never reads the field, and `PROMPT_VERSION` hashes only the system prompt
       and the schema. The implementer confirms it does not move.
-14. **The roll (ADR-0033).** `new_run` gives each member their `starting_item` and no spares, for
+14. **The roll (ADR-0037).** `new_run` gives each member their `starting_item` and no spares, for
     picked and drawn crews alike. `SPARES`, the items stream and the "too few items" refusal go.
-15. **Paying at a resting place (ADR-0034).**
+15. **Paying at a resting place (ADR-0038).**
     - **Server:** one helper in `run/exchange.py` takes one copy of an item off the run: from the
       spares first, else from the first walking member in crew order who carries it, whose hand
       empties. It refuses when neither holds one. `exchange` and `rest.py`'s `_payment_problems`
@@ -353,7 +330,7 @@ The agent's decisions are marked *(agent)* with their reasons.
     - `concept/decisions.md`: the owner's entry ("Crew: two gifts and one starting item each; a run
       starts with only what its crew bring, no spares", 2026-11-29, Firm), and a pointer to it from
       the "Starting crew" entry.
-    - ADR-0033 and ADR-0034 at promotion; ADR-0034's Decision says it narrows ADR-0030.
+    - ADR-0037 and ADR-0038 at promotion; ADR-0038's Decision says it narrows ADR-0030.
     - The style kit's *Paid with* and cost words.
     - The `run/roll.py` and `run/rest.py` docstrings.
 
@@ -372,7 +349,7 @@ The agent's decisions are marked *(agent)* with their reasons.
 - **Saved runs still load.** The run file's shape does not change, so they load with the
   content-hash warning, and their items stay as drawn.
 
-**Alternatives considered for the crew's items (ADR-0033):**
+**Alternatives considered for the crew's items (ADR-0037):**
 - Keep drawing items, but per member at the pick. The pick page still could not show them before
   the roll.
 - A separate start-kit file mapping members to items. It is a second place to keep in step with the
@@ -422,9 +399,9 @@ The agent's decisions are marked *(agent)* with their reasons.
 | `server/src/narrative_rogue/content/checks.py` | `starting_item` must be an item |
 | `server/tests/fixtures/content/crew.yaml` | `starting_item`, two traits each |
 | `server/src/narrative_rogue/arbiter/prompt_example.py` | `starting_item` on the example's three members |
-| `server/src/narrative_rogue/run/roll.py` | members' own items, no spares (ADR-0033) |
+| `server/src/narrative_rogue/run/roll.py` | members' own items, no spares (ADR-0037) |
 | `server/src/narrative_rogue/run/exchange.py` | the one-copy helper (spare first, else the first walking carrier); `exchange` calls it |
-| `server/src/narrative_rogue/run/rest.py` | pays through that helper (ADR-0034) |
+| `server/src/narrative_rogue/run/rest.py` | pays through that helper (ADR-0038) |
 | `server/src/narrative_rogue/api/views.py` | `CrewMemberView.starting_item` |
 | `server/tests/test_api_runs.py` | `_paying` and `_take_every_recon` no longer assume starting spares (pay with a carried item); a new case paying through the API with a carried item |
 | `server/tests/test_run_rest.py` | `test_an_action_that_costs_an_item_needs_a_spare_paid` rewritten for the new rule |
@@ -439,7 +416,7 @@ The agent's decisions are marked *(agent)* with their reasons.
 | `client/src/rest/words.test.ts` | its copy assertions trimmed (static copy); fixture gains `starting_item` |
 | `client/src/items/holding.test.ts`, `client/src/history/busy.test.ts` | fixtures gain `starting_item`; the letter's name in busy's fixture if its calibration still holds |
 | `client/src/art.ts`, `client/public/art/traits/` | five trait lines and pictures out |
-| `concept/decisions.md`, `.context/decisions/0033-*.md`, `0034-*.md`, `0035-*.md`, `.context/decisions.md`, style kit | as items 11 and 20 (ADR-0035 is promoted with Phase 1) |
+| `concept/decisions.md`, `.context/decisions/0037-*.md`, `0038-*.md`, `0035-*.md`, `.context/decisions.md`, style kit | as items 11 and 20 (ADR-0035 is promoted with Phase 1) |
 
 ## Tests
 

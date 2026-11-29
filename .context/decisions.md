@@ -43,3 +43,5 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0032 · Every road draws at least one resting place that offers a tend; a draw without one is drawn again](decisions/0032-every-road-draws-a-place-that-tends.md)
 - [ADR-0035 · A spread's client-only styles live beside its component; book.css keeps the prototype port and the shared rules](decisions/0035-spread-styles-beside-their-components.md)
 - [ADR-0036 · A crossed threshold's rolled parts, hook and deciding lines stay on the server; the told page sums up the crossing](decisions/0036-no-reveal-after-a-crossing.md)
+- [ADR-0037 · Each crew member brings one fixed starting item, named in content, and a run starts with no spares](decisions/0037-each-member-brings-a-fixed-starting-item.md)
+- [ADR-0038 · A resting place's price is paid with any spare or carried item the player picks](decisions/0038-player-picks-what-pays-at-a-resting-place.md)

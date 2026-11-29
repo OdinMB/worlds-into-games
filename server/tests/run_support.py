@@ -1,5 +1,5 @@
 """Shared builders for the run engine's tests: the shipped content, loaded once (the fixture
-content has too few crew and items for a run), rolled runs on it and plain loadouts."""
+content has too few crew for a run), rolled runs on it and plain loadouts."""
 
 from collections.abc import Sequence
 from functools import cache

@@ -33,9 +33,12 @@ actions taken, any spend), 2 when the guard refused, 124 at the timeout.
 Before each threshold's first Set out the bot plays what comes before it. At an open resting
 place (before thresholds 4 and 7 of the 8-road) each style takes up to three of the place's
 actions: `cautious` tends, then takes recon; `bold` takes recon, then learns, then trades;
-`random` takes any offered, how many drawn. An action that costs an item is paid with the first
-spare and passed over once no spare is left; a tend of one names a wounded walker and their
-wound, a learn a rite or custom the crew do not know. Then `bold` fills empty hands from the
+`random` takes any offered, how many drawn. The game lets the player pick what pays for an action
+that costs an item; the bot's own rule is the first spare, else the item of the first walker in
+crew order who holds one, named as the payer, and it passes the action over once nothing is
+held. A run starts with no spares, so until an encounter or a trade adds some, an action is paid
+from a crew member's hand. A tend of one names a wounded walker and their wound, a learn a rite or custom the crew
+do not know. Then `bold` fills empty hands from the
 spares and `random` exchanges by chance. Every style swears only the rites and customs the run
 says the crew know. After an untold threshold none of this is played again; what was taken
 stands. The summary's `Resting places` line counts the actions the game took by kind, the items

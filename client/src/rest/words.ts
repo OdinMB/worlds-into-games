@@ -7,9 +7,9 @@ import type { RestAction, RestLine, RunView } from '../api/types'
 import { listed, type Names } from '../book/names'
 import { whyNot, type WhyNot } from './restFlow'
 
-/** What an action costs: nothing, or one of the spares. */
+/** What an action costs: nothing, or one item, a spare or one a walker carries (ADR-0038). */
 export function costWords(action: RestAction): string {
-  return action.cost > 0 ? 'a spare' : 'free'
+  return action.cost > 0 ? 'an item' : 'free'
 }
 
 /** Why an action is not offered, as its cost line says it after the cost. */

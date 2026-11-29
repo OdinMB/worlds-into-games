@@ -163,7 +163,6 @@ def test_liability_sources_are_a_forward_members_traits_scars_and_wounds() -> No
         "sand-in-the-lungs",
     }
     assert encounter.liability_sources("tariq") == {
-        "tariq-true-weight",
         "tariq-quick-feet",
         "tariq-deep-in-debt",
         "rope-hard-hands",

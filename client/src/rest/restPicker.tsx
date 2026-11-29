@@ -1,11 +1,13 @@
 // An action at the resting place taken through the page's picker, one choice at a time, as
-// restFlow.ts steps it: Paid with for an action that costs a spare, then Whose wound for a tend of
-// one, or Learn which for a learn. The last choice sends the action; an action that needs no
-// choice is sent at once; Escape at any point closes the picker and sends nothing.
+// restFlow.ts steps it: Paid with for an action that costs an item (a spare, or a walker's carried
+// item by its carrier), then Whose wound for a tend of one, or Learn which for a learn. The last
+// choice sends the action; an action that needs no choice is sent at once; Escape at any point
+// closes the picker and sends nothing.
 
 import type { Catalogue, RestAction, RestActionRequest, RunView } from '../api/types'
 import { prepArt } from '../art'
 import type { Names } from '../book/names'
+import type { PaymentOption } from '../items/holding'
 import { CrewPic, ItemPic, Pic } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
 import type { PickerSpec } from '../book/usePicker'
@@ -28,14 +30,29 @@ function pieceOption(catalogue: Catalogue, named: Names, piece: string): PickerO
   }
 }
 
+/** Something that pays, as its option shows it: a spare by its item's picture, a carried item by
+ * its carrier's, who gives it up. */
+function paymentOption(named: Names, payment: PaymentOption): PickerOption {
+  if (payment.kind === 'spare') {
+    return {
+      key: payment.item,
+      label: named.item(payment.item),
+      sub: 'from the spares',
+      picture: <ItemPic item={payment.item} className="opic" />,
+    }
+  }
+  return {
+    key: `${payment.item}@${payment.carrier}`,
+    label: named.item(payment.item),
+    sub: `carried by ${named.crew(payment.carrier)}`,
+    picture: <CrewPic member={payment.carrier} className="opic" />,
+  }
+}
+
 function option(catalogue: Catalogue, named: Names, choice: RestOption): PickerOption {
   switch (choice.choice) {
     case 'paid':
-      return {
-        key: choice.item,
-        label: named.item(choice.item),
-        picture: <ItemPic item={choice.item} className="opic" />,
-      }
+      return paymentOption(named, choice.payment)
     case 'wound':
       return {
         key: `${choice.patient}:${choice.wound}`,

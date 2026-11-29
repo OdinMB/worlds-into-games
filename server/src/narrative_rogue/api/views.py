@@ -96,12 +96,15 @@ class TraitView(View):
 
 
 class CrewMemberView(View):
+    """A member of the roster to pick from, with the item they bring to a run (ADR-0037)."""
+
     id: str
     name: str
     old_trade: str
     history: str
     picture: str
     traits: tuple[TraitView, ...]
+    starting_item: str
 
 
 class PieceView(View):
@@ -151,6 +154,7 @@ def _crew_member(member: CrewMember) -> CrewMemberView:
         history=member.history,
         picture=member.picture.id,
         traits=tuple(_trait(trait) for trait in member.traits),
+        starting_item=member.starting_item,
     )
 
 

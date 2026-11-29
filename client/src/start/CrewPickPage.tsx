@@ -2,8 +2,9 @@
 // or have five drawn at random. Left: the ten who might sign on, and under them the ticket that
 // draws five at random. Right: the crew of five as slots, each drawn as a loadout card draws its
 // member (the figure over the name and old trade on the pale tag, which takes the member off again
-// when pressed, and their gifts' pictures, each opening the gift in a reading), an empty slot the
-// niche alone; then Set out with these five.
+// when pressed, and their gifts' pictures, each opening the gift in a reading), and under the tag
+// the one item each brings, the run's only items at its start (ADR-0037); an empty slot the niche
+// alone; then Set out with these five.
 
 import { useRef, useState } from 'react'
 
@@ -11,7 +12,8 @@ import type { Catalogue, CrewMember, NewRunRequest } from '../api/types'
 import { crewArt } from '../art'
 import { Book, Page } from '../book/Book'
 import { CardGifts, SetOut, Ticket } from '../book/controls'
-import { Cartouche, EmptyNiche, FigBox } from '../book/paper'
+import { names } from '../book/names'
+import { Cartouche, EmptyNiche, FigBox, ItemPic } from '../book/paper'
 import { usePicker, type Toggle } from '../book/usePicker'
 import { giftReading } from '../crew/giftReading'
 import { canBegin, CREW_SIZE, RANDOMIZE, togglePick, toNewRunRequest } from './crewPick'
@@ -25,43 +27,53 @@ interface Props {
 
 const SLOT_ROT = [-1.1, 0.8, -0.6, 0.9, -0.8]
 
-/** A picked member's slot: their figure and tag, pressed to take them off, and their gifts. */
+/** A picked member's slot: their figure and tag, pressed to take them off, their gifts, and under
+ * the tag the item they bring. */
 function FilledSlot({
   member,
+  item,
   onTakeOff,
   toggle,
 }: {
   member: CrewMember
+  /** The name of the item they bring. */
+  item: string
   onTakeOff: () => void
   toggle: Toggle
 }) {
   return (
-    <div className="card-who">
-      {/* The card turns; the figure on it does not turn again. */}
-      <button
-        type="button"
-        className="pick who"
-        style={{ '--rot': '0deg' }}
-        data-cue="Take off"
-        aria-label={`Take off: ${member.name}, ${member.old_trade}`}
-        onClick={onTakeOff}
-      >
-        <FigBox src={crewArt[member.id]} alt="" />
-        <span className="chip">
-          <span className="pp">
-            <span className="nm">{member.name}</span>
-            <span className="ln">{member.old_trade}</span>
+    <>
+      <div className="card-who">
+        {/* The card turns; the figure on it does not turn again. */}
+        <button
+          type="button"
+          className="pick who"
+          style={{ '--rot': '0deg' }}
+          data-cue="Take off"
+          aria-label={`Take off: ${member.name}, ${member.old_trade}`}
+          onClick={onTakeOff}
+        >
+          <FigBox src={crewArt[member.id]} alt="" />
+          <span className="chip">
+            <span className="pp">
+              <span className="nm">{member.name}</span>
+              <span className="ln">{member.old_trade}</span>
+            </span>
+            <i className="pin" aria-hidden="true" />
           </span>
-          <i className="pin" aria-hidden="true" />
-        </span>
-      </button>
-      <CardGifts
-        member={member.id}
-        name={member.name}
-        traits={member.traits}
-        onOpen={(anchor, trait) => toggle(anchor, giftReading(trait))}
-      />
-    </div>
+        </button>
+        <CardGifts
+          member={member.id}
+          name={member.name}
+          traits={member.traits}
+          onOpen={(anchor, trait) => toggle(anchor, giftReading(trait))}
+        />
+      </div>
+      <p className="slot-item">
+        <ItemPic item={member.starting_item} />
+        <span>{item}</span>
+      </p>
+    </>
   )
 }
 
@@ -69,6 +81,7 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
   const [picked, setPicked] = useState<string[]>([])
   const { toggle, picker } = usePicker()
   const members = new Map(catalogue.crew.map((member) => [member.id, member]))
+  const named = names(catalogue)
   const slots = Array.from({ length: CREW_SIZE }, (_, i) => picked[i] ?? null)
   /** The left page's figure buttons by member, where focus goes when a slot is emptied. */
   const signons = useRef(new Map<string, HTMLButtonElement>())
@@ -137,7 +150,12 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
                   style={{ '--rot': `${SLOT_ROT[i]}deg` }}
                 >
                   {member ? (
-                    <FilledSlot member={member} onTakeOff={() => takeOff(member.id)} toggle={toggle} />
+                    <FilledSlot
+                      member={member}
+                      item={named.item(member.starting_item)}
+                      onTakeOff={() => takeOff(member.id)}
+                      toggle={toggle}
+                    />
                   ) : (
                     <>
                       <EmptyNiche />

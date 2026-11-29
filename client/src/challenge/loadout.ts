@@ -148,7 +148,7 @@ export function customChoices(run: RunView, catalogue: Catalogue): Piece[] {
   return known(catalogue.customs, run.customs)
 }
 
-/** The form after the crew changed (an exchange), with `canCarry`'s rule applied
+/** The form after the crew changed (an exchange, or a payment at a resting place), with `canCarry`'s rule applied
  * again: a member whose hand is now empty carries nothing, and of two members in slots now
  * holding the same item id only the earlier carries it. Unchanged, the same form comes back. */
 export function reconcile(form: LoadoutForm, crew: Member[]): LoadoutForm {

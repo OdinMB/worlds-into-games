@@ -253,8 +253,9 @@ comment.
   light and an ochre tag on those picked, and *Draw five at random* under them. Right: *The crew
   of five* with its count, then five slots, three over two, each drawn as a loadout card draws a
   member (the full figure, a bust on a compact book, over the name and old trade on the pale tag,
-  the gift badges over it); pressing the figure takes the member off again (cue *Take off*), and an
-  empty slot is the niche alone. *Set out with these five* at the foot.
+  the gift badges over it, and under the tag the item they bring, its cut-out beside its name in
+  italic); pressing the figure takes the member off again (cue *Take off*), and an empty slot is
+  the niche alone. *Set out with these five* at the foot.
 - **Standing icons** (`Flags` in `client/src/book/paper.tsx`, `Flag = 'wounded'` in
   `client/src/book/names.ts`): one icon, the cut-paper bandage for a wound, drawn the same on a
   loadout card (top left of the figure), beside a figure in the Crew lineup, in the Crew spread's
@@ -271,9 +272,11 @@ comment.
   the picture. The rite and custom pickers offer only those the crew know, each with its cut-out,
   as the item pickers do. **Taking an action at a resting place** is a chain of these pickers on
   the action's button, one choice at a time (`client/src/rest/restPicker.tsx`, its steps in
-  `restFlow.ts`): *Paid with* (the spares, each kind once, with its cut-out) always asks for an
-  action that costs a spare, even with one kind to pay with, so no single press spends an item
-  unseen; then *Whose wound* (*<Name>: <wound>*, with the member's picture) for a tend of one, or
+  `restFlow.ts`): *Paid with* (each kind of spare once, with its cut-out and *from the spares*,
+  then every item a walking member carries, one line per carrier, with the carrier's picture and
+  *carried by <Name>*; the player picks whose hand empties, ADR-0038) always asks for an action
+  that costs an item, even with one thing to pay with, so no single press spends an item unseen;
+  then *Whose wound* (*<Name>: <wound>*, with the member's picture) for a tend of one, or
   *Learn which* (the rites and customs it teaches that the crew do not know, each with its cut-out
   and *a rite* or *a custom*) for a learn. Any other choice with one option is made without
   asking; the last choice sends the action, an action that needs none is sent at once, and Escape
@@ -303,9 +306,10 @@ comment.
   `RestActionButton` in `client/src/book/controls.tsx`, keeping the prototype's `.watch-act`,
   `.wa-*` classes). A double frame, umber outside and ochre inside, a dashed stitched border,
   terracotta lozenges in the corners, and the lantern cut-out hanging off its left edge. Title in
-  SC, cost in italic: *free* or *a spare*, and where it is not offered why, after a dot: *a spare ·
+  SC, cost in italic: *free* or *an item*, and where it is not offered why, after a dot: *an item ·
   nobody wounded*, *free · none left*, and likewise *the stay is over*, *the crew have set out*,
-  *all of it known*, *nothing to pay with* (`client/src/rest/words.ts`). Not offered, it is `aria-disabled`
+  *all of it known*, *nothing to pay with* (no spare, and nobody walking carries anything;
+  `client/src/rest/words.ts`). Not offered, it is `aria-disabled`
   and opens nothing: frame and lantern fade to .55 and the lantern greys. Once taken, a pale
   *taken* tag on a brass pin sits over the frame's bottom right corner, unfaded while the frame
   fades, and dips at most a hair below the frame: hung lower, it covers the first line of what the
@@ -436,7 +440,7 @@ files; the interface never invents game facts and never shows a grade.
 |---|---|
 | The tree drinks, and its shade spreads deep and cool. The crew rest out the noon. | Success! +1 Rest. |
 | *Lost:* Musa came up with an echo in his ear. | Musa took 1 wound (Setback). |
-| *a spare · nobody wounded* | Cost: 1 item (no valid target) |
+| *an item · nobody wounded* | Cost: 1 item (no valid target) |
 | *Who else steps forward?* | Select unit |
 | *Tended Musa’s Torn Sole, paying the Coil of Palm Rope.* | Musa healed (−1 Palm Rope) |
 | wounded · Torn Sole | Wounded (-1 move) |

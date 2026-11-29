@@ -241,9 +241,11 @@ async def test_a_second_run_cannot_start_while_one_is_open(api: Api):
     assert response.status_code == 409
 
 
-async def test_the_catalogue_lists_the_crew_to_pick_from(api: Api):
+async def test_the_catalogue_lists_the_crew_to_pick_from_each_with_the_item_they_bring(api: Api):
     catalogue = (await api.client.get("/api/content")).json()
     assert [member["id"] for member in catalogue["crew"]] == list(roster_ids())
+    brought = [member.get("starting_item") for member in catalogue["crew"]]
+    assert brought == [CONTENT.crew[member].starting_item for member in roster_ids()]
 
 
 # --- setting out and following the telling -------------------------------------------------------
@@ -407,9 +409,19 @@ def _recons(run: dict[str, Any]) -> list[dict[str, Any]]:
     return sorted(recons, key=lambda action: -action["effect"]["ahead"])
 
 
+def _carrier(run: dict[str, Any]) -> dict[str, Any] | None:
+    """The first walking member, in crew order, who carries an item."""
+    return next((m for m in run["crew"] if m["status"] != "lost" and m["item"]), None)
+
+
 def _paying(action: dict[str, Any], run: dict[str, Any]) -> dict[str, Any]:
-    """The body that takes `action`, paid with the first spare when it costs one."""
-    return {"action": action["id"], "paid": run["spares"][0] if action["cost"] else None}
+    """The body that takes `action`, paid when it costs an item with what the first walker who
+    carries one holds, naming them as the payer (a run starts with no spares: ADR-0037)."""
+    if not action["cost"]:
+        return {"action": action["id"]}
+    payer = _carrier(run)
+    assert payer is not None, "nobody walking carries an item to pay with"
+    return {"action": action["id"], "paid": payer["item"], "payer": payer["member"]}
 
 
 async def test_a_rest_action_answers_with_it_taken_and_what_it_revealed(api: Api):
@@ -423,6 +435,21 @@ async def test_a_rest_action_answers_with_it_taken_and_what_it_revealed(api: Api
     assert after["rest"]["actions_left"] == run["rest"]["actions_left"] - 1
     assert _found(after) > _found(run)
     assert (await api.client.get(f"/api/runs/{run['id']}")).json() == after
+
+
+async def test_a_priced_action_paid_with_a_carried_item_empties_the_payers_hand(api: Api):
+    run = await api.at_rest(await api.start())
+    assert run["spares"] == []
+    payer = run["crew"][1]
+    body = {"action": "test-trade", "paid": payer["item"], "payer": payer["member"]}
+    response = await api.act(run["id"], body)
+    assert response.status_code == 200, response.text
+    after = response.json()
+    assert after["crew"][1]["item"] is None
+    assert [member["item"] for member in after["crew"]][2:] == [
+        member["item"] for member in run["crew"]
+    ][2:]
+    assert after["spares"] == ["palm-rope", "acacia-gum"]
 
 
 async def test_a_rest_action_away_from_a_rest_answers_422_with_its_problems(api: Api):
@@ -776,17 +803,13 @@ def _leaks(documents: list[object], hidden: set[str]) -> list[str]:
 
 async def _take_every_recon(api: Api, run: dict[str, Any]) -> list[dict[str, Any]]:
     """Every run view answered while the run takes each recon its resting place offers, the
-    farthest-reaching first, as many as the visit allows; where one costs a spare and none is
-    left, a walker puts their item down first. A recon with nothing left to reveal is skipped."""
+    farthest-reaching first, as many as the visit allows, a priced one paid with a walker's
+    carried item (`_paying`). A recon that costs an item when nobody walking carries one, or with
+    nothing left to reveal, is skipped."""
     answered: list[dict[str, Any]] = []
     for recon in _recons(run)[: run["rest"]["actions_left"]]:
-        if recon["cost"] and not run["spares"]:
-            holder = next((m for m in run["crew"] if m["status"] != "lost" and m["item"]), None)
-            if holder is None:
-                continue
-            put_down = await api.exchange(run["id"], {"member": holder["member"], "item": None})
-            run = put_down.json()
-            answered.append(run)
+        if recon["cost"] and _carrier(run) is None:
+            continue
         response = await api.act(run["id"], _paying(recon, run))
         if response.status_code == 422:
             continue
