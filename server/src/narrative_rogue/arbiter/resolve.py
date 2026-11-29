@@ -1,9 +1,9 @@
 """The arbiter's one call per encounter, end to end, with its measurement (ADR-0002).
 
 `resolve_encounter` makes one structured call on the model it is given or builds: no validation
-retry, and no other model to fall back to (the owner's "When the judge fails", 2026-11-24;
-ADR-0012). Retrying a failed call on the same model belongs to the game's telling,
-`run/telling.py` (ADR-0020).
+retry, no retry inside the provider's SDK on a model it builds, and no other model to fall back to
+(the owner's "When the judge fails", 2026-11-24; ADR-0012). Retrying a failed call on the same
+model belongs to the game's telling, `run/telling.py` (ADR-0020, ADR-0040).
 
 It owns the call's measurement: its own `tracked_calls` around the call (whose entries also reach
 any tracking already running), a `StreamTimer` for the first token, the first visible text and
@@ -200,9 +200,15 @@ async def _measured_call(
 ) -> tuple[Episode, LLMUsage | None, Timing]:
     """The one model call with its usage and timing; a refusal or a reply that does not parse
     raised as `ArbiterFailure`."""
-    # Only a model built here takes these; an injected one comes configured.
+    # Only a model built here takes these; an injected one comes configured. One attempt is one
+    # request: the SDK's own retries are off, since the caller's loop is the only retry layer and
+    # counts every call (the game's telling, ADR-0020 and ADR-0040; the bake-off's capped call).
     overrides: dict[str, Any] = (
-        {"max_tokens": ARBITER_MAX_OUTPUT_TOKENS, **effort_overrides(tier, effort)}
+        {
+            "max_tokens": ARBITER_MAX_OUTPUT_TOKENS,
+            "max_retries": 0,
+            **effort_overrides(tier, effort),
+        }
         if chat_model is None
         else {}
     )

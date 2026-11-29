@@ -295,6 +295,26 @@ async def test_a_model_built_for_the_call_caps_its_output_and_takes_the_effort(
     assert (model.reasoning or {}).get("effort") == "low"
 
 
+async def test_a_model_built_for_the_call_makes_one_request_and_leaves_retrying_to_its_caller(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    built: list[BaseChatModel] = []
+    real_get_chat_model = llm.get_chat_model
+
+    def build_then_stand_in(*args: Any, **kwargs: Any) -> BaseChatModel:
+        built.append(real_get_chat_model(*args, **kwargs))
+        return scripted()
+
+    monkeypatch.setattr(llm, "get_chat_model", build_then_stand_in)
+    await resolve_encounter(PAIR)
+    (model,) = built
+    assert isinstance(model, ChatOpenAI)
+    # The OpenAI SDK client the integration calls through: it retries nothing itself.
+    assert model.root_async_client is not None
+    assert model.root_async_client.max_retries == 0
+
+
 @pytest.mark.parametrize("measure_stream", [True, False])
 async def test_a_model_built_for_the_call_streams_only_when_the_stream_is_measured(
     monkeypatch: pytest.MonkeyPatch, measure_stream: bool
