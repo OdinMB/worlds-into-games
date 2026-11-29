@@ -33,6 +33,7 @@ function episodeOf(past: Extract<Past, { kind: 'read' }>, data: BookData, route:
       foot: { kind: 'back', href: backTo(data, route) },
     },
     committed: null,
+    crossing: data.run.history[route.crossing - 1] ?? null,
   }
 }
 

@@ -42,7 +42,6 @@ const told: TellingEvent = {
     epilogue: '',
     picture: '',
     debrief: [],
-    reveal: { parts: [], hook: null, deciding: [] },
     run: road,
   },
 }

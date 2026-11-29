@@ -1,7 +1,7 @@
 // The catalogue's names for the ids a run carries, the book's ways of counting and listing them,
 // and the words it uses for a member's standing. Pieces travel by id; the catalogue names them.
 
-import type { Catalogue, CrewMember, Member } from '../api/types'
+import type { Catalogue, Challenge, CrewMember, Member } from '../api/types'
 
 export interface Names {
   crew: (id: string) => string
@@ -35,6 +35,12 @@ export function names(catalogue: Catalogue): Names {
     any: (id) => (members.has(id) ? crew(id) : item(id)),
     prep: (id) => preps.get(id) ?? null,
   }
+}
+
+/** Who or what an episode speaks of, a beat's actor or a consequence's target: a member, an
+ * item, or the challenge itself. */
+export function speaksOf(id: string, challenge: Pick<Challenge, 'id' | 'name'>, named: Names): string {
+  return id === challenge.id ? challenge.name : named.any(id)
 }
 
 const ORDINALS = [

@@ -746,6 +746,22 @@ def _hidden(state: RunState, run: dict[str, Any]) -> set[str]:
     return (_secrets_of(road, _held_wounds(run)) - _known(state)) | _beyond_reach(state)
 
 
+def _kept_once_told(state: RunState, crossing: int) -> set[str]:
+    """What the crossing at `crossing` in the history keeps on the server once told (ADR-0021):
+    each rolled variant's `why` and its facts, less a part recon turned face-up, which the crew
+    knew before they crossed; the hook its encounter drew; and the arbiter's deciding lines."""
+    record = state.history[crossing]
+    rolled = state.road[record.index].rolled
+    known = {face.part for face in state.face_up_at(record.index)}
+    kept: set[str] = set(record.episode.judgement.deciding)
+    for slot in SLOT_NAMES:
+        variant = CONTENT.variants[rolled.of(slot)]
+        kept |= {variant.why} if slot in known else {variant.why, variant.facts}
+    if record.hook is not None:
+        kept.add(CONTENT.hooks[record.hook].line)
+    return kept
+
+
 def _held_wounds(run: dict[str, Any]) -> set[str]:
     """The wound cards the crew hold, a tended one (whose scar a member carries) included."""
     scars = {scar["id"] for member in run["crew"] for scar in member["scars"]}
@@ -809,8 +825,8 @@ async def test_no_view_or_event_shows_what_the_road_ahead_hides(api: Api):
         after = [*(payload for _, _, payload in told), past]
         state = api.store.load(run["id"])
         assert _leaks(after, _hidden(state, run)) == [], f"after threshold {state.position - 1}"
-        # The crossed threshold's reveal names its rolled parts, by design.
-        assert [part["slot"] for part in told[-1][2]["reveal"]["parts"]] == list(SLOT_NAMES)
+        # Nor what the threshold just crossed keeps on the server once told.
+        assert _leaks(after, _kept_once_told(state, -1)) == [], f"told {state.position - 1}"
 
     assert run["position"] == 4, "the road did not reach past its first resting place"
     visit = run["history"][3]["rest"]
@@ -821,3 +837,26 @@ async def test_no_view_or_event_shows_what_the_road_ahead_hides(api: Api):
     for finds in ("face_up", "clues"):
         indices = [find["index"] for line in recons for find in line[finds]]
         assert any(index >= run["position"] for index in indices), finds
+
+
+async def test_a_crossed_threshold_keeps_its_parts_hook_and_deciding_lines_on_the_server(api: Api):
+    """Neither the `told` event nor the crossing read again carries a reveal: the threshold's
+    rolled parts' facts and why, the hook its encounter drew and the arbiter's deciding lines stay
+    on the server, as the owner decided on 2026-11-29 (ADR-0021)."""
+    run = await api.start()
+    assert (await api.set_out(run, *_walkers(run)[:3])).status_code == 202
+    told = events(await api.follow(run["id"]))
+    assert told[-1][1] == "told"
+    past = (await api.past(run["id"], 0)).json()
+    state = api.store.load(run["id"])
+    record = state.history[0]
+    rolled = [CONTENT.variants[state.road[0].rolled.of(slot)] for slot in SLOT_NAMES]
+    # The crossing holds every kind of secret the check looks for, none of it known beforehand,
+    # so the check cannot pass for want of one.
+    assert all(variant.facts and variant.why for variant in rolled)
+    assert state.face_up_at(0) == ()
+    assert record.hook is not None and record.episode.judgement.deciding
+
+    assert "reveal" not in told[-1][2] and "reveal" not in past["told"]
+    sent = [*(payload for _, _, payload in told), past]
+    assert _leaks(sent, _kept_once_told(state, 0)) == []

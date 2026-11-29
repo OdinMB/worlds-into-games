@@ -4,13 +4,14 @@ response or a telling's event (ADR-0021).
 The client is a public bundle, so nothing here may tell the player what they have to discover.
 Of a threshold not yet crossed, only the facts of a part recon turned face-up and the wording of
 a clue recon heard leave the server, never a variant's id or `why`, a face-down part's facts, a
-clue's id or which part it speaks to; no consequence list or `when`, no rumour's truth, no hook
-before its reveal, no wound card nobody holds. Recon at a resting place reaches past the next
-threshold (ADR-0031), so a later threshold it reached is sent too, by its challenge's name and
-picture and what recon turned up there, and nothing at all of one it did not reach. A crossed
-threshold's reveal names its rolled parts and hook by design, and a crossed threshold can be read
-again whole (`past_view`), as it was told. The catalogue carries what the player sees anyway: the
-crew, items, stances, rites and customs.
+clue's id or which part it speaks to; no consequence list or `when`, no rumour's truth, no hook,
+no wound card nobody holds. Recon at a resting place reaches past the next threshold
+(ADR-0031), so a later threshold it reached is sent too, by its challenge's name and picture and
+what recon turned up there, and nothing at all of one it did not reach. A crossed threshold
+keeps its rolled parts, their facts, its hook and the arbiter's deciding lines on the server too
+(the owner's decision of 2026-11-29): only what recon turned face-up of it before the crossing
+leaves, in the History's visits. It can be read again (`past_view`) as it was told. The
+catalogue carries what the player sees anyway: the crew, items, stances, rites and customs.
 
 The resting places themselves, as offered, marked on the road and kept in the History, are
 projected in `rest_views`, which the run's view is built from; what a recon turned up, which
@@ -48,7 +49,6 @@ from narrative_rogue.arbiter import (
 )
 from narrative_rogue.content.library import Content
 from narrative_rogue.content.models import (
-    SLOT_NAMES,
     Challenge,
     ConsequenceEntry,
     CrewMember,
@@ -539,38 +539,19 @@ class StepEndView(View):
     consequence: ConsequenceView | None
 
 
-class RevealPartView(View):
-    slot: SlotName
-    label: str
-    facts: str
-
-
-class HookView(View):
-    line: str
-    subject: str | None
-
-
-class RevealView(View):
-    """A crossed threshold turned face-up: its rolled parts, its hook, and what decided it."""
-
-    parts: tuple[RevealPartView, ...]
-    hook: HookView | None
-    deciding: tuple[str, ...]
-
-
 class DebriefView(View):
     member: str
     line: str
 
 
 class AftermathView(View):
-    """What follows a crossed threshold's steps: its epilogue and picture, what the crew said,
-    and what it turned face-up."""
+    """What follows a crossed threshold's steps: its epilogue and picture, and what the crew
+    said. Never what it hid: its rolled parts, its hook and the arbiter's deciding lines stay on
+    the server (ADR-0021)."""
 
     epilogue: str
     picture: str
     debrief: tuple[DebriefView, ...]
-    reveal: RevealView
 
 
 class ToldView(AftermathView):
@@ -593,7 +574,8 @@ class UntoldView(View):
 
 class PastView(View):
     """A crossed threshold read again: its challenge's fixed core, its episode's parts as they
-    were streamed, and its aftermath. All of it was already sent when the threshold was told."""
+    were streamed, and its aftermath. All of it was already sent when the threshold was told, and
+    nothing of what the threshold hid: no rolled part, hook or deciding line."""
 
     challenge: ChallengeView
     parts: tuple[PartEventView, ...]
@@ -624,20 +606,19 @@ def _applied(applied: AppliedConsequence | None) -> ConsequenceView | None:
     return _consequence(applied.entry, applied.target) if applied else None
 
 
-def aftermath_view(record: ThresholdRecord, state: RunState, content: Content) -> AftermathView:
-    """The aftermath and reveal of a crossed threshold of the run."""
+def aftermath_view(record: ThresholdRecord) -> AftermathView:
+    """The aftermath of a crossed threshold of the run, and nothing of what it hid."""
     aftermath = record.episode.aftermath
     return AftermathView(
         epilogue=aftermath.epilogue,
         picture=aftermath.picture,
         debrief=tuple(DebriefView(member=d.member, line=d.line) for d in aftermath.debrief),
-        reveal=_reveal(record, state.road[record.index], content),
     )
 
 
 def told_event(state: RunState, content: Content) -> Event:
-    """The aftermath and reveal of the threshold the run crossed last, with the run after it."""
-    aftermath = aftermath_view(state.history[-1], state, content)
+    """The aftermath of the threshold the run crossed last, with the run after it."""
+    aftermath = aftermath_view(state.history[-1])
     view = ToldView(**dict(aftermath), run=run_view(state, content, telling=False))
     return "told", _payload(view)
 
@@ -662,7 +643,7 @@ def past_view(state: RunState, index: int, content: Content) -> PastView | None:
     return PastView(
         challenge=_challenge(challenge),
         parts=tuple(PartEventView.model_validate({"name": n, "data": d}) for n, d in parts),
-        told=aftermath_view(record, state, content),
+        told=aftermath_view(record),
     )
 
 
@@ -670,24 +651,6 @@ def untold_event(state: RunState, content: Content, failure: UntoldKind) -> Even
     """The threshold was not crossed, and the run as it stands."""
     view = UntoldView(failure=failure, run=run_view(state, content, telling=False))
     return "untold", _payload(view)
-
-
-def _reveal(record: ThresholdRecord, threshold: ThresholdRoll, content: Content) -> RevealView:
-    challenge = content.challenges.get(threshold.challenge)
-    parts: list[RevealPartView] = []
-    for slot in SLOT_NAMES:
-        variant = content.variants.get(threshold.rolled.of(slot))
-        if variant is None:
-            continue
-        parts.append(
-            RevealPartView(slot=slot, label=_slot_label(slot, challenge), facts=variant.facts)
-        )
-    hook = content.hooks.get(record.hook) if record.hook else None
-    return RevealView(
-        parts=tuple(parts),
-        hook=HookView(line=hook.line, subject=record.hook_subject) if hook else None,
-        deciding=record.episode.judgement.deciding,
-    )
 
 
 def _payload(view: View) -> dict[str, Any]:

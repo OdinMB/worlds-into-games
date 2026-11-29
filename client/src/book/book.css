@@ -478,11 +478,16 @@ a.plain{ text-decoration:none; }
 .v-turn .aside{ --rot:-.6deg; margin-top:calc(var(--bh) * 1.2); }
 .v-turn .aside .read-s{ font-style:italic; }
 .v-told .epi{ --rot:-.7deg; margin-top:calc(var(--bh) * .6); }
-/* client: what the crew said and what was turned face-up run longer than the kit's deck, so each
-   is a chip that opens its reading: the debrief under the epilogue, the reveal over the picture */
+/* client: the crossing under the epilogue, its lines as a History entry draws them: on its own
+   placard on a wider book, and on a compact one a chip that opens it in a reading */
+.v-told .crossing{ --rot:.6deg; width:94%; align-self:flex-end; margin-top:calc(var(--bh) * 1.6); }
+.crossing .pp > .lab{ display:block; margin-bottom:.1em; }
+.crossing .crossing-none{ margin:.3em 0 0; font-style:italic; color:var(--umber); }
+/* client: what the crew said runs longer than the kit's deck, so it is a chip that opens its
+   reading, under the told picture, which keeps a fixed share at the top of the right page */
 .v-told .read-pick{ z-index:7; align-self:flex-end; margin-top:calc(var(--bh) * .6); }
 .v-told.l .read-pick{ margin-top:calc(var(--bh) * 1.4); }
-.v-told .h-pic{ min-height:calc(var(--bh) * 8); }
+.v-told.r .h-pic{ flex:none; height:calc(var(--bh) * 50); }
 /* client: the wait before the first beat, step 1's spread until it opens. Left: the opening on
    its placard (fixed content, as on the Challenge spread), the rite and customs sent as small
    ribbons under it, and the line that the crew step up. Right: the challenge on its stage with
@@ -592,10 +597,10 @@ a.plain{ text-decoration:none; }
 .v-history .r .entry{ --rot:.9deg; }
 .entry .who{ margin-bottom:.5em; }
 /* client: the entry's lines, on its placard and in the reading a busy entry's chip opens */
-:is(.entry, .entry-read) .gl{ position:relative; padding-left:1.4em; margin:.3em 0 0; }
-:is(.entry, .entry-read) .gl::before{ content:''; position:absolute; left:0; top:.28em; width:.8em; height:.8em; }
-:is(.entry, .entry-read) .gl.g::before{ background:var(--sage); clip-path:polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-:is(.entry, .entry-read) .gl.x::before{ background:var(--terra); clip-path:polygon(0 18%, 18% 0, 50% 32%, 82% 0, 100% 18%, 68% 50%, 100% 82%, 82% 100%, 50% 68%, 18% 100%, 0 82%, 32% 50%); }
+:is(.entry, .entry-read, .crossing) .gl{ position:relative; padding-left:1.4em; margin:.3em 0 0; }
+:is(.entry, .entry-read, .crossing) .gl::before{ content:''; position:absolute; left:0; top:.28em; width:.8em; height:.8em; }
+:is(.entry, .entry-read, .crossing) .gl.g::before{ background:var(--sage); clip-path:polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+:is(.entry, .entry-read, .crossing) .gl.x::before{ background:var(--terra); clip-path:polygon(0 18%, 18% 0, 50% 32%, 82% 0, 100% 18%, 68% 50%, 100% 82%, 82% 100%, 50% 68%, 18% 100%, 0 82%, 32% 50%); }
 .h-pic{ position:relative; z-index:6; flex:1 1 0; min-height:0; }
 .h-pic .cut{ left:50%; bottom:6%; translate:-50% 0; max-height:88%; max-width:96%; }
 /* client: the History's picture gives way first; squeezed under a long entry it would be a speck,
@@ -712,11 +717,11 @@ a.plain{ text-decoration:none; }
 /* client: the game's words can run longer than the kit's deck (a step's many beats). Such a block
    takes what is left of its page and, where that is not enough, scrolls in place rather than
    push the foot off the page; room is kept for its placards' tilt and shadow.
-   No other page scrolls: the told page's debrief and reveal open from a chip in a reading
+   No other page scrolls: the told page's debrief opens from a chip in a reading
    (book/Reading.tsx), and so, on a book narrower than about 1100px, do what the crew know, a crew
    member's marks and item, every entry of Items and Rites & Customs, and what a resting place's
    actions do and what the crew heard of the road ahead (the classes below), and, on a compact
-   book, a busy History entry whole (history/busy.ts). */
+   book, a busy History entry whole (history/busy.ts) and the told page's crossing. */
 .fit{ position:relative; z-index:7; display:flex; flex-direction:column; flex:0 1 auto; min-height:0; overflow:hidden auto; overscroll-behavior:contain;
   margin-left:calc(var(--bu) * -1); margin-right:calc(var(--bu) * -1); padding:calc(var(--bh) * .6) calc(var(--bu) * 1) calc(var(--bh) * 1.2);
   scrollbar-width:thin; scrollbar-color:var(--far) transparent; }

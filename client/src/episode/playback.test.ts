@@ -23,7 +23,6 @@ const aftermath: Aftermath = {
   epilogue: 'They go on.',
   picture: 'challenge.seven-ropes.main',
   debrief: [{ member: 'halima', line: 'The rope held.' }],
-  reveal: { parts: [], hook: null, deciding: [] },
 }
 const told: ToldEvent = { ...aftermath, run }
 

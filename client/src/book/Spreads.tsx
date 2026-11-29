@@ -14,6 +14,7 @@ import {
 import { toSetOutRequest, type LoadoutForm } from '../challenge/loadout'
 import { ChallengeLeft, ChallengeRight } from '../challenge/ChallengeSpread'
 import { CrewLeft, CrewRight } from '../crew/CrewSpread'
+import { crossingEntry } from '../episode/crossing'
 import { EndLeft, EndRight } from '../end/EndSpread'
 import { StepLeft, StepRight, ToldLeft, ToldRight, type Episode } from '../episode/EpisodeSpreads'
 import { HistoryLeft, HistoryRight } from '../history/HistorySpread'
@@ -70,6 +71,7 @@ function liveEpisode(data: OpenBook, actions: BookActions): Episode {
     playback: data.playback,
     links: { to: toHash, foot: { kind: 'go-on', goOn: actions.goOn } },
     committed: committed(data.form),
+    crossing: crossingEntry(data.playback),
   }
 }
 

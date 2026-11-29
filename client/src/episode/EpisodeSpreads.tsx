@@ -4,23 +4,27 @@
 // A step: its title and its beats on the left, picture beside placard, alternating sides, each
 // actor captioned; on the right the challenge on its stage at the top of the page, the step's
 // consequence by paper under it (or, for a step that ended with none, a quiet slip saying so), and
-// Read on once the step has ended. After the threshold: on the left the epilogue, and the chip
-// that opens the debrief (each forward member's line) in a reading popover; on the right, the
-// chip that opens what was turned face-up, the told picture, and the told foot; an untold
-// threshold shows its one line and Set out again. Each page takes the episode as data, not the
-// run's threshold ahead, with where its spreads lead, so a past episode is read the same way.
+// Read on once the step has ended. After the threshold: on the left the epilogue, then *The
+// crossing*, every Gained and Lost of its steps, what was given up and who stayed behind
+// (episode/TheCrossing.tsx); on the right the told picture, smaller, at the top, the chip that
+// opens the debrief (each forward member's line) in a reading popover, and the told foot; an
+// untold threshold shows its one line and Set out again. What the threshold kept hidden (its
+// rolled parts, its hook, what decided it) stays hidden after the crossing too. Each page takes
+// the episode as data, not the run's threshold ahead, with where its spreads lead, so a past
+// episode is read the same way.
 
-import type { BeatEvent, Challenge, Consequence, Aftermath, Reveal, SetOutRequest } from '../api/types'
+import type { BeatEvent, Challenge, Consequence, Aftermath, HistoryEntry, SetOutRequest } from '../api/types'
 import { beatPictures, challengeArt, crewArt, itemArt, pictureArt } from '../art'
 import { Page } from '../book/Book'
 import { ReadingChip, Ticket } from '../book/controls'
-import { ordinal, type Names } from '../book/names'
+import { ordinal, speaksOf, type Names } from '../book/names'
 import { Cartouche, Cut, ConsequenceCard, FigBox, Placard, QuietCard, Stage } from '../book/paper'
 import type { EpisodeRoute } from '../book/route'
 import { usePicker } from '../book/usePicker'
+import { crossingOf } from './crossing'
 import { readOn } from './reading'
-import { revealCount } from './reveal'
 import { beginsAgain, type Playback } from './playback'
+import { TheCrossing } from './TheCrossing'
 
 /** Where an episode's spreads lead: the hash of each of its spreads, and what the told page's
  * foot does: go on with the run (The road goes on, or Set out again after an untold threshold),
@@ -36,6 +40,9 @@ export interface Episode {
   links: EpisodeLinks
   /** The loadout sent, which the wait shows; null for a re-reading and after a reload. */
   committed: SetOutRequest | null
+  /** The crossing's History entry, for what the told page sums up beyond the steps (what was
+   * given up, who stayed behind); null until the threshold is told. */
+  crossing: HistoryEntry | null
 }
 
 interface EpisodePage {
@@ -49,11 +56,6 @@ const AGAIN = 'The teller loses the thread, and begins again.'
 
 function plateOf(challenge: Challenge): string | undefined {
   return Object.hasOwn(challengeArt, challenge.picture) ? challengeArt[challenge.picture] : undefined
-}
-
-/** Who a beat or a consequence speaks of: a member, an item, or the challenge itself. */
-function nameOf(id: string, challenge: Challenge, named: Names): string {
-  return id === challenge.id ? challenge.name : named.any(id)
 }
 
 function stepLabel(n: number): string {
@@ -124,7 +126,7 @@ function Beat({
         <div className="pp">
           {/* The line is whole narration or speech and names its actor itself where it narrates,
               so the actor's name is a caption above it, never the start of its sentence. */}
-          <p className="who">{nameOf(beat.actor, challenge, named)}</p>
+          <p className="who">{speaksOf(beat.actor, challenge, named)}</p>
           <p className="read-s">{beat.line}</p>
         </div>
         {lit.length > 0 && (
@@ -253,7 +255,7 @@ export function StepLeft({ episode, named, n }: EpisodePage & { n: number }) {
 }
 
 function Outcome({ consequence, challenge, named }: { consequence: Consequence; challenge: Challenge; named: Names }) {
-  const target = consequence.target === null ? null : nameOf(consequence.target, challenge, named)
+  const target = consequence.target === null ? null : speaksOf(consequence.target, challenge, named)
   return <ConsequenceCard consequence={consequence} target={target} />
 }
 
@@ -320,51 +322,16 @@ export function ToldLeft({ episode, named }: EpisodePage) {
           <Placard className="epi">
             <p className="read dc">{told.epilogue}</p>
           </Placard>
-          {told.debrief.length > 0 && (
-            <ReadingChip
-              title={SAID}
-              line={told.debrief.map((line) => named.crew(line.member)).join(' · ')}
-              rot={-0.6}
-              onOpen={(anchor) =>
-                toggle(anchor, { label: SAID, body: <Said debrief={told.debrief} named={named} /> })
-              }
-            />
-          )}
+          <TheCrossing
+            crossing={crossingOf(playback.steps, episode.crossing)}
+            challenge={challenge}
+            named={named}
+            toggle={toggle}
+          />
         </>
       )}
       {picker}
     </Page>
-  )
-}
-
-const FACE_UP = 'Turned face-up'
-
-/** What the threshold turned face-up, read in its popover: its parts, what it knew of the crew,
- * and what decided it. */
-function Revealed({ reveal, challenge, named }: { reveal: Reveal; challenge: Challenge; named: Names }) {
-  const { hook } = reveal
-  return (
-    <>
-      <div className="pk-h">
-        <span className="lab">{FACE_UP}</span>
-      </div>
-      <ul className="known">
-        {reveal.parts.map((part) => (
-          <li key={part.slot}>
-            <span className="lab">{part.label}:</span> {part.facts}
-          </li>
-        ))}
-        {hook && (
-          <li>
-            <em>{hook.line}</em>
-            {hook.subject && ` (${nameOf(hook.subject, challenge, named)})`}
-          </li>
-        )}
-        {reveal.deciding.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-    </>
   )
 }
 
@@ -381,20 +348,15 @@ export function ToldRight({ episode, named }: EpisodePage) {
       head="After the threshold"
       foot={<ToldFoot links={links} told={told !== null} />}
     >
-      {told !== null && (
+      <div className="h-pic">{picture && <Cut src={picture} />}</div>
+      {told !== null && told.debrief.length > 0 && (
         <ReadingChip
-          title={FACE_UP}
-          line={revealCount(told.reveal)}
-          rot={0.8}
-          onOpen={(anchor) =>
-            toggle(anchor, {
-              label: FACE_UP,
-              body: <Revealed reveal={told.reveal} challenge={challenge} named={named} />,
-            })
-          }
+          title={SAID}
+          line={told.debrief.map((line) => named.crew(line.member)).join(' · ')}
+          rot={0.6}
+          onOpen={(anchor) => toggle(anchor, { label: SAID, body: <Said debrief={told.debrief} named={named} /> })}
         />
       )}
-      <div className="h-pic">{picture && <Cut src={picture} />}</div>
       {picker}
     </Page>
   )

@@ -138,7 +138,12 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
   alternating sides; right: the tableau on its stage at the top of the page, half its height, and
   right under it the consequence card, Gained/Lost, or for a step that ended with none the quiet
   slip, plain sand paper with no sprig or seal and an italic *Nothing was gained or lost.*; Read
-  on), Crew, one spread for the whole crew (left: *The Crew* on its cartouche over *at {place}* at
+  on), After the threshold (left: the epilogue on its placard with the drop cap, then *The
+  crossing* on a placard of its own, every Gained and Lost of the steps with whom it fell on in
+  brackets, what was given up and who stayed behind, marked as History marks them, a *Read* chip
+  on a compact book; right: the told picture, smaller, in the top half of the page, the *What the
+  crew said* chip under it, and *The road goes on*; nothing that was hidden at the threshold is
+  turned face-up after it), Crew, one spread for the whole crew (left: *The Crew* on its cartouche over *at {place}* at
   a resting place or *camped on the road*, the place's picture (the wild camp's on the road) under
   the moon, and under it every walking member standing in a line with their status and first
   wound, beside the figure the bandage of a wound, each a link to their details, the one shown
@@ -175,8 +180,9 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
   (*Earlier*) and its action on the right (*Later*, *Read on*, *To the Challenge*, Set out). The
   book's order, which only sets which way a page turns: History (oldest first), the Resting place,
   Challenge, the steps, the told page, Crew, Items, Rites & Customs, Settings, the run end; a turn
-  from the told page to Challenge, the Resting place or the run end goes forward, since the road
-  going on is the story's next page.
+  from the told page, or from the step whose foot holds *Set out again* after an untold
+  threshold, to Challenge, the Resting place or the run end goes forward, since the road going on
+  is the story's next page.
 
 ### Page turn
 
@@ -279,9 +285,10 @@ comment.
   (`client/src/book/Reading.tsx`): 30em wide, its words at the book's short reading size, focus
   inside, scrolling within itself only when taller than the screen, and open while a threshold is
   told. Long reading never scrolls in a page; it opens from a chip with the cue *Read*: *What the
-  crew said* and *Turned face-up* on the told spread, a gift from its badge on a loadout card
+  crew said* on the told spread, a gift from its badge on a loadout card or crew pick slot
   (with its picture, as the Crew spread draws it, `client/src/crew/EntryReading.tsx`), the *Scars*
-  (two or more) on the Crew spread on any book,
+  (two or more) on the Crew spread on any book, *The crossing* (with an italic count line,
+  *1 gained · 2 lost*) on the told spread on a compact book only,
   and, on a book narrower than 1100px only, *What the crew know* (with an italic count line) on
   the Challenge spread, *Heard of the road ahead* (with its count line) and *What each does*
   on the Resting place, each *Gift*, the *Wound* and a lone *Scar* by
@@ -482,7 +489,7 @@ files; the interface never invents game facts and never shows a grade.
 | Favicon: the tab icon, the 192px icon and the apple touch icon, linked in `client/index.html` | `client/public/favicon.ico`, `client/public/favicon-192.png`, `client/public/apple-touch-icon.png` |
 | Items, Rites & Customs, and the one entry both draw (whole, or a *Read* chip); an item's carriers mark | `client/src/items/ItemsSpread.tsx`, `client/src/rites/RitesSpread.tsx`, `client/src/book/Article.tsx`, `client/src/items/Carriers.tsx` |
 | The crew pick | `client/src/start/CrewPickPage.tsx` |
-| The wait, and the step and told spreads (live and re-read); the quiet slip | `client/src/episode/EpisodeSpreads.tsx`, `QuietCard` in `client/src/book/paper.tsx` |
+| The wait, and the step and told spreads (live and re-read); the quiet slip; the told page's crossing | `client/src/episode/EpisodeSpreads.tsx`, `QuietCard` in `client/src/book/paper.tsx`, `client/src/episode/TheCrossing.tsx` (lines from `crossing.ts`) |
 | Re-reading a crossed threshold | `client/src/history/PastSpread.tsx` |
 | The Settings spread; *Begin a new run* and its picker; the tab's gear | `client/src/settings/SettingsSpread.tsx`, `client/src/settings/BeginAnew.tsx`, `client/src/book/Tabs.tsx` |
 | The run end spread | `client/src/end/EndSpread.tsx` |

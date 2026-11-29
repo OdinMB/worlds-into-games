@@ -7,7 +7,7 @@ import { readOn } from './reading'
 const run = runView([member('halima')])
 const told: TellingEvent = {
   name: 'told',
-  data: { epilogue: '', picture: '', debrief: [], reveal: { parts: [], hook: null, deciding: [] }, run },
+  data: { epilogue: '', picture: '', debrief: [], run },
 }
 const untold: TellingEvent = { name: 'untold', data: { failure: 'refusal', run } }
 const lost = { name: 'A rope gone', kind: 'lost', grave: false, target: null } as const

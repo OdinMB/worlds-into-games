@@ -73,7 +73,8 @@ is the environment's setup script.
 - `run/` and `api/` import only what `narrative_rogue.arbiter` exports (ADR-0017, held by
   `test_run_import_boundary.py`); `api/views.py` is the only projection of run state and content
   into responses (`api/rest_views.py`, the resting place's part, builds on it), and never sends
-  what a threshold not yet crossed hides, recon's finds included (ADR-0021, ADR-0031).
+  what a threshold not yet crossed hides, recon's finds included (ADR-0021, ADR-0031), nor, once
+  it is crossed, its rolled parts, hook or deciding lines (ADR-0036).
 - The server, not the arbiter, enforces the consequence caps and decides who is lost.
 - The game holds no table of what a weakness needs or can cross: a server check only bounds
   outcomes, never decides one, and each such guardrail is also stated in `arbiter/prompt.py`.

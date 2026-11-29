@@ -308,25 +308,12 @@ export interface StepEndEvent {
   consequence: Consequence | null
 }
 
-export interface RevealPart {
-  slot: SlotName
-  label: string
-  facts: string
-}
-
-export interface Reveal {
-  parts: RevealPart[]
-  hook: { line: string; subject: string | null } | null
-  deciding: string[]
-}
-
-/** What follows a crossed threshold's steps: its epilogue and picture, what the crew said, and
- * what it turned face-up. */
+/** What follows a crossed threshold's steps: its epilogue and picture, and what the crew said.
+ * What the threshold hid stays on the server. */
 export interface Aftermath {
   epilogue: string
   picture: string
   debrief: { member: string; line: string }[]
-  reveal: Reveal
 }
 
 /** The aftermath of the threshold just told, with the run after it. */

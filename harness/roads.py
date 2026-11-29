@@ -174,7 +174,7 @@ def _episode_text(index: int, threshold: View, events: list[tuple[str, View]]) -
         elif name == "told":
             lines += [payload["epilogue"], ""]
             lines += [f"- {d['member']}: {d['line']}" for d in payload["debrief"]]
-            lines += ["", "Deciding: " + "; ".join(payload["reveal"]["deciding"]), ""]
+            lines += [""]
         elif name == "untold":
             lines += [f"*(Untold: {payload['failure']}.)*", ""]
     return "\n".join(lines)
