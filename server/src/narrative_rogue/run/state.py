@@ -20,6 +20,7 @@ from narrative_rogue.content.models import SLOT_NAMES, Id, SlotName
 from narrative_rogue.engine.cost import LLMUsage
 
 __all__ = [
+    "CREW_SIZE",
     "CrewState",
     "FaceUp",
     "ForwardChoice",
@@ -38,6 +39,10 @@ __all__ = [
     "ThresholdRoll",
     "TradeTaken",
 ]
+
+# Crew members who start a run (`run.roll`), each holding the one item they bring; the run starts
+# with no spares (ADR-0037).
+CREW_SIZE = 5
 
 
 class _State(BaseModel):
@@ -58,11 +63,13 @@ class ForwardChoice(_State):
 
 class SetOut(_State):
     """The loadout the player commits at a threshold. The run's rules and the arbiter's check
-    whether it holds (`run.threshold`); this is only its shape."""
+    whether it holds (`run.threshold`); this is only its shape. Its lists are capped at the crew's
+    size, only to keep a request small: above every rule, so the rules word each refusal a real
+    client can meet, and so a rule that tightens later leaves the saved runs readable."""
 
-    forward: tuple[ForwardChoice, ...]
+    forward: Annotated[tuple[ForwardChoice, ...], Field(max_length=CREW_SIZE)]
     rite: Id | None = None
-    customs: tuple[Id, ...] = ()
+    customs: Annotated[tuple[Id, ...], Field(max_length=CREW_SIZE)] = ()
 
 
 # --- the road and the crew -----------------------------------------------------------------------

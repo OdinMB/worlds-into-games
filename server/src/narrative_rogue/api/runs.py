@@ -18,7 +18,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from loguru import logger
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from narrative_rogue.api.feed import TellingFeed, sse
 from narrative_rogue.api.tellings import TellingRunning, Tellings, log_run_end
@@ -31,12 +31,13 @@ from narrative_rogue.api.views import (
     run_view,
 )
 from narrative_rogue.content.library import Content
+from narrative_rogue.content.models import Id
 from narrative_rogue.run.aftermath import leave
 from narrative_rogue.run.exchange import ExchangeRefused, exchange
 from narrative_rogue.run.rest import RestRefused, TakeAction, take_action
 from narrative_rogue.run.roll import CrewRefused, new_run
 from narrative_rogue.run.stale import missing_ids
-from narrative_rogue.run.state import RunState, SetOut
+from narrative_rogue.run.state import CREW_SIZE, RunState, SetOut
 from narrative_rogue.run.store import RunNotFound, RunStore, RunUnreadable, is_run_id
 from narrative_rogue.run.threshold import LoadoutRefused, encounter_setup
 
@@ -75,11 +76,13 @@ SpendCapDep = Annotated[float, Depends(get_spend_cap)]
 
 
 class NewRun(BaseModel):
-    """Starting a run: the five crew members the player picked, or `randomize` to draw them."""
+    """Starting a run: the five crew members the player picked, or `randomize` to draw them.
+    More picks than a crew holds fail validation; fewer, or ones that repeat or name nobody, are
+    the roll's to refuse (`run.roll`)."""
 
     model_config = ConfigDict(extra="forbid")
 
-    crew: tuple[str, ...] | None = None
+    crew: Annotated[tuple[Id, ...], Field(max_length=CREW_SIZE)] | None = None
     randomize: bool = False
 
 
@@ -88,8 +91,8 @@ class Exchange(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    member: str
-    item: str | None = None
+    member: Id
+    item: Id | None = None
 
 
 def _refused(problems: tuple[str, ...] | list[str]) -> JSONResponse:

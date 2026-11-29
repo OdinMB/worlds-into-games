@@ -27,10 +27,9 @@ from uuid import uuid4
 from narrative_rogue.arbiter import RolledParts
 from narrative_rogue.content.library import Content
 from narrative_rogue.content.models import Challenge, Condition, RestingPlace, TendEffect
-from narrative_rogue.run.state import CrewState, RunState, ThresholdRoll
+from narrative_rogue.run.state import CREW_SIZE, CrewState, RunState, ThresholdRoll
 
 __all__ = [
-    "CREW_SIZE",
     "MAX_FALSE_RUMOURS",
     "RESTS_EVERY",
     "ROAD_LENGTH",
@@ -43,9 +42,7 @@ __all__ = [
 
 # Thresholds on the road. Going to 15 needs 15 challenges first; nothing else counts thresholds.
 ROAD_LENGTH = 8
-# Crew members who start the run, each holding the one item they bring; the run starts with no
-# spares (ADR-0037).
-CREW_SIZE = 5
+# (The crew's size, `CREW_SIZE`, lives in `run.state`, whose Set out caps its lists by it.)
 # False rumours a run may hear in all (a rumour is false when its variant was not rolled).
 MAX_FALSE_RUMOURS = 2
 # The chance a threshold has two conditions rather than one.

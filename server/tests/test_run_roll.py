@@ -20,7 +20,6 @@ from narrative_rogue.arbiter import (
 from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
 from narrative_rogue.content.models import SLOT_NAMES, RestingPlace, TendEffect
 from narrative_rogue.run.roll import (
-    CREW_SIZE,
     MAX_FALSE_RUMOURS,
     RESTS_EVERY,
     ROAD_LENGTH,
@@ -30,7 +29,7 @@ from narrative_rogue.run.roll import (
     new_run,
     rng_for,
 )
-from narrative_rogue.run.state import RunState, ThresholdRoll
+from narrative_rogue.run.state import CREW_SIZE, RunState, ThresholdRoll
 from tests.run_support import five, rolled, roster_ids, shipped_content, stance
 
 CONTENT = shipped_content()

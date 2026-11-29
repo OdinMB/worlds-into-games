@@ -376,6 +376,54 @@ async def test_an_invalid_loadout_is_refused_with_its_problems(api: Api):
     assert any("nobody-here" in problem for problem in response.json()["problems"])
 
 
+def _forward(members: list[str]) -> list[dict[str, str]]:
+    return [{"member": member, "stance": "lead"} for member in members]
+
+
+# Requests no client sends: an id that is not one, or a list longer than a crew. Validation
+# answers them before any rule runs.
+_CRAFTED: list[Any] = [
+    pytest.param("", {"crew": [*roster_ids()[:4], "Halima!"]}, id="crew-not-an-id"),
+    pytest.param("", {"crew": list(roster_ids()[:6])}, id="crew-of-six"),
+    pytest.param("/exchange", {"member": "../halima", "item": None}, id="member-not-an-id"),
+    pytest.param("/exchange", {"member": "halima", "item": "Cargo Salt"}, id="item-not-an-id"),
+    pytest.param("/set-out", {"forward": _forward(["halima"] * 6)}, id="six-forward"),
+    pytest.param(
+        "/set-out",
+        {"forward": _forward(["halima"]), "customs": ["no-whistling"] * 6},
+        id="six-customs",
+    ),
+]
+
+
+@pytest.mark.parametrize(("path", "body"), _CRAFTED)
+async def test_a_crafted_request_fails_validation_before_the_rules_see_it(
+    api: Api, path: str, body: dict[str, Any]
+):
+    run = await api.start()
+    url = f"/api/runs/{run['id']}{path}" if path else "/api/runs"
+    response = await api.client.post(url, json=body)
+    assert response.status_code == 422
+    assert "detail" in response.json() and "problems" not in response.json()
+
+
+@pytest.mark.parametrize(
+    ("forward", "customs", "words"),
+    [
+        pytest.param(4, 0, "at most 3", id="four-forward"),
+        pytest.param(1, 2, "at most one", id="two-customs"),
+    ],
+)
+async def test_a_loadout_over_a_rule_but_within_the_caps_is_the_rules_to_refuse(
+    api: Api, forward: int, customs: int, words: str
+):
+    run = await api.start()
+    body = {"forward": _forward(_walkers(run)[:forward]), "customs": run["customs"][:customs]}
+    response = await api.client.post(f"/api/runs/{run['id']}/set-out", json=body)
+    assert response.status_code == 422
+    assert any(words in problem for problem in response.json()["problems"])
+
+
 _POSTED: dict[str, dict[str, Any]] = {
     "/set-out": {"forward": []},
     "/rest/action": {"action": "salt-market-gate-talk"},
