@@ -2,14 +2,17 @@
 // the next threshold's Challenge. Left: the place's name on its cartouche, its picture on the
 // stage under the moon (the wild camp until it has its own, art.ts), its description on a
 // placard, and what the crew have heard of the road ahead (rest/HeardAhead.tsx). Right: the
-// lanterns of the actions left, beside a line naming the next challenge, whose Set out ends the
-// stay; then each of the place's actions as an adorned button with its cost, or its cost and why
+// lanterns of the actions left, hung at staggered heights on an umber backing (they and the foot
+// chip's *up to three* keep the visit's limit); then each of the place's actions as an adorned
+// button with its cost, or its cost and why
 // it is not offered (rest/restFlow.ts, rest/words.ts), marked once taken; on a book wider than
 // 1100px what each does is written under it (its words, and the items a trade gains or the rites
 // and customs a learn teaches, pictured), and on a narrower one a Read chip at the foot opens them
 // all (ADR-0026). Pressing an action opens the page's picker for each choice it needs
 // (rest/restPicker.tsx), then sends it; a refusal shows on the slip at the page's foot. The foot
-// turns to the Challenge.
+// turns to the Challenge. Its own styles: rest/rest.css.
+
+import './rest.css'
 
 import type { Rest, RestAction, RestEffect, RunView } from '../api/types'
 import { placePicture, prepArt } from '../art'
@@ -29,9 +32,6 @@ import { costLine, costWords } from './words'
 type RestArgs = PageArgs & { rest: Rest }
 
 const DOES = 'What each does'
-
-/** The visit's limit in words, "Three at most", from how many actions it allows. */
-const atMost = (limit: number) => `${cardinal(limit)} at most`
 
 export function RestLeft({ rest, data }: RestArgs) {
   const { toggle, picker } = usePicker()
@@ -106,15 +106,14 @@ function Does({ action, run, named }: { action: RestAction; run: RunView; named:
   )
 }
 
-/** The reading the foot's chip opens on a narrower book: the visit's limit, then each action with
- * its cost and what it does. */
-function DoesReading({ rest, limit, run, named }: { rest: Rest; limit: number; run: RunView; named: Names }) {
+/** The reading the foot's chip opens on a narrower book: each action with its cost and what it
+ * does. */
+function DoesReading({ rest, run, named }: { rest: Rest; run: RunView; named: Names }) {
   return (
     <>
       <div className="pk-h">
         <span className="lab">{DOES}</span>
       </div>
-      <p className="ra-stay">{atMost(limit)}; setting out ends the stay.</p>
       <ul className="ra-read">
         {rest.actions.map((action) => (
           <li key={action.id}>
@@ -147,7 +146,7 @@ export function RestRight({ data, actions, rest }: RestArgs) {
           rot={-0.8}
           className="back compact-only"
           onOpen={(anchor) =>
-            toggle(anchor, { label: DOES, body: <DoesReading rest={rest} limit={limit} run={run} named={named} /> })
+            toggle(anchor, { label: DOES, body: <DoesReading rest={rest} run={run} named={named} /> })
           }
         />
       }
@@ -155,9 +154,6 @@ export function RestRight({ data, actions, rest }: RestArgs) {
     >
       <div className="rest-head">
         <Lanterns slots={limit} left={rest.actions_left} />
-        <p className="rest-on">
-          {atMost(limit)}; setting out for {run.next.challenge.name} ends the stay.
-        </p>
       </div>
       <ul className="rest-acts">
         {rest.actions.map((action) => (

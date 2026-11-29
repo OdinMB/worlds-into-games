@@ -141,10 +141,14 @@ async def start_run(
 
 
 @router.get("/runs/current")
-async def current_run(content: ContentDep, store: StoreDep, tellings: TellingsDep) -> RunView:
+async def current_run(
+    content: ContentDep, store: StoreDep, tellings: TellingsDep
+) -> RunView | None:
+    """The open run, or null when none is open (every saved run unreadable included): a normal
+    state, not a missing resource, so no 4xx for a browser to log on every start."""
     state = store.latest_open()
     if state is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "no run is open")
+        return None
     return run_view(state, content, telling=tellings.is_running(state.id))
 
 

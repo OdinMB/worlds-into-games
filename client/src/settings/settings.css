@@ -1,0 +1,6 @@
+/* The Settings spread's own look (client-only, ADR-0035): the placard on this run with its one
+   line, then the ticket that begins a new run over it, which asks first; the right page is bare
+   paper. Its title shares book.css's title rule. Imported by settings/SettingsSpread.tsx. */
+.set-run{ --rot:-.6deg; width:92%; margin-top:calc(var(--bh) * 2.4); }
+.set-run .read-s{ margin-top:.3em; font-style:italic; }
+.set-act{ position:relative; z-index:8; margin:calc(var(--bh) * 2.2) 0 0 calc(var(--bu) * 1); }

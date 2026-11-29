@@ -1,7 +1,8 @@
 // The fixed paper outlines: every deckled edge is a clip-path polygon generated once from a fixed
 // seed, so the shapes are the same on every load. A port of the style kit's generators
 // (.claude/skills/narrative-rogue-style/prototypes/wings.html, "Deckled cut-paper outlines"),
-// with its seeds, written to :root as --dk-<name>.
+// with its seeds, followed by the client's own outlines on seeds of their own; all written to
+// :root as --dk-<name>.
 
 type Point = [number, number]
 type End = 'point' | 'notch' | 'flat'
@@ -147,6 +148,13 @@ export function deckles(): Record<string, string> {
     ),
     pool: blob(45, 3, 48),
     star: STAR,
+    // The client's own outlines, not the prototype's: the same generators on seeds of their own.
+    // The gift badges' sand-paper blobs, hand-cut with few points, one per neighbouring badge.
+    'gift-a': blob(46, 8, 12),
+    'gift-b': blob(47, 7, 14),
+    'gift-c': blob(48, 9, 11),
+    // The Rest spread's umber backing for its lanterns, a short deckled band.
+    'lantern-back': rect(49, [5, 3, 5, 3], 18, 6),
   }
 }
 

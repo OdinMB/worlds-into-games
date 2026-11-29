@@ -2,7 +2,8 @@
 // names the route, as the style kit's routes do; the run decides what a hash may open, and the
 // URL is rewritten to the route that opened, so the two never disagree. Every crew member's route
 // opens the one Crew spread (`spreadKey`). The Resting place spread and its tab exist only while
-// the crew stand at a resting place whose visit is open.
+// the crew stand at a resting place whose visit is open; the Settings spread and its tab only
+// while the run is open.
 
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 
@@ -26,6 +27,8 @@ export type Route =
   | { kind: 'items' }
   /** The rites and customs overview. */
   | { kind: 'rites' }
+  /** The run's settings, beginning a new run among them. */
+  | { kind: 'settings' }
   /** The live telling's spreads. */
   | EpisodeRoute
   /** A crossed threshold read again, `crossing` counted from 1 in road order. */
@@ -40,7 +43,7 @@ export type PastRoute = Extract<Route, { kind: 'past' }>
 export type Asked = Route | { kind: 'crew'; id: null }
 
 /** A tab on the road; its id is the hash of the spread it opens. */
-export type Tab = 'history' | 'rest' | 'challenge' | 'crew' | 'items' | 'rites' | 'end'
+export type Tab = 'history' | 'rest' | 'challenge' | 'crew' | 'items' | 'rites' | 'settings' | 'end'
 
 /** The steps an episode has. */
 export const STEPS = 3
@@ -71,7 +74,15 @@ function parsePast(h: string): Route | null {
 /** The route a hash asks for, or null for one the book does not know. */
 export function parseHash(hash: string): Asked | null {
   const h = hash.replace(/^#/, '')
-  if (h === 'challenge' || h === 'rest' || h === 'items' || h === 'rites' || h === 'told' || h === 'end') {
+  if (
+    h === 'challenge' ||
+    h === 'rest' ||
+    h === 'items' ||
+    h === 'rites' ||
+    h === 'settings' ||
+    h === 'told' ||
+    h === 'end'
+  ) {
     return { kind: h }
   }
   if (h === 'crew') return { kind: 'crew', id: null }
@@ -90,6 +101,7 @@ export function toHash(route: Route): string {
     case 'rest':
     case 'items':
     case 'rites':
+    case 'settings':
     case 'told':
     case 'end':
       return `#${route.kind}`
@@ -151,9 +163,10 @@ export function onward(run: RunView): Route {
  * episode route is kept as asked; `drawn` says what shows of it yet. Crew opens the walking
  * member asked for, and the first walking member in camp-line order for `#crew` or a member not
  * walking; with no one walking it opens what an ask with no spread of its own opens. Crew, Items,
- * Rites and an open resting place open during a telling too. A History page past the oldest
- * opens the oldest, and a re-reading of a threshold not crossed opens the newest History spread.
- * Once the run has ended, every route but History and its re-readings opens the run end.
+ * Rites, Settings and an open resting place open during a telling too. A History page past the
+ * oldest opens the oldest, and a re-reading of a threshold not crossed opens the newest History
+ * spread. Once the run has ended, every route but History and its re-readings opens the run end,
+ * Settings among them.
  */
 export function resolve(
   asked: Asked | null,
@@ -182,6 +195,7 @@ export function resolve(
       return crewMember(run, asked.id) ?? fallback
     case 'items':
     case 'rites':
+    case 'settings':
       return asked
   }
 }
@@ -202,8 +216,8 @@ function pastOffset(part: EpisodeRoute): number {
 
 /** A route's place in the book's order: History (older spreads first, each followed by the
  * re-readings of its crossings), the resting place, Challenge, the steps, the told page, Crew (one
- * place, whichever member is shown), Items, Rites, and the run end last. `historyLength` is the
- * crossings made. */
+ * place, whichever member is shown), Items, Rites, Settings, and the run end last.
+ * `historyLength` is the crossings made. */
 export function rank(route: Route, historyLength: number): number {
   switch (route.kind) {
     case 'history':
@@ -224,8 +238,10 @@ export function rank(route: Route, historyLength: number): number {
       return STEPS + 3
     case 'rites':
       return STEPS + 4
-    case 'end':
+    case 'settings':
       return STEPS + 5
+    case 'end':
+      return STEPS + 6
   }
 }
 
@@ -243,18 +259,19 @@ export function tabOf(route: Route): Tab {
     case 'rest':
     case 'items':
     case 'rites':
+    case 'settings':
     case 'end':
       return route.kind
   }
 }
 
 /** The tabs on show, in the book's order: on the road History, the resting place while its visit
- * is open, Challenge, Crew, Items, and Rites & Customs; once the run has ended, History and the
- * run end. */
+ * is open, Challenge, Crew, Items, Rites & Customs, and Settings; once the run has ended, History
+ * and the run end, whose Set out again begins anew. */
 export function tabsFor(run: RunView): Tab[] {
   if (run.phase === 'ended') return ['history', 'end']
   const rest: Tab[] = restOpen(run) ? ['rest'] : []
-  return ['history', ...rest, 'challenge', 'crew', 'items', 'rites']
+  return ['history', ...rest, 'challenge', 'crew', 'items', 'rites', 'settings']
 }
 
 /** The History spread a re-reading turns back to, which holds its crossing. */
@@ -262,8 +279,19 @@ export function historyOf(route: PastRoute, historyLength: number): Route {
   return { kind: 'history', page: historyPageOf(route.crossing, historyLength) }
 }
 
-/** Which way the book turns from one spread to another: 1 forward, -1 back. */
+/** The spreads the road going on from a told page opens (`onward`), or Set out again does. */
+const ROAD_ON: ReadonlySet<Route['kind']> = new Set(['challenge', 'rest', 'end'])
+
+/** Which way the book turns from one spread to another: 1 forward, -1 back. From the live
+ * telling's spreads (a step or the told page, not a re-reading's) to where the road goes on,
+ * Challenge, the resting place or the run end, the book turns forward, as the road going on is
+ * the story's next page (ADR-0027), though they rank before it: The road goes on from the told
+ * page, and Set out again from the step whose foot holds it after an untold threshold. During a
+ * telling Challenge opens the step itself (`resolve`), so a live step leaves for Challenge only
+ * as the road goes on. Every other turn follows the book's order (`rank`), so the told page still
+ * turns back to History. */
 export function direction(from: Route, to: Route, run: RunView): 1 | -1 {
+  if (isEpisode(from) && ROAD_ON.has(to.kind)) return 1
   const length = run.history.length
   return rank(to, length) >= rank(from, length) ? 1 : -1
 }

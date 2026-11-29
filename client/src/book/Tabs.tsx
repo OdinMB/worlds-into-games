@@ -1,8 +1,8 @@
 // The bookmark tabs along the top of the book, the ones `tabsFor` puts on show: on the road
 // History, Rest while the crew stand at a resting place whose visit is open, Challenge, Crew,
-// Items, and Rites & Customs; once the run has ended, History and The End. The open one is raised
-// in terracotta. While a threshold is told the Challenge tab opens the step the reader last
-// opened.
+// Items, Rites & Customs, and Settings, drawn as a cut-paper gear named for a screen reader; once
+// the run has ended, History and The End. The open one is raised in terracotta. While a threshold
+// is told the Challenge tab opens the step the reader last opened.
 
 import type { Tab } from './route'
 
@@ -13,7 +13,29 @@ const LABELS: Readonly<Record<Tab, string>> = {
   crew: 'Crew',
   items: 'Items',
   rites: 'Rites & Customs',
+  settings: 'Settings',
   end: 'The End',
+}
+
+/** The gear's outline: eight square-cut teeth round a wheel. */
+const GEAR = Array.from({ length: 8 }, (_, k) =>
+  [-13, -8, 8, 13]
+    .map((offset, j) => {
+      const angle = ((k * 45 + offset) * Math.PI) / 180
+      const radius = j === 0 || j === 3 ? 32 : 45
+      return `${(50 + radius * Math.cos(angle)).toFixed(1)},${(50 + radius * Math.sin(angle)).toFixed(1)}`
+    })
+    .join(' '),
+).join(' ')
+
+/** The Settings tab's picture: a sand cut-paper gear with a terracotta hub. */
+function Gear() {
+  return (
+    <svg className="gear" viewBox="0 0 100 100" aria-hidden="true">
+      <polygon points={GEAR} fill="#EFDDBC" stroke="#5A3A24" strokeWidth="4" strokeLinejoin="round" />
+      <circle cx="50" cy="50" r="13" fill="#B4532A" stroke="#5A3A24" strokeWidth="4" />
+    </svg>
+  )
 }
 
 export function Tabs({ tabs, open, challenge }: { tabs: Tab[]; open: Tab; challenge: string }) {
@@ -27,7 +49,14 @@ export function Tabs({ tabs, open, challenge }: { tabs: Tab[]; open: Tab; challe
           href={tab === 'challenge' ? challenge : `#${tab}`}
           aria-current={tab === open ? 'page' : undefined}
         >
-          {LABELS[tab]}
+          {tab === 'settings' ? (
+            <>
+              <Gear />
+              <span className="vh">{LABELS[tab]}</span>
+            </>
+          ) : (
+            LABELS[tab]
+          )}
         </a>
       ))}
     </nav>

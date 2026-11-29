@@ -1,12 +1,17 @@
 // A reference entry, as the Items and Rites & Customs spreads show it: whole on a wide book, on a
-// paper slip of its own (its picture, its name, an italic line on who holds it or what it is
-// chosen for, its words), and on a narrower one, the compact book among them, a chip with its
-// picture and name, cue Read, that opens the same in a reading. Both forms are drawn and the
-// book's container query shows one (ADR-0026, book.css's `whole-only` and `compact-only`); the
-// hidden one is out of the accessibility tree. An entry chosen for the coming threshold is marked
-// on both: its slip backed in terracotta, its chip carrying the picker's terracotta diamond; a
-// subdued one (a rite or custom not yet learned) is faded on both. The whole form alone, without a
-// slip, also draws the Challenge spread's chosen rite and custom.
+// paper slip of its own (its picture, its name, an italic line on what it is chosen for, its
+// words), and on a narrower one, the compact book among them, a chip with its picture and name,
+// cue Read, that opens the same in a reading. Both forms are drawn and the book's container query
+// shows one (ADR-0026, book.css's `whole-only` and `compact-only`); the hidden one is out of the
+// accessibility tree. An entry chosen for the coming threshold is marked on both: its slip backed
+// in terracotta, its chip carrying the picker's terracotta diamond. A mark attached to an entry
+// (an item's carriers) is pinned over its slip's top right corner and drawn beside its chip's
+// name. The entries are larger the fewer a page holds. The whole form alone, without a slip, also
+// draws the Challenge spread's chosen rite and custom. Its styles: book/articles.css.
+
+import './articles.css'
+
+import type { ReactNode } from 'react'
 
 import { Pick } from './controls'
 import { Pic, Placard } from './paper'
@@ -17,13 +22,14 @@ export interface Entry {
   /** The art's URL; the bundle glyph where there is none yet. */
   picture: string | undefined
   name: string
-  /** An italic line under the name: who holds an item, or what a rite or custom is chosen for. */
+  /** An italic line under the name: what a rite or custom is chosen for. */
   meta?: string
   words: string
   /** Chosen for the coming threshold. */
   chosen?: boolean
-  /** Drawn faded, slip and chip alike: a rite or custom the crew have not learned yet. */
-  subdued?: boolean
+  /** A mark drawn with the entry (who holds an item), hidden from a screen reader, and the words
+   * that say the same to one. */
+  attached?: { mark: ReactNode; words: string }
 }
 
 /** An entry written out: its cut-out beside its name, the meta line, its words. */
@@ -48,15 +54,21 @@ interface ArticleProps {
 /** One entry both ways: whole on its slip, and as a chip that reads it. */
 function Article({ entry, toggle, rot }: ArticleProps) {
   const chosen = entry.chosen ?? false
-  const meta = entry.meta === undefined ? '' : `, ${entry.meta.toLowerCase()}`
+  const { attached } = entry
   return (
-    <article className={`article ${entry.subdued ? 'subdued' : ''}`}>
+    <article className="article">
       <Placard className="art-slip whole-only" rot={rot} backed={chosen} back="var(--terra)">
         <ArticleWhole entry={entry} />
+        {attached && <span className="vh">{attached.words}</span>}
       </Placard>
+      {attached && (
+        <span className="art-att whole-only" aria-hidden="true">
+          {attached.mark}
+        </span>
+      )}
       <Pick
         cue="Read"
-        label={`${entry.name}${chosen ? ', chosen' : ''}${entry.subdued ? meta : ''}`}
+        label={`${entry.name}${chosen ? ', chosen' : ''}${attached ? `, ${attached.words}` : ''}`}
         className="art-chip compact-only"
         rot={rot}
         onOpen={(anchor) =>
@@ -66,6 +78,7 @@ function Article({ entry, toggle, rot }: ArticleProps) {
         <Pic src={entry.picture} className="art-cpic" />
         <span className="tn">{entry.name}</span>
         {chosen && <i className="omark" aria-hidden="true" />}
+        {attached && <span aria-hidden="true">{attached.mark}</span>}
       </Pick>
     </article>
   )
@@ -73,12 +86,13 @@ function Article({ entry, toggle, rot }: ArticleProps) {
 
 const ROT = [-0.6, 0.5, 0.4, -0.5]
 
-/** A page's entries in two columns, with the one picker their readings open in. */
+/** A page's entries, with the one picker their readings open in: two columns, or one while the
+ * page holds three or fewer, each the larger the fewer there are (`--n`, book/articles.css). */
 export function Articles({ entries }: { entries: Entry[] }) {
   const { toggle, picker } = usePicker()
   return (
     <>
-      <div className="articles">
+      <div className={`articles ${entries.length <= 3 ? 'few' : ''}`} style={{ '--n': entries.length }}>
         {entries.map((entry, i) => (
           <Article key={entry.id} entry={entry} toggle={toggle} rot={ROT[i % ROT.length]} />
         ))}

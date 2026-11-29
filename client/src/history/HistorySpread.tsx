@@ -6,8 +6,8 @@
 // in a reading (ADR-0026's whole and chip forms). Earlier turns back to the two before; Later
 // forward again.
 // Before any crossing, one placard says so. While the run is open the road band runs across the
-// foot of both pages, above their tickets, and the newest spread's right foot offers to begin a
-// new run; an ended run's road is on the run end.
+// foot of both pages, above their tickets; an ended run's road is on the run end. Beginning a new
+// run is on the Settings spread.
 
 import type { ReactNode } from 'react'
 
@@ -20,9 +20,8 @@ import { names } from '../book/names'
 import { Cut, Placard } from '../book/paper'
 import { RoadBand } from '../book/RoadBand'
 import { FIRST_STEP, toHash } from '../book/route'
-import { reading, type PageArgs } from '../book/spread'
+import type { PageArgs } from '../book/spread'
 import { usePicker } from '../book/usePicker'
-import { BeginAnew } from './BeginAnew'
 import { isBusy } from './busy'
 import { CrossingChip, Entry } from './Entry'
 import { historyPages } from './pages'
@@ -114,17 +113,10 @@ export function HistoryLeft({ data, page }: PageArgs<BookData> & { page: number 
   )
 }
 
-export function HistoryRight({ data, actions, page }: PageArgs<BookData> & { page: number }) {
+export function HistoryRight({ data, page }: PageArgs<BookData> & { page: number }) {
   const spread = historyPages(data.run.history)[page - 1]
   const foot =
-    page > 1 ? (
-      <Ticket href={toHash({ kind: 'history', page: page - 1 })}>Later</Ticket>
-    ) : isOpen(data.run) ? (
-      <BeginAnew
-        disabled={reading(data) || data.busy}
-        onEnd={() => void actions.beginAnew()}
-      />
-    ) : undefined
+    page > 1 ? <Ticket href={toHash({ kind: 'history', page: page - 1 })}>Later</Ticket> : undefined
   return (
     <HistoryPage
       side="r"

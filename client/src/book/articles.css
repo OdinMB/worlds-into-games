@@ -1,0 +1,93 @@
+/* ==================================================================
+   The reference entries' own look (client-only, ADR-0035): Items, and Rites & Customs, and the
+   entry written out wherever the book draws one whole (the Challenge's chosen rite and custom,
+   a resting place's reading of its actions). Moved from book/book.css. Imported by
+   book/Article.tsx.
+   ================================================================== */
+/* Every entry whole on a wide book, on a slip of its own: its cut-out beside its name, the chosen
+   line in italic, its words; on a narrower book a chip with its picture and name that reads it
+   (book/Article.tsx, ADR-0026; the switch is `whole-only` and `compact-only`, in book.css). An
+   item's carriers are a mark pinned over its slip's top right corner, and beside the chip's name.
+   The entries are larger the fewer a page holds (`--n`, set on the list), one column while a page
+   holds three or fewer. The Challenge spread's chosen rite and custom use the same whole form,
+   without the slip. */
+.v-rites.r .ttl{ --rot:.8deg; --brot:-1deg; }
+/* client: where the entries are whole the Items title stays on one line to leave its page to the
+   entries. Written out on their slips, the entries' words are on paper, so the slips may lie over
+   the outer curtain swag (as the Crew spread's gift slips do) and the page keeps its usual outer
+   margin, which all sixteen items need */
+@container book (width > 1100px){
+  .v-items .ttl .title{ white-space:nowrap; }
+}
+/* client: written out, Items may hold every item the catalogue has (sixteen with all of them spare
+   or carried), so its slips flow down two balanced columns, each at its own height, and a long
+   entry leaves no gap beside it; the list is as tall as its slips, so no third column can form;
+   a page of three or fewer keeps one column */
+@container book (width > 1100px){
+  .v-items .articles{ display:block; flex:none; columns:2; }
+  .v-items .articles.few{ columns:1; }
+  .v-items .article{ break-inside:avoid; padding-bottom:calc(var(--bh) * .8); }
+}
+/* client: just above that width the Items entries run past the left page's foot: wider columns
+   (a narrower gutter and column gap) and closer lines keep them on it */
+@container book (width > 1100px) and (max-width: 1160px){
+  .v-items{ --pg:calc(var(--bu) * 2.6); }
+  .v-items .articles{ column-gap:calc(var(--bu) * 1.2); }
+  .v-items .art-whole{ line-height:1.15; }
+  /* and their slips sit closer, so all sixteen items keep on the page (a book about 1110px wide,
+     a 1366x768 window) */
+  .v-items .art-slip > .pp{ padding-top:calc(var(--bh) * .35); padding-bottom:calc(var(--bh) * .35); }
+  .v-items .article{ padding-bottom:calc(var(--bh) * .3); }
+}
+/* the list's scale: 1 for a page of three entries or fewer, falling to 0 at eight, the most a page
+   holds (sixteen items); the picture, the name and the words grow with it */
+.articles{ position:relative; z-index:7; flex:1 1 auto; min-height:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr));
+  align-content:space-evenly; gap:calc(var(--bh) * .8) calc(var(--bu) * 1.8); margin-top:calc(var(--bh) * .6);
+  --s:clamp(0, (8 - var(--n, 8)) / 5, 1); }
+.articles.few{ grid-template-columns:minmax(0, 1fr); }
+@container book (width > 860px){ .v-items .articles{ margin-top:calc(var(--bh) * 2.2); } }
+.article{ position:relative; min-width:0; }
+.art-whole{ font-size:clamp(13px, calc(var(--bu) * 1.1), 16px); line-height:1.2; }
+.art-whole::after{ content:''; display:block; clear:both; }
+.art-pic{ float:left; width:max(calc(var(--bu) * 4.4), 36px); height:max(calc(var(--bu) * 4.4), 36px); margin:0 .45em .15em -.15em; }
+.art-nm{ font:400 clamp(14px, calc(var(--bu) * 1.4), 20px)/1.06 'IM Fell English SC', Georgia, serif; letter-spacing:.02em; margin:0; padding-top:.2em; }
+.art-meta{ margin:.12em 0 0; font-style:italic; color:var(--mid); }
+.art-words{ margin:.28em 0 0; }
+.articles .art-whole{ font-size:clamp(13px, calc(var(--bu) * (1.1 + .45 * var(--s))), 22px); }
+.articles .art-pic{ width:max(calc(var(--bu) * (4.4 + 4.4 * var(--s))), 36px); height:max(calc(var(--bu) * (4.4 + 4.4 * var(--s))), 36px); }
+.articles .art-nm{ font-size:clamp(14px, calc(var(--bu) * (1.4 + .6 * var(--s))), 28px); }
+/* client: written out, each entry is on a paper slip of its own; one chosen for the coming
+   threshold is backed in terracotta, and its chip carries the picker's terracotta diamond */
+.art-slip > .pp{ padding:calc(var(--bh) * (.6 + .5 * var(--s))) calc(var(--bu) * (1 + .5 * var(--s))); }
+.art-slip.backed::before{ --brot:-1.4deg; }
+.art-chip .omark{ display:block; width:.5em; height:.5em; flex:none; rotate:45deg; background:var(--terra); margin-left:.1em; }
+/* client: Items with nothing carried and nothing spare */
+.none-held{ position:relative; z-index:7; margin:calc(var(--bh) * 2) 0 0; text-align:center; font-style:italic; color:var(--mid);
+  font-size:clamp(14px, calc(var(--bu) * 1.5), 22px); }
+.art-chip{ width:max-content; max-width:100%; }
+.art-chip .chip > .pp{ display:flex; align-items:center; gap:.35em; padding-left:.45em; }
+.art-chip .art-cpic{ width:calc(22px + 12px * var(--s, 0)); height:calc(22px + 12px * var(--s, 0)); }
+.art-chip .tn{ min-width:0; font:400 1em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.03em; }
+.reading .art-read{ font-size:inherit; line-height:inherit; }
+.reading .art-read .art-pic{ width:64px; height:64px; }
+.reading .art-nm{ font-size:1.15em; }
+/* client: who holds an item, pinned over its slip's top right corner and beside its chip's name:
+   each walking carrier's bust on a cut sand blob, overlapping when there are several, then one
+   empty niche for each spare copy, so two spares read as two (the words a screen reader gets are
+   beside it, hidden) */
+.carriers{ display:inline-flex; align-items:flex-end; filter:drop-shadow(var(--sh)); --bust:max(calc(var(--bu) * (2.6 + .8 * var(--s, 0))), 24px); }
+.carrier{ position:relative; display:block; width:var(--bust); height:var(--bust); clip-path:var(--dk-gift-b);
+  background-color:var(--sky); background-image:var(--fibre), var(--grain); }
+.carrier:nth-child(2n){ clip-path:var(--dk-gift-c); }
+.carrier + .carrier, .carrier + .spare, .spare + .spare{ margin-left:calc(var(--bust) * -.28); }
+.carrier .fig-box{ position:absolute; inset:0; overflow:hidden; }
+.carrier .fig-box > img{ height:200%; bottom:auto; top:6%; }
+.carrier .fig-box .pool{ display:none; }
+.carriers .spare{ position:relative; display:block; width:calc(var(--bust) * .72); height:var(--bust); }
+.carriers .spare .hole{ left:0; right:0; bottom:0; height:100%; filter:none; }
+.art-att{ position:absolute; z-index:9; top:calc(var(--bh) * -1.4); right:calc(var(--bu) * -.4); pointer-events:none; }
+.art-chip .carriers{ --bust:22px; margin-left:.1em; }
+@container book (max-width: 860px){
+  /* client: Items and Rites & Customs as chips in two columns */
+  .articles{ align-content:center; gap:calc(var(--bh) * 1.6) calc(var(--bu) * 1); margin-top:calc(var(--bh) * .8); }
+}

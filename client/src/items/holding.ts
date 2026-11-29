@@ -1,6 +1,6 @@
 // Who holds what in a run: the walking crew (a member who stayed behind holds nothing), the
-// walking members who carry an item kind, in crew order, and how many lie spare, with the line
-// the book gives them; and what a walking member may come to hold by an exchange, which is free
+// walking members who carry an item kind, in crew order, and how many lie spare, with the words
+// a screen reader is given for them; and what a walking member may come to hold by an exchange, which is free
 // at any time before the run ends, at a resting place or not (run/exchange.py). The server stays
 // the authority.
 
@@ -56,8 +56,9 @@ export function holdersOf(run: RunView, item: string): Holders {
   }
 }
 
-/** The holders of an item the caravan has, as the book says them: its carriers, its spares, both
- * joined by ` · `. The Items spread shows no item the caravan lacks, so neither does this line. */
+/** The holders of an item the caravan has, in words: its carriers, its spares, both joined by
+ * ` · `. The Items spread draws them as a mark of pictures (items/Carriers.tsx) and gives a screen
+ * reader these words; it shows no item the caravan lacks, so neither does this line. */
 export function holdingLine(holders: Holders, named: Names): string {
   const parts: string[] = []
   const carriers = holders.carriers.map((id) => named.crew(id))

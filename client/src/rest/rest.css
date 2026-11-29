@@ -1,0 +1,77 @@
+/* ==================================================================
+   The Resting place spread's own look (client-only, ADR-0035), moved from book/book.css, which
+   keeps what it shares with other spreads: the title, the camp's stage (.campstage), the
+   placards it lays as the Challenge does (.rest-desc, .hd-whole), the adorned action (.watch-act)
+   and the lanterns (.lanterns). Imported by rest/RestSpread.tsx.
+   ================================================================== */
+/* While the crew stand at a resting place whose visit is open, beside the Challenge. Left, as the
+   Crew spread stages its camp: the place's name on its cartouche, its picture under the moon on
+   the camp's stage (.campstage), its description on a placard as a challenge's opening is, then
+   what the crew have heard of the road ahead on the second placard's paper, or its Read chip in
+   the act row (whole above 1100px, ADR-0026), or a plain line while nothing is heard. Right: the
+   lanterns of the actions left, hung on an umber backing, then the place's actions in two
+   columns, each the adorned action with what it does written under it above 1100px; the foot
+   holds the chip that reads them all on a narrower book, and the turn to the Challenge. Its
+   title, its placards and its right page's margins share the Crew and Challenge spreads' rules. */
+.heard-none{ position:relative; z-index:7; margin:calc(var(--bh) * 1.2) calc(var(--bu) * .6) 0 0; text-align:right; font-style:italic; color:var(--mid);
+  font-size:clamp(13px, calc(var(--bu) * 1.2), 18px); }
+.heard{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:calc(var(--bh) * .7);
+  font-size:clamp(13px, calc(var(--bu) * 1.2), 17px); line-height:1.22; }
+.hd-head{ display:flex; align-items:center; flex-wrap:wrap; column-gap:.45em; }
+.hd-pic{ width:max(calc(var(--bu) * 3.6), 34px); height:max(calc(var(--bu) * 2.4), 23px); object-fit:contain; }
+.hd-nm{ font:400 clamp(14px, calc(var(--bu) * 1.4), 20px)/1.06 'IM Fell English SC', Georgia, serif; letter-spacing:.02em; }
+.hd-ord{ font-style:italic; color:var(--mid); font-size:max(13px, .86em); }
+.heard .known{ margin:.15em 0 0; }
+/* in a reading the list sits flush, as book.css's .reading .known has it */
+.reading .heard .known{ margin:0; }
+.reading .heard{ font-size:inherit; line-height:inherit; gap:.6em; }
+.reading .hd-pic{ width:48px; height:32px; }
+.rest-head{ position:relative; z-index:7; display:flex; align-items:center; justify-content:space-between; gap:calc(var(--bu) * 1.4); margin-top:calc(var(--bh) * .4); }
+/* the lanterns hang at staggered heights and slight tilts from an umber deckled backing, their lit
+   glow warm against it; a spent one stays grey */
+.rest-head .lanterns{ --th:max(calc(var(--bh) * 6.5), 30px); flex:none; position:relative; isolation:isolate; align-items:flex-start;
+  padding:calc(var(--th) * .12) calc(var(--th) * .45) calc(var(--th) * .3) calc(var(--th) * .55); }
+.rest-head .lanterns::before{ content:''; position:absolute; z-index:-1; inset:0 0 18%; clip-path:var(--dk-lantern-back); background:var(--umber) var(--grain);
+  rotate:-.8deg; }
+.rest-head .lant{ transform-origin:50% 0; }
+.rest-head .lant:nth-child(3n + 1){ rotate:-4deg; }
+.rest-head .lant:nth-child(3n + 2){ translate:0 calc(var(--th) * .2); rotate:3deg; }
+.rest-head .lant:nth-child(3n){ translate:0 calc(var(--th) * .08); rotate:-1.5deg; }
+.rest-head .lant.lit::before{ width:calc(var(--th) * 1.3);
+  background:radial-gradient(circle, rgba(250,224,162,.98) 0, rgba(240,196,120,.62) 36%, rgba(226,181,122,0) 70%); }
+.rest-acts{ position:relative; z-index:7; list-style:none; margin:calc(var(--bh) * 1.4) 0 0; padding:0;
+  display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:calc(var(--bh) * 1.8) calc(var(--bu) * 1.4); align-items:start; }
+.ract .watch-act{ width:100%; }
+.ract:nth-child(4n + 2) .watch-act, .ract:nth-child(4n + 3) .watch-act{ --rot:.7deg; }
+.ra-does{ margin:.45em 0 0 calc(var(--bu) * 1); font-size:clamp(13px, calc(var(--bu) * 1.1), 16px); line-height:1.2; }
+.ra-words{ margin:0; }
+.ra-gives{ margin:.35em 0 0; display:flex; flex-wrap:wrap; align-items:center; gap:.2em .55em; }
+.ra-gives .lab{ font-size:max(13px, .9em); }
+.ra-g{ display:inline-flex; align-items:center; gap:.25em; font-style:italic; }
+.ra-g.had{ opacity:.55; }
+.ra-pic{ width:max(calc(var(--bu) * 1.9), 22px); height:max(calc(var(--bu) * 1.9), 22px); }
+/* plain words do not read on the outer curtain swag: the right column's words keep as clear of it
+   as a crew page's wound did (6.2bu from the page's edge); the adorned actions are framed paper
+   and may lie over it */
+.ract:nth-child(even) .ra-does{ margin-right:calc(var(--bu) * 3.8); }
+/* the reading the foot's chip opens: each action with its cost and words */
+.ra-read{ list-style:none; margin:0; padding:0; }
+.ra-read li + li{ margin-top:.75em; }
+.ra-read .art-meta{ margin:.05em 0 .2em; }
+.reading .ra-pic{ width:26px; height:26px; }
+/* the foot: on a narrower book the chip that reads the actions at its left and the turn to the
+   Challenge at its right, side by side however narrow the page */
+.v-rest .foot{ grid-template-columns:auto auto; justify-content:space-between; column-gap:calc(var(--bu) * 1); }
+/* on a compact book the actions keep their two columns, closer together, and the lanterns are
+   smaller */
+@container book (max-width: 860px){
+  .rest-desc{ margin-top:calc(var(--bh) * -.6); }
+  .rest-head .lanterns{ --th:28px; }
+  .rest-acts{ margin-top:calc(var(--bh) * .8); gap:6px calc(var(--bu) * .9); }
+  .v-rest .foot .plain > span{ padding-left:1.1em; padding-right:1.7em; }
+}
+/* below 1100px the foot's Read chip is two lines, taller than a ticket, and under the slip's tilt
+   its low end: a refusal's slip sits clear above it */
+@container book (max-width: 1100px){
+  .page.v-rest:has(> .foot) > .slip{ bottom:calc(var(--pb) + var(--footh) * 1.3 + var(--bh) * 1.2); }
+}

@@ -2,7 +2,8 @@
 // challenge's name and opening with the rite and customs sent as ribbons, and the line that the
 // crew step up; on the right the challenge on its stage with the members sent forward at its lip.
 // A step: its title and its beats on the left, picture beside placard, alternating sides, each
-// actor captioned; on the right the challenge on its stage, the step's consequence by paper, and
+// actor captioned; on the right the challenge on its stage at the top of the page, the step's
+// consequence by paper under it (or, for a step that ended with none, a quiet slip saying so), and
 // Read on once the step has ended. After the threshold: on the left the epilogue, and the chip
 // that opens the debrief (each forward member's line) in a reading popover; on the right, the
 // chip that opens what was turned face-up, the told picture, and the told foot; an untold
@@ -14,7 +15,7 @@ import { beatPictures, challengeArt, crewArt, itemArt, pictureArt } from '../art
 import { Page } from '../book/Book'
 import { ReadingChip, Ticket } from '../book/controls'
 import { ordinal, type Names } from '../book/names'
-import { Cartouche, Cut, ConsequenceCard, FigBox, Placard, Stage } from '../book/paper'
+import { Cartouche, Cut, ConsequenceCard, FigBox, Placard, QuietCard, Stage } from '../book/paper'
 import type { EpisodeRoute } from '../book/route'
 import { usePicker } from '../book/usePicker'
 import { readOn } from './reading'
@@ -270,10 +271,11 @@ export function StepRight({ episode, named, n }: EpisodePage & { n: number }) {
   ) : undefined
   return (
     <Page side="r" view="turn" head={stepLabel(n)} foot={foot}>
-      <Stage className="s-turn">{plate && <Cut src={plate} className="tab-pic cx" />}</Stage>
+      <Stage className="s-turn s-step">{plate && <Cut src={plate} className="tab-pic cx" />}</Stage>
       {step?.consequence && (
         <Outcome consequence={step.consequence} challenge={challenge} named={named} />
       )}
+      {step?.ended && step.consequence === null && <QuietCard />}
     </Page>
   )
 }

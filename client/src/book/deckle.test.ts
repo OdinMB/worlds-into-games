@@ -20,10 +20,14 @@ const PROTOTYPE_NAMES = [
   'floor', 'dune-a', 'dune-b', 'pool', 'star',
 ]
 
+// The client's own outlines, which the prototype does not write: the gift badges' blobs and the
+// Rest spread's lantern backing.
+const CLIENT_NAMES = ['gift-a', 'gift-b', 'gift-c', 'lantern-back']
+
 describe('deckles', () => {
-  it('draws the same outlines on every call, under every name the prototype writes', () => {
+  it('draws the same outlines on every call, under every name the prototype writes and the client’s own', () => {
     expect(deckles()).toEqual(deckles())
-    expect(Object.keys(deckles()).sort()).toEqual([...PROTOTYPE_NAMES].sort())
+    expect(Object.keys(deckles()).sort()).toEqual([...PROTOTYPE_NAMES, ...CLIENT_NAMES].sort())
   })
 
   it('matches the prototype’s polygons exactly', () => {

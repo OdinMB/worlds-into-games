@@ -1,24 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Piece } from '../api/types'
-import { shelved } from './shelf'
+import { knownPieces } from './shelf'
 
 const piece = (id: string): Piece => ({ id, name: id, description: '', picture: null })
 const catalogue = ['a', 'b', 'c', 'd', 'e'].map(piece)
+const ids = (pieces: Piece[]) => pieces.map((one) => one.id)
 
-describe('shelved', () => {
-  it('puts the pieces the crew know first and those not yet learned after, each in the catalogue’s order', () => {
-    const shelf = shelved(catalogue, ['d', 'b'])
-    expect(shelf.map((one) => one.piece.id)).toEqual(['b', 'd', 'a', 'c', 'e'])
-    expect(shelf.map((one) => one.learned)).toEqual([true, true, false, false, false])
+describe('knownPieces', () => {
+  it('keeps only the pieces the run knows, in the catalogue’s order whatever order they were learned in', () => {
+    expect(ids(knownPieces(catalogue, ['d', 'b']))).toEqual(['b', 'd'])
   })
 
-  it('ignores a known id the catalogue lacks, and shelves every piece as not yet learned when the crew know none', () => {
-    const two = catalogue.slice(0, 2)
-    expect(shelved(two, ['z', 'b']).map((one) => [one.piece.id, one.learned])).toEqual([
-      ['b', true],
-      ['a', false],
-    ])
-    expect(shelved(two, []).map((one) => one.learned)).toEqual([false, false])
+  it('ignores a known id the catalogue lacks, and keeps nothing when the run knows none', () => {
+    expect(ids(knownPieces(catalogue, ['z', 'e']))).toEqual(['e'])
+    expect(knownPieces(catalogue, [])).toEqual([])
   })
 })

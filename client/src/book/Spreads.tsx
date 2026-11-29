@@ -1,6 +1,6 @@
 // The one switch from an open route to its spread's two pages. The run is narrowed once here: a
 // run still on the road opens its Resting place (narrowed again to the visit the crew stand at),
-// Challenge, crew, Items, Rites & Customs and live episode spreads, which read its threshold
+// Challenge, crew, Items, Rites & Customs, Settings and live episode spreads, which read its threshold
 // ahead; an ended one only History, its re-readings and the run end.
 
 import type { SetOutRequest } from '../api/types'
@@ -21,6 +21,7 @@ import { PastLeft, PastRight } from '../history/PastSpread'
 import { ItemsLeft, ItemsRight } from '../items/ItemsSpread'
 import { RestLeft, RestRight } from '../rest/RestSpread'
 import { RitesLeft, RitesRight } from '../rites/RitesSpread'
+import { SettingsLeft, SettingsRight } from '../settings/SettingsSpread'
 import { names } from './names'
 import type { SpreadPages } from './PageTurn'
 import { toHash, type PastRoute, type Route } from './route'
@@ -101,6 +102,8 @@ function openSpread(route: Route, data: OpenBook, actions: BookActions): SpreadP
       return { left: <ItemsLeft {...page} />, right: <ItemsRight {...page} /> }
     case 'rites':
       return { left: <RitesLeft {...page} />, right: <RitesRight {...page} /> }
+    case 'settings':
+      return { left: <SettingsLeft {...page} />, right: <SettingsRight /> }
     case 'step': {
       const episode = liveEpisode(data, actions)
       return {

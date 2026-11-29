@@ -56,7 +56,7 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
 
 - Runs are kept as `server/runs/<run id>.json` (gitignored), one file each, replaced after every
   change; a run picks up where it was last saved, after a reload or a server restart. One run is
-  open at a time; *Begin a new run* on the History tab ends it first, after asking (`POST
+  open at a time; *Begin a new run* on the Settings tab ends it first, after asking (`POST
   /api/runs/{id}/end`, which ends it as `left`). Delete `server/runs/` to start fresh. Runs saved before the resting places (2026-11-28) no longer load: they are skipped with
   a warning, so delete them.
 - A telling runs on the server (`api/tellings.py`), so closing the tab does not stop it; the
@@ -74,7 +74,8 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   `#crew-<member id>` (the one Crew spread, showing that member on its
   right page; `#crew` opens the first walking member, and every crew route is one spread, so
   moving between members redraws without a page turn: `spreadKey`), `#items`, `#rites`,
-  `#step-1` to `#step-3`, `#told`, `#history` (the newest crossings), `#history-<n>` (older
+  `#settings` (the gear tab, last on the road; it opens during a telling too), `#step-1` to
+  `#step-3`, `#told`, `#history` (the newest crossings), `#history-<n>` (older
   spreads), `#past-<k>-step-<n>` and `#past-<k>-told` (re-reading the `k`th crossing, from 1)
   and `#end` (the run end). The run decides what a route may open (`client/src/book/route.ts`):
   a route it cannot open yet opens the nearest one it can, and the URL is rewritten to match, so

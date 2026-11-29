@@ -1,0 +1,128 @@
+/* ==================================================================
+   The Crew spread's own look (client-only, ADR-0035): the walking crew lined up under the camp
+   on its left page, and on its right the chosen member's header, marks, what they carry and what
+   they remember. Moved from book/book.css, which keeps the prototype's port (its Camp spread's
+   member page: .trait, .gift, .cost, .wound, .carries, .itemcard, .remem), the camp's stage
+   (.campstage, shared with the Resting place) and a gift read whole (.mark-read, shared with the
+   loadout card's reading). Imported by crew/CrewSpread.tsx.
+   ================================================================== */
+
+/* ========================= the left page ========================= */
+/* The prototype's Camp spread, its crew under the camp: the camp under the moon, and the walking
+   crew lined up on a floor of their own below it, each a link to their details on the right page;
+   the one shown stands lifted on a terracotta tag, on the pool of light the kit gives those who
+   step forward (as the crew pick's .signon draws it), which the others lack. */
+.lineup{ position:relative; z-index:6; flex:none; height:calc(var(--bh) * 31); container-type:size; margin-top:calc(var(--bh) * -2); }
+.lineup .floor{ left:-3%; right:-3%; bottom:0; height:max(12cqh, 10px); }
+.crewline{ position:absolute; inset:0 0 4cqh; display:flex; justify-content:space-evenly; align-items:flex-end; }
+.campfig{ position:relative; z-index:3; display:flex; flex-direction:column; align-items:center; width:17%; height:100%; justify-content:flex-end;
+  color:inherit; text-decoration:none; cursor:pointer; transition:translate .16s ease; }
+.campfig .fig-box{ width:100%; height:min(60cqh, 46cqw); }
+/* client: the icon of a wound hangs by the figure, whatever the height of the status tag under it */
+.campfig .cf-fig{ position:relative; display:block; width:100%; }
+.campfig .flags{ position:absolute; z-index:3; right:-14%; bottom:23%; flex-direction:column-reverse; gap:2px; }
+.campfig .flag-ic{ width:max(15px, min(14cqh, 10cqw)); height:max(15px, min(14cqh, 10cqw)); }
+.campfig:hover{ translate:0 -3px; }
+.campfig:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
+.campfig .tag{ position:relative; z-index:4; margin-top:3px; text-align:center; filter:drop-shadow(var(--sh)); }
+.campfig .tag > span{ display:block; clip-path:var(--dk-chip); background:var(--sky) var(--grain); padding:.25em .5em .3em; }
+.campfig .tag .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1.05 'IM Fell English SC', Georgia, serif; }
+.campfig .tag .st{ display:block; font-style:italic; font-size:13px; line-height:1.12; color:var(--mid); }
+.campfig .fig-box .pool{ opacity:0; transition:opacity .2s ease; }
+.campfig[aria-current="true"]{ translate:0 calc(-1 * max(var(--bh) * 1.4, 8px)); }
+.campfig[aria-current="true"] .fig-box .pool{ opacity:1; }
+.campfig[aria-current="true"] .tag > span{ background-color:var(--terra); color:var(--sky); }
+.campfig[aria-current="true"] .tag .st{ color:var(--pale); }
+
+/* ========================= the right page ========================= */
+/* client: its right page, the member chosen on the left: a small header (name, old trade,
+   status) where the member's own left page used to name them */
+.cr-head{ position:relative; z-index:7; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.6em; margin:0 0 calc(var(--bh) * .4); }
+.cr-head .who{ margin:0; }
+.cr-head .flags{ align-self:center; gap:3px; }
+.cr-head .flag-ic{ width:max(calc(var(--bu) * 1.6), 18px); height:max(calc(var(--bu) * 1.6), 18px); }
+.v-crew .status{ display:inline-block; margin-top:.25em; font:400 clamp(13px, calc(var(--bu) * 1.2), 18px)/1 'IM Fell English SC', Georgia, serif; letter-spacing:.08em; color:var(--terra); }
+/* client: a member's gifts, wounds and scars run longer than the kit's deck, so each is a chip with
+   its name, in a row that wraps, which opens its Gift and Cost in a reading (below) */
+.traits{ position:relative; z-index:7; display:flex; flex-wrap:wrap; align-items:flex-start; gap:calc(var(--bh) * 1.6) calc(var(--bu) * 1.2); margin-top:calc(var(--bh) * 1.2); }
+.mark .chip > .pp{ display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.45em; }
+.mark .lab{ font-size:max(13px, .82em); }
+.mark .tn{ font:400 1.12em/1.05 'IM Fell English SC', Georgia, serif; letter-spacing:.02em; }
+.mark .more{ font-size:max(13px, .88em); color:var(--mid); }
+/* a gift's chip carries its picture before its name */
+.mark .mark-pic{ width:22px; height:22px; align-self:center; margin:-.25em -.1em -.25em -.35em; }
+/* what the member carries: the start of its description on a chip, which reads the rest */
+.carries .idesc{ min-width:0; max-width:100%; justify-self:start; }
+.idesc .id-t{ display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-style:italic; }
+/* a wound's chip is backed in terracotta, as its placard was */
+.mark-wound .chip > .pp{ --pbg:#E9D3AC; }
+.mark-wound .chip::before{ content:''; position:absolute; z-index:-1; inset:-.2em -.26em; clip-path:var(--dk-chip2); background:var(--terra) var(--grain); rotate:2.2deg; }
+/* client: on a wide book the marks are read whole on the page, each as its chip's reading draws
+   it (two or more scars keep their chip), and the item is written out on its slip; the chips are
+   for a narrower book (ADR-0026) */
+.marks-whole{ position:relative; z-index:7; display:flex; flex-direction:column; gap:calc(var(--bh) * 1.4); margin-top:calc(var(--bh) * .6);
+  font-size:clamp(13px, calc(var(--bu) * 1.2), 17px); line-height:1.22; }
+.marks-whole .mark-read .head{ display:flex; align-items:baseline; gap:.55em; flex-wrap:wrap; }
+.marks-whole .lab{ font-size:max(13px, .86em); }
+.marks-whole .trait{ font-size:clamp(15px, calc(var(--bu) * 1.5), 22px); }
+.marks-whole .line{ margin:.15em 0 0; }
+.marks-whole .cost{ margin:.3em 0 0; padding-top:.25em; }
+/* client: there each mark is on a paper slip of its own, turned a little: each gift with its cost,
+   the slips stepping left and right, under the label *Gifts*; under *Wounds and scars* the wound
+   on a torn umber slip with sand words (the bad consequence card's paper) and a lone scar on a
+   plain sand slip, while two or more scars keep their one chip, so that a member with a wound and
+   the scars of a long road still fits the page; the spacing is tighter than the prototype's for
+   the same reason */
+.cr-part{ position:relative; z-index:7; }
+.v-crew.r .marks-whole{ gap:calc(var(--bh) * .9); margin-top:calc(var(--bh) * .3); }
+.v-crew.r .carries, .v-crew.r .remem{ margin-top:calc(var(--bh) * 1.5); }
+.v-crew.r .carries > .lab{ margin-bottom:calc(var(--bh) * .3); }
+.marks-whole > .mark{ align-self:flex-start; margin-top:calc(var(--bh) * .4); }
+.gift-slip{ width:95%; }
+.gift-slip:nth-child(even){ align-self:flex-end; }
+.gift-slip > .pp, .hurt-slip > .pp{ padding:calc(var(--bh) * .8) calc(var(--bu) * 1.5); }
+.hurt-slip{ width:90%; align-self:flex-end; }
+.wound-slip{ --dk:var(--dk-torn); --pbg:var(--umber); color:var(--sky); }
+.wound-slip .lab{ color:var(--ochre) !important; }
+/* each part of the right page opens with its label on a short dashed rule, with room above it, as
+   a History entry's visit opens; on a narrower book Carries and Remembers keep their plain labels
+   beside what they name, and the marks' chips need none */
+@container book (width > 1100px){
+  .v-crew.r .cr-sec{ display:flex; align-items:center; gap:.5em; margin:calc(var(--bh) * 1.5) 0 calc(var(--bh) * .4); }
+  .v-crew.r .cr-sec::after{ content:''; flex:0 1 6em; border-top:1.5px dashed rgba(124,90,60,.55); }
+  .v-crew.r .cr-head + .cr-part > .cr-sec{ margin-top:calc(var(--bh) * .8); }
+  .v-crew.r .carries, .v-crew.r .remem{ margin-top:0; }
+  .v-crew.r .carries > .cr-sec{ margin-bottom:calc(var(--bh) * .4); }
+}
+/* and what they carry is one slip: the item's picture with the Exchange icon pinned over its top
+   right corner, then its name and words; with nothing carried, *nothing* where the name goes and
+   the icon alone */
+.carry-slip{ grid-column:1 / -1; width:96%; }
+.carry-slip > .pp{ display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; column-gap:calc(var(--bu) * 1.2);
+  padding:calc(var(--bh) * .8) calc(var(--bu) * 1.5); }
+.cs-pics{ position:relative; display:flex; align-items:center; gap:calc(var(--bu) * .4); }
+.cs-pic{ width:max(calc(var(--bu) * 5.2), 40px); height:max(calc(var(--bu) * 5.2), 40px); }
+.cs-pics:has(.cs-pic) .xicon{ position:absolute; z-index:3; right:-.55em; top:-.5em; }
+.cs-text .trait{ font-size:clamp(15px, calc(var(--bu) * 1.5), 22px); }
+.cs-words{ margin:.15em 0 0; font-style:italic; font-size:clamp(13px, calc(var(--bu) * 1.2), 17px); line-height:1.22; }
+.cs-none{ margin:0; font-style:italic; color:var(--mid); font-size:clamp(15px, calc(var(--bu) * 1.5), 22px); }
+/* the Exchange pick as its icon: two terracotta arrows, small but a 24px target, lifting and cued
+   as a chip is, its cue tag to its right so the slip's deckled edge does not cut it */
+.xicon{ width:max(calc(var(--bu) * 1.85), 24px); height:max(calc(var(--bu) * 1.85), 24px); }
+.xicon .xarrows{ display:block; width:100%; height:100%; }
+.xicon::after{ right:auto; bottom:auto; left:calc(100% + .3em); top:50%; translate:3px -50%; }
+.xicon:hover::after, .xicon:focus-visible::after{ translate:0 -50%; }
+/* on a narrower book the chips stand in the Carries row as before; on a compact one the label
+   sits beside the item and its description's chip takes the row below */
+.carry-chips{ display:contents; }
+@container book (max-width: 860px){ .carries .idesc{ grid-column:1 / -1; margin-top:.25em; } }
+/* on a book up to 1100px wide a lineup tag keeps one status line (the second is in the link's
+   name and on the right page), as five tags there are narrow */
+@container book (max-width: 1100px){ .campfig .st + .st{ display:none; } }
+@container book (max-width: 860px){
+  .traits{ gap:calc(var(--bh) * 1.4) calc(var(--bu) * 1); margin-top:calc(var(--bh) * .8); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .campfig, .campfig .fig-box .pool{ transition:none; }
+}

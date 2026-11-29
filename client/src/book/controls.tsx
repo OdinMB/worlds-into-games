@@ -1,12 +1,15 @@
 // What the player presses, each looking its part (the style kit's "Components"): the pinned
 // chip for anything they can change or read in full (and two bare-icon picks: the Exchange
-// arrows, and a gift's picture on a loadout card, whose cue tag names the gift), the adorned
-// action of a resting place, Set out, and the plain ticket for ordinary moves. A control that
-// waits on the server is aria-disabled and opens nothing.
+// arrows, and a gift's picture on a loadout card or a crew pick slot, whose cue tag names the
+// gift, with the row of them over a member's figure), the adorned action of a resting place, Set
+// out, and the plain ticket for ordinary moves. A control that waits on the server is
+// aria-disabled and opens nothing.
 
 import type { CSSProperties, MouseEvent, ReactNode } from 'react'
 
-import { uiArt } from '../art'
+import type { Trait } from '../api/types'
+import { artOf, traitArt, uiArt } from '../art'
+import { giftArrangement } from './giftArrangement'
 import { Cut, ExchangeArrows, GiftPic } from './paper'
 
 interface PickProps {
@@ -107,7 +110,7 @@ export function ExchangeIcon({
   )
 }
 
-/** A member's gift on a loadout card, drawn as its picture alone: hover and focus name it in the
+/** A member's gift on a loadout card or a crew pick slot, drawn as its picture alone: hover and focus name it in the
  * cue tag, and pressing it opens its reading (the gift, its cost) in the page's popover (ADR-0028).
  * It changes nothing, so it is never busy and opens while a threshold is told. Drawn only for a
  * gift with a picture. */
@@ -127,6 +130,39 @@ export function GiftBadge({
     <PickButton cue={name} label={`gift of ${member}`} className="pick gift-badge" onOpen={onOpen}>
       <GiftPic trait={trait} />
     </PickButton>
+  )
+}
+
+/** A member's gifts over their figure, on a loadout card and a crew pick slot: a badge for each
+ * gift with a picture, each opening the gift in the page's reading through `onOpen`; nothing where
+ * none has a picture. */
+export function CardGifts({
+  member,
+  name,
+  traits,
+  onOpen,
+}: {
+  /** The member's crew id, which picks the arrangement the owner is comparing (TEMPORARY). */
+  member: string
+  /** Their name, for each badge's accessible name. */
+  name: string
+  traits: Trait[]
+  onOpen: (anchor: HTMLElement, trait: Trait) => void
+}) {
+  const pictured = traits.filter((trait) => artOf(traitArt, trait.id) !== undefined)
+  if (pictured.length === 0) return null
+  return (
+    <div className="card-gifts" data-arrange={giftArrangement(member)}>
+      {pictured.map((trait) => (
+        <GiftBadge
+          key={trait.id}
+          trait={trait.id}
+          name={trait.name}
+          member={name}
+          onOpen={(anchor) => onOpen(anchor, trait)}
+        />
+      ))}
+    </div>
   )
 }
 

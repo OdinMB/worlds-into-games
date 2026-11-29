@@ -86,15 +86,15 @@ paragraph of a challenge, and a resting place's description, gets a terracotta S
 **Phone held sideways (844x390 is the test size):** nothing below 13px, short reading text
 13.5px. The book's ratio widens from 1.6 to 2.1 when the viewport is landscape and at most
 540px tall, and a compact layout applies when the book is at most 860px wide
-(`@container book (max-width: 860px)`): busts instead of full figures on crew cards, the rite and
-the custom on one row each, the Challenge's stage giving way first, long road hints on hover or
+(`@container book (max-width: 860px)`): busts instead of full figures on crew cards and crew pick
+slots, the Challenge's stage giving way first, long road hints on hover or
 focus. **Desktop full, phone taps:** a crew member's marks and item, every entry of Items and
 Rites & Customs, the Challenge's *What the crew know*, and the Resting place's *Heard of the road
 ahead* and what each action does are drawn twice, whole (on paper slips and placards) and as a
 *Read* chip, and the book's container query shows the whole form there only on a book wider than
 1100px (`whole-only` and `compact-only`; ADR-0026), where the 13px floor still lets it fit its
-page; so are the Challenge's chosen rite's and custom's words. A compact book's Resting place
-also drops the visit's limit line beside its lanterns: the foot chip's line keeps it.
+page; so are the Challenge's chosen rite's and custom's words. The Resting place prints no limit
+line: its lanterns and its foot chip's *up to three* keep the visit's limit.
 
 ## The book
 
@@ -106,18 +106,21 @@ also drops the visit's limit line beside its lanterns: the foot chip's line keep
   proscenium.
 - **Tabs on top**, tucked behind the pages at the top right: History (far), Rest (only while the
   crew stand at a resting place whose visit is open), Challenge, Crew, Items, Rites & Customs
-  (ochre). The active tab is terracotta with sand text, raised and turned
-  −1°. The Crew spread belongs to Crew; after Set out, Challenge opens the encounter step. Once the run
-  has ended the road is over: History and *The End*.
+  (ochre), and last Settings, drawn as a small cut-paper gear (sand, umber outline, terracotta
+  hub; *Settings* is its accessible name). The active tab is terracotta with sand text, raised and
+  turned −1°. The Crew spread belongs to Crew; after Set out, Challenge opens the encounter step.
+  Once the run has ended the road is over: History and *The End*, whose *Set out again* begins
+  anew.
 - **Spreads:** Challenge, where the book opens unless a visit is open (left: the challenge on its stage, its opening,
   then *What the crew know* (what is at stake, its signs, the hour and weather it is crossed in,
   the rumours heard on the road, then the parts recon turned face-up by their labels and the
   clues, each *Heard at* the resting place it came from), written out on its placard on a book
   wider than 1100px and a *Read* chip below that; right: three equal crew cards with one stance
   and one item each, over a member's figure the icon of a wound (top left) and the pictures of
-  their gifts (top right), Before the threshold (one rite), Custom (one), each of those the crew
-  know, the chosen rite's and custom's words, Set out, which also ends a stay at a resting place;
-  no label over the cards), Resting place, beside the Challenge and where the book opens while the
+  their gifts (see Gift badge), then Before the threshold (one rite) and Custom (one) stacked
+  across the page's width, each label beside its chip, each of those the crew know, the chosen
+  rite's and custom's words, Set out, which also ends a stay at a resting place; no label over the
+  cards), Resting place, beside the Challenge and where the book opens while the
   crew stand at one whose visit is open (left: the place's name on its cartouche over *a resting
   place*, its picture on the camp's stage under the moon, its description on a placard with the
   drop cap, then *Heard of the road ahead*: the next threshold once recon found something there
@@ -125,32 +128,41 @@ also drops the visit's limit line beside its lanterns: the foot chip's line keep
   each with its plate, name and ordinal (*fifth threshold*), then its parts face-up and its clues,
   each *Heard at {place}*, written out
   on the second placard's paper above an 1100px book and a *Read* chip with a count line below,
-  or *Nothing heard yet of the road ahead.*; right: the lanterns of the actions left beside
-  *Three at most; setting out for <the challenge> ends the stay.*, then the place's actions in two
+  or *Nothing heard yet of the road ahead.*; right: the lanterns of the actions left, hung at
+  staggered heights and slight tilts on an umber deckled backing, then the place's actions in two
   columns, each an adorned action with its cost and, above 1100px, *What each does* written under
   it (its words, then *Gains* with the items' pictures or *Teaches one of* with the rites' and
   customs' pictures, those known faded with *, known*); below 1100px a *What each does* chip at
   the foot's left reads them all; the foot's ticket *To the Challenge*), Encounter step (left:
   the step's beats, picture beside placard,
-  alternating sides; right: the tableau on its stage, the consequence card, Gained/Lost, Read
+  alternating sides; right: the tableau on its stage at the top of the page, half its height, and
+  right under it the consequence card, Gained/Lost, or for a step that ended with none the quiet
+  slip, plain sand paper with no sprig or seal and an italic *Nothing was gained or lost.*; Read
   on), Crew, one spread for the whole crew (left: *The Crew* on its cartouche over *at {place}* at
   a resting place or *camped on the road*, the place's picture (the wild camp's on the road) under
   the moon, and under it every walking member standing in a line with their status and first
   wound, beside the figure the bandage of a wound, each a link to their details, the one shown
-  lifted on a terracotta tag; right: that member's name, old trade, status and the same icon, then on a wide
-  book each Gift with its picture and Cost on a paper slip of its own (on a narrower book each
-  gift's chip carries its picture), the Wound and a lone Scar written out (two
-  or more scars stay their one *Scars* chip on any book, so the page holds them), Carries on one
-  slip with the item's picture, the exchange icon beside it, its name and description, and
-  Remembers; choosing a member on the left redraws the right page without a turn, ADR-0027),
-  Items (*What the Caravan Carries*: only what the caravan can use, the items walking members
-  carry and the spares, each on a slip with its cut-out, who carries it or how many are spare,
-  and its words, two columns a page; *The caravan carries nothing.* when empty), Rites & Customs
-  (*Rites* left, *Customs* right, all of them, each on a slip with its cut-out and words: those the
-  crew know first, then those not yet learned, subdued with an italic *Not yet learned*, where only
-  what sits on the paper fades (to .62, the picture greyed), since faded paper would let the
-  curtain swag show through; the ones chosen for the coming threshold backed in terracotta, with
-  *Chosen for* the challenge's name, and on a chip the picker's terracotta diamond), History (one
+  lifted higher on a terracotta tag over the pool of light the others lack; right: that member's
+  name, old trade, status and the same icon, then on a wide book each part opening with its
+  label on a short dashed rule: *Gifts*, each with its picture and Cost on a paper slip of its own
+  (on a narrower book each gift's chip carries its picture); *Wounds and scars*, only when there
+  are any, the Wound on a torn umber slip with sand words (the bad consequence card's paper) and a
+  lone Scar on a plain sand slip (two or more scars stay their one *Scars* chip on any book, so
+  the page holds them); *Carries*, one slip with the item's picture, the small exchange icon
+  pinned over its top right corner, its name and description; and *Remembers*; choosing a member
+  on the left redraws the right page without a turn, ADR-0027), Items (*What the Caravan Carries*:
+  only what the caravan can use, the items walking members carry and the spares, each on a slip
+  with its cut-out and its words, and pinned over the slip's top right corner who holds it as
+  pictures, each carrier's small bust on a cut sand blob, overlapping when there are several, and
+  an empty niche for each spare copy, the same mark beside a chip's name, the words only for a
+  screen reader; the entries larger the fewer a page holds, one column for three or fewer, two
+  above; *The caravan carries nothing.* when empty), Rites & Customs (*Rites* left, *Customs*
+  right, only those the run knows, in the catalogue's order, each on a slip with its cut-out and
+  words, sized as Items; what a resting place can teach is pictured on the Rest spread; the ones
+  chosen for the coming threshold backed in terracotta, with *Chosen for* the challenge's name, and
+  on a chip the picker's terracotta diamond), Settings (left: *Settings* on its cartouche, a
+  placard *This run* with *Ends the road you are on, and you choose a new crew.*, and the *Begin a
+  new run* ticket, which asks first; right: bare paper until there is a second setting), History (one
   entry per threshold with Gained and Lost and, where the crew took actions at the resting place
   before it, the place's name at the start of a dashed rule and under it each action taken in
   umber italic, a recon's finds indented beneath; each with *Read it again*; the road across the
@@ -162,7 +174,9 @@ also drops the visit's limit line beside its lanterns: the foot chip's line keep
   step on step pages and *After the threshold*. The foot keeps its ticket on the left
   (*Earlier*) and its action on the right (*Later*, *Read on*, *To the Challenge*, Set out). The
   book's order, which only sets which way a page turns: History (oldest first), the Resting place,
-  Challenge, the steps, the told page, Crew, Items, Rites & Customs, the run end.
+  Challenge, the steps, the told page, Crew, Items, Rites & Customs, Settings, the run end; a turn
+  from the told page to Challenge, the Resting place or the run end goes forward, since the road
+  going on is the story's next page.
 
 ### Page turn
 
@@ -197,28 +211,44 @@ comment.
   fixed seeds and stored as `--dk-*` custom properties, so shapes are identical on every load.
   Generators: `rect` (jitter per side), `band` (pointed, notched or flat ends: cartouche, ticket,
   ribbon), `arch` (niches and Set out), `curtain` (swags and legs), `ridge` (dunes), `blob`
-  (pools, moon). Never `border-radius` or a straight border on paper.
+  (pools, moon, and the client's own `gift-a/b/c`, the hand-cut blobs under gift badges and
+  Items' carrier busts). The client's own outlines (`gift-a/b/c`, `lantern-back`) follow the
+  prototype's set in `client/src/book/deckle.ts`. Never `border-radius` or a straight border on
+  paper.
 - **Placards.** Sand paper with fibre and grain, a deckled clip, a small drop shadow
   (`--sh`), turned −1.2° to 1.2°. `backed` adds an umber or terracotta sheet behind at a
   different angle. Spread titles sit on a pointed cartouche backed in umber. One idea per placard.
   A "paper slip" is a placard: each written-out entry of Items and Rites & Customs, each gift
-  with its cost and the carried item on a crew page (the umber `.slip` is only a refusal's).
+  with its cost, the wound (torn umber, sand words), a lone scar and the carried item on a crew
+  page (the umber `.slip` class is only a refusal's).
 - **The clickable chip** (everything the player can change: crew slot, stance, item, rite,
   custom). A deckled paper chip, a brass pin at its top-left, a terracotta cut-paper chevron at
   its right. Hover lifts it 2px with a deeper shadow; focus draws a 2px dashed terracotta ring;
   hover and focus show a cue tag above it, an umber chip in 13px sand italic: *Choose who*,
   *Change stance*, *Exchange*, *Change rite*, *Change custom*. Empty slots read in mid italic
   (*Who else steps forward?*, *Add a custom*, `· · ·` for no stance); an empty crew slot shows a
-  recessed three-layer arch niche. Where an item is written out on a slip (a crew page on a wide
-  book), its *Exchange* pick is the bare icon, two curved terracotta arrows beside the item's
-  picture, with the chip's cue and busy behaviour.
-- **Gift badge** (ADR-0028). On a filled loadout card each of the member's gifts that has a
-  picture is a bare-icon pick over the figure's top right, about 26px on a wide book and 22px on
-  a compact one (a 24px target at least): its cue tag, below it, names the gift; pressing it
-  (click, tap, Enter, Space) opens the gift, its picture, words and cost, in the page's reading,
-  and pressing again or Escape closes it. It changes nothing, so it opens while a threshold is
-  told. The book has no other tooltip: a small pictured mark names itself in the cue tag and
-  opens a reading.
+  recessed three-layer arch niche, with no words on the crew pick (`EmptyNiche`). Where an item is
+  written out on a slip (a crew page on a wide book), its *Exchange* pick is the bare icon, two
+  small curved terracotta arrows pinned over the top right corner of the item's picture (still a
+  24px target), with the chip's cue and busy behaviour.
+- **Gift badge** (ADR-0028). On a filled loadout card and a crew pick slot each of the member's
+  gifts that has a picture is a bare-icon pick over the figure (`CardGifts` in
+  `client/src/book/controls.tsx`), its picture on a roughly circular hand-cut sand-paper blob
+  (`gift-a/b/c`, taking turns so neighbours differ), about 28px on a wide book and 24px on a
+  compact one: its cue tag, below it, names the gift; pressing it (click, tap, Enter, Space) opens
+  the gift, its picture, words and cost, in the page's reading, and pressing again or Escape
+  closes it. It changes nothing, so it opens while a threshold is told. The book has no other
+  tooltip: a small pictured mark names itself in the cue tag and opens a reading. **Temporary
+  comparison (2026-11-29):** each figure's badges are either stacked down from its top right or
+  in a row centred over the bottom of the figure, chosen at random per figure and reshuffled on
+  reload (`client/src/book/giftArrangement.ts`, book.css's TEMPORARY block), until the owner
+  picks one.
+- **Crew pick.** Left: the ten who might sign on as figures on tags in five columns, a pool of
+  light and an ochre tag on those picked, and *Draw five at random* under them. Right: *The crew
+  of five* with its count, then five slots, three over two, each drawn as a loadout card draws a
+  member (the full figure, a bust on a compact book, over the name and old trade on the pale tag,
+  the gift badges over it); pressing the figure takes the member off again (cue *Take off*), and an
+  empty slot is the niche alone. *Set out with these five* at the foot.
 - **Standing icons** (`Flags` in `client/src/book/paper.tsx`, `Flag = 'wounded'` in
   `client/src/book/names.ts`): one icon, the cut-paper bandage for a wound, drawn the same on a
   loadout card (top left of the figure), beside a figure in the Crew lineup, in the Crew spread's
@@ -243,8 +273,8 @@ comment.
   asking; the last choice sends the action, an action that needs none is sent at once, and Escape
   anywhere sends nothing. A refusal shows on the umber slip at the right page's foot.
 - **Confirming picker.** A step that cannot be undone asks first, in the same picker with a
-  title and two options, the safe one first and focused: *Begin a new run* on History's newest
-  spread opens *End this run?* with *Keep walking this road* and *End it and choose a new crew*.
+  title and two options, the safe one first and focused: *Begin a new run* on the Settings spread
+  opens *End this run?* with *Keep walking this road* and *End it and choose a new crew*.
 - **Readings.** The picker's placard holding words to read and nothing to choose
   (`client/src/book/Reading.tsx`): 30em wide, its words at the book's short reading size, focus
   inside, scrolling within itself only when taller than the screen, and open while a threshold is
@@ -254,7 +284,7 @@ comment.
   (two or more) on the Crew spread on any book,
   and, on a book narrower than 1100px only, *What the crew know* (with an italic count line) on
   the Challenge spread, *Heard of the road ahead* (with its count line) and *What each does*
-  (with the visit's limit) on the Resting place, each *Gift*, the *Wound* and a lone *Scar* by
+  on the Resting place, each *Gift*, the *Wound* and a lone *Scar* by
   name and the item's description on the Crew spread and every entry of
   Items and Rites & Customs (a chip with its cut-out and name), and, on a compact book only, *The
   whole crossing* (with an italic line on what the page leaves out) under a busy History entry,
@@ -292,7 +322,7 @@ comment.
   ADR-0029, and On watch, an ochre name tag with the lantern, with the night, ADR-0030; the
   prototypes still draw them.)
 - **The camp road.** A band across the foot of both History pages while the run is on the road,
-  at the same height on both, above the foot's tickets (*Earlier*, *Later*, *Begin a new run*),
+  at the same height on both, above the foot's tickets (*Earlier*, *Later*),
   shorter on a narrow book: an SVG road with a hand-cut wobble (`#rough` filter), umber edge, far tan behind the
   camp and ochre ahead, a dotted track. Wells are dots (past: umber; ahead: sand ringed in umber),
   a resting place a tent glyph over the well it follows, labelled *resting place* in umber italic
@@ -319,11 +349,11 @@ comment.
   sage diamond per gain and a terracotta cross per loss, nothing written out; eight fit a compact
   page.
 - **Lanterns = actions left** (`Lanterns` in `client/src/book/paper.tsx`). At the head of the
-  Resting place's right page, one lit lantern with a warm glow for each action the visit still
-  allows, then one grey unlit lantern for each taken, and no label or count beside them: the
-  accessible name gives it (*2 of 3 actions left*), and the line beside them says only the
-  visit's limit (*Three at most*). Smaller on a compact book, where that line moves to the foot
-  chip's.
+  Resting place's right page, hung at staggered heights and slight tilts on an umber deckled
+  backing (`lantern-back`), one lit lantern with a strong warm glow for each action the visit
+  still allows, then one grey unlit lantern for each taken, and no label, count or limit line
+  beside them: the accessible name gives it (*2 of 3 actions left*), and the foot chip's *up to
+  three* the limit. Smaller on a compact book.
 - **Missing art.** Until an item, rite or custom has its picture, draw a small cut-paper SVG glyph in the palette
   (the prototype has beads, a sealed letter, a lump of gum); an empty slot is a niche; a resting
   place without its own picture shows the wild camp. Never a grey box or a broken image.
@@ -440,7 +470,8 @@ files; the interface never invents game facts and never shows a grade.
 | Game art, served | `client/public/art/` |
 | Art manifest, by content id | `client/src/art.ts` (`crewArt`, `itemArt`, `traitArt`, `riteArt`, `customArt`, `challengeArt`, `placeArt` with `placePicture`, `tableauArt`, `uiArt`) |
 | Colour and font tokens | `client/src/index.css` (`@theme`); fonts linked in `client/index.html` |
-| The client's stylesheet, the prototype's CSS ported (ADR-0024) | `client/src/book/book.css` |
+| The client's stylesheet, the prototype's CSS ported (ADR-0024), with the tokens and the rules spreads share | `client/src/book/book.css` |
+| A spread's own styles, imported by its component (ADR-0035) | `client/src/crew/crew.css`, `client/src/book/articles.css` (Items, Rites & Customs and the entry written out), `client/src/rest/rest.css`, `client/src/settings/settings.css` |
 | Deckled edges, generated once before the first render | `client/src/book/deckle.ts` |
 | Page turn: the component, and its numbers as pure functions | `client/src/book/PageTurn.tsx`, `client/src/book/turn.ts` |
 | The Challenge spread, and *What the crew know* on its left page (the recon finds it shares with *Heard of the road ahead*) | `client/src/challenge/ChallengeSpread.tsx`, `client/src/challenge/WhatTheCrewKnow.tsx`, `client/src/rest/ReconFinds.tsx` |
@@ -449,9 +480,11 @@ files; the interface never invents game facts and never shows a grade.
 | The Crew spread (the crew line, and the member chosen on it) | `client/src/crew/CrewSpread.tsx` |
 | One mark or carried item read as an entry (on a crew page, in its readings, from a gift badge) | `client/src/crew/EntryReading.tsx` |
 | Favicon: the tab icon, the 192px icon and the apple touch icon, linked in `client/index.html` | `client/public/favicon.ico`, `client/public/favicon-192.png`, `client/public/apple-touch-icon.png` |
-| Items, Rites & Customs, and the one entry both draw (whole, or a *Read* chip) | `client/src/items/ItemsSpread.tsx`, `client/src/rites/RitesSpread.tsx`, `client/src/book/Article.tsx` |
-| The wait, and the step and told spreads (live and re-read) | `client/src/episode/EpisodeSpreads.tsx` |
-| Re-reading a crossed threshold; *Begin a new run* and its picker | `client/src/history/PastSpread.tsx`, `client/src/history/BeginAnew.tsx` |
+| Items, Rites & Customs, and the one entry both draw (whole, or a *Read* chip); an item's carriers mark | `client/src/items/ItemsSpread.tsx`, `client/src/rites/RitesSpread.tsx`, `client/src/book/Article.tsx`, `client/src/items/Carriers.tsx` |
+| The crew pick | `client/src/start/CrewPickPage.tsx` |
+| The wait, and the step and told spreads (live and re-read); the quiet slip | `client/src/episode/EpisodeSpreads.tsx`, `QuietCard` in `client/src/book/paper.tsx` |
+| Re-reading a crossed threshold | `client/src/history/PastSpread.tsx` |
+| The Settings spread; *Begin a new run* and its picker; the tab's gear | `client/src/settings/SettingsSpread.tsx`, `client/src/settings/BeginAnew.tsx`, `client/src/book/Tabs.tsx` |
 | The run end spread | `client/src/end/EndSpread.tsx` |
 | Product decisions behind the look | `concept/decisions.md` |
 

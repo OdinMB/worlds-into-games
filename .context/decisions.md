@@ -41,3 +41,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0030 · Resting places are fixed content rolled onto the road, with a closed table of action kinds the run applies](decisions/0030-resting-places-rolled-onto-the-road.md)
 - [ADR-0031 · What the crew know of the road ahead is kept once on the run by threshold and shown for each threshold recon reached](decisions/0031-road-ahead-known-once-on-the-run.md)
 - [ADR-0032 · Every road draws at least one resting place that offers a tend; a draw without one is drawn again](decisions/0032-every-road-draws-a-place-that-tends.md)
+- [ADR-0035 · A spread's client-only styles live beside its component; book.css keeps the prototype port and the shared rules](decisions/0035-spread-styles-beside-their-components.md)

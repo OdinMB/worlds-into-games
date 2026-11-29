@@ -1,13 +1,19 @@
 // The start of a run, in the book's shell with no tabs: pick five of the crew to walk the road,
-// or have five drawn at random.
+// or have five drawn at random. Left: the ten who might sign on, and under them the ticket that
+// draws five at random. Right: the crew of five as slots, each drawn as a loadout card draws its
+// member (the figure over the name and old trade on the pale tag, which takes the member off again
+// when pressed, and their gifts' pictures, each opening the gift in a reading), an empty slot the
+// niche alone; then Set out with these five.
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
-import type { Catalogue, NewRunRequest } from '../api/types'
+import type { Catalogue, CrewMember, NewRunRequest } from '../api/types'
 import { crewArt } from '../art'
 import { Book, Page } from '../book/Book'
-import { SetOut, Ticket } from '../book/controls'
-import { Cartouche, FigBox } from '../book/paper'
+import { CardGifts, SetOut, Ticket } from '../book/controls'
+import { Cartouche, EmptyNiche, FigBox } from '../book/paper'
+import { usePicker, type Toggle } from '../book/usePicker'
+import { giftReading } from '../crew/giftReading'
 import { canBegin, CREW_SIZE, RANDOMIZE, togglePick, toNewRunRequest } from './crewPick'
 
 interface Props {
@@ -17,10 +23,63 @@ interface Props {
   onBegin: (request: NewRunRequest) => void
 }
 
+const SLOT_ROT = [-1.1, 0.8, -0.6, 0.9, -0.8]
+
+/** A picked member's slot: their figure and tag, pressed to take them off, and their gifts. */
+function FilledSlot({
+  member,
+  onTakeOff,
+  toggle,
+}: {
+  member: CrewMember
+  onTakeOff: () => void
+  toggle: Toggle
+}) {
+  return (
+    <div className="card-who">
+      {/* The card turns; the figure on it does not turn again. */}
+      <button
+        type="button"
+        className="pick who"
+        style={{ '--rot': '0deg' }}
+        data-cue="Take off"
+        aria-label={`Take off: ${member.name}, ${member.old_trade}`}
+        onClick={onTakeOff}
+      >
+        <FigBox src={crewArt[member.id]} alt="" />
+        <span className="chip">
+          <span className="pp">
+            <span className="nm">{member.name}</span>
+            <span className="ln">{member.old_trade}</span>
+          </span>
+          <i className="pin" aria-hidden="true" />
+        </span>
+      </button>
+      <CardGifts
+        member={member.id}
+        name={member.name}
+        traits={member.traits}
+        onOpen={(anchor, trait) => toggle(anchor, giftReading(trait))}
+      />
+    </div>
+  )
+}
+
 export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
   const [picked, setPicked] = useState<string[]>([])
+  const { toggle, picker } = usePicker()
   const members = new Map(catalogue.crew.map((member) => [member.id, member]))
   const slots = Array.from({ length: CREW_SIZE }, (_, i) => picked[i] ?? null)
+  /** The left page's figure buttons by member, where focus goes when a slot is emptied. */
+  const signons = useRef(new Map<string, HTMLButtonElement>())
+  /** Picks a member, or takes them off again if they are picked. */
+  const choose = (id: string) => setPicked((current) => togglePick(current, id))
+  /** Takes a member off from their slot, whose button goes with them: focus moves to their figure
+   * among the ten, rather than falling to the page. */
+  const takeOff = (id: string) => {
+    choose(id)
+    signons.current.get(id)?.focus()
+  }
 
   return (
     <Book>
@@ -41,7 +100,11 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
                   className="signon"
                   aria-pressed={chosen}
                   aria-label={`${member.name}, ${member.old_trade}`}
-                  onClick={() => setPicked((current) => togglePick(current, member.id))}
+                  ref={(button) => {
+                    if (button) signons.current.set(member.id, button)
+                    else signons.current.delete(member.id)
+                  }}
+                  onClick={() => choose(member.id)}
                 >
                   <FigBox src={crewArt[member.id]} alt="" />
                   <span className="tag">
@@ -54,27 +117,31 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
               )
             })}
           </div>
+          <div className="draw-row">
+            <Ticket disabled={busy} onClick={() => onBegin(RANDOMIZE)}>
+              Draw five at random
+            </Ticket>
+          </div>
         </Page>
         <Page side="r" view="pick" problems={problems}>
           <div className="lab sec">
             The crew of five <span className="soft">· {picked.length} of {CREW_SIZE} picked</span>
           </div>
-          <ul className="picked">
+          <ul className="pick-slots">
             {slots.map((id, i) => {
               const member = id === null ? undefined : members.get(id)
               return (
-                <li key={id ?? `empty-${i}`}>
+                <li
+                  key={id ?? `empty-${i}`}
+                  className={`card ${member ? '' : 'empty'}`}
+                  style={{ '--rot': `${SLOT_ROT[i]}deg` }}
+                >
                   {member ? (
-                    <>
-                      <span className="nm">{member.name}</span>
-                      <span className="read-s">
-                        {member.traits.map((trait) => trait.name).join(' · ')}
-                      </span>
-                    </>
+                    <FilledSlot member={member} onTakeOff={() => takeOff(member.id)} toggle={toggle} />
                   ) : (
                     <>
-                      <span className="nm">·</span>
-                      <span className="read-s empty-t">no one yet</span>
+                      <EmptyNiche />
+                      <span className="vh">no one yet</span>
                     </>
                   )}
                 </li>
@@ -82,9 +149,6 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
             })}
           </ul>
           <div className="begin">
-            <Ticket disabled={busy} onClick={() => onBegin(RANDOMIZE)}>
-              Draw five at random
-            </Ticket>
             <SetOut
               disabled={busy || !canBegin(picked)}
               onClick={() => onBegin(toNewRunRequest(picked))}
@@ -92,6 +156,7 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
               Set out with these five
             </SetOut>
           </div>
+          {picker}
         </Page>
       </div>
     </Book>

@@ -1,18 +1,10 @@
-// A Rites & Customs page's order: the pieces the crew know first, then those not yet learned at a
-// resting place, each group in the catalogue's order, so the page reads what the crew can choose
-// before what they might still learn.
+// A Rites & Customs page's selection: only the pieces the run knows, in the catalogue's order.
+// What a resting place can still teach is pictured on the Rest spread, not here.
 
 import type { Piece } from '../api/types'
 
-/** A piece on its shelf, and whether the crew know it. */
-export interface Shelved {
-  piece: Piece
-  learned: boolean
-}
-
-/** The catalogue's `pieces`, those whose ids are in `known` first. */
-export function shelved(pieces: Piece[], known: string[]): Shelved[] {
+/** The catalogue's `pieces` whose ids are in `known`, in the catalogue's order. */
+export function knownPieces(pieces: Piece[], known: string[]): Piece[] {
   const have = new Set(known)
-  const all = pieces.map((piece) => ({ piece, learned: have.has(piece.id) }))
-  return [...all.filter((one) => one.learned), ...all.filter((one) => !one.learned)]
+  return pieces.filter((piece) => have.has(piece.id))
 }

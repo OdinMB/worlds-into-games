@@ -32,18 +32,7 @@ decisions:
       empties. The cost word becomes "an item". Narrows ADR-0030's cost rule, as ADR-0032 narrowed
       its draw. The owner changed this stub on 2026-11-29 (the planner's draft was "spare first,
       else the first walking carrier in crew order"), so it is promoted as his decision.
-  - id: ADR-0035
-    title: The client's own spread styles live in stylesheets beside their components; book.css keeps the prototype port and the shared rules
-    status: proposed
-    context: >-
-      book.css is 1053 lines; the last follow-up called its split due and named the Crew spread,
-      then Items and Rites & Customs, as the first blocks to move, and this batch rewrites exactly
-      those blocks and the Resting place's.
-    decision: >-
-      The client-only Crew spread, reference entries (Items and Rites & Customs) and Resting place
-      blocks move to crew/crew.css, book/articles.css and rest/rest.css, each imported by its
-      component; book.css keeps ADR-0024's prototype port, the tokens and the shared rules. Narrows
-      ADR-0024's "one global stylesheet" to the prototype's own sections.
+  - ref: .context/decisions/0035-spread-styles-beside-their-components.md
 type: feature
 complexity: complex
 ---

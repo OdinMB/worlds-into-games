@@ -1,5 +1,7 @@
 // The book's paper pieces, which draw and do nothing: placards, the title cartouche, the stage's
-// set pieces, cut-outs, a crew figure on its pool of light, the consequence card, the lanterns of
+// set pieces, cut-outs, a crew figure on its pool of light, the empty niche of a slot nobody
+// fills, the consequence card and the quiet
+// slip of a step that ended with none, the lanterns of
 // a resting place's actions left, a member's standing icon (a wound) and the exchange arrows, a
 // piece's picture (or the glyph for one with no picture yet), a gift's picture, a member's
 // portrait in a picker, and the slip a refusal is written on. Markup and class names as the style
@@ -102,6 +104,20 @@ export function FigBox({
   )
 }
 
+/** A slot nobody fills: a recessed cut-paper niche, with no words; `className` is its box (a
+ * card's figure box, or a spare's place in an item's mark). */
+export function EmptyNiche({ className = 'fig-box' }: { className?: string }) {
+  return (
+    <span className={className}>
+      <span className="hole">
+        <i />
+        <i />
+        <i />
+      </span>
+    </span>
+  )
+}
+
 /** A tied cloth bundle in cut paper: the picture of an item that has none yet. */
 export function Glyph({ className = '' }: { className?: string }) {
   return (
@@ -190,6 +206,17 @@ export function ConsequenceCard({
           {consequence.name}
           {target && ` (${target})`}
         </p>
+      </div>
+    </div>
+  )
+}
+
+/** A step that ended with no consequence, said on plain sand paper with no sprig or seal. */
+export function QuietCard() {
+  return (
+    <div className="conseq quiet">
+      <div className="pp">
+        <p className="read">Nothing was gained or lost.</p>
       </div>
     </div>
   )

@@ -2,16 +2,20 @@
 // where they camp (the resting place they stand at, by name, or a camp on the road), its picture
 // under the moon (the resting place's, the wild camp's on the road), and the walking crew lined
 // up under it in camp-line order, each in their standing (beside the figure the icon of a wound)
-// with their status and a link to their details; the one shown is marked current. Right: that
-// member's name, old trade, status and the same icon; their marks
-// (crew/marks.ts), on a wide book each gift with its picture and cost on a paper slip of its own,
-// the wound and a lone scar written out and two or more scars on their one chip, and on a
-// narrower one chips with their names (a gift's with its picture) that open the same in a reading
-// (ADR-0026); what they carry, on a wide book one slip with the item's picture, the Exchange icon
-// beside it (a spare, another walker's item, or putting it down), its name and description, and
-// on a narrower one the Exchange chip and the start of the description on a chip that reads the
-// rest; and what they remember. Choosing a member on the left redraws the right page in place,
-// with no turn (ADR-0027). Who stayed behind is told on History and at the run's end, not here.
+// with their status and a link to their details; the one shown is marked current, lifted on a
+// pool of light. Right: that member's name, old trade, status and the same icon; their marks
+// (crew/marks.ts), on a wide book under *Gifts* each gift with its picture and cost on a paper
+// slip of its own, and under *Wounds and scars* the wound on a torn umber slip, a lone scar on a
+// sand one and two or more scars on their one chip, and on a narrower one chips with their names
+// (a gift's with its picture) that open the same in a reading (ADR-0026); what they carry, on a
+// wide book one slip with the item's picture, the Exchange icon pinned over it (a spare, another
+// walker's item, or putting it down), its name and description, and on a narrower one the
+// Exchange chip and the start of the description on a chip that reads the rest; and what they
+// remember. On a wide book each part opens with its label on a short dashed rule. Choosing a
+// member on the left redraws the right page in place, with no turn (ADR-0027). Who stayed behind
+// is told on History and at the run's end, not here. Its own styles: crew/crew.css.
+
+import './crew.css'
 
 import type { Member } from '../api/types'
 import { crewArt, placePicture, uiArt } from '../art'
@@ -129,29 +133,47 @@ function MarkChip({ mark, rot, toggle }: { mark: Mark; rot: number; toggle: Togg
   )
 }
 
-/** The member's marks both ways: whole, each gift on its own slip, the wound and a lone scar
- * written out, and two or more scars still their one chip, so the page holds however many the
- * road gives; and as chips that read them. */
+/** A wound or scar written out whole: the wound on a torn umber slip, a lone scar on a plain sand
+ * one, and two or more scars still their one chip. */
+function Hurt({ mark, rot, toggle }: { mark: Mark; rot: number; toggle: Toggle }) {
+  if (mark.kind === 'Scars') return <MarkChip mark={mark} rot={rot} toggle={toggle} />
+  return (
+    <Placard className={`hurt-slip ${mark.kind === 'Wound' ? 'wound-slip' : 'scar-slip'}`} rot={rot}>
+      <MarkReading mark={mark} />
+    </Placard>
+  )
+}
+
+/** The member's marks both ways: whole, under *Gifts* each gift on its own slip, and under
+ * *Wounds and scars*, where there are any, the wound and a lone scar on slips and two or more
+ * scars still their one chip, so the page holds however many the road gives; and as chips that
+ * read them. */
 function Marks({ marked, toggle }: { marked: Mark[]; toggle: Toggle }) {
   const rot = (i: number) => TRAIT_ROT[i % TRAIT_ROT.length]
+  const gifts = marked.filter((mark) => mark.kind === 'Gift')
+  const hurts = marked.filter((mark) => mark.kind !== 'Gift')
   return (
     <>
-      <div className="marks-whole whole-only">
-        {marked.map((mark, i) => {
-          switch (mark.kind) {
-            case 'Gift':
-              return (
-                <Placard key={mark.id} className="gift-slip" rot={rot(i)}>
-                  <MarkReading mark={mark} />
-                </Placard>
-              )
-            case 'Scars':
-              return <MarkChip key={mark.id} mark={mark} rot={rot(i)} toggle={toggle} />
-            default:
-              return <MarkReading key={mark.id} mark={mark} />
-          }
-        })}
+      <div className="cr-part whole-only">
+        <div className="lab cr-sec">Gifts</div>
+        <div className="marks-whole">
+          {gifts.map((mark, i) => (
+            <Placard key={mark.id} className="gift-slip" rot={rot(i)}>
+              <MarkReading mark={mark} />
+            </Placard>
+          ))}
+        </div>
       </div>
+      {hurts.length > 0 && (
+        <div className="cr-part whole-only">
+          <div className="lab cr-sec">Wounds and scars</div>
+          <div className="marks-whole">
+            {hurts.map((mark, i) => (
+              <Hurt key={mark.id} mark={mark} rot={rot(gifts.length + i)} toggle={toggle} />
+            ))}
+          </div>
+        </div>
+      )}
       <div className="traits compact-only">
         {marked.map((mark, i) => (
           <MarkChip key={mark.id} mark={mark} rot={rot(i)} toggle={toggle} />
@@ -195,7 +217,7 @@ function exchangePicker(
 }
 
 /** What the member carries both ways: whole, one slip with the item's picture, the Exchange icon
- * beside it, its name and description (or *nothing*, with the icon alone, since the picker still
+ * pinned over it, its name and description (or *nothing*, with the icon alone, since the picker still
  * offers spares and swaps); and as the Exchange chip with the description's start on a chip that
  * reads the rest. The exchange opens nothing while a threshold is told or where there is nothing
  * to exchange. */
@@ -216,7 +238,7 @@ function Carries({
   const open = reading(data) || choices.length === 0 ? null : exchange
   return (
     <div className="carries">
-      <span className="lab">Carries</span>
+      <span className="lab cr-sec">Carries</span>
       <Placard className="carry-slip whole-only" rot={-0.8}>
         <div className="cs-pics">
           {holding !== null && <ItemPic item={holding} className="cs-pic" />}
@@ -287,7 +309,7 @@ export function CrewRight({ data, actions, id }: PageArgs & { id: string }) {
       <Marks marked={marks(named.member(id)?.traits ?? [], member)} toggle={toggle} />
       <Carries data={data} actions={actions} id={id} holding={member?.item ?? null} toggle={toggle} />
       <div className="remem">
-        <span className="lab">Remembers</span>
+        <span className="lab cr-sec">Remembers</span>
         <p className="read-s">{named.member(id)?.history}</p>
       </div>
       {picker}

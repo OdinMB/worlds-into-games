@@ -1,8 +1,10 @@
 // The Items spread: what the caravan can use, the items a walking member carries or that lie
-// spare, in the catalogue's order, half on each page, each with its picture, who in this run
-// holds it, and its description (book/Article.tsx): whole on a paper slip on a wide book, a chip
-// that reads it on a narrower one. With nothing at all, the left page says so. It changes
-// nothing; items change hands on the Challenge and Crew spreads.
+// spare, in the catalogue's order, half on each page, each with its picture and its description
+// (book/Article.tsx), whole on a paper slip on a wide book, a chip that reads it on a narrower
+// one, and who in this run holds it as a mark of pictures (items/Carriers.tsx): its carriers'
+// busts and an empty niche per spare, pinned over the slip's corner and beside the chip's name.
+// With nothing at all, the left page says so. It changes nothing; items change hands on the
+// Challenge and Crew spreads.
 
 import type { Piece, RunView } from '../api/types'
 import { artOf, itemArt } from '../art'
@@ -11,6 +13,7 @@ import { Page, type Side } from '../book/Book'
 import { names } from '../book/names'
 import { Cartouche } from '../book/paper'
 import type { PageArgs } from '../book/spread'
+import { Carriers } from './Carriers'
 import { holdersOf, holdingLine, type Holders } from './holding'
 
 /** The catalogue's items the caravan holds, each with who holds it: carried by someone walking,
@@ -35,8 +38,8 @@ function ItemsPage({ data, side }: PageArgs & { side: Side }) {
     id: item.id,
     picture: artOf(itemArt, item.id),
     name: item.name,
-    meta: holdingLine(holders, named),
     words: item.description,
+    attached: { mark: <Carriers holders={holders} />, words: holdingLine(holders, named) },
   }))
   return (
     <Page side={side} view="items" problems={side === 'r' ? data.problems : undefined}>

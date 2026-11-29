@@ -218,8 +218,21 @@ async def test_a_start_without_exactly_five_picks_or_randomize_is_refused(api: A
     assert response.json()["problems"]
 
 
+async def _no_current_run(api: Api) -> None:
+    """No run is open: a normal state, so 200 with null, never a 4xx a browser logs."""
+    response = await api.client.get("/api/runs/current")
+    assert response.status_code == 200, response.text
+    assert response.json() is None
+
+
 async def test_no_current_run_before_one_starts(api: Api):
-    assert (await api.client.get("/api/runs/current")).status_code == 404
+    await _no_current_run(api)
+
+
+async def test_no_current_run_when_every_saved_run_fails_to_validate(api: Api, tmp_path: Path):
+    run = await api.start()
+    (tmp_path / "runs" / f"{run['id']}.json").write_text('{"id": "broken"}', encoding="utf-8")
+    await _no_current_run(api)
 
 
 async def test_a_second_run_cannot_start_while_one_is_open(api: Api):
@@ -577,7 +590,7 @@ async def test_ending_an_open_run_leaves_it_and_a_new_run_can_begin(api: Api, lo
     assert api.store.load(run["id"]).ended == RunEnd(reason="left", at=0)
     assert len(_ended_lines(logged, run["id"])) == 1
     assert "(left) after 0 threshold(s)" in _ended_lines(logged, run["id"])[0]
-    assert (await api.client.get("/api/runs/current")).status_code == 404
+    await _no_current_run(api)
     assert (await api.client.post("/api/runs", json={"randomize": True})).status_code == 201
 
 

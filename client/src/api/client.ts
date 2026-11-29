@@ -69,12 +69,9 @@ export function startRun(request: NewRunRequest): Promise<RunView> {
   return call<RunView>('/api/runs', { method: 'POST', body: JSON.stringify(request) })
 }
 
-/** The open run, or null when none is open. */
-export async function currentRun(): Promise<RunView | null> {
-  const response = await fetch('/api/runs/current')
-  if (response.status === 404) return null
-  if (!response.ok) throw new Error(`/api/runs/current: ${response.status}`)
-  return (await response.json()) as RunView
+/** The open run, or null when none is open (the server answers 200 with null then). */
+export function currentRun(): Promise<RunView | null> {
+  return call<RunView | null>('/api/runs/current')
 }
 
 export function getRun(runId: string): Promise<RunView> {
