@@ -59,11 +59,14 @@ class RunStore:
         `RunUnreadable` for a file that no longer validates."""
         if not is_run_id(run_id):
             raise RunNotFound(run_id)
-        return self._read(self._path(run_id))
+        state = self._read(self._path(run_id))
+        self._warn_if_other_content(state)
+        return state
 
     def latest_open(self) -> RunState | None:
         """The run not yet ended that was created last, or None. Unreadable files are skipped,
-        each with a warning."""
+        each with a warning; of the runs read, only the one returned is checked for other
+        content, so a page load logs one such warning, not one per saved run."""
         if not self._directory.is_dir():
             return None
         open_runs: list[RunState] = []
@@ -77,7 +80,10 @@ class RunStore:
                 continue
             if state.ended is None:
                 open_runs.append(state)
-        return max(open_runs, key=lambda state: state.created, default=None)
+        latest = max(open_runs, key=lambda state: state.created, default=None)
+        if latest is not None:
+            self._warn_if_other_content(latest)
+        return latest
 
     def _path(self, run_id: str) -> Path:
         return self._directory / f"{run_id}.json"
@@ -88,9 +94,11 @@ class RunStore:
         except FileNotFoundError:
             raise RunNotFound(path.stem) from None
         try:
-            state = RunState.model_validate_json(text)
+            return RunState.model_validate_json(text)
         except ValidationError as error:
             raise RunUnreadable(f"{path} does not read as a run: {error}") from error
+
+    def _warn_if_other_content(self, state: RunState) -> None:
         if self._content_hash is not None and state.content_hash != self._content_hash:
             logger.warning(
                 "Run {} was rolled on other content (hash {}, now {}); ids it names may be gone",
@@ -98,4 +106,3 @@ class RunStore:
                 state.content_hash,
                 self._content_hash,
             )
-        return state

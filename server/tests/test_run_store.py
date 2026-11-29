@@ -1,5 +1,6 @@
 """Keeping runs on disk: one JSON file per run, replaced whole, read back as it was saved."""
 
+from collections.abc import Iterator
 from datetime import timedelta
 from pathlib import Path
 
@@ -86,15 +87,39 @@ def test_the_latest_open_run_skips_ended_runs_and_picks_the_latest_created(tmp_p
     assert latest is not None and latest.id == newer.id
 
 
-def test_a_run_rolled_on_other_content_loads_with_a_warning(tmp_path: Path):
-    state = rolled()
-    store = RunStore(tmp_path, content_hash="another-hash")
-    store.save(state)
+@pytest.fixture
+def warned() -> Iterator[list[str]]:
+    """The warnings logged while a test runs, as written."""
     warnings: list[str] = []
     sink = logger.add(lambda message: warnings.append(str(message)), level="WARNING")
     try:
-        loaded: RunState = store.load(state.id)
+        yield warnings
     finally:
         logger.remove(sink)
+
+
+def _other_content(warnings: list[str]) -> list[str]:
+    return [warning for warning in warnings if "other content" in warning]
+
+
+def test_a_run_rolled_on_other_content_loads_with_a_warning(tmp_path: Path, warned: list[str]):
+    state = rolled()
+    store = RunStore(tmp_path, content_hash="another-hash")
+    store.save(state)
+    loaded: RunState = store.load(state.id)
     assert loaded == state
-    assert any(state.id in warning and "content" in warning for warning in warnings)
+    assert any(state.id in warning for warning in _other_content(warned))
+
+
+def test_the_latest_open_run_warns_of_other_content_for_itself_alone(
+    tmp_path: Path, warned: list[str]
+):
+    store = RunStore(tmp_path, content_hash="another-hash")
+    first, ended, later_ended = rolled(1), rolled(2), rolled(3)
+    for state in (ended, later_ended):
+        store.save(state.model_copy(update={"ended": RunEnd(reason="arrived", at=7)}))
+    store.save(first)
+    latest = store.latest_open()
+    assert latest is not None and latest.id == first.id
+    (warning,) = _other_content(warned)
+    assert first.id in warning
