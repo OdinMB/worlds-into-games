@@ -78,6 +78,20 @@ describe('packed', () => {
       2: [],
     })
   })
+
+  it('places only the first beat of a step on borrowed room, the rest once its own room is measured', () => {
+    // a key press during a turn: step 2's beats are measured by the probe, its columns not yet
+    const playback = played([step(1), beat(1), step(2), beat(2), beat(2), beat(2)])
+    const borrowed = measured(firstLeaf, 'live', 1, left(1, 300.6, { 1: [100], 2: [140, 140, 140] }))
+    expect(packed(borrowed, 'live', playback)[2]).toEqual([{ leaf: 1, side: 'l' }])
+    // its own room measured (a title that wraps to two lines leaves less), every beat placed there
+    const own = measured(measured(borrowed, 'live', 2, left(1, 260)), 'live', 2, right(200))
+    expect(packed(own, 'live', playback)[2]).toEqual([
+      { leaf: 1, side: 'l' },
+      { leaf: 1, side: 'r' },
+      { leaf: 2, side: 'l' },
+    ])
+  })
 })
 
 describe('forgotten', () => {

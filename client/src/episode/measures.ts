@@ -6,7 +6,8 @@
 // whichever leaf is on show cannot change the room of the other once that one was measured: a
 // page that differs from the probe's copy (step 1's *begins again* line after a retold telling)
 // never moves a beat already shown. A step whose columns are not measured yet borrows the last
-// room measured, so the incoming page of a turn packs its beats before it is live.
+// room measured, so the incoming page of a turn packs its first beat before it is live; its later
+// beats count as unplaced until its own room is measured, so none moves leaf as the page lands.
 
 import { pack, type Room, type Slot } from './pack'
 import type { Playback } from './playback'
@@ -120,12 +121,17 @@ export function roomOf(store: Measures, episode: string, step: number): Room | n
   return ownRoom(store.episodes[episode] ?? NOTHING_MEASURED, step) ?? store.last
 }
 
-/** Each step's measured beats packed onto its leaves (episode/pack.ts), by turn. */
+/** Each step's measured beats packed onto its leaves (episode/pack.ts), by turn. On borrowed room
+ * only a step's first beat counts as placed, so the incoming page of a turn opens with it; the rest
+ * wait for the step's own room, since a title that wraps differently would move a beat placed on
+ * the borrowed one to another leaf as the page lands. */
 export function packed(store: Measures, episode: string, playback: Playback): Record<number, Slot[]> {
-  const heights = (store.episodes[episode] ?? NOTHING_MEASURED).heights
+  const measured = store.episodes[episode] ?? NOTHING_MEASURED
   const slots: Record<number, Slot[]> = {}
   for (const step of playback.steps) {
-    slots[step.turn] = pack(heights[step.turn] ?? [], roomOf(store, episode, step.turn))
+    const own = ownRoom(measured, step.turn)
+    const placed = pack(measured.heights[step.turn] ?? [], own ?? store.last)
+    slots[step.turn] = own === null ? placed.slice(0, 1) : placed
   }
   return slots
 }

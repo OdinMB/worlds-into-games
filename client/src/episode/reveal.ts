@@ -147,6 +147,8 @@ export function nextMove(state: Reader, at: Telling, n: number): Move {
   const lastShownLeaf = shown.beats > 0 ? slots[shown.beats - 1].leaf : 1
   if (shown.leaf < lastShownLeaf) return { kind: 'leaf', leaf: shown.leaf + 1, reveals: false }
   if (gated(state, at.playback) && !shown.ending) return unread(step, slots, shown)
+  // Read whole, an ended step still turns only once its ending may show: its last beat placed.
+  if (readsWhole(state) && at.playback.status !== 'untold' && step.ended && !shown.ending) return { kind: 'wait' }
   const to = readOn(at.playback, n)
   return to === null ? { kind: 'wait' } : { kind: 'turn', to }
 }

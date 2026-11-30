@@ -312,6 +312,16 @@ describe('allAtOnce', () => {
     expect(cueOf(second, ended, 1)).toBe('read-on')
   })
 
+  it('waits on a tap until the step’s ending may show, never turning past an unplaced last beat', () => {
+    const ended = played([step(1), beat(1, 'a'), beat(1, 'b'), stepEnd(1, lost)])
+    const lastUnplaced = at(ended, { 1: onLeaves(1) })
+    expect(nextMove(wholeReader, lastUnplaced, 1)).toEqual({ kind: 'wait' })
+    expect(cueOf(wholeReader, lastUnplaced, 1)).toBe('loading')
+    expect(reader(wholeReader, advance(lastUnplaced, 1))).toBe(wholeReader)
+    const placed = at(ended, { 1: onLeaves(1, 1) })
+    expect(nextMove(wholeReader, placed, 1)).toEqual({ kind: 'turn', to: { kind: 'step', n: 2 } })
+  })
+
   it('keeps the leaf open when the reader is made whole on a later leaf', () => {
     const onSecond = reading(3, { leaves: { 1: 2 } })
     const whole = allAtOnce(onSecond)
