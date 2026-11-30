@@ -283,9 +283,15 @@ body{
 .so-cap > span{ display:block; clip-path:var(--dk-ribbon); background-color:var(--terra); background-image:var(--fibre), var(--grain);
   color:var(--sky); white-space:nowrap; letter-spacing:.1em; padding:.2em 1.4em .22em;
   font:400 var(--socapf)/1 'IM Fell English SC', Georgia, serif; }
-/* client: Set out waits, faded, until every member in a slot has a stance */
-.setout[aria-disabled="true"]{ cursor:not-allowed; opacity:.62; }
+.so-face{ display:flex; flex-direction:column; align-items:center; }
+/* client: Set out waits, its picture and caption faded together, until the loadout is ready; why
+   it waits shows in a tip (book/controls.tsx) above it at its right, clear of the page's foot, on
+   hover, keyboard focus or a press, unfaded */
+.setout[aria-disabled="true"]{ cursor:not-allowed; }
+.setout[aria-disabled="true"] > .so-face{ opacity:.62; }
 .setout[aria-disabled="true"]:hover{ translate:none; }
+.setout > .tip{ top:auto; bottom:calc(100% + .35em); left:auto; right:0; --tx:0; }
+.setout:is(:hover, :focus-visible, .told) > .tip{ opacity:1; translate:var(--tx) 0; }
 
 /* ordinary buttons stay plain: one ochre ticket */
 .plain{ appearance:none; border:0; background:none; margin:0; padding:0; font:inherit; cursor:pointer; position:relative; display:inline-block;

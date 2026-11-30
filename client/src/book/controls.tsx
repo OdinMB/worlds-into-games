@@ -5,9 +5,10 @@
 // action of a resting place, Set out, and the plain ticket for ordinary moves. A control that
 // waits on the server is aria-disabled and opens nothing. A pick may carry a tip, its details
 // shown on hover and keyboard focus (a gift's words and cost, an item's description), whose words
-// its press reaches too (ADR-0039).
+// its press reaches too (ADR-0039); a waiting Set out shows why it waits in the same tip, on a
+// press as well.
 
-import { useId, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useId, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 
 import type { Trait } from '../api/types'
 import { uiArt } from '../art'
@@ -304,30 +305,57 @@ export function RestActionButton({ title, cost, taken, disabled, asks, busy, onC
   )
 }
 
+/** How long a press on a waiting Set out shows why it waits. */
+const TOLD_MS = 4000
+
 /** The grandest action: the picture of the caravan setting off, the picture the button, over a
- * small terracotta caption that names it. */
+ * small terracotta caption that names it. While it waits it is faded, and where it is given why,
+ * says so in a tip on hover, keyboard focus or a press (gone on blur or after a few seconds), which
+ * a screen reader hears as its description. */
 export function SetOut({
   children,
   disabled,
+  why,
   onClick,
 }: {
   children: ReactNode
   disabled: boolean
+  /** Why it waits, while it does: *Choose who steps forward*, *Pick three more*. */
+  why?: string | null
   onClick: () => void
 }) {
+  const tipId = useId()
+  const [told, setTold] = useState(false)
+  const reason = disabled ? (why ?? null) : null
+  useEffect(() => {
+    if (!told) return
+    const timer = setTimeout(() => setTold(false), TOLD_MS)
+    return () => clearTimeout(timer)
+  }, [told])
   return (
     <button
       type="button"
-      className="setout"
+      className={`setout ${told && reason !== null ? 'told' : ''}`}
       aria-disabled={disabled || undefined}
+      aria-describedby={reason === null ? undefined : tipId}
+      onBlur={() => setTold(false)}
       onClick={() => {
         if (!disabled) onClick()
+        else if (reason !== null) setTold(true)
       }}
     >
-      <img className="so-pic" src={uiArt.setOut} alt="" draggable={false} />
-      <span className="so-cap">
-        <span>{children}</span>
+      {/* the picture and its caption fade together while it waits; the tip does not */}
+      <span className="so-face">
+        <img className="so-pic" src={uiArt.setOut} alt="" draggable={false} />
+        <span className="so-cap">
+          <span>{children}</span>
+        </span>
       </span>
+      {reason !== null && (
+        <span className="tip" id={tipId} aria-hidden="true">
+          {reason}
+        </span>
+      )}
     </button>
   )
 }

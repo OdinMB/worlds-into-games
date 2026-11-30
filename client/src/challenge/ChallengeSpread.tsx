@@ -9,7 +9,8 @@
 // has none; the Exchange picker says what the held item is), then the one rite and the one
 // custom, of those the crew know, as two slots side by side (challenge/PrepCard.tsx; their pickers
 // say what the chosen piece does), and Set out, the picture of the caravan setting off, which ends
-// a stay at a resting place. Its own styles: challenge/challenge.css.
+// a stay at a resting place and, while it waits, says why (who to choose, whose stance is missing,
+// who stayed behind, or that the threshold is being told). Its own styles: challenge/challenge.css.
 
 import './challenge.css'
 
@@ -17,7 +18,7 @@ import type { Member, Piece } from '../api/types'
 import { artOf, challengeArt, customArt, riteArt } from '../art'
 import { Page } from '../book/Book'
 import { SetOut } from '../book/controls'
-import { forwardStatus, names, type Names } from '../book/names'
+import { forwardStatus, listed, names, type Names } from '../book/names'
 import { Cartouche, CrewPic, Cut, Flags, ItemPic, Pic, Placard, Stage } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
 import { reading, type PageArgs } from '../book/spread'
@@ -27,11 +28,11 @@ import { EmptyCard, FilledCard, WHO_ELSE } from './LoadoutCard'
 import { PrepCard } from './PrepCard'
 import { WhatTheCrewKnow } from './WhatTheCrewKnow'
 import {
-  canSetOut,
   customChoices,
   itemChoices,
   riteChoices,
   setCustom,
+  setOutBlock,
   setRite,
   setSlot,
   setStance,
@@ -40,6 +41,7 @@ import {
   toSetOutRequest,
   type ForwardSlot,
   type ItemChoice,
+  type SetOutBlock,
 } from './loadout'
 
 export function ChallengeLeft({ data }: PageArgs) {
@@ -98,6 +100,22 @@ function itemOption(named: Names, member: string, holding: string | null, choice
   }
 }
 
+/** Why Set out waits while a threshold is told. */
+const STILL = 'Wait until this threshold is told'
+
+/** Why Set out waits, in the book's words: who to choose, whose stance is missing, who stayed
+ * behind. */
+function blockWords(block: SetOutBlock, named: Names): string {
+  switch (block.kind) {
+    case 'no-one':
+      return 'Choose who steps forward'
+    case 'no-stance':
+      return `Choose a stance for ${listed(block.members.map(named.crew))}`
+    case 'stayed-behind':
+      return `${listed(block.members.map(named.crew))} stayed behind`
+  }
+}
+
 /** A rite's or a custom's picker: the title, the chosen piece's words under it (which the slot's
  * tip shows on hover, for a tap; ADR-0039), the pieces with their cut-outs, then none. */
 function prepPicker({
@@ -139,6 +157,7 @@ export function ChallengeRight({ data, actions }: PageArgs) {
   const change = actions.changeLoadout
   const member = (id: string): Member | undefined => run.crew.find((m) => m.member === id)
   const anyone = form.forward.some((slot) => slot !== null)
+  const block = setOutBlock(form, run.crew)
 
   function chooseWho(index: number, anchor: HTMLElement) {
     const choices = slotChoices(run, form, index)
@@ -262,7 +281,8 @@ export function ChallengeRight({ data, actions }: PageArgs) {
       problems={data.problems}
       foot={
         <SetOut
-          disabled={busy || still || !canSetOut(form, run.crew)}
+          disabled={busy || still || block !== null}
+          why={busy ? null : still ? STILL : block && blockWords(block, named)}
           onClick={() => void actions.setOut(toSetOutRequest(form))}
         >
           Set out

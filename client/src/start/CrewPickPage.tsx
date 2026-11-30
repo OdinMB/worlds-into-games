@@ -8,7 +8,7 @@
 // when pressed, and their gifts' pictures, each opening the gift in a reading, or on a compact
 // book one mark that reads them all, crew/CardGifts.tsx), and under the tag
 // the one item each brings, the run's only items at its start (ADR-0037); an empty slot the niche
-// alone; then Set out with these five.
+// alone; then Set out with these five, which says how many are left to pick while it waits.
 
 import { useRef, useState } from 'react'
 
@@ -16,7 +16,7 @@ import type { Catalogue, CrewMember, NewRunRequest } from '../api/types'
 import { crewArt } from '../art'
 import { Book, Page } from '../book/Book'
 import { SetOut, Ticket } from '../book/controls'
-import { listed, names } from '../book/names'
+import { cardinal, listed, names } from '../book/names'
 import { Cartouche, EmptyNiche, FigBox, ItemPic } from '../book/paper'
 import { usePicker, type Toggle } from '../book/usePicker'
 import { CardGifts } from '../crew/CardGifts'
@@ -30,6 +30,12 @@ interface Props {
 }
 
 const SLOT_ROT = [-1.1, 0.8, -0.6, 0.9, -0.8]
+
+/** Why Set out with these five waits: how many are left to pick (*Pick three more*). */
+function toPick(picked: string[]): string {
+  const left = CREW_SIZE - picked.length
+  return picked.length === 0 ? `Pick ${cardinal(left).toLowerCase()}` : `Pick ${cardinal(left).toLowerCase()} more`
+}
 
 /** A picked member's slot: their figure and tag, pressed to take them off, their gifts, and under
  * the tag the item they bring. */
@@ -180,6 +186,7 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
           <div className="begin">
             <SetOut
               disabled={busy || !canBegin(picked)}
+              why={busy ? null : toPick(picked)}
               onClick={() => onBegin(toNewRunRequest(picked))}
             >
               Set out with these five

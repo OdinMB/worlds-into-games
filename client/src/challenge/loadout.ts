@@ -167,12 +167,25 @@ export function reconcile(form: LoadoutForm, crew: Member[]): LoadoutForm {
   return changed ? { ...form, forward } : form
 }
 
-export function canSetOut(form: LoadoutForm, crew: Member[]): boolean {
+/** What holds Set out back, the first that holds: no one forward, then the members in slots
+ * without a stance, then those who stayed behind since they were placed, in slot order. */
+export type SetOutBlock =
+  | { kind: 'no-one' }
+  | { kind: 'no-stance'; members: string[] }
+  | { kind: 'stayed-behind'; members: string[] }
+
+/** Why the form cannot set out, or null where it can. */
+export function setOutBlock(form: LoadoutForm, crew: Member[]): SetOutBlock | null {
   const slots = filled(form)
-  return slots.length > 0 && slots.every((slot) => slot.stance !== null && walks(crew, slot.member))
+  if (slots.length === 0) return { kind: 'no-one' }
+  const unset = slots.filter((slot) => slot.stance === null).map((slot) => slot.member)
+  if (unset.length > 0) return { kind: 'no-stance', members: unset }
+  const behind = slots.filter((slot) => !walks(crew, slot.member)).map((slot) => slot.member)
+  if (behind.length > 0) return { kind: 'stayed-behind', members: behind }
+  return null
 }
 
-/** The request for a form `canSetOut` accepts: the filled slots in slot order. */
+/** The request for a form nothing holds back (`setOutBlock`): the filled slots in slot order. */
 export function toSetOutRequest(form: LoadoutForm): SetOutRequest {
   return {
     forward: filled(form).map((slot) => ({
