@@ -12,7 +12,7 @@ refusal, which also catches any id the content no longer has.
 """
 
 from collections import Counter
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator
 
 from narrative_rogue.arbiter import (
     Beliefs,
@@ -24,6 +24,7 @@ from narrative_rogue.arbiter import (
     hook_subjects,
 )
 from narrative_rogue.content.library import Content
+from narrative_rogue.run.refused import RunRefused
 from narrative_rogue.run.roll import rng_for
 from narrative_rogue.run.state import RunState, SetOut, ThresholdRoll
 
@@ -33,12 +34,8 @@ __all__ = ["MAX_CUSTOMS", "LoadoutRefused", "encounter_setup"]
 MAX_CUSTOMS = 1
 
 
-class LoadoutRefused(Exception):
+class LoadoutRefused(RunRefused):
     """A Set out the run or the arbiter cannot take, with every problem found."""
-
-    def __init__(self, problems: Sequence[str]) -> None:
-        self.problems = tuple(problems)
-        super().__init__("; ".join(self.problems))
 
 
 def encounter_setup(state: RunState, content: Content, set_out: SetOut) -> EncounterSetup:

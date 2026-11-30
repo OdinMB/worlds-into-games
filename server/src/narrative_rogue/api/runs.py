@@ -36,13 +36,14 @@ from narrative_rogue.api.views import (
 from narrative_rogue.content.library import Content
 from narrative_rogue.content.models import Id
 from narrative_rogue.run.aftermath import leave
-from narrative_rogue.run.exchange import ExchangeRefused, exchange
-from narrative_rogue.run.rest import RestRefused, TakeAction, take_action
-from narrative_rogue.run.roll import CrewRefused, new_run
+from narrative_rogue.run.exchange import exchange
+from narrative_rogue.run.refused import RunRefused
+from narrative_rogue.run.rest import TakeAction, take_action
+from narrative_rogue.run.roll import new_run
 from narrative_rogue.run.stale import missing_ids
 from narrative_rogue.run.state import CREW_SIZE, RunState, SetOut
 from narrative_rogue.run.store import RunNotFound, RunStore, RunUnreadable, is_run_id
-from narrative_rogue.run.threshold import LoadoutRefused, encounter_setup
+from narrative_rogue.run.threshold import encounter_setup
 
 __all__ = ["get_content", "get_seed", "get_spend_cap", "get_store", "get_tellings", "router"]
 
@@ -173,7 +174,7 @@ async def start_run(
         raise HTTPException(status.HTTP_409_CONFLICT, "a run is open; end it first")
     try:
         state = new_run(content, seed=seed, crew=body.crew)
-    except CrewRefused as refusal:
+    except RunRefused as refusal:
         return _refused(refusal.problems)
     store.save(state)
     logger.info("Run {} started with seed {}", state.id, state.seed)
@@ -253,7 +254,7 @@ def _act(
     state = _load_open(store, content, tellings, run_id)
     try:
         after = action(state)
-    except (RestRefused, ExchangeRefused) as refusal:
+    except RunRefused as refusal:
         return _refused(refusal.problems)
     store.save(after)
     return run_view(after, content, telling=False)
@@ -274,7 +275,7 @@ async def set_out(
     try:
         setup = encounter_setup(state, content, body)
         tellings.start(state, setup, body)
-    except LoadoutRefused as refusal:
+    except RunRefused as refusal:
         return _refused(refusal.problems)
     except TellingRunning:
         raise HTTPException(status.HTTP_409_CONFLICT, "the threshold is being told") from None

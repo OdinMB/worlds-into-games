@@ -13,8 +13,9 @@ is paid (ADR-0038). Exchange finds its own source and swaps rather than takes, s
 share it.
 """
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator
 
+from narrative_rogue.run.refused import RunRefused
 from narrative_rogue.run.state import RunState
 
 __all__ = [
@@ -26,12 +27,8 @@ __all__ = [
 ]
 
 
-class ExchangeRefused(Exception):
+class ExchangeRefused(RunRefused):
     """An exchange the run cannot take, with every problem found."""
-
-    def __init__(self, problems: Sequence[str]) -> None:
-        self.problems = tuple(problems)
-        super().__init__("; ".join(self.problems))
 
 
 def walking_problems(state: RunState, member_id: str, doing: str) -> Iterator[str]:

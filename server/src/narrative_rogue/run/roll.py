@@ -27,6 +27,7 @@ from uuid import uuid4
 from narrative_rogue.arbiter import RolledParts
 from narrative_rogue.content.library import Content
 from narrative_rogue.content.models import Challenge, Condition, RestingPlace, TendEffect
+from narrative_rogue.run.refused import RunRefused
 from narrative_rogue.run.state import CREW_SIZE, CrewState, RunState, ThresholdRoll
 
 __all__ = [
@@ -58,12 +59,8 @@ START_RITES = 2
 START_CUSTOMS = 2
 
 
-class CrewRefused(Exception):
+class CrewRefused(RunRefused):
     """A starting pick that is not `CREW_SIZE` distinct crew members, with every problem."""
-
-    def __init__(self, problems: Sequence[str]) -> None:
-        self.problems = tuple(problems)
-        super().__init__("; ".join(self.problems))
 
 
 def rng_for(seed: int, *where: str | int) -> random.Random:

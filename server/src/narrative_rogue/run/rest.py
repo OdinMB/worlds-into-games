@@ -20,7 +20,7 @@ throughout (`run.exchange`).
 - Learn: the player names one of the rites or customs it teaches that the run does not know yet.
 """
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator
 
 from pydantic import BaseModel, ConfigDict
 
@@ -34,7 +34,8 @@ from narrative_rogue.content.models import (
     TradeEffect,
 )
 from narrative_rogue.run.exchange import given_up, giving_up_problems, walking_problems
-from narrative_rogue.run.recon import reveal
+from narrative_rogue.run.recon import Revealed, reveal
+from narrative_rogue.run.refused import RunRefused
 from narrative_rogue.run.state import (
     LearnTaken,
     ReconTaken,
@@ -67,12 +68,8 @@ class TakeAction(BaseModel):
     learned: Id | None = None
 
 
-class RestRefused(Exception):
+class RestRefused(RunRefused):
     """An action the run cannot take at its resting place, with every problem found."""
-
-    def __init__(self, problems: Sequence[str]) -> None:
-        self.problems = tuple(problems)
-        super().__init__("; ".join(self.problems))
 
 
 def take_action(state: RunState, content: Content, request: TakeAction) -> RunState:
@@ -80,12 +77,13 @@ def take_action(state: RunState, content: Content, request: TakeAction) -> RunSt
     rest = _open_rest(state)
     action = _offered(content, rest, request.action)
     problems = list(_visit_problems(rest, request.action, action))
+    revealed = _drawn(state, content, action)
     if action is not None:
         problems.extend(_payment_problems(state, action, request))
-        problems.extend(_effect_problems(state, content, action, request))
+        problems.extend(_effect_problems(state, content, action, request, revealed))
     if problems or action is None:
         raise RestRefused(problems)
-    after, taken = _applied(_paid(state, request), content, action, request)
+    after, taken = _applied(_paid(state, request), content, action, request, revealed)
     visit = rest.model_copy(update={"taken": (*rest.taken, taken)})
     return after.model_copy(update={"rest": visit})
 
@@ -131,14 +129,26 @@ def _payment_problems(state: RunState, action: RestAction, request: TakeAction) 
         yield from giving_up_problems(state, request.paid, request.payer)
 
 
+def _drawn(state: RunState, content: Content, action: RestAction | None) -> Revealed | None:
+    """What a recon action would turn up, drawn once for the check and the taking alike (the
+    price paid between them moves nothing the draw reads); None for any other action."""
+    if action is None or not isinstance(action.effect, ReconEffect):
+        return None
+    return reveal(state, content, action.id, action.effect)
+
+
 def _effect_problems(
-    state: RunState, content: Content, action: RestAction, request: TakeAction
+    state: RunState,
+    content: Content,
+    action: RestAction,
+    request: TakeAction,
+    revealed: Revealed | None,
 ) -> Iterator[str]:
     match action.effect:
         case TradeEffect():
             return
-        case ReconEffect() as effect:
-            if reveal(state, content, action.id, effect).nothing:
+        case ReconEffect():
+            if revealed is None or revealed.nothing:
                 # The one refusal a player meets in play (the client cannot see what is still
                 # hidden ahead), so it names the action as the book does.
                 yield f"{action.name}: nothing is left to find out on the road it reaches"
@@ -149,15 +159,20 @@ def _effect_problems(
 
 
 def _applied(
-    state: RunState, content: Content, action: RestAction, request: TakeAction
+    state: RunState,
+    content: Content,
+    action: RestAction,
+    request: TakeAction,
+    revealed: Revealed | None,
 ) -> tuple[RunState, TakenAction]:
-    """The run after the action's effect, its price already paid, and the action as taken."""
+    """The run after the action's effect, its price already paid, and the action as taken; a
+    recon's finds are `revealed`, drawn before the price was paid."""
     match action.effect:
         case TradeEffect(gains=gains):
             after = state.model_copy(update={"spares": (*state.spares, *gains)})
             return after, TradeTaken(action=action.id, paid=request.paid)
-        case ReconEffect() as effect:
-            revealed = reveal(state, content, action.id, effect)
+        case ReconEffect():
+            assert revealed is not None, "drawn by _drawn and checked by _effect_problems"
             after = state.model_copy(
                 update={
                     "face_up": (*state.face_up, *revealed.face_up),
