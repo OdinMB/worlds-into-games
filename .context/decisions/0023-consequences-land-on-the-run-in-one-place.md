@@ -1,6 +1,6 @@
 ---
 id: ADR-0023
-title: Every consequence lands on the run in one place, the aftermath, and the night's four effects open the next night, which the night's rules read instead of the record
+title: Consequences land on the run in one place; the night reads the night, not the record
 status: superseded
 superseded-by: ADR-0029
 date: 2026-11-28

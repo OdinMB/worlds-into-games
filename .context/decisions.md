@@ -24,15 +24,15 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0013 · The server keeps only guardrails, each stated to the arbiter; what a cost needs and when a line opens move to the evals](decisions/0013-guardrails-stated-deciders-measured.md)
 - [ADR-0014 · Gate 5 tolerates inventions in at most 2% of ok episodes, none of whose drop changed a gain or loss](decisions/0014-gate-5-tolerates-graceful-inventions.md)
 - [ADR-0015 · A real id in the wrong form, field or hands is misplaced, not invented; a beat naming a thing the scene lacks is dropped](decisions/0015-real-ids-misplaced-and-unheld-things-invented.md)
-- [ADR-0016 · A run is kept as one JSON file on the server's disk, written whole after each change, with its randomness drawn from one stored seed](decisions/0016-run-as-one-json-file-from-one-seed.md)
+- [ADR-0016 · A run is one JSON file, written whole after each change, its randomness drawn from one seed](decisions/0016-run-as-one-json-file-from-one-seed.md)
 - [ADR-0017 · The run engine is its own package, run/, and uses only the arbiter package's exports](decisions/0017-run-engine-package-uses-arbiter-exports.md)
-- [ADR-0019 · A telling runs as a server task owned by one Tellings registry, followed over server-sent events replayable from its first event, and nothing is saved until it ends](decisions/0019-telling-as-server-task-followed-over-sse.md)
-- [ADR-0020 · A failed telling is retried on the same model at most three times, and an invalid detail is an invention as gate 5 counts it](decisions/0020-telling-retried-three-times-inventions-as-gate-5.md)
+- [ADR-0018 · Beats stream as each is written, through the same turn repair the whole episode uses](decisions/0018-beats-stream-through-the-same-turn-repair.md)
+- [ADR-0019 · A telling is a server task, followed over server-sent events, and nothing is saved until it ends](decisions/0019-telling-as-server-task-followed-over-sse.md)
+- [ADR-0020 · A telling is retried on the same model at most three times; an invalid detail is an invention as gate 5 counts it](decisions/0020-telling-retried-three-times-inventions-as-gate-5.md)
 - [ADR-0021 · The client receives only what the player may know, projected on the server](decisions/0021-client-sees-only-what-the-player-may-know.md)
-- [ADR-0022 · Two development stand-ins tell encounters without OpenAI spend, a keyless rehearsal and Claude Haiku through the Claude Code CLI; development defaults to the rehearsal and production refuses both](decisions/0022-development-stand-in-arbiters.md) — superseded by ADR-0025
-- [ADR-0018 · Beats stream to the player as each is written, through the same incremental turn repair the whole episode uses, and are held back only when a detail the judgement dropped moved the outcome](decisions/0018-beats-stream-through-the-same-turn-repair.md)
-- [ADR-0023 · Every consequence lands on the run in one place, the aftermath, and the night's four effects open the next night, which the night's rules read instead of the record](decisions/0023-consequences-land-on-the-run-in-one-place.md) — superseded by ADR-0029
-- [ADR-0024 · The book's look is the style kit's prototype stylesheet, ported whole as one global stylesheet over the Tailwind theme tokens, and components carry its class names](decisions/0024-book-css-ported-from-the-prototype.md)
+- [ADR-0022 · Development stand-ins for the arbiter: a keyless rehearsal and Claude Haiku through the Claude Code CLI](decisions/0022-development-stand-in-arbiters.md) — superseded by ADR-0025
+- [ADR-0023 · Consequences land on the run in one place; the night reads the night, not the record](decisions/0023-consequences-land-on-the-run-in-one-place.md) — superseded by ADR-0029
+- [ADR-0024 · The book's stylesheet is the prototype's, ported whole over the Tailwind tokens](decisions/0024-book-css-ported-from-the-prototype.md)
 - [ADR-0025 · The live arbiter is the default everywhere, and a live server without an OpenAI key refuses to start](decisions/0025-live-arbiter-by-default.md)
 - [ADR-0026 · Entries whole on a wide book and Read chips on a narrower one are both drawn and switched by the book's container query](decisions/0026-whole-or-chip-by-container-query.md)
 - [ADR-0027 · The book turns a page per spread, not per hash; choosing a crew member redraws the Crew spread's right page in place](decisions/0027-page-turn-per-spread-not-per-hash.md)

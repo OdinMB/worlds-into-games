@@ -1,6 +1,6 @@
 ---
 id: ADR-0022
-title: Two development stand-ins tell encounters without OpenAI spend, a keyless rehearsal and Claude Haiku through the Claude Code CLI; development defaults to the rehearsal and production refuses both
+title: "Development stand-ins for the arbiter: a keyless rehearsal and Claude Haiku through the Claude Code CLI"
 status: superseded
 superseded-by: ADR-0025
 date: 2026-11-27

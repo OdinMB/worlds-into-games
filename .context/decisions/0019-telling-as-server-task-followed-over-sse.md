@@ -1,6 +1,6 @@
 ---
 id: ADR-0019
-title: A telling runs as a server task owned by one Tellings registry, followed over server-sent events replayable from its first event, and nothing is saved until it ends
+title: A telling is a server task, followed over server-sent events, and nothing is saved until it ends
 status: accepted
 date: 2026-11-25
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]

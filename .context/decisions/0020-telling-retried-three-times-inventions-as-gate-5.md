@@ -1,6 +1,6 @@
 ---
 id: ADR-0020
-title: A failed telling is retried on the same model at most three times, and an invalid detail is an invention as gate 5 counts it
+title: A telling is retried on the same model at most three times; an invalid detail is an invention as gate 5 counts it
 status: accepted
 date: 2026-11-25
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]

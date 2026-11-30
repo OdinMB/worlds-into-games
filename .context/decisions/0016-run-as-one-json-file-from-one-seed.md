@@ -1,6 +1,6 @@
 ---
 id: ADR-0016
-title: A run is kept as one JSON file on the server's disk, written whole after each change, with its randomness drawn from one stored seed
+title: A run is one JSON file, written whole after each change, its randomness drawn from one seed
 status: accepted
 date: 2026-11-25
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]

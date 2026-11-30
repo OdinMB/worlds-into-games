@@ -1,6 +1,6 @@
 ---
 id: ADR-0018
-title: Beats stream to the player as each is written, through the same incremental turn repair the whole episode uses, and are held back only when a detail the judgement dropped moved the outcome
+title: Beats stream as each is written, through the same turn repair the whole episode uses
 status: accepted
 date: 2026-11-25
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]

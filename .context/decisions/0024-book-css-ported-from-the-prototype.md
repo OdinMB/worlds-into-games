@@ -1,6 +1,6 @@
 ---
 id: ADR-0024
-title: The book's look is the style kit's prototype stylesheet, ported whole as one global stylesheet over the Tailwind theme tokens, and components carry its class names
+title: The book's stylesheet is the prototype's, ported whole over the Tailwind tokens
 status: accepted
 date: 2026-11-26
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
