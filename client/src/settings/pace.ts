@@ -63,5 +63,6 @@ export function subscribePace(listener: () => void): () => void {
 
 /** The pace, the component drawing again whenever it is set. */
 export function usePace(): Pace {
-  return useSyncExternalStore(subscribePace, getPace, () => 'one')
+  // no server snapshot: the client is never rendered on a server
+  return useSyncExternalStore(subscribePace, getPace)
 }

@@ -346,7 +346,8 @@ const TOLD_MS = 4000
 /** The grandest action: the picture of the caravan setting off, the picture the button, over a
  * small terracotta caption that names it. It waits, faded, while the server answers, saying
  * nothing, and while given a reason, which it says in a tip on hover, keyboard focus or a press
- * (gone on blur or after a few seconds), and which a screen reader hears as its description. */
+ * (gone on blur or a few seconds after the last press), and which a screen reader hears as its
+ * description. */
 export function SetOut({
   children,
   busy,
@@ -361,24 +362,26 @@ export function SetOut({
   onClick: () => void
 }) {
   const tipId = useId()
-  const [told, setTold] = useState(false)
+  // the presses since the tip last went, 0 while it is hidden: each press starts its time afresh
+  const [presses, setPresses] = useState(0)
+  const told = presses > 0
   const disabled = busy || why !== null
   const reason = busy ? null : why
   useEffect(() => {
-    if (!told) return
-    const timer = setTimeout(() => setTold(false), TOLD_MS)
+    if (presses === 0) return
+    const timer = setTimeout(() => setPresses(0), TOLD_MS)
     return () => clearTimeout(timer)
-  }, [told])
+  }, [presses])
   return (
     <button
       type="button"
       className={`setout ${told && reason !== null ? 'told' : ''}`}
       aria-disabled={disabled || undefined}
       aria-describedby={reason === null ? undefined : tipId}
-      onBlur={() => setTold(false)}
+      onBlur={() => setPresses(0)}
       onClick={() => {
         if (!disabled) onClick()
-        else if (reason !== null) setTold(true)
+        else if (reason !== null) setPresses((n) => n + 1)
       }}
     >
       {/* the picture and its caption fade together while it waits; the tip does not */}
