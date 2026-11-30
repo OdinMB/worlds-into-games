@@ -33,12 +33,17 @@ type RestArgs = PageArgs & { rest: Rest }
 
 const DOES = 'What each does'
 
+/** Characters past which a place's name is set smaller on a compact book's cartouche, where it
+ * would wrap to two lines and shrink the picture's stage under it (rest.css): The Garden Under the
+ * Palms and The Well Kept for the Unseen. */
+const LONG_NAME = 24
+
 export function RestLeft({ rest, data }: RestArgs) {
   const { toggle, picker } = usePicker()
   return (
     <Page side="l" view="rest">
       <Cartouche>
-        <h2 className="title" tabIndex={-1} data-start>
+        <h2 className={`title ${rest.name.length > LONG_NAME ? 'long' : ''}`} tabIndex={-1} data-start>
           {rest.name}
         </h2>
         <p className="who">a resting place</p>
