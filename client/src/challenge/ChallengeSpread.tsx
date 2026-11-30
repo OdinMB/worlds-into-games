@@ -5,18 +5,18 @@
 // places), written out on a wide book and a chip that reads it on a narrower one. Right: the
 // three slots of who steps forward (challenge/LoadoutCard.tsx: who, stance, item, a filled and an
 // empty card standing the same height; the who-picker fades a member on another card, who moves
-// if chosen, and flags who is wounded; the Exchange picker says what the held item is), the one
-// rite and the one custom, of those the crew know, the chosen rite's and custom's words each on a
-// paper slip across the page (on a book wider than 1100px), and Set out, the picture of the
-// caravan setting off, which ends a stay at a resting place. Its own styles: challenge/challenge.css.
+// if chosen, and flags who is wounded; the Exchange picker says what the held item is), then the
+// one rite and the one custom, of those the crew know, as two slots side by side
+// (challenge/PrepCard.tsx; their pickers say what the chosen piece does), and Set out, the picture
+// of the caravan setting off, which ends a stay at a resting place. Its own styles:
+// challenge/challenge.css.
 
 import './challenge.css'
 
 import type { Member, Piece } from '../api/types'
 import { artOf, challengeArt, customArt, riteArt } from '../art'
-import { ArticleWhole, type Entry } from '../book/Article'
 import { Page } from '../book/Book'
-import { Pick, SetOut } from '../book/controls'
+import { SetOut } from '../book/controls'
 import { forwardStatus, names, type Names } from '../book/names'
 import { Cartouche, CrewPic, Cut, Flags, ItemPic, Pic, Placard, Stage } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
@@ -24,6 +24,7 @@ import { reading, type PageArgs } from '../book/spread'
 import { usePicker, type PickerSpec } from '../book/usePicker'
 import { heldItem } from '../items/holding'
 import { EmptyCard, FilledCard, WHO_ELSE } from './LoadoutCard'
+import { PrepCard } from './PrepCard'
 import { WhatTheCrewKnow } from './WhatTheCrewKnow'
 import {
   canSetOut,
@@ -97,7 +98,8 @@ function itemOption(named: Names, member: string, holding: string | null, choice
   }
 }
 
-/** A rite's or a custom's picker: the title, the pieces with their cut-outs, then none. */
+/** A rite's or a custom's picker: the title, the chosen piece's words under it (which the slot's
+ * tip shows on hover, for a tap; ADR-0039), the pieces with their cut-outs, then none. */
 function prepPicker({
   title,
   pieces,
@@ -111,49 +113,21 @@ function prepPicker({
   art: Readonly<Record<string, string>>
   /** The option for none: *No rite*, *No custom*. */
   none: string
-  current: string | null
+  current: Piece | undefined
   choose: (id: string | null) => void
 }): PickerSpec {
   const ids = [...pieces.map((piece) => piece.id), null]
   return {
     title,
+    about: current?.description,
     options: ids.map((id, i) => ({
       key: id ?? none,
       label: id === null ? none : pieces[i].name,
       picture: id === null ? undefined : <Pic src={artOf(art, id)} className="opic" />,
-      chosen: current === id,
+      chosen: (current?.id ?? null) === id,
     })),
     onChoose: (i) => choose(ids[i]),
   }
-}
-
-const SLIP_ROT = [-0.5, 0.6]
-
-/** The chosen rite and custom (a list, empty or of one), each whole with its picture, name and
- * words on a paper slip across the page, the custom's under the rite's, under the loadout;
- * nothing for an empty slot. A book 1100px wide or narrower has no room for them (book.css): it
- * reads them on the Rites & Customs spread. */
-function ChosenPrep({ rite, customs }: { rite: Piece | undefined; customs: Piece[] }) {
-  const entry = (piece: Piece, art: Readonly<Record<string, string>>): Entry => ({
-    id: piece.id,
-    picture: artOf(art, piece.id),
-    name: piece.name,
-    words: piece.description,
-  })
-  const chosen = [
-    ...(rite === undefined ? [] : [entry(rite, riteArt)]),
-    ...customs.map((custom) => entry(custom, customArt)),
-  ]
-  if (chosen.length === 0) return null
-  return (
-    <div className="chosen whole-only">
-      {chosen.map((one, i) => (
-        <Placard key={one.id} className="chosen-slip" rot={SLIP_ROT[i % SLIP_ROT.length]}>
-          <ArticleWhole entry={one} />
-        </Placard>
-      ))}
-    </div>
-  )
 }
 
 export function ChallengeRight({ data, actions }: PageArgs) {
@@ -226,6 +200,9 @@ export function ChallengeRight({ data, actions }: PageArgs) {
     })
   }
 
+  const rite = catalogue.rites.find((piece) => piece.id === form.rite)
+  const custom = catalogue.customs.find((piece) => piece.id === form.custom)
+
   const chooseRite = (anchor: HTMLElement) =>
     toggle(
       anchor,
@@ -234,8 +211,8 @@ export function ChallengeRight({ data, actions }: PageArgs) {
         pieces: riteChoices(run, catalogue),
         art: riteArt,
         none: 'No rite',
-        current: form.rite,
-        choose: (rite) => change(setRite(form, rite)),
+        current: rite,
+        choose: (id) => change(setRite(form, id)),
       }),
     )
 
@@ -247,8 +224,8 @@ export function ChallengeRight({ data, actions }: PageArgs) {
         pieces: customChoices(run, catalogue),
         art: customArt,
         none: 'No custom',
-        current: form.custom,
-        choose: (custom) => change(setCustom(form, custom)),
+        current: custom,
+        choose: (id) => change(setCustom(form, id)),
       }),
     )
 
@@ -278,8 +255,6 @@ export function ChallengeRight({ data, actions }: PageArgs) {
     )
   })
 
-  const rite = form.rite === null ? null : named.rite(form.rite)
-  const custom = form.custom === null ? null : named.custom(form.custom)
   return (
     <Page
       side="r"
@@ -296,37 +271,27 @@ export function ChallengeRight({ data, actions }: PageArgs) {
     >
       <div className="crew-row">{cards}</div>
       <div className="prep-row">
-        <div>
-          <div className="lab sec">Before the threshold</div>
-          <Pick
-            cue="Change rite"
-            label={rite ?? 'No rite'}
-            className="rite"
-            rot={-1}
-            busy={busy}
-            onOpen={opens(chooseRite)}
-          >
-            {rite ?? <span className="empty-t">No rite</span>}
-          </Pick>
-        </div>
-        <div>
-          <div className="lab sec">Custom</div>
-          <Pick
-            cue="Change custom"
-            label={custom ?? 'Add a custom'}
-            className="custom"
-            rot={0.9}
-            busy={busy}
-            onOpen={opens(chooseCustom)}
-          >
-            {custom ?? <span className="empty-t">Add a custom</span>}
-          </Pick>
-        </div>
+        <PrepCard
+          label="Rite"
+          piece={rite}
+          art={riteArt}
+          cue="Change rite"
+          ask="Add a rite"
+          rot={-0.7}
+          busy={busy}
+          onOpen={opens(chooseRite)}
+        />
+        <PrepCard
+          label="Custom"
+          piece={custom}
+          art={customArt}
+          cue="Change custom"
+          ask="Add a custom"
+          rot={0.6}
+          busy={busy}
+          onOpen={opens(chooseCustom)}
+        />
       </div>
-      <ChosenPrep
-        rite={catalogue.rites.find((piece) => piece.id === form.rite)}
-        customs={catalogue.customs.filter((piece) => piece.id === form.custom)}
-      />
       {picker}
     </Page>
   )

@@ -97,9 +97,10 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   from a chip in a reading (the style kit's "Readings"); a crew member's marks and item and the
   Items and Rites & Customs entries are drawn both ways, whole and as a chip, and the book's
   container query shows the whole form on those pages, on the Resting place spread (*Heard of
-  the road ahead*, each action's words) and on the Challenge (*What the crew know*, the chosen
-  rite's and custom's words) only on a book wider than 1100px, and elsewhere above the compact layout's
-  860px (`whole-only` and `compact-only` in `book.css`, ADR-0026). A busy History entry is
+  the road ahead*, each action's words) and on the Challenge (*What the crew know*) only on a book
+  wider than 1100px, and elsewhere above the compact layout's 860px (`whole-only` and
+  `compact-only` in `book.css`, ADR-0026); the Challenge's chosen rite's and custom's words sit in
+  their slots, cut to a few lines, above 860px. A busy History entry is
   drawn both ways too (`client/src/history/Entry.tsx`): on a compact book it keeps its Gained
   and Lost lines cut to one line each and who stayed behind, and a *The whole crossing* Read chip
   beside *Read it again* opens it whole. Busy is a line count, not a measurement

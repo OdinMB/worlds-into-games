@@ -1,16 +1,14 @@
 /* ==================================================================
    The reference entries' own look (client-only, ADR-0035): Items, and Rites & Customs, and the
-   entry written out wherever the book draws one whole (the Challenge's chosen rite and custom,
-   a resting place's reading of its actions). Moved from book/book.css. Imported by
-   book/Article.tsx.
+   entry written out wherever the book draws one whole (a resting place's reading of its actions
+   borrows its name's look). Moved from book/book.css. Imported by book/Article.tsx.
    ================================================================== */
 /* Every entry whole on a wide book, on a slip of its own: its cut-out beside its name, the chosen
    line in italic, its words; on a narrower book a chip with its picture and name that reads it
    (book/Article.tsx, ADR-0026; the switch is `whole-only` and `compact-only`, in book.css). An
    item's carriers are a mark pinned over its slip's top right corner, and beside the chip's name.
    The entries are larger the fewer a page holds (`--n`, set on the list), one column while a page
-   holds three or fewer. The Challenge spread's chosen rite and custom use the same whole form,
-   on slips of that spread's own (challenge/challenge.css). */
+   holds three or fewer. */
 .v-rites.r .ttl{ --rot:.8deg; --brot:-1deg; }
 /* client: where the entries are whole the Items title stays on one line to leave its page to the
    entries. Written out on their slips, the entries' words are on paper, so the slips may lie over

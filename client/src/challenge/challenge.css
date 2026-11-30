@@ -1,8 +1,8 @@
 /* ==================================================================
    The Challenge spread's own look (client-only, ADR-0035), so far what this spread's loadout cards
-   and chosen words gained on 2026-11-29; the rest of its rules (the cards, the rite and custom, the
-   gift badges shared with the crew pick) are still in book/book.css, whose split goes on.
-   Imported by challenge/ChallengeSpread.tsx.
+   gained on 2026-11-29 and the rite and custom slots of 2026-11-30; the rest of its rules (the
+   cards, the gift badges shared with the crew pick) are still in book/book.css, whose split goes
+   on. Imported by challenge/ChallengeSpread.tsx.
    ================================================================== */
 
 /* every loadout card stands the same height, empty or filled, whatever its words, so choosing
@@ -17,15 +17,43 @@
 .card .item .chip > .pp{ min-height:calc(2.3em + .88em); }
 .card .item .in{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; }
 
-/* the chosen rite's and custom's words under their chips (on a book wider than 1100px), as the
-   Rites & Customs spread draws an entry, each on a paper slip across the page, the custom's under
-   the rite's */
-.chosen{ position:relative; z-index:7; display:flex; flex-direction:column; gap:calc(var(--bh) * .9); margin-top:calc(var(--bh) * 1.4); }
-.chosen-slip > .pp{ padding:calc(var(--bh) * .7) calc(var(--bu) * 1.3); }
-.chosen-slip .art-pic{ width:max(calc(var(--bu) * 3.6), 36px); height:max(calc(var(--bu) * 3.6), 36px); }
-.chosen-slip .art-words{ margin-top:.18em; }
+/* the rite and the custom, two slots side by side under the crew cards (challenge/PrepCard.tsx), on
+   the crew cards' paper and turn, each opening with its small label: a chosen piece's cut-out
+   beside its name in SC on the picker chip, the name cut at two lines, and its words under them cut
+   to a few lines (the chip's tip and its picker give both whole); an empty slot a small niche and
+   *Add a rite* or *Add a custom*. Each card stands a fixed height, reckoned from the book's type and
+   never from its words: the label, a chip row as tall as a two-line name or the cut-out, and
+   --plines lines of words, so choosing moves nothing, and no line is cut through where the 13px
+   floor makes the words larger than the book's share */
+.prep-row{ position:relative; z-index:7; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:calc(var(--bu) * 1.1);
+  margin-top:calc(var(--bh) * 1.6);
+  --prepic:max(calc(var(--bu) * 3.4), 34px); --pchip:clamp(13px, calc(var(--bu) * 1.35), 20px); --plab:clamp(13px, calc(var(--bu) * 1.1), 17px);
+  --pfs:clamp(13px, calc(var(--bu) * 1.1), 16px); --plines:4;
+  --prow:max(var(--prepic), calc(var(--pchip) * 3.1)); --cpt:calc(var(--bh) * 1.2); --cpb:calc(var(--bh) * 1.4); --pgap:calc(var(--bh) * .7);
+  --pwords:calc(var(--pgap) + var(--pfs) * 1.2 * var(--plines)); }
+.prep-row:is(:hover, :focus-within){ z-index:9; }
+.prep-row > .prep-card{ padding-top:var(--cpt); padding-bottom:var(--cpb); gap:var(--pgap);
+  height:calc(var(--cpt) + var(--cpb) + var(--plab) * 1.25 + var(--pgap) + var(--prow) + var(--pwords)); }
+.prep-card > .lab{ margin:0; }
+.prep-card .pick.prep{ flex:none; height:var(--prow); display:flex; align-items:center; gap:.35em; width:auto; max-width:100%; align-self:flex-start; }
+.prep-card .prep .chip{ min-width:0; }
+.prep-card .prep-pic{ width:var(--prepic); height:var(--prepic); }
+.prep-row > .card.prep-card .fig-box{ flex:none; width:calc(var(--prepic) * .8); height:var(--prepic); }
+.prep-card .pn{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden;
+  font:400 1em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.03em; }
+.prep-card .empty-t{ white-space:nowrap; }
+.prep-words{ flex:none; margin:0; font-size:var(--pfs); line-height:1.2;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:var(--plines); line-clamp:var(--plines); overflow:hidden; }
+/* on a book up to 1100px the 13px floor leaves room for three lines of words */
+@container book (max-width: 1100px){
+  .prep-row{ --plines:3; }
+}
 
 @container book (max-width: 860px){
   /* the item's two lines on a compact card's tighter chip */
   .card .item .chip > .pp{ min-height:calc(2.16em + .76em); }
+  /* a compact book has room for the rite's and the custom's cut-out and name only; their words are
+     a tap away in the picker, or on the Rites & Customs spread while a threshold is told */
+  .prep-row{ margin-top:calc(var(--bh) * 1.4); gap:calc(var(--bu) * .9); --prepic:26px; --cpt:5px; --cpb:6px; --pgap:2px; --pwords:0px; }
+  .prep-words{ display:none; }
 }

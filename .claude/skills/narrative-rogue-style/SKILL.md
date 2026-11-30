@@ -69,7 +69,7 @@ Sizes scale with the book: `bu` = 1% of the book's width (`1cqw`), clamped to a 
 |---|---|---|
 | Spread title (challenge, The Crew, Items, Rites, Customs) | Fell English SC | `clamp(19px, 3bu, 44px)`, line 1.04 |
 | Entry or trait name; a crew member's name in the Crew spread's right-page header | Fell English SC | `clamp(16px, 2.1bu, 31px)` |
-| An entry written out on Items, Rites & Customs or under the chosen rite: name / words | SC / Fell English | `clamp(14px, 1.4bu, 20px)` / `clamp(13px, 1.1bu, 16px)` |
+| An entry written out on Items or Rites & Customs: name / words (the chosen rite's and custom's words in their slots: the same words' size) | SC / Fell English | `clamp(14px, 1.4bu, 20px)` / `clamp(13px, 1.1bu, 16px)` |
 | Reading text, openings, consequences | Fell English | `clamp(14px, 1.75bu, 25px)`, line 1.28 |
 | Short reading text, lists, beats | Fell English | `clamp(13.5px, 1.4bu, 20px)`, line 1.28 |
 | Labels and section heads (diamond bullet) | Fell English SC | `clamp(13px, 1.1bu, 17px)`, tracking .09em, `mid` |
@@ -93,7 +93,9 @@ Rites & Customs, the Challenge's *What the crew know*, and the Resting place's *
 ahead* and what each action does are drawn twice, whole (on paper slips and placards) and as a
 *Read* chip, and the book's container query shows the whole form there only on a book wider than
 1100px (`whole-only` and `compact-only`; ADR-0026), where the 13px floor still lets it fit its
-page; so are the Challenge's chosen rite's and custom's words. The Resting place prints no limit
+page. The Challenge's chosen rite's and custom's words are written in their slots, cut to a few
+lines, on a book wider than 860px; a compact book shows the slots' cut-out and name only, the
+words a tap away in the picker's line. The Resting place prints no limit
 line: its lanterns and its foot chip's *up to three* keep the visit's limit.
 
 ## The book
@@ -122,11 +124,16 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
   keeps one line and an item's name two, cut short, the tip and the pickers giving them whole;
   `client/src/challenge/LoadoutCard.tsx`), over a member's figure the icon of a wound (top
   left) and along its bottom the pictures of their gifts (see Gift badge; on a compact book one
-  gifts mark at its bottom right, see Gifts mark), then Before the
-  threshold (one rite) and Custom (one) stacked across the page's width, each label beside its
-  chip, each of those the crew know, the chosen rite's and custom's words, each on a paper slip
-  across the page, the custom's under the rite's, Set out, which also ends a stay at a resting
-  place; no label over the cards; the figures give way to the chosen words), Resting place, beside
+  gifts mark at its bottom right, see Gifts mark), then the rite and the custom as two slots side
+  by side under the cards, each half the page's width on the crew cards' paper and turn, opening
+  with its small label *Rite* or *Custom* (one each, of those the crew know;
+  `client/src/challenge/PrepCard.tsx`): a chosen piece's cut-out beside its name in SC on the
+  picker chip (the name cut at two lines), and on a book wider than 860px its words under them,
+  cut to four lines (three on a book up to 1100px), the chip's tip and the picker's line under its
+  title giving them whole; an empty slot a small niche and *Add a rite* or *Add a custom* in mid
+  italic; each slot a fixed height reckoned from the book's type, never from its words, so
+  choosing moves nothing; Set out, which also ends a stay at a resting place; no label over the
+  cards; the figures give way where the page is short), Resting place, beside
   the Challenge and where the book opens while the
   crew stand at one whose visit is open (left: the place's name on its cartouche over *a resting
   place*, its picture on the camp's stage under the moon, its description on a placard with the
@@ -271,8 +278,9 @@ comment.
   its right. Hover lifts it 2px with a deeper shadow; focus draws a 2px dashed terracotta ring;
   hover and focus show a cue tag above it, an umber chip in 13px sand italic: *Choose who*,
   *Change stance*, *Exchange*, *Change rite*, *Change custom*. Empty slots read in mid italic
-  (*Who else steps forward?*, *Add a custom*, `· · ·` for no stance); an empty crew slot shows a
-  recessed three-layer arch niche, with no words on the crew pick (`EmptyNiche`). Where an item is
+  (*Who else steps forward?*, *Add a rite*, *Add a custom*, `· · ·` for no stance); an empty crew
+  slot shows a recessed three-layer arch niche, with no words on the crew pick (`EmptyNiche`), and
+  an empty rite or custom slot a small one beside its words. Where an item is
   written out on a slip (a crew page on a wide book), its *Exchange* pick is the bare icon, two
   small curved terracotta arrows pinned over the top right corner of the item's picture (still a
   24px target), with the chip's cue and busy behaviour.

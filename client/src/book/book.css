@@ -414,24 +414,16 @@ a.plain{ text-decoration:none; }
 :is(.crew-row > .card:first-child, .pick-slots > .card:nth-child(3n + 1)) .tip{ left:0; --tx:0; }
 :is(.crew-row > .card:last-child, .pick-slots > .card:nth-child(3)) .tip{ left:auto; right:0; --tx:0; }
 :is(.crew-row, .pick-slots):is(:hover, :focus-within){ z-index:9; }
-/* client: one rite and one custom, stacked across the page's width, each label beside its chip */
-.prep-row{ position:relative; z-index:7; display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center;
-  gap:calc(var(--bh) * 1) calc(var(--bu) * 1.1); margin-top:calc(var(--bh) * 1.6); }
-.prep-row > div{ display:contents; }
-.prep-row .sec{ margin:0; white-space:nowrap; }
-.prep-row .pick{ justify-self:start; max-width:100%; }
-.prep-row .pick .chip > .pp{ font-style:italic; }
-.prep-row .rite .chip > .pp{ font:400 1em/1.15 'IM Fell English SC', Georgia, serif; font-style:normal; letter-spacing:.03em; }
-/* client: where a filled card and three long ones fill the page, the crew's figures give way (as
-   the stage does on the left page): the row shrinks, and the figures with it, down to a floor low
-   enough that a card's chips keep clear of each other on a book down to about 960px */
+/* client: where three filled cards with long words and the rite and custom under them fill the
+   page, the crew's figures give way (as the stage does on the left page): the row shrinks, and the
+   figures with it, down to a floor low enough that a card's chips keep clear of each other on a
+   book down to about 960px */
 @container book (width > 860px){
   .v-challenge.r .crew-row{ flex:0 1 auto; min-height:0; }
   .v-challenge.r .card{ min-height:0; }
   .v-challenge.r .card .card-who{ flex:1 1 auto; }
   .v-challenge.r .card .who{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
   .v-challenge.r .card .who .fig-box{ height:auto; flex:1 1 var(--figh); min-height:calc(var(--bh) * 7); }
-  .v-challenge.r .chosen{ margin-bottom:calc(var(--bh) * 1.4); }
 }
 /* client: the foot holds a ticket on its left (Earlier, in the History) and the action on its
    right (Set out, Read on, Later); no folio between them */
@@ -762,10 +754,11 @@ a.plain{ text-decoration:none; }
    takes it out of the accessibility tree too. Most pages switch with the compact layout, at
    860px. Items, Rites & Customs, the Crew spread, the Resting place spread and the Challenge
    spread switch at 1100px: below that the 13px floor makes their written-out entries taller than
-   their pages (Items by up to about 230px at an 880px book; the Challenge's right page, with a
-   rite and customs chosen, by up to 140px at 870; the Resting place's actions with their words,
-   and a long What the crew know, by reckoning), so their chips, or nothing, hold from there
-   down. A pair also marked `layout-switch` switches with the compact layout on every page: a
+   their pages (Items by up to about 230px at an 880px book; the Resting place's actions with their
+   words, and a long What the crew know, by reckoning), so their chips, or nothing, hold from there
+   down. (The chosen rite's and custom's words, cut to their slots' room, hide with the compact
+   layout by their own rule: challenge/challenge.css.) A pair also marked `layout-switch` switches
+   with the compact layout on every page: a
    member's gifts over their figure (crew/CardGifts.tsx), whose row gives way to one mark where
    busts replace the figures, not where a page's words run out. */
 @container book (width > 860px){ .page:not(.v-items, .v-rites, .v-crew, .v-rest, .v-challenge) .compact-only, .compact-only.layout-switch{ display:none !important; } }
@@ -783,7 +776,7 @@ a.plain{ text-decoration:none; }
   .card{ gap:3px; padding:5px 5px 6px; }
   .pick{ line-height:1.08; }
   .chip > .pp{ padding:.36em 1.45em .4em .8em; }
-  /* challenge page: wider cards, bust crops, the rite and the custom on two short rows */
+  /* challenge page: wider cards, bust crops (the rite and the custom name only: challenge.css) */
   .v-challenge.r, .v-rest.r{ --pg:calc(var(--bu) * 2.2); --po:calc(var(--bu) * 1.6); }
   /* and so does a crew pick slot, drawn as a card */
   :is(.crew-row, .pick-slots) .fig-box{ overflow:hidden; }
@@ -803,7 +796,6 @@ a.plain{ text-decoration:none; }
     clip-path:var(--dk-gift-b); background-color:var(--far); background-image:var(--fibre), var(--grain); }
   .card-flags{ top:5px; left:4px; }
   .card-flags .flag-ic{ width:15px; height:15px; }
-  .prep-row{ gap:5px .6em; margin-top:calc(var(--bh) * 1.4); }
   .foot .setout{ margin-bottom:2px; }
   /* the History's road: shorter; the long hints open on hover or focus */
   .v-history{ --bandh:80px; }

@@ -8,9 +8,7 @@
 // (an item's carriers) is pinned over its slip's top right corner, where its pictures may be picks
 // that open readings on the page's picker, and drawn beside its chip's name as pictures only;
 // the words it stands for are on the slip for a screen reader, in the chip's name, and in the
-// chip's reading. The entries are larger the fewer a page holds. The whole form, on slips of its
-// caller's, also draws the Challenge spread's chosen rite and custom. Its styles:
-// book/articles.css.
+// chip's reading. The entries are larger the fewer a page holds. Its styles: book/articles.css.
 
 import './articles.css'
 
@@ -37,7 +35,7 @@ export interface Entry {
 }
 
 /** An entry written out: its cut-out beside its name, the meta line, its words. */
-export function ArticleWhole({ entry, className = '' }: { entry: Entry; className?: string }) {
+function ArticleWhole({ entry, className = '' }: { entry: Entry; className?: string }) {
   return (
     <div className={`art-whole ${className}`}>
       <Pic src={entry.picture} className="art-pic" />
