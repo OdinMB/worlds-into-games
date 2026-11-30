@@ -3,7 +3,7 @@
 // same anchor (a rest action's payment, then whose wound), so choosing closes first and then
 // acts. Only a live page shows its popover.
 
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { usePageMode } from './pageMode'
 import { Picker, type PickerOption } from './Picker'
@@ -99,6 +99,16 @@ export function usePicker(): {
   }
 
   const picker = state !== null && mode === 'live' ? popover(state) : null
+
+  // The chip a popover is open on says so (aria-expanded), which also hides its cue tag and tip
+  // while its words are open below it (book.css). React sets no aria-expanded on a chip, so the
+  // attribute is the popover's alone.
+  const shownOn = picker === null ? null : (state?.anchor ?? null)
+  useEffect(() => {
+    if (shownOn === null) return
+    shownOn.setAttribute('aria-expanded', 'true')
+    return () => shownOn.removeAttribute('aria-expanded')
+  }, [shownOn])
 
   return { toggle, open, picker }
 }

@@ -219,6 +219,9 @@ body{
   font:italic 400 13px/1.25 'IM Fell English', Georgia, serif; letter-spacing:0; color:var(--sky);
   background:var(--umber) var(--grain); padding:.55em .9em .65em; clip-path:var(--dk-pb); }
 .pick:hover > .tip, .pick:focus-visible > .tip{ opacity:1; translate:var(--tx) 0; }
+/* client: while a pick's popover is open (book/usePicker.tsx sets aria-expanded), its cue tag and
+   tip stay hidden, so neither peeks out under the words it opened */
+.pick[aria-expanded="true"]::after, .pick[aria-expanded="true"] > .tip{ display:none; }
 .tip-nm{ display:block; font:400 14px/1.1 'IM Fell English SC', Georgia, serif; font-style:normal; letter-spacing:.04em; color:var(--ochre); }
 .tip-t, .tip-c{ display:block; margin-top:.3em; }
 .tip-c .lab{ font-size:13px; letter-spacing:.06em; color:var(--ochre); font-style:normal; }
