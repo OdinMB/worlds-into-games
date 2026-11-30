@@ -1,5 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+// The IM Fell faces, served from the game's own origin (OFL; the licence ships in each package).
+import '@fontsource/im-fell-dw-pica/400.css'
+import '@fontsource/im-fell-dw-pica/400-italic.css'
+import '@fontsource/im-fell-english-sc/400.css'
+import '@fontsource/im-fell-english/400.css'
+import '@fontsource/im-fell-english/400-italic.css'
 import './index.css'
 import App from './App.tsx'
 import { installDeckles } from './book/deckle'

@@ -59,8 +59,11 @@ marks one thing per area, not decoration; paper is flat tint plus texture, never
 
 ## Typography
 
-Three free Google Fonts, loaded in `client/index.html`:
-`IM+Fell+DW+Pica:ital@0;1`, `IM+Fell+English+SC`, `IM+Fell+English:ital@0;1`. Fallback
+Three free IM Fell faces (SIL Open Font License, the licence shipped in each package), served
+from the game's own origin: the pinned `@fontsource/im-fell-dw-pica` (regular and italic),
+`@fontsource/im-fell-english-sc` (regular) and `@fontsource/im-fell-english` (regular and
+italic) packages, imported in `client/src/main.tsx` (latin subset, `font-display: swap`); no
+request goes to Google. The family names are the Google ones, so the look is unchanged. Fallback
 `'Iowan Old Style', Georgia, serif`. Client tokens: `font-fell`, `font-fell-sc`, `font-pica`.
 
 Sizes scale with the book: `bu` = 1% of the book's width (`1cqw`), clamped to a floor and a cap.
@@ -586,7 +589,7 @@ files; the interface never invents game facts and never shows a grade.
 | Founding reference: the layered paper theatre image the owner chose the direction from (opaque, not a cut-out) | `.claude/skills/narrative-rogue-style/assets/layered-story.png` |
 | Game art, served | `client/public/art/` |
 | Art manifest, by content id | `client/src/art.ts` (`crewArt`, `itemArt`, `traitArt`, `riteArt`, `customArt`, `challengeArt`, `placeArt` with `placePicture`, `tableauArt`, `uiArt`) |
-| Colour and font tokens | `client/src/index.css` (`@theme`); fonts linked in `client/index.html` |
+| Colour and font tokens | `client/src/index.css` (`@theme`); fonts self-hosted from the `@fontsource` packages, imported in `client/src/main.tsx` |
 | The client's stylesheet, the prototype's CSS ported (ADR-0024), with the tokens and the rules spreads share | `client/src/book/book.css` |
 | A spread's own styles, imported by its component (ADR-0035) | `client/src/crew/crew.css`, `client/src/book/articles.css` (Items, Rites & Customs and the entry written out), `client/src/rest/rest.css`, `client/src/settings/settings.css`; begun for the Challenge and the episode, `client/src/challenge/challenge.css` and `client/src/episode/episode.css` (their older rules still in `book.css`) |
 | Deckled edges, generated once before the first render | `client/src/book/deckle.ts` |
