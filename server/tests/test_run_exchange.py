@@ -5,19 +5,7 @@ import pytest
 
 from narrative_rogue.run.exchange import ExchangeRefused, exchange
 from narrative_rogue.run.state import CrewState, RestStop, RunEnd, RunState
-from tests.run_support import PLAIN_CREW, at_seven_ropes
-
-
-def crew_with(*members: CrewState) -> tuple[CrewState, ...]:
-    """The plain crew with the given members in place of theirs."""
-    replaced = {member.member: member for member in members}
-    return tuple(replaced.get(member.member, member) for member in PLAIN_CREW)
-
-
-def member(state: RunState, member_id: str) -> CrewState:
-    found = state.member(member_id)
-    assert found is not None
-    return found
+from tests.run_support import at_seven_ropes, crew_with, member
 
 
 def refusal(state: RunState, member_id: str, item: str | None) -> tuple[str, ...]:

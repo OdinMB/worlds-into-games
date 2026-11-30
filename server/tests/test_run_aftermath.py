@@ -21,7 +21,7 @@ from narrative_rogue.run.state import (
 )
 from narrative_rogue.run.threshold import encounter_setup
 from tests.arbiter_support import extra, make_episode
-from tests.run_support import PLAIN_CREW, at_seven_ropes, set_out, shipped_content
+from tests.run_support import PLAIN_CREW, at_seven_ropes, member, set_out, shipped_content
 
 CONTENT = shipped_content()
 EPISODE = make_episode()
@@ -59,12 +59,6 @@ def applied_to(
 ) -> RunState:
     setup = encounter_setup(state, CONTENT, chosen)
     return apply_resolution(state, setup, chosen, told, attempts=2, spend=SPEND)
-
-
-def member(state: RunState, member_id: str) -> CrewState:
-    found = state.member(member_id)
-    assert found is not None
-    return found
 
 
 def test_a_wound_adds_its_card_to_its_member():

@@ -28,7 +28,7 @@ from narrative_rogue.run.state import (
     TendTaken,
     TradeTaken,
 )
-from tests.run_support import PLAIN_CREW, at_seven_ropes, shipped_content
+from tests.run_support import at_seven_ropes, crew_with, member, shipped_content
 
 
 def _action(action_id: str, effect: RestEffect, cost: int = 0) -> RestAction:
@@ -71,12 +71,6 @@ WOUNDED_HALIMA = CrewState(member="halima", item="hem-needle", wounds=("cracked-
 SPARES = ("salt-cake", "palm-rope", "salt-cake")
 
 
-def crew_with(*members: CrewState) -> tuple[CrewState, ...]:
-    """The plain crew with the given members in place of theirs."""
-    replaced = {member.member: member for member in members}
-    return tuple(replaced.get(member.member, member) for member in PLAIN_CREW)
-
-
 def at(
     place: RestingPlace = MARKET,
     *members: CrewState,
@@ -98,12 +92,6 @@ def refusal(state: RunState, action: str, **request: str) -> tuple[str, ...]:
     with pytest.raises(RestRefused) as caught:
         take(state, action, **request)
     return caught.value.problems
-
-
-def member(state: RunState, member_id: str) -> CrewState:
-    found = state.member(member_id)
-    assert found is not None
-    return found
 
 
 def rest(state: RunState) -> RestStop:

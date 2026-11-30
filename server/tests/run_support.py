@@ -1,5 +1,6 @@
 """Shared builders for the run engine's tests: the shipped content, loaded once (the fixture
-content has too few crew for a run), rolled runs on it and plain loadouts."""
+content has too few crew for a run), rolled runs on it, the plain crew and its members, and plain
+loadouts."""
 
 from collections.abc import Sequence
 from functools import cache
@@ -38,6 +39,19 @@ PLAIN_CREW = (
     CrewState(member="selma", item="clay-lamp"),
     CrewState(member="nour", item="tally-cord"),
 )
+
+
+def crew_with(*members: CrewState) -> tuple[CrewState, ...]:
+    """The plain crew with the given members in place of theirs."""
+    replaced = {member.member: member for member in members}
+    return tuple(replaced.get(member.member, member) for member in PLAIN_CREW)
+
+
+def member(state: RunState, member_id: str) -> CrewState:
+    """The run's crew member `member_id`, who must be in it."""
+    found = state.member(member_id)
+    assert found is not None
+    return found
 
 
 def at_seven_ropes(crew: tuple[CrewState, ...] = PLAIN_CREW, *, seed: int = 7) -> RunState:
