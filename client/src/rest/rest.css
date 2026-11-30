@@ -74,6 +74,13 @@
      the Unseen shrank it to about 113px at 844x390 */
   .v-rest.l .ttl .title.long{ font-size:clamp(16px, calc(var(--bu) * 2.45), 36px); }
 }
+/* just above 1100px, where each action's words are written out at the 13px floor, six actions
+   with long words pushed the foot 9px past the page's padding at 1366x768 (a 1109px book): the
+   rows sit closer and the words closer under their actions */
+@container book (width > 1100px) and (max-width: 1200px){
+  .rest-acts{ margin-top:calc(var(--bh) * .8); row-gap:calc(var(--bh) * .9); }
+  .ra-does{ margin-top:.25em; }
+}
 /* below 1100px the foot's Read chip is two lines, taller than a ticket, and under the slip's tilt
    its low end: a refusal's slip sits clear above it */
 @container book (max-width: 1100px){
