@@ -38,15 +38,15 @@ Waiting for the first deploy, with the owner at Render's dashboard:
 - Uvicorn runs with `--no-proxy-headers`, so the app sees the scheme as `http`; the ASGI middleware
   in `render-side-project`'s `references/client-ip.md` sets it, and is added when the app first
   builds URLs or reads the visitor's address.
-- The client-IP check, before the per-player daily quota or bot check uses the visitor's address:
-  the rewrite and the backend's own address must show the same hop count, or the client calls the
-  backend directly (`references/client-ip.md`).
+- The client-IP check, needed only if a quota or bot check ever uses the visitor's address (none
+  is planned): the rewrite and the backend's own address must show the same hop count, or the
+  client calls the backend directly (`references/client-ip.md`).
 
 No database yet. When one is added it goes on the shared Postgres instance; its name, login,
 connection limit, join date and data sensitivity are recorded here.
 
 The first playable is local only: runs are files on the server's disk (`RUNS_DIR`, which a
-Render instance loses on every deploy), and Set out has a cap per run but no per-player quota or
-daily spend cut-off. A
-deployed game needs a database store in place of `run/store.py`'s `RunStore`, the per-player
-quota and the daily spend cut-off first.
+Render instance loses on every deploy). A deployed game needs a database store in place of
+`run/store.py`'s `RunStore` first. It needs no in-game spend gate, daily spend cut-off or
+per-player quota: the owner caps spend in OpenAI's dashboard, and Set out keeps its cap per run
+(`RUN_SPEND_CAP_USD`) (`concept/decisions.md`, "Access").

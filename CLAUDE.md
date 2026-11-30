@@ -11,8 +11,10 @@ sees or the arbiter decides.
 ## Whose data this system holds
 
 None yet. Players play anonymously and never type free text, so model calls carry only fixed game
-content and the player's slot choices. The planned daily run quota per player and bot check will
-process players' IP addresses or device identifiers, which are personal data: settle how they are
+content and the player's slot choices. The client keeps one preference in `localStorage`, the
+reading pace (`salt-caravan.pace`, `client/src/settings/pace.ts`), with no identifier. No quota or
+bot check is planned before deploy (spend is capped in OpenAI's dashboard); one would process
+players' IP addresses or device identifiers, which are personal data, so settle how they are
 stored and for how long before building it.
 
 ## Run and test
