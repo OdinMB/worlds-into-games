@@ -1,5 +1,6 @@
 """Which provider errors a telling retries: a slow or unreachable provider is retried, an error
-that will never succeed (an auth error, a bug) is not; and how long the pause before the retry
+that will never succeed (an auth error, a bug) is not, and a provider that says whether to retry
+(`x-should-retry`) is obeyed; and how long the pause before the retry
 is, when the provider's Retry-After asks for longer than the fixed pause."""
 
 import email.utils
@@ -9,6 +10,7 @@ import httpx
 import openai
 import pytest
 
+from narrative_rogue.engine.claude_cli import ClaudeCliError
 from narrative_rogue.engine.retry import (
     RETRY_AFTER_CEILING_S,
     is_retryable_error,
@@ -49,10 +51,39 @@ def http_date(seconds_from_now: float) -> str:
         pytest.param(httpx.ReadTimeout("read timed out", request=REQUEST), id="httpx-timeout"),
         pytest.param(TimeoutError(), id="timeout"),
         pytest.param(ConnectionResetError(), id="connection-reset"),
+        # The Haiku stand-in's CLI: a hiccup or its own backstop timeout, whose text names none.
+        pytest.param(ClaudeCliError("claude -p took over 300s"), id="claude-cli-backstop"),
+        pytest.param(
+            ClaudeCliError("claude -p exited 1 without a JSON result: "), id="claude-cli-hiccup"
+        ),
     ],
 )
 def test_a_slow_or_unreachable_provider_is_retried(error: Exception) -> None:
     assert is_retryable_error(error)
+
+
+def status_error_saying(status: int, should_retry: str | None) -> openai.APIStatusError:
+    """A status error whose response carries `x-should-retry` (none: no such header)."""
+    headers = {} if should_retry is None else {"x-should-retry": should_retry}
+    response = httpx.Response(status, headers=headers, request=REQUEST)
+    return openai.APIStatusError(f"Error code: {status}", response=response, body=None)
+
+
+@pytest.mark.parametrize("status", [429, 500, 503, 408])
+def test_a_provider_that_says_not_to_retry_is_not_retried(status: int) -> None:
+    # An exhausted quota answers 429 and says not to retry: the telling ends at once.
+    assert not is_retryable_error(status_error_saying(status, "false"))
+
+
+@pytest.mark.parametrize("status", [400, 404, 422])
+def test_a_provider_that_says_to_retry_is_retried(status: int) -> None:
+    assert is_retryable_error(status_error_saying(status, "true"))
+
+
+@pytest.mark.parametrize(("status", "retried"), [(429, True), (503, True), (400, False)])
+def test_without_x_should_retry_the_status_decides(status: int, retried: bool) -> None:
+    assert is_retryable_error(status_error_saying(status, None)) is retried
+    assert is_retryable_error(status_error_saying(status, "maybe")) is retried
 
 
 @pytest.mark.parametrize(

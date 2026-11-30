@@ -59,9 +59,9 @@ class ClaudeCliChatModel(BaseChatModel):
     # The command that starts the CLI; tests put a stand-in script here.
     command: tuple[str, ...] = ("claude",)
     # A backstop for a caller that sets no bound of its own. The game's telling cancels an attempt
-    # sooner (run/telling.py's ATTEMPT_TIMEOUT_S, 120 s), which kills the CLI too. Kept above it
-    # on purpose: this timeout's ClaudeCliError does not say "timeout", so the telling would end
-    # at once on it instead of retrying, as it does after its own timeout.
+    # sooner (run/telling.py's ATTEMPT_TIMEOUT_S, 120 s), which kills the CLI too, so its own
+    # bound decides how long an attempt may take. Should this backstop fire, its ClaudeCliError
+    # is retried like any other of the CLI's (engine/retry.py's transient classes).
     timeout_s: float = 300.0
     # The schema `with_structured_output` bound; a plain call has none.
     reply_schema: type[BaseModel] | None = None

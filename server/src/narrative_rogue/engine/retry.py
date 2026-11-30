@@ -11,7 +11,9 @@ from typing import Any
 from loguru import logger
 
 # Error classes, here or among their bases, of a provider that is slow or unreachable: the
-# standard library's, and the OpenAI SDK's and httpx's, named so this module imports neither.
+# standard library's, the OpenAI SDK's and httpx's, named so this module imports neither, and the
+# Claude Code CLI's under ARBITER=haiku (development only: a hiccup of `claude -p`, or its
+# backstop timeout, is retried like a transport error).
 _TRANSIENT_CLASSES = frozenset(
     {
         "TimeoutError",
@@ -20,6 +22,7 @@ _TRANSIENT_CLASSES = frozenset(
         "APIConnectionError",
         "TimeoutException",
         "NetworkError",
+        "ClaudeCliError",
     }
 )
 
@@ -36,12 +39,18 @@ def is_retryable_error(error: Exception) -> bool:
     """
     Determine if an error should trigger a retry.
 
-    Returns False for auth errors (401/403) which will never succeed on retry.
-    Returns True for rate limits, timeouts, server errors, and transient failures, read from the
-    error's HTTP status, its class or a base class, or its text: an SDK's timeout need not say
-    "timeout" (OpenAI's says "Request timed out."). The statuses retried are the ones the OpenAI
-    SDK retried itself before its retries were turned off (408, 409, 429 and 5xx; ADR-0040).
+    A provider that says whether to retry is obeyed first, as the OpenAI SDK's `_should_retry`
+    does: `x-should-retry: false` on the error's response means no retry (an exhausted quota's
+    429 says so, and the telling ends at once instead of spending its attempts), `true` a retry.
+    Otherwise returns False for auth errors (401/403) which will never succeed on retry, and True
+    for rate limits, timeouts, server errors, and transient failures, read from the error's HTTP
+    status, its class or a base class, or its text: an SDK's timeout need not say "timeout"
+    (OpenAI's says "Request timed out."). The statuses retried are the ones the OpenAI SDK
+    retried itself before its retries were turned off (408, 409, 429 and 5xx; ADR-0040).
     """
+    said = _should_retry_header(error)
+    if said is not None:
+        return said
     status = getattr(error, "status_code", None)
     if isinstance(status, int):
         return status in _RETRYABLE_STATUSES or status >= 500
@@ -61,6 +70,15 @@ def is_retryable_error(error: Exception) -> bool:
         "timeout", "connection", "temporary",
     ]
     return any(pattern in error_str for pattern in retryable)
+
+
+def _should_retry_header(error: BaseException) -> bool | None:
+    """What `x-should-retry` on `error`'s response says: True for "true", False for "false",
+    None without the header or with any other value."""
+    headers = getattr(getattr(error, "response", None), "headers", None)
+    if headers is None:
+        return None
+    return {"true": True, "false": False}.get(headers.get("x-should-retry"))
 
 
 def pause_before_retry(
