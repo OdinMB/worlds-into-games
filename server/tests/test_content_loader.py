@@ -755,7 +755,7 @@ def test_every_effect_has_a_rule() -> None:
 
 @pytest.mark.skipif(
     not DEFAULT_SETTING_DIR.exists(),
-    reason="the draft Salt Caravan content is written in a later phase of the bake-off plan",
+    reason="the shipped Salt Caravan content folder is missing",
 )
 def test_the_shipped_setting_loads() -> None:
     assert load_content(DEFAULT_SETTING_DIR).challenges

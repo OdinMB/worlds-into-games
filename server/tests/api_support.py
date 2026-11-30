@@ -30,8 +30,9 @@ def _action(action_id: str, effect: RestEffect, cost: int) -> RestAction:
     return RestAction.model_validate({"id": action_id, **fields, "effect": effect})
 
 
-# One of the shipped places re-described, so the tests do not hang on the draft places: it turns
-# a part face-up and hears a clue on each threshold within reach, both reaching past the next.
+# One of the shipped places re-described, so the tests do not hang on how the shipped places are
+# written: it turns a part face-up and hears a clue on each threshold within reach, both reaching
+# past the next.
 LOOKOUT = RestingPlace(
     id="kept-well",
     name="The Test Lookout",

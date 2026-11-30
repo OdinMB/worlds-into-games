@@ -6,14 +6,14 @@ The content, the store, the tellings, the spend cap per run and a new run's seed
 app's state through dependencies, which tests and a simulator fill with their own
 (`api.app.AppParts`). No in-game quota or spend gate is needed before deploy: the owner caps
 spend in OpenAI's dashboard, and the per-run cap (`RUN_SPEND_CAP_USD`) stays; a per-player
-quota, if one is ever added, would attach here. Every run id is
-checked before anything else: 404 otherwise. Reading a run, a resting-place action, an exchange,
-Set out and ending the run answer 409 for a run that stands on content ids the server no longer
-has (`run.stale`), before anything is saved; reading a crossed threshold again does not, since a
-crossed threshold's ids never make a run stale. The four that change a run also answer 409 once
-it has ended or while its threshold is being told; an action, an exchange and Set out answer 422
-with the problems when the rules refuse it, and Set out 409 once the run has spent its allowance
-(a threshold already being told finishes).
+quota, if one is ever added, would attach here. Every run id is checked before anything else:
+404 otherwise. Reading a run, a resting-place action, an exchange, Set out and ending the run
+answer 409 for a run that stands on content ids the server no longer has (`run.stale`), before
+anything is saved; reading a crossed threshold again does not, since a crossed threshold's ids
+never make a run stale. The four that change a run also answer 409 once it has ended or while
+its threshold is being told; an action, an exchange and Set out answer 422 with the problems
+when the rules refuse it, and Set out 409 once the run has spent its allowance (a threshold
+already being told finishes).
 """
 
 import secrets
