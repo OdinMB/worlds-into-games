@@ -82,6 +82,7 @@ httpx2==2.16.2
     # via
     #   -c server/requirements.txt
     #   langsmith
+    #   narrative-rogue (server/pyproject.toml)
     #   openai
 idna==3.20
     # via
