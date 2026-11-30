@@ -4,7 +4,9 @@
 // threshold (never a death), and Set out again, which opens the crew pick. Right: the road so
 // far, one line per crossed threshold in road order with a sage diamond per gain and a
 // terracotta cross per loss, nothing written out, each opening that threshold's episode again.
-// No score, no grade.
+// No score, no grade. Its own styles: end/end.css.
+
+import './end.css'
 
 import type { HistoryEntry, Member } from '../api/types'
 import type { EndedBook, EndedRun } from '../api/useRun'

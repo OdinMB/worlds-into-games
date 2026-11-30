@@ -4,8 +4,10 @@
 // sand, a tent at each well a resting place follows, and the city at the end. A resting place
 // ahead is labelled as one; one reached is its tent alone, named only to a screen reader, since
 // the wells behind sit too close together for a label and the book has no hover-only tooltip
-// (ADR-0028): the camp's placard names the resting place the crew stand at, and the History's
-// visits the ones behind. Each page draws its half of the one band.
+// (ADR-0028): the camp's placard names the resting place the crew stand at (written out under
+// *You camp here* on a wide book; on a compact one only to a screen reader, as the Rest spread's
+// cartouche names it), and the History's visits the ones behind. Each page draws its half of the
+// one band.
 
 import type { RunView } from '../api/types'
 import { uiArt } from '../art'
@@ -91,7 +93,6 @@ function Stop({ stop, resting }: { stop: RoadStop; resting: string | null }) {
           <span
             className="rd-place rd-here"
             style={{ left: `${stop.x}%`, top: '88%', '--rot': '-1.5deg' }}
-            tabIndex={resting === null ? undefined : 0}
           >
             <span>
               <span className="nm">You camp here</span>

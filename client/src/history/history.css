@@ -1,0 +1,43 @@
+/* ==================================================================
+   The History spread's own look (client-only, ADR-0035): its picture giving way, the visit to a
+   resting place under an entry, Read it again, the busy entry on a compact book, and the room just
+   above the compact book. The prototype's History rules (.entry, .h-pic) and the lines an entry
+   shares with the told page's crossing (.gl) stay in book/book.css, and so does the road band.
+   Imported by history/HistorySpread.tsx and history/PastSpread.tsx.
+   ================================================================== */
+
+/* the History's picture gives way first; squeezed under a long entry it would be a speck, so it
+   goes */
+.v-history .h-pic{ container-type:size; }
+@container (max-height: 30px){ .v-history .h-pic .cut{ display:none; } }
+/* the visit to the resting place before a crossing, under its gains and losses: the place's name
+   at the start of a dashed rule, one line as busy.ts counts it, then each action taken, a recon's
+   finds indented under its line */
+:is(.entry, .entry-read) .restof{ margin:.2em 0 0; }
+:is(.entry, .entry-read) .rest-at{ display:flex; align-items:center; gap:.5em; margin:0; }
+:is(.entry, .entry-read) .rest-at::after{ content:''; flex:1 1 auto; min-width:1.5em; border-top:1.5px dashed rgba(124,90,60,.55); }
+:is(.entry, .entry-read) .rest-at .lab{ min-width:0; font-size:13px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+:is(.entry, .entry-read) .restof ul{ list-style:none; margin:0; padding:0; }
+:is(.entry, .entry-read) .restof li{ margin:.1em 0; font-style:italic; color:var(--umber); }
+:is(.entry, .entry-read) .restof .finds li{ margin:0 0 0 1em; }
+/* Read it again under each crossing, and the plain placard a re-reading shows while its episode is
+   fetched */
+.reread{ position:relative; z-index:8; display:flex; align-items:center; justify-content:flex-end; margin:calc(var(--bh) * 1.6) 3% 0 0; }
+.v-history .past-wait .read-s{ font-style:italic; }
+/* on a compact book a busy entry (history/busy.ts) keeps its headline: its Gained and Lost lines
+   one line each, who stayed behind; Given up and the visit wait for the reading its Read chip
+   opens, at the left of Read it again's row */
+.reread .entry-more{ margin:0 auto 0 2%; }
+@container book (max-width: 860px){
+  .entry.busy .cq{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+}
+/* on a book just above the compact one a long entry and its Read it again reach down into the
+   road's labels: a shorter road with a smaller gate, and tighter space round the entry */
+@container book (width > 860px) and (max-width: 960px){
+  .v-history{ --bandh:90px; }
+  .rd-arch{ height:26px; }
+  .v-history .entry{ margin-top:calc(var(--bh) * 1.6); }
+  .v-history .entry > .pp{ padding-top:calc(var(--bh) * 1.4); padding-bottom:calc(var(--bh) * 1.4); }
+  .v-history .entry .who{ margin-bottom:.3em; }
+  .v-history .reread{ margin-top:calc(var(--bh) * .8); }
+}

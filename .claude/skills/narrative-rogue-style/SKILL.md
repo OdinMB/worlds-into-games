@@ -91,7 +91,7 @@ paragraph of a challenge, and a resting place's description, gets a terracotta S
 540px tall, and a compact layout applies when the book is at most 860px wide
 (`@container book (max-width: 860px)`): busts instead of full figures on crew cards and crew pick
 slots, each with one gifts mark in place of its row of gift badges, the Challenge's stage giving
-way first, long road hints on hover or focus. **Desktop full, phone taps:** a crew member's marks and item, every entry of Items and
+way first, the city's road hint on hover or focus and the camp's place left to the Rest spread. **Desktop full, phone taps:** a crew member's marks and item, every entry of Items and
 Rites & Customs, the Challenge's *What the crew know*, and the Resting place's *Heard of the road
 ahead* and what each action does are drawn twice, whole (on paper slips and placards) and as a
 *Read* chip, and the book's container query shows the whole form there only on a book wider than
@@ -444,7 +444,8 @@ comment.
   while ahead; a reached one is the tent alone, unlabelled on the page and named only to a screen
   reader, since the wells behind sit too close for a label and the book has no hover-only tooltip
   (ADR-0028). The camp is a fire glyph with an ochre *You camp here* placard, *at {place}* under it
-  while the crew stand at a resting place; the next threshold the arch ornament with its name; the
+  while the crew stand at a resting place (on a compact book named only to a screen reader, never a
+  hover hint: the Rest spread's cartouche names it); the next threshold the arch ornament with its name; the
   city a silhouette with *its gates close at the new moon*. (The prototype's fork, two named
   placards with one-line hints, is not on the game's road.)
 - **The wait before the first beat.** Step 1's spread before its first beat, held still. Left:
@@ -591,7 +592,7 @@ files; the interface never invents game facts and never shows a grade.
 | Art manifest, by content id | `client/src/art.ts` (`crewArt`, `itemArt`, `traitArt`, `riteArt`, `customArt`, `challengeArt`, `placeArt` with `placePicture`, `tableauArt`, `uiArt`) |
 | Colour and font tokens | `client/src/index.css` (`@theme`); fonts self-hosted from the `@fontsource` packages, imported in `client/src/main.tsx` |
 | The client's stylesheet, the prototype's CSS ported (ADR-0024), with the tokens and the rules spreads share | `client/src/book/book.css` |
-| A spread's own styles, imported by its component (ADR-0035) | `client/src/crew/crew.css`, `client/src/book/articles.css` (Items, Rites & Customs and the entry written out), `client/src/rest/rest.css`, `client/src/settings/settings.css`; begun for the Challenge and the episode, `client/src/challenge/challenge.css` and `client/src/episode/episode.css` (their older rules still in `book.css`) |
+| A spread's own styles, imported by its component (ADR-0035) | `client/src/crew/crew.css`, `client/src/book/articles.css` (Items, Rites & Customs and the entry written out), `client/src/rest/rest.css`, `client/src/settings/settings.css`, `client/src/challenge/challenge.css`, `client/src/episode/episode.css` (step, told and wait pages), `client/src/history/history.css`, `client/src/start/crewPick.css`, `client/src/end/end.css`; what the Challenge's cards share with the crew pick's slots, the standing icons (`.flags`) and the one bust crop (`.bust`) stay in `book.css` |
 | Deckled edges, generated once before the first render | `client/src/book/deckle.ts` |
 | Page turn: the component, and its numbers as pure functions | `client/src/book/PageTurn.tsx`, `client/src/book/turn.ts` |
 | The Challenge spread, its loadout cards, its rite and custom slots, and *What the crew know* on its left page (the recon finds it shares with *Heard of the road ahead*) | `client/src/challenge/ChallengeSpread.tsx`, `client/src/challenge/LoadoutCard.tsx`, `client/src/challenge/PrepCard.tsx`, `client/src/challenge/WhatTheCrewKnow.tsx`, `client/src/rest/ReconFinds.tsx` |

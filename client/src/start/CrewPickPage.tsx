@@ -10,7 +10,10 @@
 // the one item each brings, the run's only items at its start (ADR-0037), its name and description
 // in the same tip a loadout card's item shows on hover and focus, and in a reading when pressed
 // (the ten on the left page show none); an empty slot the niche
-// alone; then Set out with these five, which says how many are left to pick while it waits.
+// alone; then Set out with these five, which says how many are left to pick while it waits. Its
+// own styles: start/crewPick.css.
+
+import './crewPick.css'
 
 import { useRef, useState } from 'react'
 
@@ -144,7 +147,7 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
                   }}
                   onClick={() => choose(member.id)}
                 >
-                  <FigBox src={crewArt[member.id]} alt="" />
+                  <FigBox src={crewArt[member.id]} alt="" className="bust" />
                   <span className="tag">
                     <span>
                       <span className="nm">{member.name}</span>

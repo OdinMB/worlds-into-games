@@ -1,0 +1,72 @@
+/* ==================================================================
+   The crew pick's own look (client-only, ADR-0035). It stands outside the run's tabs: the book's
+   shell, placards, cards and tickets, no tabs. Left: the ten who might sign on and Draw five at
+   random; right: the crew of five as slots and Set out with these five. What a slot shares with a
+   loadout card (the card, the figure and its gifts, the tips' edges, the compact busts) stays in
+   book/book.css. Imported by start/CrewPickPage.tsx.
+   ================================================================== */
+
+.v-pick .ttl{ align-self:center; --rot:-1deg; --brot:1deg; }
+.pick-grid{ position:relative; z-index:7; display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:calc(var(--bh) * 1.4) calc(var(--bu) * .8); margin-top:calc(var(--bh) * 1.4); flex:1 1 auto; align-content:center; }
+.signon{ appearance:none; border:0; background:none; margin:0; padding:0; font:inherit; color:inherit; cursor:pointer; text-align:center;
+  position:relative; display:flex; flex-direction:column; align-items:center; transition:translate .16s ease; }
+.signon:hover{ translate:0 -3px; }
+.signon:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
+/* each of the ten a bust (book.css's .bust), its pool of light kept to show who is picked */
+.signon .fig-box{ width:100%; height:calc(var(--bh) * 15); --crop:190%; }
+.signon .bust > .pool{ display:block; }
+.signon .fig-box .pool{ opacity:0; transition:opacity .2s ease; bottom:0; }
+.signon[aria-pressed="true"] .fig-box .pool{ opacity:1; }
+.signon .tag{ position:relative; z-index:4; margin-top:-2px; filter:drop-shadow(var(--sh)); max-width:100%; }
+.signon .tag > span{ display:block; clip-path:var(--dk-chip); background:var(--sky) var(--grain); padding:.25em .5em .3em; }
+.signon[aria-pressed="true"] .tag > span{ background-color:var(--ochre); }
+.signon .tag .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1.05 'IM Fell English SC', Georgia, serif; }
+.signon .tag .st{ display:block; font-style:italic; font-size:13px; line-height:1.12; color:var(--mid); }
+/* Draw five at random under the ten on the left page */
+.draw-row{ position:relative; z-index:8; display:flex; justify-content:center; margin-top:calc(var(--bh) * 1.4); padding-bottom:calc(var(--bh) * .6); }
+/* the crew of five on the right page, a slot each drawn as a loadout card draws its member: the
+   figure over the name and old trade on the pale tag (pressing it takes the member off again), the
+   gifts' pictures over it, each opening the gift in a reading; an empty slot is the niche alone.
+   Three over two */
+.pick-slots{ position:relative; z-index:7; list-style:none; margin:calc(var(--bh) * .6) 0 0; padding:0; flex:1 1 auto; min-height:0;
+  display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); align-content:center; gap:calc(var(--bh) * 1.6) calc(var(--bu) * 1.1); --figh:calc(var(--bh) * 19); }
+.pick-slots > .card{ grid-column:span 2; }
+.pick-slots > .card:nth-child(4){ grid-column:2 / span 2; }
+.pick-slots .who .chip > .pp{ padding-right:.95em; }
+.pick-slots .card.empty .fig-box{ min-height:calc(var(--figh) + 2.6em); }
+/* above the compact book the two rows share what the page leaves them and the figures give way, as
+   on the Challenge's cards: at their fixed height five picked ran past both the label and Set out,
+   by 18px each on a book about 870px wide (the 13px type does not shrink with the book) */
+@container book (width > 860px){
+  .pick-slots{ grid-template-rows:repeat(2, minmax(0, 1fr)); }
+  .pick-slots > .card{ min-height:0; }
+  .pick-slots .card-who{ flex:1 1 auto; }
+  .pick-slots .who{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+  .pick-slots .who .fig-box{ height:auto; flex:1 1 var(--figh); min-height:calc(var(--bh) * 7); }
+}
+/* the item a member brings, under their tag: its cut-out beside its name in italic, a bare pick
+   (book/controls.tsx's ItemBadge) that looks the plain line it was, does not turn again on its
+   turned card and casts no shadow of its words; it lifts on hover, and its tip, below it, names it,
+   so it needs no cue tag */
+.slot-item{ position:relative; z-index:3; display:flex; align-items:center; justify-content:center; gap:.3em; margin:calc(var(--bh) * .6) 0 0;
+  font-style:italic; font-size:clamp(13px, calc(var(--bu) * 1.15), 17px); line-height:1.08; text-align:left; }
+.pick.slot-item, .pick.slot-item:hover{ --rot:0deg; filter:none; }
+.slot-item::after{ display:none; }
+/* the second row's item tips open above, over the slot's own figure: below, near the page's foot,
+   a long description ran 22px past the screen's bottom at 844x390 */
+.pick-slots > .card:nth-child(n + 4) .slot-item > .tip{ top:auto; bottom:calc(100% + .35em); }
+.slot-item .ipic{ width:max(calc(var(--bu) * 2.6), 22px); height:max(calc(var(--bu) * 2.6), 22px); }
+.begin{ position:relative; z-index:8; margin-top:auto; display:flex; align-items:flex-end; justify-content:flex-end; padding-bottom:calc(var(--bh) * 1.2); }
+.begin .setout{ margin-bottom:max(calc(var(--bh) * 1.6), 12px); }
+
+@container book (max-width: 860px){
+  .signon .fig-box{ height:calc(var(--bh) * 13); }
+  .pick-grid{ gap:calc(var(--bh) * 1) calc(var(--bu) * .6); margin-top:calc(var(--bh) * .8); }
+  .draw-row{ margin-top:calc(var(--bh) * 1); padding-bottom:0; }
+  .pick-slots{ gap:calc(var(--bh) * 1) calc(var(--bu) * .7); --figh:calc(var(--bh) * 12); }
+  .pick-slots .who .chip > .pp{ padding-right:.8em; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .signon{ transition:none; }
+}

@@ -83,13 +83,11 @@
    lifts on hover; in the chip, which is the button, the pick's look alone, held still (the chip's
    reading names the holders in words) */
 .carriers{ display:inline-flex; align-items:flex-end; filter:drop-shadow(var(--sh)); --bust:max(calc(var(--bu) * (2.6 + .8 * var(--s, 0))), 24px); }
-.carrier{ position:relative; display:block; flex:none; isolation:isolate; width:var(--bust); height:var(--bust); --blob:var(--dk-gift-b); }
+.carrier{ position:relative; display:block; flex:none; isolation:isolate; width:var(--bust); height:var(--bust); --blob:var(--dk-gift-b); --crop:200%; --crop-top:6%; }
 .carrier:nth-child(2n){ --blob:var(--dk-gift-c); }
 .carrier::before{ content:''; position:absolute; z-index:-1; inset:0; clip-path:var(--blob); background-color:var(--sky); background-image:var(--fibre), var(--grain); }
 .carrier + .carrier{ margin-left:calc(var(--bust) * -.28); }
-.carrier .fig-box{ position:absolute; inset:0; overflow:hidden; clip-path:var(--blob); }
-.carrier .fig-box > img{ height:200%; bottom:auto; top:6%; }
-.carrier .fig-box .pool{ display:none; }
+.carrier .fig-box{ position:absolute; inset:0; clip-path:var(--blob); }
 .pick.carrier{ --rot:0deg; }
 .pick.carrier, .pick.carrier:hover{ filter:none; }
 .pick.carrier::after{ bottom:auto; top:calc(100% + .2em); right:auto; left:50%; translate:-50% 3px; }

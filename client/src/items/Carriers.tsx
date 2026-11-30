@@ -47,7 +47,7 @@ export function Carriers({
     <span className="carriers">
       {holders.carriers.map((id) => {
         const name = named.crew(id)
-        const bust = <FigBox src={crewArt[id]} alt="" />
+        const bust = <FigBox src={crewArt[id]} alt="" className="bust" />
         // inside the chip a bust is a pick's look without its button, so its cue tag names the
         // carrier on hover as the slip's busts do
         return open === null ? (

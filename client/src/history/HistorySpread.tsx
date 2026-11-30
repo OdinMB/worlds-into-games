@@ -9,6 +9,8 @@
 // foot of both pages, above their tickets; an ended run's road is on the run end. Beginning a new
 // run is on the Settings spread.
 
+import './history.css'
+
 import type { ReactNode } from 'react'
 
 import type { Catalogue, HistoryEntry, RunView } from '../api/types'

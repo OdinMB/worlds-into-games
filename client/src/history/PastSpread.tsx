@@ -5,6 +5,8 @@
 // and offers nothing to change. While the episode loads its left page shows a plain placard, and
 // the server's words if it cannot be read; the right page leads back to History meanwhile.
 
+import './history.css'
+
 import type { BookData } from '../api/useRun'
 import { Page } from '../book/Book'
 import { Ticket } from '../book/controls'

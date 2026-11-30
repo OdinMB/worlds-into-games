@@ -21,7 +21,7 @@ function Lines({ debrief, named }: { debrief: Debrief; named: Names }) {
     <ul className="said">
       {debrief.map((line) => (
         <li key={line.member}>
-          <FigBox src={crewArt[line.member]} alt="" className="said-bust" />
+          <FigBox src={crewArt[line.member]} alt="" className="bust said-bust" />
           <span className="said-b">
             <span className="who">{named.crew(line.member)}</span> <span className="said-t">“{line.line}”</span>
           </span>

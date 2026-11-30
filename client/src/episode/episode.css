@@ -1,11 +1,77 @@
 /* ==================================================================
-   The episode spreads' own look (client-only, ADR-0035), so far what they gained on 2026-11-29
-   and after: the wait's passage and centred stage, the step counter's ribbons, the reveal's
-   columns, its ending's room and its cues, and on the told page the plate's stage, the long
-   epilogue's type, what the crew said and the larger told foot (shared by a step's cue). The rest of
-   the step and told pages' rules are still in book/book.css's Turn spread block, whose split goes
-   on. Imported by episode/EpisodeSpreads.tsx.
+   The episode spreads' own look (client-only, ADR-0035): the beats' column and its ribbons, the
+   stage's art, the step's ending, the wait, the step counter's ribbons, the reveal's columns and
+   cues, and on the told page the plate's stage, the long epilogue's type, the crossing, what the
+   crew said and the larger told foot (shared by a step's cue). The prototype's Turn spread rules
+   (.beat, .bp, .lit-rib, .conseq, .tally) stay in book/book.css. Imported by
+   episode/EpisodeSpreads.tsx.
    ================================================================== */
+
+/* a step's beats stack from the column's top with a fixed gap, so a beat revealed under the last
+   never moves the ones above (episode/BeatColumn.tsx, ADR-0042) */
+.beats{ position:relative; z-index:7; flex:1 1 0; min-height:0; display:flex; flex-direction:column; justify-content:flex-start; gap:calc(var(--bh) * 1); margin-top:calc(var(--bh) * 1.2); }
+/* a beat may light more than one rite or custom: a ribbon for each, in a row that wraps below the
+   placard, which keeps room above them for its words */
+.lit-ribs{ position:absolute; z-index:9; right:calc(var(--bu) * -.6); top:calc(100% - 1.1em); max-width:104%; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px calc(var(--bu) * .4); }
+.lit-ribs .lit-rib{ position:relative; right:auto; bottom:auto; }
+.beat .placard.lit > .pp{ padding-bottom:calc(var(--bh) * 1.4 + .7em); }
+
+/* a step, wait or told stage's art scales to the smaller of its height and --art of its width;
+   the wait's stage takes that very shape (below) */
+.s-turn{ --art:.82; --ah:min(100cqh, calc(var(--art) * 100cqw)); }
+.s-turn .sky{ bottom:calc(var(--ah) * .05); width:calc(var(--ah) * .86); height:calc(var(--ah) * .72); }
+.s-turn .dfar{ bottom:calc(var(--ah) * .07); width:calc(var(--ah) * .86); height:calc(var(--ah) * .2); }
+.s-turn .arch{ bottom:calc(var(--ah) * .035); height:var(--ah); }
+.s-turn .tab-pic{ bottom:calc(var(--ah) * -.02); width:calc(var(--ah) * 1.12); }
+/* on the dark papers the consequence's own Lost label is ochre, to be read; on the pale one the
+   label starts clear of the sprig */
+.conseq.bad .lab, .conseq.grave .lab{ color:var(--ochre) !important; }
+.conseq.good .read{ text-indent:calc(var(--bu) * 1.4); }
+/* a step that ended with no consequence says so on plain sand paper, no sprig or seal */
+.conseq.quiet > .pp{ background-color:var(--sky); }
+.conseq.quiet .read{ font-style:italic; color:var(--umber); text-align:center; }
+/* on a step's right page the challenge's stage keeps a fixed share of the page, under the beats
+   that continue there, rather than filling it, and the step's ending lies right under it
+   (ADR-0044) */
+.v-turn.r .s-step{ flex:none; height:calc(var(--bh) * 50); }
+/* a step's lines while the episode waits or begins again, and what follows a threshold */
+.v-turn .aside{ --rot:-.6deg; margin-top:calc(var(--bh) * 1.2); }
+.v-turn .aside .read-s{ font-style:italic; }
+/* the crossing at the top of the told page's right page, its lines as a History entry draws them:
+   on its own placard on a wider book, and on a compact one a chip that opens it in a reading */
+.v-told .crossing{ --rot:.6deg; width:94%; align-self:flex-end; margin-top:calc(var(--bh) * .4); }
+.crossing .pp > .lab{ display:block; margin-bottom:.1em; }
+.crossing .crossing-none{ margin:.3em 0 0; font-style:italic; color:var(--umber); }
+/* a Read chip on the told page's right (the crossing's on a compact book, what the crew said where
+   too long for one) hangs at the right */
+.v-told .read-pick{ z-index:7; align-self:flex-end; margin-top:calc(var(--bh) * .6); }
+/* the wait before the first beat, step 1's spread until it opens (episode/TheWait.tsx). Left: the
+   opening on its placard (fixed content, as on the Challenge spread), the rite and customs sent as
+   small ribbons under it, and the line that the crew step up. Right: the challenge on its stage
+   with the members sent forward standing at its lip, each on a name tag with their stance. Still. */
+.v-wait .wait-open{ --rot:-.7deg; margin-top:calc(var(--bh) * .6); }
+.wait-ribs{ position:relative; z-index:9; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px calc(var(--bu) * .4);
+  margin:calc(var(--bh) * -1.4) calc(var(--bu) * -.6) 0 0; }
+.wait-ribs .lit-rib{ position:relative; right:auto; bottom:auto; }
+.wait-crew{ position:absolute; z-index:2; left:0; right:0; bottom:1cqh; display:flex; justify-content:center; align-items:flex-end; gap:1cqw; }
+.wait-fig{ position:relative; display:flex; flex-direction:column; align-items:center; width:27cqw; }
+.wait-fig .fig-box{ width:100%; height:min(56cqh, 46cqw); }
+.wait-cap{ position:relative; z-index:4; margin-top:-1.2em; filter:drop-shadow(var(--sh)); text-align:center; rotate:-1.5deg; max-width:110%; }
+.wait-fig:nth-child(2) .wait-cap{ rotate:1.2deg; }
+.wait-cap > span{ display:block; clip-path:var(--dk-chip); background:var(--sky) var(--grain); padding:.22em .6em .28em; }
+.wait-cap .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1.05 'IM Fell English SC', Georgia, serif; white-space:nowrap; }
+.wait-cap .st{ display:block; font-style:italic; font-size:13px; line-height:1.12; color:var(--terra); white-space:nowrap; }
+
+/* a step's left column of beats takes what is left of its page. Its beats are packed onto the
+   step's leaves from their measured heights (episode/pack.ts), so it scrolls in place only as a
+   safety net, for a single beat taller than the whole column, rather than push the foot off the
+   page; room is kept for its placards' tilt and shadow */
+.fit{ position:relative; z-index:7; display:flex; flex-direction:column; flex:0 1 auto; min-height:0; overflow:hidden auto; overscroll-behavior:contain;
+  margin-left:calc(var(--bu) * -1); margin-right:calc(var(--bu) * -1); padding:calc(var(--bh) * .6) calc(var(--bu) * 1) calc(var(--bh) * 1.2);
+  scrollbar-width:thin; scrollbar-color:var(--far) transparent; }
+.fit > *{ flex:none; }
+/* the beats keep the step's whole height, stacked from its top */
+.beats.fit{ flex:1 1 0; justify-content:flex-start; }
 
 /* a step's beats, revealed one at a time (episode/useReader.ts), each in the place packed for it
    from measured heights (episode/pack.ts, ADR-0042): the left page's column (book.css's .beats
@@ -86,9 +152,7 @@
 .said-whole > .pp > .lab{ display:block; margin-bottom:.25em; }
 .said{ list-style:none; margin:0; padding:0; --sbust:3.1em; }
 .said li{ display:grid; grid-template-columns:var(--sbust) minmax(0, 1fr); align-items:start; column-gap:.55em; }
-.said-bust{ width:var(--sbust); height:var(--sbust); overflow:hidden; }
-.said-bust > img{ height:205%; bottom:auto; top:3%; }
-.said-bust .pool{ display:none; }
+.said-bust{ width:var(--sbust); height:var(--sbust); }
 .said .who{ display:block; margin:0; }
 .said-whole .said li + li{ margin-top:.45em; }
 .reading .said li + li{ margin-top:.7em; }
