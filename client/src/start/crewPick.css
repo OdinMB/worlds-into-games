@@ -12,8 +12,10 @@
   position:relative; display:flex; flex-direction:column; align-items:center; transition:translate .16s ease; }
 .signon:hover{ translate:0 -3px; }
 .signon:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
-/* each of the ten a bust (book.css's .bust), its pool of light kept to show who is picked */
-.signon .fig-box{ width:100%; height:calc(var(--bh) * 15); --crop:190%; }
+/* each of the ten a bust (book.css's .bust), its pool of light kept to show who is picked; above
+   the compact book tall enough that the two rows fill most of the page (at 15bh they sat mid-page
+   between broad bands of empty paper at 1440x900) */
+.signon .fig-box{ width:100%; height:calc(var(--bh) * 26); --crop:190%; }
 .signon .bust > .pool{ display:block; }
 .signon .fig-box .pool{ opacity:0; transition:opacity .2s ease; bottom:0; }
 .signon[aria-pressed="true"] .fig-box .pool{ opacity:1; }
@@ -63,7 +65,10 @@
   .signon .fig-box{ height:calc(var(--bh) * 13); }
   .pick-grid{ gap:calc(var(--bh) * 1) calc(var(--bu) * .6); margin-top:calc(var(--bh) * .8); }
   .draw-row{ margin-top:calc(var(--bh) * 1); padding-bottom:0; }
-  .pick-slots{ gap:calc(var(--bh) * 1) calc(var(--bu) * .7); --figh:calc(var(--bh) * 12); }
+  /* five picked, each item's name on two lines, ran 8px past the slots' area at both ends at
+     844x390: the busts a little smaller, the rows and each item a little closer */
+  .pick-slots{ gap:calc(var(--bh) * .6) calc(var(--bu) * .7); --figh:calc(var(--bh) * 10.5); }
+  .pick-slots .slot-item{ margin-top:2px; line-height:1.02; }
   .pick-slots .who .chip > .pp{ padding-right:.8em; }
 }
 
