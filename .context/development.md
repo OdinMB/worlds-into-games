@@ -111,7 +111,8 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   reckoned the same way (`client/src/episode/said.ts`): written out beside the speakers' busts,
   and a chip on every book past twelve compact lines (a speaker counts at least the bust's two),
   since the crossing shares that page; the reckoning is calibrated at 844x390 and also checked
-  against the heaviest crossing at an 870px book. The book prints no page numbers.
+  at its brim (three speakers of about 150 characters) against the heaviest crossing from an 870px
+  book to 1440x900. The book prints no page numbers.
 
 ### A live run
 

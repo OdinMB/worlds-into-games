@@ -44,7 +44,12 @@
    the Challenge's stage does */
 .v-told.l .s-told{ min-height:0; }
 @container (max-height: 22px){ .s-told > *{ display:none; } }
-.v-told.l .epi{ margin-top:calc(var(--bh) * 1); }
+.v-told .epi{ --rot:-.7deg; margin-top:calc(var(--bh) * 1); }
+
+/* the crossing's Read chip (a compact book's) opens the right page, just under the tab row, so its
+   cue tag hangs below it, over what the crew said, rather than over the tabs */
+.crossing-pick::after{ bottom:auto; top:calc(100% + .15em); }
+.v-told .crossing-pick:is(:hover, :focus-visible){ z-index:20; }
 
 /* a long epilogue is set smaller, so the plate above it keeps its room: from 200 characters
    (--chars, set on it) its type eases from the reading size down to the short reading size at 600
@@ -79,9 +84,11 @@
   .said-whole .said li + li{ margin-top:.25em; }
 }
 /* and just above the compact book the heaviest crossing (three consequences, two given up, two
-   left behind) and three speakers of about 130 characters fill that page: its placards sit closer
-   and pad less (they ran 13px into the foot at an 870px book) */
+   left behind) and three speakers at the reckoning's brim (about 150 characters each) fill that
+   page: its placards take its whole width, sit closer and pad less (130-character speakers ran
+   13px into the foot at an 870px book without this) */
 @container book (width > 860px) and (max-width: 960px){
+  .v-told :is(.crossing, .said-whole){ width:100%; }
   .v-told .said-whole{ margin-top:calc(var(--bh) * .8); }
   .v-told.r .placard > .pp{ padding-top:calc(var(--bh) * 1.2); padding-bottom:calc(var(--bh) * 1.2); }
 }

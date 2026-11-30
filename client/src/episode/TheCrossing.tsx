@@ -69,7 +69,7 @@ export function TheCrossing({
         title={TITLE}
         line={crossingCount(crossing)}
         rot={0.7}
-        className="compact-only"
+        className="compact-only crossing-pick"
         onOpen={(anchor) =>
           toggle(anchor, {
             label: TITLE,

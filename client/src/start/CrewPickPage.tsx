@@ -1,7 +1,8 @@
 // The start of a run, in the book's shell with no tabs: pick five of the crew to walk the road,
 // or have five drawn at random into the slots, to keep or change; either way the run begins only
 // with Set out. Left: the ten who might sign on, and under them the ticket that draws five at
-// random, a fresh five each press, in place of the whole pick. Right: the crew of five as slots,
+// random, a fresh five each press, in place of the whole pick, said to a screen reader in a live
+// region since focus stays on the ticket. Right: the crew of five as slots,
 // each drawn as a loadout card draws its
 // member (the figure over the name and old trade on the pale tag, which takes the member off again
 // when pressed, and their gifts' pictures, each opening the gift in a reading, or on a compact
@@ -15,7 +16,7 @@ import type { Catalogue, CrewMember, NewRunRequest } from '../api/types'
 import { crewArt } from '../art'
 import { Book, Page } from '../book/Book'
 import { SetOut, Ticket } from '../book/controls'
-import { names } from '../book/names'
+import { listed, names } from '../book/names'
 import { Cartouche, EmptyNiche, FigBox, ItemPic } from '../book/paper'
 import { usePicker, type Toggle } from '../book/usePicker'
 import { CardGifts } from '../crew/CardGifts'
@@ -91,6 +92,14 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
     choose(id)
     signons.current.get(id)?.focus()
   }
+  /** The last draw's five, said in words. */
+  const [drawn, setDrawn] = useState('')
+  /** Fills the slots with five drawn at random, in place of the whole pick. */
+  const draw = () => {
+    const five = drawFive(catalogue.crew.map((member) => member.id))
+    setPicked(five)
+    setDrawn(`Drawn: ${listed(five.map((id) => named.crew(id)))}`)
+  }
 
   return (
     <Book>
@@ -129,10 +138,14 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
             })}
           </div>
           <div className="draw-row">
-            <Ticket disabled={busy} onClick={() => setPicked(drawFive(catalogue.crew.map((member) => member.id)))}>
+            <Ticket disabled={busy} onClick={draw}>
               Draw five at random
             </Ticket>
           </div>
+          {/* what a draw put in the slots, for a screen reader: focus stays on the ticket */}
+          <p className="vh" aria-live="polite">
+            {drawn}
+          </p>
         </Page>
         <Page side="r" view="pick" problems={problems}>
           <div className="lab sec">

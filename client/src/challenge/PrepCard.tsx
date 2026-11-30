@@ -2,9 +2,10 @@
 // their paper and turn, opening with its small label (*Rite*, *Custom*). Filled: the picker chip
 // carries the piece's cut-out beside its name, and on a book wider than 860px the piece's words lie
 // under it, cut to the card's room (challenge/challenge.css); the chip's tip and the picker's line
-// under its title give them whole, so a press reaches them too (ADR-0039). Empty: a small niche and
-// *Add a rite* or *Add a custom*. The card stands a fixed height, empty or filled, so choosing moves
-// nothing on the page.
+// under its title give them whole, so a press reaches them too (ADR-0039, ADR-0043). Empty: a small
+// niche and *Add a rite* or *Add a custom*, with the words' room kept by an empty paragraph. The
+// card stands the same height, empty or filled, whatever its words, so choosing moves nothing on
+// the page.
 
 import type { Piece } from '../api/types'
 import { artOf } from '../art'
@@ -50,13 +51,12 @@ export function PrepCard({
       >
         {piece ? <span className="pn">{piece.name}</span> : <span className="empty-t">{ask}</span>}
       </Pick>
-      {/* the words, cut to the card's room; a screen reader hears them whole as the chip's
-          description while the chip is a button with its tip, and here while it is still */}
-      {piece && (
-        <p className="prep-words" aria-hidden={onOpen !== null || undefined}>
-          {piece.description}
-        </p>
-      )}
+      {/* the words, cut to their room, which an empty card keeps too; a screen reader hears them
+          whole as the chip's description while the chip is a button with its tip, and here while
+          it is still */}
+      <p className="prep-words" aria-hidden={!piece || onOpen !== null || undefined}>
+        {piece?.description}
+      </p>
     </div>
   )
 }

@@ -28,29 +28,34 @@
    the crew cards' paper and turn, each opening with its small label: a chosen piece's cut-out
    beside its name in SC on the picker chip, the name cut at two lines, and its words under them cut
    to a few lines (the chip's tip and its picker give both whole); an empty slot a small niche and
-   *Add a rite* or *Add a custom*. Each card stands a fixed height, reckoned from the book's type and
-   never from its words: the label, a chip row as tall as a two-line name or the cut-out, and
-   --plines lines of words, so choosing moves nothing, and no line is cut through where the 13px
-   floor makes the words larger than the book's share */
+   *Add a rite* or *Add a custom*. Each part has a fixed height in its own type, never from its
+   words, and an empty card keeps the words' room with an empty paragraph, so both cards stand the
+   same height whatever is chosen: the label one line, the chip row as tall as the cut-out or a name
+   on two lines (two lines of 1.1 and the chip's .88em of padding), and --plines lines of words (at
+   least, by min-height, and at most, by the clamp: a fixed height let Chromium put the ellipsis a
+   line early and paint the next line under it), so no line is cut through where the 13px floor
+   makes the words larger than the book's share */
 .prep-row{ position:relative; z-index:7; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:calc(var(--bu) * 1.1);
-  margin-top:calc(var(--bh) * 1.6);
-  --prepic:max(calc(var(--bu) * 3.4), 34px); --pchip:clamp(13px, calc(var(--bu) * 1.35), 20px); --plab:clamp(13px, calc(var(--bu) * 1.1), 17px);
-  --pfs:clamp(13px, calc(var(--bu) * 1.1), 16px); --plines:4;
-  --prow:max(var(--prepic), calc(var(--pchip) * 3.1)); --cpt:calc(var(--bh) * 1.2); --cpb:calc(var(--bh) * 1.4); --pgap:calc(var(--bh) * .7);
-  --pwords:calc(var(--pgap) + var(--pfs) * 1.2 * var(--plines)); }
+  margin-top:calc(var(--bh) * 1.6); --prepic:max(calc(var(--bu) * 3.4), 34px); --plines:4; }
 .prep-row:is(:hover, :focus-within){ z-index:9; }
-.prep-row > .prep-card{ padding-top:var(--cpt); padding-bottom:var(--cpb); gap:var(--pgap);
-  height:calc(var(--cpt) + var(--cpb) + var(--plab) * 1.25 + var(--pgap) + var(--prow) + var(--pwords)); }
 .prep-card > .lab{ margin:0; }
-.prep-card .pick.prep{ flex:none; height:var(--prow); display:flex; align-items:center; gap:.35em; width:auto; max-width:100%; align-self:flex-start; }
+.prep-card .pick.prep{ flex:none; height:max(var(--prepic), 3.1em); display:flex; align-items:center; gap:.35em; width:auto; max-width:100%; align-self:flex-start; }
 .prep-card .prep .chip{ min-width:0; }
 .prep-card .prep-pic{ width:var(--prepic); height:var(--prepic); }
 .prep-row > .card.prep-card .fig-box{ flex:none; width:calc(var(--prepic) * .8); height:var(--prepic); }
 .prep-card .pn{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden;
   font:400 1em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.03em; }
 .prep-card .empty-t{ white-space:nowrap; }
-.prep-words{ flex:none; margin:0; font-size:var(--pfs); line-height:1.2;
+.prep-words{ flex:none; min-height:calc(1.2em * var(--plines)); margin:0; font-size:clamp(13px, calc(var(--bu) * 1.1), 16px); line-height:1.2;
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:var(--plines); line-clamp:var(--plines); overflow:hidden; }
+/* each slot's tip is kept from the book's edges as the crew cards' are: the rite's runs right from
+   its pick, the custom's left; and since the slots sit near the page's foot, where a long piece's
+   words ran past the screen's bottom (at 844x390 and 1280x720), the tip opens above the pick, over
+   the crew cards, and the cue tag hangs below it */
+.prep-row > .card:first-child .tip{ left:0; --tx:0; }
+.prep-row > .card:last-child .tip{ left:auto; right:0; --tx:0; }
+.prep-row .tip{ top:auto; bottom:calc(100% + .35em); }
+.prep-row .pick.prep::after{ bottom:auto; top:calc(100% + .15em); }
 /* on a book up to 1100px the 13px floor leaves room for three lines of words */
 @container book (max-width: 1100px){
   .prep-row{ --plines:3; }
@@ -61,6 +66,6 @@
   .card .item .chip > .pp{ min-height:calc(2.16em + .76em); }
   /* a compact book has room for the rite's and the custom's cut-out and name only; their words are
      a tap away in the picker, or on the Rites & Customs spread while a threshold is told */
-  .prep-row{ margin-top:calc(var(--bh) * 1.4); gap:calc(var(--bu) * .9); --prepic:26px; --cpt:5px; --cpb:6px; --pgap:2px; --pwords:0px; }
+  .prep-row{ margin-top:calc(var(--bh) * 1.4); gap:calc(var(--bu) * .9); --prepic:26px; }
   .prep-words{ display:none; }
 }

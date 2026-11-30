@@ -491,7 +491,6 @@ a.plain{ text-decoration:none; }
 /* client: a step's lines while the episode waits or begins again, and what follows a threshold */
 .v-turn .aside{ --rot:-.6deg; margin-top:calc(var(--bh) * 1.2); }
 .v-turn .aside .read-s{ font-style:italic; }
-.v-told .epi{ --rot:-.7deg; margin-top:calc(var(--bh) * .6); }
 /* client: the crossing at the top of the told page's right page, its lines as a History entry
    draws them: on its own placard on a wider book, and on a compact one a chip that opens it in a
    reading */
@@ -754,7 +753,7 @@ a.plain{ text-decoration:none; }
    their pages (Items by up to about 230px at an 880px book; the Resting place's actions with their
    words, and a long What the crew know, by reckoning), so their chips, or nothing, hold from there
    down. (The chosen rite's and custom's words, cut to their slots' room, hide with the compact
-   layout by their own rule: challenge/challenge.css.) A pair also marked `layout-switch` switches
+   layout by their own rule: challenge/challenge.css, ADR-0043.) A pair also marked `layout-switch` switches
    with the compact layout on every page: a
    member's gifts over their figure (crew/CardGifts.tsx), whose row gives way to one mark where
    busts replace the figures, not where a page's words run out. */

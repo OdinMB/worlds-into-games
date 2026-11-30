@@ -8,8 +8,6 @@ export interface Names {
   member: (id: string) => CrewMember | undefined
   item: (id: string) => string
   stance: (id: string) => string
-  rite: (id: string) => string
-  custom: (id: string) => string
   /** A member's or an item's name, for an id that may be either. */
   any: (id: string) => string
   /** The name of a rite or a custom, or null for an id that is neither. */
@@ -30,8 +28,6 @@ export function names(catalogue: Catalogue): Names {
     member: (id) => members.get(id),
     item,
     stance: lookup(catalogue.stances),
-    rite: lookup(catalogue.rites),
-    custom: lookup(catalogue.customs),
     any: (id) => (members.has(id) ? crew(id) : item(id)),
     prep: (id) => preps.get(id) ?? null,
   }

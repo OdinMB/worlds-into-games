@@ -129,10 +129,12 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
   with its small label *Rite* or *Custom* (one each, of those the crew know;
   `client/src/challenge/PrepCard.tsx`): a chosen piece's cut-out beside its name in SC on the
   picker chip (the name cut at two lines), and on a book wider than 860px its words under them,
-  cut to four lines (three on a book up to 1100px), the chip's tip and the picker's line under its
-  title giving them whole; an empty slot a small niche and *Add a rite* or *Add a custom* in mid
-  italic; each slot a fixed height reckoned from the book's type, never from its words, so
-  choosing moves nothing; Set out, which also ends a stay at a resting place; no label over the
+  cut to four lines (three on a book up to 1100px), the chip's tip (opening above the slot, its
+  cue tag below, since the slots sit near the page's foot) and the picker's line under its title
+  giving them whole (ADR-0043); an empty slot a small niche and *Add a rite* or *Add a custom* in
+  mid italic, keeping the words' room; each part of a slot a fixed height in its own type, never
+  from its words, so choosing moves nothing; Set out, which also ends a stay at a resting place;
+  no label over the
   cards; the figures give way where the page is short), Resting place, beside
   the Challenge and where the book opens while the
   crew stand at one whose visit is open (left: the place's name on its cartouche over *a resting
@@ -172,8 +174,8 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
   remembered tap waits for the story), *Tell it all* at the foot's left while beats have arrived
   unshown, and *Read on* once the consequence is shown; no animation, a beat simply appears;
   `client/src/episode/BeatColumn.tsx`, the reader in `client/src/episode/useReader.ts`, ADR-0041),
-  the encounter summary after the crossing (the told page; no step label and no running head on
-  either page name it; left: the challenge's name on its cartouche and as the running head, its
+  the encounter summary after the crossing (the told page, with no label or running head of its
+  own; left: the challenge's name on its cartouche and as the running head, its
   plate on the stage, which gives way first and goes once squeezed to a sliver, then the epilogue
   on its placard with the drop cap, set smaller the longer it runs (from 200 characters its type
   eases down to the short reading size at 600; the arbiter has written 560); right: *The
@@ -566,7 +568,7 @@ files; the interface never invents game facts and never shows a grade.
 | A spread's own styles, imported by its component (ADR-0035) | `client/src/crew/crew.css`, `client/src/book/articles.css` (Items, Rites & Customs and the entry written out), `client/src/rest/rest.css`, `client/src/settings/settings.css`; begun for the Challenge and the episode, `client/src/challenge/challenge.css` and `client/src/episode/episode.css` (their older rules still in `book.css`) |
 | Deckled edges, generated once before the first render | `client/src/book/deckle.ts` |
 | Page turn: the component, and its numbers as pure functions | `client/src/book/PageTurn.tsx`, `client/src/book/turn.ts` |
-| The Challenge spread, its loadout cards, and *What the crew know* on its left page (the recon finds it shares with *Heard of the road ahead*) | `client/src/challenge/ChallengeSpread.tsx`, `client/src/challenge/LoadoutCard.tsx`, `client/src/challenge/WhatTheCrewKnow.tsx`, `client/src/rest/ReconFinds.tsx` |
+| The Challenge spread, its loadout cards, its rite and custom slots, and *What the crew know* on its left page (the recon finds it shares with *Heard of the road ahead*) | `client/src/challenge/ChallengeSpread.tsx`, `client/src/challenge/LoadoutCard.tsx`, `client/src/challenge/PrepCard.tsx`, `client/src/challenge/WhatTheCrewKnow.tsx`, `client/src/rest/ReconFinds.tsx` |
 | The Resting place spread, *Heard of the road ahead*, an action's picker chain, and its words (cost, why not offered, History's lines) | `client/src/rest/RestSpread.tsx`, `client/src/rest/HeardAhead.tsx`, `client/src/rest/restPicker.tsx` (steps in `restFlow.ts`), `client/src/rest/words.ts` |
 | The rest action and the lanterns | `RestActionButton` in `client/src/book/controls.tsx`, `Lanterns` in `client/src/book/paper.tsx` |
 | The Crew spread (the crew line, and the member chosen on it) | `client/src/crew/CrewSpread.tsx` |

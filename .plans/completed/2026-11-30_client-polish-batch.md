@@ -1,17 +1,20 @@
 ---
 plan-id: client-polish-batch
 title: Client polish - a random draw that only fills the crew pick, rite and custom as slots, unset stances marked, and the encounter summary reworked
-status: approved
+status: implemented
 created: 2026-11-30
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue
 themes: []
-decisions: []
+decisions:
+  - ref: .context/decisions/0043-chosen-rite-and-custom-in-fixed-slots.md
 type: feature
 complexity: complex
 ---
 
 # Client polish: crew draw, rite and custom slots, unset stances, the encounter summary
+
+Archived on 2026-11-30.
 
 Confirmed by Odin Mühlenbein on 2026-11-30: every decision this plan states (he chose the recommended option on rite and custom side by side, the encounter's own plate on the left, and the crossing moved to the right page).
 
@@ -81,6 +84,9 @@ pickers. New rules go in `challenge/challenge.css` (ADR-0035's split), not `book
 crew's figures); a card that grows with its words (moves the page when choosing, against the owner's
 no-shift rule); words only above 1100px as today (leaves 860-1100px with none, when a clamped
 excerpt fits).
+
+Recorded as ADR-0043 (`.context/decisions/0043-chosen-rite-and-custom-in-fixed-slots.md`), which
+narrows ADR-0026.
 
 **3. Unset stances marked.** On a filled card whose `slot.stance` is null, the stance chip gets an
 `unset` class: its paper turns ochre (the kit's warm "wants your hand" colour, as a picked tag on the
