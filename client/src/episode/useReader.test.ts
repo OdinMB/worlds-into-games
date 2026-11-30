@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest'
+
+import type { BeatEvent, Catalogue, TellingEvent } from '../api/types'
+import { names } from '../book/names'
+import { played, step, threshold } from '../testing/fixtures'
+import { measured, NO_MEASURES, type Measures } from './measures'
+import type { Playback } from './playback'
+import { gathered, heldAtStart, type Held, type OnShow, type Render } from './useReader'
+
+function beat(line: string): TellingEvent {
+  const data: BeatEvent = {
+    turn: 1,
+    actor: 'halima',
+    action: 'steps up',
+    target: null,
+    item: null,
+    lights: [],
+    line,
+    pictures: [],
+    close_up: null,
+  }
+  return { name: 'beat', data }
+}
+
+const catalogue: Catalogue = { crew: [], items: [], stances: [], rites: [], customs: [] }
+const named = names(catalogue)
+const challenge = threshold().challenge
+
+/** Step 1's room measured, each of its first `beats` beats 100px tall: all fit its left page. */
+function roomFor(beats: number): Measures {
+  const left = { side: 'l' as const, leaf: 1, column: 300, swing: -9, gap: 8, beats: { 1: Array(beats).fill(100) } }
+  return measured(measured(NO_MEASURES, 'live', 1, left), 'live', 1, { side: 'r', room: 200 })
+}
+
+function onStepOne(playback: Playback): OnShow {
+  return { key: 'live', playback, challenge, step: 1, route: (part) => part }
+}
+
+function render(playback: Playback, change: Partial<Render> = {}): Render {
+  return { live: 'run:0:0', episode: onStepOne(playback), pace: 'one', hash: '#step-1', named, ...change }
+}
+
+/** `held` with step 1's beats measured, as the left page reports them. */
+function measuring(held: Held, beats: number): Held {
+  return { ...held, measures: roomFor(beats) }
+}
+
+const two = played([step(1), beat('a'), beat('b')])
+const three = played([step(1), beat('a'), beat('b'), beat('c')])
+
+describe('gathered', () => {
+  it('shows a telling’s first beat on its own, one beat at a time', () => {
+    const { held } = gathered(measuring(heldAtStart('run:0:0'), 2), render(two))
+    expect(held.view?.slots).toHaveLength(1)
+    expect(held.said).toBe('halima: a')
+  })
+
+  it('applies All at once at once, every placed beat shown as soon as the pace is set', () => {
+    const first = gathered(measuring(heldAtStart('run:0:0'), 2), render(two)).held
+    const { held } = gathered(first, render(two, { pace: 'all' }))
+    expect(held.view?.slots).toHaveLength(2)
+    expect(held.said).toBe('halima: b')
+  })
+
+  it('applies one beat at a time again only from the next telling, taking nothing shown back', () => {
+    const whole = gathered(measuring(heldAtStart('run:0:0'), 2), render(two, { pace: 'all' })).held
+    // switched back while beats still stream: the telling on show stays whole
+    const streaming = gathered(measuring(whole, 3), render(three)).held
+    expect(streaming.view?.slots).toHaveLength(3)
+    // the teller begins again: a new telling, read one beat at a time
+    const retold = gathered(streaming, render(two, { live: 'run:0:1' })).held
+    expect(retold.view?.slots).toHaveLength(0)
+    // its pages measure its beats: the first shows on its own, the second waits for a tap
+    const measuredAgain = gathered(measuring(retold, 2), render(two, { live: 'run:0:1' })).held
+    expect(measuredAgain.view?.slots).toHaveLength(1)
+  })
+
+  it('is the very same state when a render finds nothing new', () => {
+    const { held } = gathered(measuring(heldAtStart('run:0:0'), 2), render(two))
+    expect(gathered(held, render(two)).held).toBe(held)
+  })
+})

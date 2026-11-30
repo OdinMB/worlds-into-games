@@ -168,6 +168,14 @@ npm run client:build        # TypeScript check + production build into client/di
 `vitest` is on 5.x rather than the scaffold's 4.x: with `^4.1.0`, npm 10.9 crashed while
 resolving vitest's optional peers (`Cannot read properties of null (reading 'edgesOut')`).
 
+Client tests run in Node by default. A test of a hook renders it with `@testing-library/react`'s
+`renderHook` under jsdom, opted into per file with a first line `// @vitest-environment jsdom`
+(`api/useRun.test.ts`, `episode/useReader.hook.test.ts`); jsdom lays nothing out and plays no
+page turn, so measures are reported by hand there.
+
+The IM Fell fonts are self-hosted from the pinned `@fontsource` packages, imported in
+`client/src/main.tsx`; Vite bundles their files into `dist/assets`.
+
 The client's types in `client/src/api/types.ts` mirror `server/src/narrative_rogue/api/views/`
 and `api/rest_views.py` by hand: change both together.
 

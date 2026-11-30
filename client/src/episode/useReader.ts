@@ -15,10 +15,10 @@ import { useEffect, useState } from 'react'
 
 import type { Challenge } from '../api/types'
 import { isOpen, type BookData } from '../api/useRun'
-import { names } from '../book/names'
+import { names, type Names } from '../book/names'
 import { toHash, type EpisodeRoute, type Route } from '../book/route'
 import { usePast, type Past } from '../history/usePast'
-import { usePace } from '../settings/pace'
+import { usePace, type Pace } from '../settings/pace'
 import { useGoOn } from './advanceInput'
 import { announcement, newlyShown, type Heard } from './announce'
 import { forgotten, measured, NO_MEASURES, packed, type Measures, type PageMeasures } from './measures'
@@ -46,7 +46,7 @@ export interface Reading {
   measure: (step: number, measures: PageMeasures) => void
 }
 
-interface Held {
+export interface Held {
   /** Whose telling the live reader follows: the run, its threshold and the attempt. */
   live: string
   /** By episode: `live`, or `past-<crossing>`. */
@@ -65,7 +65,7 @@ interface Held {
 
 /** The step spread on show: its episode's key, telling and challenge, the step, and the route of
  * each of the episode's spreads. */
-interface OnShow {
+export interface OnShow {
   key: string
   playback: Playback
   challenge: Challenge
@@ -103,45 +103,41 @@ function withoutLive(readers: Readonly<Record<string, Reader>>): Readonly<Record
 }
 
 /** `held` with the live region told what the live telling's step on show newly shows. */
-function heardIn(held: Held, open: OnShow, view: ReaderView, book: BookData): Held {
+function heardIn(held: Held, open: OnShow, view: ReaderView, named: Names): Held {
   const now: Heard = { beats: view.slots.length, ending: view.ending }
   const before = held.heard[open.step]
   if (before !== undefined && before.beats === now.beats && before.ending === now.ending) return held
   const revealed = newlyShown(before, now)
   const step = open.playback.steps.find((s) => s.turn === open.step)
   const said =
-    revealed === null || step === undefined
-      ? held.said
-      : announcement(step, revealed, open.challenge, names(book.catalogue))
+    revealed === null || step === undefined ? held.said : announcement(step, revealed, open.challenge, named)
   return { ...held, heard: { ...held.heard, [open.step]: now }, said }
 }
 
-/**
- * The reader for the book on show, at the spread `shown` draws, and the live region's words. Each
- * change the render finds (a new telling, the all-at-once pace, a step opened, an owed first beat
- * that has arrived, a new snapshot, a reveal to speak) is gathered into one state update, as
- * `useSpread` keeps its frame.
- */
-export function useReader(
-  book: BookData,
-  shown: Route,
-  navigate: (to: Route) => void,
-): { reading: Reading; said: string } {
-  const past = usePast(book.run.id, shown.kind === 'past' ? shown.crossing : null)
-  const pace = usePace()
-  const episode = onShow(shown, book, past)
-  const live = `${book.run.id}:${book.run.position}:${book.playback.restarts}`
-  const [held, setHeld] = useState<Held>(() => ({
-    live,
-    readers: {},
-    measures: NO_MEASURES,
-    opened: '',
-    turn: null,
-    view: null,
-    heard: {},
-    said: '',
-  }))
+/** The reader's state before anything is read. */
+export function heldAtStart(live: string): Held {
+  return { live, readers: {}, measures: NO_MEASURES, opened: '', turn: null, view: null, heard: {}, said: '' }
+}
 
+/** What a render tells the reader: whose live telling it is, the step spread on show (or none),
+ * the pace, the open spread's hash and the catalogue's names. */
+export interface Render {
+  live: string
+  episode: OnShow | null
+  pace: Pace
+  hash: string
+  named: Names
+}
+
+/**
+ * Each change a render finds, gathered into one new state in a fixed order: a new telling starts
+ * anew, the all-at-once pace reads the live telling whole, a step newly opened opens, an owed first
+ * beat that has arrived shows (or asks for its turn), the snapshot follows, and the live region
+ * hears what it newly shows. The very same `held` where nothing changed. Pure; `useReader` calls it
+ * during render, as `useSpread` keeps its frame.
+ */
+export function gathered(held: Held, render: Render): { held: Held; at: Telling | null } {
+  const { live, episode, pace, hash, named } = render
   let h = held
   // A retold telling, or the next threshold's, starts its reader, its measures and its words anew.
   if (h.live !== live) {
@@ -156,7 +152,6 @@ export function useReader(
   if (pace === 'all' && episode !== null && episode.key === 'live') {
     h = withReader(h, episode.key, allAtOnce(readerOf(h, episode.key)))
   }
-  const hash = toHash(shown)
   if (h.opened !== hash) {
     h = { ...h, opened: hash }
     if (episode !== null && at !== null) {
@@ -174,7 +169,26 @@ export function useReader(
   }
   const view = episode !== null && at !== null ? viewOf(readerOf(h, episode.key), at, episode.step) : null
   if (!sameView(view, h.view)) h = { ...h, view }
-  if (episode !== null && episode.key === 'live' && h.view !== null) h = heardIn(h, episode, h.view, book)
+  if (episode !== null && episode.key === 'live' && h.view !== null) h = heardIn(h, episode, h.view, named)
+  return { held: h, at }
+}
+
+/**
+ * The reader for the book on show, at the spread `shown` draws, and the live region's words. Each
+ * change the render finds is gathered into one state update (`gathered`).
+ */
+export function useReader(
+  book: BookData,
+  shown: Route,
+  navigate: (to: Route) => void,
+): { reading: Reading; said: string } {
+  const past = usePast(book.run.id, shown.kind === 'past' ? shown.crossing : null)
+  const pace = usePace()
+  const episode = onShow(shown, book, past)
+  const live = `${book.run.id}:${book.run.position}:${book.playback.restarts}`
+  const [held, setHeld] = useState<Held>(() => heldAtStart(live))
+
+  const { held: h, at } = gathered(held, { live, episode, pace, hash: toHash(shown), named: names(book.catalogue) })
   if (h !== held) setHeld(h)
 
   const key = episode?.key ?? null
