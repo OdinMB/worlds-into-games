@@ -1,5 +1,5 @@
 // The reader, given to the step pages by context: App provides it inside PageTurn's render(frame),
-// each frame with the snapshot it carries (ADR-0041), so a turning frame's pages read the beats as
+// each frame with the snapshot it carries (ADR-0041, ADR-0045), so a turning frame's pages read the beats as
 // they were while the live frame reads them as they are. Only the step pages read it; the router
 // (book/Spreads.tsx) passes nothing of it.
 
