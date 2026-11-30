@@ -5,7 +5,6 @@
 // arbiter's own check).
 
 import type { Catalogue, Member, Piece, RunView, SetOutRequest } from '../api/types'
-import { flagsOf, type Flag } from '../book/names'
 import { exchangeOptions, walking, type ExchangeOption } from '../items/holding'
 
 export interface ForwardSlot {
@@ -33,8 +32,6 @@ export interface SlotChoice {
   chosen: boolean
   /** Sits in another slot: choosing them here swaps the two. */
   elsewhere: boolean
-  /** Their standing icons for the who-picker: a wound (`flagsOf`). */
-  flags: Flag[]
 }
 
 /** An item chip's picker: carry it or leave it at camp, then the exchanges. */
@@ -206,9 +203,8 @@ export function slotChoices(run: RunView, form: LoadoutForm, index: number): Slo
       member: m.member,
       chosen: m.member === here,
       elsewhere: form.forward.some((slot, i) => i !== index && slot?.member === m.member),
-      flags: flagsOf(m),
     })),
-    { member: null, chosen: here === null, elsewhere: false, flags: [] },
+    { member: null, chosen: here === null, elsewhere: false },
   ]
 }
 

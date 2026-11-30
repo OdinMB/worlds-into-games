@@ -27,7 +27,7 @@ import type { PickerOption } from '../book/Picker'
 import { toHash } from '../book/route'
 import { reading, type PageArgs } from '../book/spread'
 import { usePicker, type PickerSpec, type Toggle } from '../book/usePicker'
-import { exchangeOptions, walking, type ExchangeOption } from '../items/holding'
+import { exchangeOption, exchangeOptions, walking, type ExchangeOption } from '../items/holding'
 import { EntryReading } from './EntryReading'
 import { marks, type Mark } from './marks'
 
@@ -195,17 +195,10 @@ function exchangePicker(
     holding === null
       ? []
       : [{ key: 'held', label: named.item(holding), picture: <ItemPic item={holding} className="opic" />, chosen: true }]
-  const offered = choices.map(
-    (choice): PickerOption =>
-      choice.kind === 'down'
-        ? { key: 'down', label: 'Put it down', sub: 'with the spares' }
-        : {
-            key: `${choice.kind}:${choice.item}`,
-            label: named.item(choice.item),
-            sub: choice.kind === 'spare' ? 'from the spares' : `swap with ${named.crew(choice.holder)}`,
-            picture: <ItemPic item={choice.item} className="opic" />,
-          },
-  )
+  const offered = choices.map((choice): PickerOption => {
+    const { item, ...words } = exchangeOption(choice, named, 'with the spares')
+    return { ...words, picture: item === null ? undefined : <ItemPic item={item} className="opic" /> }
+  })
   return {
     title: 'Exchange',
     options: [...kept, ...offered],

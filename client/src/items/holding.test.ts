@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Catalogue } from '../api/types'
 import { names } from '../book/names'
 import { atRest, crewEntry, member, restingPlace, runView } from '../testing/fixtures'
-import { exchangeOptions, holdersOf, holdingLine, paymentOptions, walking } from './holding'
+import { exchangeOption, exchangeOptions, holdersOf, holdingLine, paymentOptions, walking } from './holding'
 
 const catalogue: Catalogue = {
   crew: [crewEntry('selma', 'Selma'), crewEntry('idir', 'Idir'), crewEntry('nour', 'Nour')],
@@ -76,6 +76,30 @@ describe('exchangeOptions', () => {
     const closed = atRest(crew, { spares: run.spares, rest: restingPlace({ closed: true }) })
     expect(exchangeOptions(open, 'halima')).toEqual(exchangeOptions(run, 'halima'))
     expect(exchangeOptions(closed, 'halima')).toEqual(exchangeOptions(run, 'halima'))
+  })
+})
+
+describe('exchangeOption', () => {
+  it('words a spare, a swap with its holder, and putting it down with the caller’s line', () => {
+    const down = 'with the spares'
+    expect(exchangeOption({ kind: 'spare', item: 'salt-cake' }, named, down)).toEqual({
+      key: 'spare:salt-cake',
+      label: 'salt-cake',
+      sub: 'from the spares',
+      item: 'salt-cake',
+    })
+    expect(exchangeOption({ kind: 'swap', item: 'clay-lamp', holder: 'selma' }, named, down)).toEqual({
+      key: 'swap:clay-lamp',
+      label: 'clay-lamp',
+      sub: 'swap with Selma',
+      item: 'clay-lamp',
+    })
+    expect(exchangeOption({ kind: 'down', item: null }, named, down)).toEqual({
+      key: 'down',
+      label: 'Put it down',
+      sub: 'with the spares',
+      item: null,
+    })
   })
 })
 

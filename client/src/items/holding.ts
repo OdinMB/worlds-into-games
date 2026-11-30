@@ -65,6 +65,33 @@ export function exchangeOptions(run: RunView, member: string): ExchangeOption[] 
   return options
 }
 
+/** An exchange as an Exchange picker offers it: its key, the item's name, how it comes (from the
+ * spares, a swap with its holder) and the item whose picture it shows; putting one's own down has
+ * no picture, and its line is the caller's (`down`). The Crew spread's picker and a loadout card's
+ * both build from this; the card adds carry and leave on top. */
+export interface ExchangeWords {
+  key: string
+  label: string
+  sub: string
+  item: string | null
+}
+
+export function exchangeOption(choice: ExchangeOption, named: Names, down: string): ExchangeWords {
+  switch (choice.kind) {
+    case 'spare':
+      return { key: `spare:${choice.item}`, label: named.item(choice.item), sub: 'from the spares', item: choice.item }
+    case 'swap':
+      return {
+        key: `swap:${choice.item}`,
+        label: named.item(choice.item),
+        sub: `swap with ${named.crew(choice.holder)}`,
+        item: choice.item,
+      }
+    case 'down':
+      return { key: 'down', label: 'Put it down', sub: down, item: null }
+  }
+}
+
 export interface Holders {
   /** The walking members carrying the item, by id, in crew order. */
   carriers: string[]

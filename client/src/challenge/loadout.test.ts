@@ -159,15 +159,9 @@ describe('the who-picker', () => {
     expect(slotChoices(view, form, 2).find((choice) => choice.member === null)?.chosen).toBe(true)
   })
 
-  it('flags each wounded member, and no one else', () => {
-    const flags = slotChoices(view, emptyLoadout, 0).map((choice) => [choice.member, choice.flags])
-    expect(flags).toEqual([
-      ['halima', []],
-      ['musa', ['wounded']],
-      ['daoud', ['wounded']],
-      ['selma', []],
-      [null, []],
-    ])
+  it('keeps to rule facts: who, chosen, elsewhere, and nothing of how the picker draws them', () => {
+    const choice = slotChoices(view, emptyLoadout, 0)[1]
+    expect(choice).toEqual({ member: 'musa', chosen: false, elsewhere: false })
   })
 })
 
