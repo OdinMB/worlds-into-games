@@ -104,7 +104,8 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   `compact-only` in `book.css`, ADR-0026); the Challenge's chosen rite's and custom's words sit in
   their slots, cut to a few lines, above 860px. A busy History entry is
   drawn both ways too (`client/src/history/Entry.tsx`): on a compact book it keeps its Gained
-  and Lost lines cut to one line each and who stayed behind, and a *The whole crossing* Read chip
+  and Lost lines cut to one line each and who stayed behind (past four such lines in all, who
+  stayed behind is left to the chip, which counts them), and a *The whole crossing* Read chip
   beside *Read it again* opens it whole. Busy is a line count, not a measurement
   (`client/src/history/busy.ts`): each line reckoned by its characters at what a 722px book fits,
   more than six lines counting the resting place's rule as one, calibrated at 844x390 against the

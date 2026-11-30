@@ -56,12 +56,26 @@ export function isBusy(entry: HistoryEntry, named: Names): boolean {
   return lines(entry, named) > COMPACT_LINES
 }
 
-/** The chip's line: what the compact page leaves out of a busy entry, "given up · 2 actions", or
- * only the rest of its Gained and Lost lines. */
+/** The lines a busy entry's compact headline has room for above Read it again and the road: its
+ * Gained and Lost lines, one each, and a line per member who stayed behind. Four was the most
+ * checked at 844x390; three consequences and three left behind ran about two lines past it. */
+const HEADLINE_LINES = 4
+
+/** Whether a busy entry's compact headline leaves who stayed behind to its chip, as its Gained and
+ * Lost lines and theirs together would outgrow the headline's room. */
+export function foldsStayedBehind(entry: HistoryEntry): boolean {
+  const stayed = entry.stayed_behind.length
+  return stayed > 0 && entry.gained.length + entry.lost.length + stayed > HEADLINE_LINES
+}
+
+/** The chip's line: what the compact page leaves out of a busy entry, "given up · 2 actions" and
+ * who stayed behind where the headline folds them ("3 stayed behind"), or only the rest of its
+ * Gained and Lost lines. */
 export function leftOut(entry: HistoryEntry): string {
-  const parts = [
+  const actions = [
     entry.spent.length > 0 ? 'given up' : null,
     counted(entry.rest?.taken.length ?? 0, 'action', 'actions'),
   ].filter((part) => part !== null)
-  return parts.length > 0 ? parts.join(' · ') : 'gained and lost in full'
+  const stayed = foldsStayedBehind(entry) ? [`${entry.stayed_behind.length} stayed behind`] : []
+  return [actions.length > 0 ? actions.join(' · ') : 'gained and lost in full', ...stayed].join(' · ')
 }

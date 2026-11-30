@@ -3,8 +3,8 @@
 // one stood and took an action: the place's name on a dashed rule, then each action taken
 // (rest/RestLine.tsx). A busy entry (busy.ts) is drawn two ways, and the book's container query
 // shows one (ADR-0026): whole on a wide book, and on a compact one its headline, the Gained and
-// Lost lines cut to one line each and who stayed behind, with a Read chip that opens it whole in a
-// reading.
+// Lost lines cut to one line each and who stayed behind (folded into the chip's count where the
+// headline would outgrow its room), with a Read chip that opens it whole in a reading.
 
 import type { HistoryEntry, RestVisit } from '../api/types'
 import type { Side } from '../book/Book'
@@ -13,7 +13,7 @@ import { ordinal, type Names } from '../book/names'
 import { Placard } from '../book/paper'
 import type { ReadingSpec } from '../book/usePicker'
 import { RestLine } from '../rest/RestLine'
-import { leftOut } from './busy'
+import { foldsStayedBehind, leftOut } from './busy'
 
 interface Crossing {
   entry: HistoryEntry
@@ -25,7 +25,8 @@ const visitOf = (entry: HistoryEntry): RestVisit | null =>
   entry.rest !== null && entry.rest.taken.length > 0 ? entry.rest : null
 
 /** Gained, Lost, Given up and who stayed behind; on a busy entry's compact page Gained and Lost
- * keep one line each (`cq`) and Given up waits for the reading. */
+ * keep one line each (`cq`), Given up waits for the reading, and so does who stayed behind where
+ * the headline would outgrow its room (`foldsStayedBehind`; the chip counts them). */
 function Outcome({ entry, named, busy }: { entry: HistoryEntry; named: Names; busy: boolean }) {
   return (
     <>
@@ -45,7 +46,7 @@ function Outcome({ entry, named, busy }: { entry: HistoryEntry; named: Names; bu
         </p>
       )}
       {entry.stayed_behind.map((member) => (
-        <p key={member} className="read-s gl x">
+        <p key={member} className={`read-s gl x ${busy && foldsStayedBehind(entry) ? 'whole-only' : ''}`}>
           {named.crew(member)} stayed behind.
         </p>
       ))}

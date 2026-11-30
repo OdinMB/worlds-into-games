@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Catalogue, HistoryEntry, Piece, RestLine, RestLineOf, RevealedClue, RevealedPart } from '../api/types'
 import { names } from '../book/names'
 import { crewEntry, entry, restLine, visited } from '../testing/fixtures'
-import { isBusy, leftOut } from './busy'
+import { foldsStayedBehind, isBusy, leftOut } from './busy'
 const piece = (id: string, name: string): Piece => ({ id, name, description: '', picture: null })
 
 /** Names as long as the shipped content's. */
@@ -100,6 +100,20 @@ describe('isBusy', () => {
   it('counts nothing for a visit that took no action', () => {
     const six = { gained: ['a', 'b', 'c'], lost: ['d', 'e', 'f'] }
     expect(isBusy({ ...visited(3, []), ...six }, named)).toBe(false)
+  })
+})
+
+describe('foldsStayedBehind', () => {
+  it('folds who stayed behind into the chip once the compact headline would outgrow its room', () => {
+    // three Gained and Lost lines and three left behind ran past the reckoned room at 844x390
+    const crowd = crossing({ gained: ['a'], lost: ['b', 'c'], stayed_behind: ['musa', 'nour', 'idir'] })
+    expect(foldsStayedBehind(crowd)).toBe(true)
+    expect(leftOut(crowd)).toBe('gained and lost in full · 3 stayed behind')
+    // three lines and one left behind still fit
+    const one = crossing({ gained: ['a'], lost: ['b', 'c'], stayed_behind: ['musa'] })
+    expect(foldsStayedBehind(one)).toBe(false)
+    expect(leftOut(one)).toBe('gained and lost in full')
+    expect(foldsStayedBehind(crossing({ gained: ['a', 'b', 'c', 'd', 'e'] }))).toBe(false)
   })
 })
 
