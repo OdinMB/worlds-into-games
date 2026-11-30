@@ -1,7 +1,7 @@
 /* ==================================================================
    The episode spreads' own look (client-only, ADR-0035), so far what they gained on 2026-11-29
    and after: the step counter's ribbons, the reveal's columns and cues, and on the told page the
-   long epilogue's type, what the crew said and the larger told foot. The rest of
+   plate's stage, the long epilogue's type, what the crew said and the larger told foot. The rest of
    the step and told pages' rules are still in book/book.css's Turn spread block, whose split goes
    on. Imported by episode/EpisodeSpreads.tsx.
    ================================================================== */
@@ -39,26 +39,30 @@
 .ribbons i.past{ background-color:var(--far); height:max(calc(var(--bh) * 3.4), 15px); }
 .ribbons i.now{ background-color:color-mix(in srgb, var(--terra) 62%, var(--umber)); height:max(calc(var(--bh) * 13), 48px); }
 
-/* a long epilogue is set smaller, so the crossing under it keeps its page: from 200 characters
+/* the encounter summary's left page: the challenge's plate on its stage between the cartouche and
+   the epilogue, which it gives way to first: no floor, and squeezed to a sliver its pieces go, as
+   the Challenge's stage does */
+.v-told.l .s-told{ min-height:0; }
+@container (max-height: 22px){ .s-told > *{ display:none; } }
+.v-told.l .epi{ margin-top:calc(var(--bh) * 1); }
+
+/* a long epilogue is set smaller, so the plate above it keeps its room: from 200 characters
    (--chars, set on it) its type eases from the reading size down to the short reading size at 600
-   and its lines close up a little; the arbiter is asked for one line and has written 560 */
+   and its lines close up a little; the arbiter is asked for one paragraph and has written 560 */
 .v-told .epi .read{ --k:clamp(0, (var(--chars, 0) - 200) / 400, 1);
   font-size:clamp(calc(14px - .5px * var(--k)), calc(var(--bu) * (1.75 - .35 * var(--k))), 25px); line-height:calc(1.28 - .08 * var(--k)); }
 
-/* just above the compact book a long epilogue and a crossing with every kind of line fill the left
-   page, so their placards sit closer and pad less (a 600-character epilogue, three consequences,
-   two given up and two left behind ran 7px into the page's foot at an 870px book) */
-@container book (width > 860px) and (max-width: 960px){
-  .v-told .crossing{ margin-top:calc(var(--bh) * 1); }
-  .v-told.l .placard > .pp{ padding-top:calc(var(--bh) * 1.2); padding-bottom:calc(var(--bh) * 1.2); }
-}
-
-/* what the crew said, written out under the told picture on a placard of its own, each line under
-   its speaker's name (episode/WhatTheCrewSaid.tsx), and the same list in the reading its compact
-   chip opens where the lines are too long for that page (episode/said.ts) */
-.said-whole{ --rot:.6deg; width:94%; align-self:flex-end; margin-top:calc(var(--bh) * 1); font-size:clamp(13.5px, calc(var(--bu) * 1.4), 20px); line-height:1.28; }
-.said-whole > .pp > .lab{ display:block; margin-bottom:.15em; }
-.said{ list-style:none; margin:0; padding:0; }
+/* what the crew said, written out under the crossing on a placard of its own, each line beside its
+   speaker's bust (a figure cropped as the compact loadout cards crop it), the name over the words
+   (episode/WhatTheCrewSaid.tsx), and the same list in the reading its chip opens where the lines
+   are too long for the page (episode/said.ts) */
+.said-whole{ --rot:.6deg; width:94%; align-self:flex-end; margin-top:calc(var(--bh) * 1.2); font-size:clamp(13.5px, calc(var(--bu) * 1.4), 20px); line-height:1.28; }
+.said-whole > .pp > .lab{ display:block; margin-bottom:.25em; }
+.said{ list-style:none; margin:0; padding:0; --sbust:3.1em; }
+.said li{ display:grid; grid-template-columns:var(--sbust) minmax(0, 1fr); align-items:start; column-gap:.55em; }
+.said-bust{ width:var(--sbust); height:var(--sbust); overflow:hidden; }
+.said-bust > img{ height:205%; bottom:auto; top:3%; }
+.said-bust .pool{ display:none; }
 .said .who{ display:block; margin:0; }
 .said-whole .said li + li{ margin-top:.45em; }
 .reading .said li + li{ margin-top:.7em; }
@@ -66,9 +70,23 @@
 /* the told foot's ticket, going on with the run, is larger than a plain one */
 .plain.go-on > span{ font-size:clamp(15px, calc(var(--bu) * 1.9), 26px); padding:.5em 2.3em .55em 1.7em; }
 
-@container book (max-width: 860px){
-  /* what the crew said runs on after each speaker's name, on a tighter placard */
+/* up to a 960px book, where the 13px floor leaves the told page's right page the least room, what
+   the crew said runs on after each speaker's name, beside a bust two lines tall, as said.ts
+   reckons it (BUST_LINES) */
+@container book (max-width: 960px){
+  .said{ --sbust:2.56em; }
   .said-whole .said .who{ display:inline; margin-right:.25em; }
   .said-whole .said li + li{ margin-top:.25em; }
+}
+/* and just above the compact book the heaviest crossing (three consequences, two given up, two
+   left behind) and three speakers of about 130 characters fill that page: its placards sit closer
+   and pad less (they ran 13px into the foot at an 870px book) */
+@container book (width > 860px) and (max-width: 960px){
+  .v-told .said-whole{ margin-top:calc(var(--bh) * .8); }
+  .v-told.r .placard > .pp{ padding-top:calc(var(--bh) * 1.2); padding-bottom:calc(var(--bh) * 1.2); }
+}
+
+@container book (max-width: 860px){
+  /* what the crew said on a tighter placard */
   .said-whole > .pp{ padding-top:calc(var(--bh) * 1.1); padding-bottom:calc(var(--bh) * 1.1); }
 }

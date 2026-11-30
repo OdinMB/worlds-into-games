@@ -172,17 +172,23 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
   remembered tap waits for the story), *Tell it all* at the foot's left while beats have arrived
   unshown, and *Read on* once the consequence is shown; no animation, a beat simply appears;
   `client/src/episode/BeatColumn.tsx`, the reader in `client/src/episode/useReader.ts`, ADR-0041),
-  After the threshold (left: the epilogue on its placard with the drop cap, set smaller the
-  longer it runs (from 200 characters its type eases down to the short reading size at 600; the
-  arbiter has written 560), then *The crossing* on a placard of its own, every Gained and Lost of
-  the steps with whom it fell on in brackets, what was given up and who stayed behind, marked as
-  History marks them, a *Read* chip on a compact book; right: the told picture, at most the top
-  half of the page, giving way to *What the crew said* under it, every forward member's line
-  written out on a placard, each under the speaker's name in mid italic (on a compact book the
-  line runs on after the name), and only on a compact book whose page cannot hold them a *What
-  the crew said* chip instead (`client/src/episode/said.ts` counts the lines); then *The road
-  goes on*, a ticket larger than a plain one; nothing that was hidden at the threshold is turned
-  face-up after it), Crew, one spread for the whole crew (left: *The Crew* on its cartouche over *at {place}* at
+  the encounter summary after the crossing (the told page; no step label and no running head on
+  either page name it; left: the challenge's name on its cartouche and as the running head, its
+  plate on the stage, which gives way first and goes once squeezed to a sliver, then the epilogue
+  on its placard with the drop cap, set smaller the longer it runs (from 200 characters its type
+  eases down to the short reading size at 600; the arbiter has written 560); right: *The
+  crossing* on a placard of its own at the top, every Gained and Lost of the steps with whom it
+  fell on in brackets, what was given up and who stayed behind, marked as History marks them, a
+  *Read* chip on a compact book; then *What the crew said*, every forward member's line written
+  out on a placard beside the speaker's bust (the figure cropped as a compact loadout card crops
+  it), the name in mid italic over the line (up to a 960px book the line runs on after the name,
+  beside a bust two lines tall), and on any book where the lines run too long for a compact page
+  a *What the crew said* chip instead, opening them, busts and all (`client/src/episode/said.ts`
+  counts the lines: the crossing above them leaves a wider book no more room); then *The road
+  goes on*, a ticket larger than a plain one; an untold threshold keeps the plate on the left and
+  puts its one line at the top of the right page above *Set out again*; History's entry keeps the
+  arbiter's told picture; nothing that was hidden at the threshold is turned face-up after it),
+  Crew, one spread for the whole crew (left: *The Crew* on its cartouche over *at {place}* at
   a resting place or *camped on the road*, the place's picture (the wild camp's on the road) under
   the moon, and under it every walking member standing in a line with their status and first
   wound, beside the figure the bandage of a wound, each a link to their details, the one shown
@@ -218,8 +224,8 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
   threshold). The prototype's Camp spread is gone (`concept/decisions.md`, "Book structure"), and
   so is its stage wings crew switcher: the crew line on the Crew spread's left page chooses.
 - **Folios (removed):** no page numbers, and no running heads but a threshold's name on the left
-  of step pages and *After the threshold* (the right page of a step spread has its ribbons
-  instead). The foot keeps its ticket on the left
+  of step pages and of the encounter summary (the right page of a step spread has its ribbons
+  instead, and the summary's right page none). The foot keeps its ticket on the left
   (*Earlier*, *Tell it all*) and its action on the right (*Later*, *Go on*, *Read on*, *To the
   Challenge*, Set out). The
   book's order, which only sets which way a page turns: History (oldest first), the Resting place,
@@ -358,8 +364,9 @@ comment.
   (`client/src/book/Reading.tsx`): 30em wide, its words at the book's short reading size, focus
   inside, scrolling within itself only when taller than the screen, and open while a threshold is
   told. Long reading never scrolls in a page; it opens from a chip with the cue *Read*: *What the
-  crew said* on the told spread on a compact book only, where its lines are too long for the
-  page, a gift from its badge on a loadout card or crew pick slot, and on a compact book all a
+  crew said* on the told spread on any book, where its lines are too long for a compact page (each
+  beside the speaker's bust in the reading too), a gift from its badge on a loadout card or crew
+  pick slot, and on a compact book all a
   member's gifts from their gifts mark (each with its picture, as the Crew spread draws it,
   `client/src/crew/EntryReading.tsx`), the *Scars* (two or more) on the Crew spread on any book, *The crossing* (with an italic count line,
   *1 gained · 2 lost*) on the told spread on a compact book only,

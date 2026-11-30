@@ -1,4 +1,5 @@
-// *The crossing* on the told page, under the epilogue: every Gained and Lost of the threshold's
+// *The crossing* at the top of the told page's right page, above what the crew said (the epilogue
+// keeps the left page with the challenge's plate): every Gained and Lost of the threshold's
 // steps in order, each with whom it fell on, what was given up and who stayed behind
 // (episode/crossing.ts), drawn as History draws an entry's lines. Whole on its placard on a book
 // wider than the compact one, and on a compact one a Read chip that opens it in a reading

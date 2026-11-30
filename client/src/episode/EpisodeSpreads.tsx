@@ -12,21 +12,22 @@
 // the right page's last beat on the step's last leaf. The right page's foot offers Go on while
 // more of the step is to come (*The teller goes on…* while a remembered tap waits for it), Read
 // on once its ending is shown, and Tell it all at its left while beats have arrived unshown.
-// After the threshold: on the left the epilogue, set smaller the
-// longer it runs, then *The crossing*, every Gained and Lost of its steps, what was given up and
-// who stayed behind (episode/TheCrossing.tsx); on the right the told picture at the top, giving
-// way to what the crew said, each forward member's line written out under it
+// After the crossing, the encounter summary (the told page; no step label or running head says
+// so): on the left the challenge's name on its cartouche, its plate on the stage, which gives way
+// first, and the epilogue, set smaller the longer it runs; on the right *The crossing*, every
+// Gained and Lost of its steps, what was given up and who stayed behind (episode/TheCrossing.tsx),
+// then what the crew said, each forward member's line beside their bust
 // (episode/WhatTheCrewSaid.tsx), and the told foot, its ticket larger than a plain one; an untold
-// threshold shows its one line and Set out again. What the threshold kept hidden (its rolled
-// parts, its hook, what decided it) stays hidden after the crossing too. Each page takes the
-// episode as data, not the run's threshold ahead, with where its spreads lead, so a past episode
-// is read the same way, its steps whole. Its own styles, so far the ribbons, the reveal's columns
-// and cues, and the told page's: episode/episode.css.
+// threshold keeps the plate on the left, and its one line and Set out again on the right. What the
+// threshold kept hidden (its rolled parts, its hook, what decided it) stays hidden after the
+// crossing too. Each page takes the episode as data, not the run's threshold ahead, with where its
+// spreads lead, so a past episode is read the same way, its steps whole. Its own styles, so far
+// the ribbons, the reveal's columns and cues, and the told page's: episode/episode.css.
 
 import './episode.css'
 
 import type { Challenge, Consequence, HistoryEntry, SetOutRequest } from '../api/types'
-import { challengeArt, crewArt, pictureArt } from '../art'
+import { challengeArt, crewArt } from '../art'
 import { Page } from '../book/Book'
 import { useCarriedFocus, type FocusRef } from '../book/carriedFocus'
 import { Ticket } from '../book/controls'
@@ -347,56 +348,53 @@ export function StepRight({ episode, named, n }: EpisodePage & { n: number }) {
   )
 }
 
-export function ToldLeft({ episode, named }: EpisodePage) {
+/** The encounter summary's left page: the challenge's name on its cartouche, its plate on the
+ * stage, which gives way first, and the epilogue under it. */
+export function ToldLeft({ episode }: EpisodePage) {
   const { challenge, playback } = episode
   const told = playback.told
-  const { toggle, picker } = usePicker()
+  const plate = plateOf(challenge)
   return (
     <Page side="l" view="turn" className="v-told" head={challenge.name}>
-      <div className="lab step">After the threshold</div>
       <Cartouche>
         <h2 className="title" tabIndex={-1} data-start>
           {challenge.name}
         </h2>
       </Cartouche>
+      <Stage className="s-turn s-told">{plate && <Cut src={plate} className="tab-pic cx" />}</Stage>
+      {told !== null && (
+        <Placard className="epi">
+          {/* its length sets its type (episode.css): the longer, the smaller */}
+          <p className="read dc" style={{ '--chars': told.epilogue.length }}>
+            {told.epilogue}
+          </p>
+        </Placard>
+      )}
+    </Page>
+  )
+}
+
+/** The encounter summary's right page: the crossing, then what the crew said, or for an untold
+ * threshold its one line; then the told foot. */
+export function ToldRight({ episode, named }: EpisodePage) {
+  const { challenge, playback, links } = episode
+  const told = playback.told
+  const { toggle, picker } = usePicker()
+  return (
+    <Page side="r" view="turn" className="v-told" foot={<ToldFoot links={links} told={told !== null} />}>
       {told === null ? (
         <Aside>{UNTOLD}</Aside>
       ) : (
         <>
-          <Placard className="epi">
-            {/* its length sets its type (book.css): the longer, the smaller */}
-            <p className="read dc" style={{ '--chars': told.epilogue.length }}>
-              {told.epilogue}
-            </p>
-          </Placard>
           <TheCrossing
             crossing={crossingOf(playback.steps, episode.crossing)}
             challenge={challenge}
             named={named}
             toggle={toggle}
           />
+          <WhatTheCrewSaid debrief={told.debrief} named={named} toggle={toggle} />
         </>
       )}
-      {picker}
-    </Page>
-  )
-}
-
-export function ToldRight({ episode, named }: EpisodePage) {
-  const { challenge, playback, links } = episode
-  const told = playback.told
-  const { toggle, picker } = usePicker()
-  const picture = (told && pictureArt(told.picture)) ?? plateOf(challenge)
-  return (
-    <Page
-      side="r"
-      view="turn"
-      className="v-told"
-      head="After the threshold"
-      foot={<ToldFoot links={links} told={told !== null} />}
-    >
-      <div className="h-pic">{picture && <Cut src={picture} />}</div>
-      {told !== null && <WhatTheCrewSaid debrief={told.debrief} named={named} toggle={toggle} />}
       {picker}
     </Page>
   )

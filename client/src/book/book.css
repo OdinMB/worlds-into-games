@@ -492,18 +492,15 @@ a.plain{ text-decoration:none; }
 .v-turn .aside{ --rot:-.6deg; margin-top:calc(var(--bh) * 1.2); }
 .v-turn .aside .read-s{ font-style:italic; }
 .v-told .epi{ --rot:-.7deg; margin-top:calc(var(--bh) * .6); }
-/* client: the crossing under the epilogue, its lines as a History entry draws them: on its own
-   placard on a wider book, and on a compact one a chip that opens it in a reading */
-.v-told .crossing{ --rot:.6deg; width:94%; align-self:flex-end; margin-top:calc(var(--bh) * 1.6); }
+/* client: the crossing at the top of the told page's right page, its lines as a History entry
+   draws them: on its own placard on a wider book, and on a compact one a chip that opens it in a
+   reading */
+.v-told .crossing{ --rot:.6deg; width:94%; align-self:flex-end; margin-top:calc(var(--bh) * .4); }
 .crossing .pp > .lab{ display:block; margin-bottom:.1em; }
 .crossing .crossing-none{ margin:.3em 0 0; font-style:italic; color:var(--umber); }
-/* client: the told picture keeps half the right page at most and gives way to what the crew said
-   under it (episode/episode.css); squeezed to a speck, it goes. A Read chip on the told page (the
-   crossing's on a compact book, what the crew said where too long for one) hangs at the right */
+/* client: a Read chip on the told page's right (the crossing's on a compact book, what the crew
+   said where too long for one) hangs at the right */
 .v-told .read-pick{ z-index:7; align-self:flex-end; margin-top:calc(var(--bh) * .6); }
-.v-told.l .read-pick{ margin-top:calc(var(--bh) * 1.4); }
-.v-told.r .h-pic{ flex:0 1 calc(var(--bh) * 50); container-type:size; }
-@container (max-height: 30px){ .v-told.r .h-pic .cut{ display:none; } }
 /* client: the wait before the first beat, step 1's spread until it opens. Left: the opening on
    its placard (fixed content, as on the Challenge spread), the rite and customs sent as small
    ribbons under it, and the line that the crew step up. Right: the challenge on its stage with
