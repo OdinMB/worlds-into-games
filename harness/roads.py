@@ -1,5 +1,6 @@
 """The road loop: bots play whole roads through the game's own HTTP API, in-process (no port),
-on a run store under the output folder, and the run reports how the roads went.
+on a run store under the output folder, and the run reports how the roads went. The promises it
+checks are in `promises.py`, what it writes in `report.py`.
 
 What it can show: whether the game loop carries a crew from the first threshold to the end,
 where runs end and how, what the crew gain and lose along the road, what the bots did at each
@@ -27,6 +28,9 @@ import httpx
 from langchain_core.language_models import BaseChatModel
 
 import bot
+from promises import action_problems, offered, telling_problems
+from report import build as build_report
+from report import episode_text, write_report
 
 View = dict[str, Any]
 ModelFor = Callable[[Any, str], BaseChatModel]
@@ -34,8 +38,6 @@ ModelFor = Callable[[Any, str], BaseChatModel]
 # Set outs one threshold may take: the bot's own, its fallback after a refusal, and Set outs
 # again after an untold telling (the game's three attempts each).
 MAX_SET_OUTS = 4
-# Actions one visit to a resting place allows, the game's rule as the player reads it.
-ACTIONS_PER_REST = 3
 # What the tally counts of the requests before Set out.
 _COUNTED = ("trade", "recon", "tend", "learn", "exchange", "items_paid", "items_gained")
 
@@ -55,66 +57,6 @@ def _events(body: str) -> list[tuple[str, View]]:
     return events
 
 
-def _telling_problems(events: list[tuple[str, View]], before: View) -> list[str]:
-    """What a player would see as broken in one telling's events."""
-    problems = []
-    names = [name for name, _ in events]
-    if not names or names[-1] not in ("told", "untold"):
-        return ["the telling did not end with told or untold"]
-    if names.count("told") + names.count("untold") != 1:
-        problems.append("the telling ended more than once")
-    if names[-1] != "told":
-        return problems
-    # Only the attempt after the last retold is the story the player keeps.
-    last = len(names) - 1 - names[::-1].index("retold") if "retold" in names else -1
-    kept = events[last + 1 : -1]
-    steps = [p["turn"] for n, p in kept if n == "step"]
-    ends = [p["turn"] for n, p in kept if n == "step-end"]
-    if len(steps) != 3:
-        problems.append(f"the told story has {len(steps)} steps, not 3")
-    if steps != ends:
-        problems.append("a step opened without its step-end, or out of order")
-    for turn in steps:
-        if not any(n == "beat" and p["turn"] == turn for n, p in kept):
-            problems.append(f"step {turn} has no beat")
-    after = events[-1][1]["run"]
-    if after["position"] != before["position"] + 1:
-        problems.append("a told threshold did not move the run on by one")
-    if after["phase"] not in ("road", "ended"):
-        problems.append(f"after told the run is in phase {after['phase']!r}")
-    if (after["end"] is None) == (after["phase"] == "ended"):
-        problems.append("the run's end and its phase disagree")
-    return problems
-
-
-def _offered(run: View, action_id: str) -> View | None:
-    """The action `action_id` of the resting place the run stands at, as the view shows it."""
-    rest = run.get("rest")
-    return next((a for a in rest["actions"] if a["id"] == action_id), None) if rest else None
-
-
-def _found(run: View) -> int:
-    """How many parts face-up and clues heard the view shows of the road ahead."""
-    known = ([run["next"]] if run.get("next") else []) + list(run.get("ahead", []))
-    return sum(len(threshold["face_up"]) + len(threshold["clues"]) for threshold in known)
-
-
-def _action_problems(request: tuple[str, View], before: View, after: View) -> list[str]:
-    """What a player would see as broken after one request before Set out the game took."""
-    route, body = request
-    if route != "rest/action":
-        return []
-    problems = []
-    action = _offered(before, body["action"])
-    if action is not None and action["effect"]["kind"] == "recon" and \
-            _found(after) <= _found(before):
-        problems.append(f"the recon {body['action']!r} revealed nothing new")
-    taken = sum(a["taken"] for a in after["rest"]["actions"]) if after.get("rest") else 0
-    if taken > ACTIONS_PER_REST:
-        problems.append(f"a visit has {taken} actions taken; {ACTIONS_PER_REST} at most")
-    return problems
-
-
 def _tally(tally: Counter[str], request: tuple[str, View], before: View) -> None:
     """Count one request the game took: an exchange, or an action by its kind with the item
     paid for it and the items a trade gained."""
@@ -122,7 +64,7 @@ def _tally(tally: Counter[str], request: tuple[str, View], before: View) -> None
     if route == "exchange":
         tally["exchange"] += 1
         return
-    action = _offered(before, body["action"])
+    action = offered(before, body["action"])
     effect = action["effect"] if action else {"kind": "unknown"}
     tally[effect["kind"]] += 1
     tally["items_paid"] += body.get("paid") is not None
@@ -146,38 +88,9 @@ async def _play_before(client: httpx.AsyncClient, run: View, requests: list[tupl
         after = answer.json()
         _tally(tally["actions"], (route, body), run)
         tally["violations"] += [f"seed {seed}, before threshold {run['position']}: {p}"
-                                for p in _action_problems((route, body), run, after)]
+                                for p in action_problems((route, body), run, after)]
         run = after
     return run
-
-
-def _episode_text(index: int, threshold: View, events: list[tuple[str, View]]) -> str:
-    """One told threshold as a reader reads it."""
-    lines = [f"## {index + 1}. {threshold['challenge']['name']}", "",
-             threshold["challenge"]["opening"], ""]
-    for name, payload in events:
-        if name == "retold":
-            lines += ["*(The teller loses the thread, and begins again.)*", ""]
-        elif name == "step":
-            lines += [f"### {payload['title']}", ""]
-        elif name == "beat":
-            lines += [f"- **{payload['actor']}**: {payload['line']}"]
-        elif name == "step-end":
-            consequence = payload["consequence"]
-            if consequence:
-                word = "Gained" if consequence["kind"] == "gained" else "Lost"
-                grave = " (grave)" if consequence["grave"] else ""
-                target = f", {consequence['target']}" if consequence["target"] else ""
-                lines += ["", f"> {word}{grave}: {consequence['name']}{target}", ""]
-            else:
-                lines += [""]
-        elif name == "told":
-            lines += [payload["epilogue"], ""]
-            lines += [f"- {d['member']}: {d['line']}" for d in payload["debrief"]]
-            lines += [""]
-        elif name == "untold":
-            lines += [f"*(Untold: {payload['failure']}.)*", ""]
-    return "\n".join(lines)
 
 
 async def _play_one(client: httpx.AsyncClient, catalogue: View, seed: int, style: str,
@@ -217,9 +130,9 @@ async def _play_one(client: httpx.AsyncClient, catalogue: View, seed: int, style
             tally["tellings"] += 1
             tally["retold"] += sum(1 for name, _ in events if name == "retold")
             tally["violations"] += [f"seed {seed}, threshold {run['position']}: {p}"
-                                    for p in _telling_problems(events, run)]
+                                    for p in telling_problems(events, run)]
             if keep_episode:
-                episode.append(_episode_text(run["position"], threshold, events))
+                episode.append(episode_text(run["position"], threshold, events))
             if not events or events[-1][0] not in ("told", "untold"):
                 break
             name, payload = events[-1]
@@ -295,80 +208,9 @@ async def play(out: Path, *, runs: int, seed: int, style: str, crew: str,
             spend["unreported"] += state_spend.unreported
     if spend["dollars"] > 0:
         tally["violations"].append(f"the offline judge spent ${spend['dollars']:.4f}")
-    return _report(details, tally, spend, runs=runs, judge=judge, style=style,
-                   road_length=len(store.load(details[0]["id"]).road) if details[0].get("id")
-                   else 0)
-
-
-def _report(details: list[View], tally: dict[str, Any], spend: View, *, runs: int, judge: str,
-            style: str, road_length: int) -> View:
-    ended = Counter({"arrived": 0, "too-few-walk": 0, "left": 0, "stuck": 0})
-    ended.update(detail["end"] for detail in details)
-    reached = [sum(1 for d in details if d["crossed"] >= i) for i in range(road_length + 1)]
-    per_threshold = []
-    for index in range(road_length):
-        records = [h[index] for h in tally["histories"] if len(h) > index]
-        per_threshold.append({
-            "index": index,
-            "gained": sum(len(r["gained"]) for r in records),
-            "lost": sum(len(r["lost"]) for r in records),
-            "stayed_behind": sum(len(r["stayed_behind"]) for r in records),
-        })
-    return {
-        "runs": runs, "judge": judge, "style": style, "road_length": road_length,
-        "ended": dict(ended), "reached": reached,
-        "crossed_mean": round(sum(d["crossed"] for d in details) / len(details), 2),
-        "lost_mean": round(sum(len(d["lost"]) for d in details) / len(details), 2),
-        "tellings": tally["tellings"], "untold": tally["untold"], "retold": tally["retold"],
-        "refused": dict(tally["refused"]), "violations": tally["violations"],
-        "spend": spend,
-        "actions": {**tally["actions"], "refused": dict(tally["actions_refused"])},
-        "per_threshold": per_threshold,
-        "runs_detail": [{k: v for k, v in d.items() if k != "id"} for d in details],
-    }
-
-
-def write_report(out: Path, report: View) -> Path:
-    (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    ended = report["ended"]
-    lines = [
-        f"# {report['runs']} simulated roads ({report['judge']} judge, {report['style']} play)",
-        "",
-        f"- Ended: {ended['arrived']} arrived, {ended['too-few-walk']} with too few to walk on, "
-        f"{ended['left']} left, {ended['stuck']} stuck",
-        f"- Thresholds crossed per run: {report['crossed_mean']} of {report['road_length']} on "
-        f"average; members lost per run: {report['lost_mean']}",
-        "- Runs reaching each threshold: " + ", ".join(
-            f"{i + 1}: {n}" for i, n in enumerate(report["reached"][:-1])),
-        f"- Tellings: {report['tellings']}; untold: {report['untold']}; "
-        f"retold: {report['retold']}",
-        f"- Spend: {report['spend']['calls']} calls, ${report['spend']['dollars']:.4f}",
-        _actions_line(report["actions"]),
-        "",
-        "| Threshold | Gained | Lost | Stayed behind |",
-        "|---|---|---|---|",
-        *(f"| {t['index'] + 1} | {t['gained']} | {t['lost']} | {t['stayed_behind']} |"
-          for t in report["per_threshold"]),
-        "",
-    ]
-    refused = report["refused"]
-    lines.append("Refused Set outs: " + ("none" if not refused else "; ".join(
-        f"{problem} ({count})" for problem, count in refused.items())))
-    violations = report["violations"]
-    lines.append("Violations: " + ("none" if not violations else ""))
-    lines += [f"- {v}" for v in violations]
-    path = out / "summary.md"
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return path
-
-
-def _actions_line(actions: View) -> str:
-    refused = actions["refused"]
-    return (f"- Resting places: {actions['trade']} trades, {actions['recon']} recons, "
-            f"{actions['tend']} tends, {actions['learn']} learns; items paid "
-            f"{actions['items_paid']}, gained {actions['items_gained']}; "
-            f"{actions['exchange']} exchanges; refused: " + ("none" if not refused else "; ".join(
-                f"{problem} ({count})" for problem, count in refused.items())))
+    return build_report(details, tally, spend, runs=runs, judge=judge, style=style,
+                        road_length=len(store.load(details[0]["id"]).road)
+                        if details[0].get("id") else 0)
 
 
 def model_factory(judge: str, relay_port: int | None) -> ModelFor:

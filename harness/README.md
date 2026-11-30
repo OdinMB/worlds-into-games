@@ -6,7 +6,9 @@ runs on the server's venv and adds no dependency.
 ## simulate.py
 
 Bots play whole roads through the game's own HTTP API, in-process (no port is opened), and the
-run reports how the roads went.
+run reports how the roads went. `simulate.py` launches and guards the run; `roads.py` plays the
+roads, `bot.py` decides what each bot does, `promises.py` checks the game's promises on the
+answers, and `report.py` writes the report and the episodes.
 
 ```
 server/venv/bin/python -B harness/simulate.py --out <new or empty folder outside the repo> [options]
