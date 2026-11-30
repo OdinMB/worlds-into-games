@@ -40,7 +40,8 @@ held. A run starts with no spares, so until an encounter or a trade adds some, a
 from a crew member's hand. A tend of one names a wounded walker and their wound, a learn a rite or custom the crew
 do not know. Then `bold` fills empty hands from the
 spares and `random` exchanges by chance. Every style swears only the rites and customs the run
-says the crew know. After an untold threshold none of this is played again; what was taken
+says the crew know, and sends no item forward twice (a member whose item one already forward
+carries goes without it, as the game requires). After an untold threshold none of this is played again; what was taken
 stands. The summary's `Resting places` line counts the actions the game took by kind, the items
 paid for them and gained by trades, the exchanges, and the problems of the requests it refused.
 

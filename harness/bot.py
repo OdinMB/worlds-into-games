@@ -15,7 +15,8 @@ costs an item the bot pays by its own simple rule, since the game leaves the cho
 (ADR-0038): the first spare, else the item of the first walker in crew order who holds one, naming
 them as the payer; it passes the action over once nothing is held. A tend of one names a wounded
 walker and their wound, a learn a rite or custom the crew do not know. Every
-style swears only rites and customs the run says the crew know. The requests before a threshold
+style swears only rites and customs the run says the crew know, and sends no item forward twice:
+a member whose item one already forward carries goes without it. The requests before a threshold
 are planned at once, each legal given the ones before it; none at all is legal.
 
 The game's own rules are the authority: a request or Set out it refuses is recorded by the
@@ -55,9 +56,15 @@ def _ids(pieces: list[View]) -> list[str]:
     return [piece["id"] for piece in pieces]
 
 
-def _forward(member: View, stance: str, carry: bool) -> View:
-    return {"member": member["member"], "stance": stance,
-            "carries_item": carry and member["item"] is not None}
+def _forward(member: View, stance: str, carry: bool, carried: set[str] | None = None) -> View:
+    """One member forward, carrying their item if `carry` and they hold one that no member
+    already forward carries (`carried`, which this adds to): the game refuses a Set out that
+    sends two of the same item forward."""
+    item = member["item"]
+    carries = carry and item is not None and item not in (carried or set())
+    if carries and carried is not None:
+        carried.add(item)
+    return {"member": member["member"], "stance": stance, "carries_item": carries}
 
 
 def set_out(player: str, run: View, catalogue: View, rng: random.Random) -> View:
@@ -65,10 +72,11 @@ def set_out(player: str, run: View, catalogue: View, rng: random.Random) -> View
     stances = _ids(catalogue["stances"])
     rites = list(run["rites"])
     customs = list(run["customs"])
+    carried: set[str] = set()
     if player == "bold":
         chosen = rng.sample(walking, min(MAX_FORWARD, len(walking)))
         return {
-            "forward": [_forward(m, rng.choice(stances), True) for m in chosen],
+            "forward": [_forward(m, rng.choice(stances), True, carried) for m in chosen],
             "rite": rng.choice(rites) if rites else None,
             "customs": rng.sample(customs, min(MAX_CUSTOMS, len(customs))),
         }
@@ -79,7 +87,8 @@ def set_out(player: str, run: View, catalogue: View, rng: random.Random) -> View
     if player == "random":
         chosen = rng.sample(walking, rng.randint(1, min(MAX_FORWARD, len(walking))))
         return {
-            "forward": [_forward(m, rng.choice(stances), rng.random() < 0.5) for m in chosen],
+            "forward": [_forward(m, rng.choice(stances), rng.random() < 0.5, carried)
+                        for m in chosen],
             "rite": rng.choice([None, *rites]),
             "customs": rng.sample(customs, rng.randint(0, min(MAX_CUSTOMS, len(customs)))),
         }

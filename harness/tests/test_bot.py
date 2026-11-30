@@ -49,6 +49,22 @@ def test_every_set_out_keeps_the_games_rules(player: str, seed: int) -> None:
     assert set(body["customs"]) <= {"c1", "c3"}  # only customs the crew know
 
 
+@pytest.mark.parametrize("player", bot.PLAYERS)
+@pytest.mark.parametrize("seed", range(30))
+def test_no_set_out_sends_two_of_the_same_item_forward(player: str, seed: int) -> None:
+    run = _run({"a": "fresh", "b": "fresh", "c": "fresh"},
+               {"a": "palm-rope", "b": "palm-rope", "c": "palm-rope"})
+    body = bot.set_out(player, run, CATALOGUE, random.Random(seed))
+    assert sum(f["carries_item"] for f in body["forward"]) <= 1
+
+
+def test_bold_carries_one_of_a_doubled_item_and_every_other() -> None:
+    run = _run({"a": "fresh", "b": "fresh", "c": "fresh"}, {"a": "rope", "b": "rope"})
+    body = bot.set_out("bold", run, CATALOGUE, random.Random(0))
+    carried = {f["member"] for f in body["forward"] if f["carries_item"]}
+    assert "c" in carried and len(carried & {"a", "b"}) == 1
+
+
 def test_bold_sends_three_with_everything() -> None:
     run = _run({"a": "fresh", "b": "fresh", "c": "fresh", "d": "fresh"})
     body = bot.set_out("bold", run, CATALOGUE, random.Random(0))
