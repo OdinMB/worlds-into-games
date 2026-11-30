@@ -180,24 +180,23 @@ export interface RevealedClue {
   wording: string
 }
 
-/** One action taken at a resting place, as History says it, flat as the server sends it: the
- * item paid, and what it gave in the field its kind fills (the others stay empty or null). */
-export interface RestLine {
-  kind: RestKind
+interface RestLineBase {
   action: string
   name: string
   paid: string | null
-  /** trade: the items gained. */
-  gained: string[]
-  /** tend: the wounds closed. */
-  tended: Tended[]
-  /** learn: the rite or custom learned. */
-  learned: string | null
-  /** recon: the parts turned face-up. */
-  face_up: RevealedPart[]
-  /** recon: the clues heard. */
-  clues: RevealedClue[]
 }
+
+/** One action taken at a resting place, as History says it, by its kind: the item paid, and what
+ * it gave, the items a trade gained, the parts a recon turned face-up and the clues it heard, the
+ * wounds a tend closed, the rite or custom a learn taught. */
+export type RestLine =
+  | (RestLineBase & { kind: 'trade'; gained: string[] })
+  | (RestLineBase & { kind: 'recon'; face_up: RevealedPart[]; clues: RevealedClue[] })
+  | (RestLineBase & { kind: 'tend'; tended: Tended[] })
+  | (RestLineBase & { kind: 'learn'; learned: string | null })
+
+/** The History line of one kind of action. */
+export type RestLineOf<K extends RestKind> = Extract<RestLine, { kind: K }>
 
 /** The visit to the resting place before a crossed threshold, each action taken in order. */
 export interface RestVisit {

@@ -39,9 +39,11 @@ from narrative_rogue.run.state import (
 __all__ = [
     "EffectView",
     "LearnEffectView",
+    "LearnLineView",
     "ReconClueView",
     "ReconEffectView",
     "ReconFinds",
+    "ReconLineView",
     "ReconPartView",
     "RestActionView",
     "RestLineView",
@@ -49,8 +51,10 @@ __all__ = [
     "RestView",
     "RestVisitView",
     "TendEffectView",
+    "TendLineView",
     "TendedView",
     "TradeEffectView",
+    "TradeLineView",
     "heard_at",
     "rest_marks",
     "rest_view",
@@ -231,21 +235,56 @@ class TendedView(View):
     wound: str
 
 
-class RestLineView(View):
-    """One action taken at a resting place, as History says it: its kind, id and name, the item
-    paid for it, and what it gave, in the field its kind fills (the others stay empty): the items
-    a trade gained, the wounds a tend closed, the rite or custom learned, the parts a recon
-    turned face-up and the clues it heard."""
+# One action taken at a resting place, as History says it: its kind, the action's id and name,
+# the item paid for it, and what it gave, in the fields of its kind alone. Each model spells out
+# the shared fields so that `kind` leads, as it did when the line was one flat model.
 
-    kind: Literal["trade", "recon", "tend", "learn"]
+
+class TradeLineView(View):
+    """A trade taken, and the items it gained."""
+
+    kind: Literal["trade"] = "trade"
     action: str
     name: str
     paid: str | None
-    gained: tuple[str, ...] = ()
-    tended: tuple[TendedView, ...] = ()
-    learned: str | None = None
-    face_up: tuple[ReconPartView, ...] = ()
-    clues: tuple[ReconClueView, ...] = ()
+    gained: tuple[str, ...]
+
+
+class ReconLineView(View):
+    """A recon taken, the parts it turned face-up and the clues it heard."""
+
+    kind: Literal["recon"] = "recon"
+    action: str
+    name: str
+    paid: str | None
+    face_up: tuple[ReconPartView, ...]
+    clues: tuple[ReconClueView, ...]
+
+
+class TendLineView(View):
+    """A tend taken, and the wounds it closed."""
+
+    kind: Literal["tend"] = "tend"
+    action: str
+    name: str
+    paid: str | None
+    tended: tuple[TendedView, ...]
+
+
+class LearnLineView(View):
+    """A learn taken, and the rite or custom learned."""
+
+    kind: Literal["learn"] = "learn"
+    action: str
+    name: str
+    paid: str | None
+    learned: str | None
+
+
+RestLineView = Annotated[
+    TradeLineView | ReconLineView | TendLineView | LearnLineView,
+    Field(discriminator="kind"),
+]
 
 
 class RestVisitView(View):
@@ -271,32 +310,33 @@ def visit_view(
 
 def _line(
     taken: TakenAction, finds: Callable[[str], ReconFinds], content: Content
-) -> RestLineView:
+) -> TradeLineView | ReconLineView | TendLineView | LearnLineView:
     """One action taken, with what it gave: a trade's gains are its action's, a recon's finds
     are the run's under its id, a tend's and a learn's are on the record."""
     action = content.rest_actions.get(taken.action)
-    line = RestLineView(
-        kind=taken.kind,
-        action=taken.action,
-        name=action.name if action else taken.action,
-        paid=taken.paid,
-    )
+    name = action.name if action else taken.action
     match taken:
         case TradeTaken():
             effect = action.effect if action else None
             gains = effect.gains if isinstance(effect, TradeEffect) else ()
-            return line.model_copy(update={"gained": gains})
+            return TradeLineView(action=taken.action, name=name, paid=taken.paid, gained=gains)
         case ReconTaken():
             found = finds(taken.action)
-            return line.model_copy(update={"face_up": found.face_up, "clues": found.clues})
+            return ReconLineView(
+                action=taken.action,
+                name=name,
+                paid=taken.paid,
+                face_up=found.face_up,
+                clues=found.clues,
+            )
         case TendTaken(healed=healed):
             tended = tuple(
                 TendedView(member=member, wound=_wound_name(wound, content))
                 for member, wound in healed
             )
-            return line.model_copy(update={"tended": tended})
+            return TendLineView(action=taken.action, name=name, paid=taken.paid, tended=tended)
         case LearnTaken(learned=learned):
-            return line.model_copy(update={"learned": learned})
+            return LearnLineView(action=taken.action, name=name, paid=taken.paid, learned=learned)
 
 
 def _wound_name(wound: str, content: Content) -> str:

@@ -9,7 +9,9 @@ import type {
   Rest,
   RestAction,
   RestEffect,
+  RestKind,
   RestLine,
+  RestLineOf,
   RunView,
   StepEndEvent,
   TellingEvent,
@@ -93,19 +95,16 @@ export function actionOf(rest: Rest, id: string): RestAction {
 }
 
 /** An action taken at a resting place, as History has it, with nothing gained yet. */
-export function restLine(kind: RestLine['kind'], change: Partial<RestLine> = {}): RestLine {
-  return {
-    kind,
-    action: `${kind}-action`,
-    name: `A ${kind}`,
-    paid: null,
-    gained: [],
-    tended: [],
-    learned: null,
-    face_up: [],
-    clues: [],
-    ...change,
+export function restLine<K extends RestKind>(kind: K, change: Partial<RestLineOf<K>> = {}): RestLineOf<K> {
+  const said = { action: `${kind}-action`, name: `A ${kind}`, paid: null }
+  const empty: { [Kind in RestKind]: RestLineOf<Kind> } = {
+    trade: { ...said, kind: 'trade', gained: [] },
+    recon: { ...said, kind: 'recon', face_up: [], clues: [] },
+    tend: { ...said, kind: 'tend', tended: [] },
+    learn: { ...said, kind: 'learn', learned: null },
   }
+  const line: RestLineOf<K> = empty[kind]
+  return { ...line, ...change }
 }
 
 export function entry(index: number): HistoryEntry {

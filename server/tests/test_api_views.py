@@ -4,13 +4,17 @@ revealed of the threshold ahead and of later ones, and the visits kept in the Hi
 
 from narrative_rogue.api.rest_views import (
     LearnEffectView,
+    LearnLineView,
     ReconClueView,
     ReconEffectView,
+    ReconLineView,
     ReconPartView,
     RestMarkView,
     TendedView,
     TendEffectView,
+    TendLineView,
     TradeEffectView,
+    TradeLineView,
 )
 from narrative_rogue.api.views import run_view
 from narrative_rogue.content.models import (
@@ -312,6 +316,9 @@ def test_the_history_keeps_each_trade_tend_and_learn_taken_with_what_it_gave():
     assert rest is not None
     assert (rest.place, rest.name) == ("kept-well", "The Test Well")
     trade, tend, learn = rest.taken
+    assert isinstance(trade, TradeLineView)
+    assert isinstance(tend, TendLineView)
+    assert isinstance(learn, LearnLineView)
     assert (trade.kind, trade.action, trade.name, trade.paid, trade.gained) == (
         "trade",
         "test-trade",
@@ -325,7 +332,10 @@ def test_the_history_keeps_each_trade_tend_and_learn_taken_with_what_it_gave():
         (TendedView(member="musa", wound=torn_sole.name),),
     )
     assert (learn.kind, learn.paid, learn.learned) == ("learn", "acacia-gum", "silent-hour")
-    assert (trade.learned, trade.tended, learn.gained) == (None, (), ())
+    # each line carries only its own kind's field
+    assert list(trade.model_dump()) == ["kind", "action", "name", "paid", "gained"]
+    assert list(tend.model_dump()) == ["kind", "action", "name", "paid", "tended"]
+    assert list(learn.model_dump()) == ["kind", "action", "name", "paid", "learned"]
 
 
 def test_the_history_keeps_what_each_recon_turned_up_and_only_that():
@@ -351,7 +361,9 @@ def test_the_history_keeps_what_each_recon_turned_up_and_only_that():
     assert rest is not None
     by_parts, by_clue = rest.taken
     second = CONTENT.challenges[state.road[2].challenge]
-    assert by_parts.kind == by_clue.kind == "recon"
+    assert isinstance(by_parts, ReconLineView)
+    assert isinstance(by_clue, ReconLineView)
+    assert list(by_clue.model_dump()) == ["kind", "action", "name", "paid", "face_up", "clues"]
     assert by_parts.face_up == (
         ReconPartView(
             index=0,

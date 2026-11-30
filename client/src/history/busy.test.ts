@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Catalogue, HistoryEntry, Piece, RestLine, RevealedClue, RevealedPart } from '../api/types'
+import type { Catalogue, HistoryEntry, Piece, RestLine, RestLineOf, RevealedClue, RevealedPart } from '../api/types'
 import { names } from '../book/names'
 import { crewEntry, entry, restLine, visited } from '../testing/fixtures'
 import { isBusy, leftOut } from './busy'
@@ -32,7 +32,7 @@ const part = (facts: string): RevealedPart => ({
   label: 'What it asks',
   facts,
 })
-const recon = (finds: Partial<RestLine>) => restLine('recon', finds)
+const recon = (finds: Partial<RestLineOf<'recon'>>) => restLine('recon', finds)
 
 // a consequence as the content writes one: a sentence of about a hundred characters
 const LONG = 'The well sends a walker’s empty words after them, and every word they say comes back late.'
