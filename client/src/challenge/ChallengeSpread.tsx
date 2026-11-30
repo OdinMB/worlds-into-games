@@ -281,8 +281,8 @@ export function ChallengeRight({ data, actions }: PageArgs) {
       problems={data.problems}
       foot={
         <SetOut
-          disabled={busy || still || block !== null}
-          why={busy ? null : still ? STILL : block && blockWords(block, named)}
+          busy={busy}
+          why={still ? STILL : block && blockWords(block, named)}
           onClick={() => void actions.setOut(toSetOutRequest(form))}
         >
           Set out

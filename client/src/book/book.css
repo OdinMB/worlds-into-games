@@ -477,7 +477,9 @@ a.plain{ text-decoration:none; }
 .lit-ribs .lit-rib{ position:relative; right:auto; bottom:auto; }
 .beat .placard.lit > .pp{ padding-bottom:calc(var(--bh) * 1.4 + .7em); }
 
-.s-turn{ --ah:min(100cqh, 82cqw); }
+/* client: a step, wait or told stage's art scales to the smaller of its height and --art of its
+   width; the wait's stage takes that very shape (episode/episode.css) */
+.s-turn{ --art:.82; --ah:min(100cqh, calc(var(--art) * 100cqw)); }
 .s-turn .sky{ bottom:calc(var(--ah) * .05); width:calc(var(--ah) * .86); height:calc(var(--ah) * .72); }
 .s-turn .dfar{ bottom:calc(var(--ah) * .07); width:calc(var(--ah) * .86); height:calc(var(--ah) * .2); }
 .s-turn .arch{ bottom:calc(var(--ah) * .035); height:var(--ah); }

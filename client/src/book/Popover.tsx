@@ -31,6 +31,8 @@ export function Popover({ anchor, label, className = '', focus, onClose, onKeyDo
     const element = ref.current
     if (element === null) return
     const place = () => {
+      // a chip that has left the page (a wait's, once the step opens) keeps its reading where it was
+      if (!anchor.isConnected) return
       const at = placePicker(
         anchor.getBoundingClientRect(),
         { width: element.offsetWidth, height: element.offsetHeight },

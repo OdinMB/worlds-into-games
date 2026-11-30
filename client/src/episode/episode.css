@@ -1,7 +1,8 @@
 /* ==================================================================
    The episode spreads' own look (client-only, ADR-0035), so far what they gained on 2026-11-29
-   and after: the step counter's ribbons, the reveal's columns and cues, and on the told page the
-   plate's stage, the long epilogue's type, what the crew said and the larger told foot. The rest of
+   and after: the wait's passage and centred stage, the step counter's ribbons, the reveal's
+   columns, its ending's room and its cues, and on the told page the plate's stage, the long
+   epilogue's type, what the crew said and the larger told foot (shared by a step's cue). The rest of
    the step and told pages' rules are still in book/book.css's Turn spread block, whose split goes
    on. Imported by episode/EpisodeSpreads.tsx.
    ================================================================== */
@@ -40,11 +41,12 @@
    to read while the crew wait, on its own placard in italic, or on a compact book a Read chip that
    opens it (the left page has no room for it there); on the right, the challenge's stage centred
    on the page at the size it had filling it (its art scales to the smaller of the stage's height
-   and 82% of its width, so the stage is that shape), the members sent forward at its lip */
+   and --art of its width, book.css's .s-turn, so the stage is that shape), the members sent
+   forward at its lip */
 .v-wait .wait-passage{ --rot:.6deg; width:94%; align-self:flex-end; margin-top:calc(var(--bh) * 1.6); }
 .v-wait .wait-passage .read-s, .wait-read .read-s{ font-style:italic; }
 .v-wait .wait-pick{ z-index:7; align-self:flex-end; margin-top:calc(var(--bh) * 1.6); }
-.v-wait.r .s-wait{ flex:none; width:100%; aspect-ratio:1 / .82; margin-block:auto; }
+.v-wait.r .s-wait{ flex:none; width:100%; aspect-ratio:1 / var(--art); margin-block:auto; }
 
 /* the step counter on a step spread (the owner's pick of 2026-11-29; concept/decisions.md, "The
    step counter"): three

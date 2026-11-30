@@ -1,8 +1,10 @@
 // The episode's spreads, read a step at a time, each step spread naming its step in words on the
 // left and counting it on the right with three ribbon bookmarks hung by the fold (the step read
 // long). Before the first beat, the wait: on the left the challenge's name and opening with the
-// rite and customs sent as ribbons, and the line that the crew step up; on the right the challenge
-// on its stage with the members sent forward at its lip. A step: its title on the left over a
+// rite and customs sent as ribbons, the challenge's passage for the wait (on its own placard above
+// a compact book, behind a *While they wait* Read chip on one), and the line that the crew step
+// up; on the right the challenge on its stage, centred on the page, with the members sent forward
+// at its lip. A step: its title on the left over a
 // column of its beats, and on the right a column of the beats that continue there, then the
 // challenge on its stage, then the room for the step's ending right under it, all three in one
 // place on every leaf (ADR-0044). The reader shows the beats one at a time, by a tap, a click,
@@ -25,7 +27,8 @@
 // threshold kept hidden (its rolled parts, its hook, what decided it) stays hidden after the
 // crossing too. Each page takes the episode as data, not the run's threshold ahead, with where its
 // spreads lead, so a past episode is read the same way, its steps whole. Its own styles, so far
-// the ribbons, the reveal's columns and cues, and the told page's: episode/episode.css.
+// the wait's passage and centred stage, the ribbons, the reveal's columns and cues, and the told
+// page's: episode/episode.css.
 
 import './episode.css'
 
@@ -38,7 +41,7 @@ import { ordinal, speaksOf, type Names } from '../book/names'
 import { usePageMode } from '../book/pageMode'
 import { Cartouche, Cut, ConsequenceCard, FigBox, Placard, QuietCard, Stage, StepRibbons, TapGlyph } from '../book/paper'
 import { STEPS, type EpisodeRoute } from '../book/route'
-import { usePicker } from '../book/usePicker'
+import { usePicker, type OpenReading } from '../book/usePicker'
 import { BeatColumn } from './BeatColumn'
 import { crossingOf } from './crossing'
 import { readOn } from './reading'
@@ -111,9 +114,9 @@ function sentPieces(committed: SetOutRequest | null, named: Names): string[] {
 
 /** The wait's passage, the player's to read while the crew wait (fixed content, never the
  * arbiter's): written out on its own placard above a compact book, and on one a Read chip that
- * opens it, as the left page has no room for it there. */
-function WaitPassage({ passage }: { passage: string }) {
-  const { toggle, picker } = usePicker()
+ * opens it in a reading, as the left page has no room for it there. The reading is the step's
+ * left page's (`StepLeft`), so it stays open as the first beat replaces the wait. */
+function WaitPassage({ passage, open }: { passage: string; open: OpenReading }) {
   const words = <p className="read-s">{passage}</p>
   return (
     <>
@@ -123,9 +126,8 @@ function WaitPassage({ passage }: { passage: string }) {
         line="the crew at the threshold"
         rot={0.7}
         className="wait-pick compact-only"
-        onOpen={(anchor) => toggle(anchor, { label: WHILE, body: <div className="wait-read">{words}</div> })}
+        onOpen={(anchor) => open(anchor, { label: WHILE, body: <div className="wait-read">{words}</div> })}
       />
-      {picker}
     </>
   )
 }
@@ -133,7 +135,7 @@ function WaitPassage({ passage }: { passage: string }) {
 /** The wait's left page: the challenge's name and opening (fixed content), the rite and customs
  * sent as ribbons, a passage to read while the crew wait, and the line that the crew step up;
  * after a retold attempt, that the teller begins again. */
-function WaitLeft({ episode, named }: EpisodePage) {
+function WaitLeft({ episode, named, open }: EpisodePage & { open: OpenReading }) {
   const { challenge, playback, committed } = episode
   const pieces = sentPieces(committed, named)
   return (
@@ -156,7 +158,7 @@ function WaitLeft({ episode, named }: EpisodePage) {
           ))}
         </div>
       )}
-      <WaitPassage passage={challenge.wait_passage} />
+      <WaitPassage passage={challenge.wait_passage} open={open} />
       {beginsAgain(playback) && <Aside>{AGAIN}</Aside>}
       <Aside>{WAITING}</Aside>
     </Page>
@@ -221,9 +223,22 @@ function stepView(episode: Episode, n: number, step: Step | undefined): ReaderVi
   }
 }
 
-export function StepLeft({ episode, named, n }: EpisodePage & { n: number }) {
+/** A step's left page: the wait's while step 1 waits for its first beat, else the step's own. It
+ * holds the wait's reading, so one opened during the wait stays open as the first beat replaces
+ * the wait. */
+export function StepLeft(props: EpisodePage & { n: number }) {
+  const { toggle, picker } = usePicker()
+  return (
+    <>
+      <LeftPage {...props} open={toggle} />
+      {picker}
+    </>
+  )
+}
+
+function LeftPage({ episode, named, n, open }: EpisodePage & { n: number; open: OpenReading }) {
   const { challenge, playback, reading } = episode
-  if (waits(playback, n)) return <WaitLeft episode={episode} named={named} />
+  if (waits(playback, n)) return <WaitLeft episode={episode} named={named} open={open} />
   const step = playback.steps.find((s) => s.turn === n)
   const untold = playback.status === 'untold' && step === undefined
   const view = stepView(episode, n, step)

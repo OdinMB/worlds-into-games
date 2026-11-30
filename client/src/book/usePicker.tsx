@@ -36,6 +36,14 @@ export type Toggle = (anchor: HTMLElement, spec: PickerSpec | ReadingSpec) => vo
 /** A `Toggle` that only opens readings. */
 export type OpenReading = (anchor: HTMLElement, spec: ReadingSpec) => void
 
+/** Focus back on the chip that opened a popover, or, where that chip has left the page meanwhile
+ * (the wait's *While they wait* once the step's first beat replaces the wait), on the open
+ * spread's heading, so focus never falls to the page's body. */
+function focusBack(anchor: HTMLElement) {
+  const to = anchor.isConnected ? anchor : document.querySelector<HTMLElement>('.pages [data-start]')
+  to?.focus({ preventScroll: true })
+}
+
 export function usePicker(): {
   toggle: Toggle
   /** Opens the picker on `anchor`, replacing any open one. */
@@ -52,7 +60,7 @@ export function usePicker(): {
   }
 
   function close(refocus: boolean) {
-    if (refocus) state?.anchor.focus({ preventScroll: true })
+    if (refocus && state !== null) focusBack(state.anchor)
     setState(null)
   }
 
@@ -64,7 +72,7 @@ export function usePicker(): {
   function choose(spec: PickerSpec, index: number) {
     if (state === null) return
     setState(null)
-    state.anchor.focus({ preventScroll: true })
+    focusBack(state.anchor)
     spec.onChoose(index)
   }
 

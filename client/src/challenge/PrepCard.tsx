@@ -9,7 +9,7 @@
 
 import type { Piece } from '../api/types'
 import { artOf } from '../art'
-import { Pick, TipWords } from '../book/controls'
+import { Pick, PieceTip } from '../book/controls'
 import { EmptyNiche, Pic } from '../book/paper'
 import type { Open } from './LoadoutCard'
 
@@ -47,7 +47,7 @@ export function PrepCard({
         busy={busy}
         before={piece ? <Pic src={artOf(art, piece.id)} className="prep-pic" /> : <EmptyNiche />}
         onOpen={onOpen}
-        tip={piece && <TipWords name={piece.name} words={piece.description} />}
+        tip={piece && <PieceTip piece={piece} />}
       >
         {piece ? <span className="pn">{piece.name}</span> : <span className="empty-t">{ask}</span>}
       </Pick>

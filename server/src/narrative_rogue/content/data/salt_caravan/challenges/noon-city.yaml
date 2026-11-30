@@ -18,9 +18,8 @@ stakes: >-
   road again.
 # DRAFT wait passage, written by the agent on 2026-11-30 for the owner's read.
 wait_passage: >-
-  The crew shorten the lead ropes as the camels strain toward the walls. Heat shakes the air over
-  the gravel, and the market's awnings shine white in it. One walker says the gate is arched;
-  another says it is square.
+  The crew shorten the lead ropes as the camels strain toward the walls. Nobody can say how far
+  off the gate is. One walker says it is arched; another says it is square.
 consequences:
   - id: noon-city-true-road
     severity: good

@@ -17,8 +17,8 @@ stakes: Cross by the stakes before the heat softens everything, or go round by t
 # DRAFT wait passage, written by the agent on 2026-11-30 for the owner's read.
 wait_passage: >-
   The lead camel stands at the first stake with its feet planted, and the string bunches up behind
-  it. Ahead the crust runs white to the edge of sight, the old stakes leaning this way and that
-  across it. Already the glare off the salt makes the crew squint.
+  it. One of the crew taps the crust with a stick and listens to it ring hollow. Ahead, the old
+  stakes lean this way and that.
 consequences:
   - id: white-crust-clean-salt
     severity: good

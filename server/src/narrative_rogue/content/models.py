@@ -312,7 +312,8 @@ class Challenge(_Strict):
     """A threshold's fixed core with its core consequence entries, its three slots of variants,
     and what ties it to a run. `stakes` is story framing only: the entries say what happens.
     `wait_passage` is the player's alone, read while the crew wait for the first beat: it tells
-    only what the opening, signs and stakes already show, and never reaches the arbiter (its
+    only what the opening, signs and stakes already show, nothing a rolled condition can change
+    (the hour, light, weather, warmth, how far one sees), and never reaches the arbiter (its
     encounter copies the core field by field, `arbiter/encounter.py`)."""
 
     id: Id

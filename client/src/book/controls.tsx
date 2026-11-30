@@ -181,14 +181,15 @@ export function GiftBadge({
   )
 }
 
-/** An item's tip: its name, then its description; the same wherever an item shows its details on
- * hover (a loadout card's item chip, a crew pick slot's item). */
-export function ItemTip({ item }: { item: Piece }) {
-  return <TipWords name={item.name} words={item.description} />
+/** A piece's tip: its name, then its description; the same wherever an item, a rite or a custom
+ * shows its details on hover (a loadout card's item chip, a crew pick slot's item, the rite and
+ * custom slots). */
+export function PieceTip({ piece }: { piece: Piece }) {
+  return <TipWords name={piece.name} words={piece.description} />
 }
 
 /** The item a member brings, under their tag on a crew pick slot, drawn as its picture and its
- * name: hover and keyboard focus show its tip (`ItemTip`), and pressing it opens the same words in
+ * name: hover and keyboard focus show its tip (`PieceTip`), and pressing it opens the same words in
  * the page's reading. It changes nothing, so it is never busy. */
 export function ItemBadge({
   item,
@@ -206,7 +207,7 @@ export function ItemBadge({
       label={`brought by ${member}`}
       className="pick slot-item"
       onOpen={onOpen}
-      tip={<ItemTip item={item} />}
+      tip={<PieceTip piece={item} />}
     >
       <ItemPic item={item.id} />
       <span>{item.name}</span>
@@ -343,24 +344,26 @@ export function RestActionButton({ title, cost, taken, disabled, asks, busy, onC
 const TOLD_MS = 4000
 
 /** The grandest action: the picture of the caravan setting off, the picture the button, over a
- * small terracotta caption that names it. While it waits it is faded, and where it is given why,
- * says so in a tip on hover, keyboard focus or a press (gone on blur or after a few seconds), which
- * a screen reader hears as its description. */
+ * small terracotta caption that names it. It waits, faded, while the server answers, saying
+ * nothing, and while given a reason, which it says in a tip on hover, keyboard focus or a press
+ * (gone on blur or after a few seconds), and which a screen reader hears as its description. */
 export function SetOut({
   children,
-  disabled,
+  busy,
   why,
   onClick,
 }: {
   children: ReactNode
-  disabled: boolean
-  /** Why it waits, while it does: *Choose who steps forward*, *Pick three more*. */
-  why?: string | null
+  /** The server is answering: it waits a moment, with no tip. */
+  busy: boolean
+  /** Why it waits, or null where it may set out: *Choose who steps forward*, *Pick three more*. */
+  why: string | null
   onClick: () => void
 }) {
   const tipId = useId()
   const [told, setTold] = useState(false)
-  const reason = disabled ? (why ?? null) : null
+  const disabled = busy || why !== null
+  const reason = busy ? null : why
   useEffect(() => {
     if (!told) return
     const timer = setTimeout(() => setTold(false), TOLD_MS)

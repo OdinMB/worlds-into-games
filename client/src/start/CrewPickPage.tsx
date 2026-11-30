@@ -197,8 +197,8 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
           </ul>
           <div className="begin">
             <SetOut
-              disabled={busy || !canBegin(picked)}
-              why={busy ? null : toPick(picked)}
+              busy={busy}
+              why={canBegin(picked) ? null : toPick(picked)}
               onClick={() => onBegin(toNewRunRequest(picked))}
             >
               Set out with these five
