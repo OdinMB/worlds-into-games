@@ -355,10 +355,11 @@ comment.
   five*) in its tip while it waits.
 - **Standing icons** (`Flags` in `client/src/book/paper.tsx`, `Flag = 'wounded'` in
   `client/src/book/names.ts`): one icon, the cut-paper bandage for a wound, drawn the same on a
-  loadout card (top left of the figure), beside a figure in the Crew lineup, in the Crew spread's
-  right-page header and in the who-picker. Decoration only: the words beside it say the same
-  (`flagWords` on a card and in the Crew header, the lineup tag's status and first wound, the
-  who-picker's line).
+  loadout card (top left of the figure), by a figure's feet at its right in the Crew lineup (just
+  over the status tag, clear of what a member holds), in the Crew spread's right-page header and
+  in the who-picker. Decoration only: the words beside it say the same (`flagWords` on a card,
+  and in the Crew header less what its status word already says, the lineup tag's status and
+  first wound, the who-picker's line).
 - **Pickers.** A pasted sand placard popover, 15px, up to 23em wide, placed below, above or
   beside its anchor and kept on screen (re-placed on resize). Options show a 30px cut-out or a
   small diamond; the chosen one has a terracotta diamond; disabled ones fade to .45 and cannot be

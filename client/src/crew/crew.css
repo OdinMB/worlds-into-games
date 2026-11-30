@@ -19,9 +19,11 @@
 .campfig{ position:relative; z-index:3; display:flex; flex-direction:column; align-items:center; width:17%; height:100%; justify-content:flex-end;
   color:inherit; text-decoration:none; cursor:pointer; transition:translate .16s ease; }
 .campfig .fig-box{ width:100%; height:min(60cqh, 46cqw); }
-/* client: the icon of a wound hangs by the figure, whatever the height of the status tag under it */
+/* client: the icon of a wound lies by the figure's feet at its right, just over the status tag,
+   whatever the tag's height: higher up it lay over what a member holds there (Musa's staff at
+   1366x768) */
 .campfig .cf-fig{ position:relative; display:block; width:100%; }
-.campfig .flags{ position:absolute; z-index:3; right:-14%; bottom:23%; flex-direction:column-reverse; gap:2px; }
+.campfig .flags{ position:absolute; z-index:3; right:-12%; bottom:-4%; flex-direction:column-reverse; gap:2px; }
 .campfig .flag-ic{ width:max(15px, min(14cqh, 10cqw)); height:max(15px, min(14cqh, 10cqw)); }
 .campfig:hover{ translate:0 -3px; }
 .campfig:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
