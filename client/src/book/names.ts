@@ -67,7 +67,12 @@ export function ordinal(n: number): string {
   return ORDINALS[n - 1] ?? `${n}th`
 }
 
-const CARDINALS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
+/** A step of an episode in words, as its pages name it: "The first step". */
+export function stepLabel(n: number): string {
+  return `The ${ordinal(n).toLowerCase()} step`
+}
+
+const CARDINALS =['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
 
 /** The book's word for how many, from 1: One, Two, ...; in figures past ten. */
 export function cardinal(n: number): string {

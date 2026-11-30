@@ -7,10 +7,10 @@
 // (ADR-0036).
 
 import type { Challenge } from '../api/types'
-import { ReadingChip } from '../book/controls'
 import { consequenceLabel, speaksOf, type Names } from '../book/names'
-import { Placard, QUIET } from '../book/paper'
+import { QUIET } from '../book/paper'
 import type { Toggle } from '../book/usePicker'
+import { WholeOrRead } from '../book/WholeOrRead'
 import { crossingCount, type Crossing } from './crossing'
 
 const TITLE = 'The crossing'
@@ -59,31 +59,29 @@ export function TheCrossing({
   /** The page's picker, which opens the reading on a compact book. */
   toggle: Toggle
 }) {
+  const lines = <Lines crossing={crossing} challenge={challenge} named={named} />
   return (
-    <>
-      <Placard className="crossing whole-only">
-        <div className="lab">{TITLE}</div>
-        <Lines crossing={crossing} challenge={challenge} named={named} />
-      </Placard>
-      <ReadingChip
-        title={TITLE}
-        line={crossingCount(crossing)}
-        rot={0.7}
-        className="compact-only crossing-pick"
-        onOpen={(anchor) =>
-          toggle(anchor, {
-            label: TITLE,
-            body: (
-              <div className="crossing">
-                <div className="pk-h">
-                  <span className="lab">{TITLE}</span>
-                </div>
-                <Lines crossing={crossing} challenge={challenge} named={named} />
-              </div>
-            ),
-          })
-        }
-      />
-    </>
+    <WholeOrRead
+      title={TITLE}
+      line={crossingCount(crossing)}
+      rot={0.7}
+      open={toggle}
+      whole={
+        <>
+          <div className="lab">{TITLE}</div>
+          {lines}
+        </>
+      }
+      read={
+        <div className="crossing">
+          <div className="pk-h">
+            <span className="lab">{TITLE}</span>
+          </div>
+          {lines}
+        </div>
+      }
+      wholeClass="crossing"
+      chipClass="crossing-pick"
+    />
   )
 }

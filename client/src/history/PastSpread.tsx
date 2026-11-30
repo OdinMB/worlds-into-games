@@ -12,14 +12,13 @@ import { names } from '../book/names'
 import { Placard } from '../book/paper'
 import { historyOf, toHash, type PastRoute } from '../book/route'
 import { StepLeft, StepRight, ToldLeft, ToldRight, type Episode } from '../episode/EpisodeSpreads'
-import type { Reading } from '../episode/useReader'
 import { usePast, type Past } from './usePast'
 
+/** The re-read step's pages read the reader (everything shown, its leaves as read) from their
+ * frame (episode/readerContext.ts). */
 interface PastPage {
   data: BookData
   route: PastRoute
-  /** The reader's snapshot of the re-read step on show: everything shown, its leaves as read. */
-  reading: Reading
 }
 
 const TURNING = 'The pages are turning…'
@@ -28,9 +27,8 @@ function backTo(data: BookData, route: PastRoute): string {
   return toHash(historyOf(route, data.run.history.length))
 }
 
-function episodeOf({ data, route, reading }: PastPage, past: Extract<Past, { kind: 'read' }>): Episode {
+function episodeOf({ data, route }: PastPage, past: Extract<Past, { kind: 'read' }>): Episode {
   return {
-    reading,
     challenge: past.view.challenge,
     playback: past.playback,
     links: {

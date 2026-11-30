@@ -6,9 +6,8 @@
 // known.ts, that opens it in a reading.
 
 import type { ThresholdView } from '../api/types'
-import { ReadingChip } from '../book/controls'
-import { Placard } from '../book/paper'
 import type { Toggle } from '../book/usePicker'
+import { WholeOrRead } from '../book/WholeOrRead'
 import { ReconFinds } from '../rest/ReconFinds'
 import { knownCount } from './known'
 
@@ -48,18 +47,14 @@ function KnownList({ threshold }: { threshold: ThresholdView }) {
 /** What the crew know both ways: whole on its placard, and the chip that reads it. */
 export function WhatTheCrewKnow({ threshold, toggle }: { threshold: ThresholdView; toggle: Toggle }) {
   return (
-    <>
-      <Placard className="ch-known whole-only">
-        <KnownList threshold={threshold} />
-      </Placard>
-      <div className="act-row compact-only">
-        <ReadingChip
-          title={KNOWN}
-          line={knownCount(threshold)}
-          rot={0.9}
-          onOpen={(anchor) => toggle(anchor, { label: KNOWN, body: <KnownList threshold={threshold} /> })}
-        />
-      </div>
-    </>
+    <WholeOrRead
+      title={KNOWN}
+      line={knownCount(threshold)}
+      rot={0.9}
+      open={toggle}
+      whole={<KnownList threshold={threshold} />}
+      wholeClass="ch-known"
+      row
+    />
   )
 }

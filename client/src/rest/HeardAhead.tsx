@@ -8,10 +8,9 @@
 
 import type { RunView } from '../api/types'
 import { artOf, challengeArt } from '../art'
-import { ReadingChip } from '../book/controls'
 import { ordinal } from '../book/names'
-import { Placard } from '../book/paper'
 import type { Toggle } from '../book/usePicker'
+import { WholeOrRead } from '../book/WholeOrRead'
 import { heardAhead, heardCount, type Heard } from './heard'
 import { ReconFinds } from './ReconFinds'
 
@@ -49,18 +48,14 @@ export function HeardAhead({ run, toggle }: { run: RunView; toggle: Toggle }) {
   const heard = heardAhead(run)
   if (heard.length === 0) return <p className="heard-none">Nothing heard yet of the road ahead.</p>
   return (
-    <>
-      <Placard className="hd-whole whole-only">
-        <HeardList heard={heard} />
-      </Placard>
-      <div className="act-row compact-only">
-        <ReadingChip
-          title={HEARD}
-          line={heardCount(heard)}
-          rot={0.9}
-          onOpen={(anchor) => toggle(anchor, { label: HEARD, body: <HeardList heard={heard} /> })}
-        />
-      </div>
-    </>
+    <WholeOrRead
+      title={HEARD}
+      line={heardCount(heard)}
+      rot={0.9}
+      open={toggle}
+      whole={<HeardList heard={heard} />}
+      wholeClass="hd-whole"
+      row
+    />
   )
 }

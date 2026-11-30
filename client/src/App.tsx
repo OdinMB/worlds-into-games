@@ -8,7 +8,8 @@
 // stands outside the book and ignores the hash. The step the reader last opened, and the turn
 // back to step 1 when the teller begins again, are the live telling's alone: a re-reading is its
 // own kind of route. How far into a step the reader has read, and which of a long step's leaves is
-// open, is the reader's (episode/useReader.ts, ADR-0041), held here above the page turn.
+// open, is the reader's (episode/useReader.ts, ADR-0041), held here above the page turn and given
+// to the step pages of each frame by context (episode/readerContext.ts).
 
 import { useEffect, useRef, useState } from 'react'
 
@@ -33,6 +34,7 @@ import {
 } from './book/route'
 import { spreadPages } from './book/Spreads'
 import { Tabs } from './book/Tabs'
+import { ReaderContext } from './episode/readerContext'
 import { leafTurn, type ReaderView } from './episode/reveal'
 import { useReader } from './episode/useReader'
 import { CrewPickPage } from './start/CrewPickPage'
@@ -175,9 +177,15 @@ function ShownBook({
             { key: spreadKey(to.value.route), leaf: leafOf(to.value) },
           ) ?? direction(from.value.route, to.value.route, to.value.book.run) > 0
         }
-        render={(frame) =>
-          spreadPages(frame.value.route, frame.value.book, moves, { ...reading, view: frame.value.view })
-        }
+        render={(frame) => {
+          // each frame's step pages read the reader with the snapshot that frame carries
+          const reader = { ...reading, view: frame.value.view }
+          const pages = spreadPages(frame.value.route, frame.value.book, moves)
+          return {
+            left: <ReaderContext.Provider value={reader}>{pages.left}</ReaderContext.Provider>,
+            right: <ReaderContext.Provider value={reader}>{pages.right}</ReaderContext.Provider>,
+          }
+        }}
       />
       <p className="vh" aria-live="polite">
         {said}
