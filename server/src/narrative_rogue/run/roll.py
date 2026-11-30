@@ -26,7 +26,7 @@ from uuid import uuid4
 
 from narrative_rogue.arbiter import RolledParts
 from narrative_rogue.content.library import Content
-from narrative_rogue.content.models import Challenge, Condition, RestingPlace, TendEffect
+from narrative_rogue.content.models import Challenge, Condition
 from narrative_rogue.run.refused import RunRefused
 from narrative_rogue.run.state import CREW_SIZE, CrewState, RunState, ThresholdRoll
 
@@ -176,7 +176,7 @@ def _drawn_places(content: Content, seed: int, count: int) -> list[str]:
     pool = sorted(content.resting_places)
     if len(pool) < count:
         raise ValueError(f"a road needs {count} resting places; the content has {len(pool)}")
-    tending = {place for place in pool if _offers_tend(content.resting_places[place])}
+    tending = {place for place in pool if content.resting_places[place].offers_tend}
     if not tending:
         raise ValueError("a road with resting places needs one that offers a tend; none does")
     rng = rng_for(seed, "rests")
@@ -184,10 +184,6 @@ def _drawn_places(content: Content, seed: int, count: int) -> list[str]:
         drawn = rng.sample(pool, count)
         if tending.intersection(drawn):
             return drawn
-
-
-def _offers_tend(place: RestingPlace) -> bool:
-    return any(isinstance(action.effect, TendEffect) for action in place.actions)
 
 
 def _known_at_start(

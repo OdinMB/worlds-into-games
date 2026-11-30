@@ -484,6 +484,12 @@ class RestingPlace(_Strict):
             raise ValueError("a resting place offers at least one recon action")
         return self
 
+    @property
+    def offers_tend(self) -> bool:
+        """Whether one of its actions tends wounds; every road with resting places draws one
+        that does (ADR-0032)."""
+        return any(isinstance(action.effect, TendEffect) for action in self.actions)
+
 
 Piece = (
     Challenge

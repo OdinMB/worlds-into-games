@@ -25,13 +25,16 @@ def _offered_at() -> dict[str, set[str]]:
     return where
 
 
+def test_a_place_offers_a_tend_when_one_of_its_actions_tends():
+    place = next(p for p in CONTENT.resting_places.values() if p.offers_tend)
+    tends = [a for a in place.actions if isinstance(a.effect, TendEffect)]
+    assert tends
+    others = tuple(a for a in place.actions if a not in tends)
+    assert not place.model_copy(update={"actions": others}).offers_tend
+
+
 def test_some_resting_place_treats_wounds_so_every_road_can_draw_one():
-    tending = [
-        place.id
-        for place in CONTENT.resting_places.values()
-        if any(isinstance(action.effect, TendEffect) for action in place.actions)
-    ]
-    assert tending
+    assert [place.id for place in CONTENT.resting_places.values() if place.offers_tend]
 
 
 def test_every_rite_and_custom_is_taught_at_two_places_at_least():

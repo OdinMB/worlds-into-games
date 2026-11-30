@@ -18,7 +18,7 @@ from narrative_rogue.arbiter import (
     assemble_encounter,
 )
 from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
-from narrative_rogue.content.models import SLOT_NAMES, RestingPlace, TendEffect
+from narrative_rogue.content.models import SLOT_NAMES
 from narrative_rogue.run.roll import (
     MAX_FALSE_RUMOURS,
     RESTS_EVERY,
@@ -125,10 +125,6 @@ def test_content_with_too_few_resting_places_for_the_road_is_refused(tmp_path):
         new_run(load_content(setting), seed=1, crew=five())
 
 
-def _tends(place: RestingPlace) -> bool:
-    return any(isinstance(action.effect, TendEffect) for action in place.actions)
-
-
 def _rest_places(road: tuple[ThresholdRoll, ...]) -> list[str]:
     return [threshold.rest for threshold in road if threshold.rest]
 
@@ -137,7 +133,7 @@ def test_a_road_draws_every_set_of_resting_places_holding_a_tend_and_no_other():
     places = CONTENT.resting_places
     per_road = len(range(RESTS_EVERY, ROAD_LENGTH, RESTS_EVERY))
     every_draw = {frozenset(draw) for draw in combinations(places, per_road)}
-    with_a_tend = {draw for draw in every_draw if any(_tends(places[p]) for p in draw)}
+    with_a_tend = {draw for draw in every_draw if any(places[p].offers_tend for p in draw)}
     assert with_a_tend < every_draw, "every draw holds a tend here, so the rule cannot bite"
     assert {frozenset(_rest_places(rolled(seed).road)) for seed in DRAW_SEEDS} == with_a_tend
 
@@ -148,7 +144,7 @@ def test_a_seed_whose_first_draw_holds_a_tend_keeps_its_places():
     kept = 0
     for seed in DRAW_SEEDS:
         first = rng_for(seed, "rests").sample(pool, per_road)
-        if any(_tends(CONTENT.resting_places[place]) for place in first):
+        if any(CONTENT.resting_places[place].offers_tend for place in first):
             assert _rest_places(rolled(seed).road) == first
             kept += 1
     assert kept
@@ -181,7 +177,7 @@ def _setting_tending_only_at(tmp_path: Path, keeper: str | None) -> Path:
 
 
 def test_where_one_place_alone_tends_every_road_draws_it_beside_each_other_place(tmp_path):
-    keeper = next(place.id for place in CONTENT.resting_places.values() if _tends(place))
+    keeper = next(place.id for place in CONTENT.resting_places.values() if place.offers_tend)
     content = load_content(_setting_tending_only_at(tmp_path, keeper))
     beside: set[str] = set()
     for seed in SEEDS:
