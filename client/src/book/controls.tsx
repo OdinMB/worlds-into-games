@@ -400,6 +400,10 @@ type TicketProps = {
   /** A callback ref on the ticket's element, such as one that keeps focus as tickets give way
    * (book/carriedFocus.ts). */
   ref?: FocusRef
+  /** Where given, the ticket's paper gives a small lift every few seconds once it has waited a
+   * while untouched (book.css's `.nudge`), counted afresh whenever this key changes, as the
+   * reader's progress does; the ticket itself, and focus on it, stay as they are. */
+  nudge?: string
 } & (
   | { href: string; onClick?: undefined; disabled?: undefined }
   | { href?: undefined; onClick: (anchor: HTMLElement) => void; disabled?: boolean }
@@ -408,11 +412,17 @@ type TicketProps = {
 /** A plain action: one ochre ticket, notched left and pointed right; a link for a turn of the
  * page, a button for anything else. */
 export function Ticket(props: TicketProps) {
-  const { children, className = '', ref } = props
+  const { children, className = '', ref, nudge } = props
+  // the paper, drawn afresh with each nudge key so its waiting starts over
+  const paper = (
+    <span key={nudge} className={nudge === undefined ? undefined : 'nudge'}>
+      {children}
+    </span>
+  )
   if (props.href !== undefined) {
     return (
       <a className={`plain ${className}`} href={props.href} ref={ref}>
-        <span>{children}</span>
+        {paper}
       </a>
     )
   }
@@ -427,7 +437,7 @@ export function Ticket(props: TicketProps) {
         if (!disabled) onClick(event.currentTarget)
       }}
     >
-      <span>{children}</span>
+      {paper}
     </button>
   )
 }

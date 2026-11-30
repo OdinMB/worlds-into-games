@@ -5,6 +5,7 @@ import { member, played, runView, step, stepEnd } from '../testing/fixtures'
 import type { Slot } from './pack'
 import type { Playback } from './playback'
 import {
+  allAtOnce,
   cueOf,
   initialReader,
   leafTurn,
@@ -49,12 +50,11 @@ function at(playback: Playback, slots: Telling['slots']): Telling {
 }
 
 function reading(read: number, change: Partial<Reader> = {}): Reader {
-  return { read, waiting: false, leaves: {}, ...change }
+  return { read, owed: false, leaves: {}, ...change }
 }
 
 const advance = (telling: Telling, n: number): ReaderAction => ({ type: 'advance', at: telling, step: n })
 const arrive = (telling: Telling, n: number): ReaderAction => ({ type: 'arrive', at: telling, step: n })
-const tellAll = (telling: Telling, n: number): ReaderAction => ({ type: 'tell-all', at: telling, step: n })
 const openStep = (telling: Telling, n: number): ReaderAction => ({ type: 'open-step', at: telling, step: n })
 const leafBack = (telling: Telling, n: number): ReaderAction => ({ type: 'leaf-back', at: telling, step: n })
 
@@ -95,19 +95,12 @@ describe('shownOf', () => {
     const ended = at(played([step(1), beat(1, 'a'), beat(1, 'b'), stepEnd(1, lost)]), {
       1: onLeaves(1),
     })
-    expect(shownOf(reading(3), ended, 1)).toMatchObject({ beats: 1, ending: false, unshown: 0 })
+    expect(shownOf(reading(3), ended, 1)).toMatchObject({ beats: 1, ending: false })
     expect(nextMove(reading(1), ended, 1)).toEqual({ kind: 'wait' })
   })
 
-  it('counts the placed beats not yet shown, and shows nothing of a step not yet opened', () => {
-    expect(shownOf(reading(1), allPlaced, 1).unshown).toBe(1)
-    expect(shownOf(reading(1), streaming, 2)).toEqual({
-      beats: 0,
-      ending: false,
-      leaf: 1,
-      leaves: 1,
-      unshown: 0,
-    })
+  it('shows nothing of a step not yet opened', () => {
+    expect(shownOf(reading(1), streaming, 2)).toEqual({ beats: 0, ending: false, leaf: 1, leaves: 1 })
   })
 })
 
@@ -121,29 +114,33 @@ describe('reader', () => {
     expect(shownOf(ending, allPlaced, 1)).toMatchObject({ beats: 2, ending: true })
   })
 
-  it('remembers a tap while its beat is not placed, and only one', () => {
-    const tapped = reader(reading(1), advance(streaming, 1))
-    expect(tapped).toEqual(reading(1, { waiting: true }))
-    expect(reader(tapped, advance(streaming, 1))).toBe(tapped)
+  it('changes nothing on a tap while the next beat is not placed, the teller going on at the foot', () => {
+    const state = reading(1)
+    expect(reader(state, advance(streaming, 1))).toBe(state)
+    expect(cueOf(state, streaming, 1)).toBe('loading')
   })
 
-  it('consumes a remembered tap once the next beat is placed, and changes nothing on arrival without one', () => {
-    const tapped = reading(1, { waiting: true })
-    expect(reader(tapped, arrive(streaming, 1))).toBe(tapped)
+  it('shows a beat that arrives after a tap only on the next tap', () => {
+    const state = reading(1)
+    const tapped = reader(state, advance(streaming, 1))
     const placed = at(streaming.playback, { 1: onLeaves(1, 1) })
-    expect(reader(tapped, arrive(placed, 1))).toEqual(reading(2))
-    // A tap ahead of the stream: the beat streams after it, then is placed.
+    expect(reader(tapped, arrive(placed, 1))).toBe(tapped)
+    expect(shownOf(tapped, placed, 1).beats).toBe(1)
+    expect(cueOf(tapped, placed, 1)).toBe('go-on')
+    expect(reader(tapped, advance(placed, 1))).toEqual(reading(2))
+    // A tap ahead of the stream: the beat streams after it, then is placed, and neither shows it.
     const ahead = at(played([step(1), beat(1, 'a')]), { 1: onLeaves(1) })
-    const still = reader(tapped, arrive(ahead, 1))
-    expect(still).toBe(tapped)
-    expect(reader(still, arrive(placed, 1))).toEqual(reading(2))
-    const untapped = reading(1)
-    expect(reader(untapped, arrive(placed, 1))).toBe(untapped)
+    expect(reader(state, advance(ahead, 1))).toBe(state)
+    expect(reader(state, arrive(ahead, 1))).toBe(state)
+    expect(reader(state, arrive(placed, 1))).toBe(state)
   })
 
-  it("shows the telling's first beat on its own once placed, and every other beat on a tap", () => {
+  it("shows the telling's first beat on its own once placed, a tap before it doing nothing, and every other beat on a tap", () => {
     expect(reader(initialReader, arrive(at(played([]), {}), 1))).toBe(initialReader)
-    expect(reader(initialReader, arrive(at(streaming.playback, {}), 1))).toBe(initialReader)
+    const early = at(streaming.playback, {})
+    expect(reader(initialReader, arrive(early, 1))).toBe(initialReader)
+    expect(reader(initialReader, advance(early, 1))).toBe(initialReader)
+    expect(cueOf(initialReader, early, 1)).toBe('loading')
     const first = reader(initialReader, arrive(streaming, 1))
     expect(first).toEqual(reading(1))
     const both = at(streaming.playback, { 1: onLeaves(1, 1) })
@@ -155,10 +152,9 @@ describe('reader', () => {
     const whole = reading(3)
     expect(nextMove(whole, allPlaced, 1)).toEqual({ kind: 'turn', to: { kind: 'step', n: 2 } })
     expect(reader(whole, advance(allPlaced, 1))).toBe(whole)
-    expect(reader(reading(3, { waiting: true }), advance(allPlaced, 1))).toEqual(whole)
   })
 
-  it('turns from the last step to the told page only once told, and remembers the tap before', () => {
+  it('does nothing on a tap at the last step shown whole until told, then turns to the told page', () => {
     const three = [
       step(1),
       beat(1, 'a'),
@@ -175,10 +171,11 @@ describe('reader', () => {
     const ended = at(played([...three, told]), slots)
     const end = reading(6)
     expect(nextMove(end, telling, 3)).toEqual({ kind: 'wait' })
-    const tapped = reader(end, advance(telling, 3))
-    expect(tapped).toEqual(reading(6, { waiting: true }))
+    expect(cueOf(end, telling, 3)).toBe('loading')
+    expect(reader(end, advance(telling, 3))).toBe(end)
+    expect(reader(end, arrive(ended, 3))).toBe(end)
     expect(nextMove(end, ended, 3)).toEqual({ kind: 'turn', to: { kind: 'told' } })
-    expect(reader(tapped, arrive(ended, 3))).toEqual(end)
+    expect(cueOf(end, ended, 3)).toBe('read-on')
   })
 
   it('waits on a step the telling has not opened yet', () => {
@@ -203,9 +200,9 @@ describe('reader', () => {
     expect(reader(back, advance(spread, 1))).toEqual(onSecond)
   })
 
-  it('turns back one leaf on Earlier, never before the first, forgetting a remembered tap', () => {
-    const tapped = reading(3, { leaves: { 1: 2 }, waiting: true })
-    expect(reader(tapped, leafBack(spread, 1))).toEqual(reading(3, { leaves: { 1: 1 } }))
+  it('turns back one leaf on Earlier, never before the first, owing nothing after', () => {
+    const owing = reading(3, { leaves: { 1: 2 }, owed: true })
+    expect(reader(owing, leafBack(spread, 1))).toEqual(reading(3, { leaves: { 1: 1 } }))
     const first = reading(3)
     expect(reader(first, leafBack(spread, 1))).toBe(first)
     // A leaf past the step's last, as after a resize, counts as its last.
@@ -214,65 +211,45 @@ describe('reader', () => {
     expect(reader(beyond, leafBack(spread, 1))).toEqual(reading(3, { leaves: { 1: 1 } }))
   })
 
-  it('shows every placed part of the step on show with Tell it all, and nothing of the next', () => {
-    const all = reader(reading(1, { waiting: true }), tellAll(allPlaced, 1))
-    expect(all).toEqual(reading(3))
-    expect(shownOf(all, allPlaced, 1)).toMatchObject({ beats: 2, ending: true, unshown: 0 })
-    expect(shownOf(all, allPlaced, 2).beats).toBe(0)
-    // Only what is placed: the ending waits for every beat.
-    const ended = at(played([step(1), beat(1, 'a'), beat(1, 'b'), stepEnd(1, lost)]), {
-      1: onLeaves(1),
-    })
-    expect(reader(reading(0), tellAll(ended, 1))).toEqual(reading(1))
-    // Never takes back what is shown.
-    const further = reading(5)
-    expect(reader(further, tellAll(allPlaced, 1))).toBe(further)
-  })
-
-  it('keeps the leaf open on Tell it all', () => {
-    const all = reader(reading(1), tellAll(spread, 1))
-    expect(all).toEqual(reading(3))
-    expect(shownOf(all, spread, 1)).toMatchObject({ beats: 3, leaf: 1 })
-  })
-
   it('shows the steps before a step opened whole, and its first beat with it', () => {
-    const opened = reader(reading(1, { waiting: true }), openStep(allPlaced, 2))
+    const opened = reader(reading(1, { owed: true }), openStep(allPlaced, 2))
     expect(opened).toEqual(reading(4))
     expect(shownOf(opened, allPlaced, 1)).toMatchObject({ beats: 2, ending: true })
     expect(shownOf(opened, allPlaced, 2)).toMatchObject({ beats: 1, ending: false })
-    expect(reader(reading(0, { waiting: true }), openStep(allPlaced, 1))).toEqual(reading(1))
+    expect(reader(reading(0, { owed: true }), openStep(allPlaced, 1))).toEqual(reading(1))
   })
 
-  it("owes an opened step's first beat while it is not placed, and shows it once placed", () => {
+  it("owes an opened step's first beat while it is not placed, and shows it on its own once placed", () => {
     const opening = at(played([...firstTwo.slice(0, 5)]), { 1: onLeaves(1, 1) })
-    const owed = reader(reading(1), openStep(opening, 2))
-    expect(owed).toEqual(reading(3, { waiting: true }))
-    expect(reader(owed, arrive(allPlaced, 2))).toEqual(reading(4))
+    const owing = reader(reading(1), openStep(opening, 2))
+    expect(owing).toEqual(reading(3, { owed: true }))
+    expect(cueOf(owing, opening, 2)).toBe('loading')
+    expect(reader(owing, advance(opening, 2))).toBe(owing)
+    expect(reader(owing, arrive(allPlaced, 2))).toEqual(reading(4))
     expect(reader(initialReader, openStep(at(played([]), {}), 1))).toBe(initialReader)
   })
 
   it("keeps the reader's place on opening a step whose first beat was shown", () => {
     const further = reading(5)
     expect(reader(further, openStep(allPlaced, 1))).toBe(further)
-    expect(reader(reading(5, { waiting: true }), openStep(allPlaced, 1))).toEqual(further)
+    expect(reader(reading(5, { owed: true }), openStep(allPlaced, 1))).toEqual(further)
   })
 
   it('shows everything placed once untold, a tap turning the leaf, then to the told page', () => {
     const state = reading(1)
-    expect(shownOf(state, failed, 1)).toMatchObject({ beats: 2, ending: true, unshown: 0 })
+    expect(shownOf(state, failed, 1)).toMatchObject({ beats: 2, ending: true })
     expect(shownOf(state, failed, 2)).toMatchObject({ beats: 1, ending: false })
     expect(nextMove(state, failed, 2)).toEqual({ kind: 'turn', to: { kind: 'told' } })
     expect(nextMove(state, failed, 1)).toEqual({ kind: 'turn', to: { kind: 'told' } })
     const wide = at(failed.playback, { 1: onLeaves(1, 2), 2: onLeaves(1) })
     expect(nextMove(state, wide, 1)).toEqual({ kind: 'leaf', leaf: 2, reveals: false })
-    expect(reader(state, tellAll(failed, 1))).toBe(state)
   })
 
   it('does nothing on a step an untold telling never opened', () => {
     const state = reading(1)
     expect(nextMove(state, failed, 3)).toEqual({ kind: 'none' })
     expect(reader(state, advance(failed, 3))).toBe(state)
-    expect(reader(reading(1, { waiting: true }), advance(failed, 3))).toEqual(state)
+    expect(reader(reading(1, { owed: true }), advance(failed, 3))).toEqual(state)
   })
 
   it("shows a re-reading whole, its taps turning only its leaves, then its pages", () => {
@@ -293,21 +270,59 @@ describe('reader', () => {
       ]),
       { 1: onLeaves(1, 1, 2), 2: onLeaves(1), 3: onLeaves(1) },
     )
-    expect(shownOf(wholeReader, past, 1)).toEqual({
-      beats: 3,
-      ending: true,
-      leaf: 1,
-      leaves: 2,
-      unshown: 0,
-    })
+    expect(shownOf(wholeReader, past, 1)).toEqual({ beats: 3, ending: true, leaf: 1, leaves: 2 })
     const second = reader(wholeReader, advance(past, 1))
     expect(second).toEqual({ ...wholeReader, leaves: { 1: 2 } })
     expect(nextMove(second, past, 1)).toEqual({ kind: 'turn', to: { kind: 'step', n: 2 } })
     expect(reader(second, advance(past, 1))).toBe(second)
     expect(nextMove(wholeReader, past, 3)).toEqual({ kind: 'turn', to: { kind: 'told' } })
-    expect(reader(wholeReader, tellAll(past, 1))).toBe(wholeReader)
     expect(reader(wholeReader, openStep(past, 2))).toBe(wholeReader)
-    expect(reader({ ...wholeReader, waiting: true }, openStep(past, 2))).toEqual(wholeReader)
+    expect(reader({ ...wholeReader, owed: true }, openStep(past, 2))).toEqual(wholeReader)
+  })
+})
+
+describe('allAtOnce', () => {
+  it('shows every placed beat as it is placed, and the ending once the step has ended with every beat placed', () => {
+    const whole = allAtOnce(initialReader)
+    expect(whole).toEqual(wholeReader)
+    const unplaced = at(streaming.playback, {})
+    expect(shownOf(whole, unplaced, 1)).toMatchObject({ beats: 0, ending: false })
+    expect(shownOf(whole, streaming, 1)).toMatchObject({ beats: 1, ending: false })
+    const both = at(streaming.playback, { 1: onLeaves(1, 1) })
+    expect(shownOf(whole, both, 1)).toMatchObject({ beats: 2, ending: false })
+    expect(reader(whole, arrive(both, 1))).toBe(whole)
+    const ended = played([step(1), beat(1, 'a'), beat(1, 'b'), stepEnd(1, lost)])
+    expect(shownOf(whole, at(ended, { 1: onLeaves(1) }), 1)).toMatchObject({ beats: 1, ending: false })
+    expect(shownOf(whole, at(ended, { 1: onLeaves(1, 1) }), 1)).toMatchObject({ beats: 2, ending: true })
+  })
+
+  it('turns to a later leaf on a tap without a reveal, then to where Read on leads, waiting while there is nowhere yet', () => {
+    const whole = allAtOnce(reading(2))
+    expect(shownOf(whole, spread, 1)).toMatchObject({ beats: 3, leaf: 1, leaves: 2 })
+    expect(nextMove(whole, spread, 1)).toEqual({ kind: 'leaf', leaf: 2, reveals: false })
+    expect(cueOf(whole, spread, 1)).toBe('go-on')
+    const second = reader(whole, advance(spread, 1))
+    expect(second).toEqual({ ...whole, leaves: { 1: 2 } })
+    // The step is still being told: nowhere to turn yet.
+    expect(nextMove(second, spread, 1)).toEqual({ kind: 'wait' })
+    expect(cueOf(second, spread, 1)).toBe('loading')
+    expect(reader(second, advance(spread, 1))).toBe(second)
+    const ended = at(played([step(1), beat(1, 'a'), beat(1, 'b'), beat(1, 'c'), stepEnd(1)]), spread.slots)
+    expect(nextMove(second, ended, 1)).toEqual({ kind: 'turn', to: { kind: 'step', n: 2 } })
+    expect(cueOf(second, ended, 1)).toBe('read-on')
+  })
+
+  it('keeps the leaf open when the reader is made whole on a later leaf', () => {
+    const onSecond = reading(3, { leaves: { 1: 2 } })
+    const whole = allAtOnce(onSecond)
+    expect(whole).toEqual({ read: Infinity, owed: false, leaves: { 1: 2 } })
+    expect(shownOf(whole, spread, 1)).toMatchObject({ beats: 3, leaf: 2 })
+  })
+
+  it('returns a reader already whole as it is', () => {
+    expect(allAtOnce(wholeReader)).toBe(wholeReader)
+    const turned = { ...wholeReader, leaves: { 1: 2 } }
+    expect(allAtOnce(turned)).toBe(turned)
   })
 })
 
@@ -319,9 +334,10 @@ describe('cueOf', () => {
     expect(cueOf(reading(1), failed, 3)).toBeNull()
   })
 
-  it('says a tap is waiting only once one is remembered', () => {
-    expect(cueOf(reading(1), streaming, 1)).toBe('go-on')
-    expect(cueOf(reading(1, { waiting: true }), streaming, 1)).toBe('waiting')
+  it('says the teller goes on wherever a tap has nothing to show yet', () => {
+    expect(cueOf(reading(1), streaming, 1)).toBe('loading')
+    expect(cueOf(reading(1, { owed: true }), streaming, 1)).toBe('loading')
+    expect(cueOf(reading(1), streaming, 2)).toBe('loading')
   })
 })
 
@@ -335,17 +351,17 @@ describe('leafTurn', () => {
 })
 
 describe('viewOf', () => {
-  it('gives the step on show as its pages draw it: the shown beats\' slots, the leaf and the cue', () => {
-    expect(viewOf(reading(2, { waiting: true }), spread, 1)).toEqual({
+  it("gives the step on show as its pages draw it: the shown beats' slots, the leaf and the cue", () => {
+    expect(viewOf(reading(2), spread, 1)).toEqual({
       step: 1,
       slots: onLeaves(1, 1),
       ending: false,
       leaf: 1,
       leaves: 2,
       cue: 'go-on',
-      tellAll: true,
     })
-    expect(viewOf(reading(3), allPlaced, 1)).toMatchObject({ slots: onLeaves(1, 1), ending: true, cue: 'read-on', tellAll: false })
+    expect(viewOf(reading(3), allPlaced, 1)).toMatchObject({ slots: onLeaves(1, 1), ending: true, cue: 'read-on' })
+    expect(viewOf(reading(1), streaming, 1)).toMatchObject({ slots: onLeaves(1), cue: 'loading' })
   })
 })
 
@@ -364,7 +380,7 @@ describe('sameView', () => {
     expect(sameView(view, { ...view, leaf: 2 })).toBe(false)
     expect(sameView(view, { ...view, leaves: 3 })).toBe(false)
     expect(sameView(view, { ...view, cue: 'read-on' })).toBe(false)
-    expect(sameView(view, { ...view, tellAll: !view.tellAll })).toBe(false)
+    expect(sameView(view, { ...view, cue: 'loading' })).toBe(false)
     expect(sameView(view, { ...view, slots: onLeaves(1) })).toBe(false)
     expect(sameView(view, { ...view, slots: [{ leaf: 1, side: 'l' }, { leaf: 1, side: 'r' }] })).toBe(false)
   })

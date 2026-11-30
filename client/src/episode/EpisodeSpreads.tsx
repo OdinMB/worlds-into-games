@@ -10,8 +10,10 @@
 // left page says *…, continued* over its beats with Earlier at its foot. The step's consequence
 // (or, for a step that ended with none, a quiet slip saying so) is its own tap, under the stage or
 // the right page's last beat on the step's last leaf. The right page's foot offers Go on while
-// more of the step is to come (*The teller goes on…* while a remembered tap waits for it), Read
-// on once its ending is shown, and Tell it all at its left while beats have arrived unshown.
+// more of the step has arrived, *The teller goes on…*, disabled, while the next part has not, and
+// Read on once its ending is shown, the first and last with a tapping hand and a small lift now
+// and then once left untouched; under the all-at-once pace each part shows as it arrives
+// (episode/useReader.ts).
 // After the crossing, the encounter summary (the told page; no step label or running head says
 // so): on the left the challenge's name on its cartouche, its plate on the stage, which gives way
 // first, and the epilogue, set smaller the longer it runs; on the right *The crossing*, every
@@ -32,7 +34,8 @@ import { Page } from '../book/Book'
 import { useCarriedFocus, type FocusRef } from '../book/carriedFocus'
 import { ReadingChip, Ticket } from '../book/controls'
 import { ordinal, speaksOf, type Names } from '../book/names'
-import { Cartouche, Cut, ConsequenceCard, FigBox, Placard, QuietCard, Stage, StepRibbons } from '../book/paper'
+import { usePageMode } from '../book/pageMode'
+import { Cartouche, Cut, ConsequenceCard, FigBox, Placard, QuietCard, Stage, StepRibbons, TapGlyph } from '../book/paper'
 import { STEPS, type EpisodeRoute } from '../book/route'
 import { usePicker } from '../book/usePicker'
 import { BeatColumn } from './BeatColumn'
@@ -214,7 +217,6 @@ function stepView(episode: Episode, n: number, step: Step | undefined): ReaderVi
     leaf: 1,
     leaves: 1,
     cue: readOn(episode.playback, n) === null ? null : 'read-on',
-    tellAll: false,
   }
 }
 
@@ -276,31 +278,37 @@ function Outcome({ consequence, challenge, named }: { consequence: Consequence; 
   return <ConsequenceCard consequence={consequence} target={target} />
 }
 
-/** A ticket's room at the foot while it offers none, so the right column keeps its height. */
+/** A cue ticket's room at the foot while it offers none, so the right column keeps its height. */
 function FootHold() {
   return (
-    <span className="plain foot-hold" aria-hidden="true">
+    <span className="plain cue foot-hold" aria-hidden="true">
       <span>Read on</span>
     </span>
   )
 }
 
-/** What the step's foot offers, from the reader: Go on while more of the step is to come, the
- * teller's line while a remembered tap waits for it, Read on once the step is shown whole. Focus
- * on it carries over as one gives way to the next. */
+/** What the step's foot offers, from the reader, every state at one larger height: Go on while
+ * more of the step has arrived, the teller's line, disabled, while the next part has not, Read on
+ * once the step is shown whole. Go on and Read on carry the tapping hand, since a tap anywhere does
+ * either, and on a live page give a small lift now and then once left untouched a while, counted
+ * afresh from each step of the reader's progress. Focus on it carries over as one gives way to the
+ * next. */
 function StepCue({ episode, view, carry }: { episode: Episode; view: ReaderView; carry: FocusRef }) {
   const { reading, links, playback } = episode
+  const live = usePageMode() === 'live'
   const next = readOn(playback, view.step)
+  const nudge = live ? `${view.step}:${view.leaf}:${view.slots.length}:${view.ending}` : undefined
   switch (view.cue) {
     case 'go-on':
       return (
-        <Ticket ref={carry} onClick={reading.advance}>
+        <Ticket ref={carry} className="cue" nudge={nudge} onClick={reading.advance}>
+          <TapGlyph />
           Go on
         </Ticket>
       )
-    case 'waiting':
+    case 'loading':
       return (
-        <Ticket ref={carry} className="teller" disabled onClick={reading.advance}>
+        <Ticket ref={carry} className="cue teller" disabled onClick={reading.advance}>
           The teller goes on…
         </Ticket>
       )
@@ -308,7 +316,8 @@ function StepCue({ episode, view, carry }: { episode: Episode; view: ReaderView;
       return next === null ? (
         <FootHold />
       ) : (
-        <Ticket ref={carry} href={links.to(next)}>
+        <Ticket ref={carry} className="cue" nudge={nudge} href={links.to(next)}>
+          <TapGlyph />
           Read on
         </Ticket>
       )
@@ -319,7 +328,7 @@ function StepCue({ episode, view, carry }: { episode: Episode; view: ReaderView;
 
 export function StepRight({ episode, named, n }: EpisodePage & { n: number }) {
   const { challenge, playback, links, reading } = episode
-  const { hand, carry } = useCarriedFocus()
+  const { carry } = useCarriedFocus()
   if (waits(playback, n)) return <WaitRight episode={episode} named={named} />
   const step = playback.steps.find((s) => s.turn === n)
   const view = stepView(episode, n, step)
@@ -342,13 +351,6 @@ export function StepRight({ episode, named, n }: EpisodePage & { n: number }) {
         ) : (
           <StepCue episode={episode} view={view} carry={carry} />
         )
-      }
-      back={
-        view.tellAll ? (
-          <Ticket ref={hand} className="back" onClick={reading.tellAll}>
-            Tell it all
-          </Ticket>
-        ) : undefined
       }
     >
       <StepRibbons n={n} of={STEPS} />

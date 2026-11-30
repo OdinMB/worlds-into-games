@@ -22,8 +22,13 @@
    scrollbar */
 .probe{ position:absolute; top:0; left:calc(var(--bu) * 1); right:calc(var(--bu) * 1); height:0; overflow:hidden; visibility:hidden; pointer-events:none; }
 .probe-in{ display:flex; flex-direction:column; }
-/* a step's foot keeps a ticket's height while it offers none, so the right column's room holds;
-   while a remembered tap waits for the stream, the teller's line is set in italic */
+/* a step's foot: every state of its cue (Go on, the teller's line, Read on, and the hold while it
+   offers none) at the told foot's larger ticket size, so the right column's room never changes
+   with the cue; Go on and Read on carry the tapping hand at their left (book/paper.tsx), no taller
+   than the line; while the next part has not arrived, the teller's line is set in italic on the
+   disabled ticket */
+.plain.cue > span{ display:flex; align-items:center; gap:.4em; }
+.plain.cue .tap{ display:block; flex:none; width:1.05em; height:1.05em; margin-left:-.35em; }
 .foot-hold{ visibility:hidden; }
 .plain.teller > span{ font-style:italic; }
 
@@ -82,8 +87,9 @@
 .said-whole .said li + li{ margin-top:.45em; }
 .reading .said li + li{ margin-top:.7em; }
 
-/* the told foot's ticket, going on with the run, is larger than a plain one */
-.plain.go-on > span{ font-size:clamp(15px, calc(var(--bu) * 1.9), 26px); padding:.5em 2.3em .55em 1.7em; }
+/* the told foot's ticket, going on with the run, is larger than a plain one, and so is a step's
+   cue */
+.plain:is(.go-on, .cue) > span{ font-size:clamp(15px, calc(var(--bu) * 1.9), 26px); padding:.5em 2.3em .55em 1.7em; }
 
 /* up to a 960px book, where the 13px floor leaves the told page's right page the least room, what
    the crew said runs on after each speaker's name, beside a bust two lines tall, as said.ts

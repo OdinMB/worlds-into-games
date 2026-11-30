@@ -1,11 +1,14 @@
 // The reader's place in a telling. A telling is read as one sequence of parts: for each step its
 // beats, then its ending (the consequence, or the quiet slip when it has none). The reader's place
-// is how many of those parts they have read, one remembered tap, and the leaf open on each step.
-// A beat counts as arrived only once it has a place on its page (`pack`), so nothing is shown
-// before its place is known: a tap ahead of what has arrived is remembered and spent once it
-// arrives. An untold telling stops the gating, so everything placed shows, and a re-reading has
-// read everything, so only its leaves move. Pure; a hook holds the reader and turns the page when
-// a tap's move is a turn, and the pages draw the snapshot `viewOf` makes of the step on show.
+// is how many of those parts they have read, whether a page's first beat is owed, and the leaf open
+// on each step. A beat counts as arrived only once it has a place on its page (`pack`), so nothing
+// is shown before its place is known. A tap shows only what has arrived: while the next part has
+// not, a tap does nothing and the foot says the teller goes on. A page never opens empty, so an
+// owed first beat (the telling's, or a newly opened step's) appears on its own once placed. An
+// untold telling stops the gating, so everything placed shows; a re-reading, or the all-at-once
+// pace, has read everything, so every placed part shows and only its leaves and steps move, each
+// on a tap. Pure; a hook holds the reader and turns the page when a tap's move is a turn, and the
+// pages draw the snapshot `viewOf` makes of the step on show.
 
 import type { EpisodeRoute } from '../book/route'
 import { leavesOf, type Slot } from './pack'
@@ -15,20 +18,21 @@ import { readOn } from './reading'
 /** Where a reader is in a telling. */
 export interface Reader {
   /** Parts of the telling read so far, in its order: each step's beats, then its ending.
-   * Infinity for a re-reading, which shows everything. */
+   * Infinity for a re-reading, or the all-at-once pace, which shows everything placed. */
   read: number
-  /** A tap remembered until what it asks for arrives; also set when a page's first beat is owed. */
-  waiting: boolean
+  /** Whether a page's first beat is owed, to appear on its own once placed: set where a telling
+   * starts or a step opens before its first beat is placed, never by a tap. */
+  owed: boolean
   /** The leaf open on each step, by the step's turn; a step not listed is on leaf 1. */
   leaves: Readonly<Record<number, number>>
 }
 
 /** A live telling's reader at its start: nothing read, and its first beat owed, so it appears on
  * its own once placed. */
-export const initialReader: Reader = { read: 0, waiting: true, leaves: {} }
+export const initialReader: Reader = { read: 0, owed: true, leaves: {} }
 
-/** A re-reading's reader: everything shown, nothing waited for, every step on its first leaf. */
-export const wholeReader: Reader = { read: Infinity, waiting: false, leaves: {} }
+/** A re-reading's reader: everything shown, nothing owed, every step on its first leaf. */
+export const wholeReader: Reader = { read: Infinity, owed: false, leaves: {} }
 
 /** What a reader works from: the telling as built so far, and the slots of each step's placed
  * beats, by turn. */
@@ -45,7 +49,7 @@ export type Move =
   | { kind: 'leaf'; leaf: number; reveals: boolean }
   /** Turn to the next step or the told page. */
   | { kind: 'turn'; to: EpisodeRoute }
-  /** Nothing to show yet: remember the tap. */
+  /** Nothing to show yet: a tap does nothing. */
   | { kind: 'wait' }
   | { kind: 'none' }
 
@@ -55,7 +59,6 @@ export type ReaderAction =
   | { type: 'advance'; at: Telling; step: number }
   /** The playback grew or a beat was measured. */
   | { type: 'arrive'; at: Telling; step: number }
-  | { type: 'tell-all'; at: Telling; step: number }
   /** A step opened: by Read on, a tap, its address or a reload. */
   | { type: 'open-step'; at: Telling; step: number }
   /** Earlier. */
@@ -71,9 +74,11 @@ export interface Shown {
   leaf: number
   /** The leaves the step's placed beats take, at least 1. */
   leaves: number
-  /** Placed beats not yet shown: what Tell it all would show. */
-  unshown: number
 }
+
+/** What the right page's foot offers: Go on, the teller going on (the ticket disabled), Read on,
+ * or nothing. */
+export type Cue = 'go-on' | 'loading' | 'read-on' | null
 
 function stepOf(playback: Playback, n: number): Step | undefined {
   return playback.steps.find((step) => step.turn === n)
@@ -96,11 +101,13 @@ function endable(step: Step, placed: number): boolean {
   return step.ended && placed === step.beats.length
 }
 
+/** Whether the reader has read everything: a re-reading, or the all-at-once pace. */
 function readsWhole(state: Reader): boolean {
   return state.read === Infinity
 }
 
-/** Whether what shows waits on the reader's taps: not for a re-reading, nor once untold. */
+/** Whether what shows waits on the reader's taps: not for a re-reading or the all-at-once pace,
+ * nor once untold. */
 function gated(state: Reader, playback: Playback): boolean {
   return playback.status !== 'untold' && !readsWhole(state)
 }
@@ -108,14 +115,14 @@ function gated(state: Reader, playback: Playback): boolean {
 /** What step `n`'s pages show, from the reader's place and the beats placed so far. */
 export function shownOf(state: Reader, at: Telling, n: number): Shown {
   const step = stepOf(at.playback, n)
-  if (step === undefined) return { beats: 0, ending: false, leaf: 1, leaves: 1, unshown: 0 }
+  if (step === undefined) return { beats: 0, ending: false, leaf: 1, leaves: 1 }
   const slots = placedSlots(at, step)
   const leaves = leavesOf(slots)
   const leaf = Math.min(Math.max(state.leaves[n] ?? 1, 1), leaves)
   const local = gated(state, at.playback) ? state.read - partsBefore(at.playback, n) : Infinity
   const beats = Math.min(Math.max(local, 0), slots.length)
   const ending = endable(step, slots.length) && local > step.beats.length
-  return { beats, ending, leaf, leaves, unshown: slots.length - beats }
+  return { beats, ending, leaf, leaves }
 }
 
 /** What a tap shows next of a step not yet read whole: its next beat once placed, turning to the
@@ -152,53 +159,44 @@ function withLeaf(
   return (leaves[n] ?? 1) === leaf ? leaves : { ...leaves, [n]: leaf }
 }
 
-/** The reader after a tap, or after the arrival a remembered tap waits for. The hook turns the
- * page on a turn; the reader only forgets the tap. */
+/** The reader after a tap, or after the arrival an owed first beat waits for: the next part shown,
+ * or the later leaf it lands on turned to; unchanged while there is nothing to show yet. The hook
+ * turns the page on a turn; the reader only stops owing. */
 function settle(state: Reader, at: Telling, n: number): Reader {
   const move = nextMove(state, at, n)
   switch (move.kind) {
     case 'wait':
-      return { ...state, waiting: true }
+      return state
     case 'reveal':
-      return { ...state, read: state.read + 1, waiting: false }
+      return { ...state, read: state.read + 1, owed: false }
     case 'leaf':
       return {
         read: move.reveals ? state.read + 1 : state.read,
-        waiting: false,
+        owed: false,
         leaves: withLeaf(state.leaves, n, move.leaf),
       }
     case 'turn':
     case 'none':
-      return { ...state, waiting: false }
+      return { ...state, owed: false }
   }
-}
-
-/** Tell it all: every placed part of step `n` shown, its ending too once it may show; the leaf
- * stays open. A re-reading and an untold telling show everything already. */
-function toldAll(state: Reader, at: Telling, n: number): Reader {
-  const step = stepOf(at.playback, n)
-  if (step === undefined || !gated(state, at.playback)) return state
-  const placed = placedSlots(at, step).length
-  const whole = partsBefore(at.playback, n) + placed + (endable(step, placed) ? 1 : 0)
-  return { ...state, read: Math.max(state.read, whole), waiting: false }
 }
 
 /** Step `n` opened: the steps before it read whole and, as a page never opens empty, its first
  * beat with it, or owed until placed. A step whose first beat was shown keeps the reader's place. */
 function opened(state: Reader, at: Telling, n: number): Reader {
   const before = partsBefore(at.playback, n)
-  // A re-reading has read everything, so it passes here too.
-  if (state.read > before) return { ...state, waiting: false }
+  // A re-reading, or the all-at-once pace, has read everything, so it passes here too.
+  if (state.read > before) return { ...state, owed: false }
   const step = stepOf(at.playback, n)
   const placed = step === undefined ? 0 : placedSlots(at, step).length
-  if (placed > 0) return { ...state, read: before + 1, waiting: false }
-  return { ...state, read: before, waiting: true }
+  if (placed > 0) return { ...state, read: before + 1, owed: false }
+  return { ...state, read: before, owed: true }
 }
 
 /** Earlier: back one leaf of step `n`, never before the first. */
 function leafBack(state: Reader, at: Telling, n: number): Reader {
   const leaf = Math.max(1, shownOf(state, at, n).leaf - 1)
-  return { ...state, leaves: withLeaf(state.leaves, n, leaf), waiting: false }
+  return { ...state, leaves: withLeaf(state.leaves, n, leaf), owed: false }
 }
 
 function changed(state: Reader, action: ReaderAction): Reader {
@@ -207,9 +205,7 @@ function changed(state: Reader, action: ReaderAction): Reader {
     case 'advance':
       return settle(state, at, step)
     case 'arrive':
-      return state.waiting ? settle(state, at, step) : state
-    case 'tell-all':
-      return toldAll(state, at, step)
+      return state.owed ? settle(state, at, step) : state
     case 'open-step':
       return opened(state, at, step)
     case 'leaf-back':
@@ -221,26 +217,29 @@ function changed(state: Reader, action: ReaderAction): Reader {
  * holding it sees no change. */
 export function reader(state: Reader, action: ReaderAction): Reader {
   const after = changed(state, action)
-  const same =
-    after.read === state.read && after.waiting === state.waiting && after.leaves === state.leaves
+  const same = after.read === state.read && after.owed === state.owed && after.leaves === state.leaves
   return same ? state : after
 }
 
-/** What the right page's foot offers on step `n`: Go on while a tap shows or turns within the
- * step (or would be remembered), the wait once a tap is, Read on where a tap turns the page, and
- * nothing where a tap does nothing. */
-export function cueOf(
-  state: Reader,
-  at: Telling,
-  n: number,
-): 'go-on' | 'waiting' | 'read-on' | null {
+/** The all-at-once pace: the reader made whole, as a re-reading is, on the leaf it has open. Every
+ * placed beat then shows as it is placed, and each step's ending once it may; its later leaves and
+ * the next step still turn only on a tap. The very same object when the reader is whole already,
+ * so the hook holding it sees no change. */
+export function allAtOnce(state: Reader): Reader {
+  return readsWhole(state) && !state.owed ? state : { ...state, read: Infinity, owed: false }
+}
+
+/** What the right page's foot offers on step `n`: Go on where a tap shows or turns within the step,
+ * the teller going on (the ticket disabled) while there is nothing to show yet, Read on where a tap
+ * turns the page, and nothing on a step an untold telling never opened. */
+export function cueOf(state: Reader, at: Telling, n: number): Cue {
   const move = nextMove(state, at, n)
   switch (move.kind) {
     case 'reveal':
     case 'leaf':
       return 'go-on'
     case 'wait':
-      return state.waiting ? 'waiting' : 'go-on'
+      return 'loading'
     case 'turn':
       return 'read-on'
     case 'none':
@@ -260,16 +259,15 @@ export function leafTurn(
 }
 
 /** The step on show as its pages draw it: the slots of its shown beats, whether its ending is
- * shown, the leaf open and the leaves the step takes, what its foot offers, and whether Tell it all
- * has beats to show. It travels in the page turn's frame (ADR-0041). */
+ * shown, the leaf open and the leaves the step takes, and what its foot offers. It travels in the
+ * page turn's frame (ADR-0041). */
 export interface ReaderView {
   step: number
   slots: readonly Slot[]
   ending: boolean
   leaf: number
   leaves: number
-  cue: 'go-on' | 'waiting' | 'read-on' | null
-  tellAll: boolean
+  cue: Cue
 }
 
 /** Step `n` as the reader shows it. */
@@ -282,7 +280,6 @@ export function viewOf(state: Reader, at: Telling, n: number): ReaderView {
     leaf: shown.leaf,
     leaves: shown.leaves,
     cue: cueOf(state, at, n),
-    tellAll: shown.unshown > 0,
   }
 }
 
@@ -296,7 +293,6 @@ export function sameView(a: ReaderView | null, b: ReaderView | null): boolean {
     a.leaf === b.leaf &&
     a.leaves === b.leaves &&
     a.cue === b.cue &&
-    a.tellAll === b.tellAll &&
     a.slots.length === b.slots.length &&
     a.slots.every((slot, i) => slot.leaf === b.slots[i].leaf && slot.side === b.slots[i].side)
   )

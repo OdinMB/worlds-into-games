@@ -2,7 +2,8 @@
 // set pieces, cut-outs, a crew figure on its pool of light, the empty niche of a slot nobody
 // fills, the consequence card and the quiet
 // slip of a step that ended with none, a step spread's ribbon bookmarks, the lanterns of
-// a resting place's actions left, a member's standing icon (a wound) and the exchange arrows, a
+// a resting place's actions left, a member's standing icon (a wound), the tapping hand on a step's
+// Go on and Read on, and the exchange arrows, a
 // piece's picture (or the glyph for one with no picture yet), a gift's picture, a member's
 // portrait in a picker, and the slip a refusal is written on. Markup and class names as the style
 // kit's prototype (prototypes/wings.html, "Small markup helpers").
@@ -287,6 +288,24 @@ export function Flags({ flags, className = '' }: { flags: Flag[]; className?: st
         <FlagIcon key={flag} flag={flag} />
       ))}
     </span>
+  )
+}
+
+/** A small cut-paper hand tapping, in terracotta with an umber edge, three short strokes at its
+ * fingertip: on a step's *Go on* and *Read on*, since a tap anywhere on the pages does either.
+ * Decoration only: the ticket's words say what it does. */
+export function TapGlyph() {
+  return (
+    <svg className="tap" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 13 V 3 M 37 17 L 30 10 M 63 17 L 70 10" stroke="#7A4E26" strokeWidth="6" strokeLinecap="round" />
+      <path
+        d="M43 60 V 30 C 43 21 57 21 57 30 V 52 C 60 47 68 48 69 54 C 72 50 80 52 80 59 C 83 56 90 59 89 66 V 76 C 89 88 80 96 67 96 H 58 C 49 96 43 91 38 84 L 26 67 C 22 61 29 54 35 59 Z"
+        fill="#B4532A"
+        stroke="#7A4E26"
+        strokeWidth="4.5"
+        strokeLinejoin="round"
+      />
+    </svg>
   )
 }
 
