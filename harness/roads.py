@@ -247,31 +247,24 @@ async def _play_one(client: httpx.AsyncClient, catalogue: View, seed: int, style
 async def play(out: Path, *, runs: int, seed: int, style: str, crew: str,
                model_for: ModelFor, episodes: int, judge: str) -> View:
     """Play `runs` roads one after another (the game keeps one open run) and return the report."""
-    from narrative_rogue.api.app import app
-    from narrative_rogue.api.runs import (
-        get_content,
-        get_seed,
-        get_spend_cap,
-        get_store,
-        get_tellings,
-    )
+    from narrative_rogue.api.app import AppParts, create_app
     from narrative_rogue.api.tellings import Tellings
     from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
     from narrative_rogue.run.store import RunStore
-    from narrative_rogue.settings import DEFAULT_RUN_SPEND_CAP_USD
+    from narrative_rogue.settings import load_settings
 
     content = load_content(DEFAULT_SETTING_DIR)
     store = RunStore(out / "runs", content_hash=content.content_hash())
     tellings = Tellings(store, content, model_for, retry_pauses=())
     seeds = iter(range(seed, seed + runs))
     current = {"seed": seed}
-
-    app.dependency_overrides[get_content] = lambda: content
-    app.dependency_overrides[get_store] = lambda: store
-    app.dependency_overrides[get_tellings] = lambda: tellings
-    app.dependency_overrides[get_seed] = lambda: current["seed"]
-    # The cap a deployed game starts with; the offline judges spend nothing against it.
-    app.dependency_overrides[get_spend_cap] = lambda: DEFAULT_RUN_SPEND_CAP_USD
+    # The cap a deployed game starts with (no RUN_SPEND_CAP_USD); the offline judges spend
+    # nothing against it. The logging is the caller's.
+    app = create_app(
+        load_settings({"ARBITER": judge}),
+        parts=AppParts(content, store, tellings, seed=lambda: current["seed"]),
+        configure_logging=False,
+    )
     tally: dict[str, Any] = {"violations": [], "refused": Counter(), "tellings": 0,
                              "untold": 0, "retold": 0, "histories": [],
                              "actions": Counter(dict.fromkeys(_COUNTED, 0)),
@@ -292,7 +285,6 @@ async def play(out: Path, *, runs: int, seed: int, style: str, crew: str,
                         text, encoding="utf-8")
     finally:
         await tellings.close()
-        app.dependency_overrides.clear()
 
     spend = {"calls": 0, "dollars": 0.0, "unreported": 0}
     for detail in details:

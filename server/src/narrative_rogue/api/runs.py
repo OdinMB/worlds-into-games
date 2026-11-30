@@ -2,9 +2,11 @@
 place, an exchange of items, Set out, following a telling as server-sent events, reading a
 crossed threshold again, and ending a run on the player's word.
 
-The content, the store, the tellings and the spend cap per run come from the app's state through
-dependencies, and a new run's seed from one, all of which tests and a simulator override; the
-per-player quota and daily spend cut-off a deployed game needs attach here. Every run id is
+The content, the store, the tellings, the spend cap per run and a new run's seed come from the
+app's state through dependencies, which tests and a simulator fill with their own
+(`api.app.AppParts`). No in-game quota or spend gate is needed before deploy: the owner caps
+spend in OpenAI's dashboard, and the per-run cap (`RUN_SPEND_CAP_USD`) stays; a per-player
+quota, if one is ever added, would attach here. Every run id is
 checked before anything else: 404 otherwise. Reading a run, a resting-place action, an exchange,
 Set out and ending the run answer 409 for a run that stands on content ids the server no longer
 has (`run.stale`), before anything is saved; reading a crossed threshold again does not, since a
@@ -62,9 +64,11 @@ def get_tellings(request: Request) -> Tellings:
     return request.app.state.tellings
 
 
-def get_seed() -> int:
-    """A fresh seed for a new run; a test or a simulator overrides it to replay a road."""
-    return secrets.randbits(32)
+def get_seed(request: Request) -> int:
+    """A new run's seed: from the app's seed source when a test or a simulator handed one in, to
+    replay a road (`AppParts.seed`), a fresh random one otherwise."""
+    seed = getattr(request.app.state, "seed", None)
+    return seed() if seed is not None else secrets.randbits(32)
 
 
 def get_spend_cap(request: Request) -> float:

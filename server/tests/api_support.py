@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import httpx
+from fastapi import FastAPI
 
 from narrative_rogue.api.tellings import Tellings
 from narrative_rogue.content.models import (
@@ -62,8 +63,13 @@ SEED = next(seed for seed in range(1000) if _suits_the_leak_test(seed))
 @dataclass
 class Api:
     client: httpx.AsyncClient
+    app: FastAPI
     store: RunStore
     tellings: Tellings
+
+    def tell_with(self, tellings: Tellings) -> None:
+        """Tell from now on with `tellings`, which the caller closes."""
+        self.app.state.tellings = tellings
 
     async def start(self, body: dict[str, Any] | None = None) -> dict[str, Any]:
         response = await self.client.post("/api/runs", json=body or {"crew": list(five())})

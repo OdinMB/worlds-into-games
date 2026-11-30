@@ -2,12 +2,14 @@
 the model `ARBITER` names (ADR-0022, ADR-0025), the spend cap per run, and the routes.
 
 `create_app` builds the app from one `Settings`, so a test can start one on its own settings with
-`with TestClient(create_app(settings))`; `app` is built from the process environment, for uvicorn's
-`narrative_rogue.api.app:app`.
+`with TestClient(create_app(settings))`, or on content, a store and tellings of its own
+(`AppParts`), as the route tests and the simulator do; `app` is built from the process
+environment, for uvicorn's `narrative_rogue.api.app:app`.
 """
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 
 from fastapi import FastAPI
 from loguru import logger
@@ -15,12 +17,13 @@ from loguru import logger
 from narrative_rogue.api.runs import router as runs_router
 from narrative_rogue.api.stand_ins import stand_in_for
 from narrative_rogue.api.tellings import Tellings
+from narrative_rogue.content.library import Content
 from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
 from narrative_rogue.logging import setup_logging
 from narrative_rogue.run.store import RunStore
 from narrative_rogue.settings import Settings, get_settings
 
-__all__ = ["app", "check_arbiter_can_tell", "create_app"]
+__all__ = ["AppParts", "app", "check_arbiter_can_tell", "create_app"]
 
 
 def check_arbiter_can_tell(settings: Settings) -> None:
@@ -38,18 +41,43 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
-    """The app over `settings`, the process environment's when None: logging at their level,
-    and a lifespan that refuses a live arbiter without its key, then puts the content, the run
-    store, the tellings and the spend cap on the app's state, and stops every telling on
-    shutdown."""
+@dataclass(frozen=True)
+class AppParts:
+    """What a test or a simulator hands `create_app` in place of what its lifespan builds: the
+    content, the run store and the tellings, which the caller closes, and optionally where a new
+    run's seed comes from (a fresh random one otherwise)."""
+
+    content: Content
+    store: RunStore
+    tellings: Tellings
+    seed: Callable[[], int] | None = None
+
+
+def create_app(
+    settings: Settings | None = None,
+    *,
+    parts: AppParts | None = None,
+    configure_logging: bool = True,
+) -> FastAPI:
+    """The app over `settings`, the process environment's when None: logging at their level
+    unless `configure_logging` is off, the spend cap on the app's state, and a lifespan that
+    refuses a live arbiter without its key, then puts the content, the run store and the
+    tellings on the app's state, and stops every telling on shutdown.
+
+    Given `parts`, the app runs on them instead: they are on its state from the start, so a
+    client that runs no lifespan (httpx's `ASGITransport`) reaches them too, and the lifespan
+    neither loads content nor closes the tellings."""
     if settings is None:
         settings = get_settings()
-    setup_logging(settings.log_level)
+    if configure_logging:
+        setup_logging(settings.log_level)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         check_arbiter_can_tell(settings)
+        if parts is not None:
+            yield
+            return
         logger.info("Encounters are told by the {} arbiter", settings.arbiter)
         content = load_content(DEFAULT_SETTING_DIR)
         store = RunStore(settings.runs_dir, content_hash=content.content_hash())
@@ -57,13 +85,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.content = content
         app.state.store = store
         app.state.tellings = tellings
-        app.state.spend_cap = settings.run_spend_cap_usd
         try:
             yield
         finally:
             await tellings.close()
 
     built = FastAPI(title="Salt Caravan", version="0.1.0", lifespan=lifespan)
+    built.state.spend_cap = settings.run_spend_cap_usd
+    if parts is not None:
+        built.state.content = parts.content
+        built.state.store = parts.store
+        built.state.tellings = parts.tellings
+        built.state.seed = parts.seed
     built.include_router(runs_router)
     built.add_api_route("/api/health", health, methods=["GET"])
     return built

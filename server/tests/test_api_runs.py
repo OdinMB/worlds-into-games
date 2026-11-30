@@ -14,8 +14,6 @@ import pytest
 from loguru import logger
 
 from narrative_rogue.api import tellings as tellings_module
-from narrative_rogue.api.app import app
-from narrative_rogue.api.runs import get_tellings
 from narrative_rogue.api.stand_ins import rehearsal
 from narrative_rogue.api.tellings import Tellings
 from narrative_rogue.run.state import RecordedConsequence, RunEnd, RunState, Spend
@@ -180,7 +178,7 @@ async def test_a_reconnect_replays_after_its_last_event_and_a_read_feed_answers_
 async def test_the_first_beat_is_sent_while_the_episode_is_still_being_written(api: Api):
     # A rehearsal that pauses between its chunks, as a provider's stream does.
     tellings = Tellings(api.store, CONTENT, partial(rehearsal, pause_s=0.001), retry_pauses=())
-    app.dependency_overrides[get_tellings] = lambda: tellings
+    api.tell_with(tellings)
     try:
         run = await api.start()
         await api.set_out(run)
@@ -204,7 +202,7 @@ async def test_a_telling_that_fails_after_showing_beats_is_retold_and_told_again
         return model.model_copy(update={"fault": "invented_id"}) if seed.endswith(":1") else model
 
     tellings = Tellings(api.store, CONTENT, invents_on_the_first_attempt, retry_pauses=())
-    app.dependency_overrides[get_tellings] = lambda: tellings
+    api.tell_with(tellings)
     try:
         run = await api.start()
         await api.set_out(run)

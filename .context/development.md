@@ -65,14 +65,15 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
 - A telling runs on the server (`api/tellings.py`), so closing the tab does not stop it; the
   reopened page follows it from its first event (`GET /api/runs/{id}/telling`, server-sent
   events). Nothing is saved until it ends, so a restart mid-story leaves the run before its threshold.
-- Driving the API in-process (tests, a simulator): override the `get_content`, `get_store`,
-  `get_tellings`, `get_seed` and `get_spend_cap` dependencies in `api/runs.py` (the app's
-  lifespan, which sets the cap, does not run under httpx's `ASGITransport`); `RunStore` takes any
-  folder and creates it on the first save; `Tellings(store, content, partial(rehearsal,
-  pause_s=0), retry_pauses=())` tells without waiting (`server/tests/test_api_runs.py` does
-  exactly this). To test the wiring itself, `api.app.create_app(settings)` builds an app on
-  settings of its own, whose lifespan runs under `with TestClient(app)`
-  (`server/tests/test_api_startup.py`).
+- Driving the API in-process (tests, a simulator): build an app of your own with
+  `api.app.create_app(settings, parts=AppParts(content, store, tellings, seed=...),
+  configure_logging=False)`. The parts and the spend cap are on its state from the start, since
+  its lifespan does not run under httpx's `ASGITransport`; the caller closes the tellings.
+  `RunStore` takes any folder and creates it on the first save; `Tellings(store, content,
+  partial(rehearsal, pause_s=0), retry_pauses=())` tells without waiting (the `api` fixture in
+  `server/tests/conftest.py` does exactly this, and `harness/roads.py`). To test the wiring
+  itself, `create_app(settings)` without parts builds everything from its settings in a
+  lifespan that runs under `with TestClient(app)` (`server/tests/test_api_startup.py`).
 - The book's spreads are hash routes, as in the style kit's prototype: `#challenge` (where the
   book opens on the road), `#rest` (the resting place, only while its visit is open: after a told
   threshold that leads to one, the book opens there; it stays through the telling that sets out from it, every action then
