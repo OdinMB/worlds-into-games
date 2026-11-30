@@ -40,10 +40,13 @@ function load(runId: string, crossing: number, key: string): void {
 }
 
 /** The run's crossing `crossing` (counted from 1) read again: loading, read, or the server's
- * words for why it could not be. */
-export function usePast(runId: string, crossing: number): Past {
-  const key = `${runId}:${crossing}`
-  const past = useSyncExternalStore(subscribe, () => cache.get(key) ?? LOADING)
-  useEffect(() => load(runId, crossing, key), [runId, crossing, key])
+ * words for why it could not be. With no crossing (null) it loads nothing and stays loading, for
+ * a caller that reads a re-reading only while one is open (episode/useReader.ts). */
+export function usePast(runId: string, crossing: number | null): Past {
+  const key = crossing === null ? null : `${runId}:${crossing}`
+  const past = useSyncExternalStore(subscribe, () => (key === null ? LOADING : (cache.get(key) ?? LOADING)))
+  useEffect(() => {
+    if (crossing !== null && key !== null) load(runId, crossing, key)
+  }, [runId, crossing, key])
   return past
 }

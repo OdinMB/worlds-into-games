@@ -1,0 +1,202 @@
+// The reader's place in the book's tellings, held above the page turn (ADR-0041): the live
+// telling's reader (episode/reveal.ts) and each re-read crossing's leaves, with the measures the
+// step pages took (episode/measures.ts, ADR-0042), from which each step's beats are packed onto its
+// leaves. As the book turns to a step it opens it; a remembered tap shows what arrives; a tap past
+// a step's end turns the book as Read on would; Space, Enter and a click on the pages go on
+// (`useGoOn`). The book gets a snapshot of the step on show, which travels in the page turn's
+// frame, what its pages may call, and the words its live region speaks of each reveal of the live
+// telling (episode/announce.ts). The hash never names a leaf: how many a step takes depends on the
+// measured layout.
+
+import { useEffect, useState } from 'react'
+
+import type { Challenge } from '../api/types'
+import { isOpen, type BookData } from '../api/useRun'
+import { names } from '../book/names'
+import { toHash, type EpisodeRoute, type Route } from '../book/route'
+import { usePast, type Past } from '../history/usePast'
+import { useGoOn } from './advanceInput'
+import { announcement, newlyShown, type Heard } from './announce'
+import { forgotten, measured, NO_MEASURES, packed, type Measures, type PageMeasures } from './measures'
+import type { Playback } from './playback'
+import {
+  initialReader,
+  nextMove,
+  reader,
+  sameView,
+  viewOf,
+  wholeReader,
+  type Reader,
+  type ReaderAction,
+  type ReaderView,
+  type Telling,
+} from './reveal'
+
+/** What the step pages get: the snapshot of the step on show (null on any other spread), and what
+ * they call. */
+export interface Reading {
+  view: ReaderView | null
+  advance: () => void
+  tellAll: () => void
+  leafBack: () => void
+  measure: (step: number, measures: PageMeasures) => void
+}
+
+interface Held {
+  /** Whose telling the live reader follows: the run, its threshold and the attempt. */
+  live: string
+  /** By episode: `live`, or `past-<crossing>`. */
+  readers: Readonly<Record<string, Reader>>
+  measures: Measures
+  /** The hash of the spread last opened. */
+  opened: string
+  /** A turn a remembered tap asked for, once what it waited on arrived; an effect makes it. */
+  turn: { to: Route } | null
+  view: ReaderView | null
+  /** How much of each step of the live telling the live region has spoken, and its last words. */
+  heard: Readonly<Record<number, Heard>>
+  said: string
+}
+
+/** The step spread on show: its episode's key, telling and challenge, the step, and the route of
+ * each of the episode's spreads. */
+interface OnShow {
+  key: string
+  playback: Playback
+  challenge: Challenge
+  step: number
+  route: (part: EpisodeRoute) => Route
+}
+
+function onShow(shown: Route, book: BookData, past: Past): OnShow | null {
+  if (shown.kind === 'step') {
+    if (!isOpen(book.run)) return null
+    const route = (part: EpisodeRoute): Route => part
+    return { key: 'live', playback: book.playback, challenge: book.run.next.challenge, step: shown.n, route }
+  }
+  if (shown.kind !== 'past' || shown.part.kind !== 'step' || past.kind !== 'read') return null
+  const { crossing } = shown
+  return {
+    key: `past-${crossing}`,
+    playback: past.playback,
+    challenge: past.view.challenge,
+    step: shown.part.n,
+    route: (part) => ({ kind: 'past', crossing, part }),
+  }
+}
+
+function readerOf(held: Held, key: string): Reader {
+  return held.readers[key] ?? (key === 'live' ? initialReader : wholeReader)
+}
+
+function withReader(held: Held, key: string, next: Reader): Held {
+  return next === readerOf(held, key) ? held : { ...held, readers: { ...held.readers, [key]: next } }
+}
+
+function withoutLive(readers: Readonly<Record<string, Reader>>): Readonly<Record<string, Reader>> {
+  return Object.fromEntries(Object.entries(readers).filter(([key]) => key !== 'live'))
+}
+
+/** `held` with the live region told what the live telling's step on show newly shows. */
+function heardIn(held: Held, open: OnShow, view: ReaderView, book: BookData): Held {
+  const now: Heard = { beats: view.slots.length, ending: view.ending }
+  const before = held.heard[open.step]
+  if (before !== undefined && before.beats === now.beats && before.ending === now.ending) return held
+  const revealed = newlyShown(before, now)
+  const step = open.playback.steps.find((s) => s.turn === open.step)
+  const said =
+    revealed === null || step === undefined
+      ? held.said
+      : announcement(step, revealed, open.challenge, names(book.catalogue))
+  return { ...held, heard: { ...held.heard, [open.step]: now }, said }
+}
+
+/**
+ * The reader for the book on show, at the spread `shown` draws, and the live region's words. Each
+ * change the render finds (a new telling, a step opened, a remembered tap that can now be
+ * answered, a new snapshot, a reveal to speak) is gathered into one state update, as `useSpread`
+ * keeps its frame.
+ */
+export function useReader(
+  book: BookData,
+  shown: Route,
+  navigate: (to: Route) => void,
+): { reading: Reading; said: string } {
+  const past = usePast(book.run.id, shown.kind === 'past' ? shown.crossing : null)
+  const episode = onShow(shown, book, past)
+  const live = `${book.run.id}:${book.run.position}:${book.playback.restarts}`
+  const [held, setHeld] = useState<Held>(() => ({
+    live,
+    readers: {},
+    measures: NO_MEASURES,
+    opened: '',
+    turn: null,
+    view: null,
+    heard: {},
+    said: '',
+  }))
+
+  let h = held
+  // A retold telling, or the next threshold's, starts its reader, its measures and its words anew.
+  if (h.live !== live) {
+    h = { ...h, live, readers: withoutLive(h.readers), measures: forgotten(h.measures, 'live'), heard: {} }
+  }
+  const at: Telling | null =
+    episode === null
+      ? null
+      : { playback: episode.playback, slots: packed(h.measures, episode.key, episode.playback) }
+  const hash = toHash(shown)
+  if (h.opened !== hash) {
+    h = { ...h, opened: hash }
+    if (episode !== null && at !== null) {
+      const opened = reader(readerOf(h, episode.key), { type: 'open-step', at, step: episode.step })
+      h = withReader(h, episode.key, opened)
+    }
+  }
+  if (episode !== null && at !== null) {
+    const current = readerOf(h, episode.key)
+    const move = current.waiting ? nextMove(current, at, episode.step) : null
+    if (move !== null && move.kind !== 'wait') {
+      h = withReader(h, episode.key, reader(current, { type: 'arrive', at, step: episode.step }))
+      if (move.kind === 'turn') h = { ...h, turn: { to: episode.route(move.to) } }
+    }
+  }
+  const view = episode !== null && at !== null ? viewOf(readerOf(h, episode.key), at, episode.step) : null
+  if (!sameView(view, h.view)) h = { ...h, view }
+  if (episode !== null && episode.key === 'live' && h.view !== null) h = heardIn(h, episode, h.view, book)
+  if (h !== held) setHeld(h)
+
+  const key = episode?.key ?? null
+  const act = (action: ReaderAction) => {
+    if (key !== null) setHeld((prev) => withReader(prev, key, reader(readerOf(prev, key), action)))
+  }
+  const advance = () => {
+    if (episode === null || at === null) return
+    const move = nextMove(readerOf(h, episode.key), at, episode.step)
+    if (move.kind === 'turn') navigate(episode.route(move.to))
+    else act({ type: 'advance', at, step: episode.step })
+  }
+  const tellAll = () => {
+    if (episode !== null && at !== null) act({ type: 'tell-all', at, step: episode.step })
+  }
+  const leafBack = () => {
+    if (episode !== null && at !== null) act({ type: 'leaf-back', at, step: episode.step })
+  }
+  const measure = (step: number, page: PageMeasures) => {
+    if (key === null) return
+    setHeld((prev) => {
+      const measures = measured(prev.measures, key, step, page)
+      return measures === prev.measures ? prev : { ...prev, measures }
+    })
+  }
+
+  // The turn a remembered tap asked for.
+  const { turn } = h
+  useEffect(() => {
+    if (turn !== null) navigate(turn.to)
+  }, [turn, navigate])
+
+  useGoOn(episode !== null, advance)
+
+  return { reading: { view: h.view, advance, tellAll, leafBack, measure }, said: h.said }
+}

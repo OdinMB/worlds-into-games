@@ -7,7 +7,8 @@
 // Challenge. The crew pick
 // stands outside the book and ignores the hash. The step the reader last opened, and the turn
 // back to step 1 when the teller begins again, are the live telling's alone: a re-reading is its
-// own kind of route.
+// own kind of route. How far into a step the reader has read, and which of a long step's leaves is
+// open, is the reader's (episode/useReader.ts, ADR-0041), held here above the page turn.
 
 import { useEffect, useRef, useState } from 'react'
 
@@ -32,6 +33,8 @@ import {
 } from './book/route'
 import { spreadPages } from './book/Spreads'
 import { Tabs } from './book/Tabs'
+import { leafTurn, type ReaderView } from './episode/reveal'
+import { useReader } from './episode/useReader'
 import { CrewPickPage } from './start/CrewPickPage'
 
 function App() {
@@ -95,46 +98,64 @@ function App() {
       />
     )
   }
-  return <ShownBook book={book} route={route} lastStep={lastStep} moves={moves} />
+  return (
+    <ShownBook book={book} route={route} lastStep={lastStep} moves={moves} navigate={navigate} />
+  )
 }
 
-/** What a spread is drawn from: the book as it was, and the route it showed. */
+/** What a spread is drawn from: the book as it was, the route it showed, and the reader's
+ * snapshot of the step on show (null on any other spread). */
 interface Spread {
   book: BookData
   route: Route
+  view: ReaderView | null
 }
 
-/** The spread on show as one value that keeps its identity while neither the book nor the route's
- * hash changes: PageTurn redraws in place on every new value, and the route is a new object on
- * every render. */
-function useSpread(book: BookData, route: Route): Spread {
-  const [spread, setSpread] = useState<Spread>({ book, route })
-  if (spread.book === book && toHash(spread.route) === toHash(route)) return spread
-  const next = { book, route }
+/** The spread on show as one value that keeps its identity while neither the book, the route's
+ * hash nor the reader's snapshot changes: PageTurn redraws in place on every new value, and the
+ * route is a new object on every render. */
+function useSpread(book: BookData, route: Route, view: ReaderView | null): Spread {
+  const [spread, setSpread] = useState<Spread>({ book, route, view })
+  if (spread.book === book && toHash(spread.route) === toHash(route) && spread.view === view) {
+    return spread
+  }
+  const next = { book, route, view }
   setSpread(next)
   return next
+}
+
+/** The leaf of its step a frame draws: 1 but on a long step's later leaves. */
+function leafOf(spread: Spread): number {
+  return spread.view?.leaf ?? 1
 }
 
 /**
  * The book on show, the run open or ended: its tabs, and the spread the route draws, turning a leaf from one spread to the
  * next. Every crew member's route is the one Crew spread (`spreadKey`, ADR-0027), so choosing a
  * member redraws its right page in place; each frame keeps the route it showed, so a turn's
- * outgoing pages draw themselves as they were.
+ * outgoing pages draw themselves as they were. A step's later leaves are frames of their own
+ * (the spread's key and the leaf), turning forward to a higher leaf and back to a lower one, and
+ * each frame carries the reader's snapshot, so a reveal redraws in place and a turning frame draws
+ * its beats as they were (ADR-0041). The live region outside the pages speaks each reveal.
  */
 function ShownBook({
   book,
   route,
   lastStep,
   moves,
+  navigate,
 }: {
   book: BookData
   route: Route
   lastStep: EpisodeRoute
   moves: BookActions
+  navigate: (to: Route) => void
 }) {
   const telling = book.run.phase === 'telling'
   const shown = drawn(route, book.playback)
-  const spread = useSpread(book, shown)
+  const { reading, said } = useReader(book, shown, navigate)
+  const spread = useSpread(book, shown, reading.view)
+  const leaf = leafOf(spread)
   return (
     <Book
       tabs={
@@ -146,11 +167,21 @@ function ShownBook({
       }
     >
       <PageTurn
-        frameKey={spreadKey(shown)}
+        frameKey={leaf > 1 ? `${spreadKey(shown)}·${leaf}` : spreadKey(shown)}
         value={spread}
-        forward={(from, to) => direction(from.value.route, to.value.route, to.value.book.run) > 0}
-        render={(frame) => spreadPages(frame.value.route, frame.value.book, moves)}
+        forward={(from, to) =>
+          leafTurn(
+            { key: spreadKey(from.value.route), leaf: leafOf(from.value) },
+            { key: spreadKey(to.value.route), leaf: leafOf(to.value) },
+          ) ?? direction(from.value.route, to.value.route, to.value.book.run) > 0
+        }
+        render={(frame) =>
+          spreadPages(frame.value.route, frame.value.book, moves, { ...reading, view: frame.value.view })
+        }
       />
+      <p className="vh" aria-live="polite">
+        {said}
+      </p>
     </Book>
   )
 }

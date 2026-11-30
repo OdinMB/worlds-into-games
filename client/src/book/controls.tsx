@@ -11,6 +11,7 @@ import { useId, type CSSProperties, type MouseEvent, type ReactNode } from 'reac
 
 import type { Trait } from '../api/types'
 import { uiArt } from '../art'
+import type { FocusRef } from './carriedFocus'
 import { listed } from './names'
 import { Cut, ExchangeArrows, GiftPic } from './paper'
 
@@ -334,6 +335,9 @@ export function SetOut({
 type TicketProps = {
   children: ReactNode
   className?: string
+  /** A callback ref on the ticket's element, such as one that keeps focus as tickets give way
+   * (book/carriedFocus.ts). */
+  ref?: FocusRef
 } & (
   | { href: string; onClick?: undefined; disabled?: undefined }
   | { href?: undefined; onClick: (anchor: HTMLElement) => void; disabled?: boolean }
@@ -342,10 +346,10 @@ type TicketProps = {
 /** A plain action: one ochre ticket, notched left and pointed right; a link for a turn of the
  * page, a button for anything else. */
 export function Ticket(props: TicketProps) {
-  const { children, className = '' } = props
+  const { children, className = '', ref } = props
   if (props.href !== undefined) {
     return (
-      <a className={`plain ${className}`} href={props.href}>
+      <a className={`plain ${className}`} href={props.href} ref={ref}>
         <span>{children}</span>
       </a>
     )
@@ -354,6 +358,7 @@ export function Ticket(props: TicketProps) {
   return (
     <button
       type="button"
+      ref={ref}
       className={`plain ${className}`}
       aria-disabled={disabled || undefined}
       onClick={(event: MouseEvent<HTMLButtonElement>) => {

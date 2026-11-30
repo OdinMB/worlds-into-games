@@ -2,10 +2,16 @@
 // left and counting it on the right with three ribbon bookmarks hung by the fold (the step read
 // long). Before the first beat, the wait: on the left the challenge's name and opening with the
 // rite and customs sent as ribbons, and the line that the crew step up; on the right the challenge
-// on its stage with the members sent forward at its lip. A step: its title and its beats on the
-// left, picture beside placard, alternating sides, each actor captioned; on the right the
-// challenge on its stage at the top of the page, the step's consequence by paper under it (or,
-// for a step that ended with none, a quiet slip saying so), and Read on once the step has ended.
+// on its stage with the members sent forward at its lip. A step: its title on the left over a
+// column of its beats, and on the right the challenge on its stage at the top of the page with a
+// column under it. The reader shows the beats one at a time, by a tap, a click, Space or Enter
+// (episode/useReader.ts), each in the place packed for it (episode/BeatColumn.tsx): the left
+// column, then the right one, then the step's next leaf, a further spread of the same step whose
+// left page says *…, continued* over its beats with Earlier at its foot. The step's consequence
+// (or, for a step that ended with none, a quiet slip saying so) is its own tap, under the stage or
+// the right page's last beat on the step's last leaf. The right page's foot offers Go on while
+// more of the step is to come (*The teller goes on…* while a remembered tap waits for it), Read
+// on once its ending is shown, and Tell it all at its left while beats have arrived unshown.
 // After the threshold: on the left the epilogue, set smaller the
 // longer it runs, then *The crossing*, every Gained and Lost of its steps, what was given up and
 // who stayed behind (episode/TheCrossing.tsx); on the right the told picture at the top, giving
@@ -14,22 +20,27 @@
 // threshold shows its one line and Set out again. What the threshold kept hidden (its rolled
 // parts, its hook, what decided it) stays hidden after the crossing too. Each page takes the
 // episode as data, not the run's threshold ahead, with where its spreads lead, so a past episode
-// is read the same way. Its own styles, so far the ribbons and the told page's: episode/episode.css.
+// is read the same way, its steps whole. Its own styles, so far the ribbons, the reveal's columns
+// and cues, and the told page's: episode/episode.css.
 
 import './episode.css'
 
-import type { BeatEvent, Challenge, Consequence, HistoryEntry, SetOutRequest } from '../api/types'
-import { beatPictures, challengeArt, crewArt, itemArt, pictureArt } from '../art'
+import type { Challenge, Consequence, HistoryEntry, SetOutRequest } from '../api/types'
+import { challengeArt, crewArt, pictureArt } from '../art'
 import { Page } from '../book/Book'
+import { useCarriedFocus, type FocusRef } from '../book/carriedFocus'
 import { Ticket } from '../book/controls'
 import { ordinal, speaksOf, type Names } from '../book/names'
 import { Cartouche, Cut, ConsequenceCard, FigBox, Placard, QuietCard, Stage, StepRibbons } from '../book/paper'
 import { STEPS, type EpisodeRoute } from '../book/route'
 import { usePicker } from '../book/usePicker'
+import { BeatColumn } from './BeatColumn'
 import { crossingOf } from './crossing'
 import { readOn } from './reading'
-import { beginsAgain, type Playback } from './playback'
+import { beginsAgain, type Playback, type Step } from './playback'
+import type { ReaderView } from './reveal'
 import { TheCrossing } from './TheCrossing'
+import type { Reading } from './useReader'
 import { WhatTheCrewSaid } from './WhatTheCrewSaid'
 
 /** Where an episode's spreads lead: the hash of each of its spreads, and what the told page's
@@ -49,6 +60,8 @@ export interface Episode {
   /** The crossing's History entry, for what the told page sums up beyond the steps (what was
    * given up, who stayed behind); null until the threshold is told. */
   crossing: HistoryEntry | null
+  /** The reader's snapshot of the step on show, and what its pages call (episode/useReader.ts). */
+  reading: Reading
 }
 
 interface EpisodePage {
@@ -73,79 +86,6 @@ function Aside({ children }: { children: string }) {
     <Placard className="aside">
       <p className="read-s">{children}</p>
     </Placard>
-  )
-}
-
-const BEAT_LOOK: { rot: number; dk?: string }[] = [
-  { rot: -0.6 },
-  { rot: 0.7, dk: 'pb' },
-  { rot: -0.4, dk: 'pc' },
-]
-
-const CREW_ART = new Set(Object.values(crewArt))
-const CHALLENGE_ART = new Set(Object.values(challengeArt))
-
-/** A beat's picture: the item it shows close up, else its first picture with art, else the
- * actor's portrait, else the challenge's plate. */
-function BeatPicture({ beat, plate, named }: { beat: BeatEvent; plate: string | undefined; named: Names }) {
-  const close = beat.close_up !== null && Object.hasOwn(itemArt, beat.close_up) ? beat.close_up : null
-  if (close !== null) {
-    return (
-      <>
-        <span className="close">
-          <span className="pc pool">
-            <i />
-          </span>
-          <Cut src={itemArt[close]} alt={named.item(close)} />
-        </span>
-        <span className="cap">{named.item(close)}</span>
-      </>
-    )
-  }
-  const [src] = beatPictures(beat.pictures, crewArt[beat.actor], plate)
-  if (src === undefined) return null
-  const look = CHALLENGE_ART.has(src) ? 'tree' : CREW_ART.has(src) ? 'fig' : ''
-  return <Cut src={src} className={look} />
-}
-
-function Beat({
-  beat,
-  index,
-  challenge,
-  named,
-}: {
-  beat: BeatEvent
-  index: number
-  challenge: Challenge
-  named: Names
-}) {
-  const look = BEAT_LOOK[index % BEAT_LOOK.length]
-  const lit = beat.lights.map(named.prep).filter((name): name is string => name !== null)
-  const style: Record<string, string> = { '--rot': `${look.rot}deg` }
-  if (look.dk) style['--dk'] = `var(--dk-${look.dk})`
-  return (
-    <div className={`beat ${index % 2 ? 'flip' : ''}`}>
-      <div className="bp">
-        <BeatPicture beat={beat} plate={plateOf(challenge)} named={named} />
-      </div>
-      <div className={`placard ${lit.length ? 'lit' : ''}`} style={style}>
-        <div className="pp">
-          {/* The line is whole narration or speech and names its actor itself where it narrates,
-              so the actor's name is a caption above it, never the start of its sentence. */}
-          <p className="who">{speaksOf(beat.actor, challenge, named)}</p>
-          <p className="read-s">{beat.line}</p>
-        </div>
-        {lit.length > 0 && (
-          <div className="lit-ribs">
-            {lit.map((name) => (
-              <div key={name} className="lit-rib">
-                <span>{name}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
   )
 }
 
@@ -237,11 +177,62 @@ function ToldFoot({ links, told }: { links: EpisodeLinks; told: boolean }) {
   )
 }
 
+/** What step `n`'s pages show: the reader's snapshot, or, should a page be drawn before the reader
+ * has one for this step, the step whole on one leaf. */
+function stepView(episode: Episode, n: number, step: Step | undefined): ReaderView {
+  const { view } = episode.reading
+  if (view !== null && view.step === n) return view
+  const beats = step?.beats.length ?? 0
+  return {
+    step: n,
+    slots: Array.from({ length: beats }, () => ({ leaf: 1, side: 'l' as const })),
+    ending: step?.ended ?? false,
+    leaf: 1,
+    leaves: 1,
+    cue: readOn(episode.playback, n) === null ? null : 'read-on',
+    tellAll: false,
+  }
+}
+
 export function StepLeft({ episode, named, n }: EpisodePage & { n: number }) {
-  const { challenge, playback } = episode
+  const { challenge, playback, reading } = episode
   if (waits(playback, n)) return <WaitLeft episode={episode} named={named} />
   const step = playback.steps.find((s) => s.turn === n)
   const untold = playback.status === 'untold' && step === undefined
+  const view = stepView(episode, n, step)
+  const column = step && (
+    <BeatColumn
+      side="l"
+      turn={n}
+      beats={step.beats}
+      slots={view.slots}
+      leaf={view.leaf}
+      challenge={challenge}
+      named={named}
+      measure={reading.measure}
+      probe={{ steps: playback.steps, title: step.title }}
+    />
+  )
+  // A continuation leaf: the step named again over the rest of its beats, and Earlier back.
+  if (column && view.leaf > 1) {
+    return (
+      <Page
+        side="l"
+        view="turn"
+        head={challenge.name}
+        back={
+          <Ticket className="back" onClick={reading.leafBack}>
+            Earlier
+          </Ticket>
+        }
+      >
+        <h2 className="lab step" tabIndex={-1} data-start>
+          {stepLabel(n)}, continued
+        </h2>
+        {column}
+      </Page>
+    )
+  }
   return (
     <Page side="l" view="turn" head={challenge.name}>
       <div className="lab step">{stepLabel(n)}</div>
@@ -251,17 +242,7 @@ export function StepLeft({ episode, named, n }: EpisodePage & { n: number }) {
         </h2>
       </Cartouche>
       {n === 1 && beginsAgain(playback) && <Aside>{AGAIN}</Aside>}
-      {untold ? (
-        <Aside>{UNTOLD}</Aside>
-      ) : step === undefined ? (
-        <Aside>{WAITING}</Aside>
-      ) : (
-        <div className="beats fit">
-          {step.beats.map((beat, index) => (
-            <Beat key={index} beat={beat} index={index} challenge={challenge} named={named} />
-          ))}
-        </div>
-      )}
+      {untold ? <Aside>{UNTOLD}</Aside> : (column ?? <Aside>{WAITING}</Aside>)}
     </Page>
   )
 }
@@ -271,26 +252,97 @@ function Outcome({ consequence, challenge, named }: { consequence: Consequence; 
   return <ConsequenceCard consequence={consequence} target={target} />
 }
 
+/** A ticket's room at the foot while it offers none, so the right column keeps its height. */
+function FootHold() {
+  return (
+    <span className="plain foot-hold" aria-hidden="true">
+      <span>Read on</span>
+    </span>
+  )
+}
+
+/** What the step's foot offers, from the reader: Go on while more of the step is to come, the
+ * teller's line while a remembered tap waits for it, Read on once the step is shown whole. Focus
+ * on it carries over as one gives way to the next. */
+function StepCue({ episode, view, carry }: { episode: Episode; view: ReaderView; carry: FocusRef }) {
+  const { reading, links, playback } = episode
+  const next = readOn(playback, view.step)
+  switch (view.cue) {
+    case 'go-on':
+      return (
+        <Ticket ref={carry} onClick={reading.advance}>
+          Go on
+        </Ticket>
+      )
+    case 'waiting':
+      return (
+        <Ticket ref={carry} className="teller" disabled onClick={reading.advance}>
+          The teller goes on…
+        </Ticket>
+      )
+    case 'read-on':
+      return next === null ? (
+        <FootHold />
+      ) : (
+        <Ticket ref={carry} href={links.to(next)}>
+          Read on
+        </Ticket>
+      )
+    case null:
+      return <FootHold />
+  }
+}
+
 export function StepRight({ episode, named, n }: EpisodePage & { n: number }) {
-  const { challenge, playback, links } = episode
+  const { challenge, playback, links, reading } = episode
+  const { hand, carry } = useCarriedFocus()
   if (waits(playback, n)) return <WaitRight episode={episode} named={named} />
   const step = playback.steps.find((s) => s.turn === n)
-  const next = readOn(playback, n)
+  const view = stepView(episode, n, step)
   const plate = plateOf(challenge)
   const untoldHere = playback.status === 'untold' && step === undefined
-  const foot = untoldHere ? (
-    <ToldFoot links={links} told={false} />
-  ) : next !== null ? (
-    <Ticket href={links.to(next)}>Read on</Ticket>
-  ) : undefined
+  // The ending lands on the step's last leaf, under the stage or the right page's last beat.
+  const ending =
+    step === undefined || !view.ending || view.leaf !== view.leaves ? null : step.consequence ? (
+      <Outcome consequence={step.consequence} challenge={challenge} named={named} />
+    ) : (
+      <QuietCard />
+    )
   return (
-    <Page side="r" view="turn" foot={foot}>
+    <Page
+      side="r"
+      view="turn"
+      foot={
+        untoldHere ? (
+          <ToldFoot links={links} told={false} />
+        ) : (
+          <StepCue episode={episode} view={view} carry={carry} />
+        )
+      }
+      back={
+        view.tellAll ? (
+          <Ticket ref={hand} className="back" onClick={reading.tellAll}>
+            Tell it all
+          </Ticket>
+        ) : undefined
+      }
+    >
       <StepRibbons n={n} of={STEPS} />
       <Stage className="s-turn s-step">{plate && <Cut src={plate} className="tab-pic cx" />}</Stage>
-      {step?.consequence && (
-        <Outcome consequence={step.consequence} challenge={challenge} named={named} />
+      {step && (
+        <BeatColumn
+          side="r"
+          turn={n}
+          beats={step.beats}
+          slots={view.slots}
+          leaf={view.leaf}
+          challenge={challenge}
+          named={named}
+          measure={reading.measure}
+        >
+          {ending}
+        </BeatColumn>
       )}
-      {step?.ended && step.consequence === null && <QuietCard />}
     </Page>
   )
 }

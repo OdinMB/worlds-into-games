@@ -1,8 +1,9 @@
 // A crossed threshold's episode drawn again, from History: the live telling's own step and told
 // pages, given the stored episode told whole and where its spreads lead (Read on to its next
-// step, the told page back to the History spread it came from). It changes nothing and offers
-// nothing to change. While the episode loads its left page shows a plain placard, and the
-// server's words if it cannot be read; the right page leads back to History meanwhile.
+// step, the told page back to the History spread it came from). Its steps show whole, nothing
+// gated; a tap turns to a long step's next leaf, then its next step, as live. It changes nothing
+// and offers nothing to change. While the episode loads its left page shows a plain placard, and
+// the server's words if it cannot be read; the right page leads back to History meanwhile.
 
 import type { BookData } from '../api/useRun'
 import { Page } from '../book/Book'
@@ -11,11 +12,14 @@ import { names } from '../book/names'
 import { Placard } from '../book/paper'
 import { historyOf, toHash, type PastRoute } from '../book/route'
 import { StepLeft, StepRight, ToldLeft, ToldRight, type Episode } from '../episode/EpisodeSpreads'
+import type { Reading } from '../episode/useReader'
 import { usePast, type Past } from './usePast'
 
 interface PastPage {
   data: BookData
   route: PastRoute
+  /** The reader's snapshot of the re-read step on show: everything shown, its leaves as read. */
+  reading: Reading
 }
 
 const TURNING = 'The pages are turning…'
@@ -24,8 +28,9 @@ function backTo(data: BookData, route: PastRoute): string {
   return toHash(historyOf(route, data.run.history.length))
 }
 
-function episodeOf(past: Extract<Past, { kind: 'read' }>, data: BookData, route: PastRoute): Episode {
+function episodeOf({ data, route, reading }: PastPage, past: Extract<Past, { kind: 'read' }>): Episode {
   return {
+    reading,
     challenge: past.view.challenge,
     playback: past.playback,
     links: {
@@ -37,7 +42,8 @@ function episodeOf(past: Extract<Past, { kind: 'read' }>, data: BookData, route:
   }
 }
 
-export function PastLeft({ data, route }: PastPage) {
+export function PastLeft(page: PastPage) {
+  const { data, route } = page
   const past = usePast(data.run.id, route.crossing)
   if (past.kind !== 'read') {
     return (
@@ -50,7 +56,7 @@ export function PastLeft({ data, route }: PastPage) {
       </Page>
     )
   }
-  const episode = episodeOf(past, data, route)
+  const episode = episodeOf(page, past)
   const named = names(data.catalogue)
   return route.part.kind === 'step' ? (
     <StepLeft episode={episode} named={named} n={route.part.n} />
@@ -59,7 +65,8 @@ export function PastLeft({ data, route }: PastPage) {
   )
 }
 
-export function PastRight({ data, route }: PastPage) {
+export function PastRight(page: PastPage) {
+  const { data, route } = page
   const past = usePast(data.run.id, route.crossing)
   if (past.kind !== 'read') {
     return (
@@ -68,7 +75,7 @@ export function PastRight({ data, route }: PastPage) {
       </Page>
     )
   }
-  const episode = episodeOf(past, data, route)
+  const episode = episodeOf(page, past)
   const named = names(data.catalogue)
   return route.part.kind === 'step' ? (
     <StepRight episode={episode} named={named} n={route.part.n} />

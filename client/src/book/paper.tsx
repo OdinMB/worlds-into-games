@@ -210,12 +210,15 @@ export function ConsequenceCard({
   )
 }
 
+/** What a step that ended with no consequence says, on its card and to a screen reader. */
+export const QUIET = 'Nothing was gained or lost.'
+
 /** A step that ended with no consequence, said on plain sand paper with no sprig or seal. */
 export function QuietCard() {
   return (
     <div className="conseq quiet">
       <div className="pp">
-        <p className="read">Nothing was gained or lost.</p>
+        <p className="read">{QUIET}</p>
       </div>
     </div>
   )

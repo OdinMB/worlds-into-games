@@ -1,27 +1,21 @@
 ---
 plan-id: tap-to-reveal-beats
 title: Beats revealed one at a time by tap, click, Space or Enter, each landing in its final place on the step's spreads
-status: approved
+status: implemented
 created: 2026-11-30
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue
 themes: [accessibility]
 decisions:
-  - id: ADR-0041
-    title: The reader's place in a telling is client state held above the page turn, and a step's extra spreads are leaves of one route
-    status: proposed
-    context: Gated beats and a step that spans several spreads must survive page turns, draw each turning frame as it was, and never change what the URL names.
-    decision: A pure reducer (episode/reveal.ts) held by one hook in ShownBook; its snapshot travels in PageTurn's frame value and the leaf in the frame key, never in the hash.
-  - id: ADR-0042
-    title: A step's beats are packed into fixed top-anchored columns from measured heights
-    status: proposed
-    context: Beats must appear in their final place without moving earlier ones, and a phone's spread holds only about two.
-    decision: Measure each beat in a hidden probe and the columns' room, then pack greedily into the left page, the right page under the stage (room kept for the consequence), then the next leaf; scrolling stays only as a safety net.
+  - ref: .context/decisions/0041-reader-place-held-above-the-page-turn.md
+  - ref: .context/decisions/0042-beats-packed-into-top-anchored-columns.md
 type: feature
 complexity: complex
 ---
 
 # Beats revealed one at a time, each in its final place
+
+Archived on 2026-11-30.
 
 Confirmed by Odin Mühlenbein on 2026-11-30: every decision this plan states (he chose the recommended option on the first beat of a page coming free, a long step turning the page instead of scrolling, and the consequence as its own tap).
 

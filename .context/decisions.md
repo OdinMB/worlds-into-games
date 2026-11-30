@@ -47,3 +47,5 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0038 · A resting place's price is paid with any spare or carried item the player picks](decisions/0038-player-picks-what-pays-at-a-resting-place.md)
 - [ADR-0039 · Loadout gift badges and the item show their details in a hover and focus tip; a press reaches the same words](decisions/0039-loadout-tips-on-hover-and-focus.md)
 - [ADR-0040 · An arbiter model built for a call has the provider SDK's retries off; the caller's loop is the only retry layer](decisions/0040-arbiter-sdk-retries-off.md)
+- [ADR-0041 · The reader's place is client state held above the page turn, and a step's extra spreads are leaves of one route](decisions/0041-reader-place-held-above-the-page-turn.md)
+- [ADR-0042 · A step's beats are packed into fixed top-anchored columns from measured heights](decisions/0042-beats-packed-into-top-anchored-columns.md)

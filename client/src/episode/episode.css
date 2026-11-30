@@ -1,10 +1,31 @@
 /* ==================================================================
-   The episode spreads' own look (client-only, ADR-0035), so far what they gained on 2026-11-29:
-   the step counter's ribbons, and on the told page the long epilogue's type, what the crew said
-   and the larger told foot. The rest of
+   The episode spreads' own look (client-only, ADR-0035), so far what they gained on 2026-11-29
+   and after: the step counter's ribbons, the reveal's columns and cues, and on the told page the
+   long epilogue's type, what the crew said and the larger told foot. The rest of
    the step and told pages' rules are still in book/book.css's Turn spread block, whose split goes
    on. Imported by episode/EpisodeSpreads.tsx.
    ================================================================== */
+
+/* a step's beats, revealed one at a time (episode/useReader.ts), each in the place packed for it
+   from measured heights (episode/pack.ts, ADR-0042): the left page's column (book.css's .beats
+   .fit), then the right page's under the stage (.rbeats), then the step's next leaf. The right
+   column never scrolls: it takes a beat only if it fits above the room kept for the step's ending
+   (--cqroom, about a two-line consequence card, measured through .cq-room), and the ending lies
+   in that room, tucked under the stage as before or under the right page's last beat, clear of a
+   good card's sprig */
+.v-turn.r{ --cqroom:max(calc(var(--bh) * 13), 60px); }
+.rbeats > .conseq:first-child{ margin-top:calc(var(--bh) * -2.2); }
+.rbeats > .beat + .conseq{ margin-top:calc(var(--bh) * 1.6); }
+.cq-room{ position:absolute; top:0; left:0; width:0; height:var(--cqroom); visibility:hidden; pointer-events:none; }
+/* the probe: every arrived beat of the telling drawn at the left column's width (inside its
+   padding), to be measured; nobody sees, hears or reaches it, and at no height it brings up no
+   scrollbar */
+.probe{ position:absolute; top:0; left:calc(var(--bu) * 1); right:calc(var(--bu) * 1); height:0; overflow:hidden; visibility:hidden; pointer-events:none; }
+.probe-in{ display:flex; flex-direction:column; }
+/* a step's foot keeps a ticket's height while it offers none, so the right column's room holds;
+   while a remembered tap waits for the stream, the teller's line is set in italic */
+.foot-hold{ visibility:hidden; }
+.plain.teller > span{ font-style:italic; }
 
 /* the step counter on a step spread (the owner's pick of 2026-11-29; concept/decisions.md, "The
    step counter"): three

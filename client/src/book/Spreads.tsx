@@ -1,7 +1,8 @@
 // The one switch from an open route to its spread's two pages. The run is narrowed once here: a
 // run still on the road opens its Resting place (narrowed again to the visit the crew stand at),
 // Challenge, crew, Items, Rites & Customs, Settings and live episode spreads, which read its threshold
-// ahead; an ended one only History, its re-readings and the run end.
+// ahead; an ended one only History, its re-readings and the run end. The step pages, live and
+// re-read, also take the reader's snapshot of the step on show (episode/useReader.ts).
 
 import type { SetOutRequest } from '../api/types'
 import {
@@ -17,6 +18,7 @@ import { CrewLeft, CrewRight } from '../crew/CrewSpread'
 import { crossingEntry } from '../episode/crossing'
 import { EndLeft, EndRight } from '../end/EndSpread'
 import { StepLeft, StepRight, ToldLeft, ToldRight, type Episode } from '../episode/EpisodeSpreads'
+import type { Reading } from '../episode/useReader'
 import { HistoryLeft, HistoryRight } from '../history/HistorySpread'
 import { PastLeft, PastRight } from '../history/PastSpread'
 import { ItemsLeft, ItemsRight } from '../items/ItemsSpread'
@@ -27,11 +29,16 @@ import { names } from './names'
 import type { SpreadPages } from './PageTurn'
 import { toHash, type PastRoute, type Route } from './route'
 
-export function spreadPages(route: Route, data: BookData, actions: BookActions): SpreadPages {
+export function spreadPages(
+  route: Route,
+  data: BookData,
+  actions: BookActions,
+  reading: Reading,
+): SpreadPages {
   const { run } = data
   return isEnded(run)
-    ? endedSpread(route, { ...data, run }, actions)
-    : openSpread(route, { ...data, run }, actions)
+    ? endedSpread(route, { ...data, run }, actions, reading)
+    : openSpread(route, { ...data, run }, actions, reading)
 }
 
 /** The spreads either run opens: History and its re-readings. */
@@ -39,11 +46,12 @@ function historySpread(
   route: Extract<Route, { kind: 'history' }> | PastRoute,
   data: BookData,
   actions: BookActions,
+  reading: Reading,
 ): SpreadPages {
   if (route.kind === 'past') {
     return {
-      left: <PastLeft data={data} route={route} />,
-      right: <PastRight data={data} route={route} />,
+      left: <PastLeft data={data} route={route} reading={reading} />,
+      right: <PastRight data={data} route={route} reading={reading} />,
     }
   }
   const page = { data, actions }
@@ -53,8 +61,15 @@ function historySpread(
   }
 }
 
-function endedSpread(route: Route, data: EndedBook, actions: BookActions): SpreadPages {
-  if (route.kind === 'history' || route.kind === 'past') return historySpread(route, data, actions)
+function endedSpread(
+  route: Route,
+  data: EndedBook,
+  actions: BookActions,
+  reading: Reading,
+): SpreadPages {
+  if (route.kind === 'history' || route.kind === 'past') {
+    return historySpread(route, data, actions, reading)
+  }
   // Every other route opens the run end once the run has ended (`resolve`).
   const page = { data, actions }
   return { left: <EndLeft {...page} />, right: <EndRight {...page} /> }
@@ -65,24 +80,30 @@ function committed(form: LoadoutForm): SetOutRequest | null {
   return form.forward.some((slot) => slot !== null) ? toSetOutRequest(form) : null
 }
 
-function liveEpisode(data: OpenBook, actions: BookActions): Episode {
+function liveEpisode(data: OpenBook, actions: BookActions, reading: Reading): Episode {
   return {
     challenge: data.run.next.challenge,
     playback: data.playback,
     links: { to: toHash, foot: { kind: 'go-on', goOn: actions.goOn } },
     committed: committed(data.form),
     crossing: crossingEntry(data.playback),
+    reading,
   }
 }
 
-function openSpread(route: Route, data: OpenBook, actions: BookActions): SpreadPages {
+function openSpread(
+  route: Route,
+  data: OpenBook,
+  actions: BookActions,
+  reading: Reading,
+): SpreadPages {
   const page = { data, actions }
   const named = names(data.catalogue)
   const challenge = () => ({ left: <ChallengeLeft {...page} />, right: <ChallengeRight {...page} /> })
   switch (route.kind) {
     case 'history':
     case 'past':
-      return historySpread(route, data, actions)
+      return historySpread(route, data, actions, reading)
     case 'challenge':
     case 'end':
       // The run end opens the Challenge until the run has ended (`resolve`).
@@ -107,14 +128,14 @@ function openSpread(route: Route, data: OpenBook, actions: BookActions): SpreadP
     case 'settings':
       return { left: <SettingsLeft {...page} />, right: <SettingsRight /> }
     case 'step': {
-      const episode = liveEpisode(data, actions)
+      const episode = liveEpisode(data, actions, reading)
       return {
         left: <StepLeft episode={episode} named={named} n={route.n} />,
         right: <StepRight episode={episode} named={named} n={route.n} />,
       }
     }
     case 'told': {
-      const episode = liveEpisode(data, actions)
+      const episode = liveEpisode(data, actions, reading)
       return {
         left: <ToldLeft episode={episode} named={named} />,
         right: <ToldRight episode={episode} named={named} />,
