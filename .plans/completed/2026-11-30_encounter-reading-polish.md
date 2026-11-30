@@ -1,22 +1,20 @@
 ---
 plan-id: encounter-reading-polish
 title: Encounter reading polish - Go on without remembered taps, a reading-pace setting for Tell it all, overflow beats above the stage, a wait passage, item and Set out tips, the fold shadow
-status: approved
+status: implemented
 created: 2026-11-30
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue
 themes: [accessibility]
 decisions:
-  - id: ADR-0044
-    title: A step's right page stacks its overflow beats above the stage, and the step's ending in a fixed room right under it
-    status: proposed
-    context: The owner asked on 2026-11-30 that beats continuing onto the right page come first, then the encounter image, with the step's result always attached below the image; ADR-0042 packed the right page's beats under the stage with the ending under them.
-    decision: The right page draws the ribbons, then its beats column (top-anchored, measured as before, its whole height now its room), then the stage at a fixed height, then a fixed-height room for the ending directly under the stage, on every leaf whether or not beats reach that page; this narrows ADR-0042's slot order and ending placement, its packing rule otherwise unchanged.
+  - ref: .context/decisions/0044-right-page-beats-above-the-stage.md
 type: feature
 complexity: complex
 ---
 
 # Encounter reading polish
+
+Archived on 2026-11-30.
 
 Confirmed by Odin Mühlenbein on 2026-11-30: every decision this plan states (he chose the recommended option on the wait passage on the left page under the opening, turns still needing a tap under "All at once", and a disabled "The teller goes on…" while loading).
 

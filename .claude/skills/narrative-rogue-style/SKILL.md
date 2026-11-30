@@ -154,7 +154,7 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
   placard, alternating sides, stacked from the top with a fixed gap; the beats appear one at a
   time, on a tap, a click, Space or Enter anywhere on the step's pages, each in the place packed
   for it from measured heights (`client/src/episode/pack.ts`, ADR-0042): the left column, then the
-  right page's under the stage, then the step's next leaf, a further spread of the same step turned
+  right page's above the stage, then the step's next leaf, a further spread of the same step turned
   like any page, whose left page has *The second step, continued* (no cartouche) over its beats and
   *Earlier* at its foot, which turns back a leaf; a desktop's spread holds about five beats, a
   phone's two, so a five-beat step takes three leaves there; no beat moves once shown and nothing
@@ -164,15 +164,21 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
   a step to come short in pale sand, the step being read long in a terracotta muted toward umber,
   never the active tab's bright terracotta; accessible name *The second step of three*;
   `StepRibbons` in `client/src/book/paper.tsx`, the owner's pick of 2026-11-29: the crew are not
-  travelling during an encounter, so no road or tracks), then the tableau on its stage at the top
-  of the page, half its height, and
-  under it the right page's beats, then, its own tap after the step's last beat and only on the
-  step's last leaf, the consequence card, Gained/Lost, or for a step that ended with none the quiet
-  slip, plain sand paper with no sprig or seal and an italic *Nothing was gained or lost.*, right
-  under the stage or under the right page's last beat, in room kept for it; at the foot the plain
-  ticket *Go on* while more of the step is to come (italic *The teller goes on…*, waiting, while a
-  remembered tap waits for the story), *Tell it all* at the foot's left while beats have arrived
-  unshown, and *Read on* once the consequence is shown; no animation, a beat simply appears;
+  travelling during an encounter, so no road or tracks), then the right page's beats, stacked from
+  the top just under the short ribbons (the long one passes behind a beat there), then the tableau
+  on its stage, half the page's height, then, its own tap after the step's last beat and only on
+  the step's last leaf, the consequence card, Gained/Lost, or for a step that ended with none the
+  quiet slip, plain sand paper with no sprig or seal and an italic *Nothing was gained or lost.*,
+  right under the stage, touching it, in room kept for it (a little more on a compact book); the
+  beats, the stage and that room keep one place on every leaf, so a leaf with no beat on its right
+  page has open paper above the stage (ADR-0044); at the foot, every state at the told foot's
+  larger ticket size, *Go on* while more of the step has arrived, italic *The teller goes on…* on
+  the disabled ticket while the next part has not (a tap then does nothing), and *Read on* once
+  the consequence is shown, *Go on* and *Read on* with a small cut-paper tapping hand in terracotta
+  at their left (`TapGlyph`); left untouched 6 s, either lifts about 3px and settles every 3 s
+  until the reader goes on (the nudge; none under reduced motion); otherwise no animation, a beat
+  simply appears; under the *All at once* reading setting every part appears as it is placed,
+  leaves and steps still turning on a tap;
   `client/src/episode/BeatColumn.tsx`, the reader in `client/src/episode/useReader.ts`, ADR-0041),
   the encounter summary after the crossing (the told page, with no label or running head of its
   own; left: the challenge's name on its cartouche and as the running head, its
@@ -217,7 +223,10 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
   chosen for the coming threshold backed in terracotta, with *Chosen for* the challenge's name, and
   on a chip the picker's terracotta diamond), Settings (left: *Settings* on its cartouche, a
   placard *This run* with *Ends the road you are on, and you choose a new crew.*, and the *Begin a
-  new run* ticket, which asks first; right: bare paper until there is a second setting), History (one
+  new run* ticket, which asks first; right: a placard *Reading* with *How the teller tells an
+  encounter*, level with *This run*, and under it a chip holding the pace in SC, *One beat at a
+  time* or *All at once*, whose picker (cue *Change*) offers both with a line each; kept in this
+  browser, `client/src/settings/pace.ts`), History (one
   entry per threshold with Gained and Lost and, where the crew took actions at the resting place
   before it, the place's name at the start of a dashed rule and under it each action taken in
   umber italic, a recon's finds indented beneath; each with *Read it again*; the road across the
@@ -228,7 +237,7 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
 - **Folios (removed):** no page numbers, and no running heads but a threshold's name on the left
   of step pages and of the encounter summary (the right page of a step spread has its ribbons
   instead, and the summary's right page none). The foot keeps its ticket on the left
-  (*Earlier*, *Tell it all*) and its action on the right (*Later*, *Go on*, *Read on*, *To the
+  (*Earlier*) and its action on the right (*Later*, *Go on*, *Read on*, *To the
   Challenge*, Set out). The
   book's order, which only sets which way a page turns: History (oldest first), the Resting place,
   Challenge, the steps, the told page, Crew, Items, Rites & Customs, Settings, the run end; a turn
@@ -238,7 +247,8 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
 
 ### Page turn
 
-The one animation in the game (episodes stay still).
+One of the game's two animations, beside the nudge of an untouched *Go on* or *Read on*
+(episodes stay still).
 
 - The leaf is four hinged vertical strips (widths .30, .25, .23, .22 of a page from the spine),
   each nested in the one before and each showing a copy of the page: the old page on the front,
@@ -251,6 +261,9 @@ The one animation in the game (episodes stay still).
   graded darker toward the strip's outer edge so the steps read as one curve; a sheen
   `.26 * exp(-((angle - 38) / 16)^2)` that travels across the bend. A soft shadow falls on the
   uncovered page and on the page the leaf lands on, scaled to the leaf's reach and fading with it.
+  The leaf's paper carries its half of the gutter's fold shade at its spine edge (one pair of
+  custom properties, `--fold-l` and `--fold-r`, draws both), so the fold's shadow turns with the
+  leaf and neither vanishes as it lifts nor pops in as it lands.
 - Forward (to a later tab) turns the right page leftward; backward mirrors it. Pages are inert
   during the turn; a route that arrives mid-turn waits and runs after. Focus moves to the new
   spread's heading. A turn is per spread, not per hash: from one crew member to another nothing
@@ -332,8 +345,11 @@ comment.
   of five* with its count, then five slots, three over two, each drawn as a loadout card draws a
   member (the full figure, a bust on a compact book, over the name and old trade on the pale tag,
   the gift badges over it, or on a compact book the one gifts mark, and under the tag the item
-  they bring, its cut-out beside its name in italic); pressing the figure takes the member off again (cue *Take off*), and an empty slot is
-  the niche alone. *Set out with these five* at the foot.
+  they bring, its cut-out beside its name in italic, a bare pick that shows the loadout item
+  chip's tip (name and description) on hover and focus, opening above on the second row, and
+  opens the same words in a reading when pressed); pressing the figure takes the member off again (cue *Take off*), and an empty slot is
+  the niche alone. *Set out with these five* at the foot, saying *Pick three more* (or *Pick
+  five*) in its tip while it waits.
 - **Standing icons** (`Flags` in `client/src/book/paper.tsx`, `Flag = 'wounded'` in
   `client/src/book/names.ts`): one icon, the cut-paper bandage for a wound, drawn the same on a
   loadout card (top left of the figure), beside a figure in the Crew lineup, in the Crew spread's
@@ -399,10 +415,14 @@ comment.
   two laden camels and three walkers turned to the road), the picture itself the button, over a
   small caption on a terracotta ribbon in sand SC, turned −1.5°; bottom right of the
   challenge's right page, and *Set out with these five* on the crew pick. Hover lifts it;
-  disabled fades it to .62. Nothing else looks like it.
+  disabled fades its picture and caption to .62, and why it waits shows unfaded in the pick tip's
+  look above it at its right, on hover, keyboard focus or a tap (gone on blur or after 4 s):
+  *Choose who steps forward*, *Choose a stance for Halima and Idris*, *Halima stayed behind*,
+  *Wait until this threshold is told*, *Pick three more*. Nothing else looks like it.
 - **Plain actions** (Read on, *To the Challenge*): a single ochre ticket, notched left and pointed right. Ordinary
   actions stay plain so the adorned ones keep their weight. The told foot's *The road goes on*
-  (and *Set out again* after an untold threshold) is the same ticket, larger.
+  (and *Set out again* after an untold threshold) is the same ticket, larger, and so is every
+  state of a step's foot, its *Go on* and *Read on* with the tapping hand at their left.
 - **Consequence cards.** Kind is shown by paper, never by a grade word. Good: pale paper with a
   rounded sage rule inside and an olive sprig laid over its corner. Bad: torn umber paper, sand
   text. Grave: torn soot paper with a red wax seal. Under it, *Gained:* in sage or *Lost:* in
@@ -426,10 +446,12 @@ comment.
   placards with one-line hints, is not on the game's road.)
 - **The wait before the first beat.** Step 1's spread before its first beat, held still. Left:
   the challenge's name on its cartouche, its opening on a placard with the drop cap, the rite and
-  customs committed as small ochre ribbons, and *The crew step up…* (after a retold telling, *The
-  teller loses the thread, and begins again.* above it). Right: the challenge plate on its stage
-  with the members sent forward standing as cut-outs at the stage's lip, each on a pale caption
-  chip with name and stance. After a reload the loadout is gone, so the crew and ribbons are too.
+  customs committed as small ochre ribbons, the challenge's passage for the wait on its own italic
+  placard (on a compact book a *While they wait* Read chip, *the crew at the threshold*, opening
+  it), and *The crew step up…* (after a retold telling, *The teller loses the thread, and begins
+  again.* above it). Right: the challenge plate on its stage, centred on the page at the size its
+  art has filling the page's width, with the members sent forward standing as cut-outs at the
+  stage's lip, each on a pale caption chip with name and stance. After a reload the loadout is gone, so the crew and ribbons are too.
   The telling's first beat, once it arrives, appears on step 1's spread with no tap.
 - **Re-reading.** A crossed threshold's episode in the live step and told spreads, told whole at
   once, nothing waiting on a tap, under the History tab, turning forward from its History spread;
@@ -549,7 +571,8 @@ files; the interface never invents game facts and never shows a grade.
   tassels.
 - Straight borders and rounded rectangles on paper; random shapes that change per load.
 - Clickable things that look like plain text, or plain things that look adorned.
-- Animation other than the page turn and small hover lifts.
+- Animation other than the page turn, the nudge of an untouched *Go on* or *Read on*, and small
+  hover lifts.
 - Text below 13px.
 
 ## Where things live
@@ -577,11 +600,11 @@ files; the interface never invents game facts and never shows a grade.
 | Items, Rites & Customs, and the one entry both draw (whole, or a *Read* chip); an item's carriers mark | `client/src/items/ItemsSpread.tsx`, `client/src/rites/RitesSpread.tsx`, `client/src/book/Article.tsx`, `client/src/items/Carriers.tsx` |
 | The crew pick | `client/src/start/CrewPickPage.tsx` |
 | The wait, and the step and told spreads (live and re-read); the step counter's ribbons; the quiet slip; the told page's crossing and what the crew said | `client/src/episode/EpisodeSpreads.tsx`, `StepRibbons` and `QuietCard` in `client/src/book/paper.tsx`, `client/src/episode/TheCrossing.tsx` (lines from `crossing.ts`), `client/src/episode/WhatTheCrewSaid.tsx` (its compact fit counted in `said.ts`) |
-| A step's beats revealed by tap: a page's column of beats and the probe that measures them; what was measured and where each beat lands; the reader's place, its cues and keys; focus kept as a foot's ticket gives way; what the live region says | `client/src/episode/BeatColumn.tsx`, `client/src/episode/measures.ts` and `pack.ts`, `client/src/episode/reveal.ts` and `useReader.ts` (inputs and `useGoOn` in `advanceInput.ts`), `client/src/book/carriedFocus.ts`, `client/src/episode/announce.ts` |
-| A pick's tip, and the bare-icon picks (gift badge, gifts mark, carrier bust, Exchange arrows) | `TipWords`, `GiftBadge`, `GiftsMarkBadge`, `CarrierBadge`, `ExchangeIcon` in `client/src/book/controls.tsx` |
+| A step's beats revealed by tap: a page's column of beats and the probe that measures them; what was measured and where each beat lands; the reader's place, its cues and keys, and the reading pace it follows; focus kept as a foot's ticket gives way; what the live region says; the tapping hand and the nudge | `client/src/episode/BeatColumn.tsx`, `client/src/episode/measures.ts` and `pack.ts`, `client/src/episode/reveal.ts` and `useReader.ts` (inputs and `useGoOn` in `advanceInput.ts`), `client/src/settings/pace.ts`, `client/src/book/carriedFocus.ts`, `client/src/episode/announce.ts`, `TapGlyph` in `client/src/book/paper.tsx` and `Ticket`'s `nudge` in `client/src/book/controls.tsx` |
+| A pick's tip, the piece tip a loadout card's item, a crew pick slot's item and the rite and custom slots share, Set out's tip, and the bare picks (gift badge, gifts mark, a slot's item, carrier bust, Exchange arrows) | `TipWords`, `PieceTip`, `SetOut`, `GiftBadge`, `GiftsMarkBadge`, `ItemBadge`, `CarrierBadge`, `ExchangeIcon` in `client/src/book/controls.tsx` |
 | A member's gifts over their figure on a loadout card or crew pick slot (the row of badges, or the compact book's one mark) and the readings they open | `client/src/crew/CardGifts.tsx`, `client/src/crew/giftReading.tsx`, `giftsMark` in `client/src/crew/marks.ts` |
 | Re-reading a crossed threshold | `client/src/history/PastSpread.tsx` |
-| The Settings spread; *Begin a new run* and its picker; the tab's gear | `client/src/settings/SettingsSpread.tsx`, `client/src/settings/BeginAnew.tsx`, `client/src/book/Tabs.tsx` |
+| The Settings spread; *Begin a new run* and its picker; *Reading* and the pace it keeps; the tab's gear | `client/src/settings/SettingsSpread.tsx`, `client/src/settings/BeginAnew.tsx`, `client/src/settings/pace.ts`, `client/src/book/Tabs.tsx` |
 | The run end spread | `client/src/end/EndSpread.tsx` |
 | Product decisions behind the look | `concept/decisions.md` |
 
