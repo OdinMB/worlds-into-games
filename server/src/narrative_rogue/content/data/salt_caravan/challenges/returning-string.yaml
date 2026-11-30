@@ -1,4 +1,4 @@
-# DRAFT test content for the arbiter bake-off, not final.
+# A threshold: its fixed core, its three slots of variants and what ties it to a run.
 id: returning-string
 name: The String Coming Back
 kind: group
@@ -14,7 +14,7 @@ signs:
   - Their leader wears a tally cord with more red knots on it than white.
   - Their camels kneel by the cistern, and their drovers stand between it and the newcomers.
 stakes: Water for the camels at the cistern, or a dry push on to the next well.
-# DRAFT wait passage, written by the agent on 2026-11-30 for the owner's read.
+# The wait passage states nothing a rolled condition can change.
 wait_passage: >-
   The gorge narrows to single file, and the caravan halts within sight of the cistern. Six
   drovers stand before it, their thin camels kneeling at their backs. The crew's own camels smell

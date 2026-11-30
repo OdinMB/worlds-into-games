@@ -1,4 +1,4 @@
-# DRAFT resting places, not final: the agent's draft for the owner's read.
+# The resting places between thresholds, each with its actions: trade, learn, recon and tend.
 - id: salt-market
   name: The Salt-Weighers' Town
   description: >-
@@ -28,7 +28,7 @@
       effect:
         kind: trade
         gains: [letter-of-passage, purse-of-copper]
-    # DRAFT, new 2026-11-28: the town's great scale, so cargo salt and the tally cord can be gained.
+    # The town's great scale, so cargo salt and the tally cord can be gained.
     - id: salt-market-great-scale
       name: Weigh In at the Great Scale
       description: >-
@@ -170,7 +170,6 @@
       effect:
         kind: trade
         gains: [brass-mirror, blue-beads]
-    # DRAFT, changed 2026-11-28: teaches no stranger's salt in place of no whistling after dark.
     - id: homeward-caravan-drovers-ways
       name: Learn Their Drovers' Ways
       description: >-
@@ -180,7 +179,7 @@
       effect:
         kind: learn
         teaches: [none-left-behind, no-true-names, no-strangers-salt]
-    # DRAFT, new 2026-11-28: a second place teaching the count and the debts.
+    # A second place teaching the count and the debts.
     - id: homeward-caravan-reckoning
       name: Sit In at Their Reckoning
       description: >-
@@ -210,7 +209,7 @@
       effect:
         kind: trade
         gains: [sour-milk-skin]
-    # DRAFT, changed 2026-11-28: a drum in place of the palm rope, which the Garden still trades.
+    # A drum rather than palm rope, which the Garden trades.
     - id: herders-camp-bell-and-drum
       name: Trade for a Bell and a Drum
       description: >-
@@ -279,7 +278,6 @@
         kind: recon
         reveals: part
         ahead: 2
-    # DRAFT, changed 2026-11-28: the last string also left a lute.
     - id: ruined-waystation-cache-stone
       name: Open the Cache Stone
       description: >-
@@ -306,7 +304,7 @@
       effect:
         kind: learn
         teaches: [no-true-names, none-left-behind, bury-a-loaf]
-    # DRAFT, new 2026-11-28: a second place teaching the salt ring, the silent hour and the smoke.
+    # A second place teaching the salt ring, the silent hour and the smoke.
     - id: ruined-waystation-cold-hearth
       name: Sleep by the Cold Hearth
       description: >-

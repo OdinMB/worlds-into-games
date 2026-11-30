@@ -1,4 +1,4 @@
-# DRAFT test content for the arbiter bake-off, not final.
+# A threshold: its fixed core, its three slots of variants and what ties it to a run.
 id: empty-waystation
 name: The Empty Waystation
 kind: place
@@ -16,7 +16,7 @@ signs:
 stakes: >-
   A safe night as the house's guests, or a sleepless night it never welcomes them to, inside its
   walls or outside them with the camels loose.
-# DRAFT wait passage, written by the agent on 2026-11-30 for the owner's read.
+# The wait passage states nothing a rolled condition can change.
 wait_passage: >-
   The camels are couched outside the wall while the crew stand in the open gate. Across the swept
   courtyard every door stands open but one, and a meal waits on the mat, laid out for a crew.

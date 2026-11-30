@@ -1,4 +1,4 @@
-# DRAFT test content for the arbiter bake-off, not final.
+# A threshold: its fixed core, its three slots of variants and what ties it to a run.
 id: white-crust
 name: The White Crust
 kind: hazard
@@ -14,7 +14,7 @@ signs:
   - Dead birds lie on the crust whole and white, salted where they fell.
   - The stakes do not run straight; some lean, and some are missing.
 stakes: Cross by the stakes before the heat softens everything, or go round by the shore.
-# DRAFT wait passage, written by the agent on 2026-11-30 for the owner's read.
+# The wait passage states nothing a rolled condition can change.
 wait_passage: >-
   The lead camel stands at the first stake with its feet planted, and the string bunches up behind
   it. One of the crew taps the crust with a stick and listens to it ring hollow. Ahead, the old

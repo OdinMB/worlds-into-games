@@ -1,4 +1,4 @@
-# DRAFT test content for the arbiter bake-off, not final.
+# The conditions a threshold can be rolled with, by family.
 - id: scouring-wind
   family: weather
   name: Scouring Wind

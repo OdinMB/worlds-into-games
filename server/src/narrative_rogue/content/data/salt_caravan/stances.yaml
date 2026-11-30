@@ -1,4 +1,3 @@
-# DRAFT test content for the arbiter bake-off, not final.
 # The game's seven stances. The arbiter's worked example (arbiter/prompt_example.py) shows
 # `offer` and `watch` with these same descriptions, so change them together; its judging rules
 # (JUDGING_RULES in arbiter/prompt.py) say what Bargain does, so keep that line true too.

@@ -1,4 +1,4 @@
-# DRAFT test content for the arbiter bake-off, not final.
+# A threshold: its fixed core, its three slots of variants and what ties it to a run.
 id: seven-ropes
 name: The Well of Seven Ropes
 kind: place
@@ -14,7 +14,7 @@ signs:
   - One rope has been cut clean through, a hand's length below the lip.
   - Words spoken over the shaft come back up a moment late.
 stakes: Water for the camels and the crew, or a dry march to the next well.
-# DRAFT wait passage, written by the agent on 2026-11-30 for the owner's read.
+# The wait passage states nothing a rolled condition can change.
 wait_passage: >-
   The crew gather at the well-head and look down past the seven ropes into the dark. Behind them
   the camels groan and toss their heads. Someone calls a word down the shaft, and it comes back up

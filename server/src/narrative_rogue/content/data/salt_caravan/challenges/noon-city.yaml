@@ -1,4 +1,4 @@
-# DRAFT test content for the arbiter bake-off, not final.
+# A threshold: its fixed core, its three slots of variants and what ties it to a run.
 id: noon-city
 name: The City at Noon
 kind: phenomenon
@@ -16,7 +16,7 @@ signs:
 stakes: >-
   Keep to the road through the noon hours, or wander after the city and lose a day finding the
   road again.
-# DRAFT wait passage, written by the agent on 2026-11-30 for the owner's read.
+# The wait passage states nothing a rolled condition can change.
 wait_passage: >-
   The crew shorten the lead ropes as the camels strain toward the walls. Nobody can say how far
   off the gate is. One walker says it is arched; another says it is square.
