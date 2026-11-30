@@ -295,8 +295,9 @@ comment.
   (`--sh`), turned −1.2° to 1.2°. `backed` adds an umber or terracotta sheet behind at a
   different angle. Spread titles sit on a pointed cartouche backed in umber. One idea per placard.
   A "paper slip" is a placard: each written-out entry of Items and Rites & Customs, each gift
-  with its cost, the wound (torn umber, sand words), a lone scar and the carried item on a crew
-  page (the umber `.slip` class is only a refusal's).
+  with its cost, the wound (torn umber, sand words), a lone scar (its chip instead beside a
+  wound, for room) and the carried item on a crew page (the umber `.slip` class is only a
+  refusal's).
 - **The clickable chip** (everything the player can change: crew slot, stance, item, rite,
   custom). A deckled paper chip, a brass pin at its top-left, a terracotta cut-paper chevron at
   its right. Hover lifts it 2px with a deeper shadow; focus draws a 2px dashed terracotta ring;

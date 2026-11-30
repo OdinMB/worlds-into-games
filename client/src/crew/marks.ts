@@ -60,6 +60,16 @@ function single(id: string, only: Entry): Mark {
   return { id, kind: only.kind, name: only.name, more: 0, entries: [only] }
 }
 
+/** Whether a wide crew page writes a mark out on a paper slip of its own, rather than its chip
+ * that reads it: every gift and the wound, and a lone scar unless a wound is there too, since a
+ * wound and a scar slip together with the longest item ran past the page's foot at 1366x768; two
+ * or more scars are always their one chip. */
+export function onSlip(mark: Mark, all: Mark[]): boolean {
+  if (mark.kind === 'Scars') return false
+  if (mark.kind === 'Scar') return !all.some((other) => other.kind === 'Wound')
+  return true
+}
+
 /** The member's gifts, then their wound, then their scars; a member the run no longer has shows
  * only the gifts the catalogue gives them. */
 export function marks(traits: Trait[], member: Member | undefined): Mark[] {

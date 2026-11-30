@@ -2,9 +2,26 @@ import { describe, expect, it } from 'vitest'
 
 import type { Trait } from '../api/types'
 import { member } from '../testing/fixtures'
-import { giftsMark, marks } from './marks'
+import { giftsMark, marks, onSlip } from './marks'
 
 const trait = (id: string): Trait => ({ id, name: `${id} name`, gift: `${id} gift`, cost: `${id} cost` })
+
+describe('onSlip', () => {
+  it('writes a gift, the wound and a lone scar out on slips, but a scar beside a wound on its chip', () => {
+    const scarred = { ...member('selma'), scars: [trait('scar')] }
+    const alone = marks([trait('a')], scarred)
+    expect(alone.map((mark) => onSlip(mark, alone))).toEqual([true, true])
+    const hurt = { ...member('selma', null, 'wounded'), scars: [trait('scar')] }
+    const both = marks([trait('a')], hurt)
+    expect(both.map((mark) => [mark.kind, onSlip(mark, both)])).toEqual([
+      ['Gift', true],
+      ['Wound', true],
+      ['Scar', false],
+    ])
+    const many = marks([], { ...scarred, scars: [trait('x'), trait('y')] })
+    expect(many.map((mark) => onSlip(mark, many))).toEqual([false])
+  })
+})
 
 describe('marks', () => {
   it('gives each gift, the wound and a lone scar a chip of its own, in that order', () => {

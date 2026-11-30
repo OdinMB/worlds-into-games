@@ -6,7 +6,8 @@
 // pool of light. Right: that member's name, old trade, status and the same icon; their marks
 // (crew/marks.ts), on a wide book under *Gifts* each gift with its picture and cost on a paper
 // slip of its own, and under *Wounds and scars* the wound on a torn umber slip, a lone scar on a
-// sand one and two or more scars on their one chip, and on a narrower one chips with their names
+// sand one (on its chip beside a wound, for room) and two or more scars on their one chip, and on
+// a narrower one chips with their names
 // (a gift's with its picture) that open the same in a reading (ADR-0026); what they carry, on a
 // wide book one slip with the item's picture, the Exchange icon pinned over it (a spare, another
 // walker's item, or putting it down), its name and description, and on a narrower one the
@@ -29,7 +30,7 @@ import { reading, type PageArgs } from '../book/spread'
 import { usePicker, type PickerSpec, type Toggle } from '../book/usePicker'
 import { exchangeOption, exchangeOptions, walking, type ExchangeOption } from '../items/holding'
 import { EntryReading } from './EntryReading'
-import { marks, type Mark } from './marks'
+import { marks, onSlip, type Mark } from './marks'
 
 /** A lineup tag's words: the member's status, and the first wound they carry. */
 function statusWords(member: Member): string[] {
@@ -134,9 +135,9 @@ function MarkChip({ mark, rot, toggle }: { mark: Mark; rot: number; toggle: Togg
 }
 
 /** A wound or scar written out whole: the wound on a torn umber slip, a lone scar on a plain sand
- * one, and two or more scars still their one chip. */
-function Hurt({ mark, rot, toggle }: { mark: Mark; rot: number; toggle: Toggle }) {
-  if (mark.kind === 'Scars') return <MarkChip mark={mark} rot={rot} toggle={toggle} />
+ * one (its chip beside a wound), and two or more scars still their one chip (`onSlip`). */
+function Hurt({ mark, all, rot, toggle }: { mark: Mark; all: Mark[]; rot: number; toggle: Toggle }) {
+  if (!onSlip(mark, all)) return <MarkChip mark={mark} rot={rot} toggle={toggle} />
   return (
     <Placard className={`hurt-slip ${mark.kind === 'Wound' ? 'wound-slip' : 'scar-slip'}`} rot={rot}>
       <MarkReading mark={mark} />
@@ -169,7 +170,7 @@ function Marks({ marked, toggle }: { marked: Mark[]; toggle: Toggle }) {
           <div className="lab cr-sec">Wounds and scars</div>
           <div className="marks-whole">
             {hurts.map((mark, i) => (
-              <Hurt key={mark.id} mark={mark} rot={rot(gifts.length + i)} toggle={toggle} />
+              <Hurt key={mark.id} mark={mark} all={marked} rot={rot(gifts.length + i)} toggle={toggle} />
             ))}
           </div>
         </div>
