@@ -12,7 +12,7 @@ import type { CSSProperties, ReactNode } from 'react'
 
 import type { Consequence } from '../api/types'
 import { artOf, crewArt, itemArt, traitArt, uiArt } from '../art'
-import { cardinal, ordinal, type Flag } from './names'
+import { cardinal, consequenceLabel, ordinal, type Flag } from './names'
 
 interface PlacardProps {
   className?: string
@@ -201,7 +201,7 @@ export function ConsequenceCard({
       <div className="pp">
         <p className="read">
           <span className={`lab ${consequence.kind === 'gained' ? 'gain' : 'loss'}`}>
-            {consequence.kind === 'gained' ? 'Gained:' : 'Lost:'}
+            {consequenceLabel(consequence.kind)}
           </span>{' '}
           {consequence.name}
           {target && ` (${target})`}

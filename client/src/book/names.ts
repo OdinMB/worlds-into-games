@@ -1,7 +1,7 @@
 // The catalogue's names for the ids a run carries, the book's ways of counting and listing them,
 // and the words it uses for a member's standing. Pieces travel by id; the catalogue names them.
 
-import type { Catalogue, Challenge, CrewMember, Member } from '../api/types'
+import type { Catalogue, Challenge, Consequence, CrewMember, Member } from '../api/types'
 
 export interface Names {
   crew: (id: string) => string
@@ -86,6 +86,12 @@ export function listed(words: string[]): string {
   return `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`
 }
 
+/** How a consequence card names its kind (book/paper.tsx), the words a screen reader hears for it
+ * too (episode/announce.ts) and The crossing's lines. */
+export function consequenceLabel(kind: Consequence['kind']): string {
+  return kind === 'gained' ? 'Gained:' : 'Lost:'
+}
+
 /** A member's standing in a loadout picker: the wounds they would carry forward, else fresh. */
 export function forwardStatus(member: Member): string {
   if (member.wounds.length === 0) return 'fresh'
@@ -100,7 +106,9 @@ export function flagsOf(member: Member): Flag[] {
   return member.wounds.length > 0 ? ['wounded'] : []
 }
 
-/** A member's flags in words, for whoever cannot see the icons; null for none. */
-export function flagWords(flags: Flag[]): string | null {
-  return flags.includes('wounded') ? 'wounded' : null
+/** A member's flags in words, for whoever cannot see the icons, less what the visible status word
+ * beside them (`said`) already says, so a screen reader hears it once; null for none. */
+export function flagWords(flags: Flag[], said?: string): string | null {
+  const words = flags.filter((flag) => flag !== said)
+  return words.length > 0 ? words.join(', ') : null
 }

@@ -8,8 +8,8 @@
 
 import type { Challenge } from '../api/types'
 import { ReadingChip } from '../book/controls'
-import { speaksOf, type Names } from '../book/names'
-import { Placard } from '../book/paper'
+import { consequenceLabel, speaksOf, type Names } from '../book/names'
+import { Placard, QUIET } from '../book/paper'
 import type { Toggle } from '../book/usePicker'
 import { crossingCount, type Crossing } from './crossing'
 
@@ -25,7 +25,7 @@ function Lines({ crossing, challenge, named }: { crossing: Crossing; challenge: 
         return (
           <p key={i} className={`read-s gl ${line.kind === 'gained' ? 'g' : 'x'}`}>
             <span className={`lab ${line.kind === 'gained' ? 'gain' : 'loss'}`}>
-              {line.kind === 'gained' ? 'Gained:' : 'Lost:'}
+              {consequenceLabel(line.kind)}
             </span>{' '}
             {line.name}
             {whom && ` (${whom})`}
@@ -42,7 +42,7 @@ function Lines({ crossing, challenge, named }: { crossing: Crossing; challenge: 
           {named.crew(member)} stayed behind.
         </p>
       ))}
-      {nothing && <p className="read-s crossing-none">Nothing was gained or lost.</p>}
+      {nothing && <p className="read-s crossing-none">{QUIET}</p>}
     </>
   )
 }

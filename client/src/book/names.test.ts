@@ -43,4 +43,9 @@ describe('a member’s standing', () => {
     expect(flagWords(flagsOf(hurt))).toBe('wounded')
     expect(flagWords(flagsOf(fresh))).toBeNull()
   })
+
+  it('leaves out of the flags’ words what a visible status word already says', () => {
+    expect(flagWords(flagsOf(hurt), 'wounded')).toBeNull()
+    expect(flagWords(flagsOf(hurt), 'fresh')).toBe('wounded')
+  })
 })

@@ -296,7 +296,7 @@ export function CrewRight({ data, actions, id }: PageArgs & { id: string }) {
   const { toggle, picker } = usePicker()
   const member = walking(run).find((m) => m.member === id)
   const flags = member ? flagsOf(member) : []
-  const flagged = flagWords(flags)
+  const flagged = flagWords(flags, member?.status)
   return (
     <Page side="r" view="crew" problems={data.problems}>
       <header className="cr-head">

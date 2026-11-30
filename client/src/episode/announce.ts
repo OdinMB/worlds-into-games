@@ -4,7 +4,7 @@
 // (episode/useReader.ts); the pages show the same parts. A re-reading, shown whole, says nothing.
 
 import type { Challenge, Consequence } from '../api/types'
-import { speaksOf, type Names } from '../book/names'
+import { consequenceLabel, speaksOf, type Names } from '../book/names'
 import { QUIET } from '../book/paper'
 import type { Step } from './playback'
 
@@ -31,7 +31,7 @@ export function newlyShown(
 /** The ending's words, as the consequence card or the quiet slip says them. */
 function endingWords(consequence: Consequence | null, challenge: Challenge, named: Names): string {
   if (consequence === null) return QUIET
-  const label = consequence.kind === 'gained' ? 'Gained:' : 'Lost:'
+  const label = consequenceLabel(consequence.kind)
   const target = consequence.target === null ? '' : ` (${speaksOf(consequence.target, challenge, named)})`
   return `${label} ${consequence.name}${target}`
 }
