@@ -15,12 +15,12 @@ const clue = (wording: string) => ({ wording, place: 'The Salt Market' })
 const part = { slot: 'asks', label: 'What it asks', facts: 'Water at the root.' } as const
 
 describe('knownCount', () => {
-  it('counts the signs with the threshold’s conditions among them, then rumours, clues and parts face-up', () => {
+  it('counts in the list’s order: signs with the conditions among them, rumours, parts face-up, clues', () => {
     const view = ahead(
       { conditions: [dusk, calm], rumours: ['It drinks.'], clues: [clue('a'), clue('b')], face_up: [part] },
       ['one', 'two', 'three'],
     )
-    expect(knownCount(view)).toBe('5 signs · 1 rumour · 2 clues · 1 part face-up')
+    expect(knownCount(view)).toBe('5 signs · 1 rumour · 1 part face-up · 2 clues')
   })
 
   it('names one of each in the singular and many in the plural', () => {
