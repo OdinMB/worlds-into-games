@@ -109,18 +109,19 @@ class RecordingEnv(Mapping[str, str]):
     """Notes every name the loader asks for. Mapping's get() and `in` go through __getitem__."""
 
     def __init__(self, values: dict[str, str]) -> None:
-        self.values = values
+        # Not `self.values`, which would hide Mapping's values().
+        self._values = values
         self.seen: set[str] = set()
 
     def __getitem__(self, name: str) -> str:
         self.seen.add(name)
-        return self.values[name]
+        return self._values[name]
 
     def __iter__(self) -> Iterator[str]:
-        return iter(self.values)
+        return iter(self._values)
 
     def __len__(self) -> int:
-        return len(self.values)
+        return len(self._values)
 
 
 def variables_the_app_reads() -> list[str]:

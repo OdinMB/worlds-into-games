@@ -7,6 +7,7 @@ import email.utils
 import time
 
 import httpx
+import httpx2
 import openai
 import pytest
 
@@ -18,17 +19,18 @@ from narrative_rogue.engine.retry import (
     retry_with_backoff,
 )
 
-REQUEST = httpx.Request("POST", "https://api.openai.com/v1/responses")
+# The OpenAI SDK's errors carry httpx2's requests and responses, which it uses in place of httpx.
+REQUEST = httpx2.Request("POST", "https://api.openai.com/v1/responses")
 
 
 def status_error(cls: type[openai.APIStatusError], status: int) -> openai.APIStatusError:
-    response = httpx.Response(status, request=REQUEST)
+    response = httpx2.Response(status, request=REQUEST)
     return cls(f"Error code: {status}", response=response, body=None)
 
 
 def rate_limited(headers: dict[str, str]) -> openai.RateLimitError:
     """A 429 from the provider carrying `headers`."""
-    response = httpx.Response(429, headers=headers, request=REQUEST)
+    response = httpx2.Response(429, headers=headers, request=REQUEST)
     return openai.RateLimitError("Error code: 429", response=response, body=None)
 
 
@@ -48,7 +50,11 @@ def http_date(seconds_from_now: float) -> str:
         pytest.param(status_error(openai.RateLimitError, 429), id="openai-rate-limit"),
         pytest.param(status_error(openai.InternalServerError, 500), id="openai-500"),
         pytest.param(status_error(openai.InternalServerError, 503), id="openai-503"),
-        pytest.param(httpx.ReadTimeout("read timed out", request=REQUEST), id="httpx-timeout"),
+        pytest.param(
+            httpx.ReadTimeout("read timed out", request=httpx.Request("POST", "https://x.test")),
+            id="httpx-timeout",
+        ),
+        pytest.param(httpx2.ReadTimeout("read timed out", request=REQUEST), id="httpx2-timeout"),
         pytest.param(TimeoutError(), id="timeout"),
         pytest.param(ConnectionResetError(), id="connection-reset"),
         # The Haiku stand-in's CLI: a hiccup or its own backstop timeout, whose text names none.
@@ -65,7 +71,7 @@ def test_a_slow_or_unreachable_provider_is_retried(error: Exception) -> None:
 def status_error_saying(status: int, should_retry: str | None) -> openai.APIStatusError:
     """A status error whose response carries `x-should-retry` (none: no such header)."""
     headers = {} if should_retry is None else {"x-should-retry": should_retry}
-    response = httpx.Response(status, headers=headers, request=REQUEST)
+    response = httpx2.Response(status, headers=headers, request=REQUEST)
     return openai.APIStatusError(f"Error code: {status}", response=response, body=None)
 
 

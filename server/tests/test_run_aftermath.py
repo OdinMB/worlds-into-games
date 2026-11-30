@@ -141,7 +141,8 @@ def test_the_visit_before_moves_into_the_record():
 
 def test_a_resting_place_opens_only_before_a_threshold_the_road_brings_one_to():
     opened: list[int] = []
-    for position in range(len(at_seven_ropes().road) - 1):
+    road = at_seven_ropes().road
+    for position in range(len(road) - 1):
         state = standing_before(position)
         after = applied_to(state, set_out("halima"), resolution())
         place = state.road[position + 1].rest
@@ -149,7 +150,7 @@ def test_a_resting_place_opens_only_before_a_threshold_the_road_brings_one_to():
         if after.rest is not None:
             opened.append(after.position)
     assert opened
-    assert opened == [index for index, threshold in enumerate(state.road) if threshold.rest]
+    assert opened == [index for index, threshold in enumerate(road) if threshold.rest]
 
 
 def test_no_resting_place_opens_once_the_run_has_ended():

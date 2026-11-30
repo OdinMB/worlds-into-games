@@ -9,7 +9,7 @@ import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-import httpx
+import httpx2
 import openai
 import pytest
 
@@ -60,8 +60,9 @@ async def _a_resolution() -> Resolution:
 
 
 def rate_limit_error_with_retry_after_ms(milliseconds: str) -> openai.RateLimitError:
-    request = httpx.Request("POST", "https://api.openai.com/v1/responses")
-    response = httpx.Response(429, headers={"retry-after-ms": milliseconds}, request=request)
+    # The OpenAI SDK's errors carry httpx2's requests and responses.
+    request = httpx2.Request("POST", "https://api.openai.com/v1/responses")
+    response = httpx2.Response(429, headers={"retry-after-ms": milliseconds}, request=request)
     return openai.RateLimitError("Error code: 429", response=response, body=None)
 
 

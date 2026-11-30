@@ -8,6 +8,7 @@ the rest. All run from the repository root; on Unix replace `server/venv/Scripts
 
 ```bash
 server/venv/Scripts/pyright -p server server/src                                 # type check
+server/venv/Scripts/pyright -p server server/tests                               # tests, too
 server/venv/Scripts/ruff check --fix server/src server/tests                      # lint + autofix
 ```
 
