@@ -30,7 +30,7 @@ import type { Challenge, Consequence, HistoryEntry, SetOutRequest } from '../api
 import { challengeArt, crewArt } from '../art'
 import { Page } from '../book/Book'
 import { useCarriedFocus, type FocusRef } from '../book/carriedFocus'
-import { Ticket } from '../book/controls'
+import { ReadingChip, Ticket } from '../book/controls'
 import { ordinal, speaksOf, type Names } from '../book/names'
 import { Cartouche, Cut, ConsequenceCard, FigBox, Placard, QuietCard, Stage, StepRibbons } from '../book/paper'
 import { STEPS, type EpisodeRoute } from '../book/route'
@@ -72,6 +72,7 @@ interface EpisodePage {
 
 const UNTOLD = 'The teller could not tell this threshold. Nothing was gained or lost.'
 const WAITING = 'The crew step up…'
+const WHILE = 'While they wait'
 const AGAIN = 'The teller loses the thread, and begins again.'
 
 function plateOf(challenge: Challenge): string | undefined {
@@ -104,9 +105,30 @@ function sentPieces(committed: SetOutRequest | null, named: Names): string[] {
     .filter((name): name is string => name !== null)
 }
 
+/** The wait's passage, the player's to read while the crew wait (fixed content, never the
+ * arbiter's): written out on its own placard above a compact book, and on one a Read chip that
+ * opens it, as the left page has no room for it there. */
+function WaitPassage({ passage }: { passage: string }) {
+  const { toggle, picker } = usePicker()
+  const words = <p className="read-s">{passage}</p>
+  return (
+    <>
+      <Placard className="wait-passage whole-only">{words}</Placard>
+      <ReadingChip
+        title={WHILE}
+        line="the crew at the threshold"
+        rot={0.7}
+        className="wait-pick compact-only"
+        onOpen={(anchor) => toggle(anchor, { label: WHILE, body: <div className="wait-read">{words}</div> })}
+      />
+      {picker}
+    </>
+  )
+}
+
 /** The wait's left page: the challenge's name and opening (fixed content), the rite and customs
- * sent as ribbons, and the line that the crew step up; after a retold attempt, that the teller
- * begins again. */
+ * sent as ribbons, a passage to read while the crew wait, and the line that the crew step up;
+ * after a retold attempt, that the teller begins again. */
 function WaitLeft({ episode, named }: EpisodePage) {
   const { challenge, playback, committed } = episode
   const pieces = sentPieces(committed, named)
@@ -130,14 +152,15 @@ function WaitLeft({ episode, named }: EpisodePage) {
           ))}
         </div>
       )}
+      <WaitPassage passage={challenge.wait_passage} />
       {beginsAgain(playback) && <Aside>{AGAIN}</Aside>}
       <Aside>{WAITING}</Aside>
     </Page>
   )
 }
 
-/** The wait's right page: the challenge on its stage, the members sent forward standing at its
- * lip, each captioned with their name and stance. Nothing moves. */
+/** The wait's right page: the challenge on its stage, centred on the page, the members sent
+ * forward standing at its lip, each captioned with their name and stance. Nothing moves. */
 function WaitRight({ episode, named }: EpisodePage) {
   const { challenge, committed } = episode
   const plate = plateOf(challenge)

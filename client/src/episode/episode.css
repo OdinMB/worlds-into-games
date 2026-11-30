@@ -27,6 +27,16 @@
 .foot-hold{ visibility:hidden; }
 .plain.teller > span{ font-style:italic; }
 
+/* the wait before the first beat: on the left, under the opening and the sent ribbons, a passage
+   to read while the crew wait, on its own placard in italic, or on a compact book a Read chip that
+   opens it (the left page has no room for it there); on the right, the challenge's stage centred
+   on the page at the size it had filling it (its art scales to the smaller of the stage's height
+   and 82% of its width, so the stage is that shape), the members sent forward at its lip */
+.v-wait .wait-passage{ --rot:.6deg; width:94%; align-self:flex-end; margin-top:calc(var(--bh) * 1.6); }
+.v-wait .wait-passage .read-s, .wait-read .read-s{ font-style:italic; }
+.v-wait .wait-pick{ z-index:7; align-self:flex-end; margin-top:calc(var(--bh) * 1.6); }
+.v-wait.r .s-wait{ flex:none; width:100%; aspect-ratio:1 / .82; margin-block:auto; }
+
 /* the step counter on a step spread (the owner's pick of 2026-11-29; concept/decisions.md, "The
    step counter"): three
    ribbon bookmarks hung by the fold from just under the right page's top, with paper left between

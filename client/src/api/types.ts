@@ -60,6 +60,8 @@ export interface Challenge {
   opening: string
   signs: string[]
   stakes: string
+  /** A short passage for the wait before the first beat, telling only what the core shows. */
+  wait_passage: string
 }
 
 export interface Condition {

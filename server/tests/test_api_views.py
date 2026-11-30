@@ -202,6 +202,15 @@ def test_a_closed_rest_says_so_and_none_is_shown_away_from_one_or_once_the_run_h
     assert view(ended(closed)).rest is None
 
 
+# --- the threshold ahead -------------------------------------------------------------------------
+
+
+def test_the_threshold_ahead_carries_its_challenges_passage_for_the_wait():
+    ahead = view(at_seven_ropes()).next
+    assert ahead is not None
+    assert ahead.challenge.wait_passage == SEVEN_ROPES.wait_passage
+
+
 # --- what recon revealed -------------------------------------------------------------------------
 
 
@@ -264,7 +273,7 @@ def test_ahead_sends_nothing_of_a_later_threshold_but_its_name_picture_and_finds
     sent = view(state).model_dump_json()
     challenge = CONTENT.challenges[state.road[2].challenge]
     assert challenge.name in sent
-    for core in (challenge.opening, challenge.stakes, *challenge.signs):
+    for core in (challenge.opening, challenge.stakes, challenge.wait_passage, *challenge.signs):
         assert core not in sent
     for index in (1, 3, 5, 6, 7):
         assert CONTENT.challenges[state.road[index].challenge].name not in sent

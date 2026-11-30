@@ -14,6 +14,8 @@ signs:
   - The hum rises when anyone speaks and sinks when the whole caravan is silent.
   - Tracks on the dune's face fill in before the walker who made them is out of sight.
 stakes: Cross the dune tonight, or wait a day for it to fall quiet.
+wait_passage: >-
+  The camels plant their feet at the dune's foot, and the crew stand listening to the low hum.
 consequences:
   - id: singing-dune-name-carried
     severity: good

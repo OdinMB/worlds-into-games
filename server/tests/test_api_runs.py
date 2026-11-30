@@ -902,14 +902,14 @@ def _known(state: RunState) -> set[str]:
 
 def _beyond_reach(state: RunState) -> set[str]:
     """What must stay hidden of the road past the threshold ahead: every later threshold's
-    opening, signs and stakes (only its challenge's id, name and picture go out, once recon
-    reached it), the challenge's id, name and picture of each one recon did not reach, and
-    everything of each resting place the crew have not reached."""
+    opening, signs, stakes and passage for the wait (only its challenge's id, name and picture go
+    out, once recon reached it), the challenge's id, name and picture of each one recon did not
+    reach, and everything of each resting place the crew have not reached."""
     reached = {face.threshold for face in state.face_up} | {c.threshold for c in state.clues}
     hidden: set[str] = set()
     for index in range(state.position + 1, len(state.road)):
         challenge = CONTENT.challenges[state.road[index].challenge]
-        hidden |= {challenge.opening, challenge.stakes, *challenge.signs}
+        hidden |= {challenge.opening, challenge.stakes, challenge.wait_passage, *challenge.signs}
         if index not in reached:
             hidden |= {challenge.id, challenge.name, challenge.picture.id}
     visited = {record.rest.place for record in state.history if record.rest is not None}

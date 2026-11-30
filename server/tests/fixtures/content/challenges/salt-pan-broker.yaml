@@ -14,6 +14,8 @@ signs:
   - The scales tip, though nothing sits in either pan.
   - Every caravan that crossed here left a knot on the broker's tally strings.
 stakes: Cross the pan by the short road, or go round by the long one.
+wait_passage: >-
+  The crew stop before the mat. The brass scales tip and settle, though nothing sits in either pan.
 consequences:
   - id: salt-pan-broker-knot-cut
     severity: good

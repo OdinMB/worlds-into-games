@@ -67,6 +67,16 @@ def test_the_user_message_never_holds_a_variant_that_was_not_rolled(setup: str) 
 
 
 @pytest.mark.parametrize("setup", list(SETUPS))
+def test_the_user_message_never_holds_the_wait_passage_written_for_the_player(setup: str) -> None:
+    data = SETUPS[setup]()
+    text = render_encounter(assemble(data))
+    challenge = CONTENT.challenges[data["challenge"]]
+    assert challenge.wait_passage not in text
+    # The challenge's fixed core does reach it, so the check above is not passing on silence.
+    assert challenge.opening in text
+
+
+@pytest.mark.parametrize("setup", list(SETUPS))
 def test_false_beliefs_are_marked_for_the_arbiter_and_true_ones_are_not(setup: str) -> None:
     encounter = assemble(SETUPS[setup]())
     beliefs = section(render_encounter(encounter), "beliefs")

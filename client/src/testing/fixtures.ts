@@ -35,7 +35,7 @@ export function member(
 export function threshold(name = 'The Well of Seven Ropes'): ThresholdView {
   return {
     index: 0,
-    challenge: { id: 'c', name, kind: 'place', picture: 'p', opening: '', signs: [], stakes: '' },
+    challenge: { id: 'c', name, kind: 'place', picture: 'p', opening: '', signs: [], stakes: '', wait_passage: '' },
     conditions: [],
     rumours: [],
     face_up: [],

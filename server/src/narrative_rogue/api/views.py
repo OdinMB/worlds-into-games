@@ -184,7 +184,8 @@ class MemberView(View):
 
 
 class ChallengeView(View):
-    """A challenge's fixed core, which is always true."""
+    """A challenge's fixed core, which is always true, and its passage for the wait before the
+    first beat, which tells only what the core shows."""
 
     id: str
     name: str
@@ -193,6 +194,7 @@ class ChallengeView(View):
     opening: str
     signs: tuple[str, ...]
     stakes: str
+    wait_passage: str
 
 
 class ConditionView(View):
@@ -453,6 +455,7 @@ def _challenge(challenge: Challenge) -> ChallengeView:
         opening=challenge.opening,
         signs=challenge.signs,
         stakes=challenge.stakes,
+        wait_passage=challenge.wait_passage,
     )
 
 

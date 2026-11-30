@@ -14,6 +14,11 @@ signs:
   - Strips of cloth are tied to the low branches, each faded to a different colour.
   - Long white thorns ring the trunk, and not one of them is broken.
 stakes: Rest the crew through the noon heat in the shade, or walk on through it under the open sun.
+# DRAFT wait passage, written by the agent on 2026-11-30 for the owner's read.
+wait_passage: >-
+  The crew halt where the white glare ends and the shade begins, sharp as a line drawn in the
+  sand. Faded strips of cloth hang from the low branches, each a different colour. The camels
+  stretch their necks toward the cool and wait for the word.
 consequences:
   - id: lender-of-shade-walked-on-worn-out
     severity: bad

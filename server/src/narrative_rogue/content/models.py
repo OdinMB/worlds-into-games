@@ -310,7 +310,10 @@ def _one_grave_per_variant(slot: Slot) -> Slot:
 
 class Challenge(_Strict):
     """A threshold's fixed core with its core consequence entries, its three slots of variants,
-    and what ties it to a run. `stakes` is story framing only: the entries say what happens."""
+    and what ties it to a run. `stakes` is story framing only: the entries say what happens.
+    `wait_passage` is the player's alone, read while the crew wait for the first beat: it tells
+    only what the opening, signs and stakes already show, and never reaches the arbiter (its
+    encounter copies the core field by field, `arbiter/encounter.py`)."""
 
     id: Id
     name: Text
@@ -319,6 +322,7 @@ class Challenge(_Strict):
     opening: Text
     signs: Annotated[tuple[Text, ...], _count(2, 3)]
     stakes: Text
+    wait_passage: Text
     consequences: Annotated[
         tuple[ConsequenceEntry, ...], _count(1, None), AfterValidator(_core_without_grave)
     ]

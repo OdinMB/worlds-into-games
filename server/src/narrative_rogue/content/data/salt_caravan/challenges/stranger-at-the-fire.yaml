@@ -19,6 +19,11 @@ signs:
 stakes: >-
   Send the stranger on at dawn with the law of the guest kept on both sides, or the stranger takes
   their due from the caravan.
+# DRAFT wait passage, written by the agent on 2026-11-30 for the owner's read.
+wait_passage: >-
+  The fire cracks, and nobody speaks. The stranger stands where the light gives out, hands open,
+  waiting. Out in the dark the camels shift and grumble, and the crew look to one another before
+  anyone rises.
 consequences:
   - id: stranger-at-the-fire-parting-gift
     severity: good
