@@ -307,7 +307,9 @@ comment.
   has no hover-only information and no second popover; a still placard shows none. The first
   card's tips run right from their pick and the last card's left, clear of the book's edges.
 - **Crew pick.** Left: the ten who might sign on as figures on tags in five columns, a pool of
-  light and an ochre tag on those picked, and *Draw five at random* under them. Right: *The crew
+  light and an ochre tag on those picked, and *Draw five at random* under them, which fills the five
+  slots with a fresh five at each press, in place of the whole pick (focus stays on it), and starts
+  nothing: the run begins only with *Set out with these five*. Right: *The crew
   of five* with its count, then five slots, three over two, each drawn as a loadout card draws a
   member (the full figure, a bust on a compact book, over the name and old trade on the pale tag,
   the gift badges over it, or on a compact book the one gifts mark, and under the tag the item

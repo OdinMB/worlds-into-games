@@ -1,6 +1,8 @@
 // The start of a run, in the book's shell with no tabs: pick five of the crew to walk the road,
-// or have five drawn at random. Left: the ten who might sign on, and under them the ticket that
-// draws five at random. Right: the crew of five as slots, each drawn as a loadout card draws its
+// or have five drawn at random into the slots, to keep or change; either way the run begins only
+// with Set out. Left: the ten who might sign on, and under them the ticket that draws five at
+// random, a fresh five each press, in place of the whole pick. Right: the crew of five as slots,
+// each drawn as a loadout card draws its
 // member (the figure over the name and old trade on the pale tag, which takes the member off again
 // when pressed, and their gifts' pictures, each opening the gift in a reading, or on a compact
 // book one mark that reads them all, crew/CardGifts.tsx), and under the tag
@@ -17,7 +19,7 @@ import { names } from '../book/names'
 import { Cartouche, EmptyNiche, FigBox, ItemPic } from '../book/paper'
 import { usePicker, type Toggle } from '../book/usePicker'
 import { CardGifts } from '../crew/CardGifts'
-import { canBegin, CREW_SIZE, RANDOMIZE, togglePick, toNewRunRequest } from './crewPick'
+import { canBegin, CREW_SIZE, drawFive, togglePick, toNewRunRequest } from './crewPick'
 
 interface Props {
   catalogue: Catalogue
@@ -127,7 +129,7 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
             })}
           </div>
           <div className="draw-row">
-            <Ticket disabled={busy} onClick={() => onBegin(RANDOMIZE)}>
+            <Ticket disabled={busy} onClick={() => setPicked(drawFive(catalogue.crew.map((member) => member.id)))}>
               Draw five at random
             </Ticket>
           </div>
