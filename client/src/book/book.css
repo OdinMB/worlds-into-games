@@ -58,10 +58,16 @@ body{
 .bed.l .s1{ translate:calc(var(--bu) * -.3) calc(var(--bu) * .22); }
 .bed.r .s2{ translate:calc(var(--bu) * .6) calc(var(--bu) * .45); }
 .bed.r .s1{ translate:calc(var(--bu) * .3) calc(var(--bu) * .22); }
+/* client: the fold's shading in its two halves, the left page's edge and the right page's, which
+   the gutter draws side by side and a turning leaf's paper carries at its spine edge (.lpaper,
+   below), so the shade turns with the leaf and is the gutter's own where it lies flat */
+.bk{
+  --fold-l:linear-gradient(90deg, rgba(44,31,22,0) 0%, rgba(44,31,22,.06) 60%, rgba(44,31,22,.24) 97.2%, rgba(20,12,6,.42) 100%);
+  --fold-r:linear-gradient(90deg, rgba(20,12,6,.42) 0%, rgba(44,31,22,.22) 2.8%, rgba(44,31,22,.05) 40%, rgba(44,31,22,0) 100%);
+}
 .gutter{
   position:absolute; z-index:3; top:0; bottom:0; left:46%; width:8%; pointer-events:none;
-  background:linear-gradient(90deg, rgba(44,31,22,0) 0%, rgba(44,31,22,.06) 30%, rgba(44,31,22,.24) 48.6%,
-    rgba(20,12,6,.42) 50%, rgba(44,31,22,.22) 51.4%, rgba(44,31,22,.05) 70%, rgba(44,31,22,0) 100%);
+  background:var(--fold-l) left / 50% 100% no-repeat, var(--fold-r) right / 50% 100% no-repeat;
 }
 /* client: the open spread's two pages, as one node for focus checks; no box of its own */
 .pages{ display:contents; }
@@ -717,6 +723,12 @@ a.plain{ text-decoration:none; }
 .lpaper{ position:absolute; inset:0; }
 .lpaper i{ position:absolute; inset:0; }
 .lpaper.l i{ clip-path:var(--dk-page-l); } .lpaper.r i{ clip-path:var(--dk-page-r); }
+/* client: the leaf's paper carries its half of the gutter's shade at its spine edge, over the
+   paper and under the page's words as the gutter lies, so the shade neither vanishes as the leaf
+   lifts off nor pops in as it lands; each strip's own shading lies above it */
+.lpaper::after{ content:''; position:absolute; z-index:3; top:0; bottom:0; width:8%; pointer-events:none; }
+.lpaper.l::after{ right:0; background:var(--fold-l); }
+.lpaper.r::after{ left:0; background:var(--fold-r); }
 .dark, .lite{ position:absolute; inset:0; z-index:50; pointer-events:none; opacity:0; }
 /* each strip darkens toward its outer edge, so the steps between strips read as one curve */
 .dark{ background:linear-gradient(270deg, #1E1208, rgba(30,18,8,.62)); }
