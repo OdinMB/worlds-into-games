@@ -444,9 +444,9 @@ async def test_a_priced_action_paid_with_a_carried_item_empties_the_payers_hand(
     assert response.status_code == 200, response.text
     after = response.json()
     assert after["crew"][1]["item"] is None
-    assert [member["item"] for member in after["crew"]][2:] == [
-        member["item"] for member in run["crew"]
-    ][2:]
+    # Every other member keeps what they held, the one before the payer included.
+    others = [i for i in range(len(run["crew"])) if i != 1]
+    assert [after["crew"][i] for i in others] == [run["crew"][i] for i in others]
     assert after["spares"] == ["palm-rope", "acacia-gum"]
 
 

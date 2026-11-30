@@ -299,6 +299,9 @@ def test_the_second_of_two_carriers_pays_when_named_and_the_first_keeps_theirs()
     after = take(state, "test-barter", paid="blue-beads", payer="musa")
     assert member(after, "musa").item is None
     assert member(after, "halima").item == "blue-beads"
+    assert [m for m in after.crew if m.member != "musa"] == [
+        m for m in state.crew if m.member != "musa"
+    ]
     assert after.spares == (*SPARES, "palm-rope", "acacia-gum")
 
 

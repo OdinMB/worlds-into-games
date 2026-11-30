@@ -126,6 +126,20 @@ def _rest_run(statuses: dict[str, str], items: dict[str, str | None] | None = No
     return run
 
 
+def _paid_from(action: dict, body: dict, walking: dict, held: dict, spares: list) -> None:
+    """The action's price taken, as run/rest.py takes it: nothing for a free action, else the
+    item paid out of the spares, or out of the named payer's hand."""
+    if not action["cost"]:
+        assert body.get("paid") is None and body.get("payer") is None
+        return
+    payer = body.get("payer")
+    if payer is None:
+        spares.remove(body["paid"])
+        return
+    assert payer in walking and held[payer] == body["paid"], "not the payer's"
+    held[payer] = None
+
+
 def _assert_legal(run: dict, requests: list[tuple[str, dict]]) -> None:
     """Every request is one the game takes after the ones before it (run/rest.py's and
     run/exchange.py's rules)."""
@@ -144,15 +158,7 @@ def _assert_legal(run: dict, requests: list[tuple[str, dict]]) -> None:
             left -= 1
             action = offered.pop(body["action"])  # offered, and taken once
             effect = action["effect"]
-            if action["cost"]:
-                payer = body.get("payer")
-                if payer is None:
-                    spares.remove(body["paid"])
-                else:
-                    assert payer in walking and held[payer] == body["paid"], "not the payer's"
-                    held[payer] = None
-            else:
-                assert body.get("paid") is None and body.get("payer") is None
+            _paid_from(action, body, walking, held, spares)
             if effect["kind"] == "trade":
                 spares += effect["gains"]
             elif effect["kind"] == "tend" and effect["scope"] == "one":
