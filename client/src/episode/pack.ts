@@ -1,5 +1,5 @@
 // Where a step's beats land on its spread. A step's spread can go on over further leaves, each
-// with a left page and a right page under the stage, and each beat takes a place on one of them in
+// with a left page and a right page above the stage, and each beat takes a place on one of them in
 // reading order: in the page it fits, else the next. An empty left page takes any beat, even one
 // too tall for it (that page then scrolls); a right page takes only a beat that fits. A beat not
 // yet measured stops the packing, so it and every beat after it wait for a place. The packing is
@@ -11,7 +11,7 @@ export interface Room {
   first: number
   /** The left column's height on a continuation leaf (leaf 2 on). */
   next: number
-  /** The right column's height under the stage, less the room kept for the step's ending. */
+  /** The right column's height above the stage and the room kept for the step's ending. */
   right: number
   /** The gap between two beats in one column. */
   gap: number

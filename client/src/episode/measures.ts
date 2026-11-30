@@ -2,7 +2,7 @@
 // room and packing that follow from it. A live left page reports every arrived beat's height and
 // its column's height on the leaf it draws, with the swing to the other kind of leaf (a
 // continuation leaf trades the title cartouche for a foot); a live right page reports its room
-// under the stage. Each kind of leaf's own measure is kept over one inferred from the other, so
+// above the stage. Each kind of leaf's own measure is kept over one inferred from the other, so
 // whichever leaf is on show cannot change the room of the other once that one was measured: a
 // page that differs from the probe's copy (step 1's *begins again* line after a retold telling)
 // never moves a beat already shown. A step whose columns are not measured yet borrows the last
@@ -13,7 +13,7 @@ import type { Playback } from './playback'
 
 /** What a live page measures, in px as laid out: on the left, its leaf, its column's height
  * there, the swing to the other kind of leaf, the gap between beats and each arrived beat's height
- * by step; on the right, the room its column has for beats above the ending's. */
+ * by step; on the right, the room its column has for beats, above the stage. */
 export type PageMeasures =
   | {
       side: 'l'

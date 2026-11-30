@@ -6,6 +6,6 @@
 .set-run{ --rot:-.6deg; width:92%; margin-top:calc(var(--bh) * 2.4); }
 .set-run .read-s, .set-pace .read-s{ margin-top:.3em; font-style:italic; }
 .set-act{ position:relative; z-index:8; margin:calc(var(--bh) * 2.2) 0 0 calc(var(--bu) * 1); }
-.set-pace{ --rot:.6deg; width:92%; align-self:flex-end; margin-top:calc(var(--bh) * 12); }
+.set-pace{ --rot:.6deg; width:92%; align-self:flex-end; margin-top:calc(var(--bh) * 9.2); }
 .pace-pick{ align-self:flex-start; width:max-content; }
 .pace-pick .chip > .pp{ font:400 1em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; }

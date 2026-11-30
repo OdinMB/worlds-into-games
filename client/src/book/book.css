@@ -503,8 +503,9 @@ a.plain{ text-decoration:none; }
 /* client: a step that ended with no consequence says so on plain sand paper, no sprig or seal */
 .conseq.quiet > .pp{ background-color:var(--sky); }
 .conseq.quiet .read{ font-style:italic; color:var(--umber); text-align:center; }
-/* client: on a step's right page the challenge's stage keeps a fixed share of the page at its
-   top, rather than filling it, and the step's slip lies right under it */
+/* client: on a step's right page the challenge's stage keeps a fixed share of the page, under the
+   beats that continue there, rather than filling it, and the step's ending lies right under it
+   (episode/episode.css, ADR-0044) */
 .v-turn.r .s-step{ flex:none; height:calc(var(--bh) * 50); }
 .v-turn .foot .plain{ margin-bottom:calc(var(--bh) * .4); }
 /* client: a step's lines while the episode waits or begins again, and what follows a threshold */
@@ -904,6 +905,9 @@ a.plain{ text-decoration:none; }
   font-style:italic; font-size:clamp(13px, calc(var(--bu) * 1.15), 17px); line-height:1.08; text-align:left; }
 .pick.slot-item, .pick.slot-item:hover{ --rot:0deg; filter:none; }
 .slot-item::after{ display:none; }
+/* the second row's item tips open above, over the slot's own figure: below, near the page's foot,
+   a long description ran 22px past the screen's bottom at 844x390 */
+.pick-slots > .card:nth-child(n + 4) .slot-item > .tip{ top:auto; bottom:calc(100% + .35em); }
 .slot-item .ipic{ width:max(calc(var(--bu) * 2.6), 22px); height:max(calc(var(--bu) * 2.6), 22px); }
 .begin{ position:relative; z-index:8; margin-top:auto; display:flex; align-items:flex-end; justify-content:flex-end; padding-bottom:calc(var(--bh) * 1.2); }
 .begin .setout{ margin-bottom:max(calc(var(--bh) * 1.6), 12px); }

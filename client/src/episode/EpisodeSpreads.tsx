@@ -3,13 +3,14 @@
 // long). Before the first beat, the wait: on the left the challenge's name and opening with the
 // rite and customs sent as ribbons, and the line that the crew step up; on the right the challenge
 // on its stage with the members sent forward at its lip. A step: its title on the left over a
-// column of its beats, and on the right the challenge on its stage at the top of the page with a
-// column under it. The reader shows the beats one at a time, by a tap, a click, Space or Enter
-// (episode/useReader.ts), each in the place packed for it (episode/BeatColumn.tsx): the left
-// column, then the right one, then the step's next leaf, a further spread of the same step whose
-// left page says *…, continued* over its beats with Earlier at its foot. The step's consequence
-// (or, for a step that ended with none, a quiet slip saying so) is its own tap, under the stage or
-// the right page's last beat on the step's last leaf. The right page's foot offers Go on while
+// column of its beats, and on the right a column of the beats that continue there, then the
+// challenge on its stage, then the room for the step's ending right under it, all three in one
+// place on every leaf (ADR-0044). The reader shows the beats one at a time, by a tap, a click,
+// Space or Enter (episode/useReader.ts), each in the place packed for it (episode/BeatColumn.tsx):
+// the left column, then the right one, then the step's next leaf, a further spread of the same step
+// whose left page says *…, continued* over its beats with Earlier at its foot. The step's
+// consequence (or, for a step that ended with none, a quiet slip saying so) is its own tap, under
+// the stage on the step's last leaf, touching it. The right page's foot offers Go on while
 // more of the step has arrived, *The teller goes on…*, disabled, while the next part has not, and
 // Read on once its ending is shown, the first and last with a tapping hand and a small lift now
 // and then once left untouched; under the all-at-once pace each part shows as it arrives
@@ -334,7 +335,7 @@ export function StepRight({ episode, named, n }: EpisodePage & { n: number }) {
   const view = stepView(episode, n, step)
   const plate = plateOf(challenge)
   const untoldHere = playback.status === 'untold' && step === undefined
-  // The ending lands on the step's last leaf, under the stage or the right page's last beat.
+  // The ending lands on the step's last leaf, in its room right under the stage (ADR-0044).
   const ending =
     step === undefined || !view.ending || view.leaf !== view.leaves ? null : step.consequence ? (
       <Outcome consequence={step.consequence} challenge={challenge} named={named} />
@@ -354,21 +355,19 @@ export function StepRight({ episode, named, n }: EpisodePage & { n: number }) {
       }
     >
       <StepRibbons n={n} of={STEPS} />
+      {/* drawn on every leaf, beats or none, so the stage and the ending's room never move */}
+      <BeatColumn
+        side="r"
+        turn={n}
+        beats={step?.beats ?? []}
+        slots={view.slots}
+        leaf={view.leaf}
+        challenge={challenge}
+        named={named}
+        measure={reading.measure}
+      />
       <Stage className="s-turn s-step">{plate && <Cut src={plate} className="tab-pic cx" />}</Stage>
-      {step && (
-        <BeatColumn
-          side="r"
-          turn={n}
-          beats={step.beats}
-          slots={view.slots}
-          leaf={view.leaf}
-          challenge={challenge}
-          named={named}
-          measure={reading.measure}
-        >
-          {ending}
-        </BeatColumn>
-      )}
+      <div className="cq-slot">{ending}</div>
     </Page>
   )
 }

@@ -4,10 +4,10 @@
 // a live page the column measures what episode/pack.ts packs from (kept by episode/measures.ts):
 // on the left, its height on the leaf it draws and the swing to the other kind of leaf, and every
 // arrived beat of the telling, drawn at the column's width in a probe nobody sees, hears or
-// reaches; on the right, its room under the stage less what the step's ending keeps (`--cqroom`,
-// episode/episode.css).
+// reaches; on the right, where the column holds beats only, above the stage and the step's ending
+// (ADR-0044), its whole height.
 
-import { useEffectEvent, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffectEvent, useLayoutEffect, useRef } from 'react'
 
 import type { BeatEvent, Challenge } from '../api/types'
 import { artOf, beatPictures, challengeArt, crewArt, itemArt } from '../art'
@@ -116,10 +116,9 @@ function leftMeasures(column: HTMLElement, probe: HTMLElement, leaf: number): Pa
   return { side: 'l', leaf, column: inner, swing, gap, beats }
 }
 
-/** The right column's room for beats: its height, less the ending's room and the gap before it. */
-function rightMeasures(column: HTMLElement, ending: HTMLElement): PageMeasures {
-  const { inner, gap } = boxOf(column)
-  return { side: 'r', room: inner - heightOf(ending) - gap }
+/** The right column's room for beats: its height inside its padding. */
+function rightMeasures(column: HTMLElement): PageMeasures {
+  return { side: 'r', room: boxOf(column).inner }
 }
 
 interface BeatColumnProps {
@@ -136,8 +135,6 @@ interface BeatColumnProps {
   /** On the left page: every step of the telling, whose beats the probe measures, and the step's
    * title, for the cartouche it measures. */
   probe?: { steps: readonly Step[]; title: string }
-  /** On the right page: what follows its beats, the step's ending. */
-  children?: ReactNode
 }
 
 export function BeatColumn({
@@ -150,19 +147,17 @@ export function BeatColumn({
   named,
   measure,
   probe,
-  children,
 }: BeatColumnProps) {
   const live = usePageMode() === 'live'
   const column = useRef<HTMLDivElement>(null)
   const probed = useRef<HTMLDivElement>(null)
-  const ending = useRef<HTMLElement>(null)
 
   const report = () => {
     if (column.current === null) return
     if (side === 'l' && probed.current !== null) {
       measure(turn, leftMeasures(column.current, probed.current, leaf))
-    } else if (side === 'r' && ending.current !== null) {
-      measure(turn, rightMeasures(column.current, ending.current))
+    } else if (side === 'r') {
+      measure(turn, rightMeasures(column.current))
     }
   }
   // Measured before paint on every render, so a beat is placed before it can be shown; and again
@@ -184,7 +179,6 @@ export function BeatColumn({
       {here.map((i) => (
         <Beat key={i} beat={beats[i]} index={i} challenge={challenge} named={named} />
       ))}
-      {children}
       {live && probe && (
         <div className="probe" aria-hidden="true" inert>
           <div className="probe-in" ref={probed}>
@@ -206,7 +200,6 @@ export function BeatColumn({
           </div>
         </div>
       )}
-      {live && side === 'r' && <i className="cq-room" ref={ending} aria-hidden="true" />}
     </div>
   )
 }

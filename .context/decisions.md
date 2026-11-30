@@ -50,3 +50,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0041 · The reader's place is client state held above the page turn, and a step's extra spreads are leaves of one route](decisions/0041-reader-place-held-above-the-page-turn.md)
 - [ADR-0042 · A step's beats are packed into fixed top-anchored columns from measured heights](decisions/0042-beats-packed-into-top-anchored-columns.md)
 - [ADR-0043 · The Challenge's chosen rite and custom are drawn once in fixed slots, their words cut to a few lines above 860px](decisions/0043-chosen-rite-and-custom-in-fixed-slots.md)
+- [ADR-0044 · A step's right page stacks its overflow beats above the stage, and the step's ending in a fixed room right under it](decisions/0044-right-page-beats-above-the-stage.md)

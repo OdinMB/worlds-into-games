@@ -8,15 +8,19 @@
 
 /* a step's beats, revealed one at a time (episode/useReader.ts), each in the place packed for it
    from measured heights (episode/pack.ts, ADR-0042): the left page's column (book.css's .beats
-   .fit), then the right page's under the stage (.rbeats), then the step's next leaf. The right
-   column never scrolls: it takes a beat only if it fits above the room kept for the step's ending
-   (--cqroom, about a two-line consequence card, measured through .cq-room), and the ending lies
-   in that room, tucked under the stage as before or under the right page's last beat, clear of a
-   good card's sprig */
+   .fit), then the right page's (.rbeats), then the step's next leaf. The right page (ADR-0044):
+   its column of beats at the top, under the step counter's short ribbons (the long one, the step
+   being read, passes behind a beat there), then the stage at its fixed height, then the room for
+   the step's ending (.cq-slot, --cqroom, about a two-line consequence card), the same on every
+   leaf, so nothing shown moves. The column never scrolls: its whole height is its room, and it
+   takes a beat only if it fits. The ending lies in its room tucked under the stage, touching it,
+   a good card's sprig over the stage's floor */
 .v-turn.r{ --cqroom:max(calc(var(--bh) * 13), 60px); }
-.rbeats > .conseq:first-child{ margin-top:calc(var(--bh) * -2.2); }
-.rbeats > .beat + .conseq{ margin-top:calc(var(--bh) * 1.6); }
-.cq-room{ position:absolute; top:0; left:0; width:0; height:var(--cqroom); visibility:hidden; pointer-events:none; }
+/* a compact book's right page has no room for a beat above its stage, and its larger foot
+   (the cue's ticket) left a three-line consequence 9px over Read on at 844x390: the ending's room
+   takes 16px more of that empty column */
+@container book (max-width: 860px){ .v-turn.r{ --cqroom:max(calc(var(--bh) * 13), 76px); } }
+.cq-slot{ position:relative; z-index:8; flex:none; height:var(--cqroom); display:flex; flex-direction:column; }
 /* the probe: every arrived beat of the telling drawn at the left column's width (inside its
    padding), to be measured; nobody sees, hears or reaches it, and at no height it brings up no
    scrollbar */
