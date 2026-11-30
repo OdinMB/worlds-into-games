@@ -2,8 +2,9 @@
 // filled card: the member's figure as the *Choose who* chip, over it the icon of a wound (top
 // left) and along its bottom their gifts' pictures, each showing the gift in a tip on hover and
 // focus and opening it in a reading (on a compact book one mark at its bottom right that reads
-// them all, crew/CardGifts.tsx); then the stance and the item, whose tip gives its
-// description, as its Exchange picker does (ADR-0039). An empty card: the niche, asking who steps
+// them all, crew/CardGifts.tsx); then the stance, marked on ochre paper and asking *Choose a
+// stance* until it is set, and the item, whose tip gives its description, as its Exchange picker
+// does (ADR-0039). An empty card: the niche, asking who steps
 // forward. Both stand the same height, whatever their words, so choosing someone moves neither the
 // figures nor the page: each who chip makes room for both kinds of card's words, and an empty
 // card keeps a filled one's stance and item room with hidden chips (challenge/challenge.css).
@@ -128,10 +129,11 @@ export function FilledCard({
         <CardGifts name={name} traits={named.member(slot.member)?.traits ?? []} open={toggle} />
       </div>
       <Flags flags={flags} className="card-flags" />
+      {/* a stance not yet set is marked on ochre paper, asking for one, until it is chosen */}
       <Pick
-        cue="Change stance"
-        label={stance ?? 'no stance'}
-        className="stance"
+        cue={stance === null ? 'Choose a stance' : 'Change stance'}
+        label={stance ?? 'no stance yet'}
+        className={`stance ${stance === null ? 'unset' : ''}`}
         rot={index % 2 ? 0.8 : -0.8}
         busy={busy}
         onOpen={onStance}

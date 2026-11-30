@@ -5,11 +5,11 @@
 // places), written out on a wide book and a chip that reads it on a narrower one. Right: the
 // three slots of who steps forward (challenge/LoadoutCard.tsx: who, stance, item, a filled and an
 // empty card standing the same height; the who-picker fades a member on another card, who moves
-// if chosen, and flags who is wounded; the Exchange picker says what the held item is), then the
-// one rite and the one custom, of those the crew know, as two slots side by side
-// (challenge/PrepCard.tsx; their pickers say what the chosen piece does), and Set out, the picture
-// of the caravan setting off, which ends a stay at a resting place. Its own styles:
-// challenge/challenge.css.
+// if chosen, and flags who is wounded; the stance picker asks *Choose a stance* while the member
+// has none; the Exchange picker says what the held item is), then the one rite and the one
+// custom, of those the crew know, as two slots side by side (challenge/PrepCard.tsx; their pickers
+// say what the chosen piece does), and Set out, the picture of the caravan setting off, which ends
+// a stay at a resting place. Its own styles: challenge/challenge.css.
 
 import './challenge.css'
 
@@ -170,7 +170,7 @@ export function ChallengeRight({ data, actions }: PageArgs) {
 
   function chooseStance(slot: ForwardSlot, anchor: HTMLElement) {
     toggle(anchor, {
-      title: 'Change stance',
+      title: slot.stance === null ? 'Choose a stance' : 'Change stance',
       options: catalogue.stances.map((stance) => ({
         key: stance.id,
         label: stance.name,

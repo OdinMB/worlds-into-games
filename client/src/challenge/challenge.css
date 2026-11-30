@@ -17,6 +17,13 @@
 .card .item .chip > .pp{ min-height:calc(2.3em + .88em); }
 .card .item .in{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; }
 
+/* a forward member's stance not yet set asks for one: its chip on ochre paper (the kit's warm
+   "wants your hand", as a picked tag on the crew pick) with its dots in terracotta, the same size
+   and words as a set one, so nothing moves when it is chosen; from the start, since Set out waits
+   for it and there is no refused attempt to point at */
+.card .stance.unset .chip > .pp{ --pbg:var(--ochre); }
+.card .stance.unset .empty-t{ color:var(--terra); }
+
 /* the rite and the custom, two slots side by side under the crew cards (challenge/PrepCard.tsx), on
    the crew cards' paper and turn, each opening with its small label: a chosen piece's cut-out
    beside its name in SC on the picker chip, the name cut at two lines, and its words under them cut

@@ -278,7 +278,10 @@ comment.
   its right. Hover lifts it 2px with a deeper shadow; focus draws a 2px dashed terracotta ring;
   hover and focus show a cue tag above it, an umber chip in 13px sand italic: *Choose who*,
   *Change stance*, *Exchange*, *Change rite*, *Change custom*. Empty slots read in mid italic
-  (*Who else steps forward?*, *Add a rite*, *Add a custom*, `· · ·` for no stance); an empty crew
+  (*Who else steps forward?*, *Add a rite*, *Add a custom*); a forward member's stance not yet set
+  is marked from the start, its chip on ochre paper (as a picked tag on the crew pick) with its
+  `· · ·` in terracotta, the same size and words, its cue and picker's title *Choose a stance*
+  (*Change stance* once set) and its accessible name *no stance yet*; an empty crew
   slot shows a recessed three-layer arch niche, with no words on the crew pick (`EmptyNiche`), and
   an empty rite or custom slot a small one beside its words. Where an item is
   written out on a slip (a crew page on a wide book), its *Exchange* pick is the bare icon, two
