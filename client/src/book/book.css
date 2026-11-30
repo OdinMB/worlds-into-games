@@ -889,9 +889,14 @@ a.plain{ text-decoration:none; }
   .pick-slots .who{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
   .pick-slots .who .fig-box{ height:auto; flex:1 1 var(--figh); min-height:calc(var(--bh) * 7); }
 }
-/* the item a member brings, under their tag: its cut-out beside its name in italic */
+/* the item a member brings, under their tag: its cut-out beside its name in italic, a bare pick
+   (book/controls.tsx's ItemBadge) that looks the plain line it was, does not turn again on its
+   turned card and casts no shadow of its words; it lifts on hover, and its tip, below it, names it,
+   so it needs no cue tag */
 .slot-item{ position:relative; z-index:3; display:flex; align-items:center; justify-content:center; gap:.3em; margin:calc(var(--bh) * .6) 0 0;
   font-style:italic; font-size:clamp(13px, calc(var(--bu) * 1.15), 17px); line-height:1.08; text-align:left; }
+.pick.slot-item, .pick.slot-item:hover{ --rot:0deg; filter:none; }
+.slot-item::after{ display:none; }
 .slot-item .ipic{ width:max(calc(var(--bu) * 2.6), 22px); height:max(calc(var(--bu) * 2.6), 22px); }
 .begin{ position:relative; z-index:8; margin-top:auto; display:flex; align-items:flex-end; justify-content:flex-end; padding-bottom:calc(var(--bh) * 1.2); }
 .begin .setout{ margin-bottom:max(calc(var(--bh) * 1.6), 12px); }

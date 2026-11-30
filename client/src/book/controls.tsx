@@ -1,20 +1,21 @@
 // What the player presses, each looking its part (the style kit's "Components"): the pinned
-// chip for anything they can change or read in full (and four bare-icon picks: the Exchange
-// arrows, a gift's picture on a loadout card or a crew pick slot, the one mark that gathers a
-// member's gifts there on a compact book, and a carrier's bust on an Items slip), the adorned
+// chip for anything they can change or read in full (and five bare picks: the Exchange arrows, a
+// gift's picture on a loadout card or a crew pick slot, the one mark that gathers a member's gifts
+// there on a compact book, the item a member brings on a crew pick slot, and a carrier's bust on
+// an Items slip), the adorned
 // action of a resting place, Set out, and the plain ticket for ordinary moves. A control that
 // waits on the server is aria-disabled and opens nothing. A pick may carry a tip, its details
-// shown on hover and keyboard focus (a gift's words and cost, an item's description), whose words
-// its press reaches too (ADR-0039); a waiting Set out shows why it waits in the same tip, on a
-// press as well.
+// shown on hover and keyboard focus (a gift's words and cost, an item's description, the same
+// item tip on a loadout card and a crew pick slot), whose words its press reaches too (ADR-0039);
+// a waiting Set out shows why it waits in the same tip, on a press as well.
 
 import { useEffect, useId, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 
-import type { Trait } from '../api/types'
+import type { Piece, Trait } from '../api/types'
 import { uiArt } from '../art'
 import type { FocusRef } from './carriedFocus'
 import { listed } from './names'
-import { Cut, ExchangeArrows, GiftPic } from './paper'
+import { Cut, ExchangeArrows, GiftPic, ItemPic } from './paper'
 
 interface PickProps {
   /** The cue shown on hover and focus: what pressing does (Choose who, Change stance, Exchange,
@@ -176,6 +177,39 @@ export function GiftBadge({
       tip={<TipWords name={trait.name} words={trait.gift} cost={trait.cost} />}
     >
       <GiftPic trait={trait.id} />
+    </PickButton>
+  )
+}
+
+/** An item's tip: its name, then its description; the same wherever an item shows its details on
+ * hover (a loadout card's item chip, a crew pick slot's item). */
+export function ItemTip({ item }: { item: Piece }) {
+  return <TipWords name={item.name} words={item.description} />
+}
+
+/** The item a member brings, under their tag on a crew pick slot, drawn as its picture and its
+ * name: hover and keyboard focus show its tip (`ItemTip`), and pressing it opens the same words in
+ * the page's reading. It changes nothing, so it is never busy. */
+export function ItemBadge({
+  item,
+  member,
+  onOpen,
+}: {
+  item: Piece
+  /** Who brings it, for its accessible name: "Copper Camel Bell: brought by Halima". */
+  member: string
+  onOpen: (anchor: HTMLElement) => void
+}) {
+  return (
+    <PickButton
+      cue={item.name}
+      label={`brought by ${member}`}
+      className="pick slot-item"
+      onOpen={onOpen}
+      tip={<ItemTip item={item} />}
+    >
+      <ItemPic item={item.id} />
+      <span>{item.name}</span>
     </PickButton>
   )
 }

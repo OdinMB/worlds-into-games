@@ -12,7 +12,7 @@
 import type { ReactNode } from 'react'
 
 import { crewArt } from '../art'
-import { Pick, TipWords } from '../book/controls'
+import { ItemTip, Pick } from '../book/controls'
 import { flagsOf, flagWords, names } from '../book/names'
 import { EmptyNiche, FigBox, Flags, ItemPic } from '../book/paper'
 import type { PageArgs } from '../book/spread'
@@ -151,7 +151,7 @@ export function FilledCard({
         rot={index % 2 ? -0.6 : 0.7}
         busy={busy}
         onOpen={onItem}
-        tip={item && <TipWords name={item.name} words={item.description} />}
+        tip={item && <ItemTip item={item} />}
       >
         {holding === null ? (
           <span className="empty-t">no item</span>

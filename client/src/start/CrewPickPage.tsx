@@ -7,19 +7,22 @@
 // member (the figure over the name and old trade on the pale tag, which takes the member off again
 // when pressed, and their gifts' pictures, each opening the gift in a reading, or on a compact
 // book one mark that reads them all, crew/CardGifts.tsx), and under the tag
-// the one item each brings, the run's only items at its start (ADR-0037); an empty slot the niche
+// the one item each brings, the run's only items at its start (ADR-0037), its name and description
+// in the same tip a loadout card's item shows on hover and focus, and in a reading when pressed
+// (the ten on the left page show none); an empty slot the niche
 // alone; then Set out with these five, which says how many are left to pick while it waits.
 
 import { useRef, useState } from 'react'
 
-import type { Catalogue, CrewMember, NewRunRequest } from '../api/types'
+import type { Catalogue, CrewMember, NewRunRequest, Piece } from '../api/types'
 import { crewArt } from '../art'
 import { Book, Page } from '../book/Book'
-import { SetOut, Ticket } from '../book/controls'
+import { ItemBadge, SetOut, Ticket } from '../book/controls'
 import { cardinal, listed, names } from '../book/names'
-import { Cartouche, EmptyNiche, FigBox, ItemPic } from '../book/paper'
+import { Cartouche, EmptyNiche, FigBox } from '../book/paper'
 import { usePicker, type Toggle } from '../book/usePicker'
 import { CardGifts } from '../crew/CardGifts'
+import { EntryReading } from '../crew/EntryReading'
 import { canBegin, CREW_SIZE, drawFive, togglePick, toNewRunRequest } from './crewPick'
 
 interface Props {
@@ -38,7 +41,8 @@ function toPick(picked: string[]): string {
 }
 
 /** A picked member's slot: their figure and tag, pressed to take them off, their gifts, and under
- * the tag the item they bring. */
+ * the tag the item they bring, which shows its details on hover and focus and opens them in a
+ * reading when pressed. */
 function FilledSlot({
   member,
   item,
@@ -46,8 +50,8 @@ function FilledSlot({
   toggle,
 }: {
   member: CrewMember
-  /** The name of the item they bring. */
-  item: string
+  /** The item they bring. */
+  item: Piece | undefined
   onTakeOff: () => void
   toggle: Toggle
 }) {
@@ -74,10 +78,18 @@ function FilledSlot({
         </button>
         <CardGifts name={member.name} traits={member.traits} open={toggle} />
       </div>
-      <p className="slot-item">
-        <ItemPic item={member.starting_item} />
-        <span>{item}</span>
-      </p>
+      {item && (
+        <ItemBadge
+          item={item}
+          member={member.name}
+          onOpen={(anchor) =>
+            toggle(anchor, {
+              label: `Item: ${item.name}`,
+              body: <EntryReading kind="Item" name={item.name} line={item.description} />,
+            })
+          }
+        />
+      )}
     </>
   )
 }
@@ -169,7 +181,7 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
                   {member ? (
                     <FilledSlot
                       member={member}
-                      item={named.item(member.starting_item)}
+                      item={catalogue.items.find((piece) => piece.id === member.starting_item)}
                       onTakeOff={() => takeOff(member.id)}
                       toggle={toggle}
                     />
