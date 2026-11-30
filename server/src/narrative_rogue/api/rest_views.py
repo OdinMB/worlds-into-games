@@ -1,9 +1,9 @@
 """What the player may see of the resting places (ADR-0030): the place the crew stand at as it is
 offered, the resting places marked on the road, and each visit as the History keeps it.
 
-This builds on `views.py`'s projection of the run (ADR-0021), which composes these views into the
+This builds on `views.run`'s projection of the run (ADR-0021), which composes these views into the
 run's and stays the one gate for what a threshold not yet crossed hides: a recon's finds carry
-the facts of such thresholds, so `views.py` projects them and hands them in (`visit_view`'s
+the facts of such thresholds, so `views.run` projects them and hands them in (`visit_view`'s
 `finds`), and nothing here reads the road's rolled parts or a clue. A resting place ahead is not
 named. An action's effect travels as the player reads it, by its kind in ADR-0030's closed table;
 items, rites and customs travel by id.
@@ -199,7 +199,7 @@ def _place_name(place_id: str, content: Content) -> str:
 
 class ReconPartView(View):
     """A part a recon turned face-up: the threshold's index and its challenge's name, and the
-    part as the road ahead shows it (`views.FaceUpView`'s slot, label and facts)."""
+    part as the road ahead shows it (`views.run.FaceUpView`'s slot, label and facts)."""
 
     index: int
     name: str
@@ -218,7 +218,7 @@ class ReconClueView(View):
 
 @dataclass(frozen=True)
 class ReconFinds:
-    """What one recon action turned up, on whichever threshold, as `views.py` projects it."""
+    """What one recon action turned up, on whichever threshold, as `views.run` projects it."""
 
     face_up: tuple[ReconPartView, ...] = ()
     clues: tuple[ReconClueView, ...] = ()
@@ -261,7 +261,7 @@ def visit_view(
     rest: RestStop, finds: Callable[[str], ReconFinds], content: Content
 ) -> RestVisitView:
     """A visit as the History keeps it; `finds` gives what the recon of a given action id turned
-    up, projected by `views.py`."""
+    up, projected by `views.run`."""
     return RestVisitView(
         place=rest.place,
         name=_place_name(rest.place, content),

@@ -71,8 +71,9 @@ is the environment's setup script.
   encounter, the retry rule, applying an outcome, storage), `content/` (loading the fixed
   YAML game content), `evals/` (the judging harness).
 - `run/` and `api/` import only what `narrative_rogue.arbiter` exports (ADR-0017, held by
-  `test_run_import_boundary.py`); `api/views.py` is the only projection of run state and content
-  into responses (`api/rest_views.py`, the resting place's part, builds on it), and never sends
+  `test_run_import_boundary.py`); the `api/views/` package is the only projection of run state
+  and content into responses (`api/rest_views.py`, the resting place's part, builds on it), and
+  its `run.py` alone projects what a threshold hides; it never sends
   what a threshold not yet crossed hides, recon's finds included (ADR-0021, ADR-0031), nor, once
   it is crossed, its rolled parts, hook or deciding lines (ADR-0036).
 - The server, not the arbiter, enforces the consequence caps and decides who is lost.

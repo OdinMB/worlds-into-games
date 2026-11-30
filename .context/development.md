@@ -166,8 +166,8 @@ npm run client:build        # TypeScript check + production build into client/di
 `vitest` is on 5.x rather than the scaffold's 4.x: with `^4.1.0`, npm 10.9 crashed while
 resolving vitest's optional peers (`Cannot read properties of null (reading 'edgesOut')`).
 
-The client's types in `client/src/api/types.ts` mirror `server/src/narrative_rogue/api/views.py`
-by hand: change both together.
+The client's types in `client/src/api/types.ts` mirror `server/src/narrative_rogue/api/views/`
+and `api/rest_views.py` by hand: change both together.
 
 ## Arbiter bake-off
 

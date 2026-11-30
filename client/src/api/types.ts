@@ -1,5 +1,5 @@
-// The API's shapes, mirrored by hand from server/src/narrative_rogue/api/views.py and the
-// request models in api/runs.py and run/state.py. Pieces travel by id; the catalogue names them.
+// The API's shapes, mirrored by hand from server/src/narrative_rogue/api/views/, rest_views.py and
+// the request models in api/runs.py and run/state.py. Pieces travel by id; the catalogue names them.
 
 export interface Trait {
   id: string

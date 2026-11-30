@@ -9,7 +9,11 @@ import pytest
 import narrative_rogue
 
 PACKAGE = Path(narrative_rogue.__file__).parent
-CALLERS = sorted((*PACKAGE.joinpath("run").glob("*.py"), *PACKAGE.joinpath("api").glob("*.py")))
+CALLERS = sorted((*PACKAGE.joinpath("run").rglob("*.py"), *PACKAGE.joinpath("api").rglob("*.py")))
+
+
+def _label(path: Path) -> str:
+    return path.relative_to(PACKAGE).as_posix()
 
 
 def _imported(path: Path) -> list[str]:
@@ -24,10 +28,11 @@ def _imported(path: Path) -> list[str]:
 
 
 def test_there_are_callers_to_check():
-    assert {path.parent.name for path in CALLERS} == {"run", "api"}
+    assert {_label(path).split("/")[0] for path in CALLERS} == {"run", "api"}
+    assert "api/views/run.py" in {_label(path) for path in CALLERS}
 
 
-@pytest.mark.parametrize("path", CALLERS, ids=lambda path: f"{path.parent.name}/{path.name}")
+@pytest.mark.parametrize("path", CALLERS, ids=_label)
 def test_a_caller_imports_the_arbiter_only_through_its_exports(path: Path):
     inside = [name for name in _imported(path) if name.startswith("narrative_rogue.arbiter.")]
     assert inside == []
