@@ -76,6 +76,14 @@ function blockWords(block: SetOutBlock, named: Names): string {
   }
 }
 
+/** Focus on the who chip of card `index` in the row, where focus has nowhere else to be: still on
+ * the chip that asked (now gone) or fallen to the page. */
+function focusWho(row: Element, index: number) {
+  const active = document.activeElement
+  if (active !== null && active !== document.body && active.isConnected) return
+  row.children[index]?.querySelector<HTMLElement>('button.who')?.focus({ preventScroll: true })
+}
+
 export function ChallengeRight({ data, actions }: PageArgs) {
   const { run, catalogue, form, busy } = data
   const named = names(catalogue)
@@ -93,7 +101,20 @@ export function ChallengeRight({ data, actions }: PageArgs) {
     change,
     exchange: (member, item) => void actions.exchange(member, item),
   }
-  const chooseWho = (index: number, anchor: HTMLElement) => toggle(anchor, whoPicker(book, index))
+  const chooseWho = (index: number, anchor: HTMLElement) => {
+    const spec = whoPicker(book, index)
+    const empty = form.forward[index] === null
+    toggle(anchor, {
+      ...spec,
+      onChoose: (i) => {
+        spec.onChoose(i)
+        // A card filled from empty is drawn anew, its who chip a new button: once it is drawn,
+        // focus follows to it rather than falling to the page.
+        const row = anchor.closest('.crew-row')
+        if (empty && row !== null) requestAnimationFrame(() => focusWho(row, index))
+      },
+    })
+  }
 
   const rite = catalogue.rites.find((piece) => piece.id === form.rite)
   const custom = catalogue.customs.find((piece) => piece.id === form.custom)
