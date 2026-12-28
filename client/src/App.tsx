@@ -34,6 +34,7 @@ import {
   type EpisodeRoute,
   type Route,
 } from './book/route'
+import type { Spread } from './book/spread'
 import { spreadPages } from './book/Spreads'
 import { Tabs } from './book/Tabs'
 import { ReaderContext } from './episode/readerContext'
@@ -106,14 +107,6 @@ function Opening() {
       </div>
     </div>
   )
-}
-
-/** What a spread is drawn from: the book as it was, the route it showed, and the reader's
- * snapshot of the step on show (null on any other spread). */
-interface Spread {
-  book: BookData
-  route: Route
-  view: ReaderView | null
 }
 
 /** The spread on show as one value that keeps its identity while neither the book, the route's

@@ -272,6 +272,12 @@ export interface ReaderView {
   cue: Cue
 }
 
+/** Whether the step's ending lies open: shown, and on the leaf that holds it, the step's last
+ * (ADR-0044). Its card is drawn, and its sound heard, only then. */
+export function endingOpen(view: ReaderView): boolean {
+  return view.ending && view.leaf === view.leaves
+}
+
 /** Step `n` as the reader shows it. */
 export function viewOf(state: Reader, at: Telling, n: number): ReaderView {
   const shown = shownOf(state, at, n)

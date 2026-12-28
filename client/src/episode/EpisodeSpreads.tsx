@@ -44,7 +44,7 @@ import { AGAIN, Aside, PlateStage, UNTOLD, WAITING, type EpisodePage } from './p
 import { readOn } from './reading'
 import { beginsAgain, type Playback, type Step } from './playback'
 import { useReading } from './readerContext'
-import type { ReaderView } from './reveal'
+import { endingOpen, type ReaderView } from './reveal'
 import { TheCrossing } from './TheCrossing'
 import { WaitLeft, WaitRight } from './TheWait'
 import type { Reading } from './useReader'
@@ -243,7 +243,7 @@ export function StepRight({ episode, named, n }: EpisodePage & { n: number }) {
   const untoldHere = playback.status === 'untold' && step === undefined
   // The ending lands on the step's last leaf, in its room right under the stage (ADR-0044).
   const ending =
-    step === undefined || !view.ending || view.leaf !== view.leaves ? null : step.consequence ? (
+    step === undefined || !endingOpen(view) ? null : step.consequence ? (
       <Outcome consequence={step.consequence} challenge={challenge} named={named} />
     ) : (
       <QuietCard />
