@@ -9,7 +9,7 @@
 .set-act{ position:relative; z-index:8; margin:calc(var(--bh) * 2.2) 0 0 calc(var(--bu) * 1); }
 .set-pace, .set-sound{ width:92%; align-self:flex-end; }
 /* the right page's chips start inside their placards, as the left page's ticket does */
-.page:has(.set-pace) .set-act{ margin-left:calc(8% + var(--bu)); }
+.page:has(.set-pace) .set-act{ margin-left:calc(8% + var(--bu)); margin-top:calc(var(--bh) * 2.8); }
 .set-pace{ --rot:.6deg; margin-top:calc(var(--bh) * 9.2); }
 .set-sound{ --rot:-.5deg; margin-top:calc(var(--bh) * 5); }
 .set-pick{ align-self:flex-start; width:max-content; }
@@ -55,10 +55,11 @@ button.tab{ appearance:none; border:0; margin:0; background:none; cursor:pointer
 .snd-strip input::-moz-range-thumb{ width:16px; height:16px; border:0; border-radius:50%; background:var(--brass); box-shadow:0 1px 2px rgba(30,18,8,.55); }
 :is(.snd-switch, .snd-strip input):focus-visible{ outline:2px dashed var(--terra); outline-offset:1px; }
 
-/* small books: the right page holds both settings above its foot, and each chip keeps the room its cue
-   tag opens in, which would else cover the words above it */
+/* small books: each chip keeps the room its cue tag opens in, which would else cover the words above
+   it. Not on a phone held upright, where that room would push the last chip off the page */
 @container book (max-width: 860px){
-  .set-pace{ margin-top:calc(var(--bh) * 6); }
   .set-sound{ margin-top:calc(var(--bh) * 3.4); }
+}
+@container book (min-width: 600px) and (max-width: 860px){
   .page:has(.set-pace) .set-act{ margin-top:25px; }
 }
