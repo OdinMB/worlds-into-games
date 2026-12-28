@@ -3,7 +3,7 @@ id: ADR-0057
 title: The game's sound is one Web Audio player that loops wrapped mp3 buffers and drops what it cannot play in time
 status: accepted
 date: 2026-12-28
-deciders: ["claude-code (AI)"]
+deciders: ["claude-code (AI)", "Odin Mühlenbein"]
 context-repo: OdinMB/narrative-rogue
 themes: [accessibility]
 ---

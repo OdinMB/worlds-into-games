@@ -3,7 +3,7 @@ id: ADR-0052
 title: A setting is one folder chosen by name, and its texts go into fixed places of the engine's prompt
 status: accepted
 date: 2026-12-28
-deciders: ["claude-code (AI)"]
+deciders: ["claude-code (AI)", "Odin Mühlenbein"]
 context-repo: OdinMB/narrative-rogue
 themes: [handover]
 ---

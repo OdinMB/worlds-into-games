@@ -3,7 +3,7 @@ id: ADR-0053
 title: An encounter carries its setting, so its prompt, its repair and its grading always read the same one
 status: accepted
 date: 2026-12-28
-deciders: ["claude-code (AI)"]
+deciders: ["claude-code (AI)", "Odin Mühlenbein"]
 context-repo: OdinMB/narrative-rogue
 themes: [handover]
 ---

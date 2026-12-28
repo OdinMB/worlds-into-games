@@ -3,7 +3,7 @@ id: ADR-0054
 title: Owner alerts go to ntfy from one entry point, throttled by one Postgres row per kind, without a settings page
 status: accepted
 date: 2026-12-28
-deciders: ["claude-code (AI)"]
+deciders: ["claude-code (AI)", "Odin Mühlenbein"]
 context-repo: OdinMB/narrative-rogue
 themes: [cost]
 ---

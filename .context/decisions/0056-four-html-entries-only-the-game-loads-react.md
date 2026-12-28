@@ -3,7 +3,7 @@ id: ADR-0056
 title: The site is four HTML entries of one Vite build, and only the game's entry loads React
 status: accepted
 date: 2026-12-28
-deciders: ["claude-code (AI)"]
+deciders: ["claude-code (AI)", "Odin Mühlenbein"]
 context-repo: OdinMB/narrative-rogue
 themes: [accessibility]
 ---

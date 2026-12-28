@@ -3,7 +3,7 @@ id: ADR-0058
 title: What the player does sounds where it happens; what comes to lie open sounds once its page has landed
 status: accepted
 date: 2026-12-28
-deciders: ["claude-code (AI)"]
+deciders: ["claude-code (AI)", "Odin Mühlenbein"]
 context-repo: OdinMB/narrative-rogue
 themes: []
 ---

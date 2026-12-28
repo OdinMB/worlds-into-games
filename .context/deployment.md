@@ -50,9 +50,8 @@ production server refuses to start without `DATABASE_URL`. The owner runs all SQ
   refuses to start on one with a bare `%`, `@` or `/`, and says so without quoting it.
 - **Joined:** TBD, on the day the owner adds the project to the instance.
 
-> **TBD — owner:** the data's sensitivity, in your own words. The agent's proposal: no personal
-> data. A row holds a random id, content ids, the player's choices from fixed options, and the told
-> stories.
+- **Data sensitivity:** no personal data (the owner's statement, 2026-12-28). A row holds a random
+  id, content ids, the player's choices from fixed options, and the told stories.
 
 **Room.** Runs not saved for 90 days are deleted when the server starts. The game stores at most
 5,000 runs (`MAX_RUNS` in `run/postgres_store.py`), about 100 MB. At that number new players read
