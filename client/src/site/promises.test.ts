@@ -95,6 +95,12 @@ describe('the legal pages', () => {
     expect(html).toContain('href="/privacy/"')
   })
 
+  it('end in the same footer as the overview, which is written out in each', () => {
+    const footers = Object.values(sitePages).map((html) => found(html, /<footer class="foot">.*?<\/footer>/gs))
+    expect(footers[0]).toHaveLength(1)
+    for (const footer of footers) expect(footer).toEqual(footers[0])
+  })
+
   it('are linked in the game, from the Settings page and from the gear where there is none', () => {
     const links = everyFile['/src/settings/SiteLinks.tsx']
     expect(links).toContain("'/imprint/'")
