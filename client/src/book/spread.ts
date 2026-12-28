@@ -3,7 +3,7 @@
 // drawn only for a run still on the road (`OpenBook`); History for either; the run end for an
 // ended one.
 
-import type { BookActions, BookData, OpenBook } from '../api/useRun'
+import type { BookActions, BookData, OpenBook } from './bookData'
 
 export interface PageArgs<D extends BookData = OpenBook> {
   data: D

@@ -9,9 +9,9 @@
 import './end.css'
 
 import type { HistoryEntry, Member } from '../api/types'
-import type { EndedBook, EndedRun } from '../api/useRun'
 import { crewArt } from '../art'
 import { Page } from '../book/Book'
+import type { EndedBook, EndedRun } from '../book/bookData'
 import { Ticket } from '../book/controls'
 import { counted, names, ordinal, type Names } from '../book/names'
 import { Cartouche, FigBox, Placard } from '../book/paper'

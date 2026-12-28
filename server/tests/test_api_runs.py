@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 from loguru import logger
 
+from narrative_rogue.api import telling_end
 from narrative_rogue.api import tellings as tellings_module
 from narrative_rogue.api.stand_ins import rehearsal
 from narrative_rogue.api.tellings import Tellings
@@ -380,7 +381,7 @@ async def test_a_failure_while_applying_the_outcome_ends_untold_and_keeps_the_ru
         raise RuntimeError("a bug in applying the outcome")
 
     outcomes = _capture_outcomes(monkeypatch)
-    monkeypatch.setattr(tellings_module, "apply_resolution", broken)
+    monkeypatch.setattr(telling_end, "apply_resolution", broken)
     run = await api.start()
     saved = api.store.load(run["id"])
     await api.set_out(run)
@@ -390,21 +391,36 @@ async def test_a_failure_while_applying_the_outcome_ends_untold_and_keeps_the_ru
     assert (await api.client.get(f"/api/runs/{run['id']}")).json()["phase"] == "road"
 
 
-async def test_a_save_that_fails_after_the_call_still_records_the_calls_spend(
+def _fail_next_saves(monkeypatch: pytest.MonkeyPatch, api: Api, times: int) -> list[OSError]:
+    """The store's next `times` saves fail and later ones work; the failures still to come."""
+    real_save = api.store.save
+    failures = [OSError("the disk is full")] * times
+
+    def failing_save(state: RunState) -> None:
+        if failures:
+            raise failures.pop()
+        real_save(state)
+
+    monkeypatch.setattr(api.store, "save", failing_save)
+    return failures
+
+
+async def test_a_story_told_survives_one_failed_save(api: Api, monkeypatch: pytest.MonkeyPatch):
+    run = await api.start()
+    failures = _fail_next_saves(monkeypatch, api, 1)
+    await api.set_out(run)
+    assert events(await api.follow(run["id"]))[-1][1] == "told"
+    assert not failures
+    assert api.store.load(run["id"]).position == 1
+
+
+async def test_a_crossing_that_cannot_be_saved_still_records_the_calls_spend(
     api: Api, monkeypatch: pytest.MonkeyPatch
 ):
     outcomes = _capture_outcomes(monkeypatch)
     run = await api.start()
     saved = api.store.load(run["id"])
-    real_save = api.store.save
-    failures = [OSError("the disk is full")]
-
-    def save_failing_once(state: RunState) -> None:
-        if failures:
-            raise failures.pop()
-        real_save(state)
-
-    monkeypatch.setattr(api.store, "save", save_failing_once)
+    failures = _fail_next_saves(monkeypatch, api, 2)
     await api.set_out(run)
     await _ends_in_error(api, run["id"])
     assert not failures
@@ -418,7 +434,7 @@ async def test_a_failure_after_the_told_run_is_saved_keeps_the_crossing(
         raise RuntimeError("a bug in the told event")
 
     outcomes = _capture_outcomes(monkeypatch)
-    monkeypatch.setattr(tellings_module, "told_event", broken)
+    monkeypatch.setattr(telling_end, "told_event", broken)
     run = await api.start()
     saved = api.store.load(run["id"])
     await api.set_out(run)

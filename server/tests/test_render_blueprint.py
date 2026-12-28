@@ -1,6 +1,6 @@
 """Holds render.yaml to the settings loader, the env.example files and the deployment rules.
 
-The checks follow the render-side-project skill's references/blueprint.md, numbered as there.
+The checks follow the side-project-render skill's references/blueprint.md, numbered as there.
 Check 11 covers the pool size. Checks 9 and 11 cover the canonical address, CORS origin and
 client-IP hop count once those settings exist; none does yet.
 """

@@ -1,22 +1,21 @@
 // The crew pick, or the book and the game's own moves through it, or the page that waits while the
-// run this browser remembers is opened. The run and what the player
-// can do to it are useRun's; the open spread is the URL's hash as the run resolves it
-// (book/route.ts), the run end and the re-readings of crossed thresholds included. The game
-// turns the book itself only where the story moves on: a Set out the server took opens the first
-// step; the road going on opens where `onward` says (the resting place a told threshold led to,
-// Challenge after an untold one, the run's end after its last threshold); and a run begun opens
-// Challenge. The crew pick
-// stands outside the book and ignores the hash. The step the reader last opened, and the turn
-// back to step 1 when the teller begins again, are the live telling's alone: a re-reading is its
-// own kind of route. How far into a step the reader has read, and which of a long step's leaves is
+// run this browser remembers is opened. The run and what the player can do to it are useRun's; the
+// open spread is the URL's hash as the run resolves it (book/route.ts), the run end and the
+// re-readings of crossed thresholds included. The game turns the book itself only where the story
+// moves on: a Set out the server took opens the first step; the road going on opens where `onward`
+// says (the resting place a told threshold led to, Challenge after an untold one, the run's end
+// after its last threshold); and a run begun opens Challenge. The crew pick stands outside the book
+// and ignores the hash. The step the reader last opened, and the turn back to step 1 when the
+// teller begins again, are the live telling's alone: a re-reading is its own kind of route. How far into a step the reader has read, and which of a long step's leaves is
 // open, is the reader's (episode/useReader.ts, ADR-0041), held here above the page turn and given
 // to the step pages of each frame by context (episode/readerContext.ts).
 
 import { useEffect, useRef, useState } from 'react'
 
 import { SLOW_TO_STIR, useServer } from './api/awake'
-import { isBook, useRun, type BookActions, type BookData } from './api/useRun'
+import { useRun } from './api/useRun'
 import { Book } from './book/Book'
+import { isBook, type BookActions, type BookData } from './book/bookData'
 import { PageTurn } from './book/PageTurn'
 import {
   CHALLENGE,

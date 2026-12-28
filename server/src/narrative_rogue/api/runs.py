@@ -34,7 +34,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from narrative_rogue.api.feed import TellingFeed, sse
 from narrative_rogue.api.store_calls import in_thread
-from narrative_rogue.api.tellings import TellingRunning, Tellings, log_run_end
+from narrative_rogue.api.telling_end import log_run_end
+from narrative_rogue.api.tellings import TellingRunning, Tellings
 from narrative_rogue.api.views import (
     CatalogueView,
     PastView,

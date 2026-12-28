@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { BeatEvent, Catalogue, TellingEvent } from '../api/types'
-import type { BookData, OpenRun } from '../api/useRun'
+import type { BookData, OpenRun } from '../book/bookData'
 import type { Route } from '../book/route'
 import { emptyLoadout } from '../challenge/loadout'
 import { setPace } from '../settings/pace'

@@ -110,10 +110,24 @@ def test_a_full_store_refuses_a_new_run_and_goes_on_saving_those_it_holds(own_sc
         assert store.load(third.id) == third
 
 
+def test_a_save_the_database_never_finishes_is_given_up(own_schema: OwnSchema):
+    """The run is locked for as long as its save runs, so one that never ends would lock it for
+    good. Here somebody else holds the table."""
+    state = rolled()
+    with own_schema.store(call_timeout=0.5) as store:
+        store.save(state)
+        with psycopg.connect(own_schema.url) as other:
+            table = sql.Identifier(own_schema.name, "runs")
+            other.execute(sql.SQL("LOCK TABLE {}").format(table))
+            with pytest.raises(psycopg.errors.QueryCanceled):
+                store.save(state)
+        store.save(state)
+
+
 def test_a_login_that_may_only_use_the_schema_made_for_it_can_open_the_store(
     own_schema: OwnSchema,
 ):
-    """As in production: the login owns its schema and may create none."""
+    """It owns its schema and may create none."""
     login = sql.Identifier(own_schema.name)
     state = rolled()
     with psycopg.connect(own_schema.url, autocommit=True) as admin:

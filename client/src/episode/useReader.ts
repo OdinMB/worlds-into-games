@@ -14,7 +14,7 @@
 import { useEffect, useState } from 'react'
 
 import type { Challenge } from '../api/types'
-import { isOpen, type BookData } from '../api/useRun'
+import { isOpen, type BookData } from '../book/bookData'
 import { names, type Names } from '../book/names'
 import { toHash, type EpisodeRoute, type Route } from '../book/route'
 import { usePast, type Past } from '../history/usePast'

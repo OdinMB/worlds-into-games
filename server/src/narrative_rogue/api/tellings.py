@@ -4,23 +4,16 @@ hold that keeps two changes of one run apart (ADR-0047).
 A Set out hands its telling to `Tellings`, built once in the app's lifespan. Each run has at
 most one telling task at a time, held here by a strong reference so it is never collected
 mid-call, and its `TellingFeed`, kept until the run's next Set out so a reloaded page can follow
-the story again. A closed tab does not stop the task: it tells the threshold, applies the outcome
-(or records the spend of an untold one), saves the run, publishes `told` or `untold` with the run
-view, and closes the feed. The saved run changes only then, so a restart mid-story leaves the run
-before its threshold with nothing lost but the call. Any exception on that path is logged with its
-traceback and ends the telling as `untold`, so no listener hangs: with the run as saved where its
-outcome was, else, once the model was called, as it was with only the calls' spend recorded, so
-the spend cap per run never misses a paid call; else as last saved.
+the story again. A closed tab does not stop the task: it tells the threshold, ends the telling
+(`api.telling_end`: the outcome applied, the run saved, `told` or `untold` published) and closes
+the feed, whatever goes wrong, so no listener hangs. The saved run changes only then, so a restart
+mid-story leaves the run before its threshold with nothing lost but the call.
 
 The store is called in worker threads, so anything may run between a run's load and its save.
 Whoever loads a run therefore takes its hold first and keeps it to the save, or to the check
 whether the run is being told. A telling is told outside the hold, for the minute it takes, while
 `is_running` keeps changes away, and takes it to end: apply, save, publish, and leave the running
 tellings before anyone who waited for the hold goes on.
-
-The run's spend reaches the log here: each telling logs its threshold's calls and dollars with
-the run's total so far, and a run that ends logs one line with its whole spend (`log_run_end`,
-which the route that ends a run on the player's word calls too).
 """
 
 import asyncio
@@ -31,64 +24,19 @@ from loguru import logger
 
 from narrative_rogue.api.feed import TellingFeed
 from narrative_rogue.api.stand_ins import ModelFor
-from narrative_rogue.api.store_calls import in_thread
-from narrative_rogue.api.views import part_event, told_event, untold_event
+from narrative_rogue.api.telling_end import end_broken_telling, end_telling
+from narrative_rogue.api.views import part_event
 from narrative_rogue.arbiter import Encounter, EncounterSetup, ShownPart, assemble_encounter
 from narrative_rogue.content.library import Content
-from narrative_rogue.run.aftermath import apply_resolution, record_spend
 from narrative_rogue.run.state import RunState, SetOut
 from narrative_rogue.run.store import RunStore
 from narrative_rogue.run.telling import RETRY_PAUSES_S, ModelFactory, Retold, Told, Untold, tell
 
-__all__ = ["TellingRunning", "Tellings", "log_run_end"]
+__all__ = ["TellingRunning", "Tellings"]
 
 
 class TellingRunning(Exception):
     """The run's threshold is being told already."""
-
-
-def log_run_end(state: RunState) -> None:
-    """The one line a run's end leaves in the log, whichever way it ended: its reason, the
-    thresholds crossed and the run's whole spend. Unreported calls make the dollars a lower
-    bound, as on each threshold's line."""
-    ended = state.ended
-    if ended is None:
-        return
-    spend = state.spend
-    logger.info(
-        "Run {} ended ({}) after {} threshold(s): {} call(s), ${:.6f}, {} unreported",
-        state.id,
-        ended.reason,
-        len(state.history),
-        spend.calls,
-        spend.dollars,
-        spend.unreported,
-    )
-
-
-def _log_spend(state: RunState, outcome: Told | Untold) -> None:
-    """The one line each telling leaves in the log: how it went, what its calls cost, and the
-    run's total with them."""
-    total = state.spend.plus(outcome.spend)
-    logger.info(
-        "Run {} threshold {}: {} after {} attempt(s), {} call(s), ${:.6f}, {} unreported;"
-        " the run so far {} call(s), ${:.6f}, {} unreported",
-        state.id,
-        state.position,
-        "told" if isinstance(outcome, Told) else f"untold ({outcome.failure})",
-        outcome.attempts,
-        outcome.spend.calls,
-        outcome.spend.dollars,
-        outcome.spend.unreported,
-        total.calls,
-        total.dollars,
-        total.unreported,
-    )
-
-
-def _log_failure(state: RunState) -> None:
-    """The exception being handled, with its traceback, as this telling's failure."""
-    logger.exception("Telling of run {} threshold {} failed", state.id, state.position)
 
 
 class Tellings:
@@ -183,7 +131,9 @@ class Tellings:
                     pauses=self._retry_pauses,
                 )
             except Exception:
-                _log_failure(state)
+                logger.exception(
+                    "Telling of run {} threshold {} broke", state.id, state.position
+                )
             self._finishing.add(state.id)
             await self._finish(state, setup, set_out, outcome, feed)
         finally:
@@ -203,39 +153,15 @@ class Tellings:
         outcome: Told | Untold | None,
         feed: TellingFeed,
     ) -> None:
-        """End the telling under the run's hold: apply its outcome, save the run and publish it.
-        `outcome` is None where `tell` itself failed."""
+        """End the telling under the run's hold. `outcome` is None where `tell` itself failed."""
+        store, content = self._store, self._content
         async with self.hold(state.id):
             if outcome is None:
-                shown = await self._last_saved(state)
-                feed.publish(*untold_event(shown, self._content, "error"))
-                return
-            saved: RunState | None = None
-            try:
-                _log_spend(state, outcome)
-                if isinstance(outcome, Told):
-                    after = apply_resolution(
-                        state,
-                        setup,
-                        set_out,
-                        outcome.resolution,
-                        attempts=outcome.attempts,
-                        spend=outcome.spend,
-                    )
-                    await in_thread(self._store.save, after)
-                    saved = after
-                    if after.ended is not None:
-                        log_run_end(after)
-                    feed.publish(*told_event(after, self._content))
-                else:
-                    after = record_spend(state, outcome.spend)
-                    await in_thread(self._store.save, after)
-                    saved = after
-                    feed.publish(*untold_event(after, self._content, outcome.failure))
-            except Exception:
-                _log_failure(state)
-                shown = await self._after_failure(state, outcome, saved)
-                feed.publish(*untold_event(shown, self._content, "error"))
+                await end_broken_telling(state, store=store, content=content, feed=feed)
+            else:
+                await end_telling(
+                    state, setup, set_out, outcome, store=store, content=content, feed=feed
+                )
 
     def _attempts_of(self, state: RunState) -> ModelFactory | None:
         """Each attempt's model, seeded by the run, its threshold and the attempt, so a
@@ -247,29 +173,3 @@ class Tellings:
         return lambda encounter, attempt: model_for(
             encounter, f"{state.seed}:{index}:rehearsal:{attempt}"
         )
-
-    async def _after_failure(
-        self, state: RunState, outcome: Told | Untold, saved: RunState | None
-    ) -> RunState:
-        """The run to show once applying, saving or publishing its outcome failed: the run as
-        saved, if its outcome was. Otherwise the run as it was with the calls' spend recorded and
-        saved, and no resolution applied, so the spend cap counts calls that were paid for (as
-        last saved if that save fails too). Called inside the run's hold."""
-        if saved is not None:
-            return saved
-        spent = record_spend(state, outcome.spend)
-        try:
-            await in_thread(self._store.save, spent)
-        except Exception:
-            logger.exception("Run {} could not record the spend of its failed telling", state.id)
-            return await self._last_saved(state)
-        return spent
-
-    async def _last_saved(self, state: RunState) -> RunState:
-        """The run as the store has it, or as it was where it cannot be read. Called inside the
-        run's hold."""
-        try:
-            return await in_thread(self._store.load, state.id)
-        except Exception:
-            logger.exception("Run {} could not be read back; showing it as it was", state.id)
-            return state

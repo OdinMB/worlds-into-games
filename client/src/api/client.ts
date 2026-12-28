@@ -1,6 +1,8 @@
 // The API's routes (server/src/narrative_rogue/api/runs.py), on the client's own origin. Every
 // request waits for the server to be awake (awake.ts) and is sent once: one whose answer is lost is
 // never sent again by itself, since a Set out the server took would be paid for twice (ADR-0050).
+// Only a telling's stream does neither: it follows on a run just read, and the browser takes it up
+// again by itself.
 
 import { heard, lost, wake } from './awake'
 import {

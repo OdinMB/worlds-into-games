@@ -17,7 +17,7 @@ import type { RunView, TellingEvent } from './types'
  * tight loop. */
 const AGAIN_MS = 1000
 
-interface Settle {
+interface WhenGone {
   /** Another run is to be shown in place of the one told; null where it is over for this
    * browser. */
   onRun: (run: RunView | null) => void
@@ -33,13 +33,13 @@ function mayHoldStory(fresh: RunView, position: number): boolean {
 
 /** What the book shows of the telling of `run`, the run on show: empty until its first event, and
  * empty again as soon as another run is shown. */
-export function useTelling(run: RunView | null, settle: Settle): Playback {
+export function useTelling(run: RunView | null, whenGone: WhenGone): Playback {
   const [told, setTold] = useState<{ run: RunView | null; playback: Playback }>({
     run: null,
     playback: initialPlayback,
   })
-  const showRun = useEffectEvent(settle.onRun)
-  const showUnreadable = useEffectEvent(settle.onUnreadable)
+  const showRun = useEffectEvent(whenGone.onRun)
+  const showUnreadable = useEffectEvent(whenGone.onUnreadable)
 
   useEffect(() => {
     if (run === null || run.phase !== 'telling') return

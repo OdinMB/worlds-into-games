@@ -35,8 +35,8 @@ KEPT_DAYS = 90
 # table for the dead row versions about twenty saves per run leave between vacuums.
 MAX_RUNS = 5_000
 
-# Seconds: for the database to answer when the store opens, for a call to be given a connection,
-# and for one attempt to connect.
+# Seconds: for the database to answer when the store opens; for a call to be given a connection, and
+# again for its statement to finish; and for one attempt to connect.
 _OPEN_TIMEOUT_S = 30.0
 _CALL_TIMEOUT_S = 10.0
 _CONNECT_TIMEOUT_S = 5
@@ -84,6 +84,7 @@ class PostgresRunStore:
         content_hash: str | None = None,
         max_runs: int = MAX_RUNS,
         open_timeout: float = _OPEN_TIMEOUT_S,
+        call_timeout: float = _CALL_TIMEOUT_S,
     ) -> None:
         if not _reads_as_meant(url):
             raise ValueError(
@@ -99,11 +100,17 @@ class PostgresRunStore:
             min_size=1,
             max_size=pool_size,
             open=False,
-            timeout=_CALL_TIMEOUT_S,
+            timeout=call_timeout,
+            # The pause between two attempts to reconnect doubles until this time is up, and no
+            # request starts a new attempt meanwhile. The library's five minutes would keep the
+            # game down for up to a minute or two after the database is back.
+            reconnect_timeout=_OPEN_TIMEOUT_S,
             check=ConnectionPool.check_connection,
             kwargs={
                 "connect_timeout": _CONNECT_TIMEOUT_S,
-                "options": f"-csearch_path={schema}",
+                "options": (
+                    f"-csearch_path={schema} -cstatement_timeout={round(call_timeout * 1000)}"
+                ),
             },
         )
 
@@ -144,8 +151,8 @@ class PostgresRunStore:
 
     def _create_missing(self) -> None:
         """The schema and the table, where they are missing. The schema is looked up first, since
-        `CREATE SCHEMA IF NOT EXISTS` needs the right to create schemas even where it exists, and
-        production's login owns a schema already made for it and may create none."""
+        `CREATE SCHEMA IF NOT EXISTS` needs the right to create schemas even where it exists: a
+        login that has only the schema made for it can open the store too."""
         with self._pool.connection() as connection:
             found = connection.execute(
                 "SELECT 1 FROM pg_namespace WHERE nspname = %s", (self._schema,)

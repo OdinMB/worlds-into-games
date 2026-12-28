@@ -7,8 +7,8 @@
 
 import './history.css'
 
-import type { BookData } from '../api/useRun'
 import { Page } from '../book/Book'
+import type { BookData } from '../book/bookData'
 import { Ticket } from '../book/controls'
 import { names } from '../book/names'
 import { Placard } from '../book/paper'

@@ -6,13 +6,6 @@
 // (episode/readerContext.ts), not from here.
 
 import type { SetOutRequest } from '../api/types'
-import {
-  isEnded,
-  type BookActions,
-  type BookData,
-  type EndedBook,
-  type OpenBook,
-} from '../api/useRun'
 import { toSetOutRequest, type LoadoutForm } from '../challenge/loadout'
 import { ChallengeLeft, ChallengeRight } from '../challenge/ChallengeSpread'
 import { CrewLeft, CrewRight } from '../crew/CrewSpread'
@@ -25,6 +18,13 @@ import { ItemsLeft, ItemsRight } from '../items/ItemsSpread'
 import { RestLeft, RestRight } from '../rest/RestSpread'
 import { RitesLeft, RitesRight } from '../rites/RitesSpread'
 import { SettingsLeft, SettingsRight } from '../settings/SettingsSpread'
+import {
+  isEnded,
+  type BookActions,
+  type BookData,
+  type EndedBook,
+  type OpenBook,
+} from './bookData'
 import { names } from './names'
 import type { SpreadPages } from './PageTurn'
 import { toHash, type PastRoute, type Route } from './route'

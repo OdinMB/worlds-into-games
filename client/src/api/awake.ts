@@ -2,8 +2,8 @@
 // minutes without a request, and while it wakes a request may be held, refused or answered with a
 // page of the host's own. So the server counts as awake for a little less than that after its last
 // answer, and once that time is over nothing is sent to it before its health check has answered as
-// the app does. The first page asks as soon as it loads (main.tsx), every request waits on `wake`
-// (client.ts), and pages that say something about the wait read `useServer`.
+// the app does. The first page asks as soon as it loads (main.tsx), every request but a telling's
+// stream waits on `wake` (client.ts), and pages that say something about the wait read `useServer`.
 
 import { useSyncExternalStore } from 'react'
 
