@@ -54,9 +54,9 @@ async def end_telling(
     store: RunStore,
     content: Content,
     feed: TellingFeed,
-) -> None:
-    """Apply `outcome` to `state`, the run as it set out, save it and publish it. Called inside the
-    run's hold."""
+) -> bool:
+    """Apply `outcome` to `state`, the run as it set out, save it and publish it; whether the player
+    was shown the story as told. Called inside the run's hold."""
     saved: RunState | None = None
     try:
         _log_spend(state, outcome)
@@ -66,12 +66,13 @@ async def end_telling(
         log_run_end(after)
         if isinstance(outcome, Told):
             feed.publish(*told_event(after, content))
-        else:
-            feed.publish(*untold_event(after, content, outcome.failure))
+            return True
+        feed.publish(*untold_event(after, content, outcome.failure))
     except Exception:
         logger.exception("Telling of run {} threshold {} failed", state.id, state.position)
         shown = saved or await _with_spend_only(store, state, outcome)
         feed.publish(*untold_event(shown, content, "error"))
+    return False
 
 
 async def end_broken_telling(

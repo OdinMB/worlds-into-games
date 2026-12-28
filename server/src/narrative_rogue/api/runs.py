@@ -2,8 +2,8 @@
 place, an exchange of items, Set out, following a telling as server-sent events, reading a
 crossed threshold again, and ending a run on the player's word.
 
-The content, the store, the tellings, the spend cap per run and a new run's seed come from the
-app's state through dependencies, which tests and a simulator fill with their own
+The content, the store, the tellings, the owner's alerts, the spend cap per run and a new run's seed
+come from the app's state through dependencies, which tests and a simulator fill with their own
 (`api.app.AppParts`). No in-game quota or spend gate is needed before deploy: the owner caps
 spend in OpenAI's dashboard, and the per-run cap (`RUN_SPEND_CAP_USD`) stays; a per-player
 quota, if one is ever added, would attach here. A run is reached only by its random id, which the
@@ -32,6 +32,8 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from loguru import logger
 from pydantic import BaseModel, ConfigDict, Field
 
+from narrative_rogue.alerts.kinds import AlertKind
+from narrative_rogue.alerts.owner import Alerts
 from narrative_rogue.api.feed import TellingFeed, sse
 from narrative_rogue.api.store_calls import in_thread
 from narrative_rogue.api.telling_end import log_run_end
@@ -62,7 +64,15 @@ from narrative_rogue.run.store import (
 )
 from narrative_rogue.run.threshold import encounter_setup
 
-__all__ = ["get_content", "get_seed", "get_spend_cap", "get_store", "get_tellings", "router"]
+__all__ = [
+    "get_alerts",
+    "get_content",
+    "get_seed",
+    "get_spend_cap",
+    "get_store",
+    "get_tellings",
+    "router",
+]
 
 router = APIRouter(prefix="/api")
 
@@ -77,6 +87,10 @@ def get_store(request: Request) -> RunStore:
 
 def get_tellings(request: Request) -> Tellings:
     return request.app.state.tellings
+
+
+def get_alerts(request: Request) -> Alerts:
+    return request.app.state.alerts
 
 
 def get_seed(request: Request) -> int:
@@ -94,6 +108,7 @@ def get_spend_cap(request: Request) -> float:
 ContentDep = Annotated[Content, Depends(get_content)]
 StoreDep = Annotated[RunStore, Depends(get_store)]
 TellingsDep = Annotated[Tellings, Depends(get_tellings)]
+AlertsDep = Annotated[Alerts, Depends(get_alerts)]
 SeedDep = Annotated[int, Depends(get_seed)]
 SpendCapDep = Annotated[float, Depends(get_spend_cap)]
 
@@ -174,7 +189,7 @@ async def content_catalogue(content: ContentDep) -> CatalogueView:
 
 @router.post("/runs", status_code=status.HTTP_201_CREATED, response_model=RunView)
 async def start_run(
-    body: NewRun, content: ContentDep, store: StoreDep, seed: SeedDep
+    body: NewRun, content: ContentDep, store: StoreDep, seed: SeedDep, alerts: AlertsDep
 ) -> RunView | JSONResponse:
     """Rolls a run and keeps it; 503 while the store has no room for a new one. It takes no hold,
     since nobody else knows the run's id yet."""
@@ -188,10 +203,12 @@ async def start_run(
         await in_thread(store.save, state)
     except StoreFull as full:
         logger.warning("A new run was refused: {}", full)
+        alerts.notify(AlertKind.runs_full)
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE, content.setting.words.store_full
         ) from None
     logger.info("Run {} started with seed {}", state.id, state.seed)
+    alerts.notify(AlertKind.run_started)
     return run_view(state, content, telling=False)
 
 

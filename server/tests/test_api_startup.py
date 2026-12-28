@@ -5,6 +5,7 @@ without its key refuses to start, naming the stand-ins (ADR-0025), and so does a
 not there, too small or broken (ADR-0052); an app handed its parts runs on them."""
 
 import shutil
+from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
 
@@ -13,6 +14,8 @@ import pytest
 import yaml
 from fastapi.testclient import TestClient
 
+from narrative_rogue.alerts.kinds import AlertKind
+from narrative_rogue.alerts.owner import NO_ALERTS, Alerts, OwnerAlerts
 from narrative_rogue.api import app as app_module
 from narrative_rogue.api.app import AppParts, check_arbiter_can_tell, create_app
 from narrative_rogue.api.stand_ins import ModelFor, rehearsal
@@ -80,33 +83,74 @@ def test_an_app_built_from_its_settings_keeps_runs_tells_and_caps_as_they_say(
         assert client.get(f"/api/runs/{run['id']}").json()["position"] == 1
 
 
-def test_an_app_given_a_database_keeps_its_runs_there_until_the_tellings_have_stopped(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-):
-    happened: list[str] = []
-    asked: dict[str, object] = {}
+@dataclass
+class Database:
+    """What an app did with the database its settings name: what it asked the store for, and what
+    happened in what order, and which alerts it counted."""
+
+    asked: dict[str, object] = field(default_factory=dict)
+    happened: list[str] = field(default_factory=list)
+    counted: list[AlertKind] = field(default_factory=list)
+    table_fails: bool = False
+
+
+@pytest.fixture
+def database(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Database:
+    """Stands where Postgres would, for the run store and for the owner's alerts; no alert has
+    anything to push, so nothing is sent."""
+    seen = Database()
 
     class DatabaseStore(FileRunStore):
         """Stands in for the Postgres store: opened and closed as it is, its runs in files."""
 
+        pool = "the store's pool"
+
         def __init__(self, url: str, **options: object) -> None:
             super().__init__(tmp_path / "database")
-            asked.update(options, url=url)
+            seen.asked.update(options, url=url)
 
         def __enter__(self) -> "DatabaseStore":
-            happened.append("opened")
+            seen.happened.append("opened")
             return self
 
         def __exit__(self, *error: object) -> None:
-            happened.append("closed")
+            seen.happened.append("closed")
+
+    class Ledger:
+        def __init__(self, pool: object) -> None:
+            assert pool == DatabaseStore.pool
+
+        def create_missing(self) -> None:
+            if seen.table_fails:
+                raise OSError("no right to create a table")
+
+        def record(self, kind: AlertKind) -> None:
+            seen.counted.append(kind)
+
+        def clear(self, kind: AlertKind) -> None:
+            pass
 
     class WatchedTellings(Tellings):
         async def close(self) -> None:
             await super().close()
-            happened.append("tellings stopped")
+            seen.happened.append("tellings stopped")
+
+    class WatchedAlerts(OwnerAlerts):
+        async def close(self) -> None:
+            await super().close()
+            seen.happened.append("alerts stopped")
 
     monkeypatch.setattr(app_module, "PostgresRunStore", DatabaseStore)
+    monkeypatch.setattr(app_module, "AlertLedger", Ledger)
     monkeypatch.setattr(app_module, "Tellings", WatchedTellings)
+    monkeypatch.setattr(app_module, "OwnerAlerts", WatchedAlerts)
+    return seen
+
+
+def test_an_app_given_a_database_keeps_its_runs_there_until_the_tellings_have_stopped(
+    tmp_path: Path, database: Database
+):
+    happened, asked = database.happened, database.asked
     address = "postgresql://db.invalid/runs"
     app = create_app(
         load_settings(
@@ -128,6 +172,56 @@ def test_an_app_given_a_database_keeps_its_runs_there_until_the_tellings_have_st
     assert not (tmp_path / "files").exists()
     assert (asked["url"], asked["schema"], asked["pool_size"]) == (address, "caravan", 2)
     assert asked["content_hash"] == shipped_content().content_hash()
+
+
+# A live server that alerts its owner. The key is no key, and no test here sets out, so nothing is
+# asked of a model.
+ALERTING = {
+    "ENVIRONMENT": "production",
+    "DATABASE_URL": "postgresql://db.invalid/runs",
+    "OPENAI_API_KEY": "sk-test",
+    "NTFY_TOPIC": "a-topic",
+    "NTFY_URL": "https://ntfy.invalid",
+}
+
+
+def _start_a_run_on(env: dict[str, str]) -> Alerts:
+    """Start a run on an app with these settings, then stop it; the alerts it had."""
+    app = create_app(load_settings(env))
+    with TestClient(app) as client:
+        assert client.post("/api/runs", json={"randomize": True}).status_code == 201
+    return app.state.alerts
+
+
+def test_in_production_the_owner_is_alerted_until_the_tellings_have_stopped(database: Database):
+    _start_a_run_on(ALERTING)
+    assert database.counted == [AlertKind.run_started]
+    assert database.happened == ["opened", "tellings stopped", "alerts stopped", "closed"]
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        pytest.param({"ENVIRONMENT": "development"}, id="development-with-the-owners-env"),
+        pytest.param({"ENVIRONMENT": "staging"}, id="any-other-environment"),
+        pytest.param({"NTFY_TOPIC": ""}, id="production-without-a-topic"),
+    ],
+)
+def test_nobody_is_alerted_outside_production_or_without_a_topic(
+    database: Database, changed: dict[str, str]
+):
+    assert _start_a_run_on({**ALERTING, **changed}) is NO_ALERTS
+    assert database.counted == []
+
+
+def test_runs_kept_in_files_alert_nobody(tmp_path: Path):
+    env = {**ALERTING, "ENVIRONMENT": "development", "DATABASE_URL": "", "RUNS_DIR": str(tmp_path)}
+    assert _start_a_run_on(env) is NO_ALERTS
+
+
+def test_a_table_that_cannot_be_made_costs_the_alerts_and_not_the_game(database: Database):
+    database.table_fails = True
+    assert _start_a_run_on(ALERTING) is NO_ALERTS
 
 
 async def test_an_app_handed_its_parts_runs_on_them_without_building_its_own(

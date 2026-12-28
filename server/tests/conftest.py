@@ -14,7 +14,7 @@ from narrative_rogue.api.stand_ins import rehearsal
 from narrative_rogue.api.tellings import Tellings
 from narrative_rogue.run.file_store import FileRunStore
 from narrative_rogue.settings import load_settings
-from tests.api_support import CAP, CONTENT, SEED, Api
+from tests.api_support import CAP, CONTENT, SEED, Api, RecordedAlerts
 from tests.postgres_support import OwnSchema, database_for_tests
 
 
@@ -23,17 +23,20 @@ async def api(tmp_path: Path) -> AsyncIterator[Api]:
     """The run routes on an app of their own, over a temp run store and the rehearsal arbiter
     with no pause, every run on `SEED`."""
     store = FileRunStore(tmp_path / "runs", content_hash=CONTENT.content_hash())
-    tellings = Tellings(store, CONTENT, partial(rehearsal, pause_s=0), retry_pauses=())
+    alerts = RecordedAlerts()
+    tellings = Tellings(
+        store, CONTENT, partial(rehearsal, pause_s=0), retry_pauses=(), alerts=alerts
+    )
     settings = load_settings({"ARBITER": "rehearsal", "RUN_SPEND_CAP_USD": str(CAP)})
     app = create_app(
         settings,
-        parts=AppParts(CONTENT, store, tellings, seed=lambda: SEED),
+        parts=AppParts(CONTENT, store, tellings, seed=lambda: SEED, alerts=alerts),
         configure_logging=False,
     )
     transport = httpx.ASGITransport(app=app)
     try:
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-            yield Api(client, app, store, tellings)
+            yield Api(client, app, store, tellings, alerts)
     finally:
         await tellings.close()
 

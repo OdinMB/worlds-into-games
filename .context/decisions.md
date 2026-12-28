@@ -60,3 +60,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0051 · Set out names the threshold the page shows, and the server refuses it when the run has gone on](decisions/0051-set-out-names-its-threshold.md)
 - [ADR-0052 · A setting is one folder chosen by name, and its texts go into fixed places of the engine's prompt](decisions/0052-a-setting-is-one-folder-chosen-by-name.md)
 - [ADR-0053 · An encounter carries its setting, so its prompt, its repair and its grading always read the same one](decisions/0053-an-encounter-carries-its-setting.md)
+- [ADR-0054 · Owner alerts go to ntfy from one entry point, throttled by one Postgres row per kind, without a settings page](decisions/0054-owner-alerts-through-ntfy.md)

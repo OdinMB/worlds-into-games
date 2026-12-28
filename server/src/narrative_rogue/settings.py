@@ -34,6 +34,9 @@ DEFAULT_SETTING = "salt_caravan"
 DEFAULT_DB_SCHEMA = "narrative_rogue"
 DEFAULT_DB_POOL_SIZE = 3
 
+# The ntfy server the owner's alerts go through (ADR-0054).
+DEFAULT_NTFY_URL = "https://ntfy.sh"
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -49,6 +52,11 @@ class Settings:
     database_url: str = field(default="", repr=False)
     db_schema: str = DEFAULT_DB_SCHEMA
     db_pool_size: int = DEFAULT_DB_POOL_SIZE
+    # Where the owner is alerted. Whoever knows the topic can read and post to it, so it is as
+    # secret as the token.
+    ntfy_topic: str = field(default="", repr=False)
+    ntfy_token: str = field(default="", repr=False)
+    ntfy_url: str = DEFAULT_NTFY_URL
 
 
 def _plain_name(env: Mapping[str, str], variable: str, default: str) -> str:
@@ -128,6 +136,10 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         # A plain name, since it goes into the connection's options.
         db_schema=_plain_name(env, "DB_SCHEMA", DEFAULT_DB_SCHEMA),
         db_pool_size=_db_pool_size(env),
+        # Pasted into a dashboard, where a space or a line end comes along easily.
+        ntfy_topic=env.get("NTFY_TOPIC", "").strip(),
+        ntfy_token=env.get("NTFY_TOKEN", "").strip(),
+        ntfy_url=env.get("NTFY_URL", "").strip() or DEFAULT_NTFY_URL,
     )
 
 

@@ -9,11 +9,7 @@ themes: [handover]
 decisions:
   - ref: .context/decisions/0052-a-setting-is-one-folder-chosen-by-name.md
   - ref: .context/decisions/0053-an-encounter-carries-its-setting.md
-  - id: ADR-0054
-    title: Owner alerts go to ntfy from one entry point, throttled by one Postgres row per kind, without a settings page
-    status: proposed
-    context: The free server sleeps and forgets, a bot can start runs, and the game has no accounts to protect a settings page with.
-    decision: Three fixed kinds, all silent on the phone; a pure function decides each push from that kind's row, and nothing is sent outside production.
+  - ref: .context/decisions/0054-owner-alerts-through-ntfy.md
 type: refactor
 complexity: complex
 ---

@@ -15,10 +15,11 @@ content and the player's slot choices. Runs are stored (in production in the own
 Postgres, deleted after 90 days untouched) with nothing about the player: a random id, content ids,
 choices and told stories. The client keeps two things in `localStorage`: the reading pace
 (`salt-caravan.pace`) and the random id of this browser's run (`salt-caravan.run`), the only way to
-that run (ADR-0048). No quota or bot check is planned before deploy (spend is capped in OpenAI's
-dashboard, and the number of stored runs by the server); one would process players' IP addresses or
-device identifiers, which are personal data, so settle how they are stored and for how long before
-building it.
+that run (ADR-0048). OpenAI is told to store no call (`store: false`), and the owner's alerts
+through ntfy hold fixed words and counts, nothing about a run (ADR-0054). No quota or bot check is
+planned before deploy (spend is capped in OpenAI's dashboard, and the number of stored runs by the
+server); one would process players' IP addresses or device identifiers, which are personal data, so
+settle how they are stored and for how long before building it.
 
 ## Run and test
 
@@ -76,7 +77,8 @@ Linux with `server/venv/bin/`, and `bash scripts/cloud-setup.sh` is the environm
   resting places, a resting place's actions and recon, exchange, turning a Set out into an
   encounter, the retry rule, applying an outcome, storage in files or in Postgres), `content/`
   (loading a setting: one folder of files under `content/data/`, chosen by `SETTING`; ADR-0052),
-  `evals/` (the judging harness).
+  `alerts/` (silent pushes to the owner's phone, in production only), `evals/` (the judging
+  harness).
 - `run/` and `api/` import only what `narrative_rogue.arbiter` exports (ADR-0017, held by
   `test_run_import_boundary.py`); the `api/views/` package is the only projection of run state
   and content into responses (`api/rest_views.py`, the resting place's part, builds on it), and
@@ -89,6 +91,8 @@ Linux with `server/venv/bin/`, and `bash scripts/cloud-setup.sh` is the environm
   store through `in_thread` (`api/store_calls.py`; ADR-0047).
 - The client sends an action once: where its answer is lost it reads the run again, never sends the
   action again, since a Set out costs a paid telling (ADR-0050).
+- An alert to the owner goes through `alerts.owner.Alerts` and says only what its template in
+  `alerts/kinds.py` says; a kind visitors can set off stays silent on the phone (ADR-0054).
 - The server, not the arbiter, enforces the consequence caps and decides who is lost.
 - The game holds no table of what a weakness needs or can cross: a server check only bounds
   outcomes, never decides one, and each such guardrail is also stated in `arbiter/prompt.py`,

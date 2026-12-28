@@ -58,6 +58,13 @@ services:
         value: "3"
       - key: OPENAI_API_KEY
         sync: false
+      # The owner's alerts (.context/deployment.md, "Alerts to the owner"); none without a topic.
+      - key: NTFY_TOPIC
+        sync: false
+      - key: NTFY_TOKEN
+        sync: false
+      - key: NTFY_URL
+        value: https://ntfy.sh
       - key: LANGSMITH_API_KEY
         sync: false
       - key: LANGSMITH_TRACING

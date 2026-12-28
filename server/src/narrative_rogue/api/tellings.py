@@ -22,6 +22,8 @@ from weakref import WeakValueDictionary
 
 from loguru import logger
 
+from narrative_rogue.alerts.kinds import AlertKind
+from narrative_rogue.alerts.owner import NO_ALERTS, Alerts
 from narrative_rogue.api.feed import TellingFeed
 from narrative_rogue.api.stand_ins import ModelFor
 from narrative_rogue.api.telling_end import end_broken_telling, end_telling
@@ -42,7 +44,7 @@ class TellingRunning(Exception):
 class Tellings:
     """The running tellings and the holds on their runs. `model_for` builds each attempt's model
     from its seed, or is None for the live arbiter; `retry_pauses` are the pauses after a timeout
-    or transport error."""
+    or transport error; `alerts` hears of each telling that ends whether its story was told."""
 
     def __init__(
         self,
@@ -51,11 +53,13 @@ class Tellings:
         model_for: ModelFor | None,
         *,
         retry_pauses: Sequence[float] = RETRY_PAUSES_S,
+        alerts: Alerts = NO_ALERTS,
     ) -> None:
         self._store = store
         self._content = content
         self._model_for = model_for
         self._retry_pauses = tuple(retry_pauses)
+        self._alerts = alerts
         self._tasks: dict[str, asyncio.Task[None]] = {}
         self._feeds: dict[str, TellingFeed] = {}
         # The runs whose telling is over and is being applied and saved: shutdown waits for these.
@@ -153,15 +157,26 @@ class Tellings:
         outcome: Told | Untold | None,
         feed: TellingFeed,
     ) -> None:
-        """End the telling under the run's hold. `outcome` is None where `tell` itself failed."""
+        """End the telling under the run's hold, then tell the owner whether the story reached the
+        player. `outcome` is None where `tell` itself failed."""
         store, content = self._store, self._content
-        async with self.hold(state.id):
-            if outcome is None:
-                await end_broken_telling(state, store=store, content=content, feed=feed)
-            else:
-                await end_telling(
-                    state, setup, set_out, outcome, store=store, content=content, feed=feed
-                )
+        told = False
+        try:
+            async with self.hold(state.id):
+                if outcome is None:
+                    await end_broken_telling(state, store=store, content=content, feed=feed)
+                else:
+                    told = await end_telling(
+                        state, setup, set_out, outcome, store=store, content=content, feed=feed
+                    )
+        except Exception:
+            logger.exception(
+                "The end of run {} threshold {} could not be shown", state.id, state.position
+            )
+        if told:
+            self._alerts.recovered(AlertKind.stories_failing)
+        else:
+            self._alerts.notify(AlertKind.stories_failing)
 
     def _attempts_of(self, state: RunState) -> ModelFactory | None:
         """Each attempt's model, seeded by the run, its threshold and the attempt, so a

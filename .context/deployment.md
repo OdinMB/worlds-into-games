@@ -14,8 +14,8 @@ first deploy.
 - `narrative-rogue`: the client as a static site. It rewrites `/api/*` to the backend's public
   address and everything else to `index.html`; `NODE_VERSION` copies `.node-version`.
 
-Secrets (`DATABASE_URL`, `OPENAI_API_KEY`, `LANGSMITH_API_KEY`) and `LANGSMITH_TRACING` are
-`sync: false`: Render asks for them once, when the blueprint is first created. A variable added to
+Secrets (`DATABASE_URL`, `OPENAI_API_KEY`, `NTFY_TOPIC`, `NTFY_TOKEN`, `LANGSMITH_API_KEY`) and
+`LANGSMITH_TRACING` are `sync: false`: Render asks for them once, when the blueprint is first created. A variable added to
 the blueprint later is set by hand on the service's Environment page.
 
 The backend's plain settings are in the blueprint too: among them `RUN_SPEND_CAP_USD` (`0.10`),
@@ -37,8 +37,8 @@ Runs are kept in the Postgres instance the owner's projects share, one row per r
 production server refuses to start without `DATABASE_URL`. The owner runs all SQL there, by the
 `side-project-render` skill (`references/shared-postgres.md`).
 
-- **Database, login and schema:** all `narrative_rogue`. The server creates the schema and its one
-  table, `runs`, on its first start, with the `CREATE` right that skill gives the login on its own
+- **Database, login and schema:** all `narrative_rogue`. The server creates the schema and its
+  tables, `runs` and, where alerts are on, `alerts`, on its first start, with the `CREATE` right that skill gives the login on its own
   database. A login without it works too, once the schema has been made for it.
 - **Connection limit:** 10, for a pool of 3 (`DB_POOL_SIZE`): during a deploy the old and the new
   server each hold one, and the rest is for the owner's own sessions.
@@ -61,12 +61,34 @@ SELECT count(*), pg_size_pretty(pg_total_relation_size('narrative_rogue.runs')) 
 DELETE FROM narrative_rogue.runs WHERE saved_at < now() - interval '30 days';
 ```
 
+## Alerts to the owner
+
+The production server sends the owner silent pushes through ntfy (ADR-0054, `alerts/`):
+
+| Kind | When |
+|---|---|
+| A run was started | the first 10 runs and round totals (25, 50, 100, …) one by one; the others as one updating count, at most once an hour; at most 24 pushes a UTC day |
+| Stories keep failing | from the second story in a row that no player was told, at most once in 24 hours |
+| The game is full | when a new run is turned away, at most once in 24 hours |
+
+- **On:** `NTFY_TOPIC`, long and random, since whoever knows it can read it; `NTFY_TOKEN` where the
+  topic is reserved. `NTFY_URL` is `https://ntfy.sh`. Without a topic, or outside production, nothing
+  is sent and the log says so at the start.
+- **Test:** the first run started after the deploy pings "A run was started".
+- **Off:** remove `NTFY_TOPIC`. The kinds have no switches of their own.
+- **What a push says:** fixed words and counts. The details are in the server's log.
+- **State:** the table `alerts`, one row per kind. Deleting a row starts its count again.
+- A push that fails is lost, and the log says `was not sent: HTTP <status>`, `timed out` or the
+  error's class.
+
 ## Not yet deployed
 
 Waiting for the first deploy, with the owner at Render's dashboard:
 
 - The database, login and address (above), before the blueprint is created: without them the server
   does not start.
+- The ntfy topic and token (above), and the owner's apps subscribed to the topic. The first run
+  started then shows whether alerts arrive.
 - After 15 idle minutes, open the site: what `/api/health` answers through the rewrite while the
   server wakes, and how long that takes.
 - Whether the beats of a telling arrive one by one through the rewrite. If it holds the stream back

@@ -11,13 +11,14 @@ dependencies = [
     "langchain-openai>=1.0",
     "pyyaml>=6.0",
     "psycopg[binary,pool]>=3.2",
+    # The owner's alerts: it sends ntfy's token to the ntfy server.
+    "httpx>=0.28",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=9.0",
     "pytest-asyncio>=1.3",
-    "httpx>=0.28",
     # The OpenAI SDK's own HTTP package; the retry and telling tests build its errors' requests
     # and responses with it.
     "httpx2>=2.16",

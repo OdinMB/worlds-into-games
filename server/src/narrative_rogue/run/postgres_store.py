@@ -95,7 +95,7 @@ class PostgresRunStore:
         self._content_hash = content_hash
         self._max_runs = max_runs
         self._open_timeout = open_timeout
-        self._pool = ConnectionPool(
+        self._pool: ConnectionPool = ConnectionPool(
             url,
             min_size=1,
             max_size=pool_size,
@@ -131,6 +131,12 @@ class PostgresRunStore:
         trace: TracebackType | None,
     ) -> None:
         self._pool.close()
+
+    @property
+    def pool(self) -> ConnectionPool:
+        """The store's connections, for the owner's alerts (`alerts.ledger`), whose table is beside
+        the runs: a pool of their own would take more of the few the shared instance grants."""
+        return self._pool
 
     def save(self, state: RunState) -> None:
         """Keep the run whole, in place of its last save, and count it as touched now."""

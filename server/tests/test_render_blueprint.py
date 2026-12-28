@@ -53,7 +53,7 @@ WHOLE_NUMBER_SETTINGS = {"DB_POOL_SIZE"}
 # Client VITE_ names read in source but deliberately left out of the static site.
 CLIENT_NOT_IN_BLUEPRINT: dict[str, str] = {}
 
-SECRET_LOOKING = re.compile(r"PASSWORD|SECRET|KEY|TOKEN|EMAIL|DATABASE_URL")
+SECRET_LOOKING = re.compile(r"PASSWORD|SECRET|KEY|TOKEN|TOPIC|EMAIL|DATABASE_URL")
 CREDENTIAL_URL = re.compile(r"://[^/\s:@]+:[^/\s@]+@")
 
 SERVICE_KEYS = {

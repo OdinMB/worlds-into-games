@@ -24,3 +24,7 @@ def setup_logging(log_level: str) -> None:
     # The database's pool reports each connection it lends and takes back, several lines per store
     # call; only what goes wrong is worth a line.
     logging.getLogger("psycopg").setLevel(logging.WARNING)
+    # The owner's alerts go out over these. At DEBUG, `httpcore` can log a header it could not send
+    # with its value, which is ntfy's token.
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)

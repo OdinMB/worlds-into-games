@@ -1,6 +1,7 @@
 """The composition root: the setting `SETTING` names loaded once (ADR-0052), the run store (the
 database `DATABASE_URL` names, else the files in `RUNS_DIR`; ADR-0046), the tellings over the model
-`ARBITER` names (ADR-0022, ADR-0025), the spend cap per run, and the routes.
+`ARBITER` names (ADR-0022, ADR-0025), the owner's alerts, in production only (ADR-0054), the spend
+cap per run, and the routes.
 
 `create_app` builds the app from one `Settings`, so a test can start one on its own settings with
 `with TestClient(create_app(settings))`, or on content, a store and tellings of its own
@@ -15,6 +16,8 @@ from dataclasses import dataclass
 from fastapi import FastAPI
 from loguru import logger
 
+from narrative_rogue.alerts.ledger import AlertLedger
+from narrative_rogue.alerts.owner import NO_ALERTS, Alerts, OwnerAlerts
 from narrative_rogue.api.runs import router as runs_router
 from narrative_rogue.api.stand_ins import stand_in_for
 from narrative_rogue.api.tellings import Tellings
@@ -80,6 +83,25 @@ def _run_store(settings: Settings, content_hash: str) -> Iterator[RunStore]:
         yield store
 
 
+def _owner_alerts(settings: Settings, store: RunStore) -> Alerts:
+    """The owner's alerts, counted beside the runs in Postgres; none outside production, whatever
+    else is set, since `npm run dev` loads the owner's own `.env`, and none without a topic. A
+    game that cannot alert its owner is still a game, so trouble with the table stops nothing."""
+    production = settings.environment == "production"
+    if not production or not settings.ntfy_topic or not isinstance(store, PostgresRunStore):
+        logger.info("The owner gets no alerts from this server")
+        return NO_ALERTS
+    ledger = AlertLedger(store.pool)
+    try:
+        ledger.create_missing()
+    except Exception as error:
+        logger.error("The owner gets no alerts: their table failed: {}", type(error).__name__)
+        return NO_ALERTS
+    return OwnerAlerts(
+        ledger, url=settings.ntfy_url, topic=settings.ntfy_topic, token=settings.ntfy_token
+    )
+
+
 async def health() -> dict[str, str]:
     return {"status": "ok"}
 
@@ -88,12 +110,14 @@ async def health() -> dict[str, str]:
 class AppParts:
     """What a test or a simulator hands `create_app` in place of what its lifespan builds: the
     content, the run store and the tellings, which the caller closes, and optionally where a new
-    run's seed comes from (a fresh random one otherwise)."""
+    run's seed comes from (a fresh random one otherwise) and who hears the routes' alerts (nobody
+    otherwise)."""
 
     content: Content
     store: RunStore
     tellings: Tellings
     seed: Callable[[], int] | None = None
+    alerts: Alerts = NO_ALERTS
 
 
 def create_app(
@@ -105,8 +129,8 @@ def create_app(
     """The app over `settings`, the process environment's when None: logging at their level
     unless `configure_logging` is off, the spend cap on the app's state, and a lifespan that
     refuses a live arbiter without its key and a setting no run can be played in, then puts the
-    content, the run store and the tellings on the app's state, and stops every telling on
-    shutdown.
+    content, the run store, the tellings and the owner's alerts on the app's state, and stops
+    every telling on shutdown.
 
     Given `parts`, the app runs on them instead: they are on its state from the start, so a
     client that runs no lifespan (httpx's `ASGITransport`) reaches them too, and the lifespan
@@ -124,16 +148,20 @@ def create_app(
             return
         logger.info("Encounters are told by the {} arbiter", settings.arbiter)
         content = _playable_content(settings.setting)
-        # The store closes after the tellings, which may still be saving to it.
+        # The tellings close first, since they may still be saving to the store and alert the owner
+        # as they end; then the alerts, which count in the store's database; then the store.
         with _run_store(settings, content.content_hash()) as store:
-            tellings = Tellings(store, content, stand_in_for(settings.arbiter))
+            alerts = _owner_alerts(settings, store)
+            tellings = Tellings(store, content, stand_in_for(settings.arbiter), alerts=alerts)
             app.state.content = content
             app.state.store = store
             app.state.tellings = tellings
+            app.state.alerts = alerts
             try:
                 yield
             finally:
                 await tellings.close()
+                await alerts.close()
 
     built = FastAPI(title="Salt Caravan", version="0.1.0", lifespan=lifespan)
     built.state.spend_cap = settings.run_spend_cap_usd
@@ -142,6 +170,7 @@ def create_app(
         built.state.store = parts.store
         built.state.tellings = parts.tellings
         built.state.seed = parts.seed
+        built.state.alerts = parts.alerts
     built.include_router(runs_router)
     built.add_api_route("/api/health", health, methods=["GET"])
     return built

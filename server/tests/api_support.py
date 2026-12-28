@@ -12,6 +12,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
+from narrative_rogue.alerts.kinds import AlertKind
 from narrative_rogue.api import tellings as tellings_module
 from narrative_rogue.api.tellings import Tellings
 from narrative_rogue.content.models import (
@@ -65,12 +66,30 @@ def _suits_the_leak_test(seed: int) -> bool:
 SEED = next(seed for seed in range(1000) if _suits_the_leak_test(seed))
 
 
+class RecordedAlerts:
+    """Stands where the owner's alerts would: keeps what each call said, in order, and sends
+    nothing."""
+
+    def __init__(self) -> None:
+        self.heard: list[tuple[str, AlertKind]] = []
+
+    def notify(self, kind: AlertKind) -> None:
+        self.heard.append(("notify", kind))
+
+    def recovered(self, kind: AlertKind) -> None:
+        self.heard.append(("recovered", kind))
+
+    async def close(self) -> None:
+        pass
+
+
 @dataclass
 class Api:
     client: httpx.AsyncClient
     app: FastAPI
     store: RunStore
     tellings: Tellings
+    alerts: RecordedAlerts
 
     def tell_with(self, tellings: Tellings) -> None:
         """Tell from now on with `tellings`, which the caller closes."""

@@ -106,6 +106,19 @@ def test_a_setting_that_is_not_a_plain_lower_case_name_is_refused(value):
         load_settings({"SETTING": value})
 
 
+def test_the_alerts_topic_and_token_are_read_without_outer_space_and_kept_out_of_repr():
+    settings = load_settings({"NTFY_TOPIC": " a-topic\n", "NTFY_TOKEN": "a-pass\r\n"})
+    assert (settings.ntfy_topic, settings.ntfy_token) == ("a-topic", "a-pass")
+    assert "a-topic" not in repr(settings)
+    assert "a-pass" not in repr(settings)
+
+
+def test_alerts_go_to_ntfy_sh_unless_ntfy_url_names_another_server():
+    assert load_settings({}).ntfy_url == "https://ntfy.sh"
+    assert load_settings({"NTFY_URL": ""}).ntfy_url == "https://ntfy.sh"
+    assert load_settings({"NTFY_URL": "https://ntfy.invalid"}).ntfy_url == "https://ntfy.invalid"
+
+
 def test_the_api_key_is_read_and_kept_out_of_repr():
     settings = load_settings({"OPENAI_API_KEY": "sk-test"})
     assert settings.openai_api_key == "sk-test"
