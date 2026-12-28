@@ -115,7 +115,8 @@ async def _play_one(client: httpx.AsyncClient, catalogue: View, seed: int, style
         for attempt in range(MAX_SET_OUTS):
             choice = (bot.set_out(player, run, catalogue, rng) if attempt == 0 or told is None
                       else bot.fallback(run, catalogue))
-            answer = await client.post(f"/api/runs/{run['id']}/set-out", json=choice)
+            answer = await client.post(f"/api/runs/{run['id']}/set-out",
+                                       params={"position": run["position"]}, json=choice)
             if answer.status_code == 422:
                 for problem in answer.json()["problems"]:
                     tally["refused"][problem] += 1
@@ -159,7 +160,7 @@ async def _play_one(client: httpx.AsyncClient, catalogue: View, seed: int, style
 
 async def play(out: Path, *, runs: int, seed: int, style: str, crew: str,
                model_for: ModelFor, episodes: int, judge: str) -> View:
-    """Play `runs` roads one after another (the game keeps one open run) and return the report."""
+    """Play `runs` roads one after another and return the report."""
     from narrative_rogue.api.app import AppParts, create_app
     from narrative_rogue.api.tellings import Tellings
     from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content

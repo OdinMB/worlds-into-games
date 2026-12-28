@@ -1,7 +1,8 @@
 // Past episodes as the client holds them. A crossed threshold's episode never changes, so each is
 // fetched once per run and crossing and kept for the session in a module-level cache, which both
 // pages of a re-reading and the page turn's copies of them share; a failed fetch is tried again
-// the next time a page asks for it.
+// the next time a page asks for it. A fetch waits for a server asleep to wake (api/client.ts), and
+// the page goes on loading meanwhile.
 
 import { useEffect, useSyncExternalStore } from 'react'
 

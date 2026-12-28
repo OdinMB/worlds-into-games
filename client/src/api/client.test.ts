@@ -1,17 +1,31 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { Refused, currentRun, followTelling, getPast, setOut, wordsOf } from './client'
+import { member, runView } from '../testing/fixtures'
+import { fakeTimeouts, htmlAnswer, jsonAnswer, noAnswer } from '../testing/server'
+import { heard, lost, sinceHeard } from './awake'
+import { Refused, Unreachable, followTelling, getPast, readRun, setOut, startRun, wordsOf } from './client'
+
+const fetched = vi.fn<typeof fetch>()
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  fetched.mockReset()
+  vi.stubGlobal('fetch', fetched)
+  // the server is awake, so a request goes straight out
+  heard()
+})
 
 afterEach(() => {
+  // ends the waking a lost request began
+  heard()
+  vi.useRealTimers()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
-/** Every request is answered with this status, body and status text. */
-function answer(status: number, body: string, statusText = ''): void {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => new Response(body, { status, statusText })),
-  )
+/** Every request is answered with this. */
+function answer(response: () => Response): void {
+  fetched.mockImplementation(async () => response())
 }
 
 /** The error a request fails with. */
@@ -24,19 +38,15 @@ async function failure(request: Promise<unknown>): Promise<unknown> {
   throw new Error('the request did not fail')
 }
 
-const json = JSON.stringify
-const setOutAt = (runId: string) => setOut(runId, { forward: [], rite: null, customs: [] })
+const run = runView([member('halima')])
+const setOutAt = (runId: string) => setOut(runId, 2, { forward: [], rite: null, customs: [] })
 
 describe('a request', () => {
-  it('answers null for no open run', async () => {
-    answer(200, 'null')
-    expect(await currentRun()).toBeNull()
-  })
-
-  it('turns a 409 with problems into a refusal carrying each of them', async () => {
-    answer(409, json({ problems: ['nobody steps forward', 'the rite is not known'] }))
+  it('turns a 409 with problems into a refusal carrying each of them and its status', async () => {
+    answer(() => jsonAnswer({ problems: ['nobody steps forward', 'the rite is not known'] }, 409))
     const error = await failure(setOutAt('r1'))
     expect(error).toBeInstanceOf(Refused)
+    expect(error).toMatchObject({ status: 409 })
     expect(wordsOf(error)).toEqual(['nobody steps forward', 'the rite is not known'])
   })
 
@@ -45,45 +55,120 @@ describe('a request', () => {
       { loc: ['body', 'forward', 0, 'member'], msg: 'String should match pattern', type: 'x' },
       'a bare entry',
     ]
-    answer(422, json({ detail }))
+    answer(() => jsonAnswer({ detail }, 422))
     const error = await failure(setOutAt('r1'))
     expect(error).toBeInstanceOf(Refused)
     expect(wordsOf(error)).toEqual(['String should match pattern', 'a bare entry'])
   })
 
   it('turns a 409 with a string detail into a refusal with that detail', async () => {
-    answer(409, json({ detail: 'the threshold is being told' }))
+    answer(() => jsonAnswer({ detail: 'the threshold is being told' }, 409))
     expect(wordsOf(await failure(setOutAt('r1')))).toEqual(['the threshold is being told'])
   })
 
-  it('words a refusal whose body is not JSON by its status line', async () => {
-    answer(409, 'busy', 'Conflict')
+  it('words a refusal in JSON that says nothing by its status line', async () => {
+    answer(() => jsonAnswer({}, 409, 'Conflict'))
     const error = await failure(setOutAt('r1'))
     expect(error).toBeInstanceOf(Refused)
     expect(wordsOf(error)).toEqual(['409 Conflict'])
   })
 
-  it('fails any other status with a plain error naming the route and status', async () => {
-    answer(500, 'Internal Server Error', 'Internal Server Error')
-    const error = await failure(setOutAt('r1'))
-    expect(error).not.toBeInstanceOf(Refused)
-    expect(wordsOf(error)).toEqual(['/api/runs/r1/set-out: 500 Internal Server Error'])
+  it('takes a 503 in the app’s own words for a refusal by a server that is awake', async () => {
+    const words = 'Too many caravans are on the road. Try again another day.'
+    answer(() => jsonAnswer({ detail: words }, 503))
+    const error = await failure(startRun({ randomize: true }))
+    expect(error).toBeInstanceOf(Refused)
+    expect(error).toMatchObject({ status: 503 })
+    expect(wordsOf(error)).toEqual([words])
+    expect(sinceHeard()).toBe(0)
+    expect(fetched).toHaveBeenCalledTimes(1)
+  })
+
+  it.each<[string, typeof fetch]>([
+    ['a refused connection', async () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['a page of the host’s with a 200', async () => htmlAnswer(200)],
+    ['a 409 that is not JSON', async () => new Response('busy', { status: 409 })],
+    ['a plain 500', async () => new Response('Internal Server Error', { status: 500 })],
+    [
+      'JSON cut short',
+      async () => new Response('{"id": "', { headers: { 'Content-Type': 'application/json' } }),
+    ],
+  ])('takes %s for a server that cannot be reached', async (_, reply) => {
+    fetched.mockImplementation(reply)
+    expect(await failure(setOutAt('r1'))).toBeInstanceOf(Unreachable)
+    expect(sinceHeard()).toBe(Infinity)
+  })
+
+  it('gives up a request nobody answers within 30 seconds', async () => {
+    fakeTimeouts()
+    fetched.mockImplementation((_, init) => noAnswer(init))
+    const failed = failure(setOutAt('r1'))
+    await vi.advanceTimersByTimeAsync(29_999)
+    expect(sinceHeard()).not.toBe(Infinity)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(await failed).toBeInstanceOf(Unreachable)
+  })
+
+  it('is not sent to a server asleep until it has woken', async () => {
+    const asked: string[] = []
+    let awake = false
+    fetched.mockImplementation(async (url) => {
+      asked.push(String(url))
+      if (!awake) return htmlAnswer()
+      return jsonAnswer(url === '/api/health' ? { status: 'ok' } : run)
+    })
+    lost()
+    const answered = setOutAt('r1')
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(asked).toEqual(['/api/health', '/api/health'])
+    awake = true
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(await answered).toEqual(run)
+    expect(asked.slice(2)).toEqual(['/api/health', '/api/runs/r1/set-out?position=2'])
+  })
+})
+
+describe('reading a run', () => {
+  it('answers the run', async () => {
+    answer(() => jsonAnswer(run))
+    expect(await readRun(run.id)).toEqual(run)
+  })
+
+  it('answers null for a run the app no longer has, or one the player left', async () => {
+    answer(() => jsonAnswer({ detail: 'no such run' }, 404))
+    expect(await readRun('r1')).toBeNull()
+    answer(() => jsonAnswer({ ...run, phase: 'ended', next: null, end: { reason: 'left', at: 0 } }))
+    expect(await readRun('r1')).toBeNull()
+  })
+
+  it('answers a run that came to its end', async () => {
+    const ended = { ...run, phase: 'ended', next: null, end: { reason: 'arrived', at: 7 } }
+    answer(() => jsonAnswer(ended))
+    expect(await readRun('r1')).toEqual(ended)
+  })
+
+  it.each([409, 500])('throws a %i of the app’s, as the run may yet be read', async (status) => {
+    answer(() => jsonAnswer({ detail: 'the run cannot be read' }, status))
+    expect(await failure(readRun('r1'))).toBeInstanceOf(Refused)
+  })
+
+  it('throws a 404 of the host’s, which says nothing of the run', async () => {
+    answer(() => htmlAnswer(404))
+    expect(await failure(readRun('r1'))).toBeInstanceOf(Unreachable)
   })
 })
 
 describe('reading a crossing again', () => {
   it("refuses a missing crossing with the server's words", async () => {
-    answer(404, json({ detail: 'no such crossing' }), 'Not Found')
+    answer(() => jsonAnswer({ detail: 'no such crossing' }, 404))
     const error = await failure(getPast('r1', 3))
     expect(error).toBeInstanceOf(Refused)
     expect(wordsOf(error)).toEqual(['no such crossing'])
   })
 
-  it('refuses a server error too, by its status line', async () => {
-    answer(500, '<html>oops</html>', 'Internal Server Error')
-    const error = await failure(getPast('r1', 0))
-    expect(error).toBeInstanceOf(Refused)
-    expect(wordsOf(error)).toEqual(['500 Internal Server Error'])
+  it('cannot reach the server behind a page of the host’s', async () => {
+    answer(() => htmlAnswer(500))
+    expect(await failure(getPast('r1', 0))).toBeInstanceOf(Unreachable)
   })
 })
 
@@ -122,10 +207,10 @@ class FakeEventSource {
     this.closes += 1
   }
 
-  /** The server sends an event. */
-  send(name: string, data: unknown): void {
+  /** The server sends its event number `id`. */
+  send(id: number, name: string, data: unknown): void {
     for (const listener of this.listeners.get(name) ?? []) {
-      listener(new MessageEvent(name, { data: JSON.stringify(data) }))
+      listener(new MessageEvent(name, { data: JSON.stringify(data), lastEventId: String(id) }))
     }
   }
 
@@ -137,29 +222,39 @@ class FakeEventSource {
   }
 }
 
-function follow(runId = 'r1') {
+function follow(runId = 'r1', seen = 0) {
   FakeEventSource.opened = []
   vi.stubGlobal('EventSource', FakeEventSource)
   const onEvent = vi.fn()
   const onGone = vi.fn()
-  const stop = followTelling(runId, onEvent, onGone)
+  const stop = followTelling(runId, seen, onEvent, onGone)
   const [source] = FakeEventSource.opened
   return { source, onEvent, onGone, stop }
 }
 
 describe('following a telling', () => {
-  it("follows the run's telling and passes each event on while it lasts", () => {
+  it("follows the run's telling and passes each event on with its number while it lasts", () => {
     const { source, onEvent } = follow('r7')
     expect(source.url).toBe('/api/runs/r7/telling')
-    source.send('beat', { step: 1, text: 'The dune sang.' })
-    expect(onEvent).toHaveBeenCalledWith({ name: 'beat', data: { step: 1, text: 'The dune sang.' } })
+    source.send(1, 'beat', { step: 1, text: 'The dune sang.' })
+    expect(onEvent).toHaveBeenCalledWith({ name: 'beat', data: { step: 1, text: 'The dune sang.' } }, 1)
     expect(source.closes).toBe(0)
+  })
+
+  it('passes over the events already seen, which a new source is sent again', () => {
+    const { source, onEvent } = follow('r1', 2)
+    source.send(1, 'step', { turn: 1 })
+    source.send(2, 'beat', { turn: 1 })
+    expect(onEvent).not.toHaveBeenCalled()
+    source.send(3, 'beat', { turn: 1 })
+    expect(onEvent).toHaveBeenCalledTimes(1)
+    expect(onEvent).toHaveBeenCalledWith({ name: 'beat', data: { turn: 1 } }, 3)
   })
 
   it.each(['told', 'untold'])('closes the source on %s and never reports it gone', (name) => {
     const { source, onEvent, onGone } = follow()
-    source.send(name, { run: null })
-    expect(onEvent).toHaveBeenCalledWith({ name, data: { run: null } })
+    source.send(1, name, { run: null })
+    expect(onEvent).toHaveBeenCalledWith({ name, data: { run: null } }, 1)
     expect(source.closes).toBe(1)
     source.fail(FakeEventSource.CLOSED)
     expect(onGone).not.toHaveBeenCalled()
@@ -167,7 +262,7 @@ describe('following a telling', () => {
 
   it('reports the telling gone once when the browser gives up before a last event', () => {
     const { source, onGone } = follow()
-    source.send('step', { step: 1 })
+    source.send(1, 'step', { step: 1 })
     source.fail(FakeEventSource.CLOSED)
     expect(onGone).toHaveBeenCalledTimes(1)
     expect(source.closes).toBe(1)

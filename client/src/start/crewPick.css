@@ -11,6 +11,8 @@
 .signon{ appearance:none; border:0; background:none; margin:0; padding:0; font:inherit; color:inherit; cursor:pointer; text-align:center;
   position:relative; display:flex; flex-direction:column; align-items:center; transition:translate .16s ease; }
 .signon:hover{ translate:0 -3px; }
+.signon[aria-disabled="true"]{ cursor:progress; }
+.signon[aria-disabled="true"]:hover{ translate:none; }
 .signon:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
 /* each of the ten a bust (book.css's .bust), its pool of light kept to show who is picked; above
    the compact book tall enough that the two rows fill most of the page (at 15bh they sat mid-page
@@ -59,7 +61,11 @@
 .pick-slots > .card:nth-child(n + 4) .slot-item > .tip{ top:auto; bottom:calc(100% + .35em); }
 .slot-item .ipic{ width:max(calc(var(--bu) * 2.6), 22px); height:max(calc(var(--bu) * 2.6), 22px); }
 .begin{ position:relative; z-index:8; margin-top:auto; display:flex; align-items:flex-end; justify-content:flex-end; padding-bottom:calc(var(--bh) * 1.2); }
-.begin .setout{ margin-bottom:max(calc(var(--bh) * 1.6), 12px); }
+.begin .setout{ flex:none; margin-bottom:max(calc(var(--bh) * 1.6), 12px); }
+/* the note left of Set out while the server is slow to wake: it takes the row's free width and
+   runs up to the picture, and holds no room while it is empty */
+.begin-note{ flex:1 1 0; min-width:0; align-self:center; margin:0 calc(var(--bu) * 1.2) 0 0; text-align:right; text-wrap:balance;
+  font-style:italic; font-size:clamp(13.5px, calc(var(--bu) * 1.4), 20px); line-height:1.2; color:var(--mid); }
 
 @container book (max-width: 860px){
   .signon .fig-box{ height:calc(var(--bh) * 13); }
@@ -70,6 +76,8 @@
   .pick-slots{ gap:calc(var(--bh) * .6) calc(var(--bu) * .7); --figh:calc(var(--bh) * 10.5); }
   .pick-slots .slot-item{ margin-top:2px; line-height:1.02; }
   .pick-slots .who .chip > .pp{ padding-right:.8em; }
+  /* little width is left beside Set out, so the note's lines sit closer */
+  .begin-note{ line-height:1.08; }
 }
 
 @media (prefers-reduced-motion: reduce){

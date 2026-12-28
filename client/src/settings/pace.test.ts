@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { memoryStorage, refused, unreachableStorage } from '../testing/storage'
+
 const KEY = 'salt-caravan.pace'
 
 afterEach(() => {
@@ -10,35 +12,6 @@ afterEach(() => {
 async function freshPace() {
   vi.resetModules()
   return import('./pace')
-}
-
-/** A storage holding `entries`, as a browser's does. */
-function memoryStorage(entries: Record<string, string> = {}): Storage {
-  const map = new Map(Object.entries(entries))
-  return {
-    get length() {
-      return map.size
-    },
-    clear: () => map.clear(),
-    getItem: (key) => map.get(key) ?? null,
-    key: (index) => [...map.keys()].at(index) ?? null,
-    removeItem: (key) => {
-      map.delete(key)
-    },
-    setItem: (key, value) => {
-      map.set(key, value)
-    },
-  }
-}
-
-function refused(): never {
-  throw new DOMException('The operation is insecure.', 'SecurityError')
-}
-
-/** This browser's storage, unreachable: reaching for it throws, as a sandboxed page's does. */
-function unreachableStorage(): void {
-  vi.stubGlobal('localStorage', memoryStorage())
-  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: refused })
 }
 
 describe('the pace', () => {

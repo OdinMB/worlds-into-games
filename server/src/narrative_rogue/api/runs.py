@@ -6,21 +6,23 @@ The content, the store, the tellings, the spend cap per run and a new run's seed
 app's state through dependencies, which tests and a simulator fill with their own
 (`api.app.AppParts`). No in-game quota or spend gate is needed before deploy: the owner caps
 spend in OpenAI's dashboard, and the per-run cap (`RUN_SPEND_CAP_USD`) stays; a per-player
-quota, if one is ever added, would attach here. Every run id is checked before anything else:
-404 otherwise. Reading a run, a resting-place action, an exchange, Set out and ending the run
-answer 409 for a run that stands on content ids the server no longer has (`run.stale`), before
-anything is saved; reading a crossed threshold again does not, since a crossed threshold's ids
-never make a run stale. The four that change a run also answer 409 once it has ended or while
-its threshold is being told; an action, an exchange and Set out answer 422 with the problems
-when the rules refuse it, and Set out 409 once the run has spent its allowance (a threshold
-already being told finishes).
+quota, if one is ever added, would attach here. A run is reached only by its random id, which the
+player's browser remembers: no route lists or finds runs, and any number can be open at once
+(ADR-0048). Every run id is checked before anything else: 404 otherwise. Reading a run, a
+resting-place action, an exchange, Set out and ending the run answer 409 for a run that stands on
+content ids the server no longer has (`run.stale`), before anything is saved; reading a crossed
+threshold again does not, since a crossed threshold's ids never make a run stale. The four that
+change a run also answer 409 once it has ended or while its threshold is being told; an action, an
+exchange and Set out answer 422 with the problems when the rules refuse it, and Set out 409 for
+another threshold than the run stands before, and once the run has spent its allowance (a
+threshold already being told finishes).
 """
 
 import secrets
 from collections.abc import AsyncIterator, Callable
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from loguru import logger
 from pydantic import BaseModel, ConfigDict, Field
@@ -119,22 +121,6 @@ def _load(store: RunStore, run_id: str) -> RunState:
         ) from None
 
 
-def _open_run(store: RunStore, content: Content) -> RunState | None:
-    """The open run, unless it stands on content ids the loaded content no longer has
-    (`run.stale`): such a run cannot be shown, so it is not offered and a new one may begin. Its
-    file is left as it is."""
-    state = store.latest_open()
-    if state is None:
-        return None
-    missing = missing_ids(state, content)
-    if missing:
-        logger.warning(
-            "Run {} is not offered: the content no longer has {}", state.id, ", ".join(missing)
-        )
-        return None
-    return state
-
-
 def _load_current(store: RunStore, content: Content, run_id: str) -> RunState:
     """The run, which must stand only on content ids the loaded content has (`run.stale`): 409
     otherwise, since its view cannot be built, and nothing is saved, so its file stays as it
@@ -174,8 +160,6 @@ async def start_run(
 ) -> RunView | JSONResponse:
     if body.randomize == (body.crew is not None):
         return _refused(["pick five crew members, or ask for them to be drawn; one of the two"])
-    if _open_run(store, content) is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "a run is open; end it first")
     try:
         state = new_run(content, seed=seed, crew=body.crew)
     except RunRefused as refusal:
@@ -183,18 +167,6 @@ async def start_run(
     store.save(state)
     logger.info("Run {} started with seed {}", state.id, state.seed)
     return run_view(state, content, telling=False)
-
-
-@router.get("/runs/current")
-async def current_run(
-    content: ContentDep, store: StoreDep, tellings: TellingsDep
-) -> RunView | None:
-    """The open run, or null when none is open (every saved run unreadable or dead included): a
-    normal state, not a missing resource, so no 4xx for a browser to log on every start."""
-    state = _open_run(store, content)
-    if state is None:
-        return None
-    return run_view(state, content, telling=tellings.is_running(state.id))
 
 
 @router.get("/runs/{run_id}")
@@ -220,7 +192,7 @@ async def read_past(run_id: str, index: int, content: ContentDep, store: StoreDe
 async def end_run(
     run_id: str, content: ContentDep, store: StoreDep, tellings: TellingsDep
 ) -> RunView:
-    """Ends the open run on the player's word (`left`), so a new one can begin."""
+    """Ends the run on the player's word (`left`): they mean to begin a new one."""
     after = leave(_load_open(store, content, tellings, run_id))
     store.save(after)
     log_run_end(after)
@@ -268,12 +240,19 @@ def _act(
 async def set_out(
     run_id: str,
     body: SetOut,
+    position: Annotated[int, Query(ge=0)],
     content: ContentDep,
     store: StoreDep,
     tellings: TellingsDep,
     spend_cap: SpendCapDep,
 ) -> RunView | JSONResponse:
+    """Commits the loadout to the threshold at `position`, the one the player's page shows. A run
+    that has gone on from it answers 409: the page never heard that its Set out was taken, or a
+    second tab played on, and the loadout would be told, and paid for, at a threshold the player
+    has not seen."""
     state = _load_open(store, content, tellings, run_id)
+    if state.position != position:
+        raise HTTPException(status.HTTP_409_CONFLICT, "the caravan has gone on from here")
     if state.spend.dollars >= spend_cap:
         raise HTTPException(status.HTTP_409_CONFLICT, "This run has spent its allowance.")
     try:

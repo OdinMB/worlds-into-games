@@ -61,7 +61,6 @@ async def test_a_run_starts_with_the_five_picked_and_is_read_back(api: Api):
     assert [member["member"] for member in run["crew"]] == list(roster_ids()[2:7])
     assert run["next"]["index"] == 0
     assert (await api.client.get(f"/api/runs/{run['id']}")).json() == run
-    assert (await api.client.get("/api/runs/current")).json() == run
 
 
 async def test_a_randomized_run_starts_with_five_drawn(api: Api):
@@ -85,27 +84,25 @@ async def test_a_start_without_exactly_five_picks_or_randomize_is_refused(api: A
     assert response.json()["problems"]
 
 
-async def _no_current_run(api: Api) -> None:
-    """No run is open: a normal state, so 200 with null, never a 4xx a browser logs."""
-    response = await api.client.get("/api/runs/current")
-    assert response.status_code == 200, response.text
-    assert response.json() is None
+async def test_two_runs_can_be_open_at_once_and_each_reads_by_its_own_id(api: Api):
+    first = await api.start()
+    second = await api.start({"crew": list(roster_ids()[5:10])})
+    assert first["id"] != second["id"]
+    for run in (first, second):
+        assert (await api.client.get(f"/api/runs/{run['id']}")).json() == run
 
 
-async def test_no_current_run_before_one_starts(api: Api):
-    await _no_current_run(api)
+async def test_no_route_finds_a_run_without_its_id(api: Api):
+    await api.start()
+    assert (await api.client.get("/api/runs/current")).status_code == 404
 
 
-async def test_no_current_run_when_every_saved_run_fails_to_validate(api: Api, tmp_path: Path):
+async def test_a_run_that_no_longer_validates_cannot_be_read(api: Api, tmp_path: Path):
     run = await api.start()
     (tmp_path / "runs" / f"{run['id']}.json").write_text('{"id": "broken"}', encoding="utf-8")
-    await _no_current_run(api)
-
-
-async def test_a_second_run_cannot_start_while_one_is_open(api: Api):
-    await api.start()
-    response = await api.client.post("/api/runs", json={"randomize": True})
-    assert response.status_code == 409
+    response = await api.client.get(f"/api/runs/{run['id']}")
+    assert response.status_code == 500
+    assert response.json()["detail"]
 
 
 def _rolled_on_older_content(api: Api, run_id: str, **threshold: Any) -> None:
@@ -116,21 +113,12 @@ def _rolled_on_older_content(api: Api, run_id: str, **threshold: Any) -> None:
     api.store.save(state.model_copy(update={"road": tuple(road), "content_hash": "older"}))
 
 
-async def test_an_open_run_naming_content_that_is_gone_is_not_offered(
-    api: Api, logged: list[str]
-):
-    run = await api.start()
-    _rolled_on_older_content(api, run["id"], challenge="retired-challenge")
-    await _no_current_run(api)
-    assert any(run["id"] in line and "retired-challenge" in line for line in logged)
-    assert (await api.start())["id"] != run["id"]
-
-
-async def test_an_open_run_on_older_content_whose_ids_all_resolve_plays_on(api: Api):
+async def test_a_run_on_older_content_whose_ids_all_resolve_reads_and_plays_on(api: Api):
     run = await api.start()
     _rolled_on_older_content(api, run["id"])
-    assert (await api.client.get("/api/runs/current")).json() == run
-    assert (await api.client.post("/api/runs", json={"randomize": True})).status_code == 409
+    assert (await api.client.get(f"/api/runs/{run['id']}")).json() == run
+    assert (await api.set_out(run)).status_code == 202
+    assert events(await api.follow(run["id"]))[-1][1] == "told"
 
 
 async def test_the_catalogue_lists_the_crew_to_pick_from_each_with_the_item_they_bring(api: Api):
@@ -228,6 +216,19 @@ async def test_set_out_is_refused_while_a_telling_runs(api: Api, monkeypatch: py
     assert events(await api.follow(run["id"]))[-1][1] == "told"
 
 
+async def test_set_out_from_a_page_behind_the_run_tells_nothing(api: Api):
+    """A page that never heard its Set out was taken, or a second tab, still shows the threshold
+    crossed since: its loadout must not be told, and paid for, at the next one."""
+    run = await api.start()
+    await api.set_out(run)
+    await api.follow(run["id"])
+    crossed = api.store.load(run["id"])
+    assert crossed.position == 1
+    assert (await api.set_out(run)).status_code == 409
+    assert (await api.client.get(f"/api/runs/{run['id']}")).json()["phase"] == "road"
+    assert api.store.load(run["id"]) == crossed
+
+
 async def test_set_out_is_refused_once_the_run_has_ended(api: Api):
     run = await api.start()
     state = api.store.load(run["id"])
@@ -238,7 +239,7 @@ async def test_set_out_is_refused_once_the_run_has_ended(api: Api):
 async def test_an_invalid_loadout_is_refused_with_its_problems(api: Api):
     run = await api.start()
     body = {"forward": [{"member": "nobody-here", "stance": "lead"}]}
-    response = await api.client.post(f"/api/runs/{run['id']}/set-out", json=body)
+    response = await api.client.post(f"/api/runs/{run['id']}/set-out?position=0", json=body)
     assert response.status_code == 422
     assert any("nobody-here" in problem for problem in response.json()["problems"])
 
@@ -254,9 +255,10 @@ _CRAFTED: list[Any] = [
     pytest.param("", {"crew": list(roster_ids()[:6])}, id="crew-of-six"),
     pytest.param("/exchange", {"member": "../halima", "item": None}, id="member-not-an-id"),
     pytest.param("/exchange", {"member": "halima", "item": "Cargo Salt"}, id="item-not-an-id"),
-    pytest.param("/set-out", {"forward": _forward(["halima"] * 6)}, id="six-forward"),
+    pytest.param("/set-out?position=0", {"forward": _forward(["halima"] * 6)}, id="six-forward"),
+    pytest.param("/set-out", {"forward": _forward(["halima"])}, id="no-position"),
     pytest.param(
-        "/set-out",
+        "/set-out?position=0",
         {"forward": _forward(["halima"]), "customs": ["no-whistling"] * 6},
         id="six-customs",
     ),
@@ -286,13 +288,13 @@ async def test_a_loadout_over_a_rule_but_within_the_caps_is_the_rules_to_refuse(
 ):
     run = await api.start()
     body = {"forward": _forward(walkers(run)[:forward]), "customs": run["customs"][:customs]}
-    response = await api.client.post(f"/api/runs/{run['id']}/set-out", json=body)
+    response = await api.client.post(f"/api/runs/{run['id']}/set-out?position=0", json=body)
     assert response.status_code == 422
     assert any(words in problem for problem in response.json()["problems"])
 
 
 _POSTED: dict[str, dict[str, Any]] = {
-    "/set-out": {"forward": []},
+    "/set-out?position=0": {"forward": []},
     "/rest/action": {"action": "salt-market-gate-talk"},
     "/exchange": {"member": "halima", "item": None},
     "/end": {},
@@ -605,7 +607,7 @@ async def test_a_crossing_whose_challenge_the_content_no_longer_has_is_not_found
 # --- ending a run --------------------------------------------------------------------------------
 
 
-async def test_ending_an_open_run_leaves_it_and_a_new_run_can_begin(api: Api, logged: list[str]):
+async def test_ending_an_open_run_leaves_it_where_it_stands(api: Api, logged: list[str]):
     run = await api.start()
     response = await api.end(run["id"])
     assert response.status_code == 200, response.text
@@ -615,8 +617,6 @@ async def test_ending_an_open_run_leaves_it_and_a_new_run_can_begin(api: Api, lo
     assert api.store.load(run["id"]).ended == RunEnd(reason="left", at=0)
     assert len(_ended_lines(logged, run["id"])) == 1
     assert "(left) after 0 threshold(s)" in _ended_lines(logged, run["id"])[0]
-    await _no_current_run(api)
-    assert (await api.client.post("/api/runs", json={"randomize": True})).status_code == 201
 
 
 async def test_ending_is_refused_while_a_threshold_is_told_and_once_ended(

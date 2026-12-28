@@ -63,28 +63,6 @@ class RunStore:
         self._warn_if_other_content(state)
         return state
 
-    def latest_open(self) -> RunState | None:
-        """The run not yet ended that was created last, or None. Unreadable files are skipped,
-        each with a warning; of the runs read, only the one returned is checked for other
-        content, so a page load logs one such warning, not one per saved run."""
-        if not self._directory.is_dir():
-            return None
-        open_runs: list[RunState] = []
-        for path in self._directory.glob("*.json"):
-            if not is_run_id(path.stem):
-                continue
-            try:
-                state = self._read(path)
-            except (RunNotFound, RunUnreadable) as error:
-                logger.warning("Skipping a run that cannot be read: {}", error)
-                continue
-            if state.ended is None:
-                open_runs.append(state)
-        latest = max(open_runs, key=lambda state: state.created, default=None)
-        if latest is not None:
-            self._warn_if_other_content(latest)
-        return latest
-
     def _path(self, run_id: str) -> Path:
         return self._directory / f"{run_id}.json"
 

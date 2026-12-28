@@ -65,7 +65,9 @@ def test_an_app_built_from_its_settings_keeps_runs_tells_and_caps_as_they_say(
         forward = [
             {"member": walker["member"], "stance": "lead", "carries_item": bool(walker["item"])}
         ]
-        set_out = client.post(f"/api/runs/{run['id']}/set-out", json={"forward": forward})
+        set_out = client.post(
+            f"/api/runs/{run['id']}/set-out?position=0", json={"forward": forward}
+        )
         assert set_out.status_code == 202, set_out.text
         telling = client.get(f"/api/runs/{run['id']}/telling")
         assert "event: told" in telling.text

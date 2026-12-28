@@ -1,4 +1,5 @@
-// The crew pick, or the book and the game's own moves through it. The run and what the player
+// The crew pick, or the book and the game's own moves through it, or the page that waits while the
+// run this browser remembers is opened. The run and what the player
 // can do to it are useRun's; the open spread is the URL's hash as the run resolves it
 // (book/route.ts), the run end and the re-readings of crossed thresholds included. The game
 // turns the book itself only where the story moves on: a Set out the server took opens the first
@@ -13,6 +14,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
+import { SLOW_TO_STIR, useServer } from './api/awake'
 import { isBook, useRun, type BookActions, type BookData } from './api/useRun'
 import { Book } from './book/Book'
 import { PageTurn } from './book/PageTurn'
@@ -40,7 +42,7 @@ import { useReader } from './episode/useReader'
 import { CrewPickPage } from './start/CrewPickPage'
 
 function App() {
-  const { failure, data, actions } = useRun()
+  const { data, actions } = useRun()
   // The step the reader last opened, which the Challenge tab opens while a threshold is told.
   const [lastStep, setLastStep] = useState<EpisodeRoute>(FIRST_STEP)
   const book = data !== null && isBook(data) ? data : null
@@ -76,20 +78,7 @@ function App() {
     },
   }
 
-  if (failure) {
-    return (
-      <div className="wrap">
-        <p className="opening">The book will not open: {failure}</p>
-      </div>
-    )
-  }
-  if (data === null) {
-    return (
-      <div className="wrap">
-        <p className="opening">Opening the book…</p>
-      </div>
-    )
-  }
+  if (data === null) return <Opening />
   if (book === null || route === null) {
     return (
       <CrewPickPage
@@ -102,6 +91,20 @@ function App() {
   }
   return (
     <ShownBook book={book} route={route} lastStep={lastStep} moves={moves} navigate={navigate} />
+  )
+}
+
+/** The page while the run this browser remembers is opened, which takes a while where the server is
+ * asleep. */
+function Opening() {
+  const server = useServer()
+  return (
+    <div className="wrap">
+      <div className="opening" role="status">
+        <p>Opening the book…</p>
+        {server === 'waking' && <p>{SLOW_TO_STIR}</p>}
+      </div>
+    </div>
   )
 }
 

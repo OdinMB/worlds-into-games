@@ -78,6 +78,7 @@ class Api:
         return response.json()
 
     async def set_out(self, run: dict[str, Any], *members: str) -> httpx.Response:
+        """Set out as a page showing `run` does."""
         held = {member["member"]: member["item"] for member in run["crew"]}
         chosen = members or (run["crew"][0]["member"],)
         body = {
@@ -86,7 +87,9 @@ class Api:
                 for member in chosen
             ]
         }
-        return await self.client.post(f"/api/runs/{run['id']}/set-out", json=body)
+        return await self.client.post(
+            f"/api/runs/{run['id']}/set-out", params={"position": run["position"]}, json=body
+        )
 
     async def follow(self, run_id: str, last_event_id: int | None = None) -> httpx.Response:
         headers = {"Last-Event-ID": str(last_event_id)} if last_event_id is not None else {}

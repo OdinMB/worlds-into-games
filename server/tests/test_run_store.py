@@ -1,13 +1,12 @@
 """Keeping runs on disk: one JSON file per run, replaced whole, read back as it was saved."""
 
 from collections.abc import Iterator
-from datetime import timedelta
 from pathlib import Path
 
 import pytest
 from loguru import logger
 
-from narrative_rogue.run.state import RunEnd, RunState
+from narrative_rogue.run.state import RunState
 from narrative_rogue.run.store import RunNotFound, RunStore, RunUnreadable, is_run_id
 from tests.run_support import rolled
 
@@ -31,8 +30,9 @@ def test_saving_again_replaces_the_run_and_leaves_no_temp_file(tmp_path: Path):
 def test_the_store_writes_nothing_until_the_first_save(tmp_path: Path):
     folder = tmp_path / "runs"
     store = RunStore(folder)
+    with pytest.raises(RunNotFound):
+        store.load(rolled().id)
     assert not folder.exists()
-    assert store.latest_open() is None
     store.save(rolled())
     assert folder.is_dir()
 
@@ -71,22 +71,6 @@ def test_a_file_that_no_longer_validates_is_unreadable_and_named(tmp_path: Path)
         RunStore(tmp_path).load(state.id)
 
 
-def test_the_latest_open_run_skips_ended_runs_and_picks_the_latest_created(tmp_path: Path):
-    store = RunStore(tmp_path)
-    old, newer, ended = rolled(1), rolled(2), rolled(3)
-    newer = newer.model_copy(update={"created": old.created + timedelta(minutes=1)})
-    ended = ended.model_copy(
-        update={
-            "created": old.created + timedelta(minutes=2),
-            "ended": RunEnd(reason="arrived", at=7),
-        }
-    )
-    for state in (old, newer, ended):
-        store.save(state)
-    latest = store.latest_open()
-    assert latest is not None and latest.id == newer.id
-
-
 @pytest.fixture
 def warned() -> Iterator[list[str]]:
     """The warnings logged while a test runs, as written."""
@@ -109,17 +93,3 @@ def test_a_run_rolled_on_other_content_loads_with_a_warning(tmp_path: Path, warn
     loaded: RunState = store.load(state.id)
     assert loaded == state
     assert any(state.id in warning for warning in _other_content(warned))
-
-
-def test_the_latest_open_run_warns_of_other_content_for_itself_alone(
-    tmp_path: Path, warned: list[str]
-):
-    store = RunStore(tmp_path, content_hash="another-hash")
-    first, ended, later_ended = rolled(1), rolled(2), rolled(3)
-    for state in (ended, later_ended):
-        store.save(state.model_copy(update={"ended": RunEnd(reason="arrived", at=7)}))
-    store.save(first)
-    latest = store.latest_open()
-    assert latest is not None and latest.id == first.id
-    (warning,) = _other_content(warned)
-    assert first.id in warning

@@ -1,25 +1,22 @@
-// The run as the client holds it, and what the player can do to it: the catalogue and the open
-// run, loaded once; a telling followed from its first event (after a reload too); each action
-// wrapped with the busy flag and the server's refusals; and the loadout form, kept per threshold.
-// The run the book shows is open (on the road before a threshold, at a resting place or not, or
-// telling) or ended, never one passed off as the other.
+// The run as the client holds it, and what the player can do to it: the run this browser remembers,
+// opened once, or none; and each action, with the busy flag and the words the book shows for it.
+// What became of a failed action is settle's, the telling of the run on show useTelling's, and the
+// loadout form useLoadout's. The run the book shows is open (on the road before a threshold, at a
+// resting place or not, or telling) or ended, never one passed off as the other.
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 
-import { emptyLoadout, reconcile, type LoadoutForm } from '../challenge/loadout'
-import { initialPlayback, playback, type Playback } from '../episode/playback'
-import {
-  currentRun,
-  endRun,
-  exchangeItem,
-  followTelling,
-  getCatalogue,
-  getRun,
-  setOut,
-  startRun,
-  takeAction,
-  wordsOf,
-} from './client'
+import type { LoadoutForm } from '../challenge/loadout'
+import { useLoadout } from '../challenge/useLoadout'
+import type { Playback } from '../episode/playback'
+import { SLOW_TO_STIR, useServer } from './awake'
+import { catalogue } from './catalogue'
+import { endRun, exchangeItem, setOut, startRun, takeAction, wordsOf } from './client'
+import { keepAwake } from './keepAwake'
+import { forgetRun, keepRun, ownRun } from './ownRun'
+import { reopen } from './reopen'
+import { changeTaken, differs, endTaken, setOutTaken, type Taken } from './reread'
+import { settle } from './settle'
 import type {
   Catalogue,
   NewRunRequest,
@@ -29,11 +26,12 @@ import type {
   SetOutRequest,
   ThresholdView,
 } from './types'
+import { useTelling } from './useTelling'
 
 /** Everything the book shows, the same object until something in it changes. */
 export interface RunData {
   catalogue: Catalogue
-  /** The open run, or null before one begins. */
+  /** The run on show, or null before one begins. */
   run: RunView | null
   /** What the book shows of the telling under way. */
   playback: Playback
@@ -41,7 +39,8 @@ export interface RunData {
   form: LoadoutForm
   /** An action is with the server. */
   busy: boolean
-  /** The server's words for the last action it refused, until the next action or turn. */
+  /** Why the last action was not taken, until the next action or turn, or that an action waits on
+   * a server asleep. */
   problems: string[]
 }
 
@@ -93,27 +92,63 @@ export interface BookActions {
   beginAnew: () => Promise<boolean>
 }
 
-type Loaded = { catalogue: Catalogue; run: RunView | null }
-
 const NO_PROBLEMS: string[] = []
+const WAITING = [SLOW_TO_STIR]
+const NOT_FOUND = [
+  'The book could not find your place on the road. Choose a new crew, or reload the page to look again.',
+]
 
-export function useRun(): { failure: string | null; data: RunData | null; actions: BookActions } {
-  const [loaded, setLoaded] = useState<Loaded | null>(null)
-  const [failure, setFailure] = useState<string | null>(null)
-  const [told, setTold] = useState<Playback>(initialPlayback)
+/** The run and what the player can do to it; `data` is null only while the run this browser
+ * remembers is being opened. */
+export function useRun(): { data: RunData | null; actions: BookActions } {
+  const [remembered] = useState(ownRun)
+  const [opening, setOpening] = useState(remembered !== null)
+  const [run, setRun] = useState<RunView | null>(null)
   const [busy, setBusy] = useState(false)
   const [problems, setProblems] = useState<string[]>(NO_PROBLEMS)
-  // The loadout set for one run's threshold; a new threshold starts from an empty one.
-  const [loadout, setLoadout] = useState<{ threshold: string; form: LoadoutForm }>({
-    threshold: '',
-    form: emptyLoadout,
-  })
+  const [form, changeLoadout] = useLoadout(run)
+  const server = useServer()
 
+  /** Shows a run, or with null the crew pick, the run before it forgotten. */
+  function showRun(next: RunView | null) {
+    const before = run?.id ?? remembered
+    if (next === null && before !== null) forgetRun(before)
+    setRun(next)
+    setOpening(false)
+    setProblems(NO_PROBLEMS)
+  }
+
+  /** Shows the crew pick because the run cannot be read. It stays remembered: a server put right
+   * gives it back on a reload, and beginning a new run takes its place. */
+  function showNotFound() {
+    setRun(null)
+    setOpening(false)
+    setProblems(NOT_FOUND)
+  }
+
+  const showOpened = useEffectEvent(showRun)
+  const showUnopened = useEffectEvent(showNotFound)
   useEffect(() => {
-    Promise.all([getCatalogue(), currentRun()])
-      .then(([catalogue, run]) => setLoaded({ catalogue, run }))
-      .catch((error: unknown) => setFailure(wordsOf(error).join('; ')))
-  }, [])
+    if (remembered === null) return
+    let over = false
+    reopen(remembered).then(
+      (found) => {
+        if (!over) showOpened(found)
+      },
+      () => {
+        if (!over) showUnopened()
+      },
+    )
+    return () => {
+      over = true
+    }
+  }, [remembered])
+
+  const playback = useTelling(run, { onRun: showRun, onUnreadable: showNotFound })
+
+  // Reading an episode, or thinking over a loadout, sends the server nothing for a long while.
+  const open = run !== null && isOpen(run)
+  useEffect(() => (open ? keepAwake() : undefined), [open])
 
   // A refusal stays on show until the book turns.
   useEffect(() => {
@@ -122,37 +157,26 @@ export function useRun(): { failure: string | null; data: RunData | null; action
     return () => window.removeEventListener('hashchange', clear)
   }, [])
 
-  const run = loaded?.run ?? null
-  const following = run !== null && run.phase === 'telling' ? run.id : null
-
-  // A run being told is followed from its first event, after a reload too.
-  useEffect(() => {
-    if (following === null) return
-    return followTelling(
-      following,
-      (event) => setTold((state) => playback(state, event)),
-      () => {
-        getRun(following)
-          .then((fresh) => showRun(fresh))
-          .catch((error: unknown) => setFailure(wordsOf(error).join('; ')))
-      },
-    )
-  }, [following])
-
-  function showRun(next: RunView | null) {
-    setLoaded((current) => (current ? { ...current, run: next } : current))
-    setTold(initialPlayback)
-    setProblems(NO_PROBLEMS)
-  }
-
-  /** Takes an action on the server and shows the run it answers with (null: the crew pick). */
-  async function act(action: () => Promise<RunView | null>): Promise<boolean> {
+  /** Takes an action on the server and shows the run it answers with (null: the crew pick). One
+   * that fails is settled (settle.ts): the run is shown as it now stands, and `taken` tells
+   * whether the action was taken after all. */
+  async function act(
+    action: () => Promise<RunView | null>,
+    taken: Taken = changeTaken,
+  ): Promise<boolean> {
+    const held = run
     setBusy(true)
     setProblems(NO_PROBLEMS)
     try {
       showRun(await action())
       return true
     } catch (error) {
+      if (held !== null) {
+        const settled = await settle(held, error, taken)
+        if (settled.run === null || differs(held, settled.run)) showRun(settled.run)
+        if (settled.taken) return true
+      }
+      // after showing a run, which clears them
       setProblems(wordsOf(error))
       return false
     } finally {
@@ -160,39 +184,36 @@ export function useRun(): { failure: string | null; data: RunData | null; action
     }
   }
 
-  const threshold = run === null ? '' : `${run.id}:${run.position}`
-  // An exchange, or paying at a resting place with what they carry, can empty a forward member's
-  // hand; the form then carries nothing for them.
-  const form = useMemo(
-    () =>
-      reconcile(loadout.threshold === threshold ? loadout.form : emptyLoadout, run?.crew ?? []),
-    [loadout, threshold, run],
-  )
-
+  const waiting = busy && run !== null && server === 'waking'
   const data = useMemo<RunData | null>(
     () =>
-      loaded === null
+      opening
         ? null
-        : { catalogue: loaded.catalogue, run, playback: told, form, busy, problems },
-    [loaded, run, told, form, busy, problems],
+        : { catalogue, run, playback, form, busy, problems: waiting ? WAITING : problems },
+    [opening, run, playback, form, busy, waiting, problems],
   )
 
-  const id = run?.id ?? ''
+  const { id, position } = run ?? { id: '', position: 0 }
   const actions: BookActions = {
     rest: (request) => act(() => takeAction(id, request)),
     exchange: (member, item) => act(() => exchangeItem(id, member, item)),
-    setOut: (request) => act(() => setOut(id, request)),
-    changeLoadout: (changed) => setLoadout({ threshold, form: changed }),
-    goOn: () => showRun(told.after ?? run),
-    begin: (request) => act(() => startRun(request)),
+    setOut: (request) => act(() => setOut(id, position, request), setOutTaken),
+    changeLoadout,
+    goOn: () => showRun(playback.after ?? run),
+    begin: (request) =>
+      act(async () => {
+        const begun = await startRun(request)
+        keepRun(begun.id)
+        return begun
+      }),
     beginAgain: () => showRun(null),
     // A run ended this way shows no run end: the player asked to leave it.
     beginAnew: () =>
       act(async () => {
         await endRun(id)
         return null
-      }),
+      }, endTaken),
   }
 
-  return { failure, data, actions }
+  return { data, actions }
 }

@@ -8,7 +8,12 @@ import '@fontsource/im-fell-english/400.css'
 import '@fontsource/im-fell-english/400-italic.css'
 import './index.css'
 import App from './App.tsx'
+import { wake } from './api/awake'
 import { installDeckles } from './book/deckle'
+
+// The server may be asleep and takes about a minute to wake, so it is asked for as soon as the page
+// is here, whatever the page shows first.
+void wake()
 
 // The paper outlines are written once, before the first page is drawn.
 installDeckles(document.documentElement)

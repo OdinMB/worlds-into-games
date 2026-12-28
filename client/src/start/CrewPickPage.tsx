@@ -10,13 +10,16 @@
 // the one item each brings, the run's only items at its start (ADR-0037), its name and description
 // in the same tip a loadout card's item shows on hover and focus, and in a reading when pressed
 // (the ten on the left page show none); an empty slot the niche
-// alone; then Set out with these five, which says how many are left to pick while it waits. Its
-// own styles: start/crewPick.css.
+// alone; then Set out with these five, which says how many are left to pick while it waits. The
+// page is here before the server is awake (ADR-0049, ADR-0050): the crew can be picked at once, and
+// Set out waits for the server too, a note beside it saying so once that takes more than a second.
+// Its own styles: start/crewPick.css.
 
 import './crewPick.css'
 
 import { useRef, useState } from 'react'
 
+import { SLOW_TO_STIR, useServer, type Server } from '../api/awake'
 import type { Catalogue, CrewMember, NewRunRequest, Piece } from '../api/types'
 import { crewArt } from '../art'
 import { Book, Page } from '../book/Book'
@@ -37,10 +40,21 @@ interface Props {
 
 const SLOT_ROT = [-1.1, 0.8, -0.6, 0.9, -0.8]
 
-/** Why Set out with these five waits: how many are left to pick (*Pick three more*). */
+/** What the page says beside Set out while the server is slow to wake and the crew can still be
+ * picked; once the five are sent it only says that the wait goes on. */
+const LOADING = 'The camels are still being loaded. Choose your five; the road opens in a minute or so.'
+
+/** How many are left to pick (*Pick three more*). */
 function toPick(picked: string[]): string {
   const left = CREW_SIZE - picked.length
   return picked.length === 0 ? `Pick ${cardinal(left).toLowerCase()}` : `Pick ${cardinal(left).toLowerCase()} more`
+}
+
+/** Why Set out with these five waits, or null where it may set out: first how many are left to
+ * pick, which the player can do something about, then the server, until it is awake. */
+function whyWait(picked: string[], server: Server): string | null {
+  if (!canBegin(picked)) return toPick(picked)
+  return server === 'ready' ? null : 'Wait until the camels are loaded'
 }
 
 /** A picked member's slot: their figure and tag, pressed to take them off, their gifts, and under
@@ -49,12 +63,15 @@ function toPick(picked: string[]): string {
 function FilledSlot({
   member,
   item,
+  busy,
   onTakeOff,
   toggle,
 }: {
   member: CrewMember
   /** The item they bring. */
   item: Piece | undefined
+  /** The five are sent: nobody is taken off. */
+  busy: boolean
   onTakeOff: () => void
   toggle: Toggle
 }) {
@@ -68,6 +85,7 @@ function FilledSlot({
           style={{ '--rot': '0deg' }}
           data-cue="Take off"
           aria-label={`Take off: ${member.name}, ${member.old_trade}`}
+          aria-disabled={busy || undefined}
           onClick={onTakeOff}
         >
           <FigBox src={crewArt[member.id]} alt="" />
@@ -99,17 +117,22 @@ function FilledSlot({
 
 export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
   const [picked, setPicked] = useState<string[]>([])
+  const server = useServer()
   const { toggle, picker } = usePicker()
   const members = new Map(catalogue.crew.map((member) => [member.id, member]))
   const named = names(catalogue)
   const slots = Array.from({ length: CREW_SIZE }, (_, i) => picked[i] ?? null)
   /** The left page's figure buttons by member, where focus goes when a slot is emptied. */
   const signons = useRef(new Map<string, HTMLButtonElement>())
-  /** Picks a member, or takes them off again if they are picked. */
-  const choose = (id: string) => setPicked((current) => togglePick(current, id))
+  /** Picks a member, or takes them off again if they are picked; not once the five are sent, since
+   * the run begins with those. */
+  const choose = (id: string) => {
+    if (!busy) setPicked((current) => togglePick(current, id))
+  }
   /** Takes a member off from their slot, whose button goes with them: focus moves to their figure
    * among the ten, rather than falling to the page. */
   const takeOff = (id: string) => {
+    if (busy) return
     choose(id)
     signons.current.get(id)?.focus()
   }
@@ -140,6 +163,7 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
                   type="button"
                   className="signon"
                   aria-pressed={chosen}
+                  aria-disabled={busy || undefined}
                   aria-label={`${member.name}, ${member.old_trade}`}
                   ref={(button) => {
                     if (button) signons.current.set(member.id, button)
@@ -185,6 +209,7 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
                     <FilledSlot
                       member={member}
                       item={catalogue.items.find((piece) => piece.id === member.starting_item)}
+                      busy={busy}
                       onTakeOff={() => takeOff(member.id)}
                       toggle={toggle}
                     />
@@ -199,9 +224,13 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
             })}
           </ul>
           <div className="begin">
+            {/* always here, so that a screen reader hears it fill */}
+            <p className="begin-note" role="status">
+              {server === 'waking' && (busy ? SLOW_TO_STIR : LOADING)}
+            </p>
             <SetOut
               busy={busy}
-              why={canBegin(picked) ? null : toPick(picked)}
+              why={whyWait(picked, server)}
               onClick={() => onBegin(toNewRunRequest(picked))}
             >
               Set out with these five

@@ -129,7 +129,7 @@ export function visited(index: number, taken: RestLine[]): HistoryEntry {
 /** A run on the road before its first threshold, walked by `crew`; `change` adjusts the rest. */
 export function runView(crew: Member[], change: Partial<RunView> = {}): RunView {
   return {
-    id: 'r',
+    id: '0'.repeat(32),
     phase: 'road',
     position: 0,
     road_length: 8,

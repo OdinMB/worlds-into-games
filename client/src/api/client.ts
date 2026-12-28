@@ -1,8 +1,10 @@
-// The API's routes (server/src/narrative_rogue/api/runs.py), on the client's own origin.
+// The API's routes (server/src/narrative_rogue/api/runs.py), on the client's own origin. Every
+// request waits for the server to be awake (awake.ts) and is sent once: one whose answer is lost is
+// never sent again by itself, since a Set out the server took would be paid for twice (ADR-0050).
 
+import { heard, lost, wake } from './awake'
 import {
   TELLING_EVENT_NAMES,
-  type Catalogue,
   type ExchangeRequest,
   type NewRunRequest,
   type PastView,
@@ -12,13 +14,23 @@ import {
   type TellingEvent,
 } from './types'
 
-/** The server refused a request it can explain, with every problem it found. */
+/** The server refused a request it can explain, with every problem it found and the status it
+ * answered with. */
 export class Refused extends Error {
   readonly problems: string[]
+  readonly status: number
 
-  constructor(problems: string[]) {
+  constructor(problems: string[], status: number) {
     super(problems.join('; '))
     this.problems = problems
+    this.status = status
+  }
+}
+
+/** The app gave no answer: whether it took the request is not known. */
+export class Unreachable extends Error {
+  constructor() {
+    super('That did not reach the caravan. Try it again.')
   }
 }
 
@@ -28,54 +40,78 @@ export function wordsOf(error: unknown): string[] {
   return [error instanceof Error ? error.message : String(error)]
 }
 
-async function problemsOf(response: Response): Promise<string[]> {
-  try {
-    const body: unknown = await response.json()
-    if (typeof body === 'object' && body !== null) {
-      if ('problems' in body && Array.isArray(body.problems)) return body.problems.map(String)
-      if ('detail' in body) {
-        const detail = body.detail
-        if (typeof detail === 'string') return [detail]
-        if (Array.isArray(detail)) {
-          return detail.map((d: unknown) =>
-            typeof d === 'object' && d !== null && 'msg' in d ? String(d.msg) : String(d),
-          )
-        }
+/** What a refusal says: its problems, or its detail, or its status line where it has neither. */
+function problemsOf(response: Response, body: unknown): string[] {
+  if (typeof body === 'object' && body !== null) {
+    if ('problems' in body && Array.isArray(body.problems)) return body.problems.map(String)
+    if ('detail' in body) {
+      const detail = body.detail
+      if (typeof detail === 'string') return [detail]
+      if (Array.isArray(detail)) {
+        return detail.map((d: unknown) =>
+          typeof d === 'object' && d !== null && 'msg' in d ? String(d.msg) : String(d),
+        )
       }
     }
-  } catch {
-    // Not JSON: fall through to the status line.
   }
   return [`${response.status} ${response.statusText}`]
 }
 
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
-  })
-  if (response.status === 409 || response.status === 422) {
-    throw new Refused(await problemsOf(response))
+/** How long a request may go unanswered. */
+const ANSWER_MS = 30_000
+
+/** Sends one request and reads the app's answer; null where the app gave none. Only the app
+ * answers in JSON: a page of the host's, a bare error, a dropped connection and a silence are all
+ * no answer. */
+async function ask(
+  path: string,
+  init?: RequestInit,
+): Promise<{ response: Response; body: unknown } | null> {
+  try {
+    const response = await fetch(path, {
+      ...init,
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(ANSWER_MS),
+    })
+    if (!response.headers.get('Content-Type')?.includes('json')) return null
+    const body: unknown = await response.json()
+    return { response, body }
+  } catch {
+    return null
   }
-  if (!response.ok) throw new Error(`${path}: ${response.status} ${response.statusText}`)
-  return (await response.json()) as T
 }
 
-export function getCatalogue(): Promise<Catalogue> {
-  return call<Catalogue>('/api/content')
+/** The app's answer to a request, sent once the server is awake. Throws `Refused` with the app's
+ * words where it answers with an error, and `Unreachable` where it does not answer. */
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  await wake()
+  const answer = await ask(path, init)
+  if (answer === null) {
+    lost()
+    throw new Unreachable()
+  }
+  heard()
+  const { response, body } = answer
+  if (!response.ok) throw new Refused(problemsOf(response, body), response.status)
+  return body as T
 }
 
 export function startRun(request: NewRunRequest): Promise<RunView> {
   return call<RunView>('/api/runs', { method: 'POST', body: JSON.stringify(request) })
 }
 
-/** The open run, or null when none is open (the server answers 200 with null then). */
-export function currentRun(): Promise<RunView | null> {
-  return call<RunView | null>('/api/runs/current')
-}
-
-export function getRun(runId: string): Promise<RunView> {
-  return call<RunView>(`/api/runs/${runId}`)
+/** The run as the server holds it, or null where it is over for this browser: the app has no such
+ * run, or the player left it for a new one. Anything else that keeps it from being read is thrown,
+ * as the run may yet be read. */
+export async function readRun(runId: string): Promise<RunView | null> {
+  try {
+    const run = await call<RunView>(`/api/runs/${runId}`)
+    return run.end?.reason === 'left' ? null : run
+  } catch (error) {
+    if (error instanceof Refused && error.status === 404) return null
+    throw error
+  }
 }
 
 /** Takes an action at the resting place; one the server refuses throws `Refused` with its
@@ -97,49 +133,53 @@ export function exchangeItem(runId: string, member: string, item: string | null)
   })
 }
 
-/** Commits the loadout; a loadout the server refuses throws `Refused` with its problems. */
-export function setOut(runId: string, request: SetOutRequest): Promise<RunView> {
-  return call<RunView>(`/api/runs/${runId}/set-out`, {
+/** Commits the loadout to the threshold at `position`, the one the page shows; a loadout the server
+ * refuses, or a run that has gone on from there, throws `Refused`. */
+export function setOut(runId: string, position: number, request: SetOutRequest): Promise<RunView> {
+  return call<RunView>(`/api/runs/${runId}/set-out?position=${position}`, {
     method: 'POST',
     body: JSON.stringify(request),
   })
 }
 
-/** Ends the open run (the player leaves it to begin a new one); refused while a threshold is
- * told. */
+/** Ends the run (the player leaves it to begin a new one); refused while a threshold is told. */
 export function endRun(runId: string): Promise<RunView> {
   return call<RunView>(`/api/runs/${runId}/end`, { method: 'POST' })
 }
 
-/** A crossed threshold read again, `index` its place in the run's history from 0. Any failure
- * throws `Refused` with the server's words. */
-export async function getPast(runId: string, index: number): Promise<PastView> {
-  const response = await fetch(`/api/runs/${runId}/history/${index}`)
-  if (!response.ok) throw new Refused(await problemsOf(response))
-  return (await response.json()) as PastView
+/** A crossed threshold read again, `index` its place in the run's history from 0. */
+export function getPast(runId: string, index: number): Promise<PastView> {
+  return call<PastView>(`/api/runs/${runId}/history/${index}`)
 }
 
 /**
- * Follows the run's telling from its first event. The browser reconnects by itself, resuming
- * after the last event it saw. The source is closed on `told` or `untold`, and when the server
- * ends it for good (204 once the feed is read, 404 when there is none): then `onGone` is called,
- * so the page reloads the run. Returns a function that stops following.
+ * Follows the run's telling after its event number `seen` (0: from its first), passing each event
+ * on with its number. The browser reconnects by itself, resuming after the last event it saw; a
+ * new source is sent the telling from its first event, so those already seen are passed over. The
+ * source is closed on `told` or `untold`, and when the server ends it for good (204 once the feed
+ * is read, 404 when there is none, or no answer of the app's at all): then `onGone` is called.
+ * Returns a function that stops following.
  */
 export function followTelling(
   runId: string,
-  onEvent: (event: TellingEvent) => void,
+  seen: number,
+  onEvent: (event: TellingEvent, id: number) => void,
   onGone: () => void,
 ): () => void {
   const source = new EventSource(`/api/runs/${runId}/telling`)
+  let last = seen
   let finished = false
   for (const name of TELLING_EVENT_NAMES) {
     source.addEventListener(name, (message: MessageEvent<string>) => {
+      const id = Number(message.lastEventId)
+      if (id <= last) return
+      last = id
       const event = { name, data: JSON.parse(message.data) } as TellingEvent
       if (name === 'told' || name === 'untold') {
         finished = true
         source.close()
       }
-      onEvent(event)
+      onEvent(event, id)
     })
   }
   source.onerror = () => {

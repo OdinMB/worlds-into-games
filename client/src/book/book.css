@@ -33,8 +33,8 @@ body{
 /* clip, not hidden: the turning leaf swings out past the viewport and must not bring up a scrollbar mid-turn */
 .wrap{ overflow:clip; min-height:100svh; display:flex; align-items:center; justify-content:center; padding:var(--top) 14px 12px; }
 @media (orientation: landscape) and (max-height: 540px){ .wrap{ padding:var(--top) 14px 6px; } }
-/* client: the line shown while the book opens, or why it will not */
-.opening{ font-size:clamp(14px, 1.6vw, 22px); font-style:italic; color:var(--mid); }
+/* client: the lines shown while the book opens */
+.opening{ text-align:center; font-size:clamp(14px, 1.6vw, 22px); font-style:italic; color:var(--mid); }
 
 /* ============================ the book ============================ */
 .book{ position:relative; width:var(--bw); aspect-ratio:var(--ratio); container-type:inline-size; container-name:book; isolation:isolate; }
