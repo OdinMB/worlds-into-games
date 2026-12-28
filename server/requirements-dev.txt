@@ -152,6 +152,18 @@ pip-tools==7.7.0
     # via narrative-rogue (server/pyproject.toml)
 pluggy==1.7.0
     # via pytest
+psycopg[binary,pool]==3.3.11
+    # via
+    #   -c server/requirements.txt
+    #   narrative-rogue (server/pyproject.toml)
+psycopg-binary==3.3.11
+    # via
+    #   -c server/requirements.txt
+    #   psycopg
+psycopg-pool==3.3.4
+    # via
+    #   -c server/requirements.txt
+    #   psycopg
 pydantic==2.14.4
     # via
     #   -c server/requirements.txt
@@ -237,6 +249,8 @@ typing-extensions==4.16.0
     #   langsmith
     #   openai
     #   opentelemetry-api
+    #   psycopg
+    #   psycopg-pool
     #   pydantic
     #   pydantic-core
     #   pyright
@@ -248,6 +262,10 @@ typing-inspection==0.4.5
     #   -c server/requirements.txt
     #   fastapi
     #   pydantic
+tzdata==2026.6
+    # via
+    #   -c server/requirements.txt
+    #   psycopg
 urllib3==2.8.0
     # via
     #   -c server/requirements.txt

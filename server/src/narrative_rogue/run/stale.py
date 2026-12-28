@@ -1,6 +1,6 @@
 """A run rolled on content that has since lost some of its ids.
 
-The content is fixed at ship, but a run outlives a release: a run file saved on one build is read
+The content is fixed at ship, but a run outlives a release: a run saved on one build is read
 by the next. A changed content hash alone is no reason to drop a run, since most changes keep
 every id (`run.store` only warns of it). What makes a run dead is an id it still stands on that
 the loaded content no longer has: the run's projection looks those up strictly

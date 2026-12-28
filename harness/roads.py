@@ -164,11 +164,11 @@ async def play(out: Path, *, runs: int, seed: int, style: str, crew: str,
     from narrative_rogue.api.app import AppParts, create_app
     from narrative_rogue.api.tellings import Tellings
     from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
-    from narrative_rogue.run.store import RunStore
+    from narrative_rogue.run.file_store import FileRunStore
     from narrative_rogue.settings import load_settings
 
     content = load_content(DEFAULT_SETTING_DIR)
-    store = RunStore(out / "runs", content_hash=content.content_hash())
+    store = FileRunStore(out / "runs", content_hash=content.content_hash())
     tellings = Tellings(store, content, model_for, retry_pauses=())
     seeds = iter(range(seed, seed + runs))
     current = {"seed": seed}

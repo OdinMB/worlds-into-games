@@ -4,6 +4,9 @@ import pytest
 
 from narrative_rogue.settings import DEFAULT_RUN_SPEND_CAP_USD, DEFAULT_RUNS_DIR, load_settings
 
+# Production as far as the database goes: an address of no real server, without a credential.
+PRODUCTION = {"ENVIRONMENT": "production", "DATABASE_URL": "postgresql://db.invalid/runs"}
+
 
 def test_defaults():
     settings = load_settings({})
@@ -15,7 +18,7 @@ def test_defaults():
 
 @pytest.mark.parametrize("environment", ["development", "production"])
 def test_every_environment_runs_the_live_arbiter_by_default(environment):
-    assert load_settings({"ENVIRONMENT": environment}).arbiter == "live"
+    assert load_settings({**PRODUCTION, "ENVIRONMENT": environment}).arbiter == "live"
 
 
 @pytest.mark.parametrize("mode", ["live", "rehearsal", "haiku"])
@@ -26,7 +29,7 @@ def test_development_takes_any_arbiter_mode(mode):
 @pytest.mark.parametrize("mode", ["rehearsal", "haiku"])
 def test_production_refuses_the_stand_ins(mode):
     with pytest.raises(ValueError, match="development only"):
-        load_settings({"ENVIRONMENT": "production", "ARBITER": mode})
+        load_settings({**PRODUCTION, "ARBITER": mode})
 
 
 def test_an_unknown_arbiter_mode_is_refused():
@@ -54,6 +57,38 @@ def test_runs_are_kept_in_server_runs_unless_runs_dir_names_another_folder(tmp_p
     assert DEFAULT_RUNS_DIR.parts[-2:] == ("server", "runs")
     assert load_settings({"RUNS_DIR": ""}).runs_dir == DEFAULT_RUNS_DIR
     assert load_settings({"RUNS_DIR": str(tmp_path / "kept")}).runs_dir == tmp_path / "kept"
+
+
+@pytest.mark.parametrize("unset", [{}, {"DATABASE_URL": ""}], ids=["missing", "empty"])
+def test_production_refuses_to_start_without_a_database(unset):
+    with pytest.raises(ValueError, match="DATABASE_URL"):
+        load_settings({"ENVIRONMENT": "production", **unset})
+    assert not load_settings(unset).database_url
+
+
+def test_the_database_address_is_read_and_kept_out_of_repr():
+    settings = load_settings(PRODUCTION)
+    assert settings.database_url == PRODUCTION["DATABASE_URL"]
+    assert "db.invalid" not in repr(settings)
+
+
+def test_the_schema_and_the_pool_size_are_read():
+    settings = load_settings({"DB_SCHEMA": "caravan_2", "DB_POOL_SIZE": "7"})
+    assert (settings.db_schema, settings.db_pool_size) == ("caravan_2", 7)
+
+
+@pytest.mark.parametrize(
+    "value", ["Narrative", "2nd", "salt-caravan", "salt caravan", "runs;drop", "salt\n", "_salt"]
+)
+def test_a_schema_name_that_is_not_plain_lower_case_is_refused(value):
+    with pytest.raises(ValueError, match="DB_SCHEMA"):
+        load_settings({"DB_SCHEMA": value})
+
+
+@pytest.mark.parametrize("value", ["0", "-1", "2.5", "three", "3\n"])
+def test_a_pool_size_that_is_not_a_positive_whole_number_is_refused(value):
+    with pytest.raises(ValueError, match="DB_POOL_SIZE"):
+        load_settings({"DB_POOL_SIZE": value})
 
 
 def test_the_api_key_is_read_and_kept_out_of_repr():

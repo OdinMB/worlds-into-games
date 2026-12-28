@@ -17,5 +17,10 @@ class InterceptHandler(logging.Handler):
 
 def setup_logging(log_level: str) -> None:
     logger.remove()
-    logger.add(sys.stderr, level=log_level)
+    # `diagnose` would print the values of a traceback's variables, the database's address and the
+    # API keys among them.
+    logger.add(sys.stderr, level=log_level, diagnose=False)
     logging.basicConfig(handlers=[InterceptHandler()], level=0, force=True)
+    # The database's pool reports each connection it lends and takes back, several lines per store
+    # call; only what goes wrong is worth a line.
+    logging.getLogger("psycopg").setLevel(logging.WARNING)

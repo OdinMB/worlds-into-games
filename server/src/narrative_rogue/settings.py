@@ -1,5 +1,6 @@
 import math
 import os
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -18,11 +19,16 @@ ARBITER_MODES: tuple[ArbiterMode, ...] = ("live", "rehearsal", "haiku")
 # model": a hard spend cap before any paid test run).
 DEFAULT_RUN_SPEND_CAP_USD = 0.10
 
-# The folder the run store keeps its files in when RUNS_DIR is unset: server/runs (gitignored),
-# found from this file rather than the working directory. That holds for the editable install
-# development and the harness use; an installed copy sits in site-packages, so a host sets
-# RUNS_DIR.
+# The folder runs are kept in when neither DATABASE_URL nor RUNS_DIR is set: server/runs
+# (gitignored), found from this file rather than the working directory. That holds for the
+# editable install development and the harness use. A host never needs it: production keeps its
+# runs in Postgres (ADR-0046).
 DEFAULT_RUNS_DIR = Path(__file__).resolve().parents[2] / "runs"
+
+# Where runs live in the database DATABASE_URL names: their schema, and the most connections the
+# server opens at once, of the few the shared instance grants the project.
+DEFAULT_DB_SCHEMA = "narrative_rogue"
+DEFAULT_DB_POOL_SIZE = 3
 
 
 @dataclass(frozen=True)
@@ -33,6 +39,11 @@ class Settings:
     arbiter: ArbiterMode = "live"
     run_spend_cap_usd: float = DEFAULT_RUN_SPEND_CAP_USD
     runs_dir: Path = DEFAULT_RUNS_DIR
+    # Empty where runs are kept in files. It holds the database's password, so it stays out of
+    # the repr.
+    database_url: str = field(default="", repr=False)
+    db_schema: str = DEFAULT_DB_SCHEMA
+    db_pool_size: int = DEFAULT_DB_POOL_SIZE
 
 
 def _arbiter(env: Mapping[str, str], environment: str) -> ArbiterMode:
@@ -62,9 +73,40 @@ def _run_spend_cap(env: Mapping[str, str]) -> float:
 
 
 def _runs_dir(env: Mapping[str, str]) -> Path:
-    """RUNS_DIR, the run store's folder; a relative path is taken from the working directory."""
+    """RUNS_DIR, the folder runs are kept in where no DATABASE_URL is set; a relative path is
+    taken from the working directory."""
     value = env.get("RUNS_DIR")
     return Path(value) if value else DEFAULT_RUNS_DIR
+
+
+def _database_url(env: Mapping[str, str], environment: str) -> str:
+    """DATABASE_URL, the address of the database runs are kept in; without it they are kept in
+    files, which production refuses, since its disk is lost at every restart (ADR-0046)."""
+    value = env.get("DATABASE_URL", "")
+    if environment == "production" and not value:
+        raise ValueError("DATABASE_URL must be set in production, which keeps its runs in Postgres")
+    return value
+
+
+def _db_schema(env: Mapping[str, str]) -> str:
+    """DB_SCHEMA, a plain lower-case name, since it goes into the connection's options."""
+    value = env.get("DB_SCHEMA") or DEFAULT_DB_SCHEMA
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", value):
+        raise ValueError(
+            "DB_SCHEMA must be lower-case letters, digits and underscores, starting with a "
+            f"letter, not {value!r}"
+        )
+    return value
+
+
+def _db_pool_size(env: Mapping[str, str]) -> int:
+    """DB_POOL_SIZE, a positive whole number of connections."""
+    value = env.get("DB_POOL_SIZE")
+    if not value:
+        return DEFAULT_DB_POOL_SIZE
+    if not re.fullmatch(r"[0-9]+", value) or int(value) == 0:
+        raise ValueError(f"DB_POOL_SIZE must be a positive whole number, not {value!r}")
+    return int(value)
 
 
 def load_settings(env: Mapping[str, str]) -> Settings:
@@ -76,6 +118,9 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         arbiter=_arbiter(env, environment),
         run_spend_cap_usd=_run_spend_cap(env),
         runs_dir=_runs_dir(env),
+        database_url=_database_url(env, environment),
+        db_schema=_db_schema(env),
+        db_pool_size=_db_pool_size(env),
     )
 
 

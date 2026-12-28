@@ -1,8 +1,10 @@
 """Fixtures shared across test modules."""
 
-from collections.abc import AsyncIterator
+import os
+from collections.abc import AsyncIterator, Iterator
 from functools import partial
 from pathlib import Path
+from uuid import uuid4
 
 import httpx
 import pytest
@@ -10,16 +12,17 @@ import pytest
 from narrative_rogue.api.app import AppParts, create_app
 from narrative_rogue.api.stand_ins import rehearsal
 from narrative_rogue.api.tellings import Tellings
-from narrative_rogue.run.store import RunStore
+from narrative_rogue.run.file_store import FileRunStore
 from narrative_rogue.settings import load_settings
 from tests.api_support import CAP, CONTENT, SEED, Api
+from tests.postgres_support import OwnSchema, database_for_tests
 
 
 @pytest.fixture
 async def api(tmp_path: Path) -> AsyncIterator[Api]:
     """The run routes on an app of their own, over a temp run store and the rehearsal arbiter
     with no pause, every run on `SEED`."""
-    store = RunStore(tmp_path / "runs", content_hash=CONTENT.content_hash())
+    store = FileRunStore(tmp_path / "runs", content_hash=CONTENT.content_hash())
     tellings = Tellings(store, CONTENT, partial(rehearsal, pause_s=0), retry_pauses=())
     settings = load_settings({"ARBITER": "rehearsal", "RUN_SPEND_CAP_USD": str(CAP)})
     app = create_app(
@@ -33,3 +36,14 @@ async def api(tmp_path: Path) -> AsyncIterator[Api]:
             yield Api(client, app, store, tellings)
     finally:
         await tellings.close()
+
+
+@pytest.fixture
+def own_schema() -> Iterator[OwnSchema]:
+    """A schema of the test's own in the database `TEST_DATABASE_URL` names, dropped after it."""
+    url = database_for_tests(os.environ.get("TEST_DATABASE_URL"))
+    schema = OwnSchema(url, f"test_{uuid4().hex}")
+    try:
+        yield schema
+    finally:
+        schema.drop()

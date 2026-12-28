@@ -1,8 +1,8 @@
 """A run's state, its records and the player's stored choices, as frozen models kept as JSON.
 
 Every action on a run is a pure function from one `RunState` to the next (`run.roll`,
-`run.rest`, `run.exchange`, `run.aftermath`), and `run.store` keeps the latest one on disk
-(ADR-0016). The run stands before its next threshold, and where the road brings the crew to a
+`run.rest`, `run.exchange`, `run.aftermath`), and a store keeps the latest one (`run.store`). The
+run stands before its next threshold, and where the road brings the crew to a
 resting place first, at that place: the `RestStop` holds the actions taken there, and moves into
 that threshold's record once it is crossed. What recon revealed of the road ahead is kept once on
 the run, by threshold and by the action that revealed it (ADR-0031), and the rites and customs

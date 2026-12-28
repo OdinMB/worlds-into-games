@@ -1,74 +1,99 @@
-"""Keeping runs on disk: one JSON file per run, replaced whole, read back as it was saved."""
+"""Keeping runs: what holds for both stores, each contract test run on files and on Postgres, and
+what holds for files alone. Postgres alone is `test_run_postgres_store.py`."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from contextlib import ExitStack
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 from loguru import logger
 
-from narrative_rogue.run.state import RunState
+from narrative_rogue.run.file_store import FileRunStore
 from narrative_rogue.run.store import RunNotFound, RunStore, RunUnreadable, is_run_id
+from tests.postgres_support import OwnSchema
 from tests.run_support import rolled
 
 
-def test_a_saved_run_loads_as_it_was_saved(tmp_path: Path):
-    store = RunStore(tmp_path)
+@dataclass(frozen=True)
+class Kept:
+    """One kind of store: opening it on the same runs each time, for content of a given hash, and
+    overwriting what it holds of a run, past the store."""
+
+    opened: Callable[[str | None], RunStore]
+    overwrite: Callable[[str, str], object]
+
+
+def _kept_in_files(folder: Path) -> Kept:
+    def overwrite(run_id: str, text: str) -> None:
+        (folder / f"{run_id}.json").write_text(text, encoding="utf-8")
+
+    return Kept(lambda content_hash: FileRunStore(folder, content_hash=content_hash), overwrite)
+
+
+def _kept_in_postgres(schema: OwnSchema, stack: ExitStack[bool | None]) -> Kept:
+    def overwrite(run_id: str, text: str) -> None:
+        schema.execute("UPDATE runs SET state = %s::json WHERE id = %s", text, run_id)
+
+    return Kept(
+        lambda content_hash: stack.enter_context(schema.store(content_hash=content_hash)),
+        overwrite,
+    )
+
+
+@pytest.fixture(params=["files", "postgres"])
+def kept(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[Kept]:
+    if request.param == "files":
+        yield _kept_in_files(tmp_path)
+        return
+    schema: OwnSchema = request.getfixturevalue("own_schema")
+    with ExitStack() as stack:
+        yield _kept_in_postgres(schema, stack)
+
+
+@pytest.fixture
+def store(kept: Kept) -> RunStore:
+    return kept.opened(None)
+
+
+# --- both stores ---------------------------------------------------------------------------------
+
+
+def test_a_saved_run_loads_as_it_was_saved(store: RunStore):
     state = rolled()
     store.save(state)
+    store.save(rolled(2))
     assert store.load(state.id) == state
 
 
-def test_saving_again_replaces_the_run_and_leaves_no_temp_file(tmp_path: Path):
-    store = RunStore(tmp_path)
+def test_saving_again_replaces_the_run(store: RunStore):
     state = rolled()
     store.save(state)
     store.save(state.model_copy(update={"position": 1}))
     assert store.load(state.id).position == 1
-    assert [path.name for path in tmp_path.iterdir()] == [f"{state.id}.json"]
 
 
-def test_the_store_writes_nothing_until_the_first_save(tmp_path: Path):
-    folder = tmp_path / "runs"
-    store = RunStore(folder)
+def test_a_missing_run_is_not_found(store: RunStore):
+    store.save(rolled(2))
     with pytest.raises(RunNotFound):
         store.load(rolled().id)
-    assert not folder.exists()
-    store.save(rolled())
-    assert folder.is_dir()
 
 
-@pytest.mark.parametrize(
-    "run_id", ["../x", "", "ABCDEF", "0" * 32, "../../etc/passwd", "a" * 31 + "/"]
-)
-def test_an_id_that_is_not_a_uuid4_hex_is_not_found_before_any_path_is_built(
-    tmp_path: Path, run_id: str
-):
-    store = RunStore(tmp_path / "never")
+@pytest.mark.parametrize("run_id", ["../x", "", "ABCDEF", "0" * 32, "a" * 31 + "/", "a\x00b"])
+def test_an_id_that_is_not_a_uuid4_hex_is_not_found(store: RunStore, run_id: str):
     assert not is_run_id(run_id)
     with pytest.raises(RunNotFound):
         store.load(run_id)
-    assert not (tmp_path / "never").exists()
 
 
-def test_a_path_out_of_the_folder_is_refused_even_where_a_run_file_lies(tmp_path: Path):
-    outside = rolled()
-    RunStore(tmp_path).save(outside)
-    store = RunStore(tmp_path / "runs")
-    store.save(rolled(2))
-    with pytest.raises(RunNotFound):
-        store.load(f"../{outside.id}")
-
-
-def test_a_missing_run_is_not_found(tmp_path: Path):
-    with pytest.raises(RunNotFound):
-        RunStore(tmp_path).load(rolled().id)
-
-
-def test_a_file_that_no_longer_validates_is_unreadable_and_named(tmp_path: Path):
+def test_a_stored_run_that_no_longer_validates_is_unreadable_and_named(
+    kept: Kept, store: RunStore
+):
     state = rolled()
-    (tmp_path / f"{state.id}.json").write_text('{"id": "broken"}', encoding="utf-8")
+    store.save(state)
+    kept.overwrite(state.id, '{"id": "broken"}')
     with pytest.raises(RunUnreadable, match=state.id):
-        RunStore(tmp_path).load(state.id)
+        store.load(state.id)
 
 
 @pytest.fixture
@@ -82,14 +107,41 @@ def warned() -> Iterator[list[str]]:
         logger.remove(sink)
 
 
-def _other_content(warnings: list[str]) -> list[str]:
-    return [warning for warning in warnings if "other content" in warning]
-
-
-def test_a_run_rolled_on_other_content_loads_with_a_warning(tmp_path: Path, warned: list[str]):
+def test_only_a_run_rolled_on_other_content_loads_with_a_warning(kept: Kept, warned: list[str]):
     state = rolled()
-    store = RunStore(tmp_path, content_hash="another-hash")
+    same = kept.opened(state.content_hash)
+    same.save(state)
+    assert same.load(state.id) == state
+    assert not any(state.id in warning for warning in warned)
+    assert kept.opened("another-hash").load(state.id) == state
+    assert any(state.id in warning for warning in warned)
+
+
+# --- files alone ---------------------------------------------------------------------------------
+
+
+def test_a_save_leaves_the_run_file_and_no_temp_file(tmp_path: Path):
+    store = FileRunStore(tmp_path)
+    state = rolled()
     store.save(state)
-    loaded: RunState = store.load(state.id)
-    assert loaded == state
-    assert any(state.id in warning for warning in _other_content(warned))
+    store.save(state)
+    assert [path.name for path in tmp_path.iterdir()] == [f"{state.id}.json"]
+
+
+def test_the_file_store_writes_nothing_until_the_first_save(tmp_path: Path):
+    folder = tmp_path / "runs"
+    store = FileRunStore(folder)
+    with pytest.raises(RunNotFound):
+        store.load(rolled().id)
+    assert not folder.exists()
+    store.save(rolled())
+    assert folder.is_dir()
+
+
+def test_a_path_out_of_the_folder_is_refused_even_where_a_run_file_lies(tmp_path: Path):
+    outside = rolled()
+    FileRunStore(tmp_path).save(outside)
+    store = FileRunStore(tmp_path / "runs")
+    store.save(rolled(2))
+    with pytest.raises(RunNotFound):
+        store.load(f"../{outside.id}")

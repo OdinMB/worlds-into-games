@@ -1,5 +1,6 @@
-"""The composition root: the content loaded once, the run store in `RUNS_DIR`, the tellings over
-the model `ARBITER` names (ADR-0022, ADR-0025), the spend cap per run, and the routes.
+"""The composition root: the content loaded once, the run store (the database `DATABASE_URL` names,
+else the files in `RUNS_DIR`; ADR-0046), the tellings over the model `ARBITER` names (ADR-0022,
+ADR-0025), the spend cap per run, and the routes.
 
 `create_app` builds the app from one `Settings`, so a test can start one on its own settings with
 `with TestClient(create_app(settings))`, or on content, a store and tellings of its own
@@ -7,8 +8,8 @@ the model `ARBITER` names (ADR-0022, ADR-0025), the spend cap per run, and the r
 environment, for uvicorn's `narrative_rogue.api.app:app`.
 """
 
-from collections.abc import AsyncIterator, Callable
-from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator, Callable, Iterator
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
 
 from fastapi import FastAPI
@@ -20,6 +21,8 @@ from narrative_rogue.api.tellings import Tellings
 from narrative_rogue.content.library import Content
 from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
 from narrative_rogue.logging import setup_logging
+from narrative_rogue.run.file_store import FileRunStore
+from narrative_rogue.run.postgres_store import PostgresRunStore
 from narrative_rogue.run.store import RunStore
 from narrative_rogue.settings import Settings, get_settings
 
@@ -35,6 +38,23 @@ def check_arbiter_can_tell(settings: Settings) -> None:
             "ARBITER=haiku (Claude Haiku through the Claude Code CLI, no OpenAI spend) or "
             "ARBITER=rehearsal (free placeholder episodes)."
         )
+
+
+@contextmanager
+def _run_store(settings: Settings, content_hash: str) -> Iterator[RunStore]:
+    """The store the settings name, open: Postgres where they hold a database's address, else
+    files. Opening Postgres blocks the event loop until the database answers, which at startup
+    holds up nobody."""
+    if not settings.database_url:
+        yield FileRunStore(settings.runs_dir, content_hash=content_hash)
+        return
+    with PostgresRunStore(
+        settings.database_url,
+        schema=settings.db_schema,
+        pool_size=settings.db_pool_size,
+        content_hash=content_hash,
+    ) as store:
+        yield store
 
 
 async def health() -> dict[str, str]:
@@ -80,15 +100,16 @@ def create_app(
             return
         logger.info("Encounters are told by the {} arbiter", settings.arbiter)
         content = load_content(DEFAULT_SETTING_DIR)
-        store = RunStore(settings.runs_dir, content_hash=content.content_hash())
-        tellings = Tellings(store, content, stand_in_for(settings.arbiter))
-        app.state.content = content
-        app.state.store = store
-        app.state.tellings = tellings
-        try:
-            yield
-        finally:
-            await tellings.close()
+        # The store closes after the tellings, which may still be saving to it.
+        with _run_store(settings, content.content_hash()) as store:
+            tellings = Tellings(store, content, stand_in_for(settings.arbiter))
+            app.state.content = content
+            app.state.store = store
+            app.state.tellings = tellings
+            try:
+                yield
+            finally:
+                await tellings.close()
 
     built = FastAPI(title="Salt Caravan", version="0.1.0", lifespan=lifespan)
     built.state.spend_cap = settings.run_spend_cap_usd

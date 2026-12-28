@@ -85,6 +85,12 @@ packaging==26.3
     # via
     #   langchain-core
     #   langsmith
+psycopg[binary,pool]==3.3.11
+    # via narrative-rogue (server/pyproject.toml)
+psycopg-binary==3.3.11
+    # via psycopg
+psycopg-pool==3.3.4
+    # via psycopg
 pydantic==2.14.4
     # via
     #   fastapi
@@ -134,6 +140,8 @@ typing-extensions==4.16.0
     #   langsmith
     #   openai
     #   opentelemetry-api
+    #   psycopg
+    #   psycopg-pool
     #   pydantic
     #   pydantic-core
     #   starlette
@@ -142,6 +150,8 @@ typing-inspection==0.4.5
     # via
     #   fastapi
     #   pydantic
+tzdata==2026.6
+    # via psycopg
 urllib3==2.8.0
     # via requests
 uuid-utils==0.19.0

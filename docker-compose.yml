@@ -1,0 +1,21 @@
+# A throwaway Postgres for the run store's tests, nothing else: the game keeps its runs in files in
+# development (server/env.example, DATABASE_URL). Its release is the shared instance's own, it is
+# reached from this machine only, it asks for no password, and its data is in memory, so stopping it
+# leaves nothing. How the tests use it: .context/development.md, "The run store on Postgres".
+name: narrative-rogue
+
+services:
+  test-db:
+    image: postgres:17.11
+    ports:
+      - "127.0.0.1:5434:5432"
+    environment:
+      POSTGRES_DB: narrative_rogue_test
+      POSTGRES_HOST_AUTH_METHOD: trust
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d narrative_rogue_test"]
+      interval: 1s
+      timeout: 3s
+      retries: 30

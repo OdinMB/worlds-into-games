@@ -9,8 +9,9 @@
 #   /api/* to the backend, so the browser sees one origin, as with the Vite dev proxy.
 #
 # Left out on purpose:
-# - No database (the project has none yet) and never `databases:` or `fromDatabase`:
-#   a database would live on the shared instance, which belongs to no blueprint.
+# - No `databases:` and no `fromDatabase`, ever: the runs are in a schema of their own on
+#   the shared Postgres instance, which belongs to no blueprint. The backend gets its
+#   address as DATABASE_URL and does not start without it.
 # - No secrets and no values that change per stage: those are `sync: false` and
 #   typed into Render's dashboard. A variable added here later is set by hand on the
 #   service's Environment page.
@@ -26,6 +27,8 @@ services:
   - type: web
     name: narrative-rogue-api
     runtime: python
+    # The owner's choice (2026-12-28). The instance sleeps after 15 minutes without a request
+    # and loses its disk each time, so nothing is kept on it.
     plan: free
     region: frankfurt
     branch: main
@@ -45,12 +48,14 @@ services:
         value: INFO
       - key: RUN_SPEND_CAP_USD
         value: "0.10"
-      # The run files' folder, relative to the working directory, which is rootDir (server/).
-      # The installed package cannot find server/ from its own location. The free plan's disk
-      # is ephemeral: every deploy or restart loses the runs, until a database store replaces
-      # RunStore (.context/deployment.md).
-      - key: RUNS_DIR
-        value: runs
+      # Where the runs are kept (.context/deployment.md, "The database").
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SCHEMA
+        value: narrative_rogue
+      # Connections the server opens at most, within the login's limit on the shared instance.
+      - key: DB_POOL_SIZE
+        value: "3"
       - key: OPENAI_API_KEY
         sync: false
       - key: LANGSMITH_API_KEY

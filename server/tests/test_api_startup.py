@@ -1,5 +1,6 @@
-"""The composition root: an app built from its settings wires the run store to RUNS_DIR, the
-tellings to the stand-in ARBITER names and the spend cap to RUN_SPEND_CAP_USD; a live arbiter
+"""The composition root: an app built from its settings wires the run store to the database
+DATABASE_URL names, or to the files in RUNS_DIR without one, the tellings to the stand-in ARBITER
+names and the spend cap to RUN_SPEND_CAP_USD; a live arbiter
 without its key refuses to start, naming the stand-ins (ADR-0025); an app handed its parts runs
 on them."""
 
@@ -14,7 +15,7 @@ from narrative_rogue.api import app as app_module
 from narrative_rogue.api.app import AppParts, check_arbiter_can_tell, create_app
 from narrative_rogue.api.stand_ins import ModelFor, rehearsal
 from narrative_rogue.api.tellings import Tellings
-from narrative_rogue.run.store import RunStore
+from narrative_rogue.run.file_store import FileRunStore
 from narrative_rogue.settings import ArbiterMode, load_settings
 from tests.run_support import shipped_content
 
@@ -74,6 +75,56 @@ def test_an_app_built_from_its_settings_keeps_runs_tells_and_caps_as_they_say(
         assert client.get(f"/api/runs/{run['id']}").json()["position"] == 1
 
 
+def test_an_app_given_a_database_keeps_its_runs_there_until_the_tellings_have_stopped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    happened: list[str] = []
+    asked: dict[str, object] = {}
+
+    class DatabaseStore(FileRunStore):
+        """Stands in for the Postgres store: opened and closed as it is, its runs in files."""
+
+        def __init__(self, url: str, **options: object) -> None:
+            super().__init__(tmp_path / "database")
+            asked.update(options, url=url)
+
+        def __enter__(self) -> "DatabaseStore":
+            happened.append("opened")
+            return self
+
+        def __exit__(self, *error: object) -> None:
+            happened.append("closed")
+
+    class WatchedTellings(Tellings):
+        async def close(self) -> None:
+            await super().close()
+            happened.append("tellings stopped")
+
+    monkeypatch.setattr(app_module, "PostgresRunStore", DatabaseStore)
+    monkeypatch.setattr(app_module, "Tellings", WatchedTellings)
+    address = "postgresql://db.invalid/runs"
+    app = create_app(
+        load_settings(
+            {
+                "ARBITER": "rehearsal",
+                "RUNS_DIR": str(tmp_path / "files"),
+                "DATABASE_URL": address,
+                "DB_SCHEMA": "caravan",
+                "DB_POOL_SIZE": "2",
+            }
+        )
+    )
+    with TestClient(app) as client:
+        assert happened == ["opened"]
+        started = client.post("/api/runs", json={"randomize": True})
+        assert started.status_code == 201, started.text
+        assert (tmp_path / "database" / f"{started.json()['id']}.json").is_file()
+    assert happened == ["opened", "tellings stopped", "closed"]
+    assert not (tmp_path / "files").exists()
+    assert (asked["url"], asked["schema"], asked["pool_size"]) == (address, "caravan", 2)
+    assert asked["content_hash"] == shipped_content().content_hash()
+
+
 async def test_an_app_handed_its_parts_runs_on_them_without_building_its_own(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
@@ -84,7 +135,7 @@ async def test_an_app_handed_its_parts_runs_on_them_without_building_its_own(
     monkeypatch.setattr(app_module, "load_content", nothing_built)
     monkeypatch.setattr(app_module, "setup_logging", nothing_built)
     content = shipped_content()
-    store = RunStore(tmp_path / "runs", content_hash=content.content_hash())
+    store = FileRunStore(tmp_path / "runs", content_hash=content.content_hash())
     tellings = Tellings(store, content, partial(rehearsal, pause_s=0), retry_pauses=())
     settings = load_settings({"ARBITER": "rehearsal", "RUN_SPEND_CAP_USD": "0.05"})
     app = create_app(

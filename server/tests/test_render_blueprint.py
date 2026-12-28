@@ -1,8 +1,8 @@
 """Holds render.yaml to the settings loader, the env.example files and the deployment rules.
 
 The checks follow the render-side-project skill's references/blueprint.md, numbered as there.
-Checks 9 and 11 cover the canonical address, CORS origin, client-IP hop count and pool size
-once those settings exist; none does yet.
+Check 11 covers the pool size. Checks 9 and 11 cover the canonical address, CORS origin and
+client-IP hop count once those settings exist; none does yet.
 """
 
 import re
@@ -23,11 +23,14 @@ CLIENT_SRC = ROOT / "client" / "src"
 BACKEND = "narrative-rogue-api"
 STATIC_SITE = "narrative-rogue"
 
-MINIMAL = {"ENVIRONMENT": "production"}
+# What the loader needs before it reads the rest: production, with an address of no real server
+# and without a credential.
+MINIMAL = {"ENVIRONMENT": "production", "DATABASE_URL": "postgresql://db.invalid/runs"}
 
 # Settings the loader reads that the blueprint must not name, each with its reason.
 NOT_IN_BLUEPRINT: dict[str, str] = {
     "ARBITER": "development only: production runs live by default and refuses the stand-ins",
+    "RUNS_DIR": "development only: production keeps its runs in Postgres",
 }
 
 # Variables a library reads itself; the loader never sees them.
@@ -44,7 +47,7 @@ RENDER_BUILD_SETTINGS = {"PYTHON_VERSION", "NODE_VERSION", "SKIP_INSTALL_DEPS"}
 MUST_BE_SYNC_FALSE: set[str] = set()
 
 # Fixed whole-number settings such as the client-IP hop count and pool size (check 11).
-WHOLE_NUMBER_SETTINGS: set[str] = set()
+WHOLE_NUMBER_SETTINGS = {"DB_POOL_SIZE"}
 
 # Client VITE_ names read in source but deliberately left out of the static site.
 CLIENT_NOT_IN_BLUEPRINT: dict[str, str] = {}
