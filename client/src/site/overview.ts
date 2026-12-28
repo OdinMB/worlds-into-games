@@ -1,8 +1,11 @@
 // The overview's behaviour: it wakes the server for the game ahead, shows one example at a time, and
 // greets a browser that has a run. The page is whole without it.
 
+import { countVisit } from '../analytics'
 import { wake } from '../api/awake'
 import { ownRun } from '../api/ownRun'
+
+countVisit()
 
 // The server may be asleep and takes about a minute to wake: a visitor who reads first finds it up.
 // The page itself says nothing about it; the crew pick does, where someone really waits.

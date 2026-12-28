@@ -7,9 +7,12 @@ import '@fontsource/im-fell-english-sc/400.css'
 import '@fontsource/im-fell-english/400.css'
 import '@fontsource/im-fell-english/400-italic.css'
 import './index.css'
+import { countVisit } from './analytics'
 import App from './App.tsx'
 import { wake } from './api/awake'
 import { installDeckles } from './book/deckle'
+
+countVisit()
 
 // The server may be asleep and takes about a minute to wake, so it is asked for as soon as the page
 // is here, whatever the page shows first.

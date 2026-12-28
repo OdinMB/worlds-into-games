@@ -40,12 +40,14 @@ describe('what the site loads', () => {
     expect(loadedBy(html).filter((address) => !/^\/(?!\/)/.test(address))).toEqual([])
   })
 
-  it('comes from our own site in every style and script', () => {
+  it('comes from our own site in every style and script, but for the script that counts visits', () => {
     const elsewhere = sources.flatMap(([path, text]) =>
       found(text, /(?:https?:)?\/\/[\w-]+\.[\w.-]+[^\s'"`)]*/g).map((address) => `${path}: ${address}`),
     )
     // The name of SVG's elements, which nobody fetches.
-    expect(elsewhere.filter((line) => !line.endsWith(': http://www.w3.org/2000/svg'))).toEqual([])
+    expect(elsewhere.filter((line) => !line.endsWith(': http://www.w3.org/2000/svg'))).toEqual([
+      '/src/analytics.ts: https://scripts.simpleanalyticscdn.com/latest.js',
+    ])
   })
 })
 
