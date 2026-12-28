@@ -32,7 +32,7 @@ KEPT_DAYS = 90
 # The most runs stored at once. Measured 2026-12-28 on Postgres 17.11 with finished 8-threshold
 # runs holding real live episodes: about 19.4 KB per run on disk, 21.8 KB with only the longest
 # episodes. So 5,000 runs are about 97 to 109 MB, which leaves room under the 250 MB meant for the
-# table for the dead row versions about twenty saves per run leave between vacuums.
+# table for the dead row versions about thirty saves per run leave between vacuums.
 MAX_RUNS = 5_000
 
 # Seconds: for the database to answer when the store opens; for a call to be given a connection, and
