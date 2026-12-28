@@ -132,6 +132,13 @@ From `overview-page-and-audio.md`, in force and reviewed by no person either:
 
 ## Implementation Issues
 
+- Final check by the coordinating session, on the built site with placeholder stories: overview, crew
+  pick, one encounter to its end, Settings, legal pages, at 1280x800, 844x390 and 390x844. No script
+  errors, no request to another host, no cookie, no audio before the first click, sound settings kept
+  over a reload, an unknown address is a 404.
+- On a phone held upright the game's tab row does not fit: History runs off the left edge and *Rites &
+  Customs* is cut off. Whether that is older than this work was not checked. Held sideways it fits.
+
 ## Suggested Follow-Up Work
 
 - **Done, found to be real:** after a lost story, the next Set out at the same threshold kept the old
