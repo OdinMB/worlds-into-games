@@ -61,3 +61,6 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0052 · A setting is one folder chosen by name, and its texts go into fixed places of the engine's prompt](decisions/0052-a-setting-is-one-folder-chosen-by-name.md)
 - [ADR-0053 · An encounter carries its setting, so its prompt, its repair and its grading always read the same one](decisions/0053-an-encounter-carries-its-setting.md)
 - [ADR-0054 · Owner alerts go to ntfy from one entry point, throttled by one Postgres row per kind, without a settings page](decisions/0054-owner-alerts-through-ntfy.md)
+- [ADR-0056 · The site is four HTML entries of one Vite build, and only the game's entry loads React](decisions/0056-four-html-entries-only-the-game-loads-react.md)
+- [ADR-0057 · The game's sound is one Web Audio player that loops wrapped mp3 buffers and drops what it cannot play in time](decisions/0057-one-web-audio-player-with-wrapped-loops.md)
+- [ADR-0058 · What the player does sounds where it happens; what comes to lie open sounds once its page has landed](decisions/0058-presses-sound-at-once-pages-once-landed.md)

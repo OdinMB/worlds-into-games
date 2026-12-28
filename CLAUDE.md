@@ -13,10 +13,13 @@ sees or the arbiter decides.
 Nobody's. Players play anonymously and never type free text, so model calls carry only fixed game
 content and the player's slot choices. Runs are stored (in production in the owner's shared
 Postgres, deleted after 90 days untouched) with nothing about the player: a random id, content ids,
-choices and told stories. The client keeps two things in `localStorage`: the reading pace
-(`salt-caravan.pace`) and the random id of this browser's run (`salt-caravan.run`), the only way to
-that run (ADR-0048). OpenAI is told to store no call (`store: false`), and the owner's alerts
-through ntfy hold fixed words and counts, nothing about a run (ADR-0054). No quota or bot check is
+choices and told stories. The client keeps three things in `localStorage`: the reading pace
+(`salt-caravan.pace`), the sound settings (`salt-caravan.sound`) and the random id of this browser's
+run (`salt-caravan.run`), the only way to that run (ADR-0048). Simple Analytics counts visits to the
+overview and the game, without cookies and only on the live site. `client/privacy/index.html` says all
+this to players: change it, and its date, in the same commit as anything stored or sent. OpenAI is
+told to store no call (`store: false`), and the owner's alerts through ntfy hold fixed words and
+counts, nothing about a run (ADR-0054). No quota or bot check is
 planned before deploy (spend is capped in OpenAI's dashboard, and the number of stored runs by the
 server); one would process players' IP addresses or device identifiers, which are personal data, so
 settle how they are stored and for how long before building it.
@@ -132,4 +135,6 @@ implementation, plus one title line at the bottom of the index, `.context/decisi
   documents, such as sample episodes, gitignored). One generated file is committed:
   `client/src/api/catalogue.json`, written by `server/venv/Scripts/python
   scripts/write_catalogue.py` after a change to the content or its catalogue view (ADR-0049).
+- The postal address and the contact email of the legal pages stand encoded in their HTML and never in
+  plain text anywhere: no file, commit message, build or page source (`client/src/site/plain.ts`).
 - Players never send free text to the server; nothing a player could type may reach a prompt.

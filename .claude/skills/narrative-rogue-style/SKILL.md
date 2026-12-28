@@ -21,7 +21,7 @@ rectangles; words are printed in IM Fell on torn paper placards pasted slightly 
 the player can change is a pinned paper chip that plainly invites a click. Nothing moves except
 the page itself, which turns like real paper. The mood is theatrical restraint about a working
 salt caravan in a desert of wells: labour, debt, courtesy to the unseen, never Arabian Nights
-pastiche. Owner's decisions behind this: `concept/decisions.md`, entries "Book look: Paper
+pastiche (the music alone may play with it: "Sound" below). Owner's decisions behind this: `concept/decisions.md`, entries "Book look: Paper
 Proscenium", "Page turning is animated", "Presentation", "Book structure" and "One item per crew
 member" (the earlier "Look" entry's black silhouettes are replaced by tinted layered paper).
 
@@ -32,6 +32,9 @@ skill folder; its routes are `#challenge`, `#turn`, `#camp`, `#crew-<id>` and `#
 the record of the approved original: the game's book has since lost the Camp spread and gained
 Crew, Items, Rites & Customs and, while the crew stand at one, the Resting place ("The book"
 below; the game's routes, `#rest` among them, are in `.context/development.md`).
+
+**Not covered:** the overview before the game and the legal pages. They have a look of their own, in
+plain modern type and colour, in `client/src/site/` (ADR-0056).
 
 ## Palette
 
@@ -112,7 +115,10 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
 - **Tabs on top**, tucked behind the pages at the top right: History (far), Rest (only while the
   crew stand at a resting place whose visit is open), Challenge, Crew, Items, Rites & Customs
   (ochre), and last Settings, drawn as a small cut-paper gear (sand, umber outline, terracotta
-  hub; *Settings* is its accessible name). The active tab is terracotta with sand text, raised and
+  hub; *Settings* is its accessible name). Where the book has no Settings tab, on the crew pick
+  (which has no tabs at all) and at the run's end, the same gear stands in that place as a button
+  (`client/src/settings/GearButton.tsx`) and opens the sound's controls and the site links on itself,
+  since the game sounds there too. The active tab is terracotta with sand text, raised and
   turned −1°. The Crew spread belongs to Crew; after Set out, Challenge opens the encounter step.
   Once the run has ended the road is over: History and *The End*, whose *Set out again* begins
   anew.
@@ -226,10 +232,13 @@ line: its lanterns and its foot chip's *up to three* keep the visit's limit.
   chosen for the coming threshold backed in terracotta, with *Chosen for* the challenge's name, and
   on a chip the picker's terracotta diamond), Settings (left: *Settings* on its cartouche, a
   placard *This run* with *Ends the road you are on, and you choose a new crew.*, and the *Begin a
-  new run* ticket, which asks first; right: a placard *Reading* with *How the teller tells an
-  encounter*, level with *This run*, and under it a chip holding the pace in SC, *One beat at a
-  time* or *All at once*, whose picker (cue *Change*) offers both with a line each; kept in this
-  browser, `client/src/settings/pace.ts`), History (one
+  new run* ticket, which asks first, and at the page's foot the site links *About this experiment*,
+  *Legal notice* and *Privacy*, underlined words that open a new tab; right: a placard *Reading* with
+  *How the teller tells an encounter*, level with *This run*, and under it a chip holding the pace in
+  SC, *One beat at a time* or *All at once*, whose picker (cue *Change*) offers both with a line each;
+  then a placard *Sound* with *Music, wind and effects* and a chip *On* or *Off* (cue *Change*) that
+  opens the sound's controls; both kept in this browser, `client/src/settings/pace.ts` and
+  `client/src/audio/sound.ts`), History (one
   entry per threshold with Gained and Lost and, where the crew took actions at the resting place
   before it, the place's name at the start of a dashed rule and under it each action taken in
   umber italic, a recon's finds indented beneath; each with *Read it again*; the road across the
@@ -414,6 +423,13 @@ comment.
   and who stayed behind
   (`client/src/history/busy.ts`). A wider book writes those out on the page
   (`client/src/book/Article.tsx` for an entry; ADR-0026).
+- **Controls.** The picker's placard holding things to set, which stays open while they are set
+  (`client/src/book/ControlsPopover.tsx`). Tab moves among them; past the last one, or on Escape, it
+  closes and focus returns to its chip. The sound's (`client/src/settings/SoundControls.tsx`): *Sound*
+  in SC with a tag *On* or *Off*, ochre while on, its brass pin on the side it was put to; then *Music
+  and wind* and *Effects* in italic, each a deckled strip of `far` paper with a brass pin that slides
+  on it and its volume beside it, 0 to 10, where 0 reads *off*. Never the browser's own slider or a
+  rounded track.
 - **Rest action** (each action at a resting place, on the Resting place's right page;
   `RestActionButton` in `client/src/book/controls.tsx`, keeping the prototype's `.watch-act`,
   `.wa-*` classes). A double frame, umber outside and ochre inside, a dashed stitched border,
@@ -577,9 +593,31 @@ files; the interface never invents game facts and never shows a grade.
 - No grade words anywhere a player looks (success, triumph, mixed, setback, catastrophe), and
   the book never narrates a death.
 
+## Sound
+
+The owner picked the sounds and the music (`concept/decisions.md`, "Sound and music"). How they are
+played: ADR-0057 and ADR-0058; the files: `.context/development.md`, "Sound".
+
+- **Effects are paper, labour and the place itself:** a page turned, a chip set down, a spoon on a pot, a
+  camel bell, salt creaking over mud. Short and small, never a fanfare: a gain is two rising notes, a
+  grave loss one deep drum. An encounter's sound uses only what is always true of the place, so it
+  gives no clue.
+- **Music** may play with the Arabian Nights, which pictures and words never do. *Caravan of Nights*, the
+  lively one, on the crew pick, the Challenge and The End; *Thousand and One*, the quiet one, on
+  encounters, re-readings and resting places. Pages one only looks something up on change nothing. One
+  gives way to the other over about three seconds, and neither starts again from its beginning. A
+  quiet wind runs under both.
+- **When something sounds:** each page that turns; each choice made; setting out; a crew member who steps
+  forward; a threshold's encounter when it first lies open; a step's gain, loss or grave loss when its
+  card first lies open. Never on a second look, and never on re-reading.
+- **Rare stays rare:** one crew member's sound at most once in 3 minutes, any two at least 10 seconds
+  apart.
+- **Never the only carrier.** Whatever a sound says is on the page too, so the game loses nothing with
+  sound off. No sound before the player's first click or key press, and none from a hidden tab.
+
 ## Avoid
 
-- Arabian Nights pastiche: palaces, onion domes, minarets, sultans, courts, scripture, genies,
+- Arabian Nights pastiche (but for the music): palaces, onion domes, minarets, sultans, courts, scripture, genies,
   magic lamps, flying carpets, jewelled turbans.
 - Imitating any known silhouette film, animator or illustrator.
 - Pure black, anywhere.
@@ -614,7 +652,7 @@ files; the interface never invents game facts and never shows a grade.
 | The rest action and the lanterns | `RestActionButton` in `client/src/book/controls.tsx`, `Lanterns` in `client/src/book/paper.tsx` |
 | The Crew spread (the crew line, and the member chosen on it) | `client/src/crew/CrewSpread.tsx` |
 | One mark or carried item read as an entry (on a crew page, in its readings, from a gift badge or the gifts mark) | `client/src/crew/EntryReading.tsx` |
-| Favicon: the tab icon, the 192px icon and the apple touch icon, linked in `client/index.html` | `client/public/favicon.ico`, `client/public/favicon-192.png`, `client/public/apple-touch-icon.png` |
+| Favicon: the tab icon, the 192px icon and the apple touch icon, linked in each page's HTML (`client/play/index.html` is the game's) | `client/public/favicon.ico`, `client/public/favicon-192.png`, `client/public/apple-touch-icon.png` |
 | Items, Rites & Customs, and the one entry both draw (whole, or a *Read* chip); an item's carriers mark | `client/src/items/ItemsSpread.tsx`, `client/src/rites/RitesSpread.tsx`, `client/src/book/Article.tsx`, `client/src/items/Carriers.tsx` |
 | The crew pick | `client/src/start/CrewPickPage.tsx` |
 | The wait, and the step and told spreads (live and re-read); the step counter's ribbons; the quiet slip; the told page's crossing and what the crew said | `client/src/episode/EpisodeSpreads.tsx` (the wait in `TheWait.tsx`, the plate's stage `PlateStage` in `parts.tsx`), `StepRibbons` and `QuietCard` in `client/src/book/paper.tsx`, `client/src/episode/TheCrossing.tsx` (lines from `crossing.ts`), `client/src/episode/WhatTheCrewSaid.tsx` (its compact fit counted in `said.ts`) |
@@ -623,6 +661,9 @@ files; the interface never invents game facts and never shows a grade.
 | A member's gifts over their figure on a loadout card or crew pick slot (the row of badges, or the compact book's one mark) and the readings they open | `client/src/crew/CardGifts.tsx`, `client/src/crew/giftReading.tsx`, `giftsMark` in `client/src/crew/marks.ts` |
 | Re-reading a crossed threshold | `client/src/history/PastSpread.tsx` |
 | The Settings spread; *Begin a new run* and its picker; *Reading* and the pace it keeps; the tab's gear | `client/src/settings/SettingsSpread.tsx`, `client/src/settings/BeginAnew.tsx`, `client/src/settings/pace.ts`, `client/src/book/Tabs.tsx` |
+| The sound's controls, the site links, and the gear as a button where there is no Settings tab; the popover that holds controls | `client/src/settings/SoundControls.tsx`, `client/src/settings/SiteLinks.tsx`, `client/src/settings/GearButton.tsx`, `client/src/book/ControlsPopover.tsx` |
+| Sound: the files by content id, the player, which track plays, what sounds on first sight, how often, and the settings | `client/public/audio/`, `client/src/audio/` (`files.ts`, `player.ts`, `track.ts`, `moments.ts` with `useBookSounds.ts`, `pacing.ts`, `sound.ts`) |
+| The overview and the legal pages, which this kit does not cover | `client/index.html`, `client/imprint/`, `client/privacy/`, `client/src/site/` |
 | The run end spread | `client/src/end/EndSpread.tsx` |
 | Product decisions behind the look | `concept/decisions.md` |
 

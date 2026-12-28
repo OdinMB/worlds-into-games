@@ -50,6 +50,27 @@ Made while building `separate-world-from-engine.md`, small and technical:
     as for alerts. Before, a call on one could hang for many minutes. Set, not tried against a real
     outage.
 
+Made while building `overview-page-and-audio.md`; 19 to 21 are what a visitor sees, the rest is small and
+technical:
+
+19. The overview's list of a world's files names all 14 that Salt Caravan really has; the mockup
+    showed fewer. On a phone the list is set at 13px, not 14px, so that it fits.
+20. The privacy page says in more detail what Simple Analytics gets: the browser and system versions, the
+    window's size, whether a visit looks automated, how long the page was in view and how far it was
+    scrolled, two random numbers per page view. That is what its script sends today. It also says what
+    our own logs can hold, and how long runs, logs and backups are kept.
+21. The ring that shows keyboard focus is dark on the yellow band and plum on the white legal pages,
+    where the mockup's mint could not be seen.
+22. No music or wind plays on *Opening the book…*, the short wait before a remembered game opens, since
+    there is nothing there to switch it off with.
+23. A sound that comes too late is dropped, and does not count towards how often a crew member may sound.
+24. The popover for the sound settings is `book/ControlsPopover.tsx`; the planned `Controls.tsx` differs
+    from `controls.tsx` only in its capital, which Windows cannot keep apart.
+25. The small sound that shows how loud the effects are comes when the effects' slider is let go, not the
+    music's: the music shows its own level.
+26. The visit counter is loaded as `latest.js`, the address Simple Analytics gives. It also offers a
+    fixed version with a checksum: that one could not change under us, but would need updating by hand.
+
 ## Decisions to Review
 
 From `separate-world-from-engine.md`; each is in force, and none has been reviewed by a person:
@@ -62,6 +83,18 @@ From `separate-world-from-engine.md`; each is in force, and none has been review
 - **ADR-0054** · Owner alerts go to ntfy from one entry point, throttled by one Postgres row per kind,
   without a settings page. Three kinds of silent message with fixed words and counts, at most 26 a
   day, only from the live server; a message that fails to go out is lost. Review optional.
+
+From `overview-page-and-audio.md`, in force and reviewed by no person either:
+
+- **ADR-0056** · The site is four HTML entries of one Vite build, and only the game's entry loads React.
+  The overview and the legal pages open fast and work without scripts, the game lives at `/play/`, and an
+  unknown address is a 404. Review optional.
+- **ADR-0057** · The game's sound is one Web Audio player that loops wrapped mp3 buffers and drops what
+  it cannot play in time. Music has no gap in any browser, nothing is downloaded before sound may play,
+  and a sound that is refused or late is left out silently. Review optional.
+- **ADR-0058** · What the player does sounds where it happens; what comes to lie open sounds once its page
+  has landed. A gain or loss sounds when one sees its card, once per telling, and never on re-reading.
+  Review optional.
 
 ## Skipped Items
 
@@ -86,6 +119,9 @@ From `separate-world-from-engine.md`; each is in force, and none has been review
   6. Set `NTFY_TOPIC` and `NTFY_TOKEN` on Render, on the backend's Environment page.
   7. After the deploy, start a run: "A run was started" arrives without a sound.
 - A free slot in Simple Analytics (five sites on the free plan), and adding the site there.
+- Simple Analytics' and Render's own statements on the privacy page (no stored IP address, data kept in the
+  EU, 14 days of logs, 7 days of backups) come from their documentation, read 2026-12-28; nobody here can
+  check them.
 - A "Donate $5" link to Ko-fi in the site's footer: yes or no. Left out for now.
 - The repository must be public by launch: the AGPL and the footer promise the source.
 
@@ -98,9 +134,9 @@ From `separate-world-from-engine.md`; each is in force, and none has been review
 
 ## Suggested Follow-Up Work
 
-- Possible bug, read in the code and not reproduced: after a lost story, the next Set out at the same
-  threshold may keep the old reading place, so its first beats show without a tap and go unannounced
-  to screen readers (`client/src/episode/useReader.ts`).
+- **Done, found to be real:** after a lost story, the next Set out at the same threshold kept the old
+  reading place, so its first beats showed without a tap and went unannounced to screen readers. A test
+  reproduced it, and it is fixed in a commit of its own (`client/src/episode/liveTelling.ts`).
 - "The caravan" in two descriptions of the AI's answer format (`TurnJudgement.target`, `Beat.actor` in
   `arbiter/episode.py`) becomes "the crew as a whole" at the next prompt change that a paid test run
   measures anyway (question 14 above).
@@ -116,13 +152,28 @@ From `separate-world-from-engine.md`; each is in force, and none has been review
   - No test guard refuses every outside connection; each test keeps to itself by its own care.
   - The check for things nobody carries knows only regular plurals and "knives". A new world that
     lists "staff" or "loaf" would let "staves" or "loaves" through.
+- From the code review of `overview-page-and-audio.md`, none needed for release:
+  - The overview's headings skip a level in places (a third-level heading before any second-level one),
+    as in the mockup. Someone who jumps from heading to heading hears an odd order.
+  - On a phone, the privacy page's table loses its column heads.
+  - `LANGSMITH_API_KEY` and `LANGSMITH_PROJECT` in `render.yaml` do nothing while tracing is fixed off;
+    Render still asks for the key. Leave it empty there, or remove both.
+  - Two tabs open at once each remember their own sound settings, and the one changed last wins.
+  - Two earlier decisions fail the log's format check: ADR-0045 (a theme that does not exist) and ADR-0050
+    (a title 12 characters too long).
+  - A few colours of the overview are written out more than once in `overview.css`.
 
 ## Showing the run
+
+For `overview-page-and-audio.md`: `npm run dev -- rehearsal`, then `http://localhost:5173/` for the
+overview (its footer leads to both legal pages) and `http://localhost:5173/play/` for the game. With
+headphones: pick five, set out, choose who steps forward, read one encounter to its end, and leaf through
+the tabs. The sound settings are behind the gear. Rehearsal stories are placeholder text and cost nothing;
+gains and losses in them are real enough to hear their sounds.
 
 ## Landing Queue
 
 - `OdinMB/narrative-rogue`, branch `feat/engine-site-and-sound`, base `main`: push only, as the rules
   shown in the session ask for no pull request; remote protection: check at landing. It holds
-  `separate-world-from-engine.md`, and `overview-page-and-audio.md` is built on it next.
-  Folder: `.`. Needs `main` pushed first: 9 commits. Status: in progress until the second plan is
-  done.
+  `separate-world-from-engine.md` and `overview-page-and-audio.md`, both done.
+  Folder: `.`. Needs `main` pushed first: 9 commits. Status: ready to land.

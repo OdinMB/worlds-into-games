@@ -11,12 +11,15 @@ first deploy.
   installs from `server/requirements.txt` and then the package with `--no-deps`; `PYTHON_VERSION`
   copies `.python-version`. Health check: `/api/health`. Uvicorn's graceful shutdown is 20 s
   (`--timeout-graceful-shutdown`), inside Render's 30 s `maxShutdownDelaySeconds`.
-- `narrative-rogue`: the client as a static site. It rewrites `/api/*` to the backend's public
-  address and everything else to `index.html`; `NODE_VERSION` copies `.node-version`.
+- `narrative-rogue`: the client as a static site (ADR-0056): the overview at `/`, the game at
+  `/play/`, the legal notice at `/imprint/`, the privacy page at `/privacy/`. It rewrites `/api/*` to
+  the backend's public address, and each of the three folders, with and without its last slash, to
+  its page. Any other address is a 404. `NODE_VERSION` copies `.node-version`.
 
-Secrets (`DATABASE_URL`, `OPENAI_API_KEY`, `NTFY_TOPIC`, `NTFY_TOKEN`, `LANGSMITH_API_KEY`) and
-`LANGSMITH_TRACING` are `sync: false`: Render asks for them once, when the blueprint is first
-created. A variable added to the blueprint later is set by hand on the service's Environment page.
+Secrets (`DATABASE_URL`, `OPENAI_API_KEY`, `NTFY_TOPIC`, `NTFY_TOKEN`, `LANGSMITH_API_KEY`) are
+`sync: false`: Render asks for them once, when the blueprint is first created. A variable added to the
+blueprint later is set by hand on the service's Environment page. `LANGSMITH_TRACING` is fixed at
+`false`: switched on, it would send every encounter to LangSmith, which the privacy page does not name.
 
 The backend's plain settings are in the blueprint too: among them `RUN_SPEND_CAP_USD` (`0.10`),
 the dollars one run may spend on model calls before Set out is refused (`.context/development.md`,
@@ -84,9 +87,26 @@ The production server sends the owner silent pushes through ntfy (ADR-0054, `ale
 - A push that fails is lost, and the log says `was not sent: HTTP <status>`, `timed out` or the
   error's class.
 
+## Visit counts
+
+The overview and the game each count a visit with Simple Analytics (`client/src/analytics.ts`), without
+cookies; the legal pages count none. The script is loaded only by a production build on a public host
+name, so nothing is sent from a development machine. A browser that asks not to be tracked is not
+counted. The free plan asks for a credit in the footer that carries the site's host name:
+`PUBLIC_HOST` in `client/vite.config.ts`, written into the three pages by the build.
+
 ## Not yet deployed
 
 Waiting for the first deploy, with the owner at Render's dashboard:
+
+- **The host name.** `PUBLIC_HOST` in `client/vite.config.ts` is the name Render is expected to give.
+  Correct it if the name or a domain of its own turns out otherwise.
+- **The pages.** `/play`, `/imprint` and `/privacy` open with and without a last slash, an unknown
+  address is a 404, and the game keeps its `#…` through a reload.
+- **Visit counts.** Before the deploy the owner adds the site in Simple Analytics, on a free slot. Then a
+  visit to the overview and one to the game count one each, and leafing through the book adds none.
+- **What the privacy page says.** No answer carries `Set-Cookie`; the backend's access log holds no
+  visitor's address; the date on the page is the day its words last changed.
 
 - The database, login and address (above), before the blueprint is created: without them the server
   does not start.

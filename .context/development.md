@@ -49,8 +49,11 @@ In code, `api.stand_ins.stand_in_for(settings.arbiter)` gives the model for each
 
 ### Playing locally
 
-Run the server and the client dev server (the `dev` lines in `CLAUDE.md`) and open the client:
-pick five of the ten crew (or draw five), and walk the road of 8 thresholds, Set out at each.
+Run the server and the client dev server (the `dev` lines in `CLAUDE.md`) and open
+`http://localhost:5173/play/`. The game is one of the site's four pages (ADR-0056): `/` is the overview,
+`/imprint/` and `/privacy/` the legal pages, each with its last slash here; an address without a page
+is a 404. Then pick five of the ten crew (or draw five), and walk the road of 8 thresholds, Set out at
+each.
 Under the default `live` a whole road costs about 1 cent at the bake-off's measure, and the
 server logs each threshold's calls and spend with the run's id (start it as "A live run" below
 says); under `rehearsal` a telling takes a few seconds and costs nothing.
@@ -228,8 +231,43 @@ Client tests run in Node by default. A test of a hook renders it with `@testing-
 (`api/useRun.test.ts`, `episode/useReader.hook.test.ts`); jsdom lays nothing out and plays no
 page turn, so measures are reported by hand there.
 
-The IM Fell fonts are self-hosted from the pinned `@fontsource` packages, imported in
-`client/src/main.tsx`; Vite bundles their files into `dist/assets`.
+Fonts are self-hosted from pinned `@fontsource` packages, and Vite bundles their files into
+`dist/assets`. The game's IM Fell faces are imported in `client/src/main.tsx`; the overview's and the
+legal pages' (Gabarito, Rethink Sans, Fira Code) in `client/src/site/site.css`.
+
+### The pages before the game
+
+`client/index.html`, `client/imprint/index.html` and `client/privacy/index.html` are plain HTML, with
+their styles and small scripts in `client/src/site/` and no React. A new page needs its entry in
+`client/vite.config.ts` and two rewrites in `render.yaml`.
+
+`client/src/site/promises.test.ts` holds what the pages promise: the legal pages are linked everywhere,
+the privacy page names every `localStorage` entry the code uses, nothing is loaded from another origin
+but Simple Analytics, and the postal address and the email stand nowhere in plain text. In the pages they
+are encoded, and `contact.ts` writes them out in the browser.
+
+### Sound
+
+The game's sounds are in `client/public/audio/`, named by content id (`client/src/audio/files.ts`). The
+masters are the owner's, in `DOCS/2026-12-28_sound/` on his machine. Effects are copied as they are. A
+loop is encoded with half a second of itself at each end (ADR-0057):
+
+```bash
+ffmpeg -i music-c_caravan-of-nights.wav -filter_complex "[0:a]asplit=3[a][b][c];[a]atrim=start_sample=3001813,asetpts=PTS-STARTPTS[tail];[b]anull[body];[c]atrim=end_sample=22050,asetpts=PTS-STARTPTS[head];[tail][body][head]concat=n=3:v=0:a=1[out]" -map "[out]" -map_metadata -1 -c:a libmp3lame -b:a 96k caravan-of-nights.mp3
+```
+
+`start_sample` is the master's length in samples (at 44.1 kHz) minus 22050, and the loop's length in
+`files.ts` is that length divided by 44100:
+
+| Loop | Samples | `start_sample` | Seconds |
+|---|---|---|---|
+| `caravan-of-nights` | 3,023,863 | 3001813 | 68.568322 |
+| `thousand-and-one` | 3,028,983 | 3006933 | 68.684422 |
+| `wind` (add `-ac 1`, `-b:a 64k`) | 1,102,511 | 1080461 | 25.000249 |
+
+How loud a loop is against the music's volume is its `level` in `files.ts`; when an effect plays is in
+`moments.ts` and `pacing.ts`, which track in `track.ts`. In a browser, sound starts with the first click
+or key press.
 
 The client's types in `client/src/api/types.ts` mirror `server/src/narrative_rogue/api/views/`
 and `api/rest_views.py` by hand: change both together.

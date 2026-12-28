@@ -41,6 +41,8 @@ npm run client:install
 npm run dev -- rehearsal
 ```
 
+Then open <http://localhost:5173/play/>; the pages before the game are at <http://localhost:5173/>.
+
 On Windows, use `server/venv/Scripts/` in place of `server/venv/bin/`. `rehearsal` needs no key and
 fills encounters with placeholder text. For live stories, set the variables listed in
 `server/env.example` and run `npm run dev`.

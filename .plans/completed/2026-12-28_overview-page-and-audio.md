@@ -1,32 +1,22 @@
 ---
 plan-id: overview-page-and-audio
 title: An overview page before the game, legal pages, visit counts, and sound and music in the game
-status: in-progress
+status: implemented
 created: 2026-12-28
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue
 themes: [accessibility]
 decisions:
-  - id: ADR-0056
-    title: The site is four HTML entries of one Vite build, and only the game's entry loads React
-    status: proposed
-    context: An overview and two legal pages come before the game and must open fast without the game's code.
-    decision: Overview, legal notice and privacy page are plain HTML with small TypeScript modules at /, /imprint/ and /privacy/; the game moves to /play/ with its hash routes.
-  - id: ADR-0057
-    title: The game's sound is one Web Audio player that loops wrapped mp3 buffers and drops what it cannot play in time
-    status: proposed
-    context: Loops must be gapless in every browser, Safari included, and browsers refuse sound before a gesture.
-    decision: Every file is mp3; a loop carries half a second of itself at each end and plays an inner window of its exact length; refused or late effects are dropped, never queued.
-  - id: ADR-0058
-    title: What the player does sounds where it happens; what comes to lie open sounds once its page has landed
-    status: proposed
-    context: A page is drawn live, still and copied, and the reader's state runs ahead of the page while a leaf turns.
-    decision: PageTurn reports each turn and each spread that has landed; a pure function finds first-seen moments in landed spreads, and presses and server answers call the player directly.
+  - ref: .context/decisions/0056-four-html-entries-only-the-game-loads-react.md
+  - ref: .context/decisions/0057-one-web-audio-player-with-wrapped-loops.md
+  - ref: .context/decisions/0058-presses-sound-at-once-pages-once-landed.md
 type: feature
 complexity: complex
 ---
 
 # Overview page, legal pages, visit counts, and audio
+
+Archived on 2026-12-28.
 
 ## Problem
 
@@ -368,7 +358,7 @@ An outcome needs a live `step` route, a playback not `untold`, `endingOpen(view)
 | File | Change |
 |---|---|
 | `client/src/book/usePicker.tsx` | The third kind, `ControlsSpec`. |
-| `client/src/book/Controls.tsx` (new) | *Responsibility:* the popover that holds controls, beside `Picker` and `Reading`: first control focused, Tab free, closed when focus leaves. *Exports:* `Controls`. |
+| `client/src/book/Controls.tsx` (new; built as `ControlsPopover.tsx`, since Windows cannot keep it apart from `controls.tsx`) | *Responsibility:* the popover that holds controls, beside `Picker` and `Reading`: first control focused, Tab free, closed when focus leaves. *Exports:* `Controls`. |
 | `client/src/settings/SoundControls.tsx` (new) | *Responsibility:* the switch and two sliders. Switching on, and the slider's native `change` event (on release, and after each key press), play the choice sound, so the level is heard. Switching off is silent. |
 | `client/src/settings/SiteLinks.tsx` (new) | *Responsibility:* the three links out of the game, used in two places. |
 | `client/src/settings/GearButton.tsx` (new) | *Responsibility:* the gear where there is no Settings tab: a button of class `tab` with `data-tab="settings"`, so it takes the tab's look, with its own `usePicker`. |
@@ -466,4 +456,5 @@ for; commits 1 to 3 can go live without the rest.
 - **A likely bug that is there today:** `useReader.ts` tells tellings apart by run id, position and
   `restarts`, the key that fails above. After an untold threshold the next Set out seems to start with
   the lost story's reading place, so its first beats may show without a tap and without being
-  announced. Read in the code, not reproduced; it deserves its own fix and test.
+  announced. Read in the code, not reproduced; it deserves its own fix and test. (Found to be real and
+  fixed on 2026-12-28, before this plan's first commit: `client/src/episode/liveTelling.ts`.)
