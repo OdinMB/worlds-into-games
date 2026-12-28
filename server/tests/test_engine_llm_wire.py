@@ -145,3 +145,19 @@ async def test_an_openai_reply_cut_off_without_streaming_is_a_structured_output_
         )
     assert (caught.value.stop_reason, caught.value.truncated) == (None, False)
     assert isinstance(caught.value.__cause__, ValidationError)
+
+
+@pytest.mark.parametrize("stream", [True, False])
+async def test_every_request_tells_openai_to_store_nothing(stream: bool) -> None:
+    bodies: list[dict[str, Any]] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return openai_cut_off(request)
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(answer))
+    with pytest.raises(StructuredOutputError):
+        await generate_structured("system", "user", Answer, stream=stream, http_async_client=client)
+    (body,) = bodies
+    assert body["store"] is False
+    assert bool(body.get("stream")) is stream

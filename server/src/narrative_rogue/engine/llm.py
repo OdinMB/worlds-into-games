@@ -217,8 +217,14 @@ def get_chat_model(tier: ModelTier = ModelTier.small, **overrides: Any) -> BaseC
         case Provider.openai:
             if not settings.openai_api_key:
                 raise MissingApiKeyError("OPENAI_API_KEY is not set")
+            # OpenAI would otherwise store each response by default, for its dashboard and for
+            # continuing it later, which the game never does. What it keeps to detect abuse is
+            # its own matter. Not an override: a caller that passes `store` gets a TypeError.
             return ChatOpenAI(
-                model=config["model"], api_key=SecretStr(settings.openai_api_key), **kwargs
+                model=config["model"],
+                api_key=SecretStr(settings.openai_api_key),
+                store=False,
+                **kwargs,
             )
 
 
