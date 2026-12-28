@@ -55,15 +55,17 @@ async def test_a_told_story_ends_the_row_of_failures(api: Api):
 
 
 def _failing_saves(monkeypatch: pytest.MonkeyPatch, api: Api, times: int) -> None:
-    """The next run is started as ever; after that the store's next `times` saves fail."""
+    """The next run starts and sets out as ever, a save each; after those the store's next `times`
+    saves fail."""
     save = api.store.save
     failures = [OSError("the disk is full")] * times
-    started: list[None] = []
+    before_the_story = [None, None]
 
     def failing(state: RunState) -> None:
-        if started and failures:
+        if before_the_story:
+            before_the_story.pop()
+        elif failures:
             raise failures.pop()
-        started.append(None)
         save(state)
 
     monkeypatch.setattr(api.store, "save", failing)

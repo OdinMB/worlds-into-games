@@ -58,6 +58,20 @@ def _stop_next(monkeypatch: pytest.MonkeyPatch, api: Api, call: str) -> _Stop:
     return stop
 
 
+async def _told_and_being_saved(
+    monkeypatch: pytest.MonkeyPatch, api: Api
+) -> tuple[dict[str, Any], _Stop]:
+    """A run whose first threshold has been told, stopped at the save of its crossing: the save its
+    Set out makes before the story is done by then."""
+    gate = hold_tellings(monkeypatch)
+    run = await api.start()
+    await api.set_out(run)
+    stop = _stop_next(monkeypatch, api, "save")
+    gate.set()
+    await stop.reached.wait()
+    return run, stop
+
+
 @pytest.fixture
 def waiting(monkeypatch: pytest.MonkeyPatch) -> asyncio.Event:
     """Set once anything waits for a hold somebody else has."""
@@ -182,10 +196,7 @@ async def test_a_read_begun_before_a_telling_ends_never_shows_its_threshold_as_n
 async def test_a_read_that_waits_out_the_end_of_a_telling_shows_the_run_after_it(
     api: Api, waiting: asyncio.Event, monkeypatch: pytest.MonkeyPatch
 ):
-    run = await api.start()
-    stop = _stop_next(monkeypatch, api, "save")
-    await api.set_out(run)
-    await stop.reached.wait()
+    run, stop = await _told_and_being_saved(monkeypatch, api)
     read = _start(api.client.get(f"/api/runs/{run['id']}"))
     await _done_or_waiting(read, waiting)
     stop.open()
@@ -222,10 +233,7 @@ async def _stopping(api: Api) -> asyncio.Task[None]:
 async def test_shutdown_keeps_a_crossing_that_is_being_saved(
     api: Api, monkeypatch: pytest.MonkeyPatch
 ):
-    run = await api.start()
-    stop = _stop_next(monkeypatch, api, "save")
-    await api.set_out(run)
-    await stop.reached.wait()
+    run, stop = await _told_and_being_saved(monkeypatch, api)
     closing = await _stopping(api)
     stop.open()
     await closing

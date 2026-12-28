@@ -74,7 +74,9 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   goes on by itself once the server is back (`client/src/api/awake.ts`).
 - A telling runs on the server (`api/tellings.py`), so closing the tab does not stop it; the
   reopened page follows it from its first event (`GET /api/runs/{id}/telling`, server-sent
-  events). Nothing is saved until it ends, so a restart mid-story leaves the run before its threshold.
+  events). Set out saves the run as it stands before the telling starts, so a store that cannot be
+  written refuses it before anything is paid for. Nothing more is saved until the telling ends, so a
+  restart mid-story leaves the run before its threshold.
 - Driving the API in-process (tests, a simulator): build an app of your own with
   `api.app.create_app(settings, parts=AppParts(content, store, tellings, seed=...),
   configure_logging=False)`. The parts and the spend cap are on its state from the start, since

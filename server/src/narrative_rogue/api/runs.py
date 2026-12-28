@@ -301,7 +301,11 @@ async def set_out(
     """Commits the loadout to the threshold at `position`, the one the player's page shows. A run
     that has gone on from it answers 409: the page never heard that its Set out was taken, or a
     second tab played on, and the loadout would be told, and paid for, at a threshold the player
-    has not seen."""
+    has not seen.
+
+    The run is saved as it stands before its story is asked for. A store that can be read but not
+    written, its disk full, would lose the story and what it cost, so the spend cap would never
+    count it: here the save fails as any action's does, and nothing is paid for."""
     async with tellings.hold(run_id):
         state = await _load_open(store, content, tellings, run_id)
         if state.position != position:
@@ -311,6 +315,7 @@ async def set_out(
             raise HTTPException(status.HTTP_409_CONFLICT, "This run has spent its allowance.")
         try:
             setup = encounter_setup(state, content, body)
+            await in_thread(store.save, state)
             tellings.start(state, setup, body)
         except RunRefused as refusal:
             return _refused(refusal.problems)

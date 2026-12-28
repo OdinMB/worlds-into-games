@@ -5,10 +5,12 @@ road. What the player may never see is `test_api_leaks.py`; the `api` fixture is
 `conftest.py`, the rest it shares in `api_support.py`."""
 
 from collections.abc import Iterator
+from dataclasses import replace
 from functools import partial
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 from loguru import logger
 
@@ -405,10 +407,67 @@ def _fail_next_saves(monkeypatch: pytest.MonkeyPatch, api: Api, times: int) -> l
     return failures
 
 
-async def test_a_story_told_survives_one_failed_save(api: Api, monkeypatch: pytest.MonkeyPatch):
+async def test_a_set_out_saves_the_run_unchanged_before_its_story_is_asked_for(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+):
     run = await api.start()
+    stored = api.store.load(run["id"])
+    happened: list[RunState | str] = []
+    real_save = api.store.save
+
+    def recorded_save(state: RunState) -> None:
+        happened.append(state)
+        real_save(state)
+
+    async def recorded_tell(*args: Any, **kwargs: Any) -> Untold:
+        happened.append("asked for")
+        return Untold(attempts=1, spend=Spend(calls=1, unreported=1), failure="refusal")
+
+    monkeypatch.setattr(api.store, "save", recorded_save)
+    monkeypatch.setattr(tellings_module, "tell", recorded_tell)
+    nobody = {"forward": [{"member": "nobody-here", "stance": "lead"}]}
+    refused = await api.client.post(f"/api/runs/{run['id']}/set-out?position=0", json=nobody)
+    assert refused.status_code == 422
+    assert happened == []
+    assert (await api.set_out(run)).status_code == 202
+    await api.follow(run["id"])
+    assert happened[:2] == [stored, "asked for"]
+
+
+async def test_a_set_out_that_cannot_be_saved_asks_for_no_story_and_can_be_tried_again(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+):
+    """With a store that reads but does not write, a story would be paid for and lost, and its spend
+    with it, so the cap per run would never count it."""
+    outcomes = _capture_outcomes(monkeypatch)
+    run = await api.start()
+    stored = api.store.load(run["id"])
     failures = _fail_next_saves(monkeypatch, api, 1)
+    # As the server answers it: a test's client otherwise raises what the app raised.
+    transport = httpx.ASGITransport(app=api.app, raise_app_exceptions=False)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        failed = await replace(api, client=client).set_out(run)
+    assert not failures
+    assert failed.status_code == 500
+    # The client takes only JSON for the app's answer, and any other for an action not taken.
+    assert "json" not in failed.headers["content-type"]
+    assert not api.tellings.is_running(run["id"])
+    assert (await api.follow(run["id"])).status_code == 404
+    assert (await api.client.get(f"/api/runs/{run['id']}")).json() == run
+    assert api.store.load(run["id"]) == stored
+    assert outcomes == []
+
+    assert (await api.set_out(run)).status_code == 202
+    assert events(await api.follow(run["id"]))[-1][1] == "told"
+    assert len(outcomes) == 1
+
+
+async def test_a_story_told_survives_one_failed_save(api: Api, monkeypatch: pytest.MonkeyPatch):
+    gate = hold_tellings(monkeypatch)
+    run = await api.start()
     await api.set_out(run)
+    failures = _fail_next_saves(monkeypatch, api, 1)
+    gate.set()
     assert events(await api.follow(run["id"]))[-1][1] == "told"
     assert not failures
     assert api.store.load(run["id"]).position == 1
@@ -418,10 +477,12 @@ async def test_a_crossing_that_cannot_be_saved_still_records_the_calls_spend(
     api: Api, monkeypatch: pytest.MonkeyPatch
 ):
     outcomes = _capture_outcomes(monkeypatch)
+    gate = hold_tellings(monkeypatch)
     run = await api.start()
     saved = api.store.load(run["id"])
-    failures = _fail_next_saves(monkeypatch, api, 2)
     await api.set_out(run)
+    failures = _fail_next_saves(monkeypatch, api, 2)
+    gate.set()
     await _ends_in_error(api, run["id"])
     assert not failures
     assert api.store.load(run["id"]) == _spent(saved, outcomes)
