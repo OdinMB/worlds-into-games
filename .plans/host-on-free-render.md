@@ -1,7 +1,7 @@
 ---
 plan-id: host-on-free-render
 title: Host on Render's free plan - runs in the shared Postgres, one run per browser, a client that wakes the backend
-status: approved
+status: in-progress
 created: 2026-12-28
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue
