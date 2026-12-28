@@ -1,11 +1,9 @@
-/* The note on a phone held upright (client-only, ADR-0035), pasted on the desk above the book, which
-   such a screen leaves empty; on a very short one it lies over the tabs until it is put away. It
-   stands outside the book, so it brings its own units for the paper's shadow, backing and ticket. A
-   picker or a reading opens over it. Imported by UprightNote.tsx. */
-.upright{ position:fixed; z-index:100; inset:clamp(8px, 6svh - 18px, 40px) 16px auto; display:flex; justify-content:center; pointer-events:none;
-  --bu:7px; --bh:7px; --sh:2px 3px 3px rgba(44,31,22,.38); }
-.upright > .placard{ pointer-events:auto; max-width:21em; font-size:16px; line-height:1.28; }
-.upright .pp{ padding:.9em 1.4em 1em; text-align:center; }
-.upright p{ margin:0 0 .6em; text-wrap:balance; }
-/* a taller ticket than the book's, for a thumb */
-.upright .plain > span{ padding-block:.9em .95em; }
+/* The note on a phone held upright (client-only, ADR-0035), pasted on a bare desk that covers the
+   screen, over any picker or reading too. It stands outside the book, so it brings its own units for
+   the paper's shadow and backing. Imported by UprightNote.tsx. */
+.upright.covers{ position:fixed; z-index:300; inset:0; display:flex; align-items:center; justify-content:center; padding:16px;
+  background:#E4CFA9 var(--grain); --bu:7px; --bh:7px; --sh:2px 3px 3px rgba(44,31,22,.38); }
+.upright > .placard{ max-width:21em; font-size:18px; line-height:1.28; }
+.upright .pp{ padding:1.2em 1.4em; text-align:center; }
+.upright p{ margin:0; text-wrap:balance; }
+.upright p + p{ margin-top:.6em; font-size:15px; font-style:italic; color:var(--mid); }

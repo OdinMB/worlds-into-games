@@ -106,11 +106,11 @@ lines, on a book wider than 860px; a compact book shows the slots' cut-out and n
 words a tap away in the picker's line. The Resting place prints no limit
 line: its lanterns and its foot chip's *up to three* keep the visit's limit.
 
-**Phone held upright:** the book is drawn as it is, small, and its row of tabs does not fit. A placard
-on the desk above it, outside the book, asks to turn the phone: *This book is wider than it is tall.
-Turn your phone sideways, and it opens whole.*, over the ticket *Keep it upright*, which puts it away
-for the visit. It shows on touch screens held upright up to 612px wide, on every spread, and goes once
-the screen is turned. A change to the tabs' number or words moves that width: measure it again
+**Phone held upright:** there is no upright layout (`concept/decisions.md`). A placard on a bare desk
+covers the screen and asks to turn the phone: *This book is wider than it is tall. Turn your phone
+sideways, and it opens whole.*, and smaller, *If nothing turns, your phone’s rotation is locked.* It
+shows on touch screens held upright up to 612px wide, on every spread, and only turning the screen
+puts it away. A change to the tabs' number or words moves that width: measure it again
 (`client/src/book/UprightNote.tsx`).
 
 ## The book

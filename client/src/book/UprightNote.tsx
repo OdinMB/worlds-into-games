@@ -1,16 +1,13 @@
-// The note on a phone held upright, where the book is so small that its row of tabs runs off the
-// screen's left edge: a placard on the desk above the book that asks to turn the phone. It stops
-// nothing, since some phones cannot turn: the game goes on under it, it goes once the screen is
-// turned, and its ticket puts it away for the visit, which this page alone remembers. It stands
-// beside the app (main.tsx), so whatever the game shows, the crew pick and the run's end included,
-// the note and its answer are the same. It never takes focus; it comes first in the page, for the
-// Tab key.
+// The note on a phone held upright, where the book is so small that its pages are cut off: it covers
+// the screen, asks to turn the phone, and goes once the screen is turned. The game is played sideways
+// on a phone (concept/decisions.md), so nothing puts it away. The game goes on under it, a telling
+// under way included, and a screen reader still reaches it there. The note stands beside the app
+// (main.tsx), so it is the same whatever the game shows, and it never takes focus.
 
 import './uprightNote.css'
 
 import { useEffect, useState } from 'react'
 
-import { Ticket } from './controls'
 import { Placard } from './paper'
 import { useMedia } from './useMedia'
 
@@ -27,17 +24,16 @@ const EMPTY_MS = 500
 export function UprightNote() {
   const narrow = useMedia(TOO_NARROW)
   const [known, setKnown] = useState(false)
-  const [dismissed, setDismissed] = useState(false)
   useEffect(() => {
     const timer = setTimeout(() => setKnown(true), EMPTY_MS)
     return () => clearTimeout(timer)
   }, [])
   return (
-    <div className="upright" role="status">
-      {narrow && known && !dismissed && (
+    <div className={`upright ${narrow ? 'covers' : ''}`} role="status">
+      {narrow && known && (
         <Placard backed dk="pc" rot={-0.8}>
           <p>This book is wider than it is tall. Turn your phone sideways, and it opens whole.</p>
-          <Ticket onClick={() => setDismissed(true)}>Keep it upright</Ticket>
+          <p>If nothing turns, your phone’s rotation is locked.</p>
         </Placard>
       )}
     </div>

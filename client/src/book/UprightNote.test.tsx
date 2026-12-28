@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { UprightNote } from './UprightNote'
@@ -57,7 +57,6 @@ async function turnTo(next: Screen) {
   await settle()
 }
 
-const dismiss = () => screen.queryByRole('button')
 /** What a screen reader is told of the note. */
 const heard = () => screen.getByRole('status').textContent
 
@@ -83,21 +82,9 @@ describe('the note on a phone held upright', () => {
     expect(heard()).toBe('')
     await turnTo(PHONE)
     expect(heard()).not.toBe('')
-    expect(dismiss()).not.toBeNull()
     expect(document.activeElement).toBe(reading)
     await turnTo(PHONE_SIDEWAYS)
     expect(heard()).toBe('')
-    expect(dismiss()).toBeNull()
-  })
-
-  it('stays away once dismissed, however the screen is turned after', async () => {
-    render(<UprightNote />)
-    await settle()
-    fireEvent.click(dismiss()!)
-    expect(heard()).toBe('')
-    await turnTo(PHONE_SIDEWAYS)
-    await turnTo(PHONE)
-    expect(dismiss()).toBeNull()
   })
 
   it.each<[string, Screen]>([
