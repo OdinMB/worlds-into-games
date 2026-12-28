@@ -1,7 +1,7 @@
 ---
 plan-id: overview-page-and-audio
 title: An overview page before the game, legal pages, visit counts, and sound and music in the game
-status: draft
+status: in-progress
 created: 2026-12-28
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue

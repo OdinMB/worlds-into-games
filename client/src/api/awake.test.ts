@@ -115,7 +115,8 @@ describe('waking the server', () => {
 describe('the server as a page sees it', () => {
   it('is waking only once it has kept the page waiting a second, then ready', async () => {
     const awake = await freshPage()
-    const { result } = renderHook(() => awake.useServer())
+    const { useServer } = await import('./useServer')
+    const { result } = renderHook(() => useServer())
     fetched.mockImplementation(asleep)
     void awake.wake()
     await pass(999)
@@ -131,8 +132,9 @@ describe('the server as a page sees it', () => {
 
   it('is never waking where it answers within the second', async () => {
     const awake = await freshPage()
+    const { useServer } = await import('./useServer')
     const seen: string[] = []
-    renderHook(() => seen.push(awake.useServer()))
+    renderHook(() => seen.push(useServer()))
     fetched.mockImplementation(healthy)
     void awake.wake()
     await pass(5000)

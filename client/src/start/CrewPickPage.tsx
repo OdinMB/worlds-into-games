@@ -19,8 +19,9 @@ import './crewPick.css'
 
 import { useRef, useState } from 'react'
 
-import { SLOW_TO_STIR, useServer, type Server } from '../api/awake'
+import { SLOW_TO_STIR, type Server } from '../api/awake'
 import type { Catalogue, CrewMember, NewRunRequest, Piece } from '../api/types'
+import { useServer } from '../api/useServer'
 import { crewArt } from '../art'
 import { Book, Page } from '../book/Book'
 import { ItemBadge, SetOut, Ticket } from '../book/controls'

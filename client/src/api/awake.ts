@@ -3,9 +3,8 @@
 // page of the host's own. So the server counts as awake for a little less than that after its last
 // answer, and once that time is over nothing is sent to it before its health check has answered as
 // the app does. The first page asks as soon as it loads (main.tsx), every request but a telling's
-// stream waits on `wake` (client.ts), and pages that say something about the wait read `useServer`.
-
-import { useSyncExternalStore } from 'react'
+// stream waits on `wake` (client.ts), and pages that say something about the wait read `useServer`
+// (useServer.ts).
 
 import { pause } from './pause'
 
@@ -129,14 +128,15 @@ export function sinceHeard(): number {
   return heardAt === null ? Infinity : Date.now() - heardAt
 }
 
-function subscribe(listener: () => void): () => void {
+/** The server as this page sees it now. */
+export function serverNow(): Server {
+  return server
+}
+
+/** Calls `listener` whenever that changes, until the returned function is called. */
+export function subscribeServer(listener: () => void): () => void {
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
   }
-}
-
-/** The server as this page sees it, the component drawing again whenever that changes. */
-export function useServer(): Server {
-  return useSyncExternalStore(subscribe, () => server)
 }

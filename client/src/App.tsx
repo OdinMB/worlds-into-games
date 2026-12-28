@@ -12,8 +12,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-import { SLOW_TO_STIR, useServer } from './api/awake'
+import { SLOW_TO_STIR } from './api/awake'
 import { useRun } from './api/useRun'
+import { useServer } from './api/useServer'
 import { Book } from './book/Book'
 import { isBook, type BookActions, type BookData } from './book/bookData'
 import { PageTurn } from './book/PageTurn'

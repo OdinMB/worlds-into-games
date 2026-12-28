@@ -7,7 +7,7 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 
 import { isOpen, type BookActions, type RunData } from '../book/bookData'
 import { useLoadout } from '../challenge/useLoadout'
-import { SLOW_TO_STIR, useServer } from './awake'
+import { SLOW_TO_STIR } from './awake'
 import { catalogue } from './catalogue'
 import { endRun, exchangeItem, setOut, startRun, takeAction, wordsOf } from './client'
 import { keepAwake } from './keepAwake'
@@ -16,6 +16,7 @@ import { reopen } from './reopen'
 import { changeTaken, differs, endTaken, setOutTaken, type Taken } from './reread'
 import { settle } from './settle'
 import type { RunView } from './types'
+import { useServer } from './useServer'
 import { useTelling } from './useTelling'
 
 const NO_PROBLEMS: string[] = []
