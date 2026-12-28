@@ -104,6 +104,13 @@ lines, on a book wider than 860px; a compact book shows the slots' cut-out and n
 words a tap away in the picker's line. The Resting place prints no limit
 line: its lanterns and its foot chip's *up to three* keep the visit's limit.
 
+**Phone held upright:** the book is drawn as it is, small, and its row of tabs does not fit. A placard
+on the desk above it, outside the book, asks to turn the phone: *This book is wider than it is tall.
+Turn your phone sideways, and it opens whole.*, over the ticket *Keep it upright*, which puts it away
+for the visit. It shows on touch screens held upright up to 612px wide, on every spread, and goes once
+the screen is turned. A change to the tabs' number or words moves that width: measure it again
+(`client/src/book/UprightNote.tsx`).
+
 ## The book
 
 - **Two-page spread, always.** The book keeps its aspect ratio and fits the viewport:
@@ -646,6 +653,7 @@ played: ADR-0057 and ADR-0058; the files: `.context/development.md`, "Sound".
 | The client's stylesheet, the prototype's CSS ported (ADR-0024), with the tokens and the rules spreads share | `client/src/book/book.css` |
 | A spread's own styles, imported by its component (ADR-0035) | `client/src/crew/crew.css`, `client/src/book/articles.css` (Items, Rites & Customs and the entry written out), `client/src/rest/rest.css`, `client/src/settings/settings.css`, `client/src/challenge/challenge.css`, `client/src/episode/episode.css` (step, told and wait pages), `client/src/history/history.css`, `client/src/start/crewPick.css`, `client/src/end/end.css`; what the Challenge's cards share with the crew pick's slots, the standing icons (`.flags`) and the one bust crop (`.bust`) stay in `book.css` |
 | Deckled edges, generated once before the first render | `client/src/book/deckle.ts` |
+| The note on a phone held upright | `client/src/book/UprightNote.tsx`, `client/src/book/uprightNote.css` |
 | Page turn: the component, and its numbers as pure functions | `client/src/book/PageTurn.tsx`, `client/src/book/turn.ts` |
 | The Challenge spread, its loadout cards, its rite and custom slots, and *What the crew know* on its left page (the recon finds it shares with *Heard of the road ahead*) | `client/src/challenge/ChallengeSpread.tsx`, `client/src/challenge/LoadoutCard.tsx`, `client/src/challenge/PrepCard.tsx`, `client/src/challenge/WhatTheCrewKnow.tsx`, `client/src/rest/ReconFinds.tsx` |
 | The Resting place spread, *Heard of the road ahead*, an action's picker chain, and its words (cost, why not offered, History's lines) | `client/src/rest/RestSpread.tsx`, `client/src/rest/HeardAhead.tsx`, `client/src/rest/restPicker.tsx` (steps in `restFlow.ts`), `client/src/rest/words.ts` |

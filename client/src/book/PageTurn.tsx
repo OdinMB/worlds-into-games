@@ -14,13 +14,13 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type ReactNode,
   type RefObject,
 } from 'react'
 
 import { PageModeContext, type PageMode } from './pageMode'
 import { castOpacity, castScale, settled, shade, TURN, turnFrames } from './turn'
+import { useMedia } from './useMedia'
 
 export interface Frame<T> {
   key: string
@@ -46,16 +46,6 @@ interface State<T> {
 }
 
 const REDUCED = '(prefers-reduced-motion: reduce)'
-
-function subscribeMotion(change: () => void): () => void {
-  const query = window.matchMedia(REDUCED)
-  query.addEventListener('change', change)
-  return () => query.removeEventListener('change', change)
-}
-
-function reducedMotion(): boolean {
-  return window.matchMedia(REDUCED).matches
-}
 
 function inMode(mode: PageMode, key: string, page: ReactNode) {
   return (
@@ -196,7 +186,7 @@ export function PageTurn<T>({
    * A spread left before its turn landed is passed over. May be called again with the same value. */
   onLanded?: (value: T) => void
 }) {
-  const reduced = useSyncExternalStore(subscribeMotion, reducedMotion)
+  const reduced = useMedia(REDUCED)
   const [state, setState] = useState<State<T>>(() => ({
     shown: { key: frameKey, value },
     turn: null,

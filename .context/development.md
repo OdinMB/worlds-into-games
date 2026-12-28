@@ -105,7 +105,9 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   re-readings and `#end` open. The crew pick has no route.
 - Check the book at a phone's size as well as a desktop's: in Chromium's device toolbar
   (DevTools, Ctrl+Shift+M), set 844x390, landscape, which is where the compact layout takes
-  over; then 1440x900, and one width between, such as 1280x720. No text may be under 13px,
+  over; then 1440x900, and one width between, such as 1280x720. At 390x844, upright, a note asks
+  to turn the phone (`client/src/book/UprightNote.tsx`); it needs the toolbar's touch emulation, not
+  just a narrow window. No text may be under 13px,
   nothing may spill off its page, and no block may scroll; a long step continues on its next leaf
   (its beats are packed from measured heights, `client/src/episode/pack.ts`, ADR-0042), and a
   beat once shown never moves. Long reading opens

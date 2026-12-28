@@ -12,6 +12,7 @@ import App from './App.tsx'
 import { wake } from './api/awake'
 import { player } from './audio/player'
 import { installDeckles } from './book/deckle'
+import { UprightNote } from './book/UprightNote'
 
 countVisit()
 
@@ -27,6 +28,7 @@ installDeckles(document.documentElement)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <UprightNote />
     <App />
   </StrictMode>,
 )
