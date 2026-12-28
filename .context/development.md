@@ -9,7 +9,7 @@ the rest. All run from the repository root; on Unix replace `server/venv/Scripts
 ```bash
 server/venv/Scripts/pyright -p server server/src                                 # type check
 server/venv/Scripts/pyright -p server server/tests                               # tests, too
-server/venv/Scripts/ruff check --fix server/src server/tests                      # lint + autofix
+server/venv/Scripts/ruff check --fix server/src server/tests harness scripts      # lint + autofix
 ```
 
 `-p server` points pyright at `server/pyproject.toml`, whose `venv` setting makes it resolve imports
@@ -55,14 +55,20 @@ Under the default `live` a whole road costs about 1 cent at the bake-off's measu
 server logs each threshold's calls and spend with the run's id (start it as "A live run" below
 says); under `rehearsal` a telling takes a few seconds and costs nothing.
 
-- Runs are kept as `server/runs/<run id>.json` (gitignored; `RUNS_DIR` names another folder), one
-  file each, replaced after every change; a run picks up where it was last saved, after a reload or a server restart. One run is
-  open at a time; *Begin a new run* on the Settings tab ends it first, after asking (`POST
-  /api/runs/{id}/end`, which ends it as `left`). Delete `server/runs/` to start fresh. Runs saved before the resting places (2026-11-28) no longer load: they are skipped with
-  a warning, so delete them. A run rolled on other content still loads, with a warning, and plays
-  on while every id it stands on resolves; one that names an id the content has since lost is
-  not offered (`run/stale.py`): its file stays, a warning names the missing ids, and a new run
-  may begin. Reading it, acting on it or ending it by id answers 409 and saves nothing.
+- Without `DATABASE_URL`, runs are kept as `server/runs/<run id>.json` (gitignored; `RUNS_DIR` names
+  another folder), one file each, replaced after every change; a run picks up where it was last
+  saved, after a reload or a server restart.
+- Each browser plays its own run, whose id it keeps in `localStorage` (`salt-caravan.run`,
+  ADR-0048): remove that entry to come back to the crew pick, or open a private window for a second
+  run beside the first. *Begin a new run* on the Settings tab ends the open one first, after asking
+  (`POST /api/runs/{id}/end`, which ends it as `left`); a finished run stays open after a reload
+  until *Set out again*.
+- A run rolled on other content still loads, with a warning, and plays on while every id it stands
+  on resolves. Reading one that names an id the content has since lost (`run/stale.py`), acting on
+  it or ending it answers 409 and saves nothing, and one whose file no longer reads as a run answers
+  500: the crew pick then says the book could not find the player's place, and a new run may begin.
+- Stop the server to see the pages as they are while it sleeps: the client polls `/api/health` and
+  goes on by itself once the server is back (`client/src/api/awake.ts`).
 - A telling runs on the server (`api/tellings.py`), so closing the tab does not stop it; the
   reopened page follows it from its first event (`GET /api/runs/{id}/telling`, server-sent
   events). Nothing is saved until it ends, so a restart mid-story leaves the run before its threshold.
@@ -70,7 +76,7 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   `api.app.create_app(settings, parts=AppParts(content, store, tellings, seed=...),
   configure_logging=False)`. The parts and the spend cap are on its state from the start, since
   its lifespan does not run under httpx's `ASGITransport`; the caller closes the tellings.
-  `RunStore` takes any folder and creates it on the first save; `Tellings(store, content,
+  `FileRunStore` takes any folder and creates it on the first save; `Tellings(store, content,
   partial(rehearsal, pause_s=0), retry_pauses=())` tells without waiting (the `api` fixture in
   `server/tests/conftest.py` does exactly this, and `harness/roads.py`). To test the wiring
   itself, `create_app(settings)` without parts builds everything from its settings in a
@@ -117,6 +123,31 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   at its brim (three speakers of about 150 characters) against the heaviest crossing from an 870px
   book to 1440x900. The book prints no page numbers.
 
+### The run store on Postgres
+
+Production keeps runs in Postgres (ADR-0046, `run/postgres_store.py`), development and most tests in
+files. The tests both stores share, and Postgres' own, need a local database and are skipped without
+one. Run them after touching a store or a run's shape:
+
+```bash
+docker compose up -d --wait     # postgres:17.11 on 127.0.0.1:5434, no password, data in memory
+TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:5434/narrative_rogue_test server/venv/Scripts/pytest server/tests/test_run_store.py server/tests/test_run_postgres_store.py
+docker compose down
+```
+
+Each test uses a schema of its own and drops it, and refuses a database whose name does not end in
+`_test`. Never point it, or a development server, at the shared instance.
+
+### The client's catalogue
+
+`client/src/api/catalogue.json` is generated from the content and committed (ADR-0049). After a
+change to the content or to the catalogue view, write it again; `server/tests/test_catalogue_file.py`
+fails until then:
+
+```bash
+server/venv/Scripts/python scripts/write_catalogue.py
+```
+
 ### A live run
 
 The first run on the live arbiter is the owner's, on his machine, since the key never reaches a
@@ -153,9 +184,9 @@ server/venv/Scripts/pip install -r server/requirements-dev.txt
 server/venv/Scripts/pip install --no-deps -e server
 ```
 
-pip-compile resolves for the platform it runs on. A lock compiled on Windows carries `colorama`
-and `win32-setctime`, which install harmlessly on Linux, and leaves out `uvloop`, so Render runs
-uvicorn on the standard asyncio loop.
+pip-compile resolves for the platform it runs on. A lock compiled on Windows carries `colorama`,
+`tzdata` and `win32-setctime`, which install harmlessly on Linux, and leaves out `uvloop`, so Render
+runs uvicorn on the standard asyncio loop.
 
 ## Client
 

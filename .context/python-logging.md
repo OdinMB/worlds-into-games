@@ -6,6 +6,8 @@ Loguru replaces Python's stdlib `logging`. Configuration lives in a `logging.py`
 
 - **`LOG_LEVEL`** env var controls the minimum level (default: `DEBUG`). It is read in `settings.py` like every other variable and passed in as `setup_logging(settings.log_level)`; `logging.py` never reads the environment itself.
 - stdlib logging (uvicorn, third-party libraries) is intercepted and routed through Loguru via `InterceptHandler`.
+- Tracebacks print no variable values (`diagnose=False`), since those can be the database's address or an API key. Keep that on any sink you add.
+- `psycopg` logs from WARNING up; its pool otherwise writes several lines per store call. The run store does not log its loads and saves either, an exception to "Where to add logs" below.
 
 ## Rules
 

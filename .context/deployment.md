@@ -2,7 +2,7 @@
 
 The project deploys on Render from the committed blueprint, `render.yaml`, which
 `server/tests/test_render_blueprint.py` holds to the settings loader and the `env.example` files.
-The `render-side-project` skill covers changes to it, the database, the client-IP check and the
+The `side-project-render` skill covers changes to it, the database, the client-IP check and the
 first deploy.
 
 ## Services
@@ -14,39 +14,75 @@ first deploy.
 - `narrative-rogue`: the client as a static site. It rewrites `/api/*` to the backend's public
   address and everything else to `index.html`; `NODE_VERSION` copies `.node-version`.
 
-Secrets (`OPENAI_API_KEY`, `LANGSMITH_API_KEY`) and `LANGSMITH_TRACING` are
+Secrets (`DATABASE_URL`, `OPENAI_API_KEY`, `LANGSMITH_API_KEY`) and `LANGSMITH_TRACING` are
 `sync: false`: Render asks for them once, when the blueprint is first created. A variable added to
 the blueprint later is set by hand on the service's Environment page.
 
 The backend's plain settings are in the blueprint too: among them `RUN_SPEND_CAP_USD` (`0.10`),
 the dollars one run may spend on model calls before Set out is refused (`.context/development.md`,
-"A live run"), and `RUNS_DIR` (`runs`, under the service's root), the run files' folder. The
-blueprint must name it: the package is installed with `pip install .`, so its own default, found
-from the source tree, would point into the virtualenv.
+"A live run").
+
+## The free plan
+
+The backend is on Render's free plan, the owner's choice (2026-12-28). It sleeps after 15 minutes
+without a request and takes about a minute to wake; its disk is lost each time. The client lives
+with that (ADR-0050): it wakes the server as soon as the site loads, the crew pick works meanwhile,
+and an open run keeps the server up while someone is at the page. A restart in the middle of a
+telling loses that telling and nothing else: the run stands before its threshold, and the player
+sets out again. On a paid plan nothing in the client needs changing.
+
+## The database
+
+Runs are kept in the Postgres instance the owner's projects share, one row per run (ADR-0046); the
+production server refuses to start without `DATABASE_URL`. The owner runs all SQL there, by the
+`side-project-render` skill (`references/shared-postgres.md`).
+
+- **Database, login and schema:** all `narrative_rogue`. The server creates the schema and its one
+  table, `runs`, on its first start, with the `CREATE` right that skill gives the login on its own
+  database. A login without it works too, once the schema has been made for it.
+- **Connection limit:** 10, for a pool of 3 (`DB_POOL_SIZE`): during a deploy the old and the new
+  server each hold one, and the rest is for the owner's own sessions.
+- **Address:** a password in `DATABASE_URL` is letters and digits, or percent-encoded. The server
+  refuses to start on one with a bare `%`, `@` or `/`, and says so without quoting it.
+- **Joined:** TBD, on the day the owner adds the project to the instance.
+
+> **TBD — owner:** the data's sensitivity, in your own words. The agent's proposal: no personal
+> data. A row holds a random id, content ids, the player's choices from fixed options, and the told
+> stories.
+
+**Room.** Runs not saved for 90 days are deleted when the server starts. The game stores at most
+5,000 runs (`MAX_RUNS` in `run/postgres_store.py`), about 100 MB. At that number new players read
+*Too many caravans are on the road. Try again another day.*, the server logs a warning, and runs
+already stored play on. To look, and to make room by deleting the runs untouched longest, as the
+project's login:
+
+```sql
+SELECT count(*), pg_size_pretty(pg_total_relation_size('narrative_rogue.runs')) FROM narrative_rogue.runs;
+DELETE FROM narrative_rogue.runs WHERE saved_at < now() - interval '30 days';
+```
 
 ## Not yet deployed
 
-> **TBD — owner:** the backend's `plan` is `free` as a placeholder (free services spin down when
-> idle). Choose the plan before the first deploy.
-
 Waiting for the first deploy, with the owner at Render's dashboard:
 
-- The first-deploy checklist (`render-side-project`, `references/first-deploy-and-domain.md`),
+- The database, login and address (above), before the blueprint is created: without them the server
+  does not start.
+- After 15 idle minutes, open the site: what `/api/health` answers through the rewrite while the
+  server wakes, and how long that takes.
+- Whether the beats of a telling arrive one by one through the rewrite. If it holds the stream back
+  until it ends, the client must follow tellings on the backend's own address.
+- That `/api/health` is never answered from the CDN's cache.
+- The first-deploy checklist (`side-project-render`, `references/first-deploy-and-domain.md`),
   including correcting the rewrite's backend address if Render added a suffix to the service name.
-- `autoDeployTrigger` is `checksPass`, but the repository has no CI yet; confirm what Render does
-  with no checks.
+- `autoDeployTrigger` is `checksPass`, but the repository has no CI yet; the owner's best-detour
+  blueprint notes that nothing deploys without checks. Confirm what Render does.
 - Uvicorn runs with `--no-proxy-headers`, so the app sees the scheme as `http`; the ASGI middleware
-  in `render-side-project`'s `references/client-ip.md` sets it, and is added when the app first
+  in `side-project-render`'s `references/client-ip.md` sets it, and is added when the app first
   builds URLs or reads the visitor's address.
 - The client-IP check, needed only if a quota or bot check ever uses the visitor's address (none
   is planned): the rewrite and the backend's own address must show the same hop count, or the
   client calls the backend directly (`references/client-ip.md`).
 
-No database yet. When one is added it goes on the shared Postgres instance; its name, login,
-connection limit, join date and data sensitivity are recorded here.
-
-The first playable is local only: runs are files on the server's disk (`RUNS_DIR`, which a
-Render instance loses on every deploy). A deployed game needs a database store in place of
-`run/store.py`'s `RunStore` first. It needs no in-game spend gate, daily spend cut-off or
-per-player quota: the owner caps spend in OpenAI's dashboard, and Set out keeps its cap per run
-(`RUN_SPEND_CAP_USD`) (`concept/decisions.md`, "Access").
+The game needs no in-game spend gate, daily spend cut-off or per-player quota: the owner caps spend
+in OpenAI's dashboard, and Set out keeps its cap per run (`RUN_SPEND_CAP_USD`)
+(`concept/decisions.md`, "Access").

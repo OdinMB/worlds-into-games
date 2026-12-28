@@ -10,12 +10,15 @@ sees or the arbiter decides.
 
 ## Whose data this system holds
 
-None yet. Players play anonymously and never type free text, so model calls carry only fixed game
-content and the player's slot choices. The client keeps one preference in `localStorage`, the
-reading pace (`salt-caravan.pace`, `client/src/settings/pace.ts`), with no identifier. No quota or
-bot check is planned before deploy (spend is capped in OpenAI's dashboard); one would process
-players' IP addresses or device identifiers, which are personal data, so settle how they are
-stored and for how long before building it.
+Nobody's. Players play anonymously and never type free text, so model calls carry only fixed game
+content and the player's slot choices. Runs are stored (in production in the owner's shared
+Postgres, deleted after 90 days untouched) with nothing about the player: a random id, content ids,
+choices and told stories. The client keeps two things in `localStorage`: the reading pace
+(`salt-caravan.pace`) and the random id of this browser's run (`salt-caravan.run`), the only way to
+that run (ADR-0048). No quota or bot check is planned before deploy (spend is capped in OpenAI's
+dashboard, and the number of stored runs by the server); one would process players' IP addresses or
+device identifiers, which are personal data, so settle how they are stored and for how long before
+building it.
 
 ## Run and test
 
@@ -35,7 +38,7 @@ arbiter: ARBITER=live      (default: GPT-6 Luna on OpenAI, spends tokens; produc
 test:    server/venv/Scripts/pytest server/tests
          server/venv/Scripts/pytest harness/tests
          npm run client:test
-lint:    server/venv/Scripts/ruff check server/src server/tests harness
+lint:    server/venv/Scripts/ruff check server/src server/tests harness scripts
          npm run client:lint
 simulate: server/venv/Scripts/python -B harness/simulate.py --out <empty folder outside the repo>
 ```
@@ -44,10 +47,11 @@ simulate: server/venv/Scripts/python -B harness/simulate.py --out <empty folder 
 roads through the API in-process under a hermetic guard, on the rehearsal or Haiku judge
 (`harness/README.md`).
 
-Type checks, the client build, autofix, relocking dependencies and the arbiter bake-off (dry
-run, paid runs, scoring): `.context/development.md`. Paid bake-off runs stay on the owner's
-machine. Cloud sessions run on Linux with `server/venv/bin/`, and `bash scripts/cloud-setup.sh`
-is the environment's setup script.
+`server/tests` skips the Postgres store's tests unless `TEST_DATABASE_URL` names a local test
+database: run them when you touch a store or a run's shape. That, type checks, the client build,
+autofix, relocking dependencies and the arbiter bake-off (dry run, paid runs, scoring):
+`.context/development.md`. Paid bake-off runs stay on the owner's machine. Cloud sessions run on
+Linux with `server/venv/bin/`, and `bash scripts/cloud-setup.sh` is the environment's setup script.
 
 ## Stack
 
@@ -70,7 +74,7 @@ is the environment's setup script.
   running tellings), `engine/` (LLM calls), `arbiter/` (encounter resolution: prompts, episode
   schema, validation, consequence caps), `run/` (the run engine: rolling a run with its
   resting places, a resting place's actions and recon, exchange, turning a Set out into an
-  encounter, the retry rule, applying an outcome, storage), `content/` (loading the fixed
+  encounter, the retry rule, applying an outcome, storage in files or in Postgres), `content/` (loading the fixed
   YAML game content), `evals/` (the judging harness).
 - `run/` and `api/` import only what `narrative_rogue.arbiter` exports (ADR-0017, held by
   `test_run_import_boundary.py`); the `api/views/` package is the only projection of run state
@@ -78,6 +82,10 @@ is the environment's setup script.
   its `run.py` alone projects what a threshold hides; it never sends
   what a threshold not yet crossed hides, recon's finds included (ADR-0021, ADR-0031), nor, once
   it is crossed, its rolled parts, hook or deciding lines (ADR-0036).
+- A route that loads a run holds `tellings.hold(run_id)` from the load to the save, and calls the
+  store through `in_thread` (`api/store_calls.py`; ADR-0047).
+- The client sends an action once: where its answer is lost it reads the run again, never sends the
+  action again, since a Set out costs a paid telling (ADR-0050).
 - The server, not the arbiter, enforces the consequence caps and decides who is lost.
 - The game holds no table of what a weakness needs or can cross: a server check only bounds
   outcomes, never decides one, and each such guardrail is also stated in `arbiter/prompt.py`.
@@ -112,5 +120,7 @@ implementation, plus one title line at the bottom of the index, `.context/decisi
   variable templates are `server/env.example` and `client/env.example`, with no leading dot.
 - No production personal data in a context window. Work against synthetic data.
 - Never commit secrets, generated files, or anything under `DOCS/` (the owner's regenerated
-  documents, such as sample episodes, gitignored).
+  documents, such as sample episodes, gitignored). One generated file is committed:
+  `client/src/api/catalogue.json`, written by `server/venv/Scripts/python
+  scripts/write_catalogue.py` after a change to the content or its catalogue view (ADR-0049).
 - Players never send free text to the server; nothing a player could type may reach a prompt.

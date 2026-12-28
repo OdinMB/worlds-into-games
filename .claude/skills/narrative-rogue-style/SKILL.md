@@ -353,7 +353,18 @@ comment.
   chip's tip (name and description) on hover and focus, opening above on the second row, and
   opens the same words in a reading when pressed); pressing the figure takes the member off again (cue *Take off*), and an empty slot is
   the niche alone. *Set out with these five* at the foot, saying *Pick three more* (or *Pick
-  five*) in its tip while it waits.
+  five*) in its tip while it waits, and once five are picked and the server is still asleep *Wait
+  until the camels are loaded*. A wait over a second also shows a note left of the picture, italic,
+  `mid`, at the short reading size: *The camels are still being loaded. Choose your five; the road
+  opens in a minute or so.* It covers neither the slots nor the picture and moves nothing when it
+  goes. Once the five are sent, nobody can be picked or taken off until the server answers.
+- **Waiting for the server.** The server sleeps when nobody plays (ADR-0050), and no page says so
+  before a second has passed. While a remembered run is opened: *Opening the book…*, centred on the
+  empty stage, then under it *The caravan is slow to stir. This can take a minute.* In the book, an
+  action waiting on it shows that same line on the umber slip, and one that was not taken *That did
+  not reach the caravan. Try it again.* A run that cannot be opened leaves the crew pick with *The
+  book could not find your place on the road. Choose a new crew, or reload the page to look again.*
+  on its slip. The words blame the caravan or the camels, never a server.
 - **Standing icons** (`Flags` in `client/src/book/paper.tsx`, `Flag = 'wounded'` in
   `client/src/book/names.ts`): one icon, the cut-paper bandage for a wound, drawn the same on a
   loadout card (top left of the figure), by a figure's feet at its right in the Crew lineup (just
@@ -423,7 +434,8 @@ comment.
   disabled fades its picture and caption to .62, and why it waits shows unfaded in the pick tip's
   look above it at its right, on hover, keyboard focus or a tap (gone on blur or after 4 s):
   *Choose who steps forward*, *Choose a stance for Halima and Idris*, *Halima stayed behind*,
-  *Wait until this threshold is told*, *Pick three more*. Nothing else looks like it.
+  *Wait until this threshold is told*, *Pick three more*, *Wait until the camels are loaded*.
+  Nothing else looks like it.
 - **Plain actions** (Read on, *To the Challenge*): a single ochre ticket, notched left and pointed right. Ordinary
   actions stay plain so the adorned ones keep their weight. The told foot's *The road goes on*
   (and *Set out again* after an untold threshold) is the same ticket, larger, and so is every

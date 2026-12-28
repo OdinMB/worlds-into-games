@@ -1,46 +1,57 @@
 ---
 plan-id: host-on-free-render
 title: Host on Render's free plan - runs in the shared Postgres, one run per browser, a client that wakes the backend
-status: in-progress
+status: implemented
 created: 2026-12-28
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue
 themes: [cost]
 decisions:
-  - id: ADR-0046
-    title: Production keeps each run whole as JSON in one Postgres table; development and tests keep files
-    status: proposed
-    context: Render's free instance loses its disk on every sleep, restart and deploy, and the owner chose the shared Postgres instance for runs.
-    decision: Two stores behind one small interface; DATABASE_URL picks Postgres, production refuses to start without it, and runs untouched for 90 days are deleted when the server starts.
-  - id: ADR-0047
-    title: Store calls run in worker threads, and each run's load-to-save sequence holds that run's lock
-    status: proposed
-    context: The routes relied on synchronous file access on one event loop for atomicity; a database call there would stall every player's stream.
-    decision: Tellings hands out one asyncio lock per run; every load, change and save of a run, and the end of its telling, happens under it, with the store called through asyncio.to_thread, and shutdown waits for a telling that is being saved.
-  - id: ADR-0048
-    title: A run is reached only by its random id, which the player's browser remembers
-    status: proposed
-    context: GET /api/runs/current returned anybody's newest open run, so all visitors would share one.
-    decision: Remove that route and the one-open-run rule; the client keeps its run's id in localStorage and no route lists or finds runs.
-  - id: ADR-0049
-    title: The catalogue ships in the client as a committed JSON file that a server test holds to the content
-    status: proposed
-    context: The crew pick must work before the backend answers, and the static site's build has only client/ and Node.
-    decision: A script writes client/src/api/catalogue.json from the server's catalogue view; a server test fails when the two differ.
-  - id: ADR-0050
-    title: The client waits for a real health answer before any request, and after a failed action re-reads the run instead of sending it again
-    status: proposed
-    context: A sleeping backend may hold, refuse or answer a request with an HTML page, and resending a Set out that was taken would pay for a second telling.
-    decision: One module tracks when the server last answered and polls health when that is too long ago; every API call waits on it, and an action whose answer was lost is settled by comparing the run the server holds.
+  - ref: .context/decisions/0046-production-runs-in-one-postgres-table.md
+  - ref: .context/decisions/0047-store-calls-in-threads-under-a-run-lock.md
+  - ref: .context/decisions/0048-run-reached-only-by-its-random-id.md
+  - ref: .context/decisions/0049-catalogue-ships-with-the-client.md
+  - ref: .context/decisions/0050-client-wakes-the-server-and-never-resends.md
+  - ref: .context/decisions/0051-set-out-names-its-threshold.md
 type: feature
 complexity: complex
 ---
 
 # Host on Render's free plan
 
+Archived on 2026-12-28.
+
 Confirmed by Odin Mühlenbein on 2026-12-28: every decision this plan states. The storage ceiling
 (under "Approach") is Odin Mühlenbein's own decision of the same day; its number and mechanics are
 the agent's.
+
+**As built**, where it differs from what follows. All of it is the agent's, made after the
+confirmation above:
+
+- `MAX_RUNS` is 5,000; the measurement is in ADR-0046.
+- Set out carries the threshold the page shows (`?position=`), and the server refuses it with a 409
+  when the run has gone on from there. Without it, pressing again on a page that never heard its
+  Set out was taken, or in a second tab, told and paid for a threshold the player had not seen
+  (ADR-0051).
+- A page forgets the stored run only where it is the one it shows, so that a second tab cannot
+  delete or overwrite the first one's.
+- A 404 on an action is settled like a 409: the run is read again, and the crew pick opens.
+- The crew cannot be changed while the five sent wait for the server.
+- More client modules than listed: `api/reread.ts` (what a run read again says), `api/settle.ts`
+  (what became of a failed action), `api/pause.ts`, and `challenge/useLoadout.ts`, moved out of
+  `useRun`.
+- Store calls go through `in_thread` (`api/store_calls.py`), not bare `asyncio.to_thread`: a
+  cancelled request waits for its save before it lets go of the run's lock.
+- The schema is looked up before it is created: `CREATE SCHEMA IF NOT EXISTS` fails for a login that
+  may create none, even where the schema exists.
+- A `DATABASE_URL` whose password holds a bare `%`, `@` or `/` is refused at the start, since
+  libpq's own errors would quote a piece of it.
+- The log prints no variable values in tracebacks, and `psycopg` only from WARNING up.
+- `close()` also ends a telling cancelled before its first step, which would never leave by itself.
+- How a telling ends is `api/telling_end.py`, not `Tellings._finish`; a crossing whose save fails is
+  saved once more before it is given up. What the book shows is `client/src/book/bookData.ts`.
+- A statement is given up after 10 seconds, and the pool stops an attempt to reconnect after 30, so
+  that a request can start a new one.
 
 ## Problem
 
