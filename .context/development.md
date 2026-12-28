@@ -71,7 +71,9 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   it or ending it answers 409 and saves nothing, and one whose file no longer reads as a run answers
   500: the crew pick then says the book could not find the player's place, and a new run may begin.
 - Stop the server to see the pages as they are while it sleeps: the client polls `/api/health` and
-  goes on by itself once the server is back (`client/src/api/awake.ts`).
+  goes on by itself once the server is back (`client/src/api/awake.ts`). An action pressed meanwhile is
+  given up after three minutes and never sent (`PATIENCE_MS` in `client/src/api/client.ts`); opening the
+  book waits without an end.
 - A telling runs on the server (`api/tellings.py`), so closing the tab does not stop it; the
   reopened page follows it from its first event (`GET /api/runs/{id}/telling`, server-sent
   events). Set out saves the run as it stands before the telling starts, so a store that cannot be

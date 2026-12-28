@@ -1,10 +1,11 @@
 // The API's routes (server/src/narrative_rogue/api/runs.py), on the client's own origin. Every
 // request waits for the server to be awake (awake.ts) and is sent once: one whose answer is lost is
-// never sent again by itself, since a Set out the server took would be paid for twice (ADR-0050).
-// Only a telling's stream does neither: it follows on a run just read, and the browser takes it up
-// again by itself.
+// never sent again by itself, since a Set out the server took would be paid for twice (ADR-0050). An
+// action is given up, unsent, where the server does not wake within three minutes. Only a telling's
+// stream does none of this: it follows on a run just read, and the browser takes it up again by
+// itself.
 
-import { heard, lost, wake } from './awake'
+import { heard, lost, wakeBy } from './awake'
 import {
   TELLING_EVENT_NAMES,
   type ExchangeRequest,
@@ -84,10 +85,14 @@ async function ask(
   }
 }
 
-/** The app's answer to a request, sent once the server is awake. Throws `Refused` with the app's
- * words where it answers with an error, and `Unreachable` where it does not answer. */
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  await wake()
+/** How long an action may wait for the server to wake, reading the run again after it included.
+ * Waking takes about a minute. Without an end, a Set out pressed offline would go out hours later
+ * and be paid for with nobody there to read it. */
+export const PATIENCE_MS = 3 * 60_000
+
+/** The app's answer to a request sent to a server awake. Throws `Refused` with the app's words
+ * where it answers with an error, and `Unreachable` where it does not answer. */
+async function answered<T>(path: string, init?: RequestInit): Promise<T> {
   const answer = await ask(path, init)
   if (answer === null) {
     lost()
@@ -99,16 +104,31 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T
 }
 
+/** Reads something once the server is awake, however long that takes, or `Unreachable` where it is
+ * not by `by`. A read costs nothing, so one that goes out late does no harm. */
+async function read<T>(path: string, by = Infinity): Promise<T> {
+  if (!(await wakeBy(by))) throw new Unreachable()
+  return answered<T>(path)
+}
+
+/** Sends an action once the server is awake. One still waiting when its patience is over is
+ * `Unreachable` and never sent; the clock decides, since a sleeping laptop's timers stand still. */
+async function send<T>(path: string, body?: unknown): Promise<T> {
+  const by = Date.now() + PATIENCE_MS
+  if (!(await wakeBy(by)) || Date.now() >= by) throw new Unreachable()
+  return answered<T>(path, { method: 'POST', body: JSON.stringify(body) })
+}
+
 export function startRun(request: NewRunRequest): Promise<RunView> {
-  return call<RunView>('/api/runs', { method: 'POST', body: JSON.stringify(request) })
+  return send<RunView>('/api/runs', request)
 }
 
 /** The run as the server holds it, or null where it is over for this browser: the app has no such
  * run, or the player left it for a new one. Anything else that keeps it from being read is thrown,
- * as the run may yet be read. */
-export async function readRun(runId: string): Promise<RunView | null> {
+ * as the run may yet be read; so is a server not awake by `by`, where that is given. */
+export async function readRun(runId: string, by?: number): Promise<RunView | null> {
   try {
-    const run = await call<RunView>(`/api/runs/${runId}`)
+    const run = await read<RunView>(`/api/runs/${runId}`, by)
     return run.end?.reason === 'left' ? null : run
   } catch (error) {
     if (error instanceof Refused && error.status === 404) return null
@@ -119,39 +139,30 @@ export async function readRun(runId: string): Promise<RunView | null> {
 /** Takes an action at the resting place; one the server refuses throws `Refused` with its
  * problems (a recon with nothing left hidden among them). */
 export function takeAction(runId: string, body: RestActionRequest): Promise<RunView> {
-  return call<RunView>(`/api/runs/${runId}/rest/action`, {
-    method: 'POST',
-    body: JSON.stringify(body),
-  })
+  return send<RunView>(`/api/runs/${runId}/rest/action`, body)
 }
 
 /** Has a member hold `item` (a spare, or another walker's), or put theirs down with null; free
  * at any time before the run ends. */
 export function exchangeItem(runId: string, member: string, item: string | null): Promise<RunView> {
   const request: ExchangeRequest = { member, item }
-  return call<RunView>(`/api/runs/${runId}/exchange`, {
-    method: 'POST',
-    body: JSON.stringify(request),
-  })
+  return send<RunView>(`/api/runs/${runId}/exchange`, request)
 }
 
 /** Commits the loadout to the threshold at `position`, the one the page shows; a loadout the server
  * refuses, or a run that has gone on from there, throws `Refused`. */
 export function setOut(runId: string, position: number, request: SetOutRequest): Promise<RunView> {
-  return call<RunView>(`/api/runs/${runId}/set-out?position=${position}`, {
-    method: 'POST',
-    body: JSON.stringify(request),
-  })
+  return send<RunView>(`/api/runs/${runId}/set-out?position=${position}`, request)
 }
 
 /** Ends the run (the player leaves it to begin a new one); refused while a threshold is told. */
 export function endRun(runId: string): Promise<RunView> {
-  return call<RunView>(`/api/runs/${runId}/end`, { method: 'POST' })
+  return send<RunView>(`/api/runs/${runId}/end`)
 }
 
 /** A crossed threshold read again, `index` its place in the run's history from 0. */
 export function getPast(runId: string, index: number): Promise<PastView> {
-  return call<PastView>(`/api/runs/${runId}/history/${index}`)
+  return read<PastView>(`/api/runs/${runId}/history/${index}`)
 }
 
 /**

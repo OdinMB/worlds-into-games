@@ -30,7 +30,8 @@ the dollars one run may spend on model calls before Set out is refused (`.contex
 The backend is on Render's free plan, the owner's choice (2026-12-28). It sleeps after 15 minutes
 without a request and takes about a minute to wake; its disk is lost each time. The client lives
 with that (ADR-0050): it wakes the server as soon as the site loads, the crew pick works meanwhile,
-and an open run keeps the server up while someone is at the page. A restart in the middle of a
+and an open run keeps the server up while someone is at the page. An action waits up to three minutes
+for the server to wake, then is given up unsent, so none arrives hours later. A restart in the middle of a
 telling loses that telling and nothing else: the run stands before its threshold, and the player
 sets out again. On a paid plan nothing in the client needs changing.
 

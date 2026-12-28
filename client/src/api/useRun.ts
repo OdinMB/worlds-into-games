@@ -9,7 +9,7 @@ import { isOpen, type BookActions, type RunData } from '../book/bookData'
 import { useLoadout } from '../challenge/useLoadout'
 import { SLOW_TO_STIR } from './awake'
 import { catalogue } from './catalogue'
-import { endRun, exchangeItem, setOut, startRun, takeAction, wordsOf } from './client'
+import { endRun, exchangeItem, PATIENCE_MS, setOut, startRun, takeAction, wordsOf } from './client'
 import { keepAwake } from './keepAwake'
 import { forgetRun, keepRun, ownRun } from './ownRun'
 import { reopen } from './reopen'
@@ -92,6 +92,7 @@ export function useRun(): { data: RunData | null; actions: BookActions } {
     taken: Taken = changeTaken,
   ): Promise<boolean> {
     const held = run
+    const by = Date.now() + PATIENCE_MS
     setBusy(true)
     setProblems(NO_PROBLEMS)
     try {
@@ -99,7 +100,7 @@ export function useRun(): { data: RunData | null; actions: BookActions } {
       return true
     } catch (error) {
       if (held !== null) {
-        const settled = await settle(held, error, taken)
+        const settled = await settle(held, error, taken, by)
         if (settled.run === null || differs(held, settled.run)) showRun(settled.run)
         if (settled.taken) return true
       }

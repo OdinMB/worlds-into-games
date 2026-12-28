@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { emptyLoadout, type LoadoutForm } from '../challenge/loadout'
 import { member, runView } from '../testing/fixtures'
-import { htmlAnswer } from '../testing/server'
+import { htmlAnswer, jsonAnswer } from '../testing/server'
 import { memoryStorage } from '../testing/storage'
 import { heard, lost, SLOW_TO_STIR } from './awake'
 import * as client from './client'
@@ -253,6 +253,45 @@ describe('a Set out whose answer was lost', () => {
     vi.mocked(client.readRun).mockRejectedValue(new client.Refused(['the run cannot be read'], 500))
     expect(await take(hook, (actions) => actions.setOut(request))).toBe(false)
     expect(hook.result.current.data).toMatchObject({ run: before, problems: [error.message] })
+  })
+})
+
+describe('a Set out pressed offline', () => {
+  const form: LoadoutForm = { ...emptyLoadout, custom: 'no-true-names' }
+
+  it('is over after three minutes, is never sent by itself, and can be pressed again', async () => {
+    const hook = await opened()
+    const real = await vi.importActual<typeof import('./client')>('./client')
+    vi.mocked(client.setOut).mockImplementation(real.setOut)
+    vi.mocked(client.readRun).mockImplementation(real.readRun)
+    const asked: string[] = []
+    fetched.mockImplementation(async (url) => {
+      asked.push(String(url))
+      throw new TypeError('Failed to fetch')
+    })
+    act(() => hook.result.current.actions.changeLoadout(form))
+    lost()
+    let taken: Promise<boolean> = Promise.resolve(true)
+    act(() => {
+      taken = hook.result.current.actions.setOut(request)
+    })
+    await pass(3 * 60_000 - 1)
+    expect(hook.result.current.data).toMatchObject({ busy: true, problems: [SLOW_TO_STIR] })
+    // the end of the wait, and of the try to read the run after it
+    await pass(2)
+    expect(hook.result.current.data).toMatchObject({ busy: false, run: before, form })
+    expect(await taken).toBe(false)
+    expect(hook.result.current.data?.problems).toEqual([new client.Unreachable().message])
+
+    fetched.mockImplementation(async (url) => {
+      asked.push(String(url))
+      return jsonAnswer(url === '/api/health' ? { status: 'ok' } : telling)
+    })
+    await pass(60 * 60_000)
+    expect(new Set(asked)).toEqual(new Set(['/api/health']))
+    expect(await take(hook, (actions) => actions.setOut(request))).toBe(true)
+    expect(asked.filter((url) => url.includes('/set-out'))).toHaveLength(1)
+    expect(hook.result.current.data?.run).toEqual(telling)
   })
 })
 

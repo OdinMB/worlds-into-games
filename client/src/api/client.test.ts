@@ -128,6 +128,64 @@ describe('a request', () => {
   })
 })
 
+describe('a request to a server that does not wake', () => {
+  const MINUTE = 60_000
+  /** Every address asked for, by a server asleep until `awake` is set. */
+  function sleeper() {
+    const seen = { awake: false, asked: new Set<string>() }
+    fetched.mockImplementation(async (url) => {
+      seen.asked.add(String(url))
+      if (!seen.awake) return htmlAnswer()
+      return jsonAnswer(url === '/api/health' ? { status: 'ok' } : run)
+    })
+    lost()
+    return seen
+  }
+
+  it('is given up after three minutes where it is an action, and never goes out later', async () => {
+    const server = sleeper()
+    const failed = failure(setOutAt('r1'))
+    const settled = vi.fn()
+    void failed.then(settled)
+    await vi.advanceTimersByTimeAsync(3 * MINUTE - 1)
+    expect(settled).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(await failed).toBeInstanceOf(Unreachable)
+    server.awake = true
+    await vi.advanceTimersByTimeAsync(10 * MINUTE)
+    expect(sinceHeard()).not.toBe(Infinity)
+    expect([...server.asked]).toEqual(['/api/health'])
+  })
+
+  it('is given up by the clock, which goes on while a laptop sleeps and its timers do not', async () => {
+    const server = sleeper()
+    const failed = failure(setOutAt('r1'))
+    await vi.advanceTimersByTimeAsync(1000)
+    vi.setSystemTime(Date.now() + 180 * MINUTE)
+    server.awake = true
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(await failed).toBeInstanceOf(Unreachable)
+    expect([...server.asked]).toEqual(['/api/health'])
+  })
+
+  it('waits on where it only reads the run, unless it is told by when', async () => {
+    const server = sleeper()
+    const read = readRun('r1')
+    const readBy = failure(readRun('r1', Date.now() + MINUTE))
+    await vi.advanceTimersByTimeAsync(MINUTE)
+    expect(await readBy).toBeInstanceOf(Unreachable)
+    await vi.advanceTimersByTimeAsync(20 * MINUTE)
+    server.awake = true
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(await read).toEqual(run)
+  })
+
+  it('still reads the run from a server awake where that time is over', async () => {
+    answer(() => jsonAnswer(run))
+    expect(await readRun('r1', Date.now() - 1)).toEqual(run)
+  })
+})
+
 describe('reading a run', () => {
   it('answers the run', async () => {
     answer(() => jsonAnswer(run))

@@ -21,9 +21,10 @@ export interface Settled {
 }
 
 /** Settles an action on `held` that failed with `error`, `taken` telling from the run read again
- * whether the server took it. */
-export async function settle(held: RunView, error: unknown, taken: Taken): Promise<Settled> {
+ * whether the server took it. A server not awake by `by` leaves the run held on show; should it have
+ * taken the action after all, it refuses the next press, and that settles it. */
+export async function settle(held: RunView, error: unknown, taken: Taken, by: number): Promise<Settled> {
   if (!leavesDoubt(error)) return { run: held, taken: false }
-  const fresh = await readRun(held.id).catch(() => held)
+  const fresh = await readRun(held.id, by).catch(() => held)
   return { run: fresh, taken: taken(held, fresh, error instanceof Unreachable) }
 }

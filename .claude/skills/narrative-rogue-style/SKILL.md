@@ -370,8 +370,8 @@ comment.
 - **Waiting for the server.** The server sleeps when nobody plays (ADR-0050), and no page says so
   before a second has passed. While a remembered run is opened: *Opening the book…*, centred on the
   empty stage, then under it *The caravan is slow to stir. This can take a minute.* In the book, an
-  action waiting on it shows that same line on the umber slip, and one that was not taken *That did
-  not reach the caravan. Try it again.* A run that cannot be opened leaves the crew pick with *The
+  action waiting on it shows that same line on the umber slip, for three minutes at most, and one that
+  was not taken *That did not reach the caravan. Try it again.* A run that cannot be opened leaves the crew pick with *The
   book could not find your place on the road. Choose a new crew, or reload the page to look again.*
   on its slip. The words blame the caravan or the camels, never a server.
 - **Standing icons** (`Flags` in `client/src/book/paper.tsx`, `Flag = 'wounded'` in

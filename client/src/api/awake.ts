@@ -93,6 +93,18 @@ export function wake(): Promise<void> {
   return waking.done
 }
 
+/** `wake`, waited on until `by` at the latest, a time by the clock: whether the server is awake. It
+ * says so of a server awake already even where `by` is over. */
+export function wakeBy(by: number): Promise<boolean> {
+  const woken = wake().then(() => true)
+  if (by === Infinity) return woken
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const over = new Promise<boolean>((resolve) => {
+    timer = setTimeout(() => resolve(false), Math.max(by - Date.now(), 0))
+  })
+  return Promise.race([woken, over]).finally(() => clearTimeout(timer))
+}
+
 /** Asks for a sign of life even where the server answered lately, which keeps it up, and starts
  * waking it where none comes. */
 export function ping(): Promise<void> {
