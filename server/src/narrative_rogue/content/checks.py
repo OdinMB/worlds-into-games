@@ -5,9 +5,8 @@ matching the setting's conditions one to one."""
 
 import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
-from dataclasses import dataclass
 
-from narrative_rogue.content.library import Entry, extend_path, picture_of
+from narrative_rogue.content.library import Entry, picture_of
 from narrative_rogue.content.models import (
     Challenge,
     Condition,
@@ -28,22 +27,10 @@ from narrative_rogue.content.models import (
     Vignette,
     WoundCard,
 )
+from narrative_rogue.content.problems import Problem, extend_path, where
 
 # What each kind of hook requirement must name.
 _REQUIRED_KIND: dict[str, type[Piece]] = {"trait": Trait, "item": Item, "wound": WoundCard}
-
-
-@dataclass(frozen=True)
-class Problem:
-    """One thing wrong with a setting: the file (relative to the setting folder), the path inside
-    it ('' for the whole file), and what is wrong."""
-
-    file: str
-    path: str
-    message: str
-
-    def __str__(self) -> str:
-        return f"{_place(self.file, self.path)}: {self.message}"
 
 
 def find_problems(entries: Sequence[Entry]) -> list[Problem]:
@@ -67,7 +54,7 @@ def _reused_ids(entries: Sequence[Entry]) -> Iterator[Problem]:
             entry.file,
             extend_path(entry.path, "id"),
             f"{piece_id!r} is already the id of the {_kind(first.piece)} at "
-            f"{_place(first.file, first.path)}; an id is unique across every kind of content",
+            f"{where(first.file, first.path)}; an id is unique across every kind of content",
         )
 
 
@@ -81,7 +68,7 @@ def _reused_pictures(entries: Sequence[Entry]) -> Iterator[Problem]:
         yield Problem(
             entry.file,
             extend_path(entry.path, "picture", "id"),
-            f"picture id {picture_id!r} is already used at {_place(first.file, first.path)}",
+            f"picture id {picture_id!r} is already used at {where(first.file, first.path)}",
         )
 
 
@@ -228,10 +215,6 @@ def _ties_to_nobody(
                 extend_path(entry.path, field, index, "member"),
                 f"{tie.member!r} is not a crew member",
             )
-
-
-def _place(file: str, path: str) -> str:
-    return f"{file} {path}" if path else file
 
 
 def _kind(piece: Piece) -> str:

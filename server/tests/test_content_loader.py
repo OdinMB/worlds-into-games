@@ -16,6 +16,10 @@ FIXTURE = Path(__file__).parent / "fixtures" / "content"
 BROKER = "challenges/salt-pan-broker.yaml"
 DUNE = "challenges/singing-dune.yaml"
 PLACES = "resting_places.yaml"
+WORLD = "world.md"
+GUIDANCE = "guidance.md"
+WORDS = "setting.yaml"
+EXAMPLE = "example.yaml"
 
 # Parsed YAML is untyped by nature.
 Yaml = Any
@@ -116,6 +120,17 @@ def free_recon(action_id: str) -> dict[str, object]:
 def write(name: str, text: str) -> Change:
     def apply(root: Path) -> None:
         (root / name).write_text(text, encoding="utf-8")
+
+    return apply
+
+
+def in_text(name: str, old: str, new: str) -> Change:
+    """Replaces `old`, which must be there once, by `new`."""
+
+    def apply(root: Path) -> None:
+        text = (root / name).read_text(encoding="utf-8")
+        assert text.count(old) == 1
+        (root / name).write_text(text.replace(old, new), encoding="utf-8")
 
     return apply
 
@@ -271,6 +286,69 @@ def test_content_hash_follows_the_files_bytes(setting: Path) -> None:
     stances.write_bytes(before.replace(b"goes first", b"walks first"))
     assert stances.read_bytes() != before
     assert load_content(setting).content_hash() != original
+
+
+# --- the setting's own texts ----------------------------------------------------------------------
+
+AN_EXAMPLE = write(EXAMPLE, "encounter: {hook: null}\nepisode: {turns: []}\n")
+
+
+def test_the_texts_are_read_without_their_outer_blank_lines_and_the_introduction_left_out() -> None:
+    setting = load_content(FIXTURE).setting
+    assert setting.world.startswith("A fixture's road")
+    assert setting.world.endswith("until the fire is out.")
+    guidance = setting.guidance
+    assert guidance.player == "The player leads the fixture's crew."
+    assert guidance.judging.splitlines() == [
+        "- A door opens only to a knock.",
+        "- A guest never counts the plates.",
+    ]
+    assert guidance.reach.startswith("What the rest")
+    assert guidance.voice.startswith("Write plain lines")
+    assert setting.words.company == "caravan"
+    assert "knife" in setting.words.carried_things
+
+
+def test_the_worked_example_is_optional(setting: Path) -> None:
+    assert load_content(setting).setting.example is None
+    AN_EXAMPLE(setting)
+    example = load_content(setting).setting.example
+    assert example is not None
+    assert (example.encounter, example.episode) == ({"hook": None}, {"turns": []})
+
+
+def test_files_with_windows_line_ends_give_the_same_texts(setting: Path) -> None:
+    for name in (WORLD, GUIDANCE, WORDS):
+        path = setting / name
+        path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+    ours, theirs = load_content(FIXTURE).setting, load_content(setting).setting
+    assert (theirs.world, theirs.guidance, theirs.words) == (ours.world, ours.guidance, ours.words)
+
+
+@pytest.mark.parametrize("name", [WORLD, GUIDANCE, WORDS, EXAMPLE])
+def test_content_hash_follows_each_of_the_settings_texts(setting: Path, name: str) -> None:
+    AN_EXAMPLE(setting)
+    original = load_content(setting).content_hash()
+    path = setting / name
+    path.write_bytes(path.read_bytes() + b"\n")
+    assert load_content(setting).content_hash() != original
+
+
+def test_content_with_replaced_pieces_keeps_its_setting() -> None:
+    content = load_content(FIXTURE)
+    stance = content.stances["lead"].model_copy(update={"description": "walks first"})
+    assert content.with_replaced([stance]).setting is content.setting
+
+
+def test_problems_in_the_texts_and_in_the_pieces_are_reported_together(setting: Path) -> None:
+    delete(WORLD)(setting)
+    in_yaml(WORDS, drop("given"))(setting)
+    in_yaml("crew.yaml", put(1, "favourite_song", value="The Long Road"))(setting)
+    assert places(refusal(setting)) == {
+        (WORLD, ""),
+        (WORDS, "given"),
+        ("crew.yaml", "[1].favourite_song"),
+    }
 
 
 # --- a broken setting is refused ------------------------------------------------------------------
@@ -624,6 +702,74 @@ BROKEN = [
         "[1].picture",
         id="place-picture-outside-its-namespace",
     ),
+    # What a setting is beyond its pieces: its world, the guidance under four fixed headings, the
+    # words of the game's own sentences and, optionally, the worked example.
+    pytest.param(delete(WORLD), WORLD, "", id="missing-world"),
+    pytest.param(delete(GUIDANCE), GUIDANCE, "", id="missing-guidance"),
+    pytest.param(delete(WORDS), WORDS, "", id="missing-words"),
+    pytest.param(write(WORLD, "\n  \n"), WORLD, "", id="empty-world"),
+    pytest.param(
+        in_text(
+            GUIDANCE,
+            "## What the crew have\n\nWhat the rest of the fixture's crew hold is out of reach.\n",
+            "",
+        ),
+        GUIDANCE,
+        "## What the crew have",
+        id="guidance-heading-missing",
+    ),
+    pytest.param(
+        in_text(GUIDANCE, "## Who the player is", "## Tone\n\nDry.\n\n## Who the player is"),
+        GUIDANCE,
+        "## Tone",
+        id="guidance-heading-unknown",
+    ),
+    pytest.param(
+        in_text(
+            GUIDANCE,
+            "## Who the player is",
+            "## What the crew have\n\nLess.\n\n## Who the player is",
+        ),
+        GUIDANCE,
+        "## What the crew have",
+        id="guidance-heading-twice",
+    ),
+    pytest.param(
+        in_text(GUIDANCE, "The player leads the fixture's crew.", ""),
+        GUIDANCE,
+        "## Who the player is",
+        id="guidance-section-empty",
+    ),
+    pytest.param(
+        in_text(GUIDANCE, "- A guest never", "A guest never"),
+        GUIDANCE,
+        "## How this world judges",
+        id="judging-rule-without-its-dash",
+    ),
+    pytest.param(
+        in_text(GUIDANCE, "Write plain lines, as", "Write plain lines,\nas"),
+        GUIDANCE,
+        "## How the story sounds",
+        id="guidance-paragraph-on-two-lines",
+    ),
+    pytest.param(
+        in_yaml(WORDS, put("motto", value="Salt first.")), WORDS, "motto", id="unknown-word"
+    ),
+    pytest.param(
+        in_yaml(WORDS, put("company", value="caravan\nof salt")),
+        WORDS,
+        "company",
+        id="word-on-two-lines",
+    ),
+    # A beat's words are read in lower case, a hyphenated one by its last part.
+    pytest.param(
+        in_yaml(WORDS, put("carried_things", 0, value="Hem-Needle")),
+        WORDS,
+        "carried_things[0]",
+        id="carried-thing-no-beat-can-name",
+    ),
+    pytest.param(write(EXAMPLE, "- encounter\n"), EXAMPLE, "", id="example-that-is-a-list"),
+    pytest.param(write(EXAMPLE, "encounter: {}\n"), EXAMPLE, "episode", id="example-half-there"),
 ]
 
 

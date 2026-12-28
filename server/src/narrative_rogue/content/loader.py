@@ -1,22 +1,25 @@
-"""Reads one setting's YAML files into checked `Content`, or raises every problem found at once.
+"""Reads one setting's files into checked `Content`, or raises every problem found at once.
 
 A setting is a folder: `challenges/<challenge id>.yaml` with one challenge each (its consequence
-entries included), and one list file per other kind, `wounds.yaml` holding the generic wound
-cards. Problems are found in two rounds: first each file's shape, then, once every file has its
-shape, the rules over the whole setting (`content.checks`). A broken file therefore never shows
-up a second time as references to nothing elsewhere.
+entries included), one list file per other kind, `wounds.yaml` holding the generic wound cards,
+and the setting's own texts (`content.setting`): `world.md`, `guidance.md`, `setting.yaml` and an
+optional `example.yaml`. Problems are found in two rounds: first each file's shape, then, once
+every file has its shape, the rules over the whole setting (`content.checks`). A broken file
+therefore never shows up a second time as references to nothing elsewhere.
+
+A YAML file the setting has no place for is a problem, since a misspelt challenge would otherwise
+go missing in silence. Any other file is ignored, a README or a picture; a misspelt text file
+shows as the right one missing.
 """
 
 import hashlib
 from collections.abc import Sequence
 from pathlib import Path, PurePosixPath
 
-import yaml
 from loguru import logger
-from pydantic import BaseModel, ValidationError
 
-from narrative_rogue.content.checks import Problem, find_problems
-from narrative_rogue.content.library import Content, Entry, expand, extend_path
+from narrative_rogue.content.checks import find_problems
+from narrative_rogue.content.library import Content, Entry, expand
 from narrative_rogue.content.models import (
     Challenge,
     Condition,
@@ -29,6 +32,13 @@ from narrative_rogue.content.models import (
     Rite,
     Stance,
     WoundCard,
+)
+from narrative_rogue.content.problems import Problem, extend_path
+from narrative_rogue.content.reading import document_in, validated
+from narrative_rogue.content.setting import (
+    OPTIONAL_SETTING_FILES,
+    REQUIRED_SETTING_FILES,
+    read_setting,
 )
 
 __all__ = ["DEFAULT_SETTING_DIR", "Content", "ContentError", "Problem", "load_content"]
@@ -47,7 +57,8 @@ _LIST_FILES: dict[str, type[Piece]] = {
     "wounds.yaml": WoundCard,
     "resting_places.yaml": RestingPlace,
 }
-_REQUIRED_FILES = sorted(_LIST_FILES)
+_REQUIRED_FILES = sorted((*_LIST_FILES, *REQUIRED_SETTING_FILES))
+_SETTING_FILES = frozenset((*REQUIRED_SETTING_FILES, *OPTIONAL_SETTING_FILES))
 _YAML_SUFFIXES = {".yaml", ".yml"}
 
 
@@ -65,25 +76,33 @@ def load_content(root: Path) -> Content:
     """Load the setting in `root`, or raise `ContentError` listing every problem in it."""
     files, problems = _layout(root)
     raw = {name: (root / name).read_bytes() for name in files}
-    roots = [entry for name, data in raw.items() for entry in _parse(name, data, problems)]
-    if problems:
+    setting = read_setting(raw, problems)
+    roots = [
+        entry
+        for name, data in raw.items()
+        if name not in _SETTING_FILES
+        for entry in _parse(name, data, problems)
+    ]
+    # Without a problem there is always a setting: a file missing or unread is one.
+    if problems or setting is None:
         raise ContentError(root, problems)
     entries = expand(roots)
     problems = find_problems(entries)
     if problems:
         raise ContentError(root, problems)
     logger.debug("Loaded {} content pieces from {}", len(entries), root)
-    return Content(entries, _hash(raw))
+    return Content(entries, _hash(raw), setting)
 
 
 def _layout(root: Path) -> tuple[list[str], list[Problem]]:
-    """The setting's content files in sorted order, plus a problem for each required file that
-    is missing and each YAML file the layout has no place for."""
-    present = sorted(
-        path.relative_to(root).as_posix()
-        for path in root.rglob("*")
-        if path.is_file() and path.suffix in _YAML_SUFFIXES
-    )
+    """The setting's files in sorted order, plus a problem for each required file that is missing
+    and each YAML file the layout has no place for."""
+    names = sorted(path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file())
+    present = [
+        name
+        for name in names
+        if name in _SETTING_FILES or PurePosixPath(name).suffix in _YAML_SUFFIXES
+    ]
     problems = [
         Problem(name, "", "missing; every setting has this file")
         for name in _REQUIRED_FILES
@@ -91,7 +110,7 @@ def _layout(root: Path) -> tuple[list[str], list[Problem]]:
     ]
     files: list[str] = []
     for name in present:
-        if name in _LIST_FILES or _is_challenge_file(name):
+        if name in _LIST_FILES or name in _SETTING_FILES or _is_challenge_file(name):
             files.append(name)
         else:
             problems.append(
@@ -99,7 +118,8 @@ def _layout(root: Path) -> tuple[list[str], list[Problem]]:
                     name,
                     "",
                     f"the setting has no place for this file; content goes in "
-                    f"{', '.join(_REQUIRED_FILES)} or {CHALLENGES_DIR}/<challenge id>.yaml",
+                    f"{', '.join(sorted({*_REQUIRED_FILES, *_SETTING_FILES}))} or "
+                    f"{CHALLENGES_DIR}/<challenge id>.yaml",
                 )
             )
     return files, problems
@@ -112,10 +132,8 @@ def _is_challenge_file(name: str) -> bool:
 
 def _parse(name: str, data: bytes, problems: list[Problem]) -> list[Entry]:
     """The top-level pieces in one file, each with its place; adds the file's shape problems."""
-    try:
-        document: object = yaml.safe_load(data.decode("utf-8"))
-    except (UnicodeDecodeError, yaml.YAMLError) as error:
-        problems.append(Problem(name, "", f"not readable as UTF-8 YAML: {error}"))
+    document = document_in(name, data, problems)
+    if document is None:
         return []
     if name in _LIST_FILES:
         return _parse_list(name, _LIST_FILES[name], document, problems)
@@ -123,7 +141,7 @@ def _parse(name: str, data: bytes, problems: list[Problem]) -> list[Entry]:
 
 
 def _parse_challenge(name: str, document: object, problems: list[Problem]) -> list[Entry]:
-    challenge = _validate(Challenge, document, name, "", problems)
+    challenge = validated(Challenge, document, name, "", problems)
     if challenge is None:
         return []
     if PurePosixPath(name).stem != challenge.id:
@@ -147,24 +165,10 @@ def _parse_list(
     entries: list[Entry] = []
     for index, item in enumerate(document):
         path = extend_path("", index)
-        piece = _validate(model, item, name, path, problems)
+        piece = validated(model, item, name, path, problems)
         if piece is not None:
             entries.append(Entry(piece, name, path))
     return entries
-
-
-def _validate[M: BaseModel](
-    model: type[M], data: object, file: str, path: str, problems: list[Problem]
-) -> M | None:
-    """`data` as a `model`, or None after adding one problem per validation error."""
-    try:
-        return model.model_validate(data)
-    except ValidationError as error:
-        problems.extend(
-            Problem(file, extend_path(path, *detail["loc"]), detail["msg"])
-            for detail in error.errors()
-        )
-        return None
 
 
 def _hash(files: dict[str, bytes]) -> str:

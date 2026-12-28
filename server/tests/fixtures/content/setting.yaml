@@ -1,0 +1,10 @@
+# Test fixture. `company` and `carried_things` are Salt Caravan's own: the held user messages
+# (fixtures/prompt/dune.md, broker.md) and the arbiter's tests of unheld things rely on them.
+company: caravan
+crew: a fixture's crew
+given: a gift, a toll
+store_full: The fixture's store is full.
+carried_things: [
+  needle, cake, bead, letter, mirror, gourd, bell, lute, cord, spade, rope, lamp, purse, drum,
+  knife, blade, dagger, sword, axe, hatchet, hammer, shovel, torch, waterskin, flask,
+]

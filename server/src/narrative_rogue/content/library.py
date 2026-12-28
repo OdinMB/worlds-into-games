@@ -26,18 +26,8 @@ from narrative_rogue.content.models import (
     Vignette,
     WoundCard,
 )
-
-
-def extend_path(path: str, *parts: str | int) -> str:
-    """A path inside a file extended by field names and list indexes: `asks.variants[0].id`."""
-    for part in parts:
-        if isinstance(part, int):
-            path += f"[{part}]"
-        elif path:
-            path += f".{part}"
-        else:
-            path = part
-    return path
+from narrative_rogue.content.problems import extend_path
+from narrative_rogue.content.setting import Setting
 
 
 @dataclass(frozen=True)
@@ -120,15 +110,17 @@ def picture_of(piece: Piece) -> Picture | None:
 
 
 class Content:
-    """One setting's content, every piece reachable by its bare id.
+    """One setting's content, every piece reachable by its bare id, and the setting's own texts
+    (`setting`).
 
     `load_content` builds it only once the setting has passed its checks, so ids are unique
     across kinds and every reference lands. The lookups are read-only.
     """
 
-    def __init__(self, entries: Iterable[Entry], content_hash: str) -> None:
+    def __init__(self, entries: Iterable[Entry], content_hash: str, setting: Setting) -> None:
         self._entries: dict[str, Entry] = {entry.piece.id: entry for entry in entries}
         self._hash = content_hash
+        self.setting = setting
 
         self.challenges = self._of(Challenge)
         self.variants = self._of(Variant)
@@ -211,4 +203,4 @@ class Content:
             for entry in self._entries.values()
             if entry.owner is None
         ]
-        return Content(expand(roots), self._hash)
+        return Content(expand(roots), self._hash, self.setting)

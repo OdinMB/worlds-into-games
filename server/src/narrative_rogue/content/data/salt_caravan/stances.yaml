@@ -1,6 +1,6 @@
-# The game's seven stances. The arbiter's worked example (arbiter/prompt_example.py) shows
-# `offer` and `watch` with these same descriptions, so change them together; its judging rules
-# (JUDGING_RULES in arbiter/prompt.py) say what Bargain does, so keep that line true too.
+# The game's seven stances. The worked example (example.yaml) shows `offer` and `watch` with these
+# same descriptions, so change them together; guidance.md, "How this world judges", says what
+# Bargain and Watch do, so keep those lines true too.
 - id: lead
   name: Lead
   description: goes first and sets the pace
