@@ -1,6 +1,6 @@
-"""The composition root: the content loaded once, the run store (the database `DATABASE_URL` names,
-else the files in `RUNS_DIR`; ADR-0046), the tellings over the model `ARBITER` names (ADR-0022,
-ADR-0025), the spend cap per run, and the routes.
+"""The composition root: the setting `SETTING` names loaded once (ADR-0052), the run store (the
+database `DATABASE_URL` names, else the files in `RUNS_DIR`; ADR-0046), the tellings over the model
+`ARBITER` names (ADR-0022, ADR-0025), the spend cap per run, and the routes.
 
 `create_app` builds the app from one `Settings`, so a test can start one on its own settings with
 `with TestClient(create_app(settings))`, or on content, a store and tellings of its own
@@ -18,11 +18,13 @@ from loguru import logger
 from narrative_rogue.api.runs import router as runs_router
 from narrative_rogue.api.stand_ins import stand_in_for
 from narrative_rogue.api.tellings import Tellings
+from narrative_rogue.arbiter import system_prompt
 from narrative_rogue.content.library import Content
-from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
+from narrative_rogue.content.loader import load_content, setting_dir
 from narrative_rogue.logging import setup_logging
 from narrative_rogue.run.file_store import FileRunStore
 from narrative_rogue.run.postgres_store import PostgresRunStore
+from narrative_rogue.run.roll import shortages
 from narrative_rogue.run.store import RunStore
 from narrative_rogue.settings import Settings, get_settings
 
@@ -38,6 +40,27 @@ def check_arbiter_can_tell(settings: Settings) -> None:
             "ARBITER=haiku (Claude Haiku through the Claude Code CLI, no OpenAI spend) or "
             "ARBITER=rehearsal (free placeholder episodes)."
         )
+
+
+def _playable_content(name: str) -> Content:
+    """The setting called `name`, ready for a run: `ValueError` or `ContentError`, listing all
+    that is wrong, for one that is not there, cannot be read, is too small, or whose example
+    cannot be shown to the arbiter. Found here, none of it waits for a player (ADR-0052)."""
+    content = load_content(setting_dir(name))
+    lacking = shortages(content)
+    if lacking:
+        listed = "\n".join(f"  {reason}" for reason in lacking)
+        raise ValueError(f"the setting {name!r} is too small for a run:\n{listed}")
+    # Built for its problems; the first telling then finds it ready.
+    system_prompt(content.setting)
+    logger.info("The game is played in the setting {}", name)
+    if content.setting.example is None:
+        logger.warning(
+            "The setting {} has no example.yaml, so the arbiter is shown no encounter told well; "
+            "expect it to judge worse",
+            name,
+        )
+    return content
 
 
 @contextmanager
@@ -81,8 +104,9 @@ def create_app(
 ) -> FastAPI:
     """The app over `settings`, the process environment's when None: logging at their level
     unless `configure_logging` is off, the spend cap on the app's state, and a lifespan that
-    refuses a live arbiter without its key, then puts the content, the run store and the
-    tellings on the app's state, and stops every telling on shutdown.
+    refuses a live arbiter without its key and a setting no run can be played in, then puts the
+    content, the run store and the tellings on the app's state, and stops every telling on
+    shutdown.
 
     Given `parts`, the app runs on them instead: they are on its state from the start, so a
     client that runs no lifespan (httpx's `ASGITransport`) reaches them too, and the lifespan
@@ -99,7 +123,7 @@ def create_app(
             yield
             return
         logger.info("Encounters are told by the {} arbiter", settings.arbiter)
-        content = load_content(DEFAULT_SETTING_DIR)
+        content = _playable_content(settings.setting)
         # The store closes after the tellings, which may still be saving to it.
         with _run_store(settings, content.content_hash()) as store:
             tellings = Tellings(store, content, stand_in_for(settings.arbiter))

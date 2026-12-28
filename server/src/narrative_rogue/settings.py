@@ -25,6 +25,10 @@ DEFAULT_RUN_SPEND_CAP_USD = 0.10
 # runs in Postgres (ADR-0046).
 DEFAULT_RUNS_DIR = Path(__file__).resolve().parents[2] / "runs"
 
+# The world the game is played in: a folder's name under `content/data/` (ADR-0052). A name and not
+# a path, since the server installs as a package, where a path would depend on the host.
+DEFAULT_SETTING = "salt_caravan"
+
 # Where runs live in the database DATABASE_URL names: their schema, and the most connections the
 # server opens at once, of the few the shared instance grants the project.
 DEFAULT_DB_SCHEMA = "narrative_rogue"
@@ -36,6 +40,7 @@ class Settings:
     environment: str
     log_level: str
     openai_api_key: str = field(repr=False)
+    setting: str = DEFAULT_SETTING
     arbiter: ArbiterMode = "live"
     run_spend_cap_usd: float = DEFAULT_RUN_SPEND_CAP_USD
     runs_dir: Path = DEFAULT_RUNS_DIR
@@ -44,6 +49,17 @@ class Settings:
     database_url: str = field(default="", repr=False)
     db_schema: str = DEFAULT_DB_SCHEMA
     db_pool_size: int = DEFAULT_DB_POOL_SIZE
+
+
+def _plain_name(env: Mapping[str, str], variable: str, default: str) -> str:
+    """A variable that names something by lower-case letters, digits and underscores."""
+    value = env.get(variable) or default
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", value):
+        raise ValueError(
+            f"{variable} must be lower-case letters, digits and underscores, starting with a "
+            f"letter, not {value!r}"
+        )
+    return value
 
 
 def _arbiter(env: Mapping[str, str], environment: str) -> ArbiterMode:
@@ -88,17 +104,6 @@ def _database_url(env: Mapping[str, str], environment: str) -> str:
     return value
 
 
-def _db_schema(env: Mapping[str, str]) -> str:
-    """DB_SCHEMA, a plain lower-case name, since it goes into the connection's options."""
-    value = env.get("DB_SCHEMA") or DEFAULT_DB_SCHEMA
-    if not re.fullmatch(r"[a-z][a-z0-9_]*", value):
-        raise ValueError(
-            "DB_SCHEMA must be lower-case letters, digits and underscores, starting with a "
-            f"letter, not {value!r}"
-        )
-    return value
-
-
 def _db_pool_size(env: Mapping[str, str]) -> int:
     """DB_POOL_SIZE, a positive whole number of connections."""
     value = env.get("DB_POOL_SIZE")
@@ -115,11 +120,13 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         environment=environment,
         log_level=env.get("LOG_LEVEL", "DEBUG").upper(),
         openai_api_key=env.get("OPENAI_API_KEY", ""),
+        setting=_plain_name(env, "SETTING", DEFAULT_SETTING),
         arbiter=_arbiter(env, environment),
         run_spend_cap_usd=_run_spend_cap(env),
         runs_dir=_runs_dir(env),
         database_url=_database_url(env, environment),
-        db_schema=_db_schema(env),
+        # A plain name, since it goes into the connection's options.
+        db_schema=_plain_name(env, "DB_SCHEMA", DEFAULT_DB_SCHEMA),
         db_pool_size=_db_pool_size(env),
     )
 

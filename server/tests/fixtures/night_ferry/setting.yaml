@@ -1,0 +1,7 @@
+# A test's second world (test_other_setting.py). It shares no word with Salt Caravan's.
+company: ferry
+crew: a night ferry's crew
+given: a fare, a name, a warm place by the stove
+store_full: Every berth is taken. Come back another night.
+# "needle" is left out on purpose: the shipped setting has it, and here nothing checks it.
+carried_things: [oar, boathook, whistle]

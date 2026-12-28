@@ -1,1 +1,1 @@
-"""Loading the fixed game content from its YAML data files."""
+"""Loading a setting, its fixed game content and the texts of its world, from its folder."""

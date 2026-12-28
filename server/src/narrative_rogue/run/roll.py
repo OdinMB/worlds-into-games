@@ -39,6 +39,7 @@ __all__ = [
     "CrewRefused",
     "new_run",
     "rng_for",
+    "shortages",
 ]
 
 # Thresholds on the road. Going to 15 needs 15 challenges first; nothing else counts thresholds.
@@ -79,8 +80,10 @@ def new_run(
     """A new run on `content`: the given five crew members (in any order), or, for None, five
     drawn from the seed, each holding the item they bring, and no spares (ADR-0037). Raises
     `CrewRefused` for a pick that is not five distinct crew members, and `ValueError` when the
-    content holds too few challenges, resting places, crew, rites or customs for a run, or, for a
-    road with resting places, no place that offers a tend."""
+    content is too small for a run (`shortages`)."""
+    lacking = shortages(content, road_length)
+    if lacking:
+        raise ValueError("; ".join(lacking))
     members = _picked(content, crew) if crew is not None else _drawn_crew(content, seed)
     return RunState(
         id=uuid4().hex,
@@ -92,11 +95,38 @@ def new_run(
             CrewState(member=member, item=content.crew[member].starting_item)
             for member in members
         ),
-        rites=_known_at_start(list(content.rites), START_RITES, rng_for(seed, "rites"), "rites"),
-        customs=_known_at_start(
-            list(content.customs), START_CUSTOMS, rng_for(seed, "customs"), "customs"
-        ),
+        rites=_known_at_start(list(content.rites), START_RITES, rng_for(seed, "rites")),
+        customs=_known_at_start(list(content.customs), START_CUSTOMS, rng_for(seed, "customs")),
     )
+
+
+def shortages(content: Content, road_length: int = ROAD_LENGTH) -> tuple[str, ...]:
+    """Every reason the content is too small for a run on a road of `road_length`; none when it
+    is large enough. The server asks once at its start, so a small setting never reaches a
+    player (`api.app`)."""
+    rests = len(_rest_positions(road_length))
+    places = content.resting_places
+    lacking: list[str] = []
+    if len(content.challenges) < road_length:
+        lacking.append(
+            f"a road of {road_length} needs {road_length} challenges; the content has "
+            f"{len(content.challenges)}"
+        )
+    if len(content.crew) < CREW_SIZE:
+        lacking.append(f"a run needs {CREW_SIZE} crew members; the content has {len(content.crew)}")
+    if len(places) < rests:
+        lacking.append(f"a road needs {rests} resting places; the content has {len(places)}")
+    if rests and not any(place.offers_tend for place in places.values()):
+        lacking.append("a road with resting places needs one that offers a tend; none does")
+    for kind, known, count in (
+        ("rites", content.rites, START_RITES),
+        ("customs", content.customs, START_CUSTOMS),
+    ):
+        if len(known) < count:
+            lacking.append(f"a run starts knowing {count} {kind}; the content has {len(known)}")
+    if not content.stances:
+        lacking.append("whoever steps forward takes a stance; the content has none")
+    return tuple(lacking)
 
 
 def _picked(content: Content, crew: Sequence[str]) -> tuple[str, ...]:
@@ -118,19 +148,12 @@ def _picked(content: Content, crew: Sequence[str]) -> tuple[str, ...]:
 
 def _drawn_crew(content: Content, seed: int) -> tuple[str, ...]:
     roster = list(content.crew)
-    if len(roster) < CREW_SIZE:
-        raise ValueError(f"a run needs {CREW_SIZE} crew members; the content has {len(roster)}")
     drawn = set(rng_for(seed, "crew").sample(roster, CREW_SIZE))
     return tuple(member for member in roster if member in drawn)
 
 
 def _road(content: Content, seed: int, length: int) -> tuple[ThresholdRoll, ...]:
-    pool = sorted(content.challenges)
-    if len(pool) < length:
-        raise ValueError(
-            f"a road of {length} needs {length} challenges; the content has {len(pool)}"
-        )
-    order = rng_for(seed, "road").sample(pool, length)
+    order = rng_for(seed, "road").sample(sorted(content.challenges), length)
     road: list[ThresholdRoll] = []
     false_rumours = 0
     for index, challenge_id in enumerate(order):
@@ -149,16 +172,16 @@ def _road(content: Content, seed: int, length: int) -> tuple[ThresholdRoll, ...]
     return tuple(road)
 
 
-def _has_rest(position: int) -> bool:
-    """Whether the road brings the crew to a resting place before threshold `position`."""
-    return position > 0 and position % RESTS_EVERY == 0
+def _rest_positions(length: int) -> range:
+    """The thresholds of a road of `length` that the crew reach by way of a resting place."""
+    return range(RESTS_EVERY, length, RESTS_EVERY)
 
 
 def _with_rests(
     content: Content, seed: int, road: tuple[ThresholdRoll, ...]
 ) -> tuple[ThresholdRoll, ...]:
     """The road with a resting place (`_drawn_places`) before each threshold that has one."""
-    positions = [index for index in range(len(road)) if _has_rest(index)]
+    positions = _rest_positions(len(road))
     places = dict(zip(positions, _drawn_places(content, seed, len(positions)), strict=True))
     return tuple(
         threshold.model_copy(update={"rest": places[index]}) if index in places else threshold
@@ -170,15 +193,12 @@ def _drawn_places(content: Content, seed: int, count: int) -> list[str]:
     """`count` distinct resting places for a road, at least one of which offers a tend, so no
     road leaves the crew without a place to treat a wound (the owner's decision, ADR-0032). A
     draw without one is drawn again on the same stream: every draw that holds one stays equally
-    likely, and a seed whose first draw holds one keeps its places."""
+    likely, and a seed whose first draw holds one keeps its places. `shortages` has seen to it
+    that there is one, or the drawing would never end."""
     if count == 0:
         return []
     pool = sorted(content.resting_places)
-    if len(pool) < count:
-        raise ValueError(f"a road needs {count} resting places; the content has {len(pool)}")
     tending = {place for place in pool if content.resting_places[place].offers_tend}
-    if not tending:
-        raise ValueError("a road with resting places needs one that offers a tend; none does")
     rng = rng_for(seed, "rests")
     while True:
         drawn = rng.sample(pool, count)
@@ -186,12 +206,8 @@ def _drawn_places(content: Content, seed: int, count: int) -> list[str]:
             return drawn
 
 
-def _known_at_start(
-    pieces: list[str], count: int, rng: random.Random, kind: str
-) -> tuple[str, ...]:
+def _known_at_start(pieces: list[str], count: int, rng: random.Random) -> tuple[str, ...]:
     """`count` of the content's `pieces` (its rites or its customs), in content order."""
-    if len(pieces) < count:
-        raise ValueError(f"a run starts knowing {count} {kind}; the content has {len(pieces)}")
     known = set(rng.sample(pieces, count))
     return tuple(piece for piece in pieces if piece in known)
 

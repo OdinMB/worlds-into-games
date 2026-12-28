@@ -189,8 +189,7 @@ async def start_run(
     except StoreFull as full:
         logger.warning("A new run was refused: {}", full)
         raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE,
-            "Too many caravans are on the road. Try again another day.",
+            status.HTTP_503_SERVICE_UNAVAILABLE, content.setting.words.store_full
         ) from None
     logger.info("Run {} started with seed {}", state.id, state.seed)
     return run_view(state, content, telling=False)
@@ -289,7 +288,8 @@ async def set_out(
     async with tellings.hold(run_id):
         state = await _load_open(store, content, tellings, run_id)
         if state.position != position:
-            raise HTTPException(status.HTTP_409_CONFLICT, "the caravan has gone on from here")
+            company = content.setting.words.company
+            raise HTTPException(status.HTTP_409_CONFLICT, f"the {company} has gone on from here")
         if state.spend.dollars >= spend_cap:
             raise HTTPException(status.HTTP_409_CONFLICT, "This run has spent its allowance.")
         try:

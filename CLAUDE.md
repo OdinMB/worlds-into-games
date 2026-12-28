@@ -74,21 +74,25 @@ Linux with `server/venv/bin/`, and `bash scripts/cloud-setup.sh` is the environm
   running tellings), `engine/` (LLM calls), `arbiter/` (encounter resolution: prompts, episode
   schema, validation, consequence caps), `run/` (the run engine: rolling a run with its
   resting places, a resting place's actions and recon, exchange, turning a Set out into an
-  encounter, the retry rule, applying an outcome, storage in files or in Postgres), `content/` (loading the fixed
-  YAML game content), `evals/` (the judging harness).
+  encounter, the retry rule, applying an outcome, storage in files or in Postgres), `content/`
+  (loading a setting: one folder of files under `content/data/`, chosen by `SETTING`; ADR-0052),
+  `evals/` (the judging harness).
 - `run/` and `api/` import only what `narrative_rogue.arbiter` exports (ADR-0017, held by
   `test_run_import_boundary.py`); the `api/views/` package is the only projection of run state
   and content into responses (`api/rest_views.py`, the resting place's part, builds on it), and
   its `run.py` alone projects what a threshold hides; it never sends
   what a threshold not yet crossed hides, recon's finds included (ADR-0021, ADR-0031), nor, once
   it is crossed, its rolled parts, hook or deciding lines (ADR-0036).
+- The prompt's exact text is held in `server/tests/fixtures/prompt/`: it changes only when a change
+  to the prompt is meant (`.context/development.md`, "Another setting").
 - A route that loads a run holds `tellings.hold(run_id)` from the load to the save, and calls the
   store through `in_thread` (`api/store_calls.py`; ADR-0047).
 - The client sends an action once: where its answer is lost it reads the run again, never sends the
   action again, since a Set out costs a paid telling (ADR-0050).
 - The server, not the arbiter, enforces the consequence caps and decides who is lost.
 - The game holds no table of what a weakness needs or can cross: a server check only bounds
-  outcomes, never decides one, and each such guardrail is also stated in `arbiter/prompt.py`.
+  outcomes, never decides one, and each such guardrail is also stated in `arbiter/prompt.py`,
+  never in a setting's `guidance.md`, which holds how its world judges.
   Tables that measure the arbiter live in `evals/` (`concept/decisions.md`, "A narrative rogue,
   not a rules engine"; ADR-0013).
 - Logging is Loguru with `{}` placeholders (`.context/python-logging.md`).

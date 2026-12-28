@@ -31,6 +31,7 @@ MINIMAL = {"ENVIRONMENT": "production", "DATABASE_URL": "postgresql://db.invalid
 NOT_IN_BLUEPRINT: dict[str, str] = {
     "ARBITER": "development only: production runs live by default and refuses the stand-ins",
     "RUNS_DIR": "development only: production keeps its runs in Postgres",
+    "SETTING": "the default is the game that is deployed",
 }
 
 # Variables a library reads itself; the loader never sees them.

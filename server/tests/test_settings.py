@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, setting_dir
 from narrative_rogue.settings import DEFAULT_RUN_SPEND_CAP_USD, DEFAULT_RUNS_DIR, load_settings
 
 # Production as far as the database goes: an address of no real server, without a credential.
@@ -89,6 +90,20 @@ def test_a_schema_name_that_is_not_plain_lower_case_is_refused(value):
 def test_a_pool_size_that_is_not_a_positive_whole_number_is_refused(value):
     with pytest.raises(ValueError, match="DB_POOL_SIZE"):
         load_settings({"DB_POOL_SIZE": value})
+
+
+def test_the_setting_is_salt_caravan_unless_setting_names_another():
+    assert setting_dir(load_settings({}).setting) == DEFAULT_SETTING_DIR
+    assert load_settings({"SETTING": ""}).setting == load_settings({}).setting
+    assert load_settings({"SETTING": "night_ferry"}).setting == "night_ferry"
+
+
+@pytest.mark.parametrize(
+    "value", ["Night_Ferry", "night-ferry", "../elsewhere", "C:/ferry", "2nd", "ferry\n"]
+)
+def test_a_setting_that_is_not_a_plain_lower_case_name_is_refused(value):
+    with pytest.raises(ValueError, match="SETTING must be"):
+        load_settings({"SETTING": value})
 
 
 def test_the_api_key_is_read_and_kept_out_of_repr():

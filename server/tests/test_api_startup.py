@@ -1,22 +1,27 @@
 """The composition root: an app built from its settings wires the run store to the database
 DATABASE_URL names, or to the files in RUNS_DIR without one, the tellings to the stand-in ARBITER
 names and the spend cap to RUN_SPEND_CAP_USD; a live arbiter
-without its key refuses to start, naming the stand-ins (ADR-0025); an app handed its parts runs
-on them."""
+without its key refuses to start, naming the stand-ins (ADR-0025), and so does a setting that is
+not there, too small or broken (ADR-0052); an app handed its parts runs on them."""
 
+import shutil
 from functools import partial
 from pathlib import Path
 
 import httpx
 import pytest
+import yaml
 from fastapi.testclient import TestClient
 
 from narrative_rogue.api import app as app_module
 from narrative_rogue.api.app import AppParts, check_arbiter_can_tell, create_app
 from narrative_rogue.api.stand_ins import ModelFor, rehearsal
 from narrative_rogue.api.tellings import Tellings
+from narrative_rogue.content import loader
+from narrative_rogue.content.loader import DEFAULT_SETTING_DIR
 from narrative_rogue.run.file_store import FileRunStore
 from narrative_rogue.settings import ArbiterMode, load_settings
+from tests.arbiter_support import FIXTURE
 from tests.run_support import shipped_content
 
 
@@ -153,6 +158,61 @@ async def test_an_app_handed_its_parts_runs_on_them_without_building_its_own(
         assert store.load(started.json()["id"]).seed == 41
     finally:
         await tellings.close()
+
+
+@pytest.fixture
+def settings_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """An empty folder of settings in place of the shipped one."""
+    folder = tmp_path / "data"
+    folder.mkdir()
+    monkeypatch.setattr(loader, "SETTINGS_DIR", folder)
+    return folder
+
+
+def refusal_to_start(setting: str, tmp_path: Path) -> str:
+    app = create_app(
+        load_settings(
+            {"ARBITER": "rehearsal", "RUNS_DIR": str(tmp_path / "runs"), "SETTING": setting}
+        )
+    )
+    with pytest.raises(ValueError) as refused, TestClient(app):
+        pass
+    return str(refused.value)
+
+
+def test_a_setting_without_a_folder_refuses_to_start_naming_those_there_are(
+    settings_folder: Path, tmp_path: Path
+):
+    for name in ("ferry", "caravan"):
+        (settings_folder / name).mkdir()
+    refused = refusal_to_start("fery", tmp_path)
+    assert "SETTING" in refused
+    assert "'fery'" in refused
+    assert "caravan, ferry" in refused
+
+
+def test_a_setting_too_small_for_a_run_refuses_to_start_naming_all_it_lacks(
+    settings_folder: Path, tmp_path: Path
+):
+    small = settings_folder / "small"
+    shutil.copytree(FIXTURE, small)
+    places = small / "resting_places.yaml"
+    only_one = yaml.safe_load(places.read_text(encoding="utf-8"))[:1]
+    places.write_text(yaml.safe_dump(only_one, sort_keys=False), encoding="utf-8")
+    refused = refusal_to_start("small", tmp_path)
+    for lack in ("8 challenges", "5 crew members", "2 resting places"):
+        assert lack in refused
+
+
+def test_a_setting_whose_example_cannot_be_shown_refuses_to_start(
+    settings_folder: Path, tmp_path: Path
+):
+    broken = settings_folder / "broken"
+    shutil.copytree(DEFAULT_SETTING_DIR, broken)
+    (broken / "example.yaml").write_text("encounter: {}\nepisode: {}\n", encoding="utf-8")
+    refused = refusal_to_start("broken", tmp_path)
+    assert "example.yaml" in refused
+    assert "encounter.challenge" in refused
 
 
 def test_an_app_on_a_live_arbiter_without_a_key_refuses_to_start(tmp_path: Path):

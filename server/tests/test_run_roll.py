@@ -28,8 +28,10 @@ from narrative_rogue.run.roll import (
     CrewRefused,
     new_run,
     rng_for,
+    shortages,
 )
 from narrative_rogue.run.state import CREW_SIZE, RunState, ThresholdRoll
+from tests.arbiter_support import fixture_content
 from tests.run_support import five, rolled, roster_ids, shipped_content, stance
 
 CONTENT = shipped_content()
@@ -61,6 +63,22 @@ def test_the_road_walks_distinct_challenges_and_the_shipped_pool_is_long_enough(
 def test_a_road_longer_than_the_pool_is_refused():
     with pytest.raises(ValueError, match="challenges"):
         new_run(CONTENT, seed=1, crew=five(), road_length=len(CONTENT.challenges) + 1)
+
+
+def test_content_too_small_for_a_run_is_told_every_reason_at_once():
+    small = fixture_content()
+    reasons = shortages(small)
+    assert reasons == (
+        f"a road of {ROAD_LENGTH} needs {ROAD_LENGTH} challenges; the content has 2",
+        f"a run needs {CREW_SIZE} crew members; the content has 4",
+    )
+    with pytest.raises(ValueError) as refused:
+        new_run(small, seed=1, crew=None)
+    assert all(reason in str(refused.value) for reason in reasons)
+
+
+def test_the_shipped_content_is_large_enough_for_a_run():
+    assert shortages(CONTENT) == ()
 
 
 def test_every_rolled_variant_belongs_to_its_slot_of_its_challenge():

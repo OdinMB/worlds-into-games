@@ -4,22 +4,27 @@ answers, and the static site's build has only `client/` and Node, so the file is
 after any content change; `server/tests/test_catalogue_file.py` fails while the file is behind:
 
     server/venv/Scripts/python scripts/write_catalogue.py
+
+For another setting, set `SETTING` to its folder's name, as for the server. The test then fails by
+design: it holds the committed file to the shipped setting.
 """
 
 import json
 from pathlib import Path
 
 from narrative_rogue.api.views import catalogue_view
-from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
+from narrative_rogue.content.loader import load_content, setting_dir
+from narrative_rogue.settings import get_settings
 
 TARGET = Path(__file__).resolve().parents[1] / "client" / "src" / "api" / "catalogue.json"
 
 
 def main() -> None:
-    view = catalogue_view(load_content(DEFAULT_SETTING_DIR))
+    setting = get_settings().setting
+    view = catalogue_view(load_content(setting_dir(setting)))
     text = json.dumps(view.model_dump(mode="json"), ensure_ascii=False, indent=2)
     TARGET.write_text(text + "\n", encoding="utf-8", newline="\n")
-    print(f"Wrote {TARGET}")
+    print(f"Wrote the setting {setting} to {TARGET}")
 
 
 if __name__ == "__main__":

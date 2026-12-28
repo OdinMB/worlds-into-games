@@ -41,9 +41,18 @@ from narrative_rogue.content.setting import (
     read_setting,
 )
 
-__all__ = ["DEFAULT_SETTING_DIR", "Content", "ContentError", "Problem", "load_content"]
+__all__ = [
+    "DEFAULT_SETTING_DIR",
+    "Content",
+    "ContentError",
+    "Problem",
+    "load_content",
+    "setting_dir",
+]
 
-DEFAULT_SETTING_DIR = Path(__file__).resolve().parent / "data" / "salt_caravan"
+# Every setting is a folder in here, chosen by its name (`SETTING`, `setting_dir`).
+SETTINGS_DIR = Path(__file__).resolve().parent / "data"
+DEFAULT_SETTING_DIR = SETTINGS_DIR / "salt_caravan"
 
 CHALLENGES_DIR = "challenges"
 _LIST_FILES: dict[str, type[Piece]] = {
@@ -70,6 +79,17 @@ class ContentError(Exception):
         self.problems = tuple(problems)
         listed = "\n".join(f"  {problem}" for problem in self.problems)
         super().__init__(f"{len(self.problems)} problem(s) in the content at {root}:\n{listed}")
+
+
+def setting_dir(name: str) -> Path:
+    """The folder of the setting called `name`; `ValueError` naming those there are if none is."""
+    folders = {path.name: path for path in SETTINGS_DIR.iterdir() if path.is_dir()}
+    if name not in folders:
+        raise ValueError(
+            f"SETTING names no setting: there is no folder {name!r} in {SETTINGS_DIR}, which "
+            f"holds {', '.join(sorted(folders))}"
+        )
+    return folders[name]
 
 
 def load_content(root: Path) -> Content:

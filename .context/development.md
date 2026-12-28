@@ -148,6 +148,26 @@ fails until then:
 server/venv/Scripts/python scripts/write_catalogue.py
 ```
 
+### Another setting
+
+A setting is one folder under `server/src/narrative_rogue/content/data/` (ADR-0052); `README.md`
+lists its files. `SETTING=<folder>` chooses it for the server and for `scripts/write_catalogue.py`.
+
+- The server refuses to start on a setting that is broken or too small, naming every problem: a run
+  needs 8 challenges, 5 crew, 2 resting places of which one offers a tend, 2 rites, 2 customs and a
+  stance (`run.roll.shortages`). Without an `example.yaml` it starts with a warning.
+- What the server enforces is stated in `arbiter/prompt.py`; a setting's texts go into fixed places
+  there. `guidance.md`'s four headings are fixed, and its introduction is never sent.
+- Writing the catalogue for another setting makes `server/tests/test_catalogue_file.py` fail by
+  design: the committed file is Salt Caravan's.
+- `server/tests/test_other_setting.py` plays a threshold of a small second world
+  (`fixtures/night_ferry/`). The simulation harness plays Salt Caravan only.
+
+The exact text the arbiter and the grader are sent on Salt Caravan is held in
+`server/tests/fixtures/prompt/`. After a change that is meant to change it,
+`test_prompt_snapshots.py` fails and names the temporary file that holds the new text: copy it over the held one, set `PROMPT_VERSION_HELD`, and have it measured in a bake-off run
+before release.
+
 ### A live run
 
 The first run on the live arbiter is the owner's, on his machine, since the key never reaches a

@@ -11,12 +11,22 @@ model decides the outcome from the whole situation. The game itself enforces the
 
 ## Build another world
 
-The game's people, places, items and consequences are YAML files in one folder,
-`server/src/narrative_rogue/content/data/salt_caravan/`. The code around them loads a setting,
-rolls a run, has a model judge and tell each encounter, and keeps the outcome within bounds. A
-second setting has not been tried yet: expect to adapt the judge's prompt
-(`server/src/narrative_rogue/arbiter/prompt.py`), which holds the world's laws and some desert
-wording, and the client's look and art.
+A world is one folder of text files. Salt Caravan's is
+`server/src/narrative_rogue/content/data/salt_caravan/`:
+
+- `world.md`: how the world works. `guidance.md`: how the AI judges and tells in it.
+- `challenges/`, `crew.yaml`, `items.yaml`, `rites.yaml`, `customs.yaml`, `stances.yaml`,
+  `conditions.yaml`, `moods.yaml`, `wounds.yaml`, `resting_places.yaml`: what is in it.
+- `setting.yaml`: a few words the game uses in its own sentences. `example.yaml`: one encounter told
+  well, which shows the AI the form (optional).
+
+Copy the folder, rewrite it, and start the server with `SETTING=<your folder>`. It lists what is
+missing. A run needs 8 challenges, 5 crew, 2 resting places (one that treats wounds), 2 rites, 2
+customs and a stance. Then run `scripts/write_catalogue.py` with the same `SETTING`, so the client
+knows your crew.
+
+No Python changes. The pictures and the book's look are Salt Caravan's, and so are a few words in
+the client. A complete second world has not been tried yet.
 
 ## Run it
 
