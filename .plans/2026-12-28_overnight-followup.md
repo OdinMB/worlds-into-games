@@ -71,6 +71,16 @@ technical:
 26. The visit counter is loaded as `latest.js`, the address Simple Analytics gives. It also offers a
     fixed version with a checksum: that one could not change under us, but would need updating by hand.
 
+Made while building the four changes the owner chose on 2026-12-28 (save before a story, the late Set
+out, the upright phone, the donate link):
+
+27. An action waits three minutes for the server to wake, then is given up unsent. That holds for every
+    action, not only Set out. Once an action was sent and its answer lost, the page waits for the run
+    without an end, as before.
+28. The note on a phone held upright reads "This book is wider than it is tall. Turn your phone sideways,
+    and it opens whole.", with the ticket "Keep it upright". It shows on touch screens held upright up to
+    612px wide, not in a narrow window on a desktop. Put away, it comes back after a reload.
+
 ## Decisions to Review
 
 From `separate-world-from-engine.md`; each is in force, and none has been reviewed by a person:
@@ -169,6 +179,17 @@ From `overview-page-and-audio.md`, in force and reviewed by no person either:
   - Two earlier decisions fail the log's format check: ADR-0045 (a theme that does not exist) and ADR-0050
     (a title 12 characters too long).
   - A few colours of the overview are written out more than once in `overview.css`.
+- A laptop that sleeps in the middle of a story leaves the page stuck until it is reloaded: the telling's
+  stream has died, and nothing notices.
+- From building the four changes of 2026-12-28, none needed for release:
+  - On a phone kept upright, more than the tabs is cut: "Who steps forward?" in the niches, the left page's
+    foot, and at the run's end the right-hand list, which runs up to 17px past the screen's right edge.
+  - After the note on an upright phone is put away by keyboard, the focus is on no element; the next Tab
+    goes to the first tab of the book.
+  - ADR-0050 says that every request waits until the server answers. For an action that wait now ends after
+    three minutes; a short entry of its own could say so.
+  - No test holds the save before a story to the run's hold (ADR-0047) by itself: the code does it, and the
+    tests of two actions at once stop at the load.
 
 ## Showing the run
 
