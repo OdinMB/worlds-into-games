@@ -89,9 +89,11 @@ Sizes scale with the book: `bu` = 1% of the book's width (`1cqw`), clamped to a 
 Italic carries secondary voice: epithets, status words, costs, empty-slot prompts. The opening
 paragraph of a challenge, and a resting place's description, gets a terracotta SC drop cap.
 
-**Phone held sideways (844x390 is the test size):** nothing below 13px, short reading text
-13.5px. The book's ratio widens from 1.6 to 2.1 when the viewport is landscape and at most
-540px tall, and a compact layout applies when the book is at most 860px wide
+**Phone held sideways (test at 844x390, and at 750x340 and 667x325, what a browser's bars leave):**
+nothing below 13px, short reading text 13.5px. The book's ratio widens from 1.6 to 2.1 when the
+viewport is landscape and at most 540px tall (2 below 750px of width, 1.86 below 716px), its height
+never falls under 344px, the page scrolling the rest and each turn opening at the top, and a compact
+layout applies when the book is at most 860px wide
 (`@container book (max-width: 860px)`): busts instead of full figures on crew cards and crew pick
 slots, each with one gifts mark in place of its row of gift badges, the Challenge's stage giving
 way first, the city's road hint on hover or focus and the camp's place left to the Rest spread. **Desktop full, phone taps:** a crew member's marks and item, every entry of Items and

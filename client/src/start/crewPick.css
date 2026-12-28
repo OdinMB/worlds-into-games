@@ -70,6 +70,8 @@
 @container book (max-width: 860px){
   .signon .fig-box{ height:calc(var(--bh) * 13); }
   .pick-grid{ gap:calc(var(--bh) * 1) calc(var(--bu) * .6); margin-top:calc(var(--bh) * .8); }
+  /* merchants' is as wide as its tag: at .5em its ends were cut */
+  .signon .tag > span{ padding-inline:.25em; }
   .draw-row{ margin-top:calc(var(--bh) * 1); padding-bottom:0; }
   /* five picked, each item's name on two lines, ran 8px past the slots' area at both ends at
      844x390: the busts a little smaller, the rows and each item a little closer */

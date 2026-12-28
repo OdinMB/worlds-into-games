@@ -79,6 +79,15 @@ describe('what a page turn tells', () => {
     expect(onTurn).not.toHaveBeenCalled()
   })
 
+  it('opens a new spread at its top on a screen lower than the book, and stays put for a change in place', () => {
+    const { rerender } = render(spread('a', 'A'))
+    document.documentElement.scrollTop = 40
+    rerender(spread('a', 'A with a beat'))
+    expect(document.documentElement.scrollTop).toBe(40)
+    rerender(spread('b', 'B'))
+    expect(document.documentElement.scrollTop).toBe(0)
+  })
+
   it('passes over a spread left before it landed', async () => {
     const { rerender } = render(spread('a', 'A'))
     rerender(spread('b', 'B'))

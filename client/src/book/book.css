@@ -16,10 +16,15 @@
   --top:clamp(40px, 6.4vh, 64px);
   --bw:min(calc(100vw - 40px), calc((100svh - var(--top) - 26px) * var(--ratio)), 1320px);
 }
-/* phone held sideways: a wider spread that fills the screen */
+/* phone held sideways: a wider spread that fills the screen, down to 344px of height (what 390px of
+   screen leave). Its 13px type does not shrink with the book, so a smaller one loses Set out off the
+   page's foot; the browser's bars leave most phones 300 to 350px, and there the page scrolls the rest.
+   A phone too narrow for that at 2.1 gets a squarer book, not a lower one. */
 @media (orientation: landscape) and (max-height: 540px){
-  :root{ --ratio:2.1; --top:32px; --bw:min(calc(100vw - 28px), calc((100svh - var(--top) - 14px) * var(--ratio)), 1320px); }
+  :root{ --ratio:2.1; --top:32px; --bw:min(calc(100vw - 28px), calc(max(100svh - var(--top) - 14px, 344px) * var(--ratio)), 1320px); }
 }
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 749px){ :root{ --ratio:2; } }
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 715px){ :root{ --ratio:1.86; } }
 
 *{ box-sizing:border-box; }
 html{ -webkit-text-size-adjust:100%; }

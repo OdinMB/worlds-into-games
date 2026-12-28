@@ -56,6 +56,13 @@ describe('a popover of controls', () => {
     expect(screen.getByText('Chip').getAttribute('aria-expanded')).toBe('true')
   })
 
+  it('keeps by its chip as the page scrolls', () => {
+    const before = open()?.style.top
+    screen.getByText('Chip').getBoundingClientRect = () => new DOMRect(200, 300, 80, 30)
+    fireEvent.scroll(window)
+    expect(open()?.style.top).not.toBe(before)
+  })
+
   it('lets Tab move among its controls', () => {
     expect(tab(screen.getByText('First'))).toBe(true)
     expect(tab(screen.getByText('Last'), true)).toBe(true)

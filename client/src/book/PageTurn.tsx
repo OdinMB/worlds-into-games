@@ -216,6 +216,8 @@ export function PageTurn<T>({
   const turnId = turn?.id ?? null
   useLayoutEffect(() => {
     if (turn === null) return
+    // On a phone whose screen is lower than the book, the new spread opens at its top.
+    document.documentElement.scrollTop = 0
     follow.current = focusIn(pages)
     let live = true
     const element = turn.reduced ? fade.current : leaf.current
