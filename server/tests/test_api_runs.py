@@ -4,7 +4,6 @@ out, follow the telling to its end, read a crossing again, end a run, the spend 
 road. What the player may never see is `test_api_leaks.py`; the `api` fixture is in
 `conftest.py`, the rest it shares in `api_support.py`."""
 
-import asyncio
 from collections.abc import Iterator
 from functools import partial
 from pathlib import Path
@@ -17,8 +16,9 @@ from narrative_rogue.api import tellings as tellings_module
 from narrative_rogue.api.stand_ins import rehearsal
 from narrative_rogue.api.tellings import Tellings
 from narrative_rogue.run.state import RecordedConsequence, RunEnd, RunState, Spend
+from narrative_rogue.run.store import StoreFull
 from narrative_rogue.run.telling import Told, Untold
-from tests.api_support import CAP, CONTENT, Api, events, paying, recons, walkers
+from tests.api_support import CAP, CONTENT, Api, events, hold_tellings, paying, recons, walkers
 from tests.run_support import roster_ids
 
 
@@ -35,19 +35,6 @@ def logged() -> Iterator[list[str]]:
 
 def _ended_lines(messages: list[str], run_id: str) -> list[str]:
     return [message for message in messages if message.startswith(f"Run {run_id} ended")]
-
-
-def _hold_tellings(monkeypatch: pytest.MonkeyPatch) -> asyncio.Event:
-    """Holds every telling before its first call until the returned event is set."""
-    gate = asyncio.Event()
-    real_tell = tellings_module.tell
-
-    async def held_tell(*args: Any, **kwargs: Any) -> Any:
-        await gate.wait()
-        return await real_tell(*args, **kwargs)
-
-    monkeypatch.setattr(tellings_module, "tell", held_tell)
-    return gate
 
 
 # --- starting a run ------------------------------------------------------------------------------
@@ -90,6 +77,19 @@ async def test_two_runs_can_be_open_at_once_and_each_reads_by_its_own_id(api: Ap
     assert first["id"] != second["id"]
     for run in (first, second):
         assert (await api.client.get(f"/api/runs/{run['id']}")).json() == run
+
+
+async def test_a_start_the_store_has_no_room_for_answers_503_in_the_servers_words(
+    api: Api, logged: list[str], monkeypatch: pytest.MonkeyPatch
+):
+    def full(state: RunState) -> None:
+        raise StoreFull("no room")
+
+    monkeypatch.setattr(api.store, "save", full)
+    response = await api.client.post("/api/runs", json={"randomize": True})
+    assert response.status_code == 503
+    assert response.json()["detail"]
+    assert any("no room" in line for line in logged)
 
 
 async def test_no_route_finds_a_run_without_its_id(api: Api):
@@ -207,7 +207,7 @@ async def test_a_telling_that_fails_after_showing_beats_is_retold_and_told_again
 
 
 async def test_set_out_is_refused_while_a_telling_runs(api: Api, monkeypatch: pytest.MonkeyPatch):
-    gate = _hold_tellings(monkeypatch)
+    gate = hold_tellings(monkeypatch)
     run = await api.start()
     assert (await api.set_out(run)).status_code == 202
     assert (await api.set_out(run)).status_code == 409
@@ -360,6 +360,19 @@ async def _ends_in_error(api: Api, run_id: str) -> None:
     assert told[-1][2]["failure"] == "error"
 
 
+async def test_a_telling_that_breaks_before_its_outcome_ends_untold_and_leaves_the_run_as_it_was(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+):
+    async def broken(*args: Any, **kwargs: Any) -> Any:
+        raise RuntimeError("a bug in telling")
+
+    monkeypatch.setattr(tellings_module, "tell", broken)
+    run = await api.start()
+    await api.set_out(run)
+    await _ends_in_error(api, run["id"])
+    assert (await api.client.get(f"/api/runs/{run['id']}")).json() == run
+
+
 async def test_a_failure_while_applying_the_outcome_ends_untold_and_keeps_the_run_and_its_spend(
     api: Api, monkeypatch: pytest.MonkeyPatch
 ):
@@ -502,7 +515,7 @@ async def test_rest_actions_and_exchanges_are_refused_once_the_run_has_ended(api
 async def test_rest_actions_and_exchanges_are_refused_while_a_telling_runs(
     api: Api, monkeypatch: pytest.MonkeyPatch
 ):
-    gate = _hold_tellings(monkeypatch)
+    gate = hold_tellings(monkeypatch)
     run = await api.at_rest(await api.start())
     assert (await api.set_out(run)).status_code == 202
     for route, body in _legal_requests(run):
@@ -574,7 +587,7 @@ async def test_a_crossing_reads_again_while_the_next_threshold_is_told(
     await api.set_out(run)
     after = events(await api.follow(run["id"]))[-1][2]["run"]
     first = (await api.past(run["id"], 0)).json()
-    gate = _hold_tellings(monkeypatch)
+    gate = hold_tellings(monkeypatch)
     assert (await api.set_out(after)).status_code == 202
     assert (await api.past(run["id"], 0)).json() == first
     gate.set()
@@ -622,7 +635,7 @@ async def test_ending_an_open_run_leaves_it_where_it_stands(api: Api, logged: li
 async def test_ending_is_refused_while_a_threshold_is_told_and_once_ended(
     api: Api, monkeypatch: pytest.MonkeyPatch
 ):
-    gate = _hold_tellings(monkeypatch)
+    gate = hold_tellings(monkeypatch)
     run = await api.start()
     assert (await api.set_out(run)).status_code == 202
     assert (await api.end(run["id"])).status_code == 409

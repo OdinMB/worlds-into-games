@@ -16,6 +16,11 @@ change a run also answer 409 once it has ended or while its threshold is being t
 exchange and Set out answer 422 with the problems when the rules refuse it, and Set out 409 for
 another threshold than the run stands before, and once the run has spent its allowance (a
 threshold already being told finishes).
+
+The store is called in worker threads (`api.store_calls`), so a slow database holds up only the
+player who waits for it. Every route that loads a run does it inside the run's hold
+(`Tellings.hold`), up to and including its save and its check whether the run is being told, so
+two requests on one run follow each other instead of saving over each other (ADR-0047).
 """
 
 import secrets
@@ -28,6 +33,7 @@ from loguru import logger
 from pydantic import BaseModel, ConfigDict, Field
 
 from narrative_rogue.api.feed import TellingFeed, sse
+from narrative_rogue.api.store_calls import in_thread
 from narrative_rogue.api.tellings import TellingRunning, Tellings, log_run_end
 from narrative_rogue.api.views import (
     CatalogueView,
@@ -46,7 +52,13 @@ from narrative_rogue.run.rest import TakeAction, take_action
 from narrative_rogue.run.roll import new_run
 from narrative_rogue.run.stale import missing_ids
 from narrative_rogue.run.state import CREW_SIZE, RunState, SetOut
-from narrative_rogue.run.store import RunNotFound, RunStore, RunUnreadable, is_run_id
+from narrative_rogue.run.store import (
+    RunNotFound,
+    RunStore,
+    RunUnreadable,
+    StoreFull,
+    is_run_id,
+)
 from narrative_rogue.run.threshold import encounter_setup
 
 __all__ = ["get_content", "get_seed", "get_spend_cap", "get_store", "get_tellings", "router"]
@@ -109,9 +121,12 @@ def _refused(problems: tuple[str, ...] | list[str]) -> JSONResponse:
     return JSONResponse({"problems": list(problems)}, status_code=422)
 
 
-def _load(store: RunStore, run_id: str) -> RunState:
+# The loads below are called inside the run's hold.
+
+
+async def _load(store: RunStore, run_id: str) -> RunState:
     try:
-        return store.load(run_id)
+        return await in_thread(store.load, run_id)
     except RunNotFound:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no such run") from None
     except RunUnreadable as error:
@@ -121,11 +136,11 @@ def _load(store: RunStore, run_id: str) -> RunState:
         ) from None
 
 
-def _load_current(store: RunStore, content: Content, run_id: str) -> RunState:
+async def _load_current(store: RunStore, content: Content, run_id: str) -> RunState:
     """The run, which must stand only on content ids the loaded content has (`run.stale`): 409
-    otherwise, since its view cannot be built, and nothing is saved, so its file stays as it
-    is."""
-    state = _load(store, run_id)
+    otherwise, since its view cannot be built, and nothing is saved, so the stored run stays as
+    it is."""
+    state = await _load(store, run_id)
     missing = missing_ids(state, content)
     if missing:
         logger.warning(
@@ -137,11 +152,13 @@ def _load_current(store: RunStore, content: Content, run_id: str) -> RunState:
     return state
 
 
-def _load_open(store: RunStore, content: Content, tellings: Tellings, run_id: str) -> RunState:
+async def _load_open(
+    store: RunStore, content: Content, tellings: Tellings, run_id: str
+) -> RunState:
     """The run, which must stand on content the server has and open before its next threshold:
     409 for a run on lost content, once it has ended, or while that threshold is being told,
     since a telling saves the state it started from when it ends."""
-    state = _load_current(store, content, run_id)
+    state = await _load_current(store, content, run_id)
     if state.ended is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "the run has ended")
     if tellings.is_running(run_id):
@@ -158,13 +175,22 @@ async def content_catalogue(content: ContentDep) -> CatalogueView:
 async def start_run(
     body: NewRun, content: ContentDep, store: StoreDep, seed: SeedDep
 ) -> RunView | JSONResponse:
+    """Rolls a run and keeps it; 503 while the store has no room for a new one. It takes no hold,
+    since nobody else knows the run's id yet."""
     if body.randomize == (body.crew is not None):
         return _refused(["pick five crew members, or ask for them to be drawn; one of the two"])
     try:
         state = new_run(content, seed=seed, crew=body.crew)
     except RunRefused as refusal:
         return _refused(refusal.problems)
-    store.save(state)
+    try:
+        await in_thread(store.save, state)
+    except StoreFull as full:
+        logger.warning("A new run was refused: {}", full)
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "Too many caravans are on the road. Try again another day.",
+        ) from None
     logger.info("Run {} started with seed {}", state.id, state.seed)
     return run_view(state, content, telling=False)
 
@@ -173,16 +199,21 @@ async def start_run(
 async def read_run(
     run_id: str, content: ContentDep, store: StoreDep, tellings: TellingsDep
 ) -> RunView:
-    state = _load_current(store, content, run_id)
-    return run_view(state, content, telling=tellings.is_running(run_id))
+    async with tellings.hold(run_id):
+        state = await _load_current(store, content, run_id)
+        return run_view(state, content, telling=tellings.is_running(run_id))
 
 
 @router.get("/runs/{run_id}/history/{index}")
-async def read_past(run_id: str, index: int, content: ContentDep, store: StoreDep) -> PastView:
+async def read_past(
+    run_id: str, index: int, content: ContentDep, store: StoreDep, tellings: TellingsDep
+) -> PastView:
     """A crossed threshold read again, `index` its place in the run's history from 0; 404 for
     one not crossed (a negative index included). Readable once the run has ended and while its
     next threshold is told: it reads the run as last saved."""
-    past = past_view(_load(store, run_id), index, content)
+    async with tellings.hold(run_id):
+        state = await _load(store, run_id)
+    past = past_view(state, index, content)
     if past is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no such crossing")
     return past
@@ -193,8 +224,9 @@ async def end_run(
     run_id: str, content: ContentDep, store: StoreDep, tellings: TellingsDep
 ) -> RunView:
     """Ends the run on the player's word (`left`): they mean to begin a new one."""
-    after = leave(_load_open(store, content, tellings, run_id))
-    store.save(after)
+    async with tellings.hold(run_id):
+        after = leave(await _load_open(store, content, tellings, run_id))
+        await in_thread(store.save, after)
     log_run_end(after)
     return run_view(after, content, telling=False)
 
@@ -204,7 +236,9 @@ async def rest_action(
     run_id: str, body: TakeAction, content: ContentDep, store: StoreDep, tellings: TellingsDep
 ) -> RunView | JSONResponse:
     """One action at the resting place the crew stand at."""
-    return _act(run_id, content, store, tellings, lambda state: take_action(state, content, body))
+    return await _act(
+        run_id, content, store, tellings, lambda state: take_action(state, content, body)
+    )
 
 
 @router.post("/runs/{run_id}/exchange", response_model=RunView)
@@ -212,12 +246,12 @@ async def exchange_items(
     run_id: str, body: Exchange, content: ContentDep, store: StoreDep, tellings: TellingsDep
 ) -> RunView | JSONResponse:
     """A member takes, swaps or puts down an item; free at any time before Set out."""
-    return _act(
+    return await _act(
         run_id, content, store, tellings, lambda state: exchange(state, body.member, body.item)
     )
 
 
-def _act(
+async def _act(
     run_id: str,
     content: Content,
     store: RunStore,
@@ -225,14 +259,15 @@ def _act(
     action: Callable[[RunState], RunState],
 ) -> RunView | JSONResponse:
     """Load the run, check it is open, take the action and save; 422 with the problems when the
-    rules refuse it. Synchronous from the check to the save, so no Set out can start between
-    them on the event loop."""
-    state = _load_open(store, content, tellings, run_id)
-    try:
-        after = action(state)
-    except RunRefused as refusal:
-        return _refused(refusal.problems)
-    store.save(after)
+    rules refuse it. All of it inside the run's hold, so no Set out starts and no other action is
+    saved in between."""
+    async with tellings.hold(run_id):
+        state = await _load_open(store, content, tellings, run_id)
+        try:
+            after = action(state)
+        except RunRefused as refusal:
+            return _refused(refusal.problems)
+        await in_thread(store.save, after)
     return run_view(after, content, telling=False)
 
 
@@ -250,18 +285,19 @@ async def set_out(
     that has gone on from it answers 409: the page never heard that its Set out was taken, or a
     second tab played on, and the loadout would be told, and paid for, at a threshold the player
     has not seen."""
-    state = _load_open(store, content, tellings, run_id)
-    if state.position != position:
-        raise HTTPException(status.HTTP_409_CONFLICT, "the caravan has gone on from here")
-    if state.spend.dollars >= spend_cap:
-        raise HTTPException(status.HTTP_409_CONFLICT, "This run has spent its allowance.")
-    try:
-        setup = encounter_setup(state, content, body)
-        tellings.start(state, setup, body)
-    except RunRefused as refusal:
-        return _refused(refusal.problems)
-    except TellingRunning:
-        raise HTTPException(status.HTTP_409_CONFLICT, "the threshold is being told") from None
+    async with tellings.hold(run_id):
+        state = await _load_open(store, content, tellings, run_id)
+        if state.position != position:
+            raise HTTPException(status.HTTP_409_CONFLICT, "the caravan has gone on from here")
+        if state.spend.dollars >= spend_cap:
+            raise HTTPException(status.HTTP_409_CONFLICT, "This run has spent its allowance.")
+        try:
+            setup = encounter_setup(state, content, body)
+            tellings.start(state, setup, body)
+        except RunRefused as refusal:
+            return _refused(refusal.problems)
+        except TellingRunning:
+            raise HTTPException(status.HTTP_409_CONFLICT, "the threshold is being told") from None
     return run_view(state, content, telling=True)
 
 

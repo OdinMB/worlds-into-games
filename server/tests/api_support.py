@@ -1,14 +1,18 @@
 """Shared builders for the run routes' tests: the content with a test lookout, a seed whose road
-suits the leak tests, the `Api` client over the app with its run store and tellings, and readers
-of the run view and the telling's events. The `api` fixture that builds it is in `conftest.py`."""
+suits the leak tests, the `Api` client over the app with its run store and tellings, a hold on
+tellings before their first call, and readers of the run view and the telling's events. The `api`
+fixture that builds it is in `conftest.py`."""
 
+import asyncio
 import json
 from dataclasses import dataclass
 from typing import Any
 
 import httpx
+import pytest
 from fastapi import FastAPI
 
+from narrative_rogue.api import tellings as tellings_module
 from narrative_rogue.api.tellings import Tellings
 from narrative_rogue.content.models import (
     LearnEffect,
@@ -117,6 +121,19 @@ class Api:
 
     async def end(self, run_id: str) -> httpx.Response:
         return await self.client.post(f"/api/runs/{run_id}/end")
+
+
+def hold_tellings(monkeypatch: pytest.MonkeyPatch) -> asyncio.Event:
+    """Holds every telling before its first call until the returned event is set."""
+    gate = asyncio.Event()
+    real_tell = tellings_module.tell
+
+    async def held_tell(*args: Any, **kwargs: Any) -> Any:
+        await gate.wait()
+        return await real_tell(*args, **kwargs)
+
+    monkeypatch.setattr(tellings_module, "tell", held_tell)
+    return gate
 
 
 def events(response: httpx.Response) -> list[tuple[int, str, dict[str, Any]]]:
