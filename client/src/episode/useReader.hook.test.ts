@@ -9,7 +9,7 @@ import { emptyLoadout } from '../challenge/loadout'
 import { setPace } from '../settings/pace'
 import { member, played, runView, step } from '../testing/fixtures'
 import type { PageMeasures } from './measures'
-import type { Playback } from './playback'
+import { initialPlayback, type Playback } from './playback'
 import { useReader } from './useReader'
 
 function beat(line: string): TellingEvent {
@@ -71,5 +71,30 @@ describe('useReader', () => {
     act(() => result.current.reading.measure(1, left(4)))
     expect(result.current.reading.view?.slots).toHaveLength(4)
     expect(navigate).not.toHaveBeenCalled()
+  })
+
+  it('reads the story of a new Set out from its start, after one at the same threshold was lost', () => {
+    const initialProps: { data: BookData; at: Route } = { data: book(telling(['a', 'b'])), at: shown }
+    const { result, rerender } = renderHook(({ data, at }) => useReader(data, at, vi.fn()), { initialProps })
+    const measure = () =>
+      act(() => {
+        result.current.reading.measure(1, left(2))
+        result.current.reading.measure(1, { side: 'r', room: 300 })
+      })
+    measure()
+    act(() => result.current.reading.advance())
+    expect(result.current.reading.view?.slots).toHaveLength(2)
+    // the story is lost, and the road goes on before the same threshold
+    const back = runView([member('halima')])
+    const lost: TellingEvent = { name: 'untold', data: { failure: 'lost', run: back } }
+    rerender({ data: book(played([step(1), beat('a'), beat('b'), lost])), at: shown })
+    rerender({ data: { ...book(initialPlayback), run: back as OpenRun }, at: { kind: 'challenge' } })
+
+    const again = { ...run }
+    rerender({ data: { ...book(initialPlayback), run: again }, at: shown })
+    rerender({ data: { ...book(telling(['c', 'd'])), run: again }, at: shown })
+    measure()
+    expect(result.current.reading.view?.slots).toHaveLength(1)
+    expect(result.current.said).toBe('halima: c')
   })
 })

@@ -21,6 +21,7 @@ import { usePast, type Past } from '../history/usePast'
 import { usePace, type Pace } from '../settings/pace'
 import { useGoOn } from './advanceInput'
 import { announcement, newlyShown, type Heard } from './announce'
+import { sameTelling, tellingOf, type LiveTelling } from './liveTelling'
 import { forgotten, measured, NO_MEASURES, packed, type Measures, type PageMeasures } from './measures'
 import type { Playback } from './playback'
 import {
@@ -47,8 +48,8 @@ export interface Reading {
 }
 
 export interface Held {
-  /** Whose telling the live reader follows: the run, its threshold and the attempt. */
-  live: string
+  /** The telling the live reader follows. */
+  live: LiveTelling
   /** By episode: `live`, or `past-<crossing>`. */
   readers: Readonly<Record<string, Reader>>
   measures: Measures
@@ -115,14 +116,14 @@ function heardIn(held: Held, open: OnShow, view: ReaderView, named: Names): Held
 }
 
 /** The reader's state before anything is read. */
-export function heldAtStart(live: string): Held {
+export function heldAtStart(live: LiveTelling): Held {
   return { live, readers: {}, measures: NO_MEASURES, opened: '', turn: null, view: null, heard: {}, said: '' }
 }
 
-/** What a render tells the reader: whose live telling it is, the step spread on show (or none),
+/** What a render tells the reader: which live telling it is, the step spread on show (or none),
  * the pace, the open spread's hash and the catalogue's names. */
 export interface Render {
-  live: string
+  live: LiveTelling
   episode: OnShow | null
   pace: Pace
   hash: string
@@ -139,8 +140,8 @@ export interface Render {
 export function gathered(held: Held, render: Render): { held: Held; at: Telling | null } {
   const { live, episode, pace, hash, named } = render
   let h = held
-  // A retold telling, or the next threshold's, starts its reader, its measures and its words anew.
-  if (h.live !== live) {
+  // A retold telling, or another Set out's, starts its reader, its measures and its words anew.
+  if (!sameTelling(h.live, live)) {
     h = { ...h, live, readers: withoutLive(h.readers), measures: forgotten(h.measures, 'live'), heard: {} }
   }
   const at: Telling | null =
@@ -185,7 +186,7 @@ export function useReader(
   const past = usePast(book.run.id, shown.kind === 'past' ? shown.crossing : null)
   const pace = usePace()
   const episode = onShow(shown, book, past)
-  const live = `${book.run.id}:${book.run.position}:${book.playback.restarts}`
+  const live = tellingOf(book)
   const [held, setHeld] = useState<Held>(() => heldAtStart(live))
 
   const { held: h, at } = gathered(held, { live, episode, pace, hash: toHash(shown), named: names(book.catalogue) })
