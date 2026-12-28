@@ -5,8 +5,9 @@
 #   It needs nothing beyond its own Python dependencies, so there is no Dockerfile.
 #   It installs from the locked requirements.txt, then the package itself without
 #   resolving again.
-# - narrative-rogue: the React client as a static site on Render's CDN. It rewrites
-#   /api/* to the backend, so the browser sees one origin, as with the Vite dev proxy.
+# - narrative-rogue: the overview, the legal pages and the game's React client as a static
+#   site on Render's CDN. It rewrites /api/* to the backend, so the browser sees one
+#   origin, as with the Vite dev proxy.
 #
 # Left out on purpose:
 # - No `databases:` and no `fromDatabase`, ever: the runs are in a schema of their own on
@@ -21,8 +22,8 @@
 #
 # Held by server/tests/test_render_blueprint.py: every variable the settings loader
 # reads is named here or excluded with a reason, secrets are `sync: false`, the
-# runtimes match .python-version and .node-version, and the shutdown delay exceeds
-# the app's graceful-shutdown timeout.
+# runtimes match .python-version and .node-version, the shutdown delay exceeds the
+# app's graceful-shutdown timeout, every page has its rewrites, and tracing is off.
 services:
   - type: web
     name: narrative-rogue-api
@@ -67,8 +68,10 @@ services:
         value: https://ntfy.sh
       - key: LANGSMITH_API_KEY
         sync: false
+      # Off, and not a value to type in: switched on, every encounter would go to LangSmith, which the
+      # privacy page (client/privacy/index.html) does not name.
       - key: LANGSMITH_TRACING
-        sync: false
+        value: "false"
       - key: LANGSMITH_PROJECT
         value: narrative-rogue
 
@@ -84,9 +87,26 @@ services:
       - type: rewrite
         source: /api/*
         destination: https://narrative-rogue-api.onrender.com/api/*
+      # Both forms of every page but the first, since Render's docs do not say what it serves for a
+      # folder. No rule catches everything: an unknown address is a 404.
       - type: rewrite
-        source: /*
-        destination: /index.html
+        source: /play
+        destination: /play/index.html
+      - type: rewrite
+        source: /play/
+        destination: /play/index.html
+      - type: rewrite
+        source: /imprint
+        destination: /imprint/index.html
+      - type: rewrite
+        source: /imprint/
+        destination: /imprint/index.html
+      - type: rewrite
+        source: /privacy
+        destination: /privacy/index.html
+      - type: rewrite
+        source: /privacy/
+        destination: /privacy/index.html
     envVars:
       - key: NODE_VERSION
         value: 22.23.4

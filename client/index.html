@@ -1,4 +1,9 @@
 <!doctype html>
+<!-- The site's front page: what the experiment is, before the game at /play/ (ADR-0056). Its look is
+     src/site/overview.css, its behaviour src/site/overview.ts; it is whole without JavaScript. The
+     reasoning and the story lines of the three examples are the judge's own words from the test run of
+     2026-11-29, repeat 2 of each case. The files at the end are the real ones of the demo's setting,
+     held by src/site/promises.test.ts. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -6,10 +11,311 @@
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <title>Salt Caravan</title>
+    <title>Write the world. Let an AI judge what happens in it.</title>
+    <link rel="stylesheet" href="/src/site/overview.css" />
+    <script type="module" src="/src/site/overview.ts"></script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <header class="hero">
+      <div class="in">
+        <div class="top">
+          <h1>Write the world. Let an AI judge what happens in it.</h1>
+          <div>
+            <p>A game can usually react only to what its designer planned for. Here, the designer writes people, places and stakes in plain sentences. An AI reads them, decides what happens, and tells it as a story.</p>
+            <div class="acts">
+              <a class="play" href="#demo">See the demo</a>
+              <a class="repo" href="https://github.com/OdinMB/narrative-rogue" target="_blank" rel="noopener">View the code on GitHub</a>
+            </div>
+          </div>
+        </div>
+        <div class="graph" role="img" aria-label="A person, a place and a choice, each written as a sentence, feed an AI judge, which returns what happens">
+          <svg viewBox="0 0 1000 440" preserveAspectRatio="none" aria-hidden="true">
+            <path class="w" stroke="#ffc95c" d="M270 58C360 58 340 200 402 206" />
+            <path class="w pulse" d="M270 58C360 58 340 200 402 206" />
+            <path class="w" stroke="#ff8f7a" d="M306 208C350 208 360 222 402 222" />
+            <path class="w pulse" d="M306 208C350 208 360 222 402 222" />
+            <path class="w" stroke="#f8c9dc" d="M270 358C360 358 340 246 402 238" />
+            <path class="w pulse" d="M270 358C360 358 340 246 402 238" />
+            <path class="w" stroke="#8fe0d2" d="M605 222C660 222 650 168 712 168" />
+            <path class="w pulse" d="M605 222C660 222 650 168 712 168" />
+          </svg>
+          <div class="n n1"><b>Person</b><p>A pilot who has never turned down a dare.</p></div>
+          <div class="n n2"><b>Place</b><p>A border post that lets no liar through, and has a reason.</p></div>
+          <div class="n n3"><b>Choice</b><p>Send the pilot ahead, with orders to be honest.</p></div>
+          <div class="n j">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14M2.5 14L5 7l2.5 7a2.7 2 0 0 1-5 0zM16.5 14L19 7l2.5 7a2.7 2 0 0 1-5 0z" /></svg>
+            <strong>The AI judges</strong>
+            <p>all of it at once</p>
+          </div>
+          <div class="n r"><b>What happens</b><p>Nobody has written this yet.</p><small>It is decided and told while someone plays.</small></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="demo" id="demo">
+      <div class="in">
+        <img src="/art/ui/set-out.webp" width="1536" height="1024" alt="A salt caravan setting off across the dunes" />
+        <div>
+          <h3>Salt Caravan is a demo of this principle</h3>
+          <p>It is a small game about a crew crossing a desert. The desert is just one possible setting: the same idea could carry a heist, a starship or a school play.</p>
+        </div>
+        <a class="play" href="/play/" data-play>Play the demo</a>
+      </div>
+    </section>
+
+    <main>
+      <section class="band cmp">
+        <div class="in">
+          <h2>One situation, judged two ways</h2>
+          <p>A rule checks what its designer thought of. The AI reads the whole scene and works out what it means.</p>
+          <!-- Shown by overview.ts, which then shows one example at a time. -->
+          <div class="tabs" role="group" aria-label="Example" hidden>
+            <button type="button">The wedding</button>
+            <button type="button">The well</button>
+            <button type="button">The salt crust</button>
+          </div>
+
+          <article class="case">
+            <div class="scene">
+              <div>
+                <small>A scene from the demo, Salt Caravan</small>
+                <h3>A flaw saves the day</h3>
+                <p>Ghostly hosts need a musician until dawn. The player sends Musa, who has no instrument, and Halima.</p>
+              </div>
+              <img src="/art/challenges/challenge.wadi-wedding.main.webp" width="1536" height="1024" loading="lazy" alt="A wedding feast by lamplight in a dry riverbed" />
+            </div>
+            <div class="duel">
+              <section class="side rule">
+                <header><h3>A written rule</h3></header>
+                <div class="reads"><h4>What it reads</h4><div class="vars"><div>Musa carries: nothing</div><div>Halima carries: nothing</div></div></div>
+                <div class="decides"><h4>How it decides</h4><pre><b>When</b> the hosts need music until dawn:
+  <b>if</b> someone carries an instrument,
+    the feast goes on
+  <b>otherwise</b>
+    the feast falls silent</pre></div>
+                <div class="verdict bad"><strong>Fail</strong><span>Nobody has an instrument.</span></div>
+                <div class="told"><h4>What the player reads</h4><blockquote>The feast falls silent, and the hosts turn away.</blockquote><small>Written in advance. The same for every crew.</small></div>
+              </section>
+              <section class="side ai">
+                <header><h3>The AI</h3></header>
+                <div class="reads">
+                  <h4>What it reads (highlighted: what mattered this time)</h4>
+                  <p>A wedding feast is laid out on a long carpet across the sand. <mark>There is music, but nobody is playing it</mark>, and it is fading. <mark>The hosts want a musician to play on until first light.</mark> No one may step on the carpet’s edge. <mark>The bride sits veiled, waiting.</mark></p>
+                  <p>Musa, once a debt-singer, offers something freely. He cannot let a call go unanswered: <mark>he answers at once, out loud, with a verse</mark>. <mark>He whistles without noticing, day or night.</mark> He carries nothing.</p>
+                  <p>Halima, once a camel driver, hangs back and watches. She says little, and hosts take her for rude.</p>
+                </div>
+                <div class="decides think"><h4>How it decides</h4><p>“Musa’s unnoticed whistle became the living music the feast needed until dawn.”</p><p>“His verse blessed the waiting bride and her groom.”</p></div>
+                <div class="verdict good"><strong>Success</strong><span>The hosts give him a lute and a drum.</span></div>
+                <div class="told"><h4>What the player reads</h4><blockquote>Musa’s lips find a tune before he has thought to choose one; it catches the fading music and carries it onward.</blockquote><small>Written on the spot, for this crew in this scene.</small></div>
+              </section>
+            </div>
+          </article>
+
+          <article class="case">
+            <div class="scene">
+              <div>
+                <small>A scene from the demo, Salt Caravan</small>
+                <h3>A strength turns against its owner</h3>
+                <p>Something unseen holds up the water in an old well. The player sends Daoud, who trusts iron to keep such things away, and Idir.</p>
+              </div>
+              <img src="/art/challenges/challenge.seven-ropes.main.webp" width="1536" height="1024" loading="lazy" alt="An old stone well with seven ropes" />
+            </div>
+            <div class="duel">
+              <section class="side rule">
+                <header><h3>A written rule</h3></header>
+                <div class="reads"><h4>What it reads</h4><div class="vars"><div>The well: haunted</div><div>Daoud’s trait: Iron-Faith</div></div></div>
+                <div class="decides"><h4>How it decides</h4><pre><b>When</b> the crew draw from a haunted well:
+  <b>if</b> the leader has Iron-Faith,
+    they are safe and fill their skins
+  <b>otherwise</b>
+    the unseen attack</pre></div>
+                <div class="verdict good"><strong>Success</strong><span>Daoud is protected.</span></div>
+                <div class="told"><h4>What the player reads</h4><blockquote>Protected by iron, the crew fill their waterskins.</blockquote><small>Written in advance. The same for every crew.</small></div>
+              </section>
+              <section class="side ai">
+                <header><h3>The AI</h3></header>
+                <div class="reads">
+                  <h4>What it reads (highlighted: what mattered this time)</h4>
+                  <p>Seven old ropes hang over the lip of a stone well. The camels can smell the water. <mark>The well wants the old greeting before any rope is touched.</mark> No iron may go into the shaft: <mark>the unseen hold the water up in the dark, and iron cuts what they hold.</mark></p>
+                  <p>Daoud, once a salt cutter, goes first. He trusts iron to keep the unseen off, and <mark>puts whatever iron he carries on anything they might touch: a doorpost, a bucket, a guest’s mat.</mark> <mark>He carries a short iron spade.</mark></p>
+                  <p>Idir hangs back and watches. It is his first crossing, and he does not know the guest law well.</p>
+                </div>
+                <div class="decides think"><h4>How it decides</h4><p>“Daoud’s Iron-Faith put his iron spade on the bucket and sent it into the shaft.”</p><p>“No one was led to give the old greeting before touching the ropes.”</p></div>
+                <div class="verdict bad"><strong>Fail</strong><span>The water is lost, and Daoud is marked.</span></div>
+                <div class="told"><h4>What the player reads</h4><blockquote>Daoud lays his iron spade against the bucket and sends it down; the shaft takes the iron, and the water falls away.</blockquote><small>Written on the spot, for this crew in this scene.</small></div>
+              </section>
+            </div>
+          </article>
+
+          <article class="case">
+            <div class="scene">
+              <div>
+                <small>A scene from the demo, Salt Caravan</small>
+                <h3>A clever idea falls just short</h3>
+                <p>A thin crust of salt lies over deep mud. The player sends Nour, who walks barefoot and leaves clear prints, and Daoud.</p>
+              </div>
+              <img src="/art/challenges/challenge.white-crust.main.webp" width="1536" height="1024" loading="lazy" alt="A line of leaning stakes across a white salt crust" />
+            </div>
+            <div class="duel">
+              <section class="side rule">
+                <header><h3>A written rule</h3></header>
+                <div class="reads"><h4>What it reads</h4><div class="vars"><div>Nour’s trait: Clear Prints</div></div></div>
+                <div class="decides"><h4>How it decides</h4><pre><b>When</b> the crew cross the salt crust:
+  <b>if</b> the leader leaves clear prints,
+    everyone follows them across
+  <b>otherwise</b>
+    someone breaks through</pre></div>
+                <div class="verdict good"><strong>Success</strong><span>Everyone has a trail to follow.</span></div>
+                <div class="told"><h4>What the player reads</h4><blockquote>The crew follow the prints and cross safely.</blockquote><small>Written in advance. The same for every crew.</small></div>
+              </section>
+              <section class="side ai">
+                <header><h3>The AI</h3></header>
+                <div class="reads">
+                  <h4>What it reads (highlighted: what mattered this time)</h4>
+                  <p>The road runs out onto a crust of white salt, half a day across, over brine mud as deep as a well. In places it gives like stale bread. <mark>The first walker must test each step with a stick, and everyone behind must step in their prints.</mark> <mark>A fresh step is a guess.</mark></p>
+                  <p>Nour, once a merchants’ clerk, goes first. She counts out loud whatever is in front of her. <mark>She goes barefoot everywhere now and leaves a clear print wherever she steps.</mark></p>
+                  <p>Daoud hangs back and watches. He can lift a camel’s load alone.</p>
+                </div>
+                <div class="decides think"><h4>How it decides</h4><p>“Nour’s bare footprints were clear, but clarity was not the same as a tested track.”</p><p>“No one carried or used a stick to test each step.”</p></div>
+                <div class="verdict bad"><strong>Fail</strong><span>Nour cuts her foot, and the crew go the long way.</span></div>
+                <div class="told"><h4>What the player reads</h4><blockquote>Nour’s bare prints show plainly, but no one can tell which patch of salt will hold.</blockquote><small>Written on the spot, for this crew in this scene.</small></div>
+              </section>
+            </div>
+          </article>
+
+          <p class="source">The rules are made up for comparison. The AI’s reasoning and stories come from recorded test runs of the demo; scenes and reasoning are shortened.</p>
+        </div>
+      </section>
+
+      <section class="band why">
+        <div class="in">
+          <h2>Couldn’t you just code that?</h2>
+          <p class="lead">Any single case, yes. But in code, everything a game should react to has to be wired in. Here you describe the world once, and the AI works out what it means in each scene.</p>
+          <div class="row">
+            <div>
+              <h3>A few principles reach everywhere</h3>
+              <p>The AI considers the world’s rules in every scene, along with each person, item and choice, even where you never thought about how they meet.</p>
+            </div>
+            <div>
+              <h4>World rules in the demo, as the AI reads them</h4>
+              <ul class="laws">
+                <li>Shared salt is a truce.</li>
+                <li>The unseen are bound by the exact words of a promise.</li>
+                <li>Hosts expect leave to be asked aloud before anyone camps, pours or digs.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <h3>The same words mean different things</h3>
+              <p>Two habits of one character, in two places. Nobody wrote a rule that links Musa to either of them.</p>
+            </div>
+            <div class="grid">
+              <div class="place"><img src="/art/challenges/challenge.wadi-wedding.main.webp" width="1536" height="1024" loading="lazy" alt="" /><b>At a wedding</b></div>
+              <div class="place"><img src="/art/challenges/challenge.lender-of-shade.main.webp" width="1536" height="1024" loading="lazy" alt="" /><b>Under a tree that lends its shade</b></div>
+              <h4 class="trait">Musa answers every call at once, out loud, with a verse.</h4>
+              <div class="cell"><strong>A blessing</strong><p>He wishes the bride “a home filled with music and a dawn that keeps its promise”.</p></div>
+              <div class="cell"><strong>A contract</strong><p>“Till the noon heat breaks, we sit and stay; then we rise and go our way.” The tree accepts the terms.</p></div>
+              <h4 class="trait">Musa whistles without noticing, day or night.</h4>
+              <div class="cell"><strong>The rescue</strong><p>The music was dying, and his tune carries the feast until dawn.</p></div>
+              <div class="cell"><strong>Just a tune</strong><p>He whistles while he sits. The tree doesn’t mind, and nothing changes.</p></div>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <h3>Every result fits its moment</h3>
+              <p>Descriptions, dialogue and consequences pick up who was there and what they did. You don’t write variants or fill gaps in a template.</p>
+            </div>
+            <div>
+              <h4>What the crew said afterwards</h4>
+              <ul class="said">
+                <li><img src="/art/crew/musa.webp" width="1024" height="1536" loading="lazy" alt="" /><div><q>I was only whistling. The hosts made a wedding song of it.</q><small>Musa, after the wedding</small></div></li>
+                <li><img src="/art/crew/halima.webp" width="1024" height="1536" loading="lazy" alt="" /><div><q>No one crossed the edge while I was watching.</q><small>Halima, after the wedding</small></div></li>
+                <li><img src="/art/crew/nour.webp" width="1024" height="1536" loading="lazy" alt="" /><div><q>I only asked what any clerk must ask.</q><small>Nour, after her questions drove a guest away</small></div></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="in">
+          <div class="work">
+            <section>
+              <h3>What you do as the game designer</h3>
+              <ul>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 20.5c.6-4 3.9-6 8-6s7.4 2 8 6" /></svg><span>Write people with gifts and flaws, in sentences instead of stats.</span></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21zM9.5 9.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0" /></svg><span>Write places that want something, forbid something, and have a reason.</span></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v9M7.5 8.5h9M7.5 19h9" /></svg><span>Decide what can be won and what can be lost.</span></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 7.7-7.5 9.5-4.3-1.8-7.5-5-7.5-9.5V6z" /></svg><span>Set hard limits on harm. The game enforces them, whatever the AI says.</span></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M8.2 12.3l2.6 2.6 5-5.6" /></svg><span>Test whether the AI judges the way you would.</span></li>
+              </ul>
+            </section>
+            <section>
+              <h3>What you hand over to the AI</h3>
+              <ul>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 17.5c0-1.4-.5-2.2-1.3-3a6 6 0 1 1 7.6 0c-.8.8-1.3 1.6-1.3 3zM10 20.5h4" /></svg><span>Whether an idea nobody planned for works.</span></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h15l-3.5-3.5M20 15.5H5l3.5 3.5" /></svg><span>When a flaw gets in the way, and when it saves the day.</span></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M16 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M9.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M6.8 8.2l4 7.6M17.2 8.2l-4 7.6" /></svg><span>How people, place and choices add up.</span></li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13c-3.5 0-6.5.5-8.5 2zM12 6.5v13" /></svg><span>The telling. Every outcome arrives as a story made for that moment.</span></li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="sure">
+        <div class="in">
+          <div>
+            <h2>You give up certainty</h2>
+            <p>The same scene doesn’t always end the same way. You also wait some seconds for each verdict, and pay about a tenth of a cent.</p>
+          </div>
+          <div class="five">
+            <small>One scene, played five times with the same choices</small>
+            <div><span>The caravan leaves without water</span><svg viewBox="0 0 150 22" role="img" aria-label="Five times out of five"><circle cx="11" cy="11" r="9" /><circle cx="43" cy="11" r="9" /><circle cx="75" cy="11" r="9" /><circle cx="107" cy="11" r="9" /><circle cx="139" cy="11" r="9" /></svg></div>
+            <div><span>Its leader gets hurt</span><svg viewBox="0 0 150 22" role="img" aria-label="Four times out of five"><circle cx="11" cy="11" r="9" /><circle cx="43" cy="11" r="9" /><circle cx="75" cy="11" r="9" /><circle cx="107" cy="11" r="9" /><circle class="miss" cx="139" cy="11" r="9" /></svg></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band end">
+        <div class="in">
+          <div>
+            <h2>The demo is one world. Build another.</h2>
+            <p>Behind Salt Caravan is an engine for games of this kind. Describe a different setting in text files: its rules, people, places and stakes, and how the AI should judge, and build on the same judge and storyteller. Everything is open source.</p>
+            <div class="acts">
+              <a class="repo" href="https://github.com/OdinMB/narrative-rogue" target="_blank" rel="noopener">View the code on GitHub</a>
+              <a class="play" href="/play/" data-play>Play the demo</a>
+            </div>
+          </div>
+          <div class="files" tabindex="0" role="group" aria-label="The files of a setting"><b>your-setting/</b>
+  world.md            <i>how the world works</i>
+  guidance.md         <i>how the AI judges</i>
+  example.yaml        <i>one story told well</i>
+  setting.yaml        <i>the game’s wording</i>
+  crew.yaml           <i>who can be sent</i>
+  stances.yaml        <i>how they step up</i>
+  items.yaml          <i>what they carry</i>
+  rites.yaml          <i>how they prepare</i>
+  customs.yaml        <i>what they live by</i>
+  challenges/         <i>what they meet</i>
+  conditions.yaml     <i>what the day brings</i>
+  resting_places.yaml <i>where they rest</i>
+  wounds.yaml         <i>what it can cost</i>
+  moods.yaml          <i>pictures of moods</i></div>
+          <p class="note">The stories are written by an AI while you play (OpenAI’s GPT-6 Luna). The pictures, the sound and the world were also made with AI.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="in">
+        <span>Salt Caravan, an experiment by <a href="https://odins.website">Odin Mühlenbein</a></span>
+        <a href="/imprint/">Legal notice / Impressum</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="https://github.com/OdinMB/narrative-rogue">Source code (AGPL-3.0)</a>
+        <span>No cookies. <a href="https://www.simpleanalytics.com/?utm_source=%PUBLIC_HOST%&amp;utm_content=badge" target="_blank" rel="noopener" referrerpolicy="origin">Privacy-first analytics by Simple Analytics</a></span>
+      </div>
+    </footer>
   </body>
 </html>

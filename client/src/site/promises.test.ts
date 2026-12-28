@@ -1,0 +1,106 @@
+// Holds the site to what its pages promise: what the browser stores, where anything is loaded from,
+// that the address and the email stand nowhere in plain text, and that the legal pages are there and
+// linked. The files are read as text through Vite, since the client's types know no `node:fs`.
+
+import { describe, expect, it } from 'vitest'
+
+import imprint from '../../imprint/index.html?raw'
+import overview from '../../index.html?raw'
+import game from '../../play/index.html?raw'
+import privacy from '../../privacy/index.html?raw'
+import { plain } from './plain'
+
+const pages = { overview, game, imprint, privacy }
+const everyFile = import.meta.glob<string>('/src/**/*.{ts,tsx,css}', { query: '?raw', import: 'default', eager: true })
+const sources = Object.entries(everyFile).filter(([path]) => !/\.test\.tsx?$/.test(path) && !path.startsWith('/src/testing/'))
+
+function found(text: string, pattern: RegExp): string[] {
+  return [...text.matchAll(pattern)].map((match) => match[1] ?? match[0])
+}
+
+describe('the privacy page', () => {
+  it('names every key the browser keeps, and no other', () => {
+    const kept = new Set(sources.flatMap(([, text]) => found(text, /['"`](salt-caravan\.[\w-]+)['"`]/g)))
+    const named = new Set(found(privacy, /<code>(salt-caravan\.[\w-]+)<\/code>/g))
+    expect(kept.size).toBeGreaterThan(0)
+    expect(named).toEqual(kept)
+  })
+})
+
+describe('what the site loads', () => {
+  /** Every address a page names outside plain links, which load nothing by themselves. */
+  function loadedBy(html: string): string[] {
+    return found(html.replace(/<!--.*?-->/gs, ''), /<(?!a\s)[a-z][^>]*>/g).flatMap((tag) =>
+      found(tag, /\s(?:src|srcset|href|data|poster|action)="([^"]*)"/g),
+    )
+  }
+
+  it.each(Object.entries(pages))('comes from our own site on the %s page', (_, html) => {
+    expect(loadedBy(html).length).toBeGreaterThan(0)
+    expect(loadedBy(html).filter((address) => !/^\/(?!\/)/.test(address))).toEqual([])
+  })
+
+  it('comes from our own site in every style and script', () => {
+    const elsewhere = sources.flatMap(([path, text]) =>
+      found(text, /(?:https?:)?\/\/[\w-]+\.[\w.-]+[^\s'"`)]*/g).map((address) => `${path}: ${address}`),
+    )
+    // The name of SVG's elements, which nobody fetches.
+    expect(elsewhere.filter((line) => !line.endsWith(': http://www.w3.org/2000/svg'))).toEqual([])
+  })
+})
+
+describe('the address and the email', () => {
+  const encoded = Object.values(pages).flatMap((html) => found(html, /data-[cm]="([^"]+)"/g))
+  // Each line as a whole, and the street's name and the postal code alone.
+  const parts = encoded.flatMap((value) => plain(value).split(', '))
+  const secrets = new Set(parts.flatMap((part) => [part, ...part.split(' ').filter((word) => /^\d{5}$|^\p{L}{10,}$/u.test(word))]))
+
+  it('stand encoded in both legal pages', () => {
+    expect(found(imprint, /data-c="([^"]+)"/g)).toHaveLength(4)
+    expect(found(privacy, /data-c="([^"]+)"/g)).toHaveLength(1)
+    for (const page of [imprint, privacy]) expect(plain(found(page, /data-m="([^"]+)"/g)[0]!)).toMatch(/^\S+@\S+\.\S+$/)
+  })
+
+  /** Whether `text` shows a part of either, inside a tag or across tags and line breaks. */
+  function shows(text: string): boolean {
+    const whole = text.toLowerCase()
+    const read = whole.replace(/<[^>]*>|&nbsp;/g, ' ').replace(/\s+/g, ' ')
+    return [...secrets].some((secret) => [whole, read].some((form) => form.includes(secret.toLowerCase())))
+  }
+
+  it('stand nowhere in plain text', () => {
+    const texts = [...Object.entries(pages), ...Object.entries(everyFile)]
+    expect(texts.filter(([, text]) => shows(text)).map(([path]) => path)).toEqual([])
+  })
+
+  it('would be found, each part of them', () => {
+    expect(secrets.size).toBeGreaterThanOrEqual(5)
+    for (const secret of secrets) {
+      expect(shows(`<p>${secret.toUpperCase()}</p>`)).toBe(true)
+      expect(shows(`<p>${secret.replace(' ', '<br />\n  ')}</p>`)).toBe(true)
+    }
+  })
+})
+
+describe('the legal pages', () => {
+  it.each([['overview', overview], ['imprint', imprint], ['privacy', privacy]])('are linked from the %s page', (_, html) => {
+    expect(html).toContain('href="/imprint/"')
+    expect(html).toContain('href="/privacy/"')
+  })
+
+  it.each([['overview', overview], ['imprint', imprint], ['privacy', privacy]])(
+    'carry the credit of the statistics service on the %s page, as its free plan asks',
+    (_, html) => {
+      expect(html).toMatch(/href="https:\/\/www\.simpleanalytics\.com\/\?utm_source=%PUBLIC_HOST%&amp;utm_content=badge" target="_blank" rel="noopener" referrerpolicy="origin"/)
+    },
+  )
+})
+
+describe('the overview', () => {
+  it('lists the files a setting really consists of', () => {
+    const files = Object.keys(import.meta.glob('../../../server/src/narrative_rogue/content/data/salt_caravan/**'))
+    const real = new Set(files.map((path) => path.split('/salt_caravan/')[1]!.replace(/\/.*/, '/')))
+    const listed = found(overview, /^ {2}([\w.]+\/?) +<i>/gm)
+    expect(new Set(listed)).toEqual(real)
+  })
+})

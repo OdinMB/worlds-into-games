@@ -306,6 +306,30 @@ def test_17_rewrites_leaving_the_site_use_https(static_site):
             assert destination.startswith("https://"), destination
 
 
+def test_18_every_page_is_reached_with_and_without_its_slash(static_site):
+    rewrites = {r["source"]: r["destination"] for r in static_site["routes"]}
+    folders = {
+        path.parent.name
+        for path in (ROOT / "client").glob("*/index.html")
+        if path.parent.name != "dist"
+    }
+    assert folders, "the client has no page of its own folder"
+    for folder in folders:
+        for source in (f"/{folder}", f"/{folder}/"):
+            assert rewrites.get(source) == f"/{folder}/index.html", source
+    # An unknown address is a 404, not a second overview.
+    assert "/*" not in rewrites
+
+
+# ---------------------------------------------------------------------------
+# What the privacy page promises (client/privacy/index.html)
+# ---------------------------------------------------------------------------
+
+
+def test_19_no_encounter_is_traced(backend):
+    assert env_value(backend, "LANGSMITH_TRACING") == "false"
+
+
 # ---------------------------------------------------------------------------
 # The variable templates
 # ---------------------------------------------------------------------------

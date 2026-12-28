@@ -1,0 +1,135 @@
+/* The legal notice and the privacy page: one white sheet to read. */
+@import './site.css';
+
+/* The footer stands at the window's bottom where the page is shorter than the window. */
+body {
+  font: 400 18px/1.6 var(--text);
+  font-variant-ligatures: none;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.foot {
+  margin-top: auto;
+}
+
+.bar {
+  padding: 22px clamp(18px, 4vw, 52px);
+}
+
+.bar a {
+  color: #fff;
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+
+main {
+  background: #fff;
+  color: var(--night);
+  border-radius: 18px;
+  max-width: 860px;
+  margin: 0 auto 56px;
+  padding: clamp(26px, 5vw, 60px);
+  width: calc(100% - 28px);
+  overflow-wrap: break-word;
+}
+
+h1,
+h2 {
+  font-family: var(--head);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(36px, 6vw, 56px);
+  font-weight: 800;
+}
+
+h2 {
+  font-size: 27px;
+  font-weight: 750;
+  margin: 38px 0 8px;
+}
+
+p + p,
+ul + p,
+address + p,
+ul,
+table {
+  margin-top: 12px;
+}
+
+ul {
+  padding-left: 1.2em;
+}
+
+li {
+  margin-top: 5px;
+}
+
+address {
+  font-style: normal;
+}
+
+main a {
+  color: var(--plum);
+  text-underline-offset: 3px;
+}
+
+/* The shared mint ring does not show on white. */
+main :focus-visible {
+  outline-color: var(--plum);
+}
+
+code {
+  font: 400 16px var(--mono);
+}
+
+.date {
+  color: #6b4b5e;
+  font-size: 16px;
+  margin-top: 8px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 17px;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 12px 14px 12px 0;
+  border-top: 1px solid var(--rule);
+}
+
+th {
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  thead {
+    display: none;
+  }
+
+  tr {
+    display: block;
+    border-top: 1px solid var(--rule);
+    padding: 12px 0;
+  }
+
+  td {
+    display: block;
+    border: 0;
+    padding: 2px 0;
+  }
+
+  td:first-child {
+    font-weight: 700;
+  }
+}

@@ -1,0 +1,70 @@
+/* What the pages before the game share (ADR-0056): fonts, focus ring and footer. They have a look of
+   their own; the game's paper look is in ../book/. The fonts are served from our own origin (OFL). */
+@import '@fontsource-variable/gabarito/index.css';
+@import '@fontsource-variable/rethink-sans/index.css';
+@import '@fontsource-variable/fira-code/index.css';
+
+:root {
+  --head: 'Gabarito Variable', 'Trebuchet MS', sans-serif;
+  --text: 'Rethink Sans Variable', 'Segoe UI', sans-serif;
+  --mono: 'Fira Code Variable', Consolas, monospace;
+  --plum: #571a3f;
+  --deep: #451231;
+  --night: #2a0d1f;
+  --foot: #1c0714;
+  --mint: #8fe0d2;
+  --rule: #e6d6df;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  min-width: 0;
+}
+
+/* The window beyond the page is the footer's colour, so that nothing shows below the footer. */
+html {
+  background: var(--foot);
+}
+
+body {
+  background: var(--plum);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 3px;
+}
+
+.foot {
+  background: var(--foot);
+  color: #e9cfdd;
+  font-size: 16px;
+}
+
+.foot .in {
+  max-width: 1240px;
+  margin: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+  padding: 24px clamp(18px, 4vw, 52px);
+}
+
+.foot a {
+  color: #fff;
+  text-underline-offset: 4px;
+  padding: 4px 0;
+}
+
+.foot span:first-child {
+  margin-right: auto;
+}
+
+@media (max-width: 860px) {
+  .foot span:first-child {
+    width: 100%;
+  }
+}
