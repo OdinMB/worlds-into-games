@@ -24,7 +24,7 @@ from narrative_rogue.arbiter.consequences import (
     members_lost,
 )
 from narrative_rogue.arbiter.episode_stream import first_beat_offset
-from narrative_rogue.arbiter.prompt import SYSTEM_PROMPT, render_encounter
+from narrative_rogue.arbiter.prompt import render_encounter, system_prompt
 from narrative_rogue.arbiter.resolve import ARBITER_MAX_OUTPUT_TOKENS, estimated_first_beat
 from narrative_rogue.engine import llm
 from narrative_rogue.engine.cost import (
@@ -131,7 +131,7 @@ async def test_a_good_episode_yields_a_resolution_with_the_calls_usage_and_cost(
     assert usage is not None
     assert usage.model == SCRIPTED_MODEL
     # The call sent the system prompt and this encounter's user message, nothing else.
-    assert usage.input_tokens == len(SYSTEM_PROMPT + render_encounter(PAIR))
+    assert usage.input_tokens == len(system_prompt(PAIR.setting) + render_encounter(PAIR))
     assert usage.cost_usd > 0
     assert usage.cost_usd == pytest.approx(
         calculate_cost(SCRIPTED_MODEL, usage.input_tokens, usage.output_tokens)

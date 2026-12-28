@@ -80,6 +80,13 @@ def test_only_the_rolled_variants_reach_the_encounter() -> None:
                 assert not mentions(encounter, clue.wording)
 
 
+def test_an_encounter_carries_its_contents_setting_and_says_nothing_of_it() -> None:
+    encounter = dune_encounter()
+    assert encounter.setting is fixture_content().setting
+    assert "setting" not in encounter.model_dump()
+    assert encounter.setting.world not in repr(encounter)
+
+
 def test_hooks_and_rumours_not_chosen_or_held_stay_out() -> None:
     data = dune_setup()
     data["beliefs"]["rumours"] = []

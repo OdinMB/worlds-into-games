@@ -16,6 +16,7 @@ from narrative_rogue.arbiter.live_episode import (
     StepOpened,
     parts_of,
 )
+from narrative_rogue.arbiter.prompt import system_prompt
 from narrative_rogue.arbiter.resolve import ArbiterFailure, Resolution, resolve_encounter
 from narrative_rogue.arbiter.setup import (
     Beliefs,
@@ -50,4 +51,5 @@ __all__ = [
     "hook_subjects",
     "parts_of",
     "resolve_encounter",
+    "system_prompt",
 ]

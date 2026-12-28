@@ -41,7 +41,7 @@ from narrative_rogue.arbiter.episode import Episode, TurnJudgement
 from narrative_rogue.arbiter.episode_stream import first_beat_offset
 from narrative_rogue.arbiter.inventory import items_gone
 from narrative_rogue.arbiter.live_episode import LiveEpisode
-from narrative_rogue.arbiter.prompt import SYSTEM_PROMPT, render_encounter
+from narrative_rogue.arbiter.prompt import render_encounter, system_prompt
 from narrative_rogue.engine.cost import LLMUsage, tracked_calls
 from narrative_rogue.engine.llm import (
     CallFailureKind,
@@ -222,7 +222,7 @@ async def _measured_call(
     with tracked_calls() as calls:
         try:
             episode = await generate_structured(
-                SYSTEM_PROMPT,
+                system_prompt(encounter.setting),
                 render_encounter(encounter),
                 Episode,
                 chat_model=chat_model,

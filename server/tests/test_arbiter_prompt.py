@@ -4,17 +4,23 @@ valid episode, legal for its example-only encounter."""
 
 import re
 from collections.abc import Callable, Iterator
+from dataclasses import replace
 
 import pytest
 
 from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.arbiter.enforce import enforce
 from narrative_rogue.arbiter.episode import Ask, Episode
-from narrative_rogue.arbiter.prompt import FALSE_BELIEF_MARK, SYSTEM_PROMPT, render_encounter
-from narrative_rogue.arbiter.prompt_example import EXAMPLE_ENCOUNTER
+from narrative_rogue.arbiter.prompt import (
+    FALSE_BELIEF_MARK,
+    render_encounter,
+    system_prompt,
+    worked_example,
+)
 from narrative_rogue.content.library import Content
-from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
+from narrative_rogue.content.setting import Example, Setting
 from tests.arbiter_support import SetupData, assemble, broker_setup, dune_setup, fixture_content
+from tests.run_support import shipped_content
 
 CONTENT = fixture_content()
 
@@ -120,9 +126,40 @@ def test_back_row_members_are_named_but_bring_nothing_into_play() -> None:
 # --- the worked example ---------------------------------------------------------------------------
 
 
+def with_example(example: Example | None) -> Setting:
+    """The fixture's setting with another worked example, or none."""
+    return replace(CONTENT.setting, example=example)
+
+
+def test_a_setting_without_an_example_has_a_prompt_without_that_section() -> None:
+    bare = with_example(None)
+    assert worked_example(bare) is None
+    assert "example" not in system_prompt(bare)
+    assert "<example>" in system_prompt(with_example(shipped_content().setting.example))
+
+
+def test_an_example_that_is_no_encounter_is_refused_naming_the_file_and_the_field() -> None:
+    shown = shipped_content().setting.example
+    assert shown is not None
+    broken = Example(
+        encounter={key: value for key, value in shown.encounter.items() if key != "customs"},
+        episode=shown.episode,
+    )
+    with pytest.raises(ValueError, match=r"(?s)example\.yaml.*encounter\.customs"):
+        system_prompt(with_example(broken))
+
+
+def example_encounter() -> Encounter:
+    """The shipped setting's example encounter."""
+    example = worked_example(shipped_content().setting)
+    assert example is not None
+    return example[0]
+
+
 def example_episode() -> Episode:
-    """The example episode exactly as the system prompt shows it."""
-    return Episode.model_validate_json(section(SYSTEM_PROMPT, "example_episode"))
+    """The shipped example's episode exactly as the system prompt shows it."""
+    prompt = system_prompt(shipped_content().setting)
+    return Episode.model_validate_json(section(prompt, "example_episode"))
 
 
 def test_the_worked_example_parses_as_an_episode() -> None:
@@ -130,14 +167,14 @@ def test_the_worked_example_parses_as_an_episode() -> None:
 
 
 def test_the_worked_example_is_legal_for_its_encounter() -> None:
-    result = enforce(example_episode(), EXAMPLE_ENCOUNTER)
+    result = enforce(example_episode(), example_encounter())
     assert result.corrections == ()
 
 
 def test_the_worked_example_has_everyone_forward_act_in_turn_1_and_keeps_a_met_ask_met() -> None:
     # The prompt's rules, which the one whole episode the model sees must follow.
     turns = example_episode().judgement.turns
-    forward = {member.id for member in EXAMPLE_ENCOUNTER.forward}
+    forward = {member.id for member in example_encounter().forward}
     assert forward <= set(turns[0].acted)
     asks = [turn.ask for turn in turns]
     assert asks == sorted(asks, key=lambda ask: ask == Ask.met)
@@ -171,24 +208,17 @@ def example_only_ids(example: Encounter) -> set[str]:
     return set(ids_in(example.model_dump())) - shared
 
 
-def game_contents() -> Iterator[Content]:
-    yield CONTENT
-    if DEFAULT_SETTING_DIR.is_dir():
-        yield load_content(DEFAULT_SETTING_DIR)
-
-
 def test_the_example_shares_no_id_with_the_game_content() -> None:
-    example = example_only_ids(EXAMPLE_ENCOUNTER)
-    assert EXAMPLE_ENCOUNTER.challenge.id in example
-    for content in game_contents():
+    example = example_only_ids(example_encounter())
+    assert example_encounter().challenge.id in example
+    for content in (CONTENT, shipped_content()):
         assert not example & content_ids(content)
 
 
 def test_the_examples_stances_are_the_shipped_games_own() -> None:
     # The system prompt teaches these: a stale copy would teach an id or a description the game
     # no longer has.
-    shipped = load_content(DEFAULT_SETTING_DIR)
-    stances = [member.stance for member in EXAMPLE_ENCOUNTER.forward]
+    stances = [member.stance for member in example_encounter().forward]
     assert stances
     for stance in stances:
-        assert shipped.stances.get(stance.id) == stance, stance.id
+        assert shipped_content().stances.get(stance.id) == stance, stance.id

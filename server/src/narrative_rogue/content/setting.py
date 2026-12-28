@@ -17,6 +17,7 @@ from narrative_rogue.content.problems import Problem
 from narrative_rogue.content.reading import document_in, text_in, validated
 
 __all__ = [
+    "EXAMPLE_FILE",
     "OPTIONAL_SETTING_FILES",
     "REQUIRED_SETTING_FILES",
     "Example",
@@ -29,9 +30,9 @@ __all__ = [
 _WORLD = "world.md"
 _GUIDANCE = "guidance.md"
 _WORDS = "setting.yaml"
-_EXAMPLE = "example.yaml"
+EXAMPLE_FILE = "example.yaml"
 REQUIRED_SETTING_FILES = (_WORLD, _GUIDANCE, _WORDS)
-OPTIONAL_SETTING_FILES = (_EXAMPLE,)
+OPTIONAL_SETTING_FILES = (EXAMPLE_FILE,)
 
 # A few words for the middle of an engine's sentence.
 Line = Annotated[
@@ -92,7 +93,7 @@ def read_setting(files: Mapping[str, bytes], problems: list[Problem]) -> Setting
     world = text_in(_WORLD, files[_WORLD], problems) if _WORLD in files else None
     guidance = _guidance(files[_GUIDANCE], problems) if _GUIDANCE in files else None
     words = _model(SettingWords, _WORDS, files, problems)
-    example = _model(Example, _EXAMPLE, files, problems)
+    example = _model(Example, EXAMPLE_FILE, files, problems)
     if world is None or guidance is None or words is None:
         return None
     return Setting(world=world, guidance=guidance, words=words, example=example)

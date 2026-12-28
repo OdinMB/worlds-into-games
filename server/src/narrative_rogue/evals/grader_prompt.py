@@ -1,10 +1,11 @@
-"""What the bake-off grader is told: its fixed system prompt, and the message for one episode.
+"""What the bake-off grader is told: its system prompt in a setting, and the message for one
+episode.
 
 Written for GPT-6 Sol through the Responses API, in the arbiter prompt's style (the prompting-gpt5
 skill): everything fixed in the system prompt, the dynamic part last, XML tags for data, rules as
 one flat list, the answer's shape in the bound schema (`evals.grader_schema`). The world and the
-judging rules are the arbiter's own (`arbiter.prompt.WORLD`, `JUDGING_RULES`), so both judge on the
-same words, the rule for which consequence a turn ends with included.
+judging rules are the arbiter's own (the setting's `world`, `arbiter.prompt.judging_rules`), so both
+judge on the same words, the rule for which consequence a turn ends with included.
 
 The message shows the encounter exactly as the arbiter's user message did, rendered by the
 arbiter's own `render_encounter`, so the grader sees the rolled truth, which beliefs are false and
@@ -15,19 +16,28 @@ author's draft, which the grader may dispute.
 
 import json
 from collections.abc import Iterable, Mapping, Sequence
+from functools import cache
 from typing import Any
 
 from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.prompt import JUDGING_RULES, WORLD, render_encounter
+from narrative_rogue.arbiter.prompt import judging_rules, render_encounter
+from narrative_rogue.content.setting import Setting
 from narrative_rogue.evals.cases import EvalCase
 from narrative_rogue.evals.picks import TurnPick
 from narrative_rogue.evals.records import CallRecord
 
-__all__ = ["GRADER_SYSTEM_PROMPT", "grader_message"]
+__all__ = ["grader_message", "grader_system_prompt"]
 
-GRADER_SYSTEM_PROMPT = f"""\
+
+@cache
+def grader_system_prompt(setting: Setting) -> str:
+    """The grader's instructions for encounters in `setting`, built once for it."""
+    crew = setting.words.crew
+    # `capitalize()` would lower a name inside it.
+    crew = crew[:1].upper() + crew[1:]
+    return f"""\
 <role>
-You review verdicts in a storybook game. A salt caravan's crew meets a \
+You review verdicts in a storybook game. {crew} meets a \
 threshold. The player chose who steps forward, how each of them stands, what each carries, the \
 rite the crew performed beforehand and the customs the crew have sworn. A smaller model, the \
 arbiter, judged what happens: each of the encounter's three turns ends with one consequence from \
@@ -38,7 +48,7 @@ picks are fair.
 </role>
 
 <world>
-{WORLD}
+{setting.world}
 </world>
 
 <kinds>
@@ -48,7 +58,7 @@ ends with no consequence is none.
 
 <rules>
 - Judge from the encounter's facts, by the arbiter's own rules:
-{JUDGING_RULES}
+{judging_rules(setting)}
 - The author's expectation is a draft, written before any model ran. It may be wrong. Weigh it \
 as one opinion and pick what the facts support.
 - Give exactly one kind per turn, three in all, in turn order.

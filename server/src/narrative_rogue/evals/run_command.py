@@ -22,7 +22,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
-from narrative_rogue.arbiter.prompt import PROMPT_VERSION
+from narrative_rogue.arbiter.prompt import prompt_version
 from narrative_rogue.content.library import Content
 from narrative_rogue.content.loader import load_content
 from narrative_rogue.engine.llm import get_chat_model
@@ -169,7 +169,7 @@ def run_command(options: RunOptions) -> int:
         dry_run=options.dry_run,
         arms=plan.arms,
         grader_model=GRADER_MODEL if options.grader else None,
-        prompt_version=PROMPT_VERSION,
+        prompt_version=prompt_version(plan.content.setting),
         content_hash=plan.content.content_hash(),
         cases_hash=case_files_hash(options.cases_dir),
         arguments=options.as_json(),

@@ -21,7 +21,7 @@ from pathlib import Path
 from loguru import logger
 
 from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.prompt import PROMPT_VERSION
+from narrative_rogue.arbiter.prompt import prompt_version
 from narrative_rogue.arbiter.resolve import (
     ARBITER_MAX_OUTPUT_TOKENS,
     ArbiterFailure,
@@ -207,7 +207,7 @@ class _Run:
             model=planned.arm.model,
             called_model=FAKE_MODEL_NAME if self.dry_run else planned.arm.model,
             effort=planned.arm.effort,
-            prompt_version=PROMPT_VERSION,
+            prompt_version=prompt_version(self.encounters[planned.case.id].setting),
             case=planned.case.id,
             category=planned.case.category,
             repeat=planned.repeat,

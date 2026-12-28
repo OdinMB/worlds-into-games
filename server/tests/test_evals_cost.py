@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from narrative_rogue.arbiter.prompt import SYSTEM_PROMPT, render_encounter
+from narrative_rogue.arbiter.prompt import render_encounter, system_prompt
 from narrative_rogue.engine.cost import COST_PER_MILLION, calculate_cost
 from narrative_rogue.engine.llm import ModelTier, Provider
 from narrative_rogue.evals.arms import ARMS, Arm
@@ -79,7 +79,7 @@ def test_an_arbiter_calls_input_is_never_estimated_below_what_it_sends() -> None
     for case in cases():
         encounter = build_encounter(case, content)
         assert arbiter_input_tokens(encounter) >= estimate_tokens(
-            SYSTEM_PROMPT + render_encounter(encounter)
+            system_prompt(content.setting) + render_encounter(encounter)
         )
 
 

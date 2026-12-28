@@ -48,7 +48,7 @@ from narrative_rogue.evals.grader import (
     grader_calls,
     grader_input_tokens,
 )
-from narrative_rogue.evals.grader_prompt import GRADER_SYSTEM_PROMPT, grader_message
+from narrative_rogue.evals.grader_prompt import grader_message, grader_system_prompt
 from narrative_rogue.evals.grader_records import (
     DisagreementReason,
     GraderRecord,
@@ -375,7 +375,9 @@ async def test_every_grader_call_goes_through_the_guard_and_the_cap_stops_gradin
     worst = max(
         worst_case_usd(
             FAKE_MODEL_NAME,
-            grader_input_tokens(grader_message(e.case, build_encounter(e.case, content), e.record)),
+            grader_input_tokens(
+                grader_message(e.case, build_encounter(e.case, content), e.record), content.setting
+            ),
             GRADER_MAX_OUTPUT_TOKENS,
         )
         for e in chosen
@@ -538,4 +540,5 @@ def test_the_grader_projection_plans_one_call_per_arm_and_scored_case() -> None:
     )
     for each in scored:
         encounter = render_encounter(build_encounter(each, content))
-        assert planned.input_tokens_per_call > estimate_tokens(GRADER_SYSTEM_PROMPT + encounter)
+        prompt = grader_system_prompt(content.setting)
+        assert planned.input_tokens_per_call > estimate_tokens(prompt + encounter)

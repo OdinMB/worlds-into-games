@@ -11,7 +11,7 @@ Each active condition brings the challenge's note for that one condition.
 from collections.abc import Callable, Iterable, Mapping
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, InstanceOf
 
 from narrative_rogue.arbiter.setup import (
     EncounterSetup,
@@ -38,6 +38,7 @@ from narrative_rogue.content.models import (
     Variant,
     WoundCard,
 )
+from narrative_rogue.content.setting import Setting
 
 __all__ = [
     "CREW_ACTOR",
@@ -159,8 +160,8 @@ class MenuPicture(_Frozen):
 class Encounter(_Frozen):
     """One encounter, self-contained: the challenge with its rolled variants, the conditions and
     hook, the beliefs held, the crew (forward in loadout order, then the back row in roster
-    order), the rite and customs, the picture menu, and the wound cards and items its consequence
-    entries name.
+    order), the rite and customs, the picture menu, the wound cards and items its consequence
+    entries name, and the setting it plays in.
 
     The consequence list itself is read off the challenge's core and the rolled variants
     (`consequences`), so it can never drift from them, even in an encounter built by hand.
@@ -183,6 +184,10 @@ class Encounter(_Frozen):
     # once, in list order.
     wound_cards: tuple[WoundCard, ...]
     spoils: tuple[Item, ...]
+    # The world it plays in: every prompt about this encounter, its repair and its grading read
+    # the setting here, so none can be told in another's words (ADR-0053). Not part of what the
+    # encounter says of itself, so left out of its dumps and its repr.
+    setting: InstanceOf[Setting] = Field(exclude=True, repr=False)
 
     def rolled(self, slot: SlotName) -> Variant:
         match slot:
@@ -366,6 +371,7 @@ def assemble_encounter(content: Content, setup: EncounterSetup) -> Encounter:
         pictures=_menu(content, challenge, rolled_ids, forward, rite, customs),
         wound_cards=_named(listed, lambda entry: entry.card, content.wound_cards),
         spoils=_named(listed, lambda entry: entry.item, content.items),
+        setting=content.setting,
     )
 
 

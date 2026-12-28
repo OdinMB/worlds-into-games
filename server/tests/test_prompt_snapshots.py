@@ -12,16 +12,17 @@ from pathlib import Path
 
 import pytest
 
-from narrative_rogue.arbiter.prompt import PROMPT_VERSION, SYSTEM_PROMPT, render_encounter
-from narrative_rogue.evals.grader_prompt import GRADER_SYSTEM_PROMPT
+from narrative_rogue.arbiter.prompt import prompt_version, render_encounter, system_prompt
+from narrative_rogue.evals.grader_prompt import grader_system_prompt
 from tests.arbiter_support import assemble, broker_setup, dune_setup
+from tests.run_support import shipped_content
 
 HELD = Path(__file__).parent / "fixtures" / "prompt"
 PROMPT_VERSION_HELD = "04f0e93f404e"
 
 SENT: dict[str, Callable[[], str]] = {
-    "system.md": lambda: SYSTEM_PROMPT,
-    "grader.md": lambda: GRADER_SYSTEM_PROMPT,
+    "system.md": lambda: system_prompt(shipped_content().setting),
+    "grader.md": lambda: grader_system_prompt(shipped_content().setting),
     "dune.md": lambda: render_encounter(assemble(dune_setup())),
     "broker.md": lambda: render_encounter(assemble(broker_setup())),
 }
@@ -39,4 +40,4 @@ def test_the_text_sent_is_the_held_one_byte_for_byte(name: str, tmp_path: Path) 
 
 
 def test_the_prompt_version_is_the_one_the_paid_results_carry() -> None:
-    assert PROMPT_VERSION == PROMPT_VERSION_HELD
+    assert prompt_version(shipped_content().setting) == PROMPT_VERSION_HELD

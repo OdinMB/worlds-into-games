@@ -1,22 +1,14 @@
 ---
 plan-id: separate-world-from-engine
 title: A setting becomes a folder of files the engine reads, the owner gets ntfy alerts, and OpenAI is told to store nothing
-status: draft
+status: in-progress
 created: 2026-12-28
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue
 themes: [handover]
 decisions:
-  - id: ADR-0052
-    title: A setting is one folder chosen by name, and its texts go into fixed places of the engine's prompt
-    status: proposed
-    context: Another world must need no change to engine code, while the rules the server enforces and the prompt's exact bytes must not move.
-    decision: world.md, guidance.md, setting.yaml and an optional example.yaml join the content files; the engine keeps its contract and the order of the rules, and inserts the setting's texts.
-  - id: ADR-0053
-    title: An encounter carries its setting, so its prompt, its repair and its grading always read the same one
-    status: proposed
-    context: The system prompt was a module constant, and passing it beside the encounter would let the two come from different settings.
-    decision: assemble_encounter puts the content's Setting on the Encounter; system prompt, prompt version and grader prompt become functions of it, each computed once per loaded setting.
+  - ref: .context/decisions/0052-a-setting-is-one-folder-chosen-by-name.md
+  - ref: .context/decisions/0053-an-encounter-carries-its-setting.md
   - id: ADR-0054
     title: Owner alerts go to ntfy from one entry point, throttled by one Postgres row per kind, without a settings page
     status: proposed

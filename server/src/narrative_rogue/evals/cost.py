@@ -27,7 +27,7 @@ from pydantic import BaseModel
 
 from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.arbiter.episode import Episode
-from narrative_rogue.arbiter.prompt import SYSTEM_PROMPT, render_encounter
+from narrative_rogue.arbiter.prompt import render_encounter, system_prompt
 from narrative_rogue.content.library import Content
 from narrative_rogue.engine.cost import calculate_cost, is_priced
 from narrative_rogue.engine.llm import Provider
@@ -78,7 +78,9 @@ def call_input_tokens(system_prompt: str, message: str, schema: type[BaseModel])
 
 def arbiter_input_tokens(encounter: Encounter) -> int:
     """The input tokens of one arbiter call on `encounter`, estimated (`call_input_tokens`)."""
-    return call_input_tokens(SYSTEM_PROMPT, render_encounter(encounter), Episode)
+    return call_input_tokens(
+        system_prompt(encounter.setting), render_encounter(encounter), Episode
+    )
 
 
 # --- the assumptions ------------------------------------------------------------------------------

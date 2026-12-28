@@ -12,12 +12,12 @@ a walker could carry, within a few words and before any word such as "of", "on" 
 mark such as a comma or a dash that starts another phrase ("his salt-cutter's knife", "their
 knives", "his salt-knife"; not "his hand on the knife", "his feet, rope in hand" or "his
 rope-burned palms": a hyphenated word names only its last part).
-The words are those of `CARRIED_THINGS`: what the caravan has as items, and the blades it has
-none of. The thing is in the scene when the name of an item a forward member carries, or one an
-entry on the encounter's list gives, holds the word; whose hands it is in is the `item` field's
-check, not this one. A place's fixtures (a well's rope and bucket, a door, a fire) are never
-called a walker's own, and the challenge's own things are its, so a beat the challenge acts is
-not read.
+The words are the setting's `carried_things` (setting.yaml): what the crew have as items, and the
+tools and blades they have none of. The thing is in the scene when the name of an item a forward
+member carries, or one an entry on the encounter's list gives, holds the word; whose hands it is in
+is the `item` field's check, not this one. A place's fixtures (a well's rope and bucket, a door, a
+fire) are never called a walker's own, and the challenge's own things are its, so a beat the
+challenge acts is not read.
 
 It reads the action alone, the short verb phrase whose subject is the actor; the line is
 narration or speech, where "his" can be anyone's. It never reads a fired cost or a pick, so a
@@ -30,19 +30,7 @@ from collections.abc import Iterator
 from narrative_rogue.arbiter.encounter import CREW_ACTOR, Encounter
 from narrative_rogue.content.models import Item
 
-__all__ = ["CARRIED_THINGS", "unheld_thing"]
-
-# Words for things a walker carries, singular. The items' own (needle, cake, bead, letter, mirror,
-# gourd, bell, lute, cord, spade, rope, lamp, purse, drum), then hand tools and blades no item
-# is, which a beat can only invent. "Skin" is left out: it is also the walker's own.
-CARRIED_THINGS: frozenset[str] = frozenset(
-    {
-        "needle", "cake", "bead", "letter", "mirror", "gourd", "bell", "lute", "cord", "spade",
-        "rope", "lamp", "purse", "drum",
-        "knife", "blade", "dagger", "sword", "axe", "hatchet", "hammer", "shovel", "torch",
-        "waterskin", "flask",
-    }
-)
+__all__ = ["unheld_thing"]
 
 _POSSESSIVES = frozenset({"his", "her", "their"})
 # A word that starts another phrase, after which the next word is no longer the actor's thing.
@@ -66,12 +54,13 @@ def unheld_thing(action: str, actor: str, encounter: Encounter) -> str | None:
     the challenge acts."""
     if actor not in encounter.forward_ids and actor != CREW_ACTOR:
         return None
+    things = encounter.setting.words.carried_things
     names = [item.name.lower() for item in _scene_items(encounter)]
     words = _TOKEN.findall(action.lower())
     for position, word in enumerate(words):
         if word not in _POSSESSIVES:
             continue
-        thing = _first_thing(words[position + 1 : position + 1 + _WINDOW])
+        thing = _first_thing(words[position + 1 : position + 1 + _WINDOW], things)
         if thing is not None and not any(thing in name for name in names):
             return f"{word} {thing}"
     return None
@@ -83,24 +72,24 @@ def _scene_items(encounter: Encounter) -> Iterator[Item]:
     yield from encounter.spoils
 
 
-def _first_thing(words: list[str]) -> str | None:
-    """The first word for a carried thing among `words`, as its singular, before any phrase
-    break or punctuation; None if there is none. A hyphenated word names its last part: a
-    "salt-knife" is a knife, "rope-burned" palms are no rope."""
+def _first_thing(words: list[str], things: frozenset[str]) -> str | None:
+    """The first word for one of the `things` a walker carries among `words`, as its singular,
+    before any phrase break or punctuation; None if there is none. A hyphenated word names its
+    last part: a "salt-knife" is a knife, "rope-burned" palms are no rope."""
     for word in words:
         if word in _PHRASE_BREAKS or not word[0].isalpha():
             return None
-        thing = _singular(_POSSESSIVE_ENDING.sub("", word).rsplit("-", 1)[-1])
-        if thing in CARRIED_THINGS:
+        thing = _singular(_POSSESSIVE_ENDING.sub("", word).rsplit("-", 1)[-1], things)
+        if thing in things:
             return thing
     return None
 
 
-def _singular(word: str) -> str:
+def _singular(word: str, things: frozenset[str]) -> str:
     """The word's singular, for the plurals a carried thing takes (knives, torches, beads)."""
     if word == "knives":
         return "knife"
     for ending in ("es", "s"):
-        if word.endswith(ending) and word[: -len(ending)] in CARRIED_THINGS:
+        if word.endswith(ending) and word[: -len(ending)] in things:
             return word[: -len(ending)]
     return word

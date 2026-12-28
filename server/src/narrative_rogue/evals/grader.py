@@ -32,6 +32,7 @@ from loguru import logger
 from narrative_rogue.arbiter.encounter import Encounter
 from narrative_rogue.arbiter.prompt import render_encounter
 from narrative_rogue.content.library import Content
+from narrative_rogue.content.setting import Setting
 from narrative_rogue.engine.cost import LLMUsage, tracked_calls
 from narrative_rogue.engine.llm import (
     LLMRefusal,
@@ -57,7 +58,7 @@ from narrative_rogue.evals.cost import (
     worst_case_usd,
 )
 from narrative_rogue.evals.fake_model import FAKE_MODEL_NAME, FakeArbiterChatModel
-from narrative_rogue.evals.grader_prompt import GRADER_SYSTEM_PROMPT, grader_message
+from narrative_rogue.evals.grader_prompt import grader_message, grader_system_prompt
 from narrative_rogue.evals.grader_records import GraderRecord, GraderStatus
 from narrative_rogue.evals.grader_schema import GraderVerdict
 from narrative_rogue.evals.measured import append_record, token_counts
@@ -88,9 +89,10 @@ GRADER_MODEL = model_id(GRADER_TIER)
 GRADER_MAX_OUTPUT_TOKENS = 16000
 
 
-def grader_input_tokens(message: str) -> int:
-    """The input tokens of one grader call with `message`, estimated (`call_input_tokens`)."""
-    return call_input_tokens(GRADER_SYSTEM_PROMPT, message, GraderVerdict)
+def grader_input_tokens(message: str, setting: Setting) -> int:
+    """The input tokens of one grader call with `message` on an encounter in `setting`, estimated
+    (`call_input_tokens`)."""
+    return call_input_tokens(grader_system_prompt(setting), message, GraderVerdict)
 
 
 def grader_calls(arms: Sequence[Arm], cases: Sequence[EvalCase], content: Content) -> GraderCalls:
@@ -98,11 +100,9 @@ def grader_calls(arms: Sequence[Arm], cases: Sequence[EvalCase], content: Conten
     call per arm and scored case, each as long as the largest scored case's encounter plus a
     judgement as long as a whole visible episode (`ARBITER_VISIBLE_TOKENS`), an upper bound."""
     scored = [case for case in cases if case.scored]
+    encounters = (build_encounter(case, content) for case in scored)
     largest = max(
-        (
-            grader_input_tokens(render_encounter(build_encounter(case, content)))
-            for case in scored
-        ),
+        (grader_input_tokens(render_encounter(each), each.setting) for each in encounters),
         default=0,
     )
     return GraderCalls(
@@ -177,6 +177,7 @@ async def grade_modal_verdicts(
         for episode in episodes
     ]
     grading = _Grading(
+        setting=content.setting,
         guard=guard,
         path=grader_path,
         called_model=FAKE_MODEL_NAME if dry_run else GRADER_MODEL,
@@ -224,6 +225,8 @@ class _Answer:
 class _Grading:
     """One grading's shared means while its calls are in flight."""
 
+    # The one every episode's encounter carries, since all are built on the same content.
+    setting: Setting
     guard: SpendGuard
     path: Path
     called_model: str
@@ -246,9 +249,11 @@ class _Grading:
             capped = await call_within_cap(
                 self.guard,
                 worst_case_usd(
-                    self.called_model, grader_input_tokens(message), GRADER_MAX_OUTPUT_TOKENS
+                    self.called_model,
+                    grader_input_tokens(message, self.setting),
+                    GRADER_MAX_OUTPUT_TOKENS,
                 ),
-                lambda: _ask(message, model, name, stream=self.stream),
+                lambda: _ask(message, self.setting, model, name, stream=self.stream),
                 _reported_cost,
                 limits=self.limits,
                 name=name,
@@ -270,11 +275,13 @@ def _reported_cost(answer: _Answer) -> float | None:
     return answer.usage.cost_usd if answer.usage else None
 
 
-async def _ask(message: str, model: BaseChatModel | None, label: str, *, stream: bool) -> _Answer:
-    """One grader call with its own `tracked_calls` around it (whose entries also reach any
-    tracking already running); a refusal or an unreadable or cut-off reply is an answer without
-    a verdict, and a verdict without one kind per turn an invalid one, kept as given. Transport
-    errors propagate."""
+async def _ask(
+    message: str, setting: Setting, model: BaseChatModel | None, label: str, *, stream: bool
+) -> _Answer:
+    """One grader call on an encounter in `setting`, with its own `tracked_calls` around it (whose
+    entries also reach any tracking already running); a refusal or an unreadable or cut-off reply
+    is an answer without a verdict, and a verdict without one kind per turn an invalid one, kept
+    as given. Transport errors propagate."""
     # Only a model built here takes these; an injected one comes configured. One attempt is one
     # request: the SDK's own retries are off, since `call_within_cap` is the only retry layer and
     # reserves a worst case for every attempt (ADR-0040).
@@ -287,7 +294,7 @@ async def _ask(message: str, model: BaseChatModel | None, label: str, *, stream:
     with tracked_calls() as calls:
         try:
             verdict = await generate_structured(
-                GRADER_SYSTEM_PROMPT,
+                grader_system_prompt(setting),
                 message,
                 GraderVerdict,
                 chat_model=model,

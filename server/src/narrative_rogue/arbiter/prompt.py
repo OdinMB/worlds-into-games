@@ -1,10 +1,16 @@
-"""The arbiter's prompt: the fixed system prompt, the per-encounter user message, and their version.
+"""The arbiter's prompt: the system prompt of a setting, the per-encounter user message, and their
+version.
 
 Written for GPT-6 Luna through the Responses API (the prompting-gpt5 skill): everything fixed sits
 in the system prompt, so OpenAI's automatic prefix cache serves it on every call after the
 first, and the user message holds only the encounter. XML tags mark the data's boundaries, the
 rules are one flat list, and the output's shape lives in the bound schema (`arbiter.episode`),
 whose descriptions say what each field holds; this prompt says how the fields work together.
+
+The engine keeps the prompt's order and every rule that says what the server enforces or how the
+output fits together; a setting's own texts (`content.setting`) go into fixed places among them
+(ADR-0052). A guardrail of the server's is therefore stated here, never in a setting's files,
+where whoever writes a world could drop it unseen.
 
 The user message carries fixed game content and the player's slot choices only, never text a
 player typed, and only the rolled variants, since the `Encounter` holds no others.
@@ -13,6 +19,7 @@ player typed, and only the rolled variants, since the `Encounter` holds no other
 import hashlib
 import json
 from collections.abc import Iterable
+from functools import cache
 
 from narrative_rogue.arbiter.encounter import (
     ALL_TURNS,
@@ -21,16 +28,18 @@ from narrative_rogue.arbiter.encounter import (
     MenuPicture,
 )
 from narrative_rogue.arbiter.episode import Episode
-from narrative_rogue.arbiter.prompt_example import EXAMPLE_ENCOUNTER, EXAMPLE_EPISODE
 from narrative_rogue.content.models import AskNeed, ConsequenceEntry, SlotName, Trait
+from narrative_rogue.content.problems import Problem
+from narrative_rogue.content.reading import validated
+from narrative_rogue.content.setting import EXAMPLE_FILE, Setting
 
 __all__ = [
     "FALSE_BELIEF_MARK",
-    "JUDGING_RULES",
-    "PROMPT_VERSION",
-    "SYSTEM_PROMPT",
-    "WORLD",
+    "judging_rules",
+    "prompt_version",
     "render_encounter",
+    "system_prompt",
+    "worked_example",
 ]
 
 # How a false belief is marked in the user message; the system prompt explains the mark.
@@ -204,9 +213,9 @@ def _picture_menu(encounter: Encounter) -> str:
     )
 
 
-def _falls_on(entry: ConsequenceEntry) -> str:
+def _falls_on(entry: ConsequenceEntry, company: str) -> str:
     """What an entry may fall on, as `Encounter.targets_for` and the once-per-encounter rules
-    (`arbiter.consequences`) allow it."""
+    (`arbiter.consequences`) allow it. `company` is the setting's word for the crew as a whole."""
     match entry.falls_on:
         case "member":
             if entry.effect == "wound":
@@ -215,7 +224,7 @@ def _falls_on(entry: ConsequenceEntry) -> str:
         case "item":
             return "an item a forward member carries, never one spent on the ask or lost already"
         case "caravan":
-            return "the caravan; its target is null"
+            return f"the {company}; its target is null"
 
 
 # How the consequence list marks an entry's `ask`, which the judging rules hold a pick to.
@@ -231,11 +240,12 @@ def _consequences(encounter: Encounter) -> str:
     an `item-gained` gives."""
     cards = {card.id: card for card in encounter.wound_cards}
     spoils = {item.id: item for item in encounter.spoils}
+    company = encounter.setting.words.company
 
     def line(entry: ConsequenceEntry) -> str:
         text = (
             f"- {entry.id} ({entry.severity}): {entry.name} When: {entry.when} "
-            f"Falls on: {_falls_on(entry)}."
+            f"Falls on: {_falls_on(entry, company)}."
         )
         if entry.ask is not None:
             text += f" {_ASK_MARKS[entry.ask]}"
@@ -251,39 +261,36 @@ def _consequences(encounter: Encounter) -> str:
 
 # --- the system prompt ----------------------------------------------------------------------------
 
-# The law every being on the road keeps. Shared with the bake-off's grader.
-WORLD = """\
-Everyone on this road, seen or unseen, keeps the law of the guest:
-- Shared salt is a truce.
-- The unseen are bound by the exact words of a promise.
-- Hosts expect leave to be asked aloud before anyone camps, pours or digs.
-The road is caravan labour, trade and debt. Spirits are only ever "the unseen"."""
+# Each function below is asked for by its loaded setting and keeps its answer for it: a prompt is
+# built once, and two settings in one process never share one (`Setting` equals only itself).
 
-# How an encounter is judged: shared with the bake-off's grader, which judges the arbiter's picks
-# by the same rules. What the crew can do and what is in the scene follow the owner's decisions
-# "Only the loadout acts", what a turn ends with his "Consequences per step, no grade", where the
-# ask stands his "A demand is met or not", and whether a touched cost fires his reading of
-# 2026-11-24, which struck "A touched weakness always fires": likely to show, the arbiter's
-# judgement whether it does (concept/decisions.md). The guardrails the server holds the outcome to
-# are each stated once, here or in the arbiter's own rules below, as his "A narrative rogue, not
-# a rules engine" asks.
-# DRAFT for the owner's review: the agent's wording, revised after each paid bake-off; the
-# revision after the 2026-11-24 15:33 luna-low run's grading made an ask with several parts met
-# only in full, kept Watch from inviting or speaking unless a cost, the rite or a custom leads,
-# kept a cost from shutting out a guest in the light, and made a spoken want need a piece that
-# leads to it, with a case, since that run spoke one in every repeat of a case whose pieces lead
-# nobody to. The owner has not settled them. Round 4 (after the 17:01 run) states his own word that
-# a place's fixtures are there to use, where the line had said there was no rope or tool at all.
-# Round 5 softens the firing rule and states the ask marks and the grave rule's own-claim reading,
-# and keeps a grave entry on the turn its cost crosses, moving the other entry instead, since the
-# server reads only the pick's own turn for the crossing. Round 6 (after the 23:28 run) states,
-# among the id rules below, that a beat's action never calls its actor's own a thing the scene
-# lacks, which the server now drops (ADR-0015). Round 7 (after the 2026-11-25 01:20 run, whose one
-# grave swing came from a footprint cost claimed to step off the stakes) states that a cost
-# crosses only by its own described act; no server check reads it. Round 8 (2026-11-28, no paid
-# run yet) drops Spent with the night's camp work (ADR-0029): no member arrives Spent, and no
-# `rest` ends it.
-JUDGING_RULES = f"""\
+
+@cache
+def judging_rules(setting: Setting) -> str:
+    """How an encounter is judged: shared with the bake-off's grader, which judges the arbiter's
+    picks by the same rules. The setting adds how its world judges (`guidance.judging`), what is
+    out of the crew's reach (`guidance.reach`) and what a crew may give."""
+    # What the crew can do and what is in the scene follow the owner's decisions "Only the loadout
+    # acts", what a turn ends with his "Consequences per step, no grade", where the ask stands his
+    # "A demand is met or not", and whether a touched cost fires his reading of 2026-11-24, which
+    # struck "A touched weakness always fires": likely to show, the arbiter's judgement whether it
+    # does (concept/decisions.md). The guardrails the server holds the outcome to are each stated
+    # once, here or in the arbiter's own rules below, as his "A narrative rogue, not a rules
+    # engine" asks.
+    # DRAFT for the owner's review: the agent's wording, revised after each paid bake-off, and not
+    # settled by him. The revision after the 2026-11-24 15:33 luna-low run's grading made an ask
+    # with several parts met only in full. Round 5 softens the firing rule and states the ask
+    # marks and the grave rule's own-claim reading, and keeps a grave entry on the turn its cost
+    # crosses, moving the other entry instead, since the server reads only the pick's own turn for
+    # the crossing. Round 6 (after the 23:28 run) states, among the id rules below, that a beat's
+    # action never calls its actor's own a thing the scene lacks, which the server now drops
+    # (ADR-0015). Round 7 (after the 2026-11-25 01:20 run, whose one grave swing came from a
+    # footprint cost claimed to step off the stakes) states that a cost crosses only by its own
+    # described act; no server check reads it. Round 8 (2026-11-28, no paid run yet) drops Spent
+    # with the night's camp work (ADR-0029): no member arrives Spent, and no `rest` ends it. What
+    # earlier rounds changed in the setting's own rules is told in its guidance.md.
+    guidance = setting.guidance
+    return f"""\
 - The rolled truth is real. Reason from each part's why.
 - The crew do not know the rolled truth; they know only what their beliefs say.
 - The crew act only as their pieces and their beliefs lead them. They carry out what they believe \
@@ -295,23 +302,11 @@ custom. A right move that nothing committed leads to does not happen. What the t
 met from the turn a committed piece does it, and stays met; until then it is unmet. An ask with \
 several parts is met only when every part holds; a piece that does only part of it does not meet \
 it.
-- A stance by itself never asks leave. Bargain asks for terms, not leave: a member in Bargain \
-names a price for the night; they do not ask to enter. The crew ask leave aloud only when their \
-rite or a custom makes them, whatever they believe.
-- A member on Watch hangs back: they never invite, greet or speak for the crew. Only a cost of \
-theirs that fires, the rite or a custom can make them speak.
-- No member says aloud what they want unless a committed piece leads them to it, a trait, scar or \
-wound whose cost speaks wants, the rite or a custom, however much the threshold wants a want \
-spoken: under a silent hour and a vow of no names, with no such piece, nobody forward says what \
-they want.
-- A cost never shuts out a guest already in the light: a cost that bars, ties or shuts acts on \
-the gates, doors and flaps the scene has, with the guest inside.
+{guidance.judging}
 - A tool the ask names can be replaced by any committed piece that does its job here, judged by \
 the ask's why.
-- The crew have only what the forward members carry, and what the place itself holds. The cargo, \
-the caravan's stores and the back row's gear are out of reach: the caravan has no other water, \
-salt, food, rope or tool. A place's own fixtures, where the scene gives them, are there to use: \
-a well's ropes and bucket, a door, a fire.
+- The crew have only what the forward members carry, and what the place itself holds. \
+{guidance.reach}
 - Never add an event, a person or a thing to the scene to make a cost fire or an ask be met.
 - A cost the scene, as the encounter gives it, plainly touches is likely to show. Whether it \
 fires is your judgement, and the story says so: a cost that fires goes among that turn's fired \
@@ -321,8 +316,8 @@ carried there is no knife to lay on a door. A gift helps when the scene gives it
 held wound is a cost only.
 - Every forward member acts in turn 1: list each in turn 1's acted, so a touched cost can show \
 from the first page.
-- What a committed piece gives or uses up to meet the ask, judged by the ask's why (a gift, a \
-toll, salt on credit), is spent, not lost: it goes in spent_on_ask and is never a bad \
+- What a committed piece gives or uses up to meet the ask, judged by the ask's why \
+({setting.words.given}), is spent, not lost: it goes in spent_on_ask and is never a bad \
 consequence.
 - A piece used in a way nobody anticipated works when it makes sense in this scene.
 - A piece helps because of what it is and what it does here, never because its words echo the \
@@ -349,10 +344,12 @@ turn whose ask is met, or on an unmet turn when every later turn ends with a pic
 ask is met. An entry marked "The price of the ask still unmet at the end." stands only on a turn \
 whose ask is unmet, with turn 3's ask unmet too."""
 
-_INSTRUCTIONS = f"""\
+
+def _instructions(setting: Setting) -> str:
+    return f"""\
 <role>
-You are the arbiter of a storybook game. The player is the master of a salt \
-caravan on a desert road of thresholds. At each threshold the player has chosen who steps \
+You are the arbiter of a storybook game. {setting.guidance.player} \
+At each threshold the player has chosen who steps \
 forward, how each of them stands, what each carries, the rite the crew performed beforehand and \
 the customs the crew have sworn. Then the player only watches. You judge what happens when these \
 choices meet this threshold, and you tell it as a storybook episode in three turns, one page per \
@@ -360,12 +357,12 @@ beat, each page one line and one or two pictures.
 </role>
 
 <world>
-{WORLD}
+{setting.world}
 </world>
 
 <rules>
 - Judge freely: decide what makes the most narrative sense from this encounter's facts.
-{JUDGING_RULES}
+{judging_rules(setting)}
 - Back-row members stayed behind. They never act, take a consequence, appear in a picture or \
 speak in the debrief.
 - Over the encounter, each member takes at most 1 new wound when two or more step forward, and \
@@ -381,8 +378,8 @@ you picked in its entry's own words; the game decides whether it stands.
 </rules>
 
 <ids_and_pictures>
-- A beat's actor is a forward member's id, the challenge's id, or `crew` for the caravan as a \
-whole; on a page, the rite and the customs act through `crew`.
+- A beat's actor is a forward member's id, the challenge's id, or `crew` for the \
+{setting.words.company} as a whole; on a page, the rite and the customs act through `crew`.
 - The committed pieces are the forward members, the items they carry, the rite and the customs. \
 In judgement.pieces, acted and lights, name the rite and each custom by its own id, and credit a \
 trait, scar or wound through its member's id; the challenge's id and `crew` are only a \
@@ -410,7 +407,7 @@ hour or the weather. Reveal vignettes belong to turn 3 and the aftermath.
 what the judgement decided. Each turn's story tells its picked consequence, if any, and no other \
 entry's outcome.
 - Each turn has 1 to 5 beats. Each beat is one page: one actor, one short action, one line.
-- Write plain, concrete lines in the voice of a story told at a caravan's fire.
+- {setting.guidance.voice}
 - The story, its titles included, never names a consequence's kind or id; it tells what happens.
 - The debrief gives each forward member one line in their own voice; they may boast, grumble or \
 misremember.
@@ -419,35 +416,52 @@ misremember.
 """
 
 
-def _system_prompt() -> str:
-    """The instructions, then the worked example: its input rendered exactly as a real user
-    message is, and its episode as the schema dumps it."""
+@cache
+def worked_example(setting: Setting) -> tuple[Encounter, Episode] | None:
+    """The setting's example as the arbiter's own models, so that its input can be rendered as a
+    real one is; None for a setting without one. `ValueError` naming what is wrong with it."""
+    example = setting.example
+    if example is None:
+        return None
+    problems: list[Problem] = []
+    shown = {**example.encounter, "setting": setting}
+    encounter = validated(Encounter, shown, EXAMPLE_FILE, "encounter", problems)
+    episode = validated(Episode, example.episode, EXAMPLE_FILE, "episode", problems)
+    if encounter is None or episode is None:
+        listed = "\n".join(f"  {problem}" for problem in problems)
+        raise ValueError(f"the setting's worked example cannot be shown:\n{listed}")
+    return encounter, episode
+
+
+@cache
+def system_prompt(setting: Setting) -> str:
+    """The instructions, then the worked example, if the setting has one: its input rendered
+    exactly as a real user message is, and its episode as the schema dumps it."""
+    example = worked_example(setting)
+    if example is None:
+        return _instructions(setting)
+    encounter, episode = example
     return "\n".join(
         (
-            _INSTRUCTIONS,
+            _instructions(setting),
             "<example>",
             "An example encounter and a good episode for it. Its challenge, crew and items exist "
             "only in this example; never use its ids.",
             "<example_encounter>",
-            render_encounter(EXAMPLE_ENCOUNTER),
+            render_encounter(encounter),
             "</example_encounter>",
             "<example_episode>",
-            EXAMPLE_EPISODE.model_dump_json(),
+            episode.model_dump_json(),
             "</example_episode>",
             "</example>",
         )
     )
 
 
-SYSTEM_PROMPT = _system_prompt()
-
-
-def _version(system_prompt: str, schema: dict[str, object]) -> str:
-    """A short hash of what every call shares: the system prompt and the bound schema."""
-    shared = system_prompt + json.dumps(schema, sort_keys=True)
+@cache
+def prompt_version(setting: Setting) -> str:
+    """A short hash of what every call in the setting shares: the system prompt and the bound
+    schema. Recorded with the model id beside every result, so results from different prompts or
+    schemas are never pooled."""
+    shared = system_prompt(setting) + json.dumps(Episode.model_json_schema(), sort_keys=True)
     return hashlib.sha256(shared.encode()).hexdigest()[:12]
-
-
-# Recorded with the model id beside every result, so results from different prompts or schemas
-# are never pooled.
-PROMPT_VERSION = _version(SYSTEM_PROMPT, Episode.model_json_schema())

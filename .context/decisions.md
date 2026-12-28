@@ -58,3 +58,5 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0049 · The catalogue ships in the client as a committed JSON file that a server test holds to the content](decisions/0049-catalogue-ships-with-the-client.md)
 - [ADR-0050 · The client waits for a real health answer before any request, and after a failed action re-reads the run instead of sending it again](decisions/0050-client-wakes-the-server-and-never-resends.md)
 - [ADR-0051 · Set out names the threshold the page shows, and the server refuses it when the run has gone on](decisions/0051-set-out-names-its-threshold.md)
+- [ADR-0052 · A setting is one folder chosen by name, and its texts go into fixed places of the engine's prompt](decisions/0052-a-setting-is-one-folder-chosen-by-name.md)
+- [ADR-0053 · An encounter carries its setting, so its prompt, its repair and its grading always read the same one](decisions/0053-an-encounter-carries-its-setting.md)
