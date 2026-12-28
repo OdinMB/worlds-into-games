@@ -176,6 +176,22 @@ describe('starting', () => {
     expect(levelOf(lively)).toBe(1)
   })
 
+  it('downloads nothing more once sound is switched off, and the rest once it is on again', async () => {
+    const { sound } = await page()
+    const { file } = LOOPS[lively]
+    let arrive = () => {}
+    browser.answers.set(file, () => new Promise((resolve) => (arrive = () => resolve(new Response(file)))))
+    await press()
+    sound.setSound({ on: false })
+    arrive()
+    await pass()
+    expect(fetched.mock.calls).toEqual([[file]])
+    sound.setSound({ on: true })
+    await pass()
+    expect(levelOf('wind')).toBe(LOOPS.wind.level)
+    expect(asksFor(fileOf(choice)!)).toBe(1)
+  })
+
   it('raises nothing where the browser refuses, downloads nothing, and tries again on the next press', async () => {
     browser.refuses = true
     await page()
@@ -202,6 +218,19 @@ describe('the music', () => {
     await page()
     await press()
     expect(startsOf(LOOPS[lively].file)[0].loop).toEqual({ loop: true, start: 0.5, end: 0.5 + LOOPS[lively].seconds })
+  })
+
+  it('starts with the first track asked for, the wind too: not while the book is still being opened', async () => {
+    vi.resetModules()
+    const { createPlayer } = await import('./player')
+    const player = createPlayer()
+    player.start()
+    await press()
+    expect(browser.started).toEqual([])
+    player.playTrack(quiet)
+    await pass()
+    expect(levelOf(quiet)).toBe(1)
+    expect(levelOf('wind')).toBe(LOOPS.wind.level)
   })
 
   it('is not started again by asking for the track that plays, or for one that has played', async () => {
@@ -243,7 +272,7 @@ describe('the music', () => {
   })
 
   it.each([
-    ['cannot be reached', () => Promise.reject(new TypeError('offline'))],
+    ['cannot be reached', () => Promise.reject<Response>(new TypeError('offline'))],
     ['has it no more', () => Promise.resolve(new Response('', { status: 404 }))],
   ])('is asked for again when next wanted, where the server %s', async (_, answer) => {
     const { player } = await page()

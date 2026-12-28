@@ -1,10 +1,12 @@
 // One page's popover: which is open, on which anchor, and what it holds: a picker, where choosing
 // an option acts, a reading, which only shows words, or controls, which stay open while they are
 // set. A choice may open the next picker on the same anchor (a rest action's payment, then whose
-// wound), so choosing closes first and then acts. Only a live page shows its popover.
+// wound), so choosing closes first and then acts, with the small sound of a choice. Only a live page
+// shows its popover.
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
+import { player } from '../audio/player'
 import { ControlsPopover } from './ControlsPopover'
 import { usePageMode } from './pageMode'
 import { Picker, type PickerOption } from './Picker'
@@ -82,6 +84,7 @@ export function usePicker(): {
     if (state === null) return
     setState(null)
     focusBack(state.anchor)
+    player.play({ kind: 'choice' })
     spec.onChoose(index)
   }
 

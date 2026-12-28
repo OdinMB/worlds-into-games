@@ -4,10 +4,13 @@
 // each face a window on a copy of a page) swings over the spine and lands, shaded as it goes;
 // then the outgoing page and the leaf are dropped. Under reduced motion the next pages fade in
 // over the old instead. A key that changes mid-turn turns after, from what is then shown; a new
-// value under the same key (a choice made, a beat arriving) redraws in place. The turn's numbers
-// are book/turn.ts's.
+// value under the same key (a choice made, a beat arriving) redraws in place. It tells its caller
+// when a turn starts, and what lies open once no turn is under way. The turn's numbers are
+// book/turn.ts's.
 
 import {
+  useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -178,6 +181,8 @@ export function PageTurn<T>({
   value,
   forward,
   render,
+  onTurn,
+  onLanded,
 }: {
   frameKey: string
   value: T
@@ -185,6 +190,11 @@ export function PageTurn<T>({
   forward: (from: Frame<T>, to: Frame<T>) => boolean
   /** The two pages of a frame's spread. */
   render: (frame: Frame<T>) => SpreadPages
+  /** Called as each turn starts, the reduced-motion fade included. */
+  onTurn?: () => void
+  /** Called with each value that comes to lie open: at once in place, else once its turn has landed.
+   * A spread left before its turn landed is passed over. May be called again with the same value. */
+  onLanded?: (value: T) => void
 }) {
   const reduced = useSyncExternalStore(subscribeMotion, reducedMotion)
   const [state, setState] = useState<State<T>>(() => ({
@@ -247,6 +257,16 @@ export function PageTurn<T>({
     // The turn object is fixed for its id.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turnId])
+
+  const turnStarted = useEffectEvent(() => onTurn?.())
+  useEffect(() => {
+    if (turnId !== null) turnStarted()
+  }, [turnId])
+
+  const liesOpen = useEffectEvent((open: T) => onLanded?.(open))
+  useEffect(() => {
+    if (turnId === null) liesOpen(shown.value)
+  }, [turnId, shown.value])
 
   // Once a turn has landed, focus goes to the new spread's heading if the reader was in the pages.
   useLayoutEffect(() => {

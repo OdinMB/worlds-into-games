@@ -1,6 +1,6 @@
-// The pasted placard popover the picker and the reading share: drawn over the page in a portal,
-// placed below, above or beside the chip that opened it and kept on screen (again whenever the
-// viewport or its own size changes), with focus moved into it, and closed by Escape, which
+// The pasted placard popover the picker, the reading and the controls share: drawn over the page in a
+// portal, placed below, above or beside the chip that opened it and kept on screen (again whenever
+// the viewport or its own size changes), with focus moved into it, and closed by Escape, which
 // returns focus to the chip, or by a press anywhere outside it. What it holds is its owner's.
 
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'

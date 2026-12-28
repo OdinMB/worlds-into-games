@@ -1,20 +1,18 @@
 // The start of a run, in the book's shell with the gear in place of the tabs
-// (settings/GearButton.tsx): pick five of the crew to walk the road,
-// or have five drawn at random into the slots, to keep or change; either way the run begins only
-// with Set out. Left: the ten who might sign on, and under them the ticket that draws five at
-// random, a fresh five each press, in place of the whole pick, said to a screen reader in a live
-// region since focus stays on the ticket. Right: the crew of five as slots,
-// each drawn as a loadout card draws its
-// member (the figure over the name and old trade on the pale tag, which takes the member off again
-// when pressed, and their gifts' pictures, each opening the gift in a reading, or on a compact
-// book one mark that reads them all, crew/CardGifts.tsx), and under the tag
-// the one item each brings, the run's only items at its start (ADR-0037), its name and description
-// in the same tip a loadout card's item shows on hover and focus, and in a reading when pressed
-// (the ten on the left page show none); an empty slot the niche
-// alone; then Set out with these five, which says how many are left to pick while it waits. The
-// page is here before the server is awake (ADR-0049, ADR-0050): the crew can be picked at once, and
-// Set out waits for the server too, a note beside it saying so once that takes more than a second.
-// Its own styles: start/crewPick.css.
+// (settings/GearButton.tsx): pick five of the crew to walk the road, or have five drawn at random
+// into the slots, to keep or change; either way the run begins only with Set out. Left: the ten who
+// might sign on, and under them the ticket that draws five at random, a fresh five each press, in
+// place of the whole pick, said to a screen reader in a live region since focus stays on the ticket.
+// Right: the crew of five as slots, each drawn as a loadout card draws its member (the figure over
+// the name and old trade on the pale tag, which takes the member off again when pressed, and their
+// gifts' pictures, each opening the gift in a reading, or on a compact book one mark that reads them
+// all, crew/CardGifts.tsx), and under the tag the one item each brings, the run's only items at its
+// start (ADR-0037), its name and description in the same tip a loadout card's item shows on hover and
+// focus, and in a reading when pressed (the ten on the left page show none); an empty slot the niche
+// alone; then Set out with these five, which says how many are left to pick while it waits. The page
+// is here before the server is awake (ADR-0049, ADR-0050): the crew can be picked at once, and Set out
+// waits for the server too, a note beside it saying so once that takes more than a second. Its own
+// styles: start/crewPick.css.
 
 import './crewPick.css'
 
@@ -24,6 +22,7 @@ import { SLOW_TO_STIR, type Server } from '../api/awake'
 import type { Catalogue, CrewMember, NewRunRequest, Piece } from '../api/types'
 import { useServer } from '../api/useServer'
 import { crewArt } from '../art'
+import { player } from '../audio/player'
 import { Book, Page } from '../book/Book'
 import { ItemBadge, SetOut, Ticket } from '../book/controls'
 import { cardinal, listed, names } from '../book/names'
@@ -130,7 +129,9 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
   /** Picks a member, or takes them off again if they are picked; not once the five are sent, since
    * the run begins with those. */
   const choose = (id: string) => {
-    if (!busy) setPicked((current) => togglePick(current, id))
+    if (busy) return
+    player.play({ kind: 'choice' })
+    setPicked((current) => togglePick(current, id))
   }
   /** Takes a member off from their slot, whose button goes with them: focus moves to their figure
    * among the ten, rather than falling to the page. */
@@ -143,6 +144,7 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
   const [drawn, setDrawn] = useState('')
   /** Fills the slots with five drawn at random, in place of the whole pick. */
   const draw = () => {
+    player.play({ kind: 'choice' })
     const five = drawFive(catalogue.crew.map((member) => member.id))
     setPicked(five)
     setDrawn(`Drawn: ${listed(five.map((id) => named.crew(id)))}`)

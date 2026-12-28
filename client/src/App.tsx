@@ -7,13 +7,17 @@
 // after an untold one, the run's end after its last threshold); and a run begun opens Challenge.
 // The crew pick stands outside the book and ignores the hash. The step the reader last opened, and
 // the turn back to step 1 when the teller begins again, are the live telling's alone: a re-reading
-// is its own kind of route.
+// is its own kind of route. The music follows the spread asked for (audio/track.ts), the crew pick
+// included, so it is set here, as is the sound of setting out, once the server has taken it.
 
 import { useEffect, useRef, useState } from 'react'
 
 import { SLOW_TO_STIR } from './api/awake'
 import { useRun } from './api/useRun'
 import { useServer } from './api/useServer'
+import type { Track } from './audio/files'
+import { player } from './audio/player'
+import { trackFor } from './audio/track'
 import { isBook, type BookActions } from './book/bookData'
 import {
   CHALLENGE,
@@ -46,11 +50,22 @@ function App() {
     seenRestarts.current = restarts
   }, [restarts, route, navigate])
 
+  const track = useRef<Track | null>(null)
+  const opening = data === null
+  useEffect(() => {
+    if (opening) return
+    track.current = trackFor(route, track.current)
+    player.playTrack(track.current)
+  }, [opening, route])
+
   const moves: BookActions = {
     ...actions,
     setOut: async (request) => {
       const taken = await actions.setOut(request)
-      if (taken) navigate(FIRST_STEP)
+      if (taken) {
+        player.play({ kind: 'set-out' })
+        navigate(FIRST_STEP)
+      }
       return taken
     },
     goOn: () => {
@@ -60,7 +75,10 @@ function App() {
     },
     begin: async (request) => {
       const taken = await actions.begin(request)
-      if (taken) navigate(CHALLENGE)
+      if (taken) {
+        player.play({ kind: 'set-out' })
+        navigate(CHALLENGE)
+      }
       return taken
     },
   }

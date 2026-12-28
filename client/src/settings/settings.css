@@ -8,6 +8,8 @@
 .set-run .read-s, .set-pace .read-s, .set-sound .read-s{ margin-top:.3em; font-style:italic; }
 .set-act{ position:relative; z-index:8; margin:calc(var(--bh) * 2.2) 0 0 calc(var(--bu) * 1); }
 .set-pace, .set-sound{ width:92%; align-self:flex-end; }
+/* the right page's chips start inside their placards, as the left page's ticket does */
+.page:has(.set-pace) .set-act{ margin-left:calc(8% + var(--bu)); }
 .set-pace{ --rot:.6deg; margin-top:calc(var(--bh) * 9.2); }
 .set-sound{ --rot:-.5deg; margin-top:calc(var(--bh) * 5); }
 .set-pick{ align-self:flex-start; width:max-content; }
@@ -16,18 +18,18 @@
 /* the links out of the game, plain words of the page */
 .site-links{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; column-gap:1.4em;
   font-size:clamp(13.5px, calc(var(--bu) * 1.25), 18px); line-height:1.2; }
-.site-links a{ display:block; padding:.3em 0; color:var(--umber); text-decoration-thickness:1px; text-underline-offset:.2em; }
+.site-links a{ display:block; padding:.3em 0; color:var(--umber); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em; }
 .site-links a:hover{ color:var(--terra); }
 .site-links a:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
 .page .site-links{ position:relative; z-index:7; margin-top:auto; padding-left:calc(var(--bu) * 1); }
 
-/* the gear as a button in the tabs' place */
-button.tab{ appearance:none; border:0; margin:0; background:none; cursor:pointer; }
+/* the gear as a button in the tabs' place; a button would centre its content in the tab's height, whose
+   lower part is behind the page */
+button.tab{ appearance:none; border:0; margin:0; background:none; cursor:pointer; display:flex; align-items:flex-start; }
 
-/* the controls on the picker's placard: a switch, then a slider to a row */
-.picker.setting{ width:min(20em, calc(100vw - 16px)); }
-.setting > .pp{ padding:.8em 1em .9em; }
-.setting .site-links{ margin-top:.7em; padding-top:.5em; border-top:1px solid rgba(124,90,60,.45); font-size:14px; }
+/* in the controls popover (book.css's .setting): a switch, then a slider to a row, and in the gear's
+   the links under them */
+.setting .site-links{ margin-top:.7em; padding:.5em .2em 0; column-gap:.9em; border-top:1.5px dashed rgba(124,90,60,.55); font-size:14px; }
 .snd{ display:grid; row-gap:.35em; font-size:15px; }
 .snd-switch{ appearance:none; border:0; margin:0; padding:0 .2em; background:none; color:inherit; cursor:pointer;
   display:flex; align-items:center; justify-content:space-between; min-height:34px;
@@ -53,9 +55,10 @@ button.tab{ appearance:none; border:0; margin:0; background:none; cursor:pointer
 .snd-strip input::-moz-range-thumb{ width:16px; height:16px; border:0; border-radius:50%; background:var(--brass); box-shadow:0 1px 2px rgba(30,18,8,.55); }
 :is(.snd-switch, .snd-strip input):focus-visible{ outline:2px dashed var(--terra); outline-offset:1px; }
 
-/* small books: the right page holds both settings above its foot */
+/* small books: the right page holds both settings above its foot, and each chip keeps the room its cue
+   tag opens in, which would else cover the words above it */
 @container book (max-width: 860px){
   .set-pace{ margin-top:calc(var(--bh) * 6); }
   .set-sound{ margin-top:calc(var(--bh) * 3.4); }
-  .page:has(.set-pace) .set-act{ margin-top:calc(var(--bh) * 1.6); }
+  .page:has(.set-pace) .set-act{ margin-top:25px; }
 }

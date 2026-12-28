@@ -38,9 +38,10 @@ describe('the sound controls', () => {
     expect(played).toHaveBeenCalledExactlyOnceWith({ kind: 'choice' })
   })
 
-  it('set each volume on its own, sounding once the slider is let go', () => {
-    fireEvent.input(music(), { target: { value: '3' } })
+  it('set each volume on its own, the effects sounding once their slider is let go', () => {
+    set(music(), 3)
     expect(getSound()).toEqual({ on: true, music: 3, effects: 8 })
+    fireEvent.input(effects(), { target: { value: '5' } })
     expect(played).not.toHaveBeenCalled()
     set(effects(), 9)
     expect(getSound()).toEqual({ on: true, music: 3, effects: 9 })

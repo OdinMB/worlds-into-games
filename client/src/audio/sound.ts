@@ -26,10 +26,10 @@ const listeners = new Set<() => void>()
 /** The settings held; null until first asked for, when they are read from storage. */
 let held: Sound | null = null
 
-/** `stored` where it is a volume, else `otherwise`. */
-function volume(stored: unknown, otherwise: number): number {
-  const valid = Number.isInteger(stored) && (stored as number) >= 0 && (stored as number) <= LOUDEST
-  return valid ? (stored as number) : otherwise
+/** `value` where it is a volume, else `otherwise`. */
+function volume(value: unknown, otherwise: number): number {
+  const valid = typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= LOUDEST
+  return valid ? value : otherwise
 }
 
 function parsed(text: string): Partial<Record<keyof Sound, unknown>> {

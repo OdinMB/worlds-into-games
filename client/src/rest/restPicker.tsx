@@ -6,6 +6,7 @@
 
 import type { Catalogue, RestAction, RestActionRequest, RunView } from '../api/types'
 import { prepArt } from '../art'
+import { player } from '../audio/player'
 import type { Names } from '../book/names'
 import type { PaymentOption } from '../items/holding'
 import { CrewPic, ItemPic, Pic } from '../book/paper'
@@ -86,7 +87,10 @@ export function chooseAndTake(
   chosen: RestChoice = {},
 ): void {
   const step = restStep(book.run, action, chosen)
+  const asked = Object.keys(chosen).length > 0
   if ('request' in step) {
+    // a choice in the picker has sounded already
+    if (!asked) player.play({ kind: 'choice' })
     send(step.request)
     return
   }
@@ -96,8 +100,8 @@ export function chooseAndTake(
     options: options.map((one) => option(book.catalogue, book.named, one)),
     onChoose: (index) => chooseAndTake(picker, anchor, book, action, send, withChoice(chosen, options[index])),
   }
-  if (Object.keys(chosen).length === 0) picker.toggle(anchor, spec)
-  else picker.open(anchor, spec)
+  if (asked) picker.open(anchor, spec)
+  else picker.toggle(anchor, spec)
 }
 
 /** Whether pressing the action opens a picker before anything is sent. */

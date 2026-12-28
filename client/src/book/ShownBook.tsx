@@ -1,10 +1,12 @@
 // The book on show, the run open or ended: its tabs and the spread the route draws, a leaf turning
 // from one spread to the next. How far into a step the reader has read, and which of a long step's
 // leaves is open, is the reader's (episode/useReader.ts, ADR-0041), held here above the page turn and
-// given to the step pages of each frame by context (episode/readerContext.ts).
+// given to the step pages of each frame by context (episode/readerContext.ts). What sounds as the
+// pages turn and come to lie open is audio/useBookSounds.ts's.
 
 import { useState } from 'react'
 
+import { useBookSounds } from '../audio/useBookSounds'
 import { ReaderContext } from '../episode/readerContext'
 import { leafTurn, type ReaderView } from '../episode/reveal'
 import { useReader } from '../episode/useReader'
@@ -60,6 +62,7 @@ export function ShownBook({
   const shown = drawn(route, book.playback)
   const { reading, said } = useReader(book, shown, navigate)
   const spread = useSpread(book, shown, reading.view)
+  const { onTurn, onLanded } = useBookSounds()
   const leaf = leafOf(spread)
   return (
     <Book
@@ -91,6 +94,8 @@ export function ShownBook({
             right: <ReaderContext.Provider value={reader}>{pages.right}</ReaderContext.Provider>,
           }
         }}
+        onTurn={onTurn}
+        onLanded={onLanded}
       />
       <p className="vh" aria-live="polite">
         {said}

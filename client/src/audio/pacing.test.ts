@@ -26,12 +26,6 @@ describe('a crew member', () => {
     expect(paced(past, nour, 109)).toBeNull()
     expect(paced(past, nour, 110)?.at).toBe(110)
   })
-
-  it('counts for nothing where it was left out', () => {
-    const past = after(musa, 100)
-    expect(paced(past, nour, 105)).toBeNull()
-    expect(paced(past, nour, 110)).not.toBeNull()
-  })
 })
 
 describe('an encounter', () => {

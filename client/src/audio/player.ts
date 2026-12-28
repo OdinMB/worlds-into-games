@@ -128,18 +128,31 @@ export function createPlayer(): Player {
   }
 
   async function startWind(on: Graph): Promise<void> {
+    if (on.loops.has(LOOPS.wind.file)) return
     slide(on, await loopGain(on, 'wind'), LOOPS.wind.level, CROSSFADE_S)
   }
 
-  /** Everything the game needs soon, one after the other: the music first. */
-  async function loadAll(on: Graph): Promise<void> {
+  /** The wanted track with the wind under it. Neither before a track is wanted: the page on which the
+   * book is being opened has no gear to stop them with. */
+  async function playMusic(on: Graph): Promise<void> {
+    if (wanted === null) return
     await changeTrack(on).catch(() => {})
-    await startWind(on).catch(() => {})
-    for (const effect of COMMON) await load(on, fileOf(effect)!).catch(() => {})
+    if (allowed()) await startWind(on).catch(() => {})
+  }
+
+  /** Everything the game needs soon, one after the other: the music first. Stops where sound is
+   * switched off or the tab hidden meanwhile, and goes on once sound runs again. */
+  async function loadAll(on: Graph): Promise<void> {
+    await playMusic(on)
+    for (const effect of COMMON) {
+      if (!allowed()) return
+      await load(on, fileOf(effect)!).catch(() => {})
+    }
   }
 
   /** Starts sound, or takes it up again, where the player and the browser allow it. A browser that
-   * does not leaves the context asleep, and the next gesture asks again. */
+   * does not leaves the context asleep, and the next gesture asks again. Where sound runs already, a
+   * gesture asks again for music that did not load. */
   function wake(): void {
     if (!allowed() || typeof AudioContext === 'undefined') return
     if (graph === null) {
@@ -149,8 +162,9 @@ export function createPlayer(): Player {
         if (made.context.state === 'running') void loadAll(made)
       })
     }
-    if (graph.context.state !== 'running') graph.context.resume().catch(() => {})
-    else void changeTrack(graph).catch(() => {})
+    // Always asked for: a context told to sleep a moment ago still says that it runs.
+    graph.context.resume().catch(() => {})
+    if (graph.context.state === 'running') void playMusic(graph)
   }
 
   function sleep(): void {
@@ -173,11 +187,12 @@ export function createPlayer(): Player {
 
   async function sound(on: Graph, file: string, effect: Effect): Promise<void> {
     const asked = performance.now()
+    const late = () => performance.now() - asked > LATE_S * 1000
     // At once where sound runs. Where the browser refuses, not before it allows sound, which is late.
     await on.context.resume()
-    if (performance.now() - asked > LATE_S * 1000) return
+    if (late()) return
     const buffer = await load(on, file)
-    if (performance.now() - asked > LATE_S * 1000 || !allowed()) return
+    if (late() || !allowed()) return
     const start = paced(past, effect, on.context.currentTime)
     if (start === null) return
     past = start.past
@@ -203,7 +218,7 @@ export function createPlayer(): Player {
 
     playTrack(track) {
       wanted = track
-      if (graph?.context.state === 'running') void changeTrack(graph).catch(() => {})
+      if (graph?.context.state === 'running') void playMusic(graph)
     },
   }
 }

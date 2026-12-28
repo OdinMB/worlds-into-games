@@ -1,6 +1,6 @@
 // Holds the site to what its pages promise: what the browser stores, where anything is loaded from,
-// that the address and the email stand nowhere in plain text, and that the legal pages are there and
-// linked. The files are read as text through Vite, since the client's types know no `node:fs`.
+// that the address and the email stand nowhere in plain text, that the legal pages are there and linked,
+// the credit the statistics service asks for, and the files the overview says a setting has. The files are read as text through Vite, since the client's types know no `node:fs`.
 
 import { describe, expect, it } from 'vitest'
 
@@ -8,9 +8,11 @@ import imprint from '../../imprint/index.html?raw'
 import overview from '../../index.html?raw'
 import game from '../../play/index.html?raw'
 import privacy from '../../privacy/index.html?raw'
+import viteConfig from '../../vite.config.ts?raw'
 import { plain } from './plain'
 
-const pages = { overview, game, imprint, privacy }
+const sitePages = { overview, imprint, privacy }
+const pages = { ...sitePages, game }
 const everyFile = import.meta.glob<string>('/src/**/*.{ts,tsx,css}', { query: '?raw', import: 'default', eager: true })
 const sources = Object.entries(everyFile).filter(([path]) => !/\.test\.tsx?$/.test(path) && !path.startsWith('/src/testing/'))
 
@@ -25,19 +27,22 @@ describe('the privacy page', () => {
     expect(kept.size).toBeGreaterThan(0)
     expect(named).toEqual(kept)
   })
+
+  it('is right that nothing is kept another way: only one file touches the browser’s storage, and none a cookie', () => {
+    const keepers = sources.filter(([, text]) => /localStorage|sessionStorage|indexedDB|document\.cookie/.test(text.replace(/^\s*(\/\/|\*|\/\*).*$/gm, '')))
+    expect(keepers.map(([path]) => path)).toEqual(['/src/storage.ts'])
+  })
 })
 
 describe('what the site loads', () => {
-  /** Every address a page names outside plain links, which load nothing by themselves. */
-  function loadedBy(html: string): string[] {
-    return found(html.replace(/<!--.*?-->/gs, ''), /<(?!a\s)[a-z][^>]*>/g).flatMap((tag) =>
-      found(tag, /\s(?:src|srcset|href|data|poster|action)="([^"]*)"/g),
-    )
-  }
+  /** The page without its comments and its plain links, which load nothing by themselves. */
+  const loading = (html: string) => html.replace(/<!--.*?-->|<a\s[^>]*>/gs, '')
 
   it.each(Object.entries(pages))('comes from our own site on the %s page', (_, html) => {
-    expect(loadedBy(html).length).toBeGreaterThan(0)
-    expect(loadedBy(html).filter((address) => !/^\/(?!\/)/.test(address))).toEqual([])
+    const loaded = found(loading(html), /\s(?:src|srcset|href|data|poster|action)="([^"]*)"/g)
+    expect(loaded.length).toBeGreaterThan(0)
+    expect(loaded.filter((address) => !/^\/(?!\/)/.test(address))).toEqual([])
+    expect(found(loading(html), /(?:https?:)?\/\/[\w-]+\.[\w.-]+/g)).toEqual([])
   })
 
   it('comes from our own site in every style and script, but for the script that counts visits', () => {
@@ -85,7 +90,7 @@ describe('the address and the email', () => {
 })
 
 describe('the legal pages', () => {
-  it.each([['overview', overview], ['imprint', imprint], ['privacy', privacy]])('are linked from the %s page', (_, html) => {
+  it.each(Object.entries(sitePages))('are linked from the %s page', (_, html) => {
     expect(html).toContain('href="/imprint/"')
     expect(html).toContain('href="/privacy/"')
   })
@@ -98,12 +103,17 @@ describe('the legal pages', () => {
     expect(everyFile['/src/settings/GearButton.tsx']).toContain('<SiteLinks />')
   })
 
-  it.each([['overview', overview], ['imprint', imprint], ['privacy', privacy]])(
+  it.each(Object.entries(sitePages))(
     'carry the credit of the statistics service on the %s page, as its free plan asks',
     (_, html) => {
       expect(html).toMatch(/href="https:\/\/www\.simpleanalytics\.com\/\?utm_source=%PUBLIC_HOST%&amp;utm_content=badge" target="_blank" rel="noopener" referrerpolicy="origin"/)
     },
   )
+
+  it('have the site’s name put into that credit by the build', () => {
+    expect(viteConfig).toMatch(/define: \{ 'import\.meta\.env\.PUBLIC_HOST': JSON\.stringify\(PUBLIC_HOST\) \}/)
+    expect(viteConfig).toMatch(/^const PUBLIC_HOST = '[\w-]+(\.[\w-]+)+'$/m)
+  })
 })
 
 describe('the overview', () => {

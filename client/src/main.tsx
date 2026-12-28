@@ -10,9 +10,13 @@ import './index.css'
 import { countVisit } from './analytics'
 import App from './App.tsx'
 import { wake } from './api/awake'
+import { player } from './audio/player'
 import { installDeckles } from './book/deckle'
 
 countVisit()
+
+// Sound waits for the first click or key press, which browsers ask for.
+player.start()
 
 // The server may be asleep and takes about a minute to wake, so it is asked for as soon as the page
 // is here, whatever the page shows first.

@@ -2,7 +2,7 @@
 // stays open while they are set. Focus starts on the first; Tab moves among them, and past either
 // end closes the placard and gives focus back to the chip, as Escape does.
 
-import type { KeyboardEvent, ReactNode } from 'react'
+import type { FocusEvent, KeyboardEvent, ReactNode } from 'react'
 
 import { Popover } from './Popover'
 
@@ -25,9 +25,16 @@ export function ControlsPopover({ anchor, label, children, onClose }: ControlsPo
     event.preventDefault()
     onClose(true)
   }
+  /** Focus gone elsewhere by itself: a browser that passes over links leaves before the last one. */
+  function onBlur({ currentTarget, relatedTarget }: FocusEvent<HTMLDivElement>) {
+    if (relatedTarget === null || currentTarget.contains(relatedTarget) || anchor.contains(relatedTarget)) return
+    onClose(false)
+  }
   return (
     <Popover anchor={anchor} label={label} className="setting" focus={FOCUS} onClose={onClose} onKeyDown={onKeyDown}>
-      <div className="pp">{children}</div>
+      <div className="pp" onBlur={onBlur}>
+        {children}
+      </div>
     </Popover>
   )
 }

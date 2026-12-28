@@ -3,10 +3,12 @@
 // their old trade, standing and a wound's icon, a member on another card faded but still
 // choosable, then no one), a member's stance (*Choose a stance* while they have none), what a
 // member does with their item (carry it, leave it at camp, then the exchanges, items/holding.ts),
-// and a rite or a custom of those the crew know. ChallengeRight lays out the page and wires these.
+// and a rite or a custom of those the crew know. A member who steps forward has a sound of their own.
+// ChallengeRight lays out the page and wires these.
 
 import type { Catalogue, Member, Piece, RunView } from '../api/types'
 import { artOf } from '../art'
+import { player } from '../audio/player'
 import { flagsOf, forwardStatus, type Names } from '../book/names'
 import { CrewPic, Flags, ItemPic, Pic } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
@@ -61,7 +63,11 @@ export function whoPicker(book: LoadoutBook, index: number): PickerSpec {
         subdued: choice.elsewhere,
       }
     }),
-    onChoose: (i) => change(setSlot(form, run.crew, index, choices[i].member)),
+    onChoose: (i) => {
+      const { member, chosen } = choices[i]
+      if (member !== null && !chosen) player.play({ kind: 'crew', member })
+      change(setSlot(form, run.crew, index, member))
+    },
   }
 }
 

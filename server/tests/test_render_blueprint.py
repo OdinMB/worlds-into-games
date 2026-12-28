@@ -307,7 +307,8 @@ def test_17_rewrites_leaving_the_site_use_https(static_site):
 
 
 def test_18_every_page_is_reached_with_and_without_its_slash(static_site):
-    rewrites = {r["source"]: r["destination"] for r in static_site["routes"]}
+    routes = static_site["routes"]
+    rewrites = {r["source"]: r["destination"] for r in routes if r["type"] == "rewrite"}
     folders = {
         path.parent.name
         for path in (ROOT / "client").glob("*/index.html")
@@ -318,7 +319,7 @@ def test_18_every_page_is_reached_with_and_without_its_slash(static_site):
         for source in (f"/{folder}", f"/{folder}/"):
             assert rewrites.get(source) == f"/{folder}/index.html", source
     # An unknown address is a 404, not a second overview.
-    assert "/*" not in rewrites
+    assert [r["source"] for r in routes if "*" in r["source"]] == ["/api/*"]
 
 
 # ---------------------------------------------------------------------------
@@ -328,6 +329,11 @@ def test_18_every_page_is_reached_with_and_without_its_slash(static_site):
 
 def test_19_no_encounter_is_traced(backend):
     assert env_value(backend, "LANGSMITH_TRACING") == "false"
+
+
+def test_20_the_servers_log_holds_no_visitors_address(backend):
+    # Without the flag, uvicorn writes the address Render's proxy passes on into its access log.
+    assert "--no-proxy-headers" in backend["startCommand"].split()
 
 
 # ---------------------------------------------------------------------------

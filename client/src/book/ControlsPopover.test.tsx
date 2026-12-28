@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { usePicker } from './usePicker'
@@ -18,6 +18,7 @@ function Page() {
       <button type="button" onClick={(event) => toggle(event.currentTarget, { label: 'Some controls', controls })}>
         Chip
       </button>
+      <button type="button">Elsewhere</button>
       {picker}
     </>
   )
@@ -68,6 +69,12 @@ describe('a popover of controls', () => {
     expect(tab(screen.getByText(at), shift)).toBe(false)
     expect(open()).toBeNull()
     expect(document.activeElement).toBe(screen.getByText('Chip'))
+  })
+
+  it('closes where focus goes elsewhere by itself, and leaves it there', () => {
+    act(() => screen.getByText('Elsewhere').focus())
+    expect(open()).toBeNull()
+    expect(document.activeElement).toBe(screen.getByText('Elsewhere'))
   })
 
   it('closes on Escape, focus back on its chip, and on a press outside', () => {

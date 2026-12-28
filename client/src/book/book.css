@@ -609,6 +609,10 @@ a.plain{ text-decoration:none; }
 .omarks{ display:flex; flex-direction:column; justify-content:center; gap:2px; flex:none; margin-left:-.3em; }
 /* client: a member's standing icons (.flags, above) stand stacked in the picker */
 .omarks .flags{ flex-direction:column; }
+/* client: the controls (ControlsPopover.tsx), the picker's placard holding things to set; what
+   it holds has its owner's styles */
+.picker.setting{ width:min(22em, calc(100vw - 16px)); }
+.setting > .pp{ padding:.8em 1em .9em; }
 /* client: the reading, the picker's placard holding words to read and nothing to choose (what the
    crew know, a member's gift). Wider, and its words sized as the book's short reading text, from
    the book's width; it scrolls inside itself only where it is taller than the screen. */
