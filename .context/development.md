@@ -255,8 +255,16 @@ are encoded, and `contact.ts` writes them out in the browser.
 ### Sound
 
 The game's sounds are in `client/public/audio/`, named by content id (`client/src/audio/files.ts`). The
-masters are the owner's, in `DOCS/2026-12-28_sound/` on his machine. Effects are copied as they are. A
-loop is encoded with half a second of itself at each end (ADR-0057):
+masters are the owner's, in `DOCS/2026-12-28_sound/` on his machine. Effects are copied as they are, but
+for five that measured too weak against the music: `page-turn` (`-af volume=6dB`), `idir` (5dB), `selma`
+(3.5dB), `wadi-wedding` (3dB), and `grave`, all bass and so silent on a phone's speaker, which carries
+overtones of itself:
+
+```bash
+ffmpeg -i outcome_grave.mp3 -filter_complex "[0:a]asplit=2[dry][w];[w]volume=20dB,asoftclip=type=tanh,highpass=f=350,highpass=f=350,lowpass=f=2500,volume=1dB[h];[dry]volume=2dB[d];[d][h]amix=inputs=2:normalize=0[out]" -map "[out]" -map_metadata -1 -c:a libmp3lame -b:a 128k grave.mp3
+```
+
+A loop is encoded with half a second of itself at each end (ADR-0057):
 
 ```bash
 ffmpeg -i music-c_caravan-of-nights.wav -filter_complex "[0:a]asplit=3[a][b][c];[a]atrim=start_sample=3001813,asetpts=PTS-STARTPTS[tail];[b]anull[body];[c]atrim=end_sample=22050,asetpts=PTS-STARTPTS[head];[tail][body][head]concat=n=3:v=0:a=1[out]" -map "[out]" -map_metadata -1 -c:a libmp3lame -b:a 96k caravan-of-nights.mp3

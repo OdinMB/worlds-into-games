@@ -91,6 +91,6 @@ export const LOOP_START = 0.5
 export const LOOPS: Readonly<Record<Track | 'wind', Loop>> = {
   'caravan-of-nights': { file: `${AUDIO}/music/caravan-of-nights.mp3`, seconds: 68.568322, level: 1 },
   'thousand-and-one': { file: `${AUDIO}/music/thousand-and-one.mp3`, seconds: 68.684422, level: 1 },
-  // Under both tracks. A starting value: judged by ear, it is this one number.
-  wind: { file: `${AUDIO}/music/wind.mp3`, seconds: 25.000249, level: 0.3 },
+  // Under both tracks, about 15 dB below them by measurement; at 0.3 it was 25 below and not heard.
+  wind: { file: `${AUDIO}/music/wind.mp3`, seconds: 25.000249, level: 1 },
 }
