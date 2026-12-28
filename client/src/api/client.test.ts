@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { member, runView } from '../testing/fixtures'
 import { fakeTimeouts, htmlAnswer, jsonAnswer, noAnswer } from '../testing/server'
 import { heard, lost, sinceHeard } from './awake'
-import { Refused, Unreachable, followTelling, getPast, readRun, setOut, startRun, wordsOf } from './client'
+import { Refused, Unreachable, Unsent, followTelling, getPast, readRun, setOut, startRun, wordsOf } from './client'
 
 const fetched = vi.fn<typeof fetch>()
 
@@ -93,9 +93,11 @@ describe('a request', () => {
       'JSON cut short',
       async () => new Response('{"id": "', { headers: { 'Content-Type': 'application/json' } }),
     ],
-  ])('takes %s for a server that cannot be reached', async (_, reply) => {
+  ])('takes %s for a server that cannot be reached, which may have taken it', async (_, reply) => {
     fetched.mockImplementation(reply)
-    expect(await failure(setOutAt('r1'))).toBeInstanceOf(Unreachable)
+    const error = await failure(setOutAt('r1'))
+    expect(error).toBeInstanceOf(Unreachable)
+    expect(error).not.toBeInstanceOf(Unsent)
     expect(sinceHeard()).toBe(Infinity)
   })
 
@@ -150,7 +152,7 @@ describe('a request to a server that does not wake', () => {
     await vi.advanceTimersByTimeAsync(3 * MINUTE - 1)
     expect(settled).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(1)
-    expect(await failed).toBeInstanceOf(Unreachable)
+    expect(await failed).toBeInstanceOf(Unsent)
     server.awake = true
     await vi.advanceTimersByTimeAsync(10 * MINUTE)
     expect(sinceHeard()).not.toBe(Infinity)
@@ -164,25 +166,17 @@ describe('a request to a server that does not wake', () => {
     vi.setSystemTime(Date.now() + 180 * MINUTE)
     server.awake = true
     await vi.advanceTimersByTimeAsync(10_000)
-    expect(await failed).toBeInstanceOf(Unreachable)
+    expect(await failed).toBeInstanceOf(Unsent)
     expect([...server.asked]).toEqual(['/api/health'])
   })
 
-  it('waits on where it only reads the run, unless it is told by when', async () => {
+  it('waits on where it only reads the run', async () => {
     const server = sleeper()
     const read = readRun('r1')
-    const readBy = failure(readRun('r1', Date.now() + MINUTE))
-    await vi.advanceTimersByTimeAsync(MINUTE)
-    expect(await readBy).toBeInstanceOf(Unreachable)
     await vi.advanceTimersByTimeAsync(20 * MINUTE)
     server.awake = true
     await vi.advanceTimersByTimeAsync(10_000)
     expect(await read).toEqual(run)
-  })
-
-  it('still reads the run from a server awake where that time is over', async () => {
-    answer(() => jsonAnswer(run))
-    expect(await readRun('r1', Date.now() - 1)).toEqual(run)
   })
 })
 

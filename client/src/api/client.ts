@@ -5,7 +5,7 @@
 // stream does none of this: it follows on a run just read, and the browser takes it up again by
 // itself.
 
-import { heard, lost, wakeBy } from './awake'
+import { heard, lost, wake, wakeBy } from './awake'
 import {
   TELLING_EVENT_NAMES,
   type ExchangeRequest,
@@ -36,6 +36,9 @@ export class Unreachable extends Error {
     super('That did not reach the caravan. Try it again.')
   }
 }
+
+/** The action was given up before it was sent, so the server cannot have taken it. */
+export class Unsent extends Unreachable {}
 
 /** The words to show for a failed request: the server's problems, else the error's message. */
 export function wordsOf(error: unknown): string[] {
@@ -85,10 +88,9 @@ async function ask(
   }
 }
 
-/** How long an action may wait for the server to wake, reading the run again after it included.
- * Waking takes about a minute. Without an end, a Set out pressed offline would go out hours later
- * and be paid for with nobody there to read it. */
-export const PATIENCE_MS = 3 * 60_000
+/** How long an action may wait for the server to wake, which takes about a minute. Without an end, a
+ * Set out pressed offline would go out hours later and be paid for with nobody there to read it. */
+const PATIENCE_MS = 3 * 60_000
 
 /** The app's answer to a request sent to a server awake. Throws `Refused` with the app's words
  * where it answers with an error, and `Unreachable` where it does not answer. */
@@ -104,18 +106,18 @@ async function answered<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T
 }
 
-/** Reads something once the server is awake, however long that takes, or `Unreachable` where it is
- * not by `by`. A read costs nothing, so one that goes out late does no harm. */
-async function read<T>(path: string, by = Infinity): Promise<T> {
-  if (!(await wakeBy(by))) throw new Unreachable()
+/** Reads something once the server is awake, however long that takes: a read costs nothing, so one
+ * that goes out late does no harm. */
+async function read<T>(path: string): Promise<T> {
+  await wake()
   return answered<T>(path)
 }
 
-/** Sends an action once the server is awake. One still waiting when its patience is over is
- * `Unreachable` and never sent; the clock decides, since a sleeping laptop's timers stand still. */
+/** Sends an action once the server is awake. One still waiting when its patience is over is `Unsent`
+ * and never goes out; the clock decides, since a sleeping laptop's timers stand still. */
 async function send<T>(path: string, body?: unknown): Promise<T> {
   const by = Date.now() + PATIENCE_MS
-  if (!(await wakeBy(by)) || Date.now() >= by) throw new Unreachable()
+  if (!(await wakeBy(by)) || Date.now() >= by) throw new Unsent()
   return answered<T>(path, { method: 'POST', body: JSON.stringify(body) })
 }
 
@@ -125,10 +127,10 @@ export function startRun(request: NewRunRequest): Promise<RunView> {
 
 /** The run as the server holds it, or null where it is over for this browser: the app has no such
  * run, or the player left it for a new one. Anything else that keeps it from being read is thrown,
- * as the run may yet be read; so is a server not awake by `by`, where that is given. */
-export async function readRun(runId: string, by?: number): Promise<RunView | null> {
+ * as the run may yet be read. */
+export async function readRun(runId: string): Promise<RunView | null> {
   try {
-    const run = await read<RunView>(`/api/runs/${runId}`, by)
+    const run = await read<RunView>(`/api/runs/${runId}`)
     return run.end?.reason === 'left' ? null : run
   } catch (error) {
     if (error instanceof Refused && error.status === 404) return null

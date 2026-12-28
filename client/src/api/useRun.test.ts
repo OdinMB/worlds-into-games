@@ -277,8 +277,7 @@ describe('a Set out pressed offline', () => {
     })
     await pass(3 * 60_000 - 1)
     expect(hook.result.current.data).toMatchObject({ busy: true, problems: [SLOW_TO_STIR] })
-    // the end of the wait, and of the try to read the run after it
-    await pass(2)
+    await pass(1)
     expect(hook.result.current.data).toMatchObject({ busy: false, run: before, form })
     expect(await taken).toBe(false)
     expect(hook.result.current.data?.problems).toEqual([new client.Unreachable().message])
@@ -292,6 +291,22 @@ describe('a Set out pressed offline', () => {
     expect(await take(hook, (actions) => actions.setOut(request))).toBe(true)
     expect(asked.filter((url) => url.includes('/set-out'))).toHaveLength(1)
     expect(hook.result.current.data?.run).toEqual(telling)
+  })
+})
+
+describe('an action sent whose answer was lost for a long while', () => {
+  it('is settled by the run read again once the server is back, however late', async () => {
+    const hook = await opened()
+    const real = await vi.importActual<typeof import('./client')>('./client')
+    vi.mocked(client.exchangeItem).mockImplementation(real.exchangeItem)
+    vi.mocked(client.readRun).mockImplementation(real.readRun)
+    act(() => void hook.result.current.actions.exchange('halima', null))
+    await pass(10 * 60_000)
+    expect(hook.result.current.data).toMatchObject({ busy: true, run: before })
+    fetched.mockImplementation(async (url) => jsonAnswer(url === '/api/health' ? { status: 'ok' } : after))
+    await pass(10_000)
+    expect(hook.result.current.data).toMatchObject({ busy: false, run: after, problems: [] })
+    expect(fetched.mock.calls.filter(([url]) => String(url).includes('/exchange'))).toHaveLength(1)
   })
 })
 

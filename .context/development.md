@@ -73,7 +73,7 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
 - Stop the server to see the pages as they are while it sleeps: the client polls `/api/health` and
   goes on by itself once the server is back (`client/src/api/awake.ts`). An action pressed meanwhile is
   given up after three minutes and never sent (`PATIENCE_MS` in `client/src/api/client.ts`); opening the
-  book waits without an end.
+  book, and reading the run again after an answer was lost, wait without an end.
 - A telling runs on the server (`api/tellings.py`), so closing the tab does not stop it; the
   reopened page follows it from its first event (`GET /api/runs/{id}/telling`, server-sent
   events). Set out saves the run as it stands before the telling starts, so a store that cannot be

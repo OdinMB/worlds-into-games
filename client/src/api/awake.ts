@@ -3,7 +3,7 @@
 // page of the host's own. So the server counts as awake for a little less than that after its last
 // answer, and once that time is over nothing is sent to it before its health check has answered as
 // the app does. The overview and the game ask as soon as they load (site/overview.ts, main.tsx), every
-// request but a telling's stream waits on `wake` (client.ts), and pages that say something about the
+// request but a telling's stream waits on `wake`, an action only for a while (client.ts), and pages that say something about the
 // wait read `useServer` (useServer.ts).
 
 import { pause } from './pause'
@@ -93,11 +93,9 @@ export function wake(): Promise<void> {
   return waking.done
 }
 
-/** `wake`, waited on until `by` at the latest, a time by the clock: whether the server is awake. It
- * says so of a server awake already even where `by` is over. */
+/** `wake`, waited on until `by` at the latest, a time by the clock: whether the server is awake. */
 export function wakeBy(by: number): Promise<boolean> {
   const woken = wake().then(() => true)
-  if (by === Infinity) return woken
   let timer: ReturnType<typeof setTimeout> | undefined
   const over = new Promise<boolean>((resolve) => {
     timer = setTimeout(() => resolve(false), Math.max(by - Date.now(), 0))
