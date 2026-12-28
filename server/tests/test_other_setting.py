@@ -26,6 +26,8 @@ from narrative_rogue.content.library import Content
 from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content, setting_dir
 from narrative_rogue.evals.grader_prompt import grader_system_prompt
 from narrative_rogue.run.roll import new_run
+from narrative_rogue.run.state import RunState
+from narrative_rogue.run.store import StoreFull
 from narrative_rogue.run.threshold import encounter_setup
 from narrative_rogue.settings import load_settings
 from tests.arbiter_support import beat, episode_data, staged_for
@@ -123,3 +125,21 @@ def test_the_server_plays_the_ferry(tmp_path: Path, monkeypatch: pytest.MonkeyPa
         behind = client.post(f"{address}/set-out?position=0", json=out)
         assert behind.status_code == 409
         assert behind.json()["detail"] == "the ferry has gone on from here"
+
+
+@pytest.mark.usefixtures("settings_folder")
+def test_a_player_the_ferry_has_no_room_for_reads_so_in_its_words(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    def full(state: RunState) -> None:
+        raise StoreFull("no room")
+
+    settings = load_settings(
+        {"ARBITER": "rehearsal", "RUNS_DIR": str(tmp_path / "runs"), "SETTING": "night_ferry"}
+    )
+    app = create_app(settings)
+    with TestClient(app) as client:
+        monkeypatch.setattr(app.state.store, "save", full)
+        turned_away = client.post("/api/runs", json={"randomize": True})
+        assert turned_away.status_code == 503
+        assert turned_away.json()["detail"] == "Every berth is taken. Come back another night."

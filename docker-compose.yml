@@ -1,7 +1,8 @@
-# A throwaway Postgres for the run store's tests, nothing else: the game keeps its runs in files in
-# development (server/env.example, DATABASE_URL). Its release is the shared instance's own, it is
-# reached from this machine only, it asks for no password, and its data is in memory, so stopping it
-# leaves nothing. How the tests use it: .context/development.md, "The run store on Postgres".
+# A throwaway Postgres for the tests of the run store and of the alerts' table, nothing else: the
+# game keeps its runs in files in development (server/env.example, DATABASE_URL). Its release is the
+# shared instance's own, it is reached from this machine only, it asks for no password, and its data
+# is in memory, so stopping it leaves nothing. How the tests use it: .context/development.md, "The
+# run store on Postgres".
 name: narrative-rogue
 
 services:

@@ -8,7 +8,7 @@ Loguru replaces Python's stdlib `logging`. Configuration lives in a `logging.py`
 - stdlib logging (uvicorn, third-party libraries) is intercepted and routed through Loguru via `InterceptHandler`.
 - Tracebacks print no variable values (`diagnose=False`), since those can be the database's address or an API key. Keep that on any sink you add.
 - `psycopg` logs from WARNING up; its pool otherwise writes several lines per store call. The run store does not log its loads and saves either, an exception to "Where to add logs" below.
-- `httpx` and `httpcore` log from WARNING up: they carry the owner's alerts, and at DEBUG `httpcore` can log a header with ntfy's token. For the same reason `alerts/owner.py` logs a failure as its HTTP status or the error's class only, never its text or traceback, an exception to "Exception logging" below.
+- `httpx`, `httpcore` and `httpcore2` log from WARNING up: at DEBUG the last two can log a header with its value, which is ntfy's token (the owner's alerts) or OpenAI's key (its SDK). For the same reason `alerts/owner.py` logs a failure as its HTTP status or the error's class only, never its text or traceback, an exception to "Exception logging" below; `api/app.py` does the same where the alerts' table fails, since a database's error can quote parts of its address.
 
 ## Rules
 

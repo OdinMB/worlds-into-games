@@ -126,12 +126,13 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
 ### The run store on Postgres
 
 Production keeps runs in Postgres (ADR-0046, `run/postgres_store.py`), development and most tests in
-files. The tests both stores share, and Postgres' own, need a local database and are skipped without
-one. Run them after touching a store or a run's shape:
+files. The tests both stores share, Postgres' own, and those of the table the owner's alerts count in
+(`alerts/ledger.py`) need a local database and are skipped without one. Run them after touching a
+store, that table or a run's shape:
 
 ```bash
 docker compose up -d --wait     # postgres:17.11 on 127.0.0.1:5434, no password, data in memory
-TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:5434/narrative_rogue_test server/venv/Scripts/pytest server/tests/test_run_store.py server/tests/test_run_postgres_store.py
+TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:5434/narrative_rogue_test server/venv/Scripts/pytest server/tests/test_run_store.py server/tests/test_run_postgres_store.py server/tests/test_alerts_ledger.py
 docker compose down
 ```
 
@@ -153,9 +154,11 @@ server/venv/Scripts/python scripts/write_catalogue.py
 A setting is one folder under `server/src/narrative_rogue/content/data/` (ADR-0052); `README.md`
 lists its files. `SETTING=<folder>` chooses it for the server and for `scripts/write_catalogue.py`.
 
-- The server refuses to start on a setting that is broken or too small, naming every problem: a run
-  needs 8 challenges, 5 crew, 2 resting places of which one offers a tend, 2 rites, 2 customs and a
-  stance (`run.roll.shortages`). Without an `example.yaml` it starts with a warning.
+- The server refuses to start on a setting that is broken or too small. It checks each file, then the
+  references between them, then the size and the example together, and names every problem of the
+  first check that fails. A run needs 8 challenges, 5 crew, 2 resting places of which one offers a
+  tend, 2 rites, 2 customs and a stance (`run.roll.shortages`). Without an `example.yaml` it starts
+  with a warning.
 - What the server enforces is stated in `arbiter/prompt.py`; a setting's texts go into fixed places
   there. `guidance.md`'s four headings are fixed, and its introduction is never sent.
 - Writing the catalogue for another setting makes `server/tests/test_catalogue_file.py` fail by
@@ -165,8 +168,8 @@ lists its files. `SETTING=<folder>` chooses it for the server and for `scripts/w
 
 The exact text the arbiter and the grader are sent on Salt Caravan is held in
 `server/tests/fixtures/prompt/`. After a change that is meant to change it,
-`test_prompt_snapshots.py` fails and names the temporary file that holds the new text: copy it over the held one, set `PROMPT_VERSION_HELD`, and have it measured in a bake-off run
-before release.
+`test_prompt_snapshots.py` fails and names the temporary file that holds the new text: copy it over
+the held one, set `PROMPT_VERSION_HELD`, and have it measured in a bake-off run before release.
 
 ### A live run
 

@@ -48,11 +48,12 @@ simulate: server/venv/Scripts/python -B harness/simulate.py --out <empty folder 
 roads through the API in-process under a hermetic guard, on the rehearsal or Haiku judge
 (`harness/README.md`).
 
-`server/tests` skips the Postgres store's tests unless `TEST_DATABASE_URL` names a local test
-database: run them when you touch a store or a run's shape. That, type checks, the client build,
-autofix, relocking dependencies and the arbiter bake-off (dry run, paid runs, scoring):
-`.context/development.md`. Paid bake-off runs stay on the owner's machine. Cloud sessions run on
-Linux with `server/venv/bin/`, and `bash scripts/cloud-setup.sh` is the environment's setup script.
+`server/tests` skips the tests that need Postgres unless `TEST_DATABASE_URL` names a local test
+database: run them when you touch a store, the alerts' table or a run's shape. That, type checks,
+the client build, autofix, relocking dependencies and the arbiter bake-off (dry run, paid runs,
+scoring): `.context/development.md`. Paid bake-off runs stay on the owner's machine. Cloud sessions
+run on Linux with `server/venv/bin/`, and `bash scripts/cloud-setup.sh` is the environment's setup
+script.
 
 ## Stack
 

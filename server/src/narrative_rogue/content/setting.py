@@ -68,7 +68,7 @@ class SettingWords(BaseModel):
 
 class Example(BaseModel):
     """The worked example as written: an encounter and an episode for it, checked against the
-    arbiter's own models where the prompt is built (`arbiter.prompt.worked_example`)."""
+    arbiter's own models before the prompt is built (`arbiter.worked_example`)."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 

@@ -3,7 +3,8 @@ the runs in the game's schema (ADR-0054). In the database, because the server sl
 and because two servers run side by side during a deploy: whoever counts an event holds the row
 meanwhile, so nothing is counted or pushed twice.
 
-It borrows the run store's few connections, so each call gives up within seconds.
+It borrows the run store's few connections, so each call gives up within seconds; where the database
+has fallen silent, once the store's connections are dropped for it (`run.postgres_store`).
 """
 
 from collections.abc import Iterator

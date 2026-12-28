@@ -15,8 +15,8 @@ first deploy.
   address and everything else to `index.html`; `NODE_VERSION` copies `.node-version`.
 
 Secrets (`DATABASE_URL`, `OPENAI_API_KEY`, `NTFY_TOPIC`, `NTFY_TOKEN`, `LANGSMITH_API_KEY`) and
-`LANGSMITH_TRACING` are `sync: false`: Render asks for them once, when the blueprint is first created. A variable added to
-the blueprint later is set by hand on the service's Environment page.
+`LANGSMITH_TRACING` are `sync: false`: Render asks for them once, when the blueprint is first
+created. A variable added to the blueprint later is set by hand on the service's Environment page.
 
 The backend's plain settings are in the blueprint too: among them `RUN_SPEND_CAP_USD` (`0.10`),
 the dollars one run may spend on model calls before Set out is refused (`.context/development.md`,
@@ -38,8 +38,9 @@ production server refuses to start without `DATABASE_URL`. The owner runs all SQ
 `side-project-render` skill (`references/shared-postgres.md`).
 
 - **Database, login and schema:** all `narrative_rogue`. The server creates the schema and its
-  tables, `runs` and, where alerts are on, `alerts`, on its first start, with the `CREATE` right that skill gives the login on its own
-  database. A login without it works too, once the schema has been made for it.
+  tables, `runs` and, where alerts are on, `alerts`, on its first start, with the `CREATE` right that
+  skill gives the login on its own database. A login without it works too, once the schema has been
+  made for it.
 - **Connection limit:** 10, for a pool of 3 (`DB_POOL_SIZE`): during a deploy the old and the new
   server each hold one, and the rest is for the owner's own sessions.
 - **Address:** a password in `DATABASE_URL` is letters and digits, or percent-encoded. The server
@@ -74,7 +75,9 @@ The production server sends the owner silent pushes through ntfy (ADR-0054, `ale
 - **On:** `NTFY_TOPIC`, long and random, since whoever knows it can read it; `NTFY_TOKEN` where the
   topic is reserved. `NTFY_URL` is `https://ntfy.sh`. Without a topic, or outside production, nothing
   is sent and the log says so at the start.
-- **Test:** the first run started after the deploy pings "A run was started".
+- **Test:** the first run started after the first deploy pings "A run was started". Later, with more
+  than 10 runs counted, a new run may bring nothing for an hour; deleting the `run-started` row makes
+  the next run ping again, and starts the total again.
 - **Off:** remove `NTFY_TOPIC`. The kinds have no switches of their own.
 - **What a push says:** fixed words and counts. The details are in the server's log.
 - **State:** the table `alerts`, one row per kind. Deleting a row starts its count again.

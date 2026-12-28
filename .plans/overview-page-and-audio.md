@@ -52,7 +52,7 @@ Everything else here is the agent's choice.
 ## Order with the other plans
 
 - Start once `.plans/host-on-free-render.md` is committed. The client code was read in that state.
-- `.plans/separate-world-from-engine.md` touches some of the same files (`render.yaml`, its test,
+- `.plans/completed/2026-12-28_separate-world-from-engine.md` (done) touches some of the same files (`render.yaml`, its test,
   `CLAUDE.md`, `README.md`, `.context/`, `concept/decisions.md`). Run the two one after the other, in
   either order. It reserves ADR-0052 to 0054. It creates the `world.md` and `guidance.md` the overview
   names, and its alerts carry only counts, as the privacy page says. Both must be done before the

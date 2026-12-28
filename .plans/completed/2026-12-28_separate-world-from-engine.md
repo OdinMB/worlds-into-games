@@ -1,7 +1,7 @@
 ---
 plan-id: separate-world-from-engine
 title: A setting becomes a folder of files the engine reads, the owner gets ntfy alerts, and OpenAI is told to store nothing
-status: in-progress
+status: implemented
 created: 2026-12-28
 author: claude-code (AI)
 repo: OdinMB/narrative-rogue
@@ -15,6 +15,30 @@ complexity: complex
 ---
 
 # Separate the world from the engine, owner alerts, and no storage at OpenAI
+
+Archived on 2026-12-28.
+
+No person has reviewed this plan's decisions yet; what waits for the owner is in
+`.plans/2026-12-28_overnight-followup.md`.
+
+**As built**, where it differs from what follows, all of it the agent's:
+
+- The files' readers are in `content/reading.py`, and `extend_path` moved to `content/problems.py`,
+  so that `loader.py` and `setting.py` do not import each other. The example is turned into the
+  arbiter's models in `arbiter/worked_example.py`, which also refuses one whose consequences name a
+  wound card or an item it does not hold.
+- `setting_dir` came with the commit that chooses a setting, not with the loader's.
+- `carried_things` takes single lower-case words only, and an empty file is a problem of its own.
+- The server's start reports what a setting lacks and what is wrong with its example together.
+- One place reports how a telling ended, `Tellings._finish`, by what `end_telling` returns: whether
+  the player was told. A story saved only at the second attempt was told. An end that cannot be shown
+  at all is logged and counts as a failure.
+- The alerts' table has a time limit per statement only, which covers waiting for a row too. The
+  store's connections are dropped when the database falls silent for about 10 seconds.
+- `httpcore2`, which the OpenAI SDK sends with, logs from WARNING up as `httpcore` does.
+- The start logs which setting is played, and says when nobody is alerted.
+- The routes' alerts are tested in `test_api_alerts.py`, and the ferry's list leaves out "dagger", not
+  "needle".
 
 ## Problem
 

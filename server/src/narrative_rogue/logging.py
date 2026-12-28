@@ -24,7 +24,8 @@ def setup_logging(log_level: str) -> None:
     # The database's pool reports each connection it lends and takes back, several lines per store
     # call; only what goes wrong is worth a line.
     logging.getLogger("psycopg").setLevel(logging.WARNING)
-    # The owner's alerts go out over these. At DEBUG, `httpcore` can log a header it could not send
-    # with its value, which is ntfy's token.
-    for name in ("httpx", "httpcore"):
+    # At DEBUG, these can log a header they could not send with its value: `httpcore` sends ntfy's
+    # token with the owner's alerts, `httpcore2` the key of the OpenAI SDK. And `httpx` writes a
+    # line per alert.
+    for name in ("httpx", "httpcore", "httpcore2"):
         logging.getLogger(name).setLevel(logging.WARNING)

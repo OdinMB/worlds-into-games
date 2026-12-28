@@ -15,8 +15,8 @@ from narrative_rogue.arbiter.prompt import (
     FALSE_BELIEF_MARK,
     render_encounter,
     system_prompt,
-    worked_example,
 )
+from narrative_rogue.arbiter.worked_example import worked_example
 from narrative_rogue.content.library import Content
 from narrative_rogue.content.setting import Example, Setting
 from tests.arbiter_support import SetupData, assemble, broker_setup, dune_setup, fixture_content
@@ -147,6 +147,19 @@ def test_an_example_that_is_no_encounter_is_refused_naming_the_file_and_the_fiel
     )
     with pytest.raises(ValueError, match=r"(?s)example\.yaml.*encounter\.customs"):
         system_prompt(with_example(broken))
+
+
+def test_an_example_whose_consequences_name_a_missing_card_or_item_is_refused_naming_it() -> None:
+    encounter = assemble(dune_setup())
+    whole = encounter.model_dump(mode="json")
+    shown = shipped_content().setting.example
+    assert shown is not None
+    assert worked_example(with_example(Example(encounter=whole, episode=shown.episode)))
+    for field, missing in (("wound_cards", "sand-in-the-lungs"), ("spoils", "salt-cake")):
+        lacking = {**whole, field: [each for each in whole[field] if each["id"] != missing]}
+        broken = with_example(Example(encounter=lacking, episode=shown.episode))
+        with pytest.raises(ValueError, match=rf"example\.yaml encounter\.{field}: .*{missing}"):
+            system_prompt(broken)
 
 
 def example_encounter() -> Encounter:

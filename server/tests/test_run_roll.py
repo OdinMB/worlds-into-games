@@ -17,6 +17,7 @@ from narrative_rogue.arbiter import (
     RosterEntry,
     assemble_encounter,
 )
+from narrative_rogue.content.library import Content
 from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
 from narrative_rogue.content.models import SLOT_NAMES
 from narrative_rogue.run.roll import (
@@ -75,6 +76,14 @@ def test_content_too_small_for_a_run_is_told_every_reason_at_once():
     with pytest.raises(ValueError) as refused:
         new_run(small, seed=1, crew=None)
     assert all(reason in str(refused.value) for reason in reasons)
+
+
+def test_a_setting_with_nothing_in_it_lacks_each_kind_of_piece_a_run_needs():
+    reasons = shortages(Content([], "", CONTENT.setting))
+    lacked = ("challenges", "crew", "resting places", "tend", "rites", "customs", "stance")
+    assert len(reasons) == len(lacked)
+    for reason, kind in zip(reasons, lacked, strict=True):
+        assert kind in reason
 
 
 def test_the_shipped_content_is_large_enough_for_a_run():

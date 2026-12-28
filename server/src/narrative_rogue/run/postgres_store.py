@@ -41,6 +41,18 @@ _OPEN_TIMEOUT_S = 30.0
 _CALL_TIMEOUT_S = 10.0
 _CONNECT_TIMEOUT_S = 5
 
+# A database that falls silent without closing its connections would hold a call, and the
+# connection it was lent, until the operating system gives up, which can take many minutes: the
+# statement's own limit is the database's to keep. So a silent connection is dropped after about 10
+# seconds. Linux alone knows `tcp_user_timeout` (milliseconds), which covers what was sent and not
+# acknowledged; elsewhere libpq leaves it out.
+_SILENCE: dict[str, int] = {
+    "keepalives_idle": 5,
+    "keepalives_interval": 2,
+    "keepalives_count": 3,
+    "tcp_user_timeout": 10_000,
+}
+
 # `json`, not `jsonb`: `jsonb` refuses the escape `\u0000`, which a model can write, and a telling
 # already paid for would then fail to save.
 _CREATE_TABLE = """
@@ -108,6 +120,7 @@ class PostgresRunStore:
             check=ConnectionPool.check_connection,
             kwargs={
                 "connect_timeout": _CONNECT_TIMEOUT_S,
+                **_SILENCE,
                 "options": (
                     f"-csearch_path={schema} -cstatement_timeout={round(call_timeout * 1000)}"
                 ),

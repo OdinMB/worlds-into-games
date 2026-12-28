@@ -28,10 +28,9 @@ from narrative_rogue.arbiter.encounter import (
     MenuPicture,
 )
 from narrative_rogue.arbiter.episode import Episode
+from narrative_rogue.arbiter.worked_example import worked_example
 from narrative_rogue.content.models import AskNeed, ConsequenceEntry, SlotName, Trait
-from narrative_rogue.content.problems import Problem
-from narrative_rogue.content.reading import validated
-from narrative_rogue.content.setting import EXAMPLE_FILE, Setting
+from narrative_rogue.content.setting import Setting
 
 __all__ = [
     "FALSE_BELIEF_MARK",
@@ -39,7 +38,6 @@ __all__ = [
     "prompt_version",
     "render_encounter",
     "system_prompt",
-    "worked_example",
 ]
 
 # How a false belief is marked in the user message; the system prompt explains the mark.
@@ -261,7 +259,7 @@ def _consequences(encounter: Encounter) -> str:
 
 # --- the system prompt ----------------------------------------------------------------------------
 
-# Each function below is asked for by its loaded setting and keeps its answer for it: a prompt is
+# The cached functions below are asked by a loaded setting and keep their answer for it: a prompt is
 # built once, and two settings in one process never share one (`Setting` equals only itself).
 
 
@@ -417,26 +415,10 @@ misremember.
 
 
 @cache
-def worked_example(setting: Setting) -> tuple[Encounter, Episode] | None:
-    """The setting's example as the arbiter's own models, so that its input can be rendered as a
-    real one is; None for a setting without one. `ValueError` naming what is wrong with it."""
-    example = setting.example
-    if example is None:
-        return None
-    problems: list[Problem] = []
-    shown = {**example.encounter, "setting": setting}
-    encounter = validated(Encounter, shown, EXAMPLE_FILE, "encounter", problems)
-    episode = validated(Episode, example.episode, EXAMPLE_FILE, "episode", problems)
-    if encounter is None or episode is None:
-        listed = "\n".join(f"  {problem}" for problem in problems)
-        raise ValueError(f"the setting's worked example cannot be shown:\n{listed}")
-    return encounter, episode
-
-
-@cache
 def system_prompt(setting: Setting) -> str:
     """The instructions, then the worked example, if the setting has one: its input rendered
-    exactly as a real user message is, and its episode as the schema dumps it."""
+    exactly as a real user message is, and its episode as the schema dumps it. `ValueError` for an
+    example that cannot be shown."""
     example = worked_example(setting)
     if example is None:
         return _instructions(setting)

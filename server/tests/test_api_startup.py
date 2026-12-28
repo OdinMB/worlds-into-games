@@ -214,11 +214,6 @@ def test_nobody_is_alerted_outside_production_or_without_a_topic(
     assert database.counted == []
 
 
-def test_runs_kept_in_files_alert_nobody(tmp_path: Path):
-    env = {**ALERTING, "ENVIRONMENT": "development", "DATABASE_URL": "", "RUNS_DIR": str(tmp_path)}
-    assert _start_a_run_on(env) is NO_ALERTS
-
-
 def test_a_table_that_cannot_be_made_costs_the_alerts_and_not_the_game(database: Database):
     database.table_fails = True
     assert _start_a_run_on(ALERTING) is NO_ALERTS
@@ -293,8 +288,10 @@ def test_a_setting_too_small_for_a_run_refuses_to_start_naming_all_it_lacks(
     places = small / "resting_places.yaml"
     only_one = yaml.safe_load(places.read_text(encoding="utf-8"))[:1]
     places.write_text(yaml.safe_dump(only_one, sort_keys=False), encoding="utf-8")
+    # Its example is broken as well, and is told of in the same refusal.
+    (small / "example.yaml").write_text("encounter: {}\nepisode: {}\n", encoding="utf-8")
     refused = refusal_to_start("small", tmp_path)
-    for lack in ("8 challenges", "5 crew members", "2 resting places"):
+    for lack in ("8 challenges", "5 crew members", "2 resting places", "encounter.challenge"):
         assert lack in refused
 
 

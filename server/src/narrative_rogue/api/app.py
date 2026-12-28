@@ -46,16 +46,20 @@ def check_arbiter_can_tell(settings: Settings) -> None:
 
 
 def _playable_content(name: str) -> Content:
-    """The setting called `name`, ready for a run: `ValueError` or `ContentError`, listing all
-    that is wrong, for one that is not there, cannot be read, is too small, or whose example
-    cannot be shown to the arbiter. Found here, none of it waits for a player (ADR-0052)."""
+    """The setting called `name`, ready for a run: `ValueError` or `ContentError` for one that is
+    not there or cannot be read, then `ValueError` listing both what it lacks for a run and why
+    its example cannot be shown to the arbiter. Found here, none of it waits for a player
+    (ADR-0052)."""
     content = load_content(setting_dir(name))
-    lacking = shortages(content)
-    if lacking:
-        listed = "\n".join(f"  {reason}" for reason in lacking)
-        raise ValueError(f"the setting {name!r} is too small for a run:\n{listed}")
-    # Built for its problems; the first telling then finds it ready.
-    system_prompt(content.setting)
+    wrong = list(shortages(content))
+    try:
+        # Built for its problems; the first telling then finds it ready.
+        system_prompt(content.setting)
+    except ValueError as error:
+        wrong.append(str(error))
+    if wrong:
+        listed = "\n".join(f"  {reason}" for reason in wrong)
+        raise ValueError(f"no run can be played in the setting {name!r}:\n{listed}")
     logger.info("The game is played in the setting {}", name)
     if content.setting.example is None:
         logger.warning(

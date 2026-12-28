@@ -243,7 +243,8 @@ async def test_no_alerts_does_nothing():
 
 
 def test_the_http_clients_own_loggers_say_nothing_below_a_warning():
-    """At DEBUG, `httpcore` can log a header it could not send, with its value."""
+    """At DEBUG, `httpcore` can log a header it could not send, with its value; `httpcore2` is the
+    one that sends OpenAI's key."""
     setup_logging("DEBUG")
-    for name in ("httpx", "httpcore"):
+    for name in ("httpx", "httpcore", "httpcore2"):
         assert logging.getLogger(name).getEffectiveLevel() == logging.WARNING
