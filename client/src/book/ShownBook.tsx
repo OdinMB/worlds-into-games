@@ -8,6 +8,7 @@ import { useState } from 'react'
 import { ReaderContext } from '../episode/readerContext'
 import { leafTurn, type ReaderView } from '../episode/reveal'
 import { useReader } from '../episode/useReader'
+import { GearButton } from '../settings/GearButton'
 import { Book } from './Book'
 import type { BookActions, BookData } from './bookData'
 import { PageTurn } from './PageTurn'
@@ -67,7 +68,9 @@ export function ShownBook({
           tabs={tabsFor(book.run)}
           open={tabOf(shown)}
           challenge={telling ? toHash(lastStep) : '#challenge'}
-        />
+        >
+          {book.run.phase === 'ended' && <GearButton />}
+        </Tabs>
       }
     >
       <PageTurn

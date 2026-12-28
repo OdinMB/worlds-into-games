@@ -1,11 +1,61 @@
 /* The Settings spread's own look (client-only, ADR-0035): on the left the placard on this run with
-   its one line, then the ticket that begins a new run over it, which asks first; on the right the
-   placard on *Reading*, then the chip that holds the reader's pace and opens its picker, level
-   with the left page's placard. Its title shares book.css's title rule. Imported by
-   settings/SettingsSpread.tsx. */
+   its one line, then the ticket that begins a new run over it, which asks first, and at the page's
+   foot the links out of the game; on the right the placards on *Reading*, level with the left
+   page's, and on *Sound*, each over the chip that holds its setting. Its title shares book.css's
+   title rule. Then what the crew pick and the run's end show of it too: the gear as a button, and
+   the sound's controls. Imported by the components in this folder. */
 .set-run{ --rot:-.6deg; width:92%; margin-top:calc(var(--bh) * 2.4); }
-.set-run .read-s, .set-pace .read-s{ margin-top:.3em; font-style:italic; }
+.set-run .read-s, .set-pace .read-s, .set-sound .read-s{ margin-top:.3em; font-style:italic; }
 .set-act{ position:relative; z-index:8; margin:calc(var(--bh) * 2.2) 0 0 calc(var(--bu) * 1); }
-.set-pace{ --rot:.6deg; width:92%; align-self:flex-end; margin-top:calc(var(--bh) * 9.2); }
-.pace-pick{ align-self:flex-start; width:max-content; }
-.pace-pick .chip > .pp{ font:400 1em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; }
+.set-pace, .set-sound{ width:92%; align-self:flex-end; }
+.set-pace{ --rot:.6deg; margin-top:calc(var(--bh) * 9.2); }
+.set-sound{ --rot:-.5deg; margin-top:calc(var(--bh) * 5); }
+.set-pick{ align-self:flex-start; width:max-content; }
+.set-pick .chip > .pp{ font:400 1em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; }
+
+/* the links out of the game, plain words of the page */
+.site-links{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; column-gap:1.4em;
+  font-size:clamp(13.5px, calc(var(--bu) * 1.25), 18px); line-height:1.2; }
+.site-links a{ display:block; padding:.3em 0; color:var(--umber); text-decoration-thickness:1px; text-underline-offset:.2em; }
+.site-links a:hover{ color:var(--terra); }
+.site-links a:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
+.page .site-links{ position:relative; z-index:7; margin-top:auto; padding-left:calc(var(--bu) * 1); }
+
+/* the gear as a button in the tabs' place */
+button.tab{ appearance:none; border:0; margin:0; background:none; cursor:pointer; }
+
+/* the controls on the picker's placard: a switch, then a slider to a row */
+.picker.setting{ width:min(20em, calc(100vw - 16px)); }
+.setting > .pp{ padding:.8em 1em .9em; }
+.setting .site-links{ margin-top:.7em; padding-top:.5em; border-top:1px solid rgba(124,90,60,.45); font-size:14px; }
+.snd{ display:grid; row-gap:.35em; font-size:15px; }
+.snd-switch{ appearance:none; border:0; margin:0; padding:0 .2em; background:none; color:inherit; cursor:pointer;
+  display:flex; align-items:center; justify-content:space-between; min-height:34px;
+  font:400 1.05em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; }
+/* what the switch says: a pinned tag, ochre while on, the pin on the side it was put to */
+.snd-on{ position:relative; min-width:4.2em; text-align:center; filter:drop-shadow(1px 2px 1.5px rgba(44,31,22,.38)); }
+.snd-on > span{ display:block; padding:.3em 1.1em .36em; clip-path:var(--dk-chip); background-color:var(--far); background-image:var(--fibre), var(--grain); }
+.snd-on > .pin{ left:.35em; top:50%; translate:0 -50%; }
+.snd-switch[aria-checked="true"] .snd-on > span{ background-color:var(--ochre); }
+.snd-switch[aria-checked="true"] .snd-on > .pin{ left:auto; right:.35em; }
+.snd-row{ display:grid; grid-template-columns:minmax(0, 7.4em) minmax(0, 1fr) 1.6em; align-items:center; column-gap:.6em; padding:0 .2em; font-style:italic; }
+.snd-now{ text-align:right; font-style:normal; font-size:.95em; }
+/* the slider: a strip of paper with a brass pin on it. The strip is the wrapper's, not the
+   browser's own track, whose outline would cut the pin off */
+.snd-strip{ position:relative; display:block; height:30px; }
+.snd-strip::before{ content:''; position:absolute; inset:10px 0; clip-path:var(--dk-chip); background-color:var(--far); background-image:var(--fibre), var(--grain); }
+.snd-strip input{ appearance:none; position:relative; display:block; width:100%; height:100%; margin:0; background:none; cursor:pointer; }
+.snd-strip input::-webkit-slider-runnable-track{ background:none; }
+.snd-strip input::-moz-range-track{ background:none; }
+/* the brass of book.css's .pin, once for each browser's name for the thumb */
+.snd-strip{ --brass:radial-gradient(circle at 36% 32%, #F6E2B8 0 13%, #C99A55 36%, #7A4E26 80%); }
+.snd-strip input::-webkit-slider-thumb{ appearance:none; width:16px; height:16px; border:0; border-radius:50%; background:var(--brass); box-shadow:0 1px 2px rgba(30,18,8,.55); }
+.snd-strip input::-moz-range-thumb{ width:16px; height:16px; border:0; border-radius:50%; background:var(--brass); box-shadow:0 1px 2px rgba(30,18,8,.55); }
+:is(.snd-switch, .snd-strip input):focus-visible{ outline:2px dashed var(--terra); outline-offset:1px; }
+
+/* small books: the right page holds both settings above its foot */
+@container book (max-width: 860px){
+  .set-pace{ margin-top:calc(var(--bh) * 6); }
+  .set-sound{ margin-top:calc(var(--bh) * 3.4); }
+  .page:has(.set-pace) .set-act{ margin-top:calc(var(--bh) * 1.6); }
+}

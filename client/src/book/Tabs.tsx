@@ -1,8 +1,11 @@
 // The bookmark tabs along the top of the book, the ones `tabsFor` puts on show: on the road
 // History, Rest while the crew stand at a resting place whose visit is open, Challenge, Crew,
 // Items, Rites & Customs, and Settings, drawn as a cut-paper gear named for a screen reader; once
-// the run has ended, History and The End. The open one is raised in terracotta. While a threshold
-// is told the Challenge tab opens the step the reader last opened.
+// the run has ended, History and The End, and the gear as a button (settings/GearButton.tsx). The
+// open one is raised in terracotta. While a threshold is told the Challenge tab opens the step the
+// reader last opened.
+
+import type { ReactNode } from 'react'
 
 import type { Tab } from './route'
 
@@ -29,7 +32,7 @@ const GEAR = Array.from({ length: 8 }, (_, k) =>
 ).join(' ')
 
 /** The Settings tab's picture: a sand cut-paper gear with a terracotta hub. */
-function Gear() {
+export function Gear() {
   return (
     <svg className="gear" viewBox="0 0 100 100" aria-hidden="true">
       <polygon points={GEAR} fill="#EFDDBC" stroke="#5A3A24" strokeWidth="4" strokeLinejoin="round" />
@@ -38,7 +41,18 @@ function Gear() {
   )
 }
 
-export function Tabs({ tabs, open, challenge }: { tabs: Tab[]; open: Tab; challenge: string }) {
+export function Tabs({
+  tabs,
+  open,
+  challenge,
+  children,
+}: {
+  tabs: Tab[]
+  open: Tab
+  challenge: string
+  /** Stands last among the tabs: the gear, where there is no Settings tab. */
+  children?: ReactNode
+}) {
   return (
     <nav className="tabs" aria-label="Bookmarks">
       {tabs.map((tab) => (
@@ -59,6 +73,7 @@ export function Tabs({ tabs, open, challenge }: { tabs: Tab[]; open: Tab; challe
           )}
         </a>
       ))}
+      {children}
     </nav>
   )
 }

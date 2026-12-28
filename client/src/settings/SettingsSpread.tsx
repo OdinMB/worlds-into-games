@@ -1,12 +1,14 @@
 // The Settings spread, under the gear tab, last on the road. Left: the Settings cartouche, a
 // placard on this run with its one line, and the ticket that begins a new run over it, which asks
-// first (settings/BeginAnew.tsx); a refusal shows on the slip at its foot. Right: *Reading*, how
-// the teller tells an encounter, a chip whose picker offers one beat at a time or all at once,
-// kept in this browser (settings/pace.ts). It opens during a telling too, where the ticket waits
-// and the pace may still change. Its own styles: settings/settings.css.
+// first (settings/BeginAnew.tsx), then the links out of the game; a refusal shows on the slip at its
+// foot. Right: *Reading*, how the teller tells an encounter, a chip whose picker offers one beat at
+// a time or all at once, kept in this browser (settings/pace.ts), and *Sound*, a chip that opens the
+// sound's controls (settings/SoundControls.tsx). It opens during a telling too, where the ticket
+// waits and the pace and the sound may still change. Its own styles: settings/settings.css.
 
 import './settings.css'
 
+import { useSound } from '../audio/sound'
 import { Page } from '../book/Book'
 import { Pick } from '../book/controls'
 import { Cartouche, Placard } from '../book/paper'
@@ -14,6 +16,8 @@ import { reading, type PageArgs } from '../book/spread'
 import { usePicker } from '../book/usePicker'
 import { setPace, usePace, type Pace } from './pace'
 import { BeginAnew } from './BeginAnew'
+import { SiteLinks } from './SiteLinks'
+import { SoundControls } from './SoundControls'
 
 /** Each pace as the picker offers it, the default first: its name and a line on what it does. */
 const PACES: { pace: Pace; name: string; sub: string }[] = [
@@ -36,12 +40,14 @@ export function SettingsLeft({ data, actions }: PageArgs) {
       <div className="set-act">
         <BeginAnew disabled={reading(data) || data.busy} onEnd={() => void actions.beginAnew()} />
       </div>
+      <SiteLinks />
     </Page>
   )
 }
 
 export function SettingsRight() {
   const pace = usePace()
+  const sound = useSound().on ? 'On' : 'Off'
   const { toggle, picker } = usePicker()
   const name = PACES.find((one) => one.pace === pace)?.name ?? PACES[0].name
   return (
@@ -54,7 +60,7 @@ export function SettingsRight() {
         <Pick
           cue="Change"
           label={`Reading: ${name}`}
-          className="pace-pick"
+          className="set-pick"
           rot={-0.6}
           onOpen={(anchor) =>
             toggle(anchor, {
@@ -65,6 +71,21 @@ export function SettingsRight() {
           }
         >
           {name}
+        </Pick>
+      </div>
+      <Placard className="set-sound">
+        <div className="lab">Sound</div>
+        <p className="read-s">Music, wind and effects</p>
+      </Placard>
+      <div className="set-act">
+        <Pick
+          cue="Change"
+          label={`Sound: ${sound}`}
+          className="set-pick"
+          rot={0.5}
+          onOpen={(anchor) => toggle(anchor, { label: 'Sound', controls: <SoundControls /> })}
+        >
+          {sound}
         </Pick>
       </div>
       {picker}

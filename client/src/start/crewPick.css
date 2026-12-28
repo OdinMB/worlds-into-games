@@ -1,6 +1,6 @@
 /* ==================================================================
    The crew pick's own look (client-only, ADR-0035). It stands outside the run's tabs: the book's
-   shell, placards, cards and tickets, no tabs. Left: the ten who might sign on and Draw five at
+   shell, placards, cards and tickets, the gear alone where the tabs are. Left: the ten who might sign on and Draw five at
    random; right: the crew of five as slots and Set out with these five. What a slot shares with a
    loadout card (the card, the figure and its gifts, the tips' edges, the compact busts) stays in
    book/book.css. Imported by start/CrewPickPage.tsx.

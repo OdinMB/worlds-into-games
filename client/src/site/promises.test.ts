@@ -90,6 +90,14 @@ describe('the legal pages', () => {
     expect(html).toContain('href="/privacy/"')
   })
 
+  it('are linked in the game, from the Settings page and from the gear where there is none', () => {
+    const links = everyFile['/src/settings/SiteLinks.tsx']
+    expect(links).toContain("'/imprint/'")
+    expect(links).toContain("'/privacy/'")
+    expect(everyFile['/src/settings/SettingsSpread.tsx']).toContain('<SiteLinks />')
+    expect(everyFile['/src/settings/GearButton.tsx']).toContain('<SiteLinks />')
+  })
+
   it.each([['overview', overview], ['imprint', imprint], ['privacy', privacy]])(
     'carry the credit of the statistics service on the %s page, as its free plan asks',
     (_, html) => {

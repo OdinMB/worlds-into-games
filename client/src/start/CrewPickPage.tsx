@@ -1,4 +1,5 @@
-// The start of a run, in the book's shell with no tabs: pick five of the crew to walk the road,
+// The start of a run, in the book's shell with the gear in place of the tabs
+// (settings/GearButton.tsx): pick five of the crew to walk the road,
 // or have five drawn at random into the slots, to keep or change; either way the run begins only
 // with Set out. Left: the ten who might sign on, and under them the ticket that draws five at
 // random, a fresh five each press, in place of the whole pick, said to a screen reader in a live
@@ -30,6 +31,7 @@ import { Cartouche, EmptyNiche, FigBox } from '../book/paper'
 import { usePicker, type Toggle } from '../book/usePicker'
 import { CardGifts } from '../crew/CardGifts'
 import { EntryReading } from '../crew/EntryReading'
+import { GearButton } from '../settings/GearButton'
 import { canBegin, CREW_SIZE, drawFive, togglePick, toNewRunRequest } from './crewPick'
 
 interface Props {
@@ -147,7 +149,13 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
   }
 
   return (
-    <Book>
+    <Book
+      tabs={
+        <div className="tabs">
+          <GearButton />
+        </div>
+      }
+    >
       <div className="pages">
         <Page side="l" view="pick">
           <Cartouche>
