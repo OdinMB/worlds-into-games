@@ -6,7 +6,7 @@
 
 const ART = '/art'
 
-/** Crew portraits, by crew id (content/data/salt_caravan/crew.yaml). */
+/** Crew portraits, by crew id (worlds/salt_caravan/crew.yaml). */
 export const crewArt: Readonly<Record<string, string>> = {
   amastan: `${ART}/crew/amastan.webp`,
   daoud: `${ART}/crew/daoud.webp`,
@@ -20,7 +20,7 @@ export const crewArt: Readonly<Record<string, string>> = {
   zaid: `${ART}/crew/zaid.webp`,
 }
 
-/** Loadout items, by item id (content/data/salt_caravan/items.yaml). */
+/** Loadout items, by item id (worlds/salt_caravan/items.yaml). */
 export const itemArt: Readonly<Record<string, string>> = {
   'acacia-gum': `${ART}/items/acacia-gum.webp`,
   'blue-beads': `${ART}/items/blue-beads.webp`,
@@ -40,7 +40,7 @@ export const itemArt: Readonly<Record<string, string>> = {
   'well-water-gourd': `${ART}/items/well-water-gourd.webp`,
 }
 
-/** Rite emblems, by rite id (content/data/salt_caravan/rites.yaml). */
+/** Rite emblems, by rite id (worlds/salt_caravan/rites.yaml). */
 export const riteArt: Readonly<Record<string, string>> = {
   'ask-leave-aloud': `${ART}/rites/ask-leave-aloud.webp`,
   'bury-a-loaf': `${ART}/rites/bury-a-loaf.webp`,
@@ -50,7 +50,7 @@ export const riteArt: Readonly<Record<string, string>> = {
   'smoke-the-robes': `${ART}/rites/smoke-the-robes.webp`,
 }
 
-/** Custom emblems, by custom id (content/data/salt_caravan/customs.yaml). */
+/** Custom emblems, by custom id (worlds/salt_caravan/customs.yaml). */
 export const customArt: Readonly<Record<string, string>> = {
   'debts-said-plain': `${ART}/customs/debts-said-plain.webp`,
   'first-water-to-the-ground': `${ART}/customs/first-water-to-the-ground.webp`,
@@ -96,7 +96,7 @@ export const challengeArt: Readonly<Record<string, string>> = {
   'challenge.white-crust.main': `${ART}/challenges/challenge.white-crust.main.webp`,
 }
 
-/** Resting-place pictures, by place id (content/data/salt_caravan/resting_places.yaml); a place
+/** Resting-place pictures, by place id (worlds/salt_caravan/resting_places.yaml); a place
  * without one shows the wild camp (`placePicture`). */
 export const placeArt: Readonly<Record<string, string>> = {
   'herders-camp': `${ART}/places/herders-camp.webp`,

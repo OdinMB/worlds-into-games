@@ -16,6 +16,12 @@ first deploy.
   the backend's public address, and each of the three folders, with and without its last slash, to
   its page. Any other address is a 404. `NODE_VERSION` copies `.node-version`.
 
+Both services build from the repository's root, without a `rootDir`, since both read `worlds/`
+(ADR-0059); the server is told where it is by `WORLDS_DIR`. Each service's `buildFilter` names the
+folders whose changes deploy it. Render does not say whether leaving `rootDir` out of the blueprint
+clears it on a service that has one: where the services were created before this change, check in the
+dashboard that *Root Directory* is empty on both.
+
 Secrets (`DATABASE_URL`, `OPENAI_API_KEY`, `NTFY_TOPIC`, `NTFY_TOKEN`, `LANGSMITH_API_KEY`) are
 `sync: false`: Render asks for them once, when the blueprint is first created. A variable added to the
 blueprint later is set by hand on the service's Environment page. `LANGSMITH_TRACING` is fixed at

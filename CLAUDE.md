@@ -80,7 +80,8 @@ script.
   schema, validation, consequence caps), `run/` (the run engine: rolling a run with its
   resting places, a resting place's actions and recon, exchange, turning a Set out into an
   encounter, the retry rule, applying an outcome, storage in files or in Postgres), `content/`
-  (loading a setting: one folder of files under `content/data/`, chosen by `SETTING`; ADR-0052),
+  (loading a setting: one folder of files in `worlds/` at the repository's root, chosen by `SETTING`;
+  ADR-0052, ADR-0059),
   `alerts/` (silent pushes to the owner's phone, in production only), `evals/` (the judging
   harness).
 - `run/` and `api/` import only what `worlds_into_games.arbiter` exports (ADR-0017, held by

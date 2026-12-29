@@ -3,7 +3,12 @@ from pathlib import Path
 import pytest
 
 from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, setting_dir
-from worlds_into_games.settings import DEFAULT_RUN_SPEND_CAP_USD, DEFAULT_RUNS_DIR, load_settings
+from worlds_into_games.settings import (
+    DEFAULT_RUN_SPEND_CAP_USD,
+    DEFAULT_RUNS_DIR,
+    DEFAULT_WORLDS_DIR,
+    load_settings,
+)
 
 # Production as far as the database goes: an address of no real server, without a credential.
 PRODUCTION = {"ENVIRONMENT": "production", "DATABASE_URL": "postgresql://db.invalid/runs"}
@@ -93,9 +98,17 @@ def test_a_pool_size_that_is_not_a_positive_whole_number_is_refused(value):
 
 
 def test_the_setting_is_salt_caravan_unless_setting_names_another():
-    assert setting_dir(load_settings({}).setting) == DEFAULT_SETTING_DIR
-    assert load_settings({"SETTING": ""}).setting == load_settings({}).setting
+    settings = load_settings({})
+    assert setting_dir(settings.worlds_dir, settings.setting) == DEFAULT_SETTING_DIR
+    assert load_settings({"SETTING": ""}).setting == settings.setting
     assert load_settings({"SETTING": "night_ferry"}).setting == "night_ferry"
+
+
+def test_worlds_are_found_in_the_repository_unless_worlds_dir_names_another_folder(tmp_path: Path):
+    assert load_settings({}).worlds_dir == DEFAULT_WORLDS_DIR
+    assert Path(__file__).resolve().parents[2] / "worlds" == DEFAULT_WORLDS_DIR
+    assert load_settings({"WORLDS_DIR": ""}).worlds_dir == DEFAULT_WORLDS_DIR
+    assert load_settings({"WORLDS_DIR": str(tmp_path)}).worlds_dir == tmp_path
 
 
 @pytest.mark.parametrize(

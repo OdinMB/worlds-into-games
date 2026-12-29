@@ -64,3 +64,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0056 · The site is four HTML entries of one Vite build, and only the game's entry loads React](decisions/0056-four-html-entries-only-the-game-loads-react.md)
 - [ADR-0057 · The game's sound is one Web Audio player that loops wrapped mp3 buffers and drops what it cannot play in time](decisions/0057-one-web-audio-player-with-wrapped-loops.md)
 - [ADR-0058 · What the player does sounds where it happens; what comes to lie open sounds once its page has landed](decisions/0058-presses-sound-at-once-pages-once-landed.md)
+- [ADR-0059 · Worlds live in worlds/ at the repository root, and both Render services build from the root](decisions/0059-worlds-at-the-repository-root.md)

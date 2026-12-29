@@ -20,8 +20,9 @@ TARGET = Path(__file__).resolve().parents[1] / "client" / "src" / "api" / "catal
 
 
 def main() -> None:
-    setting = get_settings().setting
-    view = catalogue_view(load_content(setting_dir(setting)))
+    settings = get_settings()
+    setting = settings.setting
+    view = catalogue_view(load_content(setting_dir(settings.worlds_dir, setting)))
     text = json.dumps(view.model_dump(mode="json"), ensure_ascii=False, indent=2)
     TARGET.write_text(text + "\n", encoding="utf-8", newline="\n")
     print(f"Wrote the setting {setting} to {TARGET}")

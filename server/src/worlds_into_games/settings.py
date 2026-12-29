@@ -25,9 +25,12 @@ DEFAULT_RUN_SPEND_CAP_USD = 0.10
 # runs in Postgres (ADR-0046).
 DEFAULT_RUNS_DIR = Path(__file__).resolve().parents[2] / "runs"
 
-# The world the game is played in: a folder's name under `content/data/` (ADR-0052). A name and not
-# a path, since the server installs as a package, where a path would depend on the host.
+# The world the game is played in: a folder's name in the folder of worlds (ADR-0052, ADR-0059).
 DEFAULT_SETTING = "salt_caravan"
+
+# The folder of worlds when WORLDS_DIR is not set: the repository's, found from this file as the
+# runs' folder is. An installed server has no repository around it, so a host sets WORLDS_DIR.
+DEFAULT_WORLDS_DIR = Path(__file__).resolve().parents[3] / "worlds"
 
 # Where runs live in the database DATABASE_URL names: their schema, and the most connections the
 # server opens at once, of the few the shared instance grants the project.
@@ -44,6 +47,7 @@ class Settings:
     log_level: str
     openai_api_key: str = field(repr=False)
     setting: str = DEFAULT_SETTING
+    worlds_dir: Path = DEFAULT_WORLDS_DIR
     arbiter: ArbiterMode = "live"
     run_spend_cap_usd: float = DEFAULT_RUN_SPEND_CAP_USD
     runs_dir: Path = DEFAULT_RUNS_DIR
@@ -96,11 +100,10 @@ def _run_spend_cap(env: Mapping[str, str]) -> float:
     return cap
 
 
-def _runs_dir(env: Mapping[str, str]) -> Path:
-    """RUNS_DIR, the folder runs are kept in where no DATABASE_URL is set; a relative path is
-    taken from the working directory."""
-    value = env.get("RUNS_DIR")
-    return Path(value) if value else DEFAULT_RUNS_DIR
+def _folder(env: Mapping[str, str], variable: str, default: Path) -> Path:
+    """A variable that names a folder; a relative path is taken from the working directory."""
+    value = env.get(variable)
+    return Path(value) if value else default
 
 
 def _database_url(env: Mapping[str, str], environment: str) -> str:
@@ -158,9 +161,11 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         log_level=env.get("LOG_LEVEL", "DEBUG").upper(),
         openai_api_key=_pasted(env, "OPENAI_API_KEY"),
         setting=_plain_name(env, "SETTING", DEFAULT_SETTING),
+        worlds_dir=_folder(env, "WORLDS_DIR", DEFAULT_WORLDS_DIR),
         arbiter=_arbiter(env, environment),
         run_spend_cap_usd=_run_spend_cap(env),
-        runs_dir=_runs_dir(env),
+        # Where runs are kept without a DATABASE_URL.
+        runs_dir=_folder(env, "RUNS_DIR", DEFAULT_RUNS_DIR),
         database_url=_database_url(env, environment),
         # A plain name, since it goes into the connection's options.
         db_schema=_plain_name(env, "DB_SCHEMA", DEFAULT_DB_SCHEMA),

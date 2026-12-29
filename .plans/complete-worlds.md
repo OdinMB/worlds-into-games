@@ -7,11 +7,7 @@ author: claude-code (AI)
 repo: OdinMB/worlds-into-games
 themes: [handover]
 decisions:
-  - id: ADR-0059
-    title: Worlds live in worlds/ at the repository root, and both Render services build from the root
-    status: proposed
-    context: A world now holds pictures and sounds the client's build needs, and it lies deep inside the server's Python package.
-    decision: Each world is worlds/<name>/, an installed server finds the folder through WORLDS_DIR, and neither Render service sets a rootDir.
+  - ref: .context/decisions/0059-worlds-at-the-repository-root.md
   - id: ADR-0060
     title: What the client needs of a world is one generated file in the world's folder, held to its sources by a test
     status: proposed
@@ -81,6 +77,11 @@ them), `pages/` (174 pages: every spread and the crew pick, as elements and as w
   `detached: true, windowsHide: true` (no console of its own), and in `dev.mjs` ignore a SIGINT that comes
   with the server's line "Reloading...". The server's lines must go on being written to the terminal:
   without that, the reload hangs for half a minute or more, as it does in a background shell.
+
+**Milestone 2, done 2026-12-29.** Worlds are in `worlds/`; ADR-0059 is in the log. Added beyond the plan:
+a folder of worlds that is not there stops the server with an error naming `WORLDS_DIR`, since that is
+what an installed server without the variable meets. Only Render itself can show that the new build
+commands work there.
 
 ## Problem
 

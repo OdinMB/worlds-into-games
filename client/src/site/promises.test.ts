@@ -147,7 +147,7 @@ describe('a screen reader', () => {
 
 describe('the overview', () => {
   it('lists the files a setting really consists of', () => {
-    const files = Object.keys(import.meta.glob('../../../server/src/worlds_into_games/content/data/salt_caravan/**'))
+    const files = Object.keys(import.meta.glob('../../../worlds/salt_caravan/**'))
     const real = new Set(files.map((path) => path.split('/salt_caravan/')[1]!.replace(/\/.*/, '/')))
     const listed = found(overview, /^ {2}([\w.]+\/?) +<i>/gm)
     expect(new Set(listed)).toEqual(real)

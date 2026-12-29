@@ -9,6 +9,10 @@
 #   site on Render's CDN. It rewrites /api/* to the backend, so the browser sees one
 #   origin, as with the Vite dev proxy.
 #
+# Neither has a rootDir: Render keeps files outside one from the build and from the running
+# service, and both read worlds/ (ADR-0059). Every command and path here starts at the
+# repository's root, and a build filter names what each service is deployed for.
+#
 # Left out on purpose:
 # - No `databases:` and no `fromDatabase`, ever: the runs are in a schema of their own on
 #   the shared Postgres instance, which belongs to no blueprint. The backend gets its
@@ -34,8 +38,11 @@ services:
     region: frankfurt
     branch: main
     autoDeployTrigger: checksPass
-    rootDir: server
-    buildCommand: pip install -r requirements.txt && pip install --no-deps .
+    buildFilter:
+      paths:
+        - server/**
+        - worlds/**
+    buildCommand: pip install -r server/requirements.txt && pip install --no-deps ./server
     startCommand: uvicorn worlds_into_games.api.app:app --host 0.0.0.0 --port $PORT --no-proxy-headers --timeout-graceful-shutdown 20
     healthCheckPath: /api/health
     numInstances: 1
@@ -47,6 +54,10 @@ services:
         value: production
       - key: LOG_LEVEL
         value: INFO
+      # The folder of worlds, from the repository's root, where the server is started: the installed
+      # package cannot find it. SETTING chooses among them, by default Salt Caravan.
+      - key: WORLDS_DIR
+        value: worlds
       - key: RUN_SPEND_CAP_USD
         value: "0.10"
       # Where the runs are kept (.context/deployment.md, "The database").
@@ -78,11 +89,14 @@ services:
   - type: web
     name: worlds-into-games
     runtime: static
-    rootDir: client
-    buildCommand: npm ci && npm run build
-    staticPublishPath: dist
+    buildCommand: npm --prefix client ci && npm --prefix client run build
+    staticPublishPath: client/dist
     branch: main
     autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - client/**
+        - worlds/**
     routes:
       - type: rewrite
         source: /api/*

@@ -1,7 +1,7 @@
-"""The composition root: the setting `SETTING` names loaded once (ADR-0052), the run store (the
-database `DATABASE_URL` names, else the files in `RUNS_DIR`; ADR-0046), the tellings over the model
-`ARBITER` names (ADR-0022, ADR-0025), the owner's alerts, in production only (ADR-0054), the spend
-cap per run, and the routes.
+"""The composition root: the setting `SETTING` names, a folder of `WORLDS_DIR`, loaded once
+(ADR-0052, ADR-0059), the run store (the database `DATABASE_URL` names, else the files in
+`RUNS_DIR`; ADR-0046), the tellings over the model `ARBITER` names (ADR-0022, ADR-0025), the owner's
+alerts, in production only (ADR-0054), the spend cap per run, and the routes.
 
 `create_app` builds the app from one `Settings`, so a test can start one on its own settings with
 `with TestClient(create_app(settings))`, or on content, a store and tellings of its own
@@ -12,6 +12,7 @@ environment, for uvicorn's `worlds_into_games.api.app:app`.
 from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
+from pathlib import Path
 
 from fastapi import FastAPI
 from loguru import logger
@@ -45,12 +46,12 @@ def check_arbiter_can_tell(settings: Settings) -> None:
         )
 
 
-def _playable_content(name: str) -> Content:
-    """The setting called `name`, ready for a run: `ValueError` or `ContentError` for one that is
-    not there or cannot be read, then `ValueError` listing both what it lacks for a run and why
-    its example cannot be shown to the arbiter. Found here, none of it waits for a player
-    (ADR-0052)."""
-    content = load_content(setting_dir(name))
+def _playable_content(worlds_dir: Path, name: str) -> Content:
+    """The setting called `name` in `worlds_dir`, ready for a run: `ValueError` or `ContentError`
+    for one that is not there or cannot be read, then `ValueError` listing both what it lacks for
+    a run and why its example cannot be shown to the arbiter. Found here, none of it waits for a
+    player (ADR-0052)."""
+    content = load_content(setting_dir(worlds_dir, name))
     wrong = list(shortages(content))
     try:
         # Built for its problems; the first telling then finds it ready.
@@ -151,7 +152,7 @@ def create_app(
             yield
             return
         logger.info("Encounters are told by the {} arbiter", settings.arbiter)
-        content = _playable_content(settings.setting)
+        content = _playable_content(settings.worlds_dir, settings.setting)
         # The tellings close first, since they may still be saving to the store and alert the owner
         # as they end; then the alerts, which count in the store's database; then the store.
         with _run_store(settings, content.content_hash()) as store:

@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 import yaml
 
-from worlds_into_games.settings import load_settings
+from worlds_into_games.settings import DEFAULT_SETTING, load_settings
 
 ROOT = Path(__file__).resolve().parents[2]
 BLUEPRINT = ROOT / "render.yaml"
@@ -31,7 +31,8 @@ MINIMAL = {"ENVIRONMENT": "production", "DATABASE_URL": "postgresql://db.invalid
 NOT_IN_BLUEPRINT: dict[str, str] = {
     "ARBITER": "development only: production runs live by default and refuses the stand-ins",
     "RUNS_DIR": "development only: production keeps its runs in Postgres",
-    "SETTING": "the default is the game that is deployed",
+    "SETTING": "the default is the game that is deployed; whoever hosts another world sets it on "
+    "both services, in the dashboard",
 }
 
 # Variables a library reads itself; the loader never sees them.
@@ -320,6 +321,37 @@ def test_18_every_page_is_reached_with_and_without_its_slash(static_site):
             assert rewrites.get(source) == f"/{folder}/index.html", source
     # An unknown address is a 404, not a second overview.
     assert [r["source"] for r in routes if "*" in r["source"]] == ["/api/*"]
+
+
+# ---------------------------------------------------------------------------
+# The worlds, which both services read (ADR-0059)
+# ---------------------------------------------------------------------------
+
+
+def test_21_both_services_build_from_the_root_where_the_worlds_are(services):
+    # Without a rootDir, commands and the publish path start at the repository's root.
+    for service in services.values():
+        assert "rootDir" not in service, service["name"]
+
+
+def test_22_the_installed_server_is_told_where_the_worlds_are(backend):
+    worlds = ROOT / env_value(backend, "WORLDS_DIR")
+    assert (worlds / DEFAULT_SETTING).is_dir()
+
+
+def test_23_a_change_to_a_world_deploys_both_services_and_one_to_the_other_service_neither(
+    backend, static_site
+):
+    assert backend["buildFilter"] == {"paths": ["server/**", "worlds/**"]}
+    assert static_site["buildFilter"] == {"paths": ["client/**", "worlds/**"]}
+
+
+def test_24_the_build_commands_name_files_that_are_there(backend, static_site):
+    # Written for the root: a path left over from a rootDir would fail only on Render.
+    assert "-r server/requirements.txt" in backend["buildCommand"]
+    assert backend["buildCommand"].endswith("./server")
+    assert "--prefix client run build" in static_site["buildCommand"]
+    assert static_site["staticPublishPath"] == "client/dist"
 
 
 # ---------------------------------------------------------------------------

@@ -40,6 +40,7 @@ from worlds_into_games.content.setting import (
     REQUIRED_SETTING_FILES,
     read_setting,
 )
+from worlds_into_games.settings import DEFAULT_SETTING, DEFAULT_WORLDS_DIR
 
 __all__ = [
     "DEFAULT_SETTING_DIR",
@@ -50,9 +51,9 @@ __all__ = [
     "setting_dir",
 ]
 
-# Every setting is a folder in here, chosen by its name (`SETTING`, `setting_dir`).
-SETTINGS_DIR = Path(__file__).resolve().parent / "data"
-DEFAULT_SETTING_DIR = SETTINGS_DIR / "salt_caravan"
+# Salt Caravan's folder, for the bake-off, the harness and the tests, which play it whatever the
+# environment says.
+DEFAULT_SETTING_DIR = DEFAULT_WORLDS_DIR / DEFAULT_SETTING
 
 CHALLENGES_DIR = "challenges"
 _LIST_FILES: dict[str, type[Piece]] = {
@@ -81,12 +82,15 @@ class ContentError(Exception):
         super().__init__(f"{len(self.problems)} problem(s) in the content at {root}:\n{listed}")
 
 
-def setting_dir(name: str) -> Path:
-    """The folder of the setting called `name`; `ValueError` naming those there are if none is."""
-    folders = {path.name: path for path in SETTINGS_DIR.iterdir() if path.is_dir()}
+def setting_dir(worlds_dir: Path, name: str) -> Path:
+    """The folder of the setting called `name` among the worlds in `worlds_dir`; `ValueError`
+    naming those there are if none is."""
+    if not worlds_dir.is_dir():
+        raise ValueError(f"WORLDS_DIR names no folder: there is no {worlds_dir.absolute()}")
+    folders = {path.name: path for path in worlds_dir.iterdir() if path.is_dir()}
     if name not in folders:
         raise ValueError(
-            f"SETTING names no setting: there is no folder {name!r} in {SETTINGS_DIR}, which "
+            f"SETTING names no setting: there is no folder {name!r} in {worlds_dir}, which "
             f"holds {', '.join(sorted(folders))}"
         )
     return folders[name]

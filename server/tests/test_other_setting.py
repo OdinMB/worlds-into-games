@@ -23,7 +23,6 @@ from worlds_into_games.arbiter import Encounter, assemble_encounter, system_prom
 from worlds_into_games.arbiter.enforce import enforce
 from worlds_into_games.arbiter.episode import Episode
 from worlds_into_games.arbiter.prompt import prompt_version, render_encounter
-from worlds_into_games.content import loader
 from worlds_into_games.content.library import Content
 from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, load_content, setting_dir
 from worlds_into_games.evals.grader_prompt import grader_system_prompt
@@ -31,7 +30,7 @@ from worlds_into_games.run.roll import new_run
 from worlds_into_games.run.state import RunState
 from worlds_into_games.run.store import StoreFull
 from worlds_into_games.run.threshold import encounter_setup
-from worlds_into_games.settings import load_settings
+from worlds_into_games.settings import Settings, load_settings
 
 FERRY = Path(__file__).parent / "fixtures" / "night_ferry"
 SALT_CARAVANS_OWN = re.compile(r"caravan|salt|desert|camel|unseen", re.IGNORECASE)
@@ -40,19 +39,30 @@ INTRODUCTION = re.compile(r"heron|lighthouse|marmalade|second world", re.IGNOREC
 
 
 @pytest.fixture
-def settings_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """A folder of settings that holds the night ferry, in place of the shipped one."""
-    folder = tmp_path / "data"
+def worlds(tmp_path: Path) -> Path:
+    """A folder of worlds that holds the night ferry, in place of the shipped one."""
+    folder = tmp_path / "worlds"
     shutil.copytree(DEFAULT_SETTING_DIR, folder / "night_ferry")
     (folder / "night_ferry" / "example.yaml").unlink()
     shutil.copytree(FERRY, folder / "night_ferry", dirs_exist_ok=True)
-    monkeypatch.setattr(loader, "SETTINGS_DIR", folder)
     return folder
 
 
 @pytest.fixture
-def ferry(settings_folder: Path) -> Content:
-    return load_content(setting_dir(load_settings({"SETTING": "night_ferry"}).setting))
+def ferry(worlds: Path) -> Content:
+    return load_content(setting_dir(worlds, "night_ferry"))
+
+
+def settings_on(worlds: Path, tmp_path: Path) -> Settings:
+    """A rehearsal server's settings on the ferry, its runs in a folder of the test's."""
+    return load_settings(
+        {
+            "ARBITER": "rehearsal",
+            "RUNS_DIR": str(tmp_path / "runs"),
+            "SETTING": "night_ferry",
+            "WORLDS_DIR": str(worlds),
+        }
+    )
 
 
 def first_encounter(content: Content) -> Encounter:
@@ -109,13 +119,11 @@ def test_two_settings_loaded_side_by_side_keep_their_own_prompts_and_versions(fe
     assert (system_prompt(shipped), prompt_version(shipped)) == before
 
 
-@pytest.mark.usefixtures("settings_folder")
-def test_the_server_plays_the_ferry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def test_the_server_plays_the_ferry(
+    worlds: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
     monkeypatch.setattr(app_module, "stand_in_for", lambda mode: partial(rehearsal, pause_s=0))
-    settings = load_settings(
-        {"ARBITER": "rehearsal", "RUNS_DIR": str(tmp_path / "runs"), "SETTING": "night_ferry"}
-    )
-    with TestClient(create_app(settings)) as client:
+    with TestClient(create_app(settings_on(worlds, tmp_path))) as client:
         run = client.post("/api/runs", json={"crew": list(five())}).json()
         out = {"forward": [{"member": five()[0], "stance": "lead", "carries_item": True}]}
         address = f"/api/runs/{run['id']}"
@@ -127,17 +135,13 @@ def test_the_server_plays_the_ferry(tmp_path: Path, monkeypatch: pytest.MonkeyPa
         assert behind.json()["detail"] == "the ferry has gone on from here"
 
 
-@pytest.mark.usefixtures("settings_folder")
 def test_a_player_the_ferry_has_no_room_for_reads_so_in_its_words(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    worlds: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     def full(state: RunState) -> None:
         raise StoreFull("no room")
 
-    settings = load_settings(
-        {"ARBITER": "rehearsal", "RUNS_DIR": str(tmp_path / "runs"), "SETTING": "night_ferry"}
-    )
-    app = create_app(settings)
+    app = create_app(settings_on(worlds, tmp_path))
     with TestClient(app) as client:
         monkeypatch.setattr(app.state.store, "save", full)
         turned_away = client.post("/api/runs", json={"randomize": True})

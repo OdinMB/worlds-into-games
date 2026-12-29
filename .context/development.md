@@ -162,8 +162,9 @@ server/venv/Scripts/python scripts/write_catalogue.py
 
 ### Another setting
 
-A setting is one folder under `server/src/worlds_into_games/content/data/` (ADR-0052); `README.md`
-lists its files. `SETTING=<folder>` chooses it for the server and for `scripts/write_catalogue.py`.
+A setting is one folder in `worlds/` (ADR-0052, ADR-0059); `README.md` lists its files.
+`SETTING=<folder>` chooses it for the server and for `scripts/write_catalogue.py`. A server installed as
+a package finds `worlds/` through `WORLDS_DIR`.
 
 - The server refuses to start on a setting that is broken or too small. It checks each file, then the
   references between them, then the size and the example together, and names every problem of the

@@ -22,7 +22,6 @@ from worlds_into_games.api import app as app_module
 from worlds_into_games.api.app import AppParts, check_arbiter_can_tell, create_app
 from worlds_into_games.api.stand_ins import ModelFor, rehearsal
 from worlds_into_games.api.tellings import Tellings
-from worlds_into_games.content import loader
 from worlds_into_games.content.loader import DEFAULT_SETTING_DIR
 from worlds_into_games.run.file_store import FileRunStore
 from worlds_into_games.settings import ArbiterMode, load_settings
@@ -250,18 +249,22 @@ async def test_an_app_handed_its_parts_runs_on_them_without_building_its_own(
 
 
 @pytest.fixture
-def settings_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """An empty folder of settings in place of the shipped one."""
-    folder = tmp_path / "data"
+def worlds(tmp_path: Path) -> Path:
+    """An empty folder of worlds in place of the shipped one."""
+    folder = tmp_path / "worlds"
     folder.mkdir()
-    monkeypatch.setattr(loader, "SETTINGS_DIR", folder)
     return folder
 
 
-def refusal_to_start(setting: str, tmp_path: Path) -> str:
+def refusal_to_start(worlds: Path, setting: str) -> str:
     app = create_app(
         load_settings(
-            {"ARBITER": "rehearsal", "RUNS_DIR": str(tmp_path / "runs"), "SETTING": setting}
+            {
+                "ARBITER": "rehearsal",
+                "RUNS_DIR": str(worlds.parent / "runs"),
+                "SETTING": setting,
+                "WORLDS_DIR": str(worlds),
+            }
         )
     )
     with pytest.raises(ValueError) as refused, TestClient(app):
@@ -269,39 +272,40 @@ def refusal_to_start(setting: str, tmp_path: Path) -> str:
     return str(refused.value)
 
 
-def test_a_setting_without_a_folder_refuses_to_start_naming_those_there_are(
-    settings_folder: Path, tmp_path: Path
-):
+def test_a_setting_without_a_folder_refuses_to_start_naming_those_there_are(worlds: Path):
     for name in ("ferry", "caravan"):
-        (settings_folder / name).mkdir()
-    refused = refusal_to_start("fery", tmp_path)
+        (worlds / name).mkdir()
+    refused = refusal_to_start(worlds, "fery")
     assert "SETTING" in refused
     assert "'fery'" in refused
     assert "caravan, ferry" in refused
 
 
-def test_a_setting_too_small_for_a_run_refuses_to_start_naming_all_it_lacks(
-    settings_folder: Path, tmp_path: Path
-):
-    small = settings_folder / "small"
+def test_a_folder_of_worlds_that_is_not_there_refuses_to_start_naming_the_variable(worlds: Path):
+    # An installed server cannot find the repository, so this is what a missing WORLDS_DIR shows.
+    refused = refusal_to_start(worlds / "nowhere", "ferry")
+    assert "WORLDS_DIR" in refused
+    assert "nowhere" in refused
+
+
+def test_a_setting_too_small_for_a_run_refuses_to_start_naming_all_it_lacks(worlds: Path):
+    small = worlds / "small"
     shutil.copytree(FIXTURE, small)
     places = small / "resting_places.yaml"
     only_one = yaml.safe_load(places.read_text(encoding="utf-8"))[:1]
     places.write_text(yaml.safe_dump(only_one, sort_keys=False), encoding="utf-8")
     # Its example is broken as well, and is told of in the same refusal.
     (small / "example.yaml").write_text("encounter: {}\nepisode: {}\n", encoding="utf-8")
-    refused = refusal_to_start("small", tmp_path)
+    refused = refusal_to_start(worlds, "small")
     for lack in ("8 challenges", "5 crew members", "2 resting places", "encounter.challenge"):
         assert lack in refused
 
 
-def test_a_setting_whose_example_cannot_be_shown_refuses_to_start(
-    settings_folder: Path, tmp_path: Path
-):
-    broken = settings_folder / "broken"
+def test_a_setting_whose_example_cannot_be_shown_refuses_to_start(worlds: Path):
+    broken = worlds / "broken"
     shutil.copytree(DEFAULT_SETTING_DIR, broken)
     (broken / "example.yaml").write_text("encounter: {}\nepisode: {}\n", encoding="utf-8")
-    refused = refusal_to_start("broken", tmp_path)
+    refused = refusal_to_start(worlds, "broken")
     assert "example.yaml" in refused
     assert "encounter.challenge" in refused
 
