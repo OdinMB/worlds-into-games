@@ -49,7 +49,7 @@ production server refuses to start without `DATABASE_URL`. The owner runs all SQ
   server each hold one, and the rest is for the owner's own sessions.
 - **Address:** a password in `DATABASE_URL` is letters and digits, or percent-encoded. The server
   refuses to start on one with a bare `%`, `@` or `/`, and says so without quoting it.
-- **Joined:** TBD, on the day the owner adds the project under its present name.
+- **Joined:** 2026-12-29.
 - **Data sensitivity:** no personal data (the owner's statement, 2026-12-28). A row holds a random
   id, content ids, the player's choices from fixed options, and the told stories.
 
