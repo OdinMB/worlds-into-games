@@ -31,8 +31,8 @@ All from the repository root (Windows venv paths; on Unix use `server/venv/bin/`
 ```
 install: server/venv/Scripts/python -m pip install -r server/requirements-dev.txt && server/venv/Scripts/python -m pip install --no-deps -e server
          npm run client:install
-dev:     npm run dev [-- haiku|rehearsal]   # server and client together; reads server/.env if
-                                            # present; agents pass rehearsal or haiku
+dev:     npm run dev [-- haiku|rehearsal] [world]   # server and client together, restarted by any change;
+                                            # reads server/.env if present; agents pass rehearsal or haiku
          (separately: server/venv/Scripts/uvicorn worlds_into_games.api.app:app --reload
           --app-dir server/src, and npm run client:dev, which proxies /api to localhost:8000)
 world:   npm run world -- new|check|prompts|build <name>   # a world's own tools
@@ -43,7 +43,8 @@ arbiter: ARBITER=live      (default: GPT-6 Luna on OpenAI, spends tokens; produc
 test:    server/venv/Scripts/pytest server/tests
          server/venv/Scripts/pytest harness/tests
          npm run client:test
-lint:    server/venv/Scripts/ruff check server/src server/tests harness scripts
+         npm run test:scripts
+lint:    server/venv/Scripts/ruff check server/src server/tests harness
          npm run client:lint
 simulate: server/venv/Scripts/python -B harness/simulate.py --out <empty folder outside the repo>
 ```

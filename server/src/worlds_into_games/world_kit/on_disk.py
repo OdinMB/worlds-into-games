@@ -70,7 +70,7 @@ def _unused(
             if file.lower() == right and right in files:
                 return f"not used, since {right} is there too"
             if file.lower() == right:
-                return f"write it {right}: upper and lower case count once the game is online"
+                return f"call it {right}, since upper and lower case count once the game is online"
     stem = str(PurePosixPath(file).with_suffix("")).lower()
     for asset in assets:
         if stem == asset.stem:

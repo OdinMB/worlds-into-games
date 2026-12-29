@@ -9,7 +9,7 @@ the rest. All run from the repository root; on Unix replace `server/venv/Scripts
 ```bash
 server/venv/Scripts/pyright -p server server/src                                 # type check
 server/venv/Scripts/pyright -p server server/tests                               # tests, too
-server/venv/Scripts/ruff check --fix server/src server/tests harness scripts      # lint + autofix
+server/venv/Scripts/ruff check --fix server/src server/tests harness      # lint + autofix
 ```
 
 `-p server` points pyright at `server/pyproject.toml`, whose `venv` setting makes it resolve imports
@@ -51,8 +51,13 @@ In code, `api.stand_ins.stand_in_for(settings.arbiter)` gives the model for each
 
 ### Playing locally
 
-Run the server and the client dev server (the `dev` lines in `CLAUDE.md`) and open
-`http://localhost:5173/play/`. The game is one of the site's four pages (ADR-0056): `/` is the overview,
+`npm run dev -- [live|haiku|rehearsal] [world]` (`scripts/dev.mjs`) starts the server and the client dev
+server and prints the address, `http://localhost:5173/play/`. Without a world it plays the one `SETTING`
+names in the shell, else Salt Caravan; a `SETTING` in `server/.env` doesn't count, since the client can't see
+that file. It writes the world's `client.json` first and after every change to its texts, and starts the
+server again with it, or with a change to the server's code. It does so itself, without uvicorn's `--reload`,
+which on Windows sends Ctrl+C to everything in the terminal. A change that breaks the world is named and
+left out until it is mended. The game is one of the site's four pages (ADR-0056): `/` is the overview,
 `/imprint/` and `/privacy/` the legal pages, each with its last slash here; an address without a page
 is a 404. Then pick five of the ten crew (or draw five), and walk the road of 8 thresholds, Set out at
 each.
@@ -200,7 +205,8 @@ words and no flags, and a message says where a mistake is (file, line, the piece
 ### Another setting
 
 A setting is one folder in `worlds/` (ADR-0052, ADR-0059); `README.md` lists its files.
-`SETTING=<folder>` chooses it for the server and for the client's dev server and build: set it for both.
+`SETTING=<folder>` chooses it for the server and for the client's dev server and build: set it for both,
+as `npm run dev -- <mode> <world>` does.
 A server installed as a package finds `worlds/` through `WORLDS_DIR`.
 
 - The server refuses to start on a setting that is broken or too small. It checks each file, then the

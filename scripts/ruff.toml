@@ -1,2 +1,0 @@
-# The scripts keep the server's lint rules; ruff would otherwise check this folder by its defaults.
-extend = "../server/pyproject.toml"

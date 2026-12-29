@@ -30,6 +30,15 @@ Plan: `.plans/complete-worlds.md`. Branch: `feat/complete-worlds`.
 - Milestone 10: `new` also refuses the names Windows keeps for devices (`con`, `nul`), and `check` does not
   ask for `icon.ico` and `icon-touch.png`, which only old browsers and an Apple home screen use.
 
+- Milestone 11: `npm run dev` starts the server again itself, instead of uvicorn's `--reload` as the plan
+  says. On a console of its own, uvicorn's reload took 25 seconds and then never came back; the remedy
+  milestone 1 proved depends on what else shares the terminal. Without it a server that can't start also
+  ends by itself, so nothing has to guess that from its log.
+- Milestone 11: with no world named, the server gets an empty `SETTING`, which counts as none on both sides
+  and keeps one in `server/.env` from being read. **Behavior change**, as the plan says.
+- Milestone 11: while the server starts again, `npm run dev` leaves out what Vite prints for each question of
+  the page that nobody answers.
+
 ## Decisions to Review
 
 None: ADR-0059, ADR-0060, ADR-0061 and ADR-0063 name Odin Mühlenbein from the plan's confirmation line.
@@ -38,11 +47,6 @@ None: ADR-0059, ADR-0060, ADR-0061 and ADR-0063 name Odin Mühlenbein from the p
 
 ## Skipped Items
 
-- `client/src/api/catalogue.ts`, `client/src/api/catalogue.json` and `scripts/write_catalogue.py` are to be
-  deleted by milestone 3 and still there: the command that deletes them was refused (see Implementation
-  Issues). Nothing imports them. Once `write_catalogue.py` is gone, `scripts/` holds no Python:
-  `scripts/ruff.toml` and the `scripts` argument of the lint lines in `CLAUDE.md` and
-  `.context/development.md` can go too.
 - Screenshots of milestone 1's baseline: the agent had no browser. The recipe is in the baseline's
   `README.txt`, the commit is `b949b59`.
 
@@ -53,15 +57,12 @@ None: ADR-0059, ADR-0060, ADR-0061 and ADR-0063 name Odin Mühlenbein from the p
 
 ## Implementation Issues
 
-- Three commands were refused by the permission check without a reason, and none was tried another way:
-  one that would have deleted and redrawn the baseline's pages (only the redrawing was then run), one
-  that deletes the three files above together with a run of the client's checks (the checks were then run
-  alone), and one that marks new files for a diff handed to the reviewers (they read the files instead).
+- Two commands were refused by the permission check without a reason, and neither was tried another way:
+  one that would have deleted and redrawn the baseline's pages (only the redrawing was then run), and one
+  that marks new files for a diff handed to the reviewers (they read the files instead).
 
 ## Suggested Follow-Up Work
 
-- **Milestone 11, Windows:** uvicorn's reload sends Ctrl+C to everything on the console, so today's
-  `npm run dev` stops at any edit of a `.py` file. The plan's Progress section names the proven remedy.
 - **Milestone 12:** the plan asks for "notes" in ADR-0052, 0056 and 0057. The bodies of accepted entries are
   frozen (DOC-007); ADR-0059 already says which part of 0052 it replaces, and the new ADRs should do the
   same for 0056 and 0057.
@@ -88,6 +89,7 @@ None: ADR-0059, ADR-0060, ADR-0061 and ADR-0063 name Odin Mühlenbein from the p
   would let it sound pages later. Name a sensible length in the README's sound line, or cap the wait.
 - The browser's bar follows `sand` alone, as the plan says; a world that sets only `kraft` gets a page in
   another colour than its bar.
+- Try `npm run dev` once on macOS or Linux: start, a saved text, Ctrl+C. It was only tried on Windows.
 - An author writes each id twice, as `id` and in `picture.id`. Deriving the second from the first would save
   a mistake that `check` now has to point out; it changes every content file and its hash.
 - `check` looks for pictures and sounds only in `pictures/` and `sounds/`: one put beside those folders is

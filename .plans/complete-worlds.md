@@ -71,13 +71,9 @@ a folder of worlds that is not there stops the server with an error naming `WORL
 what an installed server without the variable meets. Only Render itself can show that the new build
 commands work there.
 
-**Milestone 3, done 2026-12-29 but for one step.** Each world's `generated/client.json` holds `catalogue`,
-`words` and `book` (title, descriptions, host, `source_url`, `colours`, `loops`), the names `world.ts`
+**Milestone 3, done 2026-12-29.** Each world's `generated/client.json` holds `catalogue`, `words` and `book` (title, descriptions, host, `source_url`, `colours`, `loops`), the names `world.ts`
 exports. ADR-0060 is in the log and 0049 superseded.
 
-- **Still to do:** delete `client/src/api/catalogue.ts`, `client/src/api/catalogue.json` and
-  `scripts/write_catalogue.py`. Nothing imports them any more; the command that deletes them was refused to
-  the agent, which did not try another way.
 - `colours` holds only what a world sets, so it is empty for Salt Caravan: the default palette stays in
   `index.css` alone, and milestone 7 can tell from it whether a world sets colours of its own.
 - `read_book` takes the folder's name as well, for the default title. `description`, `share_description`,
@@ -161,6 +157,23 @@ empty folder to a list of what is left to do.
 - `client.json` is written beside itself and moved into place, with a few tries while Windows holds the
   file open.
 - The loader's messages are worded for a writer, for the server's start too.
+
+**Milestone 11, done 2026-12-29.** `npm run dev -- rehearsal <world>` plays a world while it is being written.
+Tried on Windows from `new` to the end of a rehearsed road.
+
+- **Another way than planned:** `dev.mjs` starts the server again itself, on a change to the world or to the
+  server's code, and `--reload` is gone. uvicorn's own reload hung on a console of its own, and in a shared
+  one its Ctrl+C reaches everything.
+- `watch.mjs` is new and notices saved files, for the world's texts (`world-watch.mjs`) and the server's
+  code. It looks at the disk every 0.4 seconds instead of using `fs.watch`, which on Linux loses a file that an
+  editor replaces, and on some disks tells of nothing. `programs.mjs` is new too: it starts and ends the two.
+- A saved text is in the game after about 8 seconds, or 15 on a busy machine: 1 to notice it, 3 for `build`,
+  4 for the server. A picture shows at once.
+- The client starts once the server has its port ("Uvicorn running on"), since it says "Application startup
+  complete" even where the port is taken.
+- With no world named, neither side is told one, as `.plans/two-games-one-site.md` needs; the texts watched
+  are then Salt Caravan's (`DEFAULT_WORLD` in `dev.mjs`).
+- Not tried: macOS and Linux, and closing the terminal's window instead of Ctrl+C.
 
 ## Problem
 

@@ -34,22 +34,25 @@ A world is one folder. Salt Caravan's is `worlds/salt_caravan/`:
   loop, `set-out`, and one for each member in `crew/` and each challenge in `encounters/`, by id. About
   a minute is a good length for a loop, since a longer one takes much of a phone's memory. What isn't
   there is silent.
-- `generated/client.json`: what the client reads of the texts. The command below writes it.
+- `generated/client.json`: what the client reads of the texts. The commands below write it.
 
-Copy the folder under a name of lower-case letters, digits and underscores, delete its `pictures/` and
-`sounds/`, and rewrite its files one by one. Rewrite or delete `example.yaml` too, or the AI is shown a
-scene from the desert, and `book.yaml`, or your book speaks of camels, names our address as its own and
-cuts your music to the length of Salt Caravan's loops. Then, once the setup under "Run it" is done, from the repository root:
+Once the setup under "Run it" is done, start one of your own, from the repository root:
 
 ```
-export SETTING=your_world      # PowerShell: $env:SETTING="your_world"
-server/venv/bin/python -m worlds_into_games.world_kit build your_world
-npm run dev -- rehearsal
+npm run world -- new your_world
+npm run dev -- rehearsal your_world
 ```
 
-The second line says which file and field still needs what, and writes nothing until nothing is
-missing; the server doesn't start before that either. Neither notices changes to these files: after
-each one, run the second line again and restart the game.
+The first line writes a small world that plays at once: every text in it says what belongs in its place.
+The second starts the game with placeholder stories. Leave it running and replace the texts one by one in
+any editor: a few seconds after you save, the game starts again with your change. If something in it is
+wrong, you read which file and line, and the game goes on as it was. A picture or a sound shows up as soon
+as you save it under its name.
+
+```
+npm run world -- check your_world      # what is wrong, and what is still to do
+npm run world -- prompts your_world    # a prompt for each picture and sound that isn't there yet
+```
 
 A run needs at least 8 challenges, 5 crew, 2 resting places (one that treats wounds), 2 rites, 2
 customs and a stance. Most of the writing is in the challenges: each has several parts with three
@@ -76,7 +79,8 @@ Then open <http://localhost:5173/play/>; the pages before the game are at <http:
 
 On Windows, use `server/venv/Scripts/` in place of `server/venv/bin/`. `rehearsal` needs no key and
 fills encounters with placeholder text. For live stories, set the variables listed in
-`server/env.example` and run `npm run dev`.
+`server/env.example` and run `npm run dev`. The name of a world after either plays that one:
+`npm run dev -- live your_world`.
 
 More: `.context/development.md` (commands), `concept/decisions.md` (the game's design decisions),
 `.context/decisions.md` (technical decisions).
