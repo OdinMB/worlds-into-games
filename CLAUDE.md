@@ -35,6 +35,7 @@ dev:     npm run dev [-- haiku|rehearsal]   # server and client together; reads 
                                             # present; agents pass rehearsal or haiku
          (separately: server/venv/Scripts/uvicorn worlds_into_games.api.app:app --reload
           --app-dir server/src, and npm run client:dev, which proxies /api to localhost:8000)
+world:   npm run world -- new|check|prompts|build <name>   # a world's own tools
 arbiter: ARBITER=live      (default: GPT-6 Luna on OpenAI, spends tokens; production's only
                             mode; without OPENAI_API_KEY the server refuses to start)
          ARBITER=haiku     (Claude Haiku via the Claude Code CLI: real prose, no OpenAI spend)
@@ -135,8 +136,8 @@ implementation, plus one title line at the bottom of the index, `.context/decisi
 - No production personal data in a context window. Work against synthetic data.
 - Never commit secrets, generated files, or anything under `DOCS/` (the owner's regenerated
   documents, such as sample episodes, gitignored). One generated file per world is committed:
-  `worlds/<name>/generated/client.json`, written by `server/venv/Scripts/python -m
-  worlds_into_games.world_kit build <name>` after a change to the world's files, the catalogue view or
+  `worlds/<name>/generated/client.json`, written by `npm run world --
+  build <name>` after a change to the world's files, the catalogue view or
   a default in `content/book.py` (ADR-0060).
 - The postal address and the contact email of the legal pages stand encoded in their HTML and never in
   plain text anywhere: no file, commit message, build or page source (`client/src/site/plain.ts`).

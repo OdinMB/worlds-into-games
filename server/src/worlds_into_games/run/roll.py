@@ -107,25 +107,21 @@ def shortages(content: Content, road_length: int = ROAD_LENGTH) -> tuple[str, ..
     rests = len(_rest_positions(road_length))
     places = content.resting_places
     lacking: list[str] = []
-    if len(content.challenges) < road_length:
-        lacking.append(
-            f"a road of {road_length} needs {road_length} challenges; the content has "
-            f"{len(content.challenges)}"
-        )
-    if len(content.crew) < CREW_SIZE:
-        lacking.append(f"a run needs {CREW_SIZE} crew members; the content has {len(content.crew)}")
-    if len(places) < rests:
-        lacking.append(f"a road needs {rests} resting places; the content has {len(places)}")
-    if rests and not any(place.offers_tend for place in places.values()):
-        lacking.append("a road with resting places needs one that offers a tend; none does")
-    for kind, known, count in (
-        ("rites", content.rites, START_RITES),
-        ("customs", content.customs, START_CUSTOMS),
+    for needed, what, known, file in (
+        (road_length, "challenges", content.challenges, "challenges/"),
+        (CREW_SIZE, "crew members", content.crew, "crew.yaml"),
+        (rests, "resting places", places, "resting_places.yaml"),
+        (START_RITES, "rites", content.rites, "rites.yaml"),
+        (START_CUSTOMS, "customs", content.customs, "customs.yaml"),
+        (1, "stance", content.stances, "stances.yaml"),
     ):
-        if len(known) < count:
-            lacking.append(f"a run starts knowing {count} {kind}; the content has {len(known)}")
-    if not content.stances:
-        lacking.append("whoever steps forward takes a stance; the content has none")
+        if len(known) < needed:
+            lacking.append(f"a game needs {needed} {what}; {file} has {len(known)}")
+    if rests and not any(place.offers_tend for place in places.values()):
+        lacking.append(
+            "a game needs a resting place where wounds are tended; no action in "
+            "resting_places.yaml is of `kind: tend`"
+        )
     return tuple(lacking)
 
 

@@ -38,6 +38,19 @@ describe('the sound files', () => {
     }
   })
 
+  // world_kit/assets.py lists the same files; test_world_kit.py compares it with Salt Caravan's.
+  it('are all of the world’s, with none left over', () => {
+    const inWorld = (path: string) => path.replace(/^.*\/sounds\/|\?.*$/g, '')
+    const effects = [
+      ...catalogue.crew.map(({ id }) => fileOf({ kind: 'crew', member: id })),
+      ...challenges.map((challenge) => fileOf({ kind: 'encounter', challenge })),
+      fileOf({ kind: 'set-out' }),
+      ...Object.values(LOOPS).map((loop) => loop?.file),
+    ]
+    const files = Object.keys(import.meta.glob(['@world/sounds/*', '@world/sounds/*/*'])).map(inWorld)
+    expect(files.sort()).toEqual(effects.map((file) => inWorld(file ?? 'none')).sort())
+  })
+
   it('gives none for content without a sound', () => {
     expect(fileOf({ kind: 'crew', member: 'a-stranger' })).toBeNull()
     expect(fileOf({ kind: 'encounter', challenge: 'c' })).toBeNull()

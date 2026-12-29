@@ -37,9 +37,10 @@ def check_arbiter_can_tell(settings: Settings) -> None:
     (ADR-0025)."""
     if settings.arbiter == "live" and not settings.openai_api_key:
         raise RuntimeError(
-            "The live arbiter needs OPENAI_API_KEY (in server/.env). Without it, start with "
-            "ARBITER=haiku (Claude Haiku through the Claude Code CLI, no OpenAI spend) or "
-            "ARBITER=rehearsal (free placeholder episodes)."
+            "Live stories need an OpenAI key: OPENAI_API_KEY in server/.env. Without one, start "
+            "with `npm run dev -- rehearsal` (free placeholder stories) or `npm run dev -- haiku` "
+            "(Claude Haiku through the Claude Code CLI); for the server alone, set "
+            "ARBITER=rehearsal or ARBITER=haiku."
         )
 
 

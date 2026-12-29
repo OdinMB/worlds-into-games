@@ -13,15 +13,9 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Annotated, Literal, Self
 
-from pydantic import AfterValidator, Field, StringConstraints, model_validator
+from pydantic import AfterValidator, Field, model_validator
 
-from worlds_into_games.content.fields import Strict, Text
-
-_KEBAB = r"[a-z0-9]+(?:-[a-z0-9]+)*"
-
-# A content id: kebab-case, and unique across every kind of content in a setting (ADR-0003). The
-# arbiter cites pieces by these bare ids.
-Id = Annotated[str, StringConstraints(pattern=rf"^{_KEBAB}$")]
+from worlds_into_games.content.fields import KEBAB, Id, Strict, Text
 
 ChallengeKind = Literal["being", "group", "place", "hazard", "situation", "rite", "phenomenon"]
 ConditionFamily = Literal["weather", "hour", "state"]
@@ -31,8 +25,7 @@ Requirement = Literal["trait", "item", "wound", "nobody"]
 
 
 class Picture(Strict):
-    """A fixed illustration: its id in the picture namespace, and one line saying what it shows.
-    The pictures themselves do not exist yet."""
+    """A fixed illustration: its id in the picture namespace, and one line saying what it shows."""
 
     id: str
     description: Text
@@ -40,7 +33,7 @@ class Picture(Strict):
 
 def _picture_in(shape: str) -> AfterValidator:
     """Accepts a picture whose id has `shape`, where `<id>` stands for any kebab-case id."""
-    pattern = re.compile(shape.replace(".", r"\.").replace("<id>", _KEBAB))
+    pattern = re.compile(shape.replace(".", r"\.").replace("<id>", KEBAB))
 
     def check(picture: Picture) -> Picture:
         if not pattern.fullmatch(picture.id):

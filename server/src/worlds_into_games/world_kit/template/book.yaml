@@ -1,0 +1,42 @@
+# How the book looks and speaks. The AI is told none of it. Every line may be left out: the game then uses
+# a sentence and a colour that fit any world.
+#
+# Lines that start with # and a space, like this one, explain. Lines that start with # alone, like #host,
+# are not in use: to use one, take away its #, and nothing else. A colour or a sentence also needs the line
+# above its group, #colours: or #words:, without its #.
+
+# The game's name, in the browser's tab and in a shared link.
+title: "@title@"
+
+# One or two sentences for search engines. A shared link shows them too, unless you write others for it.
+#description: >-
+#  Lead a crew across the city in one night. You choose who steps forward; an AI judges each encounter and
+#  tells it as a story.
+#share_description: An AI judges what your crew do, and tells it as a story.
+
+# Where the game is online, once it is: the name alone, without https://. A shared link shows its picture
+# (pictures/share.jpg) only with it, and share_alt says in words what that picture shows.
+#host: my-world.example.org
+#share_alt: The crew cut from paper, beside the name of the game
+
+# How pictures and sounds are to be made. `npm run world -- prompts @world@` puts these words into the prompt
+# for every picture and sound that is not there yet. Without them it asks for plain cut paper.
+#picture_style: >-
+#  Ink and watercolour on rough paper, dark blue and grey with one warm yellow, no outlines.
+#sound_style: Muffled, as heard through a wall; double bass and brushes.
+
+# The book's colours, each in quotes. umber is the darkest, for words and the nearest paper; mid and far are
+# the papers behind it; sand and kraft are the pages; ochre is the light; terracotta is the one strong
+# colour; soot, sage and pale are for small things.
+#colours:
+#  umber: "#3a281e"
+#  sand: "#efddbc"
+#  terracotta: "#b4532a"
+
+# The game's own sentences, as they are if you change nothing. camp_alt and company_alt say in words what the
+# pictures book/camp and book/company show. here and end_mark stand on the drawing of the road, and
+# end_mark_hint explains the end where it needs that. ahead_used_up follows an action's name and a colon.
+# {place} is the last encounter's name and {name} a member's: only the sentences that show one here can have
+# it.
+#words:
+@words@

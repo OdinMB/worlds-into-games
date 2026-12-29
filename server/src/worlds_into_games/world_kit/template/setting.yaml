@@ -1,0 +1,20 @@
+# The words the game uses for the crew in its own sentences to the AI, and one to the player. These
+# would do for any world; put your own in where you have better ones.
+
+# The crew as one, in a word: "crew", "caravan", "outfit", "ship".
+company: crew
+
+# The same with "a" or "an" and a word about it: "a travelling crew", "a night ferry's crew". Only this
+# project's tests of the AI use it, so it changes nothing in the game.
+crew: a travelling crew
+
+# What the crew may hand over without having lost it, as examples.
+given: a gift, a toll, a favour
+
+# What a player reads when the server keeps as many games as it can.
+store_full: Too many games are being played at the moment. Try again another day.
+
+# Things a person carries, each in one lower-case word, and one of it: knife, not knives. A page of the story on which someone uses one of
+# them is left out when nobody has it with them. Name the things of your items here, and what the AI
+# might otherwise invent.
+carried_things: [knife, sword, axe, hammer, rope, torch, lamp, key, bottle, bag, gun, radio]

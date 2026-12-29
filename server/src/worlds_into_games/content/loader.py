@@ -44,6 +44,7 @@ from worlds_into_games.content.setting import (
 from worlds_into_games.settings import DEFAULT_SETTING, DEFAULT_WORLDS_DIR
 
 __all__ = [
+    "CHALLENGES_DIR",
     "DEFAULT_SETTING_DIR",
     "Content",
     "ContentError",
@@ -130,7 +131,7 @@ def _layout(root: Path) -> tuple[list[str], list[Problem]]:
         if name in _SETTING_FILES or PurePosixPath(name).suffix in _YAML_SUFFIXES
     ]
     problems = [
-        Problem(name, "", "missing; every setting has this file")
+        Problem(name, "", "missing; every world has this file")
         for name in _REQUIRED_FILES
         if name not in present
     ]
@@ -143,7 +144,7 @@ def _layout(root: Path) -> tuple[list[str], list[Problem]]:
                 Problem(
                     name,
                     "",
-                    f"the setting has no place for this file; content goes in "
+                    f"a world has no place for this file; its texts go in "
                     f"{', '.join(sorted({*_REQUIRED_FILES, *_SETTING_FILES}))} or "
                     f"{CHALLENGES_DIR}/<challenge id>.yaml",
                 )
@@ -186,7 +187,7 @@ def _parse_list(
     name: str, model: type[Piece], document: object, problems: list[Problem]
 ) -> list[Entry]:
     if not isinstance(document, list):
-        problems.append(Problem(name, "", f"must be a list of {model.__name__} entries"))
+        problems.append(Problem(name, "", 'must be a list, each entry starting with "- "'))
         return []
     entries: list[Entry] = []
     for index, item in enumerate(document):

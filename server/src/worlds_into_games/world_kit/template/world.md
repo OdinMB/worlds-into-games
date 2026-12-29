@@ -1,0 +1,1 @@
+TO WRITE: how this world works, in three to six plain sentences that hold everywhere in it: what its people live by, what they owe each other, what counts as a promise, what exists that ours does not have, and what does not exist.

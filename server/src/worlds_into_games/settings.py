@@ -63,14 +63,21 @@ class Settings:
     ntfy_url: str = DEFAULT_NTFY_URL
 
 
+# What a plain name is, for whoever has to be told.
+PLAIN_NAME = "lower-case letters, digits and underscores, starting with a letter"
+
+
+def is_plain_name(value: str) -> bool:
+    """Whether `value` can name a world (`SETTING`), so that the world tools make and build none
+    that the server would refuse."""
+    return re.fullmatch(r"[a-z][a-z0-9_]*", value) is not None
+
+
 def _plain_name(env: Mapping[str, str], variable: str, default: str) -> str:
-    """A variable that names something by lower-case letters, digits and underscores."""
+    """A variable that holds a plain name."""
     value = env.get(variable) or default
-    if not re.fullmatch(r"[a-z][a-z0-9_]*", value):
-        raise ValueError(
-            f"{variable} must be lower-case letters, digits and underscores, starting with a "
-            f"letter, not {value!r}"
-        )
+    if not is_plain_name(value):
+        raise ValueError(f"{variable} must be {PLAIN_NAME}, not {value!r}")
     return value
 
 

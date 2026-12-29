@@ -70,8 +70,8 @@ def test_content_too_small_for_a_run_is_told_every_reason_at_once():
     small = fixture_content()
     reasons = shortages(small)
     assert reasons == (
-        f"a road of {ROAD_LENGTH} needs {ROAD_LENGTH} challenges; the content has 2",
-        f"a run needs {CREW_SIZE} crew members; the content has 4",
+        f"a game needs {ROAD_LENGTH} challenges; challenges/ has 2",
+        f"a game needs {CREW_SIZE} crew members; crew.yaml has 4",
     )
     with pytest.raises(ValueError) as refused:
         new_run(small, seed=1, crew=None)
@@ -80,7 +80,7 @@ def test_content_too_small_for_a_run_is_told_every_reason_at_once():
 
 def test_a_setting_with_nothing_in_it_lacks_each_kind_of_piece_a_run_needs():
     reasons = shortages(Content([], "", CONTENT.setting))
-    lacked = ("challenges", "crew", "resting places", "tend", "rites", "customs", "stance")
+    lacked = ("challenges", "crew", "resting places", "rites", "customs", "stance", "tend")
     assert len(reasons) == len(lacked)
     for reason, kind in zip(reasons, lacked, strict=True):
         assert kind in reason

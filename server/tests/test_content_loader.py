@@ -855,9 +855,8 @@ def test_an_id_used_by_two_kinds_is_refused_naming_both_places(
     change(setting)
     error = refusal(setting)
     assert places(error) == {place}
-    message = error.problems[0].message
-    assert first_place[0] in message
-    assert first_place[1] in message
+    assert error.problems[0].first == first_place
+    assert " ".join(first_place) in str(error)
 
 
 def test_shape_problems_in_several_files_are_reported_together(setting: Path) -> None:
@@ -914,6 +913,43 @@ def test_an_entry_may_name_a_generic_wound_card_or_one_of_its_challenges_own(
 
 def test_every_effect_has_a_rule() -> None:
     assert set(EFFECTS) == set(get_args(Effect))
+
+
+@pytest.mark.parametrize(
+    ("line", "path", "said"),
+    [
+        pytest.param("", "[0].name", "missing", id="left-out"),
+        pytest.param("name:", "[0].name", "empty", id="nothing-after-the-colon"),
+        pytest.param("name: ''", "[0].name", "empty", id="empty-quotes"),
+        pytest.param("name: 1984", "[0].name", "quotes", id="a-number-for-a-text"),
+        pytest.param("name: Rope\n  nme: Rope", "[0].nme", "no key", id="a-misspelt-key"),
+        pytest.param("name: Rope: a long one", "", "line 2", id="a-colon-in-a-text"),
+        pytest.param("name: 'Rope", "", "quote", id="a-quote-not-closed"),
+        pytest.param('name: "Rope," she said', "", "quotes", id="only-a-part-in-quotes"),
+        pytest.param("name: @rope", "", "@", id="a-sign-that-yaml-keeps"),
+        pytest.param("name: 2031-13-01", "", "date", id="no-such-date"),
+        pytest.param("name: [Rope]", "[0].name", "text", id="a-list-for-a-text"),
+    ],
+)
+def test_a_mistake_in_a_text_is_told_for_whoever_wrote_it(
+    setting: Path, line: str, path: str, said: str
+) -> None:
+    """Not in Pydantic's words, which speak of strings, types and extra inputs."""
+    stance = f"- id: lead\n  {line}\n  description: goes first\n"
+    (setting / "stances.yaml").write_text(stance, encoding="utf-8")
+    problems = refusal(setting).problems
+    assert [(problem.file, problem.path) for problem in problems] == [("stances.yaml", path)]
+    assert said in problems[0].message
+
+
+def test_a_list_left_empty_or_written_as_one_text_is_told_for_whoever_wrote_it(
+    setting: Path,
+) -> None:
+    in_yaml("crew.yaml", put(0, "bonds", value=None))(setting)
+    in_yaml("crew.yaml", put(1, "traits", value="quick"))(setting)
+    said = {problem.path: problem.message for problem in refusal(setting).problems}
+    assert "empty" in said["[0].bonds"]
+    assert "a list" in said["[1].traits"]
 
 
 # --- the shipped setting --------------------------------------------------------------------------

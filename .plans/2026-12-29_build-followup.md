@@ -25,6 +25,11 @@ Plan: `.plans/complete-worlds.md`. Branch: `feat/complete-worlds`.
   Caravan's `pictures/`. No test compares them; `.context/development.md` (the picture) and the style
   skill's table (the icons) name both places.
 
+- Milestone 10: `check` and the server's start word a mistake for a writer ("is missing", "must be a text; put
+  quotes around it") instead of in Pydantic's words. **Behavior change** for whoever reads the server's log.
+- Milestone 10: `new` also refuses the names Windows keeps for devices (`con`, `nul`), and `check` does not
+  ask for `icon.ico` and `icon-touch.png`, which only old browsers and an Apple home screen use.
+
 ## Decisions to Review
 
 None: ADR-0059, ADR-0060, ADR-0061 and ADR-0063 name Odin Mühlenbein from the plan's confirmation line.
@@ -60,12 +65,6 @@ None: ADR-0059, ADR-0060, ADR-0061 and ADR-0063 name Odin Mühlenbein from the p
 - **Milestone 12:** the plan asks for "notes" in ADR-0052, 0056 and 0057. The bodies of accepted entries are
   frozen (DOC-007); ADR-0059 already says which part of 0052 it replaces, and the new ADRs should do the
   same for 0056 and 0057.
-- **Milestone 10:** the server takes only lower-case letters, digits and underscores in `SETTING`, while
-  `build` and the client take any folder name (`night-ferry`). Share the rule when `new` is built.
-- **Milestone 10:** the client finds a picture by the id of its piece, and the server checks only the shape
-  of a `picture.id` in the texts. `check` should point out one that names another piece.
-- **Milestone 11:** `client.json` is written in place, so an interrupted write loses the last good file.
-  Consider a temporary file and a rename once every edit rebuilds it; both reload uvicorn.
 - **Until milestone 9:** the client's tests follow the shell's `SETTING`, and fail for a world without
   Salt Caravan's pictures and sounds.
 - **Milestone 12:** the overview still says that the pictures are the desert's, while its file list now
@@ -79,13 +78,20 @@ None: ADR-0059, ADR-0060, ADR-0061 and ADR-0063 name Odin Mühlenbein from the p
   on the site, instead of each world's `host`; find the page by its path, since the marker alone does not
   say which world it is; and move the filling of the page (marker, `data-own-colours`, file names) out of
   `world()` into a pure function in `head.ts`, which `promises.test.ts` can then call.
-- **Milestone 10:** `check` should name an `icon.png` that is no PNG, which today gives the tab a nonsense
-  size or stops the build without the file's name, and a file whose name differs in upper and lower case
-  (`Share.JPG`), which works on Windows and is missing on Render.
+- The world tools start in 4 to 20 seconds, depending on what else the machine does, nearly all of it for
+  the libraries of the language model: `run/playable.py` needs `example_problems`, and importing
+  `worlds_into_games.arbiter` brings the whole arbiter with it. `npm run dev` pays that again after every
+  edit of a world. The seam would be a lazy import of `langchain_openai` in `engine/llm.py`, whose cost then
+  moves from the server's start to its first story, or an `arbiter` package that exports its checks apart
+  from its calls (ADR-0017).
 - An encounter's sound waits as long as the world's Set out sound lasts, so a very long `set-out.mp3` (20 s)
   would let it sound pages later. Name a sensible length in the README's sound line, or cap the wait.
 - The browser's bar follows `sand` alone, as the plan says; a world that sets only `kraft` gets a page in
   another colour than its bar.
+- An author writes each id twice, as `id` and in `picture.id`. Deriving the second from the first would save
+  a mistake that `check` now has to point out; it changes every content file and its hash.
+- `check` looks for pictures and sounds only in `pictures/` and `sounds/`: one put beside those folders is
+  told as missing, not as misplaced.
 - The road's last stop is still called `city` in the client's code (`book/road.ts`, `RoadBand.tsx`,
   `.rd-city`), and `worlds/salt_caravan/book.yaml`'s header does not mention host, link preview or colours.
 - `ahead_used_up` and `rehearsal_epilogue` are the server's sentences and reach the client's file unused.

@@ -145,6 +145,23 @@ into `style`, one for one.
 - **Milestone 8 is not begun**: the owner wants one site that starts two games, so its decision (ADR-0062)
   is being planned anew in `.plans/two-games-one-site.md`.
 
+**Milestone 10, done 2026-12-29.** `npm run world -- new|check|prompts|build <name>` take a stranger from an
+empty folder to a list of what is left to do.
+
+- A new world has 8 challenges, 5 crew, 6 items, 3 rites, 3 customs, 2 resting places, 3 conditions and
+  2 wounds, with about 620 texts to write. Its stances, the words in `setting.yaml` and the sentences in
+  `book.yaml` are ready to use. A test plays it through 8 thresholds to the end.
+- More files in `world_kit/` than planned: `open_world.py` (a world or the reasons it cannot be played, for
+  all four commands), `on_disk.py` (files against `assets`), `places.py` (the line of a mistake) and
+  `unwritten.py`. `prompts(name, book, wanted)` takes what is missing instead of looking itself.
+- Beyond the plan, `check` names an `icon.png` that is no PNG, a file name in the wrong case, a picture hidden
+  by a better one, and a `picture.id` left behind when its piece got a new id. An id two pieces share
+  stops the game already.
+- A piece whose description still says `TO WRITE` gets no prompt: the file lists it by name.
+- `client.json` is written beside itself and moved into place, with a few tries while Windows holds the
+  file open.
+- The loader's messages are worded for a writer, for the server's start too.
+
 ## Problem
 
 The overview invites people to "Try it with yours", but only a world's texts can be changed. About 21

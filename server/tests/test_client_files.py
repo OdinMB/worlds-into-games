@@ -31,7 +31,7 @@ def test_a_worlds_file_is_what_build_would_write_today(name: str, tmp_path: Path
     folder = DEFAULT_WORLDS_DIR / name
     write_client_file(tmp_path, playable_content(DEFAULT_WORLDS_DIR, name))
     committed, today = folder / CLIENT_FILE, tmp_path / CLIENT_FILE
-    rewrite = f"server/venv/Scripts/python -m worlds_into_games.world_kit build {name}"
+    rewrite = f"npm run world -- build {name}"
     assert committed.is_file(), f"write it with: {rewrite}"
     assert committed.read_bytes() == today.read_bytes(), f"it is behind; write it with: {rewrite}"
 

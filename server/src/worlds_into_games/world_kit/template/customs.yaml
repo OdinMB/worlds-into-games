@@ -1,0 +1,22 @@
+# Vows the crew know. Before each encounter the player may have them swear one, and they then keep it there,
+# whatever it costs. The name is the vow itself, as in "We leave no one behind". A game starts with two of these, drawn by chance; the others can be learned at a resting place.
+# The picture is pictures/customs/<id>.webp. When you change an id, change it under picture and in
+# resting_places.yaml (teaches) too.
+- id: custom-1
+  name: "TO WRITE: vow 1"
+  description: "TO WRITE: what vow 1 binds the crew to, and when it hurts"
+  picture:
+    id: custom.custom-1
+    description: "TO WRITE: what the picture of vow 1 shows, in one sentence"
+- id: custom-2
+  name: "TO WRITE: vow 2"
+  description: "TO WRITE: what vow 2 binds the crew to, and when it hurts"
+  picture:
+    id: custom.custom-2
+    description: "TO WRITE: what the picture of vow 2 shows, in one sentence"
+- id: custom-3
+  name: "TO WRITE: vow 3"
+  description: "TO WRITE: what vow 3 binds the crew to, and when it hurts"
+  picture:
+    id: custom.custom-3
+    description: "TO WRITE: what the picture of vow 3 shows, in one sentence"

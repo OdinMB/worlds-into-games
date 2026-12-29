@@ -1,0 +1,21 @@
+# What the crew can do together before an encounter, one for each. A game starts with two of these, drawn
+# by chance; the others can be learned at a resting place. The picture is pictures/rites/<id>.webp.
+# When you change an id, change it under picture and in resting_places.yaml (teaches) too.
+- id: rite-1
+  name: "TO WRITE: rite 1"
+  description: "TO WRITE: what the crew do in rite 1, what it changes, and what it costs them"
+  picture:
+    id: rite.rite-1
+    description: "TO WRITE: what the picture of rite 1 shows, in one sentence"
+- id: rite-2
+  name: "TO WRITE: rite 2"
+  description: "TO WRITE: what the crew do in rite 2, what it changes, and what it costs them"
+  picture:
+    id: rite.rite-2
+    description: "TO WRITE: what the picture of rite 2 shows, in one sentence"
+- id: rite-3
+  name: "TO WRITE: rite 3"
+  description: "TO WRITE: what the crew do in rite 3, what it changes, and what it costs them"
+  picture:
+    id: rite.rite-3
+    description: "TO WRITE: what the picture of rite 3 shows, in one sentence"

@@ -27,7 +27,7 @@ from worlds_into_games.content.models import (
     Vignette,
     WoundCard,
 )
-from worlds_into_games.content.problems import Problem, extend_path, where
+from worlds_into_games.content.problems import Problem, extend_path
 
 # What each kind of hook requirement must name.
 _REQUIRED_KIND: dict[str, type[Piece]] = {"trait": Trait, "item": Item, "wound": WoundCard}
@@ -53,8 +53,9 @@ def _reused_ids(entries: Sequence[Entry]) -> Iterator[Problem]:
         yield Problem(
             entry.file,
             extend_path(entry.path, "id"),
-            f"{piece_id!r} is already the id of the {_kind(first.piece)} at "
-            f"{where(first.file, first.path)}; an id is unique across every kind of content",
+            f"{piece_id!r} is already the id of {_a(_kind(first.piece))}; an id is unique across "
+            f"every kind of content",
+            first=(first.file, first.path),
         )
 
 
@@ -68,7 +69,8 @@ def _reused_pictures(entries: Sequence[Entry]) -> Iterator[Problem]:
         yield Problem(
             entry.file,
             extend_path(entry.path, "picture", "id"),
-            f"picture id {picture_id!r} is already used at {where(first.file, first.path)}",
+            f"{picture_id!r} is already the picture id of {first.piece.id!r}",
+            first=(first.file, first.path),
         )
 
 

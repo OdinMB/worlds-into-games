@@ -10,36 +10,34 @@ outer blank lines and otherwise sent as written.
 import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Annotated, Any
+from typing import Any
 
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel
 
 from worlds_into_games.content.book import BOOK_FILE, Book, read_book
-from worlds_into_games.content.fields import Line, Strict
+from worlds_into_games.content.fields import Line, Strict, Word
 from worlds_into_games.content.problems import Problem
 from worlds_into_games.content.reading import document_in, text_in, validated
 
 __all__ = [
     "EXAMPLE_FILE",
+    "GUIDANCE_FILE",
     "OPTIONAL_SETTING_FILES",
     "REQUIRED_SETTING_FILES",
     "Example",
     "Guidance",
     "Setting",
     "SettingWords",
+    "WORLD_FILE",
     "read_setting",
 ]
 
-_WORLD = "world.md"
-_GUIDANCE = "guidance.md"
+WORLD_FILE = "world.md"
+GUIDANCE_FILE = "guidance.md"
 _WORDS = "setting.yaml"
 EXAMPLE_FILE = "example.yaml"
-REQUIRED_SETTING_FILES = (_WORLD, _GUIDANCE, _WORDS)
+REQUIRED_SETTING_FILES = (WORLD_FILE, GUIDANCE_FILE, _WORDS)
 OPTIONAL_SETTING_FILES = (EXAMPLE_FILE, BOOK_FILE)
-
-# One lower-case word without a hyphen, since a beat's words are read that way
-# (`arbiter.held_things`); written any other way it would never match.
-Thing = Annotated[str, StringConstraints(pattern=r"^[a-z]+$")]
 
 
 @dataclass(frozen=True)
@@ -60,7 +58,9 @@ class SettingWords(Strict):
     crew: Line
     given: Line
     store_full: Line
-    carried_things: frozenset[Thing]
+    # Single words, since a beat's are read that way (`arbiter.held_things`); written any other way
+    # one would never match.
+    carried_things: frozenset[Word]
 
 
 class Example(Strict):
@@ -90,8 +90,8 @@ def read_setting(
     """The setting in the folder `name` from its `files` (each file's bytes by its name), or None
     after adding every problem in those that are there. A missing required file is the caller's to
     report."""
-    world = text_in(_WORLD, files[_WORLD], problems) if _WORLD in files else None
-    guidance = _guidance(files[_GUIDANCE], problems) if _GUIDANCE in files else None
+    world = text_in(WORLD_FILE, files[WORLD_FILE], problems) if WORLD_FILE in files else None
+    guidance = _guidance(files[GUIDANCE_FILE], problems) if GUIDANCE_FILE in files else None
     words = _model(SettingWords, _WORDS, files, problems)
     example = _model(Example, EXAMPLE_FILE, files, problems)
     book = read_book(name, files, problems)
@@ -133,7 +133,7 @@ _SECTIONS: dict[str, tuple[str, Callable[[str], str | None]]] = {
 
 def _guidance(data: bytes, problems: list[Problem]) -> Guidance | None:
     """The four sections. What stands before the first heading is for people and is left out."""
-    text = text_in(_GUIDANCE, data, problems)
+    text = text_in(GUIDANCE_FILE, data, problems)
     if text is None:
         return None
     found: dict[str, str] = {}
@@ -144,23 +144,24 @@ def _guidance(data: bytes, problems: list[Problem]) -> Guidance | None:
         heading = first.rstrip()
         if heading not in _SECTIONS:
             known = ", ".join(repr(known) for known in _SECTIONS)
-            wrong.append(Problem(_GUIDANCE, heading, f"is no heading of this file; it has {known}"))
+            message = f"is no heading of this file; it has {known}"
+            wrong.append(Problem(GUIDANCE_FILE, heading, message))
         elif heading in found:
-            wrong.append(Problem(_GUIDANCE, heading, "stands here twice"))
+            wrong.append(Problem(GUIDANCE_FILE, heading, "stands here twice"))
         else:
             found[heading] = body.strip()
     fields: dict[str, str] = {}
     for heading, (field, shape_problem) in _SECTIONS.items():
         section = found.get(heading)
         if section is None:
-            message = "missing; every setting's guidance has this heading"
+            message = "missing; every world's guidance has this heading"
         elif not section:
             message = "is empty"
         else:
             message = shape_problem(section)
             fields[field] = section
         if message is not None:
-            wrong.append(Problem(_GUIDANCE, heading, message))
+            wrong.append(Problem(GUIDANCE_FILE, heading, message))
     if wrong:
         problems.extend(wrong)
         return None

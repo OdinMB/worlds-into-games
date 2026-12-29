@@ -1,0 +1,44 @@
+# What the crew can carry. Each member brings one (starting_item in crew.yaml), and more can be won in an
+# encounter or traded for at a resting place. An item does nothing by itself: the AI reads the description
+# and judges what it is good for, so say what it is, what it can do and what it cannot.
+#
+# An id is for the files only and is never shown: lower-case letters, digits and hyphens. When you change
+# one, change it wherever it stands: here twice, and in crew.yaml, resting_places.yaml and challenges/.
+# The item's picture is pictures/items/<id>.webp.
+- id: item-1
+  name: "TO WRITE: item 1"
+  description: "TO WRITE: what item 1 is, what it does, and what it costs to use it"
+  picture:
+    id: item.item-1
+    # For whoever draws it: the thing alone, no people.
+    description: "TO WRITE: what the picture of item 1 shows, in one sentence"
+- id: item-2
+  name: "TO WRITE: item 2"
+  description: "TO WRITE: what item 2 is, what it does, and what it costs to use it"
+  picture:
+    id: item.item-2
+    description: "TO WRITE: what the picture of item 2 shows, in one sentence"
+- id: item-3
+  name: "TO WRITE: item 3"
+  description: "TO WRITE: what item 3 is, what it does, and what it costs to use it"
+  picture:
+    id: item.item-3
+    description: "TO WRITE: what the picture of item 3 shows, in one sentence"
+- id: item-4
+  name: "TO WRITE: item 4"
+  description: "TO WRITE: what item 4 is, what it does, and what it costs to use it"
+  picture:
+    id: item.item-4
+    description: "TO WRITE: what the picture of item 4 shows, in one sentence"
+- id: item-5
+  name: "TO WRITE: item 5"
+  description: "TO WRITE: what item 5 is, what it does, and what it costs to use it"
+  picture:
+    id: item.item-5
+    description: "TO WRITE: what the picture of item 5 shows, in one sentence"
+- id: item-6
+  name: "TO WRITE: item 6"
+  description: "TO WRITE: what item 6 is, what it does, and what it costs to use it. Nobody starts with it; an encounter gives it"
+  picture:
+    id: item.item-6
+    description: "TO WRITE: what the picture of item 6 shows, in one sentence"

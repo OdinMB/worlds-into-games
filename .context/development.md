@@ -158,7 +158,7 @@ committed (ADR-0060). After a change to them, to the catalogue view or to a defa
 `content/book.py`, write it again; `server/tests/test_client_files.py` fails until then:
 
 ```bash
-server/venv/Scripts/python -m worlds_into_games.world_kit build salt_caravan
+npm run world -- build salt_caravan
 ```
 
 It writes nothing for a world the server would refuse to start on (`run/playable.py` judges for both).
@@ -178,6 +178,24 @@ world sets stand there as well, over the palette in `client/src/index.css`, and 
 `<html>` has the book's shades of paper mixed from them (the top of `book.css`). So a colour in the book is
 a variable, but for the shadows, the cut-outs' outlines, the brass, the wax and the lanterns' glow, which are the same in
 every world.
+
+### The tools for a world
+
+`npm run world -- new|check|prompts|build <name>` (`server/src/worlds_into_games/world_kit/`, started in the
+server's venv by `scripts/world.mjs`). They are for someone who has never seen the code: they take plain
+words and no flags, and a message says where a mistake is (file, line, the piece's id) and what to do.
+
+- `new` writes the texts in `world_kit/template/`, each of which says what belongs in its place, and one
+  challenge eight times. In the template, `@…@` marks what the tool fills in; the sentences in `book.yaml`
+  come from `BookWords`. A new required field needs a line in the template: `server/tests/test_world_kit.py`
+  plays a whole road on what `new` writes.
+- `check` ends with 1 only for what stops the game. Its wording of a mistake in a file is the loader's
+  (`content/reading.py`, `PATTERNS` in `content/fields.py`), which the server prints too.
+- `world_kit/assets.py` lists every picture and sound the game looks for, with its size and what is shown
+  without it. A new kind of picture or sound in the client needs its line there: tests on both sides hold
+  the list to Salt Caravan's files.
+- `prompts` writes `worlds/<name>/prompts.md`, which git ignores. No tool calls a service that makes pictures
+  or sounds.
 
 ### Another setting
 
@@ -309,7 +327,7 @@ ffmpeg -i music-c_caravan-of-nights.wav -filter_complex "[0:a]asplit=3[a][b][c];
 ```
 
 `start_sample` is the master's length in samples (at 44.1 kHz) minus 22050, and the loop's `seconds` in
-`book.yaml` is that length divided by 44100; `world_kit build` then writes it for the client:
+`book.yaml` is that length divided by 44100; `npm run world -- build` then writes it for the client:
 
 | Loop | Master | Samples | `start_sample` | Seconds |
 |---|---|---|---|---|

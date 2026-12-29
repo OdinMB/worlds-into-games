@@ -1,0 +1,106 @@
+# The people the player chooses five of. These five are the fewest a game needs; ten give a choice.
+#
+# Each has two traits, and each trait has a gift and a cost. The cost matters most: it is an impulse, a
+# habit, a debt or a fear that does good in one place and harm in another, and the AI decides in the story
+# when it shows. The AI is told the traits, and never the history, the bonds or the grudges, which are for
+# the player.
+#
+# Ids are for the files only: lower-case letters, digits and hyphens. When you change a member's, change it in
+# picture, bonds and grudges too; a trait's may also stand under hooks in challenges/. A member's portrait is
+# pictures/crew/<id>.webp and their sound sounds/crew/<id>.mp3; a trait's picture is
+# pictures/gifts/<the trait's id>.webp.
+- id: member-1
+  name: "TO WRITE: member 1"
+  # What they did before, in a word or two.
+  old_trade: "TO WRITE: a trade"
+  traits:
+    - id: member-1-trait-a
+      name: "TO WRITE: trait A of member 1"
+      gift: "TO WRITE: what this trait lets them do"
+      cost: "TO WRITE: what it makes them do when they should not"
+    - id: member-1-trait-b
+      name: "TO WRITE: trait B of member 1"
+      gift: "TO WRITE: what this trait lets them do"
+      cost: "TO WRITE: what it makes them do when they should not"
+  # The id of the one item they bring, from items.yaml.
+  starting_item: item-1
+  history: "TO WRITE: where they come from and why they are here, in two sentences"
+  # Whom they like and whom they do not, with the reason. Both lists may be left out.
+  bonds:
+    - member: member-2
+      line: "TO WRITE: what binds member 1 to member 2"
+  grudges:
+    - member: member-3
+      line: "TO WRITE: what member 1 holds against member 3"
+  picture:
+    id: crew.member-1
+    # For whoever draws them: the whole figure, standing, and what they hold.
+    description: "TO WRITE: what member 1 looks like, wears and holds, in one sentence"
+- id: member-2
+  name: "TO WRITE: member 2"
+  old_trade: "TO WRITE: a trade"
+  traits:
+    - id: member-2-trait-a
+      name: "TO WRITE: trait A of member 2"
+      gift: "TO WRITE: what this trait lets them do"
+      cost: "TO WRITE: what it makes them do when they should not"
+    - id: member-2-trait-b
+      name: "TO WRITE: trait B of member 2"
+      gift: "TO WRITE: what this trait lets them do"
+      cost: "TO WRITE: what it makes them do when they should not"
+  starting_item: item-2
+  history: "TO WRITE: where they come from and why they are here, in two sentences"
+  picture:
+    id: crew.member-2
+    description: "TO WRITE: what member 2 looks like, wears and holds, in one sentence"
+- id: member-3
+  name: "TO WRITE: member 3"
+  old_trade: "TO WRITE: a trade"
+  traits:
+    - id: member-3-trait-a
+      name: "TO WRITE: trait A of member 3"
+      gift: "TO WRITE: what this trait lets them do"
+      cost: "TO WRITE: what it makes them do when they should not"
+    - id: member-3-trait-b
+      name: "TO WRITE: trait B of member 3"
+      gift: "TO WRITE: what this trait lets them do"
+      cost: "TO WRITE: what it makes them do when they should not"
+  starting_item: item-3
+  history: "TO WRITE: where they come from and why they are here, in two sentences"
+  picture:
+    id: crew.member-3
+    description: "TO WRITE: what member 3 looks like, wears and holds, in one sentence"
+- id: member-4
+  name: "TO WRITE: member 4"
+  old_trade: "TO WRITE: a trade"
+  traits:
+    - id: member-4-trait-a
+      name: "TO WRITE: trait A of member 4"
+      gift: "TO WRITE: what this trait lets them do"
+      cost: "TO WRITE: what it makes them do when they should not"
+    - id: member-4-trait-b
+      name: "TO WRITE: trait B of member 4"
+      gift: "TO WRITE: what this trait lets them do"
+      cost: "TO WRITE: what it makes them do when they should not"
+  starting_item: item-4
+  history: "TO WRITE: where they come from and why they are here, in two sentences"
+  picture:
+    id: crew.member-4
+    description: "TO WRITE: what member 4 looks like, wears and holds, in one sentence"
+- id: member-5
+  name: "TO WRITE: member 5"
+  old_trade: "TO WRITE: a trade"
+  traits:
+    - id: member-5-trait-a
+      name: "TO WRITE: trait A of member 5"
+      gift: "TO WRITE: what this trait lets them do"
+      cost: "TO WRITE: what it makes them do when they should not"
+    - id: member-5-trait-b
+      name: "TO WRITE: trait B of member 5"
+      gift: "TO WRITE: what this trait lets them do"
+      cost: "TO WRITE: what it makes them do when they should not"
+  starting_item: item-5
+  history: "TO WRITE: where they come from and why they are here, in two sentences"
+  picture:
+    id: crew.member-5
+    description: "TO WRITE: what member 5 looks like, wears and holds, in one sentence"

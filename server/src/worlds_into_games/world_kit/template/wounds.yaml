@@ -1,0 +1,19 @@
+# Wounds any encounter may leave; each encounter has two more of its own in its file. A wound is only a
+# cost, for the AI to judge by. Tended at a resting place, it becomes its scar, which gives something and
+# costs something for good.
+- id: wound-1
+  name: "TO WRITE: wound 1, of the body"
+  cost: "TO WRITE: what a member with wound 1 cannot do, or does against their will"
+  scar:
+    id: wound-1-scar
+    name: "TO WRITE: the scar of wound 1"
+    gift: "TO WRITE: what they can do since then"
+    cost: "TO WRITE: what they can no longer do, or always do"
+- id: wound-2
+  name: "TO WRITE: wound 2, of the nerves or the good name"
+  cost: "TO WRITE: what a member with wound 2 cannot do, or does against their will"
+  scar:
+    id: wound-2-scar
+    name: "TO WRITE: the scar of wound 2"
+    gift: "TO WRITE: what they can do since then"
+    cost: "TO WRITE: what they can no longer do, or always do"

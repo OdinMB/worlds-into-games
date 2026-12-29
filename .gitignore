@@ -7,6 +7,9 @@ server/eval-results/
 # Local runs of the game, one JSON file each (run/file_store.py)
 server/runs/
 
+# Prompts for a world's missing pictures and sounds, written by `npm run world -- prompts`
+worlds/*/prompts.md
+
 # Dependencies
 node_modules/
 __pycache__/

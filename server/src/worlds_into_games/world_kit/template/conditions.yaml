@@ -1,0 +1,15 @@
+# What an encounter can be met in: each time the game draws one of these, or two of different families
+# (weather, hour or state). Every encounter in challenges/ has a note on each of them under
+# condition_notes, so a new condition needs a note in all eight files.
+- id: rough-weather
+  family: weather
+  name: "TO WRITE: a weather"
+  description: "TO WRITE: what this weather does to sight, sound and footing"
+- id: late-hour
+  family: hour
+  name: "TO WRITE: an hour"
+  description: "TO WRITE: what this hour is like, and what is asleep or awake"
+- id: someone-was-here
+  family: state
+  name: "TO WRITE: a state of things"
+  description: "TO WRITE: what has happened here shortly before the crew arrive"

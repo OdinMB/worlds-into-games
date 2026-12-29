@@ -1,0 +1,14 @@
+# How a member of the crew can step forward. The player picks one for everyone they send. These four
+# would do for any world; change them, or add your own.
+- id: lead
+  name: Lead
+  description: goes first and sets the pace
+- id: shield
+  name: Shield
+  description: stands between the crew and harm
+- id: bargain
+  name: Bargain
+  description: offers terms and asks for terms
+- id: watch
+  name: Watch
+  description: hangs back and reads what happens

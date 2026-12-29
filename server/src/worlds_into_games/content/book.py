@@ -12,11 +12,20 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BeforeValidator, Field, StringConstraints, model_validator
 
-from worlds_into_games.content.fields import Line, Strict, Text
+from worlds_into_games.content.fields import Address, Host, Line, Strict, Text
 from worlds_into_games.content.problems import Problem
 from worlds_into_games.content.reading import document_in, validated
 
-__all__ = ["BOOK_FILE", "Book", "BookWords", "Loop", "Loops", "read_book"]
+__all__ = [
+    "BOOK_FILE",
+    "Book",
+    "BookWords",
+    "ColourName",
+    "Loop",
+    "Loops",
+    "default_title",
+    "read_book",
+]
 
 BOOK_FILE = "book.yaml"
 
@@ -40,13 +49,9 @@ def _taking(*names: str) -> Callable[[str], str]:
     return check
 
 
-Sentence = Annotated[Line,AfterValidator(_taking())]
-PlaceSentence = Annotated[Line,AfterValidator(_taking("place"))]
-MemberSentence = Annotated[Line,AfterValidator(_taking("name"))]
-
-# A host's bare name, as it stands between `https://` and the first slash.
-Host = Annotated[str, StringConstraints(pattern=r"^[a-z0-9-]+(\.[a-z0-9-]+)+$")]
-Address = Annotated[str, StringConstraints(pattern=r"^https?://[^\s\"'<>]+$")]
+Sentence = Annotated[Line, AfterValidator(_taking())]
+PlaceSentence = Annotated[Line, AfterValidator(_taking("place"))]
+MemberSentence = Annotated[Line, AfterValidator(_taking("name"))]
 
 
 def _written_colour(value: object) -> object:
@@ -167,6 +172,11 @@ class Book(_Defaulted):
     sound_style: Text | None = None
 
 
+def default_title(name: str) -> str:
+    """The title of the world whose folder is called `name`, where its book gives none."""
+    return name.replace("_", " ").title()
+
+
 def read_book(name: str, files: Mapping[str, bytes], problems: list[Problem]) -> Book | None:
     """The book of the world whose folder is called `name`, from its `book.yaml` among `files`, or
     all defaults without one; None after adding every problem in it. The title falls back to the
@@ -177,5 +187,5 @@ def read_book(name: str, files: Mapping[str, bytes], problems: list[Problem]) ->
         if document is None:
             return None
     if isinstance(document, dict) and document.get("title") is None:
-        document = {**document, "title": name.replace("_", " ").title()}
+        document = {**document, "title": default_title(name)}
     return validated(Book, document, BOOK_FILE, "", problems)

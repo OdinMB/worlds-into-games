@@ -25,11 +25,14 @@ def where(file: str, path: str) -> str:
 @dataclass(frozen=True)
 class Problem:
     """One thing wrong with a setting: the file (relative to the setting folder), the path inside
-    it ('' for the whole file; a heading in a text file), and what is wrong."""
+    it ('' for the whole file; a heading in a text file), and what is wrong. `first` is the file and
+    path of an earlier use, where something stands twice that may stand once."""
 
     file: str
     path: str
     message: str
+    first: tuple[str, str] | None = None
 
     def __str__(self) -> str:
-        return f"{where(self.file, self.path)}: {self.message}"
+        earlier = "" if self.first is None else f" (first at {where(*self.first)})"
+        return f"{where(self.file, self.path)}: {self.message}{earlier}"

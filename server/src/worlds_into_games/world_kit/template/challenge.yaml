@@ -1,0 +1,184 @@
+# Encounter @n@: a person, a place, a danger or a rite that the crew have to get past. A game has eight of
+# them, each once, in an order drawn by chance; a ninth file gives the draw a choice. To make one, copy this
+# file and give the copy an id of its own, as follows.
+#
+# To give it an id of its own, such as night-receptionist (lower-case letters, digits and hyphens): replace
+# every `encounter-@n@` in this file by it, and name the file after it, night-receptionist.yaml. Its
+# picture is then pictures/challenges/night-receptionist.webp and its sound
+# sounds/encounters/night-receptionist.mp3. No id is ever shown to a player.
+#
+# Three things about it are drawn anew in each game, one of three variants each: what it asks for (`asks`),
+# what nobody may do in front of it (`forbids`), and one thing of your choice (`third`). So keep them out
+# of the name, the opening, the signs and the stakes, which the player reads in every game.
+id: encounter-@n@
+name: "TO WRITE: encounter @n@"
+# One of being, group, place, hazard, situation, rite, phenomenon.
+kind: situation
+picture:
+  id: challenge.encounter-@n@.main
+  # For whoever draws it, and for the AI: the scene without the crew, and without a hint at the variants.
+  description: "TO WRITE: what the picture of encounter @n@ shows, in one sentence"
+opening: "TO WRITE: what the crew come upon, in two to four sentences. Something is wrong or in the way"
+# Two or three things anyone can see, which make the player wonder.
+signs:
+  - "TO WRITE: something odd that can be seen"
+  - "TO WRITE: something odd that can be heard, smelled or found"
+stakes: "TO WRITE: what there is to win here and what there is to lose, in one sentence"
+# Read by the player while the AI judges. Nothing in it may depend on the weather or the hour.
+wait_passage: "TO WRITE: the crew stand before it, in two or three sentences, before anything happens"
+
+# How it can end for the crew, beside what the variants add. The AI picks from these and the game carries
+# it out. `name` is what the player reads; `when` tells the AI what earns it.
+#   severity: good, bad or grave (grave only under `forbids`)
+#   effect:   item-gained (good; needs item: an id), item-lost (bad), wound (bad or grave; needs card: a
+#             wound's id, from wounds.yaml or from wound_cards below), lost (grave: the member is gone)
+#   ask:      met (a good one that needs what was asked for) or unmet-at-end (the price of not giving it)
+consequences:
+  - id: encounter-@n@-reward
+    severity: good
+    effect: item-gained
+    ask: met
+    name: "TO WRITE: the good end, in one sentence, with item 6 as its reward"
+    when: "TO WRITE: Only once what it asks is met: what the crew also did to earn this, and why"
+    item: item-6
+  - id: encounter-@n@-price
+    severity: bad
+    effect: wound
+    ask: unmet-at-end
+    name: "TO WRITE: the price of leaving what it asks undone, in one sentence, with wound 1"
+    when: "TO WRITE: By the end, what it asks was still unmet, and why that hurts"
+    card: wound-1
+
+# What it wants from the crew. `facts` is the truth: the AI is told it, and the player reads it word for word
+# where the crew found it out beforehand. `why` is the reason behind it, for the AI alone, which helps it
+# judge a plan you never thought of. A clue is a hint the crew may get before.
+asks:
+  variants:
+    - id: encounter-@n@-asks-a
+      facts: "TO WRITE: what it wants, first variant"
+      why: "TO WRITE: why it wants that"
+      clues:
+        - id: encounter-@n@-asks-a-clue
+          wording: "TO WRITE: a hint at the first thing it may want"
+    - id: encounter-@n@-asks-b
+      facts: "TO WRITE: what it wants, second variant"
+      why: "TO WRITE: why it wants that"
+      clues:
+        - id: encounter-@n@-asks-b-clue
+          wording: "TO WRITE: a hint at the second thing it may want"
+    - id: encounter-@n@-asks-c
+      facts: "TO WRITE: what it wants, third variant"
+      why: "TO WRITE: why it wants that"
+      clues:
+        - id: encounter-@n@-asks-c-clue
+          wording: "TO WRITE: a hint at the third thing it may want"
+
+# What nobody may do here. Each variant has one grave consequence, which falls on a member whose own cost
+# (crew.yaml) made them do it. So think of the crew's costs as you write these.
+forbids:
+  variants:
+    - id: encounter-@n@-forbids-a
+      facts: "TO WRITE: what nobody may do, first variant"
+      why: "TO WRITE: why it must not be done"
+      clues:
+        - id: encounter-@n@-forbids-a-clue
+          wording: "TO WRITE: a hint at the first thing that is forbidden"
+      consequences:
+        - id: encounter-@n@-grave-a
+          severity: grave
+          effect: wound
+          name: "TO WRITE: what happens to whoever did it, in one sentence, with this encounter's wound A"
+          when: "TO WRITE: Only when a member's own cost made them do it; it falls on that member, because ..."
+          card: encounter-@n@-wound-a
+    - id: encounter-@n@-forbids-b
+      facts: "TO WRITE: what nobody may do, second variant"
+      why: "TO WRITE: why it must not be done"
+      clues:
+        - id: encounter-@n@-forbids-b-clue
+          wording: "TO WRITE: a hint at the second thing that is forbidden"
+      consequences:
+        - id: encounter-@n@-grave-b
+          severity: grave
+          effect: wound
+          name: "TO WRITE: what happens to whoever did it, in one sentence, with this encounter's wound B"
+          when: "TO WRITE: Only when a member's own cost made them do it; it falls on that member, because ..."
+          card: encounter-@n@-wound-b
+    - id: encounter-@n@-forbids-c
+      facts: "TO WRITE: what nobody may do, third variant"
+      why: "TO WRITE: why it must not be done"
+      clues:
+        - id: encounter-@n@-forbids-c-clue
+          wording: "TO WRITE: a hint at the third thing that is forbidden"
+      consequences:
+        - id: encounter-@n@-grave-c
+          severity: grave
+          effect: lost
+          name: "TO WRITE: how whoever did it is lost for good, in one sentence"
+          when: "TO WRITE: Only when a member's own cost made them do it; it falls on that member, because ..."
+
+# A question of your own, which `name` puts in a few words, such as "Who is behind the door".
+third:
+  name: "TO WRITE: a third thing"
+  variants:
+    - id: encounter-@n@-third-a
+      facts: "TO WRITE: the third thing, first variant"
+      why: "TO WRITE: why it is so, and what it changes"
+      clues:
+        - id: encounter-@n@-third-a-clue
+          wording: "TO WRITE: a hint at the first variant of the third thing"
+    - id: encounter-@n@-third-b
+      facts: "TO WRITE: the third thing, second variant"
+      why: "TO WRITE: why it is so, and what it changes"
+      clues:
+        - id: encounter-@n@-third-b-clue
+          wording: "TO WRITE: a hint at the second variant of the third thing"
+    - id: encounter-@n@-third-c
+      facts: "TO WRITE: the third thing, third variant"
+      why: "TO WRITE: why it is so, and what it changes"
+      clues:
+        - id: encounter-@n@-third-c-clue
+          wording: "TO WRITE: a hint at the third variant of the third thing"
+
+# What each condition of conditions.yaml changes here, by the condition's id. All of them, and no other.
+condition_notes:
+  rough-weather: "TO WRITE: what the weather changes in encounter @n@"
+  late-hour: "TO WRITE: what the hour changes in encounter @n@"
+  someone-was-here: "TO WRITE: what it means for encounter @n@ that someone was here"
+
+# Something it knows about this very crew. One that fits is drawn. `requirement: trait` or `wound` fits where
+# anyone of the crew has it, even one who stays behind; `requirement: item` where somebody who steps forward
+# carries it. required_id names it. Keep the one with `requirement: nobody` for when none fits.
+hooks:
+  - id: encounter-@n@-knows-item
+    requirement: item
+    required_id: item-@item@
+    line: "TO WRITE: what it makes of item @item@, when somebody brings it"
+  - id: encounter-@n@-knows-nobody
+    requirement: nobody
+    line: "TO WRITE: how it meets a crew it knows nothing about"
+
+# What is said about it far away. Each points at one variant, so it is true in one game and false in
+# another. The list may be left out.
+rumours:
+  - id: encounter-@n@-rumour
+    wording: "TO WRITE: what people say about encounter @n@, true only for the first thing it may want"
+    variant: encounter-@n@-asks-a
+
+# Two wounds that only this encounter leaves, each with the scar it becomes (see wounds.yaml).
+wound_cards:
+  - id: encounter-@n@-wound-a
+    name: "TO WRITE: wound A of encounter @n@"
+    cost: "TO WRITE: what a member with it cannot do, or does against their will"
+    scar:
+      id: encounter-@n@-scar-a
+      name: "TO WRITE: the scar of wound A"
+      gift: "TO WRITE: what they can do since then"
+      cost: "TO WRITE: what they can no longer do, or always do"
+  - id: encounter-@n@-wound-b
+    name: "TO WRITE: wound B of encounter @n@"
+    cost: "TO WRITE: what a member with it cannot do, or does against their will"
+    scar:
+      id: encounter-@n@-scar-b
+      name: "TO WRITE: the scar of wound B"
+      gift: "TO WRITE: what they can do since then"
+      cost: "TO WRITE: what they can no longer do, or always do"

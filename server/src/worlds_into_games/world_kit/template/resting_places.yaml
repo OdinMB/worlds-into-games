@@ -1,0 +1,84 @@
+# Where the crew stop between encounters: twice in a game, at two different places. These two are the
+# fewest a game needs.
+#
+# A place offers four to six actions. An action costs nothing (cost: 0) or one item of the player's choice
+# (cost: 1), and does one of four things (effect):
+#   kind: trade   the crew get one or two items: gains: [item-1, item-6]
+#   kind: learn   the crew learn one of up to three rites or customs: teaches: [rite-1, custom-2]
+#   kind: recon   something about the encounters to come is found out. reveals: part (one of the three
+#                 things the game drew for it) or reveals: clue (a hint at one); ahead: 1 to 3 encounters
+#   kind: tend    a wound becomes its scar: scope: one (one member's) or scope: all (everyone's)
+# Every place needs a recon, and one place at least a tend. The place's picture is
+# pictures/places/<id>.webp.
+- id: place-1
+  name: "TO WRITE: place 1"
+  description: "TO WRITE: what the crew see and hear as they reach place 1, and who lives there"
+  picture:
+    id: place.place-1
+    description: "TO WRITE: what the picture of place 1 shows, in one sentence"
+  actions:
+    - id: place-1-trade
+      name: "TO WRITE: a trade"
+      description: "TO WRITE: who takes an item here, and what they give for it (item 2 and item 6)"
+      cost: 1
+      effect:
+        kind: trade
+        gains: [item-2, item-6]
+    - id: place-1-learn
+      name: "TO WRITE: something to learn"
+      description: "TO WRITE: who teaches the crew here, and what they want for it (rite 1, rite 2 or vow 3)"
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [rite-1, rite-2, custom-3]
+    - id: place-1-recon
+      name: "TO WRITE: someone to ask"
+      description: "TO WRITE: who talks here, so that the crew hear a hint about the next encounter"
+      cost: 0
+      effect:
+        kind: recon
+        reveals: clue
+        ahead: 1
+    - id: place-1-tend
+      name: "TO WRITE: a healer"
+      description: "TO WRITE: who tends a wound here, and how, until it is a scar"
+      cost: 1
+      effect:
+        kind: tend
+        scope: one
+- id: place-2
+  name: "TO WRITE: place 2"
+  description: "TO WRITE: what the crew see and hear as they reach place 2, and who lives there"
+  picture:
+    id: place.place-2
+    description: "TO WRITE: what the picture of place 2 shows, in one sentence"
+  actions:
+    - id: place-2-trade
+      name: "TO WRITE: a trade"
+      description: "TO WRITE: who takes an item here, and what they give for it (item 4)"
+      cost: 1
+      effect:
+        kind: trade
+        gains: [item-4]
+    - id: place-2-learn
+      name: "TO WRITE: something to learn"
+      description: "TO WRITE: who teaches the crew here, and what they want for it (rite 3, vow 1 or vow 2)"
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [rite-3, custom-1, custom-2]
+    - id: place-2-recon
+      name: "TO WRITE: a look ahead"
+      description: "TO WRITE: how the crew find out one thing about each of the next two encounters, at a price"
+      cost: 1
+      effect:
+        kind: recon
+        reveals: part
+        ahead: 2
+    - id: place-2-tend
+      name: "TO WRITE: a night of rest"
+      description: "TO WRITE: how everyone's wounds are tended here, until they are scars"
+      cost: 1
+      effect:
+        kind: tend
+        scope: all

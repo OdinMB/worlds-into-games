@@ -50,7 +50,7 @@ describe('the file of a picture', () => {
     expect(fileOf({ kind: 'crew', id: 'newcomer' })).toBeUndefined()
   })
 
-  it('is there for everything Salt Caravan has, since a misnamed one is no error', () => {
+  it('is there for everything Salt Caravan has, and no file is left over, since a misnamed one is no error', () => {
     const { crew, items, rites, customs } = catalogue
     const members = crew.filter((member) => member.id !== 'newcomer')
     const gifts = members.flatMap((member) => member.traits)
@@ -67,6 +67,11 @@ describe('the file of a picture', () => {
     expect(gifts.length).toBeGreaterThan(0)
     expect(CHALLENGES.length).toBeGreaterThan(0)
     expect(all.filter((of) => fileOf(of) === undefined)).toEqual([])
+    // world_kit/assets.py lists the same files; test_world_kit.py compares it with Salt Caravan's.
+    const inWorld = (path: string) => path.replace(/^.*\/pictures\/|\?.*$/g, '')
+    const reached = new Set(all.map((of) => inWorld(fileOf(of)!)))
+    const files = Object.keys(import.meta.glob('@world/pictures/*/*')).map(inWorld)
+    expect(files.filter((file) => !reached.has(file))).toEqual([])
   })
 })
 
