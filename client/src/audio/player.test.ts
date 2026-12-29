@@ -40,6 +40,9 @@ class FakeBuffer {
   get length() {
     return this.channels[0].length
   }
+  get duration() {
+    return this.length / this.sampleRate
+  }
   getChannelData(channel: number) {
     return this.channels[channel]
   }
@@ -442,7 +445,7 @@ describe('an effect', () => {
     expect(startsOf(file)).toHaveLength(1)
   })
 
-  it('is paced: an encounter comes after the Set out sound', async () => {
+  it('is paced: an encounter comes when the Set out sound has ended, all ten seconds of it', async () => {
     const { player } = await page()
     await press()
     const setOut: Effect = { kind: 'set-out' }
@@ -451,6 +454,17 @@ describe('an effect', () => {
     await pass()
     player.play(encounter)
     await pass()
-    expect(startsOf(fileOf(encounter)!)[0].at).toBeGreaterThan(startsOf(fileOf(setOut)!)[0].at + 2)
+    expect(startsOf(fileOf(encounter)!)[0].at).toBeCloseTo(startsOf(fileOf(setOut)!)[0].at + 10)
+  })
+
+  it('waits for nothing where the world has no Set out sound', async () => {
+    otherWorld({})
+    const { player } = await page()
+    await press()
+    player.play({ kind: 'set-out' })
+    player.play({ kind: 'encounter', challenge: 'white-crust' })
+    await pass()
+    const [encounter] = startsOf(fileOf({ kind: 'encounter', challenge: 'white-crust' })!)
+    expect(encounter.at).toBeLessThan(1)
   })
 })

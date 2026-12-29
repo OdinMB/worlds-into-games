@@ -229,7 +229,7 @@ export function createPlayer(): Player {
     if (late()) return
     const buffer = await load(on, file)
     if (late() || !allowed()) return
-    const start = paced(past, effect, on.context.currentTime)
+    const start = paced(past, effect, on.context.currentTime, buffer.duration)
     if (start === null) return
     past = start.past
     const source = on.context.createBufferSource()

@@ -17,6 +17,8 @@ Plan: `.plans/complete-worlds.md`. Branch: `feat/complete-worlds`.
   author sets the loudness in the file.
 - Milestone 5: where a world has only one of the two tracks, the other's pages are silent (but for the
   background) instead of keeping the one it has.
+- After milestone 5: an encounter's sound waits as long as the world's own Set out sound lasts, no longer a
+  fixed 2.8 s. **Behavior change:** Salt Caravan's file lasts 2.82 s, so its encounters sound 0.02 s later.
 
 ## Decisions to Review
 
@@ -65,11 +67,6 @@ None: ADR-0059, ADR-0060, ADR-0061 and ADR-0063 name Odin Mühlenbein from the p
   names `pictures/`. The plan's sentence for it settles that.
 - The `picture` of a challenge, a threshold ahead, a resting place, a History entry and an aftermath still
   goes to the client, which reads none of them. Drop them from the server's views and `types.ts` together.
-- **Before a world has its own Set out sound:** an encounter's sound waits a fixed 2.8 s after Set out
-  (`SET_OUT_S` in `client/src/audio/pacing.ts`), whatever the world's `set-out.mp3` lasts. Remedy: pass the
-  decoded sound's `duration` to `paced` from `sound()` in `player.ts` and drop the constant. Left out of
-  milestone 5 because Salt Caravan's file lasts 2.82 s, so its encounters would sound 0.02 s later, and it
-  was to stay exactly as it was.
 - Listen to a loop the player has made seamless (ADR-0063), on the first world that has music without
   `seconds`: it is measured, not heard.
 - **Milestone 7:** the host stands in `client/vite.config.ts` (`PUBLIC_HOST`) and in Salt Caravan's
