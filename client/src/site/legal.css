@@ -112,9 +112,15 @@ th {
   font-weight: 700;
 }
 
+/* On a phone the column heads are hidden from sight only: with the roles in the page, which `display`
+   would otherwise take from the table, a screen reader still names each cell's column. */
 @media (max-width: 640px) {
   thead {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   tr {

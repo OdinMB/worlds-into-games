@@ -122,6 +122,15 @@ describe('the legal pages', () => {
   })
 })
 
+describe('a screen reader', () => {
+  it.each(Object.entries(sitePages))('is led down the headings of the %s page without a skipped level', (_, html) => {
+    const levels = found(html, /<h([1-6])[\s>]/g).map(Number)
+    expect(levels[0]).toBe(1)
+    const skips = levels.flatMap((level, i) => (i > 0 && level > levels[i - 1]! + 1 ? [`${i}: h${levels[i - 1]} to h${level}`] : []))
+    expect(skips).toEqual([])
+  })
+})
+
 describe('the overview', () => {
   it('lists the files a setting really consists of', () => {
     const files = Object.keys(import.meta.glob('../../../server/src/worlds_into_games/content/data/salt_caravan/**'))
