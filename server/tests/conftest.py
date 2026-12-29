@@ -2,43 +2,32 @@
 
 import os
 from collections.abc import AsyncIterator, Iterator
-from functools import partial
 from pathlib import Path
 from uuid import uuid4
 
-import httpx
 import pytest
+from loguru import logger
 
-from tests.api_support import CAP, CONTENT, SEED, Api, RecordedAlerts
+from tests.api_support import CONTENT, Api, serving
 from tests.postgres_support import OwnSchema, database_for_tests
-from worlds_into_games.api.app import AppParts, create_app
-from worlds_into_games.api.stand_ins import rehearsal
-from worlds_into_games.api.tellings import Tellings
-from worlds_into_games.run.file_store import FileRunStore
-from worlds_into_games.settings import load_settings
 
 
 @pytest.fixture
 async def api(tmp_path: Path) -> AsyncIterator[Api]:
-    """The run routes on an app of their own, over a temp run store and the rehearsal arbiter
-    with no pause, every run on `SEED`."""
-    store = FileRunStore(tmp_path / "runs", content_hash=CONTENT.content_hash())
-    alerts = RecordedAlerts()
-    tellings = Tellings(
-        store, CONTENT, partial(rehearsal, pause_s=0), retry_pauses=(), alerts=alerts
-    )
-    settings = load_settings({"ARBITER": "rehearsal", "RUN_SPEND_CAP_USD": str(CAP)})
-    app = create_app(
-        settings,
-        parts=AppParts(CONTENT, store, tellings, seed=lambda: SEED, alerts=alerts),
-        configure_logging=False,
-    )
-    transport = httpx.ASGITransport(app=app)
+    """The run routes over the shipped world with a test lookout, their runs in a temp folder."""
+    async with serving(tmp_path / "runs", CONTENT) as served:
+        yield served
+
+
+@pytest.fixture
+def warned() -> Iterator[list[str]]:
+    """The warnings logged while a test runs, as written."""
+    warnings: list[str] = []
+    sink = logger.add(lambda message: warnings.append(str(message)), level="WARNING")
     try:
-        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-            yield Api(client, app, store, tellings, alerts)
+        yield warnings
     finally:
-        await tellings.close()
+        logger.remove(sink)
 
 
 @pytest.fixture

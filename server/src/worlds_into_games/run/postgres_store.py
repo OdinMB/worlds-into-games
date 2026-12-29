@@ -83,9 +83,7 @@ _LOAD = "SELECT state::text FROM runs WHERE id = %s"
 
 class PostgresRunStore:
     """The runs kept in the table `runs` of one schema, over a pool of at most `pool_size`
-    connections. `content_hash` is the hash of the content the server loaded; a run rolled on
-    other content is logged as a warning when loaded. Use it inside `with`, once: a closed store
-    does not open again."""
+    connections. Use it inside `with`, once: a closed store does not open again."""
 
     def __init__(
         self,
@@ -93,7 +91,6 @@ class PostgresRunStore:
         *,
         schema: str,
         pool_size: int,
-        content_hash: str | None = None,
         max_runs: int = MAX_RUNS,
         open_timeout: float = _OPEN_TIMEOUT_S,
         call_timeout: float = _CALL_TIMEOUT_S,
@@ -104,7 +101,6 @@ class PostgresRunStore:
                 "special characters percent-encoded."
             )
         self._schema = schema
-        self._content_hash = content_hash
         self._max_runs = max_runs
         self._open_timeout = open_timeout
         self._pool: ConnectionPool = ConnectionPool(
@@ -166,7 +162,7 @@ class PostgresRunStore:
             row = connection.execute(_LOAD, (run_id,)).fetchone()
         if row is None:
             raise RunNotFound(run_id)
-        return parse_run(row[0], f"the row of run {run_id}", self._content_hash)
+        return parse_run(row[0], f"the row of run {run_id}")
 
     def _create_missing(self) -> None:
         """The schema and the table, where they are missing. The schema is looked up first, since

@@ -168,15 +168,16 @@ async def play(out: Path, *, runs: int, seed: int, style: str, crew: str,
     from worlds_into_games.settings import load_settings
 
     content = load_content(DEFAULT_SETTING_DIR)
-    store = FileRunStore(out / "runs", content_hash=content.content_hash())
-    tellings = Tellings(store, content, model_for, retry_pauses=())
+    worlds = {content.setting.name: content}
+    store = FileRunStore(out / "runs")
+    tellings = Tellings(store, worlds, model_for, retry_pauses=())
     seeds = iter(range(seed, seed + runs))
     current = {"seed": seed}
     # The cap a deployed game starts with (no RUN_SPEND_CAP_USD); the offline judges spend
     # nothing against it. The logging is the caller's.
     app = create_app(
         load_settings({"ARBITER": judge}),
-        parts=AppParts(content, store, tellings, seed=lambda: current["seed"]),
+        parts=AppParts(worlds, store, tellings, seed=lambda: current["seed"]),
         configure_logging=False,
     )
     tally: dict[str, Any] = {"violations": [], "refused": Counter(), "tellings": 0,

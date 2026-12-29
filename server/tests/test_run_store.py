@@ -1,13 +1,12 @@
 """Keeping runs: what holds for both stores, each contract test run on files and on Postgres, and
 what holds for files alone. Postgres alone is `test_run_postgres_store.py`."""
 
+import json
 from collections.abc import Callable, Iterator
-from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-from loguru import logger
 
 from tests.postgres_support import OwnSchema
 from tests.run_support import rolled
@@ -17,27 +16,31 @@ from worlds_into_games.run.store import RunNotFound, RunStore, RunUnreadable, is
 
 @dataclass(frozen=True)
 class Kept:
-    """One kind of store: opening it on the same runs each time, for content of a given hash, and
-    overwriting what it holds of a run, past the store."""
+    """One kind of store, and what it holds of a run: read as text, and overwritten, past it."""
 
-    opened: Callable[[str | None], RunStore]
+    store: RunStore
+    text: Callable[[str], str]
     overwrite: Callable[[str, str], object]
 
 
 def _kept_in_files(folder: Path) -> Kept:
-    def overwrite(run_id: str, text: str) -> None:
-        (folder / f"{run_id}.json").write_text(text, encoding="utf-8")
-
-    return Kept(lambda content_hash: FileRunStore(folder, content_hash=content_hash), overwrite)
-
-
-def _kept_in_postgres(schema: OwnSchema, stack: ExitStack[bool | None]) -> Kept:
-    def overwrite(run_id: str, text: str) -> None:
-        schema.execute("UPDATE runs SET state = %s::json WHERE id = %s", text, run_id)
+    def path(run_id: str) -> Path:
+        return folder / f"{run_id}.json"
 
     return Kept(
-        lambda content_hash: stack.enter_context(schema.store(content_hash=content_hash)),
-        overwrite,
+        FileRunStore(folder),
+        lambda run_id: path(run_id).read_text(encoding="utf-8"),
+        lambda run_id, text: path(run_id).write_text(text, encoding="utf-8"),
+    )
+
+
+def _kept_in_postgres(schema: OwnSchema, store: RunStore) -> Kept:
+    return Kept(
+        store,
+        lambda run_id: schema.execute("SELECT state::text FROM runs WHERE id = %s", run_id)[0][0],
+        lambda run_id, text: schema.execute(
+            "UPDATE runs SET state = %s::json WHERE id = %s", text, run_id
+        ),
     )
 
 
@@ -47,13 +50,13 @@ def kept(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[Kept]:
         yield _kept_in_files(tmp_path)
         return
     schema: OwnSchema = request.getfixturevalue("own_schema")
-    with ExitStack() as stack:
-        yield _kept_in_postgres(schema, stack)
+    with schema.store() as store:
+        yield _kept_in_postgres(schema, store)
 
 
 @pytest.fixture
 def store(kept: Kept) -> RunStore:
-    return kept.opened(None)
+    return kept.store
 
 
 # --- both stores ---------------------------------------------------------------------------------
@@ -96,25 +99,21 @@ def test_a_stored_run_that_no_longer_validates_is_unreadable_and_named(
         store.load(state.id)
 
 
-@pytest.fixture
-def warned() -> Iterator[list[str]]:
-    """The warnings logged while a test runs, as written."""
-    warnings: list[str] = []
-    sink = logger.add(lambda message: warnings.append(str(message)), level="WARNING")
-    try:
-        yield warnings
-    finally:
-        logger.remove(sink)
-
-
-def test_only_a_run_rolled_on_other_content_loads_with_a_warning(kept: Kept, warned: list[str]):
+def test_a_run_of_salt_caravan_is_stored_without_its_world_and_read_back_as_its(kept: Kept):
+    """As runs were stored before they named their world: those load, and a server from before
+    then, which refuses a field it does not know, can still read today's (ADR-0064)."""
     state = rolled()
-    same = kept.opened(state.content_hash)
-    same.save(state)
-    assert same.load(state.id) == state
-    assert not any(state.id in warning for warning in warned)
-    assert kept.opened("another-hash").load(state.id) == state
-    assert any(state.id in warning for warning in warned)
+    assert state.world == "salt_caravan"
+    kept.store.save(state)
+    assert "world" not in json.loads(kept.text(state.id))
+    assert kept.store.load(state.id) == state
+
+
+def test_a_run_of_another_world_is_stored_with_it(kept: Kept):
+    state = rolled().model_copy(update={"world": "night_ferry"})
+    kept.store.save(state)
+    assert json.loads(kept.text(state.id))["world"] == "night_ferry"
+    assert kept.store.load(state.id) == state
 
 
 # --- files alone ---------------------------------------------------------------------------------

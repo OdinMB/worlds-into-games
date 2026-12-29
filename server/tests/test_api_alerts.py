@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from tests.api_support import CONTENT, Api, events, hold_tellings
+from tests.api_support import WORLDS, Api, events, hold_tellings
 from worlds_into_games.alerts.kinds import AlertKind
 from worlds_into_games.api import telling_end
 from worlds_into_games.api import tellings as tellings_module
@@ -89,7 +89,7 @@ async def test_a_story_no_attempt_could_tell_is_a_failure(api: Api):
     def no_model(*args: Any, **kwargs: Any) -> Any:
         raise RuntimeError("no model answers")
 
-    tellings = Tellings(api.store, CONTENT, no_model, retry_pauses=(), alerts=api.alerts)
+    tellings = Tellings(api.store, WORLDS, no_model, retry_pauses=(), alerts=api.alerts)
     api.tell_with(tellings)
     assert await _last_event_and_alerts(api) == ("untold", [FAILED])
     await tellings.close()
@@ -127,7 +127,7 @@ async def test_a_story_the_shutdown_stops_is_neither(api: Api, monkeypatch: pyte
 
 
 async def test_tellings_given_no_alerts_tell_as_ever(api: Api):
-    tellings = Tellings(api.store, CONTENT, partial(rehearsal, pause_s=0), retry_pauses=())
+    tellings = Tellings(api.store, WORLDS, partial(rehearsal, pause_s=0), retry_pauses=())
     api.tell_with(tellings)
     assert await _last_event_and_alerts(api) == ("told", [])
     await tellings.close()

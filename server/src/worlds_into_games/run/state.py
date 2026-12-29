@@ -44,6 +44,10 @@ __all__ = [
 # with no spares (ADR-0037).
 CREW_SIZE = 5
 
+# The world of a run that names none: there was one world when runs did not name theirs (ADR-0064).
+# A fact about stored runs, so it does not follow what a server plays when it is told no world.
+WORLD_OF_UNNAMED_RUNS = "salt_caravan"
+
 
 class _State(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -237,13 +241,19 @@ class RunEnd(_State):
 
 
 class RunState(_State):
-    """One run: its id (a uuid4 hex), the seed every random choice draws from, the hash of the
-    content it was rolled on, the road, the index of the next threshold, the crew, the spare
-    items, the rites and customs the crew know, the resting place the crew stand at before the
-    next threshold (None between rests), what recon revealed of the road ahead (parts face-up and
-    clues heard, by threshold), the crossed thresholds, the spend, and its end."""
+    """One run: its id (a uuid4 hex), the world it is played in (its folder's name), the seed every
+    random choice draws from, the hash of the content it was rolled on, the road, the index of the
+    next threshold, the crew, the spare items, the rites and customs the crew know, the resting
+    place the crew stand at before the next threshold (None between rests), what recon revealed of
+    the road ahead (parts face-up and clues heard, by threshold), the crossed thresholds, the spend,
+    and its end."""
 
     id: str
+    # Left out of the stored run where it is the world of the runs that name none, so a server from
+    # before runs named their world, which refuses a field it does not know, still reads it.
+    world: str = Field(
+        default=WORLD_OF_UNNAMED_RUNS, exclude_if=lambda world: world == WORLD_OF_UNNAMED_RUNS
+    )
     seed: int
     content_hash: str
     created: datetime

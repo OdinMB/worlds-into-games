@@ -25,7 +25,8 @@ DEFAULT_RUN_SPEND_CAP_USD = 0.10
 # runs in Postgres (ADR-0046).
 DEFAULT_RUNS_DIR = Path(__file__).resolve().parents[2] / "runs"
 
-# The world the game is played in: a folder's name in the folder of worlds (ADR-0052, ADR-0059).
+# The world the bake-off, the harness and the tests play: a folder's name in the folder of worlds
+# (ADR-0059). A server that is told no world holds those of the site instead (ADR-0064).
 DEFAULT_SETTING = "salt_caravan"
 
 # The folder of worlds when WORLDS_DIR is not set: the repository's, found from this file as the
@@ -46,7 +47,8 @@ class Settings:
     environment: str
     log_level: str
     openai_api_key: str = field(repr=False)
-    setting: str = DEFAULT_SETTING
+    # The one world the server holds; None for the site's (`worlds/site.json`; ADR-0064).
+    setting: str | None = None
     worlds_dir: Path = DEFAULT_WORLDS_DIR
     arbiter: ArbiterMode = "live"
     run_spend_cap_usd: float = DEFAULT_RUN_SPEND_CAP_USD
@@ -73,10 +75,10 @@ def is_plain_name(value: str) -> bool:
     return re.fullmatch(r"[a-z][a-z0-9_]*", value) is not None
 
 
-def _plain_name(env: Mapping[str, str], variable: str, default: str) -> str:
-    """A variable that holds a plain name."""
-    value = env.get(variable) or default
-    if not is_plain_name(value):
+def _plain_name(env: Mapping[str, str], variable: str) -> str | None:
+    """A variable that holds a plain name; None where it is unset or empty."""
+    value = env.get(variable) or None
+    if value is not None and not is_plain_name(value):
         raise ValueError(f"{variable} must be {PLAIN_NAME}, not {value!r}")
     return value
 
@@ -167,7 +169,7 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         environment=environment,
         log_level=env.get("LOG_LEVEL", "DEBUG").upper(),
         openai_api_key=_pasted(env, "OPENAI_API_KEY"),
-        setting=_plain_name(env, "SETTING", DEFAULT_SETTING),
+        setting=_plain_name(env, "SETTING"),
         worlds_dir=_folder(env, "WORLDS_DIR", DEFAULT_WORLDS_DIR),
         arbiter=_arbiter(env, environment),
         run_spend_cap_usd=_run_spend_cap(env),
@@ -175,7 +177,7 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         runs_dir=_folder(env, "RUNS_DIR", DEFAULT_RUNS_DIR),
         database_url=_database_url(env, environment),
         # A plain name, since it goes into the connection's options.
-        db_schema=_plain_name(env, "DB_SCHEMA", DEFAULT_DB_SCHEMA),
+        db_schema=_plain_name(env, "DB_SCHEMA") or DEFAULT_DB_SCHEMA,
         db_pool_size=_db_pool_size(env),
         ntfy_topic=_ntfy_topic(env),
         ntfy_token=_pasted(env, "NTFY_TOKEN"),

@@ -1,11 +1,15 @@
 """Shared builders for the run routes' tests: the content with a test lookout, a seed whose road
-suits the leak tests, the `Api` client over the app with its run store and tellings, a hold on
-tellings before their first call, and readers of the run view and the telling's events. The `api`
-fixture that builds it is in `conftest.py`."""
+suits the leak tests, the `Api` client over the app with its run store and tellings (`serving`,
+which the `api` fixture in `conftest.py` starts on that content), a hold on tellings before their
+first call, and readers of the run view and the telling's events."""
 
 import asyncio
 import json
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from functools import partial
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -15,7 +19,10 @@ from fastapi import FastAPI
 from tests.run_support import five, shipped_content
 from worlds_into_games.alerts.kinds import AlertKind
 from worlds_into_games.api import tellings as tellings_module
+from worlds_into_games.api.app import AppParts, create_app
+from worlds_into_games.api.stand_ins import rehearsal
 from worlds_into_games.api.tellings import Tellings
+from worlds_into_games.content.library import Content
 from worlds_into_games.content.models import (
     LearnEffect,
     Picture,
@@ -25,9 +32,11 @@ from worlds_into_games.content.models import (
     RestingPlace,
     TradeEffect,
 )
+from worlds_into_games.run.file_store import FileRunStore
 from worlds_into_games.run.roll import new_run
 from worlds_into_games.run.state import RestStop
 from worlds_into_games.run.store import RunStore
+from worlds_into_games.settings import load_settings
 
 
 def _action(action_id: str, effect: RestEffect, cost: int) -> RestAction:
@@ -51,6 +60,14 @@ LOOKOUT = RestingPlace(
     ),
 )
 CONTENT = shipped_content().with_replaced([LOOKOUT])
+
+
+def worlds_of(*contents: Content) -> dict[str, Content]:
+    """The worlds of a server that holds these, the first being the one it starts runs in."""
+    return {content.setting.name: content for content in contents}
+
+
+WORLDS = worlds_of(CONTENT)
 # The spend cap per run the tests' app answers with.
 CAP = 0.10
 
@@ -95,8 +112,14 @@ class Api:
         """Tell from now on with `tellings`, which the caller closes."""
         self.app.state.tellings = tellings
 
-    async def start(self, body: dict[str, Any] | None = None) -> dict[str, Any]:
-        response = await self.client.post("/api/runs", json=body or {"crew": list(five())})
+    async def start(
+        self, body: dict[str, Any] | None = None, *, world: str | None = None
+    ) -> dict[str, Any]:
+        """Start a run, in `world` where a page names one."""
+        params = {} if world is None else {"world": world}
+        response = await self.client.post(
+            "/api/runs", params=params, json=body or {"crew": list(five())}
+        )
         assert response.status_code == 201, response.text
         return response.json()
 
@@ -140,6 +163,27 @@ class Api:
 
     async def end(self, run_id: str) -> httpx.Response:
         return await self.client.post(f"/api/runs/{run_id}/end")
+
+
+@asynccontextmanager
+async def serving(runs: Path, *contents: Content) -> AsyncIterator[Api]:
+    """The run routes on an app of their own that holds the worlds of `contents`, over the runs in
+    the folder `runs` and the rehearsal arbiter with no pause, every run on `SEED`."""
+    worlds, store, alerts = worlds_of(*contents), FileRunStore(runs), RecordedAlerts()
+    tellings = Tellings(
+        store, worlds, partial(rehearsal, pause_s=0), retry_pauses=(), alerts=alerts
+    )
+    app = create_app(
+        load_settings({"ARBITER": "rehearsal", "RUN_SPEND_CAP_USD": str(CAP)}),
+        parts=AppParts(worlds, store, tellings, seed=lambda: SEED, alerts=alerts),
+        configure_logging=False,
+    )
+    transport = httpx.ASGITransport(app=app)
+    try:
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            yield Api(client, app, store, tellings, alerts)
+    finally:
+        await tellings.close()
 
 
 def hold_tellings(monkeypatch: pytest.MonkeyPatch) -> asyncio.Event:

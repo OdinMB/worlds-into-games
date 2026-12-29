@@ -73,6 +73,8 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   run beside the first. *Begin a new run* on the Settings tab ends the open one first, after asking
   (`POST /api/runs/{id}/end`, which ends it as `left`); a finished run stays open after a reload
   until *Set out again*.
+- A run is stored with its world (Salt Caravan's without, as runs were before they named one; ADR-0064). A
+  server that doesn't hold that world answers 409 and leaves the run as it is.
 - A run rolled on other content still loads, with a warning, and plays on while every id it stands
   on resolves. Reading one that names an id the content has since lost (`run/stale.py`), acting on
   it or ending it answers 409 and saves nothing, and one whose file no longer reads as a run answers
@@ -87,12 +89,12 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   written refuses it before anything is paid for. Nothing more is saved until the telling ends, so a
   restart mid-story leaves the run before its threshold.
 - Driving the API in-process (tests, a simulator): build an app of your own with
-  `api.app.create_app(settings, parts=AppParts(content, store, tellings, seed=...),
-  configure_logging=False)`. The parts and the spend cap are on its state from the start, since
+  `api.app.create_app(settings, parts=AppParts(worlds, store, tellings, seed=...),
+  configure_logging=False)`, `worlds` being each world's content by its folder's name. The parts and the spend cap are on its state from the start, since
   its lifespan does not run under httpx's `ASGITransport`; the caller closes the tellings.
-  `FileRunStore` takes any folder and creates it on the first save; `Tellings(store, content,
-  partial(rehearsal, pause_s=0), retry_pauses=())` tells without waiting (the `api` fixture in
-  `server/tests/conftest.py` does exactly this, and `harness/roads.py`). To test the wiring
+  `FileRunStore` takes any folder and creates it on the first save; `Tellings(store, worlds,
+  partial(rehearsal, pause_s=0), retry_pauses=())` tells without waiting (`serving` in
+  `server/tests/api_support.py` does exactly this, and `harness/roads.py`). To test the wiring
   itself, `create_app(settings)` without parts builds everything from its settings in a
   lifespan that runs under `with TestClient(app)` (`server/tests/test_api_startup.py`).
 - The book's spreads are hash routes, as in the style kit's prototype: `#challenge` (where the
@@ -205,8 +207,9 @@ words and no flags, and a message says where a mistake is (file, line, the piece
 ### Another setting
 
 A setting is one folder in `worlds/` (ADR-0052, ADR-0059); `README.md` lists its files.
-`SETTING=<folder>` chooses it for the server and for the client's dev server and build: set it for both,
-as `npm run dev -- <mode> <world>` does.
+`worlds/site.json` lists the games of the owner's site, which a server holds together, each run staying in
+its own world (ADR-0064). `SETTING=<folder>` gives one world alone, for the server and for the client's dev
+server and build: set it for both, as `npm run dev -- <mode> <world>` does.
 A server installed as a package finds `worlds/` through `WORLDS_DIR`.
 
 - The server refuses to start on a setting that is broken or too small. It checks each file, then the
@@ -219,7 +222,7 @@ A server installed as a package finds `worlds/` through `WORLDS_DIR`.
 - `book.yaml` never reaches the arbiter and stays out of the content hash, so rewording the book marks no
   stored run as rolled on other content (`content/book.py`, which holds every default).
 - `server/tests/test_other_setting.py` plays a threshold of a small second world
-  (`fixtures/night_ferry/`). The simulation harness plays Salt Caravan only.
+  (`fixtures/night_ferry/`), and `test_api_worlds.py` one server that holds both. The simulation harness plays Salt Caravan only.
 
 The exact text the arbiter and the grader are sent on Salt Caravan is held in
 `server/tests/fixtures/prompt/`. After a change that is meant to change it,

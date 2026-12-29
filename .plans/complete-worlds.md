@@ -12,7 +12,7 @@ decisions:
   - ref: .context/decisions/0061-a-picture-by-what-it-shows.md
   - id: ADR-0062
     title: The overview, the legal pages and the visit count ship only with Salt Caravan's build
-    status: proposed
+    status: rejected
     context: Those pages carry the owner's name, address, host and privacy promises, which would be false on a stranger's site.
     decision: One constant names the world the site presents; a build of any other world holds the game alone, its first page leading to it, with one link to the source code.
   - ref: .context/decisions/0063-the-player-makes-a-loop-seamless.md
@@ -37,8 +37,9 @@ the rest of the plan where they differ.
    generated, samples included, before the owner agrees to that spending.
 4. Then the full set of pictures and sounds.
 
-Open: a heist the owner hosts needs their legal pages, which ADR-0062 leaves out of other worlds'
-builds. Settle this before it goes online.
+The heist goes online beside Salt Caravan, on one site with one set of legal pages:
+`.plans/two-games-one-site.md`, which amends this plan and wins over it where they differ. ADR-0062 is
+rejected, replaced by ADR-0065 there.
 
 ## Progress
 
@@ -138,8 +139,8 @@ into `style`, one for one.
   these two and the `@world` alias to become a world's own.
 - The lanterns' glow and `#8C8A55`, a second green of the sprig that is not in the palette, stay the same
   in every world.
-- **Milestone 8 is not begun**: the owner wants one site that starts two games, so its decision (ADR-0062)
-  is being planned anew in `.plans/two-games-one-site.md`.
+- **Milestone 8 is replaced** by A and B of `.plans/two-games-one-site.md`, since the owner wants one site
+  that starts two games.
 
 **Milestone 10, done 2026-12-29.** `npm run world -- new|check|prompts|build <name>` take a stranger from an
 empty folder to a list of what is left to do.
@@ -174,6 +175,21 @@ Tried on Windows from `new` to the end of a rehearsed road.
 - With no world named, neither side is told one, as `.plans/two-games-one-site.md` needs; the texts watched
   are then Salt Caravan's (`DEFAULT_WORLD` in `dev.mjs`).
 - Not tried: macOS and Linux, and closing the terminal's window instead of Ctrl+C.
+
+**Milestone A of `two-games-one-site.md`, done 2026-12-30.** The server holds every world of
+`worlds/site.json`, and a run stays in the one it was started in. ADR-0064 is in the log.
+
+- Pages and API answers equal milestone 7's, on runs stored before the change. One such run is kept as
+  `server/tests/fixtures/runs/before_worlds.json`, and a test plays it on.
+- **The Postgres tests were not run**: Docker was not running. Run them before this is pushed
+  (`.context/development.md`, "The run store on Postgres").
+- A second world adds 0.3 to 0.5 s to the server's start on the owner's machine, beside 3 to 6 s of
+  imports, so YAML is still read by PyYAML's own loader.
+- `site_worlds` has a file of its own, `content/site.py`. The first game in `site.json` has to stay Salt
+  Caravan, since a page opened before the deploy names no world; a test holds that.
+- For the heist's tests: `serving(folder, *contents)` in `server/tests/api_support.py` is a server with any
+  worlds. In `test_api_worlds.py` the ferry's challenges and places get names of their own, so that a view
+  drawn from the wrong world shows; the heist has its own, and `_drawn_from` can then go by those.
 
 ## Problem
 
@@ -346,7 +362,10 @@ Caravan's); without it the player blends the last two seconds into the first, so
 generator can be used as it comes. *Rejected:* looping the file as it is, which leaves an audible hole
 about once a minute, since an mp3 is padded with silence.
 
-### The pages around the game (ADR-0062)
+### The pages around the game (ADR-0062, rejected)
+
+**Replaced by ADR-0065 in `.plans/two-games-one-site.md`**, on the owner's request of 2026-12-29 for one
+overview that starts both games. What follows is the record of the road not taken.
 
 The overview, the legal notice and the privacy page are the project's own site and present the demo. They
 hold the owner's name, address and host. One constant in `client/world/plugin.ts`, `SITE_WORLD =
@@ -392,7 +411,8 @@ picture's proportions, transparency or colours in `check`, since a wrong one is 
 `npm run dev`; the README and the prompts state what is needed.
 
 **`npm run dev -- [live|haiku|rehearsal] [world]`**, in either order; without a world, `SETTING` from the
-shell, else Salt Caravan:
+shell; without either, neither side gets a `SETTING`, and the client shows the overview and Salt Caravan,
+whose folder is the one built and watched:
 
 1. Runs `build`. A world that cannot be played prints its list, and dev stops with 1.
 2. Starts the server with `SETTING` set, and the client once the server says its start is complete. If
@@ -419,7 +439,8 @@ the night ferry fixture. *Rejected:* a test-only fixture, which nobody could lea
 - Two descriptions in the arbiter's answer format (`arbiter/episode.py:156,199`) still say "the caravan"
   to the model, never to a player. Changing them changes what Salt Caravan sends, so they wait for the
   next measured prompt change, as ADR-0052 says. The leak test names them as its one exception.
-- The browser's storage keys stay `salt-caravan.*` for every world; the privacy page names them.
+- The browser's keys for pace and sound stay `salt-caravan.pace` and `salt-caravan.sound` for every world;
+  the privacy page names them. The run's key is each world's own (`two-games-one-site.md`).
 
 ## Changes
 
@@ -510,21 +531,19 @@ command it moves.
 | `client/src/index.css`, `book/book.css`, `book/uprightNote.css`, `crew/crew.css`, `Tabs.tsx`, `paper.tsx` | The tokens above. SVG colours go through `style`, not attributes. |
 | `client/src/site/promises.test.ts` | "A shared link" reads the game's head from `playHead` on Salt Caravan's file. |
 
-### Milestone 8: the site's own pages (small)
+### Milestone 8: replaced
 
-| File | Change |
-|---|---|
-| `client/world/plugin.ts`, `client/vite.config.ts` | `SITE_WORLD`, `WITH_SITE`; inputs and `publicDir` by it; the first page of a world without the site. |
-| `client/src/settings/SiteLinks.tsx`, `client/src/analytics.ts` | One link, and no count, without the site. |
+By milestones A (the server plays several worlds) and B (one build per game) of
+`.plans/two-games-one-site.md`.
 
 ### Milestone 9: the heist and the leak tests (medium)
 
 | File | Change |
 |---|---|
-| `worlds/long_weekend/` (new) | The newcomer test's world, from `worlds-into-games-pm/artifacts/second-world/long_weekend/`, read through and corrected, plus `book.yaml` with sentences and colours. |
-| `server/tests/test_other_setting.py` | On the heist; `fixtures/night_ferry/` deleted. |
-| `client/vite.config.ts` | Two vitest projects, each with its own plugin: every test on Salt Caravan, and `*.otherworld.test.*` on the heist. |
-| `client/world/build.test.ts` (new) | Builds the heist into a temporary folder and reads what is there. |
+| `worlds/long_weekend/` (new) | The newcomer test's world, from `worlds-into-games-pm/artifacts/second-world/long_weekend/`, read through and corrected, plus `book.yaml` with sentences and colours, and no `host`. |
+| `server/tests/test_other_setting.py`, `test_api_worlds.py`, `test_api_startup.py` | On the heist; `ferry_support.py` and `fixtures/night_ferry/` deleted (`put_shipped`, its copy of Salt Caravan without pictures, stays somewhere). On one server with two worlds, a run in the heist also has only its own crew. |
+| `client/vite.config.ts` | Two vitest projects, `buildFor({})` for every test and `buildFor({ SETTING: 'long_weekend' })` for `*.otherworld.test.*`. |
+| `client/world/build.test.ts` (new) | Builds the heist alone, and the site with both games, into temporary folders and reads what is there (`two-games-one-site.md`, "Tests"). |
 
 ### Milestone 10: `new`, `check`, `prompts` (large)
 
@@ -533,6 +552,10 @@ command it moves.
 | `PKG/world_kit/assets.py` (new) | *Responsibility:* every picture and sound a world can have: path, size, format, where it shows, its description. *Exports:* `Asset`, `assets(content)`. |
 | `PKG/world_kit/check.py`, `prompts.py`, `scaffold.py`, `template/` (new) | *Exports:* `report(worlds_dir, name)`; `prompts(content)`; `new_world(worlds_dir, name)`. |
 | `scripts/world.mjs`, `scripts/venv.mjs` (new), `package.json`, `.gitignore` | The `world` script; the venv lookup `dev.mjs` shares; `worlds/*/prompts.md`. |
+
+The test that a world's files are exactly its assets runs over the worlds of `worlds/site.json`, and also asks
+for an `example.yaml` and no `TO WRITE`: it is the gate for a game on the site. `icon.ico` and
+`icon-touch.png` are optional.
 
 Sizes, from the style kit: crew 1024x1536; items, gifts, rites, customs and `token` 1024x1024; challenges,
 places, `camp`, `arch` and `set-out` 1536x1024; `company` 3072x1024; `icon.png` 512x512; `share.jpg`
@@ -551,11 +574,11 @@ places, `camp`, `arch` and `set-out` 1536x1024; `company` 3072x1024; `icon.png` 
 
 | File | Change |
 |---|---|
-| `README.md` | "Build another world" rewritten: install on Windows, macOS and Linux; `new`; play it in rehearsal; replace texts (what a challenge holds, in numbers: 3 variants each of three parts, 2 wound cards, a note per condition); `check`; `prompts`; pictures and sounds; look; live stories and their cost; putting it online (`SETTING` in the dashboard of both services, `host` in `book.yaml`, the address behind `/api/*` in `render.yaml`, your own legal pages). |
+| `README.md` | "Build another world" rewritten: install on Windows, macOS and Linux; `new`; play it in rehearsal; replace texts (what a challenge holds, in numbers: 3 variants each of three parts, 2 wound cards, a note per condition); `check`; `prompts`; pictures and sounds; look; live stories and their cost; putting it online (`SETTING` in the dashboard of both services, which gives that game alone, `host` in `book.yaml`, the address behind `/api/*` in `render.yaml`, your own legal pages). |
 | `client/index.html` | "only the book's look and the pictures are still the desert's" becomes "Add pictures, music and sounds when you have them; the game plays without." |
 | `CLAUDE.md`, the style skill | The rule that no world's words stand in client code. The skill's style block moves to Salt Caravan's `picture_style`, and the skill points there. |
-| `concept/decisions.md` | One entry: the owner's request in his words, the agent's choices apart. |
-| `.context/decisions/` | ADR-0059 to ADR-0063, promoted; 0049 superseded; notes in 0052 (place), 0056 (pages) and 0057 (loops). |
+| `concept/decisions.md` | One entry: the owner's request in his words, the agent's choices apart; and his request of 2026-12-29 for both games on the overview, in his words. |
+| `.context/decisions/` | ADR-0059, 0060, 0061 and 0063, promoted, and 0049 superseded: done. ADR-0064 and ADR-0065 come with A and B of `two-games-one-site.md`; each says which part of an older entry it replaces, since an accepted entry's body is frozen. |
 
 ## Tests
 
@@ -575,7 +598,7 @@ places, `camp`, `arch` and `set-out` 1536x1024; `company` 3072x1024; `icon.png` 
   whole rehearsed road through the heist hold none of the words caravan, camel, desert, salt or oasis.
 - **Another world, client:** `build.test.ts` finds in the built folder none of those words, no Salt
   Caravan sentence that differs from the default, none of its pictures or sounds, no overview or legal
-  page and not the owner's host; the storage keys are the one exception. In `*.otherworld.test.*`, crew
+  page and not the owner's host; `salt-caravan.pace` and `salt-caravan.sound` are the one exception. In `*.otherworld.test.*`, crew
   pick, road and both endings render with no `img` without a source and no empty picture.
 - **Tools:** `new` gives a world that loads, plays a rehearsed road and is reported as unwritten; `check`
   on a folder with a missing and a misnamed picture names each; a prompt holds the piece's description

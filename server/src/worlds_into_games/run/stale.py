@@ -2,8 +2,8 @@
 
 The content is fixed at ship, but a run outlives a release: a run saved on one build is read
 by the next. A changed content hash alone is no reason to drop a run, since most changes keep
-every id (`run.store` only warns of it). What makes a run dead is an id it still stands on that
-the loaded content no longer has: the run's projection looks those up strictly
+every id (`api.loaded_run` only warns of it). What makes a run dead is an id it still stands on that
+its world's content no longer has: the run's projection looks those up strictly
 (`api.views.run`), and the arbiter's check refuses every Set out that names one.
 """
 

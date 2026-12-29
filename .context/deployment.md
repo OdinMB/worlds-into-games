@@ -17,8 +17,9 @@ first deploy.
   its page. Any other address is a 404. `NODE_VERSION` copies `.node-version`.
 
 Both services build from the repository's root, without a `rootDir`, since both read `worlds/`
-(ADR-0059); the server is told where it is by `WORLDS_DIR`. To host another world, set `SETTING` to its
-folder's name on both services, in the dashboard. Each service's `buildFilter` names the
+(ADR-0059); the server is told where it is by `WORLDS_DIR`, and holds the worlds `worlds/site.json` lists,
+each of which must be playable or the server does not start (ADR-0064). To host one world alone, set
+`SETTING` to its folder's name on both services, in the dashboard. Each service's `buildFilter` names the
 folders whose changes deploy it. Render does not say whether leaving `rootDir` out of the blueprint
 clears it on a service that has one: where the services were created before this change, check in the
 dashboard that *Root Directory* is empty on both.
@@ -31,6 +32,10 @@ blueprint later is set by hand on the service's Environment page. `LANGSMITH_TRA
 The backend's plain settings are in the blueprint too: among them `RUN_SPEND_CAP_USD` (`0.10`),
 the dollars one run may spend on model calls before Set out is refused (`.context/development.md`,
 "A live run").
+
+**Rolling back.** Once the site has a second game, never roll the server back to a version from before
+runs named their world (ADR-0064): it would start a Salt Caravan run for a player of the other game, and
+answer 500 for that game's stored runs. Salt Caravan's are stored as before, so either version reads them.
 
 ## The free plan
 

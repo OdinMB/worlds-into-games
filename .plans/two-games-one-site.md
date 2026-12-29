@@ -1,17 +1,13 @@
 ---
 plan-id: two-games-one-site
 title: Salt Caravan and The Long Weekend run on one site and one server, and the overview starts and shows both
-status: approved
+status: in-progress
 created: 2026-12-29
 author: claude-code (AI)
 repo: OdinMB/worlds-into-games
 themes: [handover]
 decisions:
-  - id: ADR-0064
-    title: Both games run on one site and one server, and each run names its world
-    status: proposed
-    context: The owner wants the overview to start two games, while a server plays one world and a stored run does not say which.
-    decision: The server holds every world the site presents; a run keeps its world's name, one without a name is Salt Caravan's, and each game's run has its own key in the browser.
+  - ref: .context/decisions/0064-one-site-one-server-and-each-run-names-its-world.md
   - id: ADR-0065
     title: Each game is a build of its own, and only a build without SETTING is the owner's site
     status: proposed
@@ -197,7 +193,7 @@ makes untrue changed in the same commit.
 |---|---|
 | `worlds/site.json` (new) | Salt Caravan only, for now. |
 | `PKG/settings.py`, `server/env.example` | `Settings.setting` is None where `SETTING` is not set. `DEFAULT_SETTING` stays, for the bake-off, harness and tests. |
-| `PKG/content/loader.py` | `site_worlds(worlds_dir)`: the names in `site.json`. |
+| `PKG/content/site.py` (new) | `site_worlds(worlds_dir)`: the names in `site.json`. Built apart from `loader.py`, which reads one world. |
 | `PKG/content/setting.py` | `Setting.name`, the folder's name, which `read_setting` is already given. |
 | `PKG/run/state.py`, `run/roll.py` | `RunState.world`; `new_run` sets it from `content.setting.name`. |
 | `PKG/run/store.py`, `file_store.py`, `postgres_store.py` | No `content_hash` any more. |

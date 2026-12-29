@@ -7,7 +7,6 @@ the shipped people, places and things, and no example. What the pieces of a sett
 loader's to test (test_content_loader.py)."""
 
 import re
-import shutil
 from functools import partial
 from pathlib import Path
 
@@ -15,6 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tests.arbiter_support import beat, episode_data, staged_for
+from tests.ferry_support import FERRY, load_ferry, put_ferry
 from tests.run_support import five, set_out, shipped_content
 from worlds_into_games.api import app as app_module
 from worlds_into_games.api.app import create_app
@@ -24,7 +24,6 @@ from worlds_into_games.arbiter.enforce import enforce
 from worlds_into_games.arbiter.episode import Episode
 from worlds_into_games.arbiter.prompt import prompt_version, render_encounter
 from worlds_into_games.content.library import Content
-from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, load_content, setting_dir
 from worlds_into_games.content.models import SLOT_NAMES, ReconEffect
 from worlds_into_games.evals.grader_prompt import grader_system_prompt
 from worlds_into_games.run.rest import RestRefused, TakeAction, take_action
@@ -34,7 +33,6 @@ from worlds_into_games.run.store import StoreFull
 from worlds_into_games.run.threshold import encounter_setup
 from worlds_into_games.settings import Settings, load_settings
 
-FERRY = Path(__file__).parent / "fixtures" / "night_ferry"
 SALT_CARAVANS_OWN = re.compile(r"caravan|salt|desert|camel|unseen", re.IGNORECASE)
 # Words that stand only in the introduction of the ferry's guidance.md, which is for people.
 INTRODUCTION = re.compile(r"heron|lighthouse|marmalade|second world", re.IGNORECASE)
@@ -44,15 +42,13 @@ INTRODUCTION = re.compile(r"heron|lighthouse|marmalade|second world", re.IGNOREC
 def worlds(tmp_path: Path) -> Path:
     """A folder of worlds that holds the night ferry, in place of the shipped one."""
     folder = tmp_path / "worlds"
-    shutil.copytree(DEFAULT_SETTING_DIR, folder / "night_ferry")
-    (folder / "night_ferry" / "example.yaml").unlink()
-    shutil.copytree(FERRY, folder / "night_ferry", dirs_exist_ok=True)
+    put_ferry(folder)
     return folder
 
 
 @pytest.fixture
 def ferry(worlds: Path) -> Content:
-    return load_content(setting_dir(worlds, "night_ferry"))
+    return load_ferry(worlds)
 
 
 def settings_on(worlds: Path, tmp_path: Path) -> Settings:
@@ -61,7 +57,7 @@ def settings_on(worlds: Path, tmp_path: Path) -> Settings:
         {
             "ARBITER": "rehearsal",
             "RUNS_DIR": str(tmp_path / "runs"),
-            "SETTING": "night_ferry",
+            "SETTING": FERRY,
             "WORLDS_DIR": str(worlds),
         }
     )

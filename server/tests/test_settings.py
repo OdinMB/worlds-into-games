@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pytest
 
-from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, setting_dir
 from worlds_into_games.settings import (
     DEFAULT_RUN_SPEND_CAP_USD,
     DEFAULT_RUNS_DIR,
@@ -97,10 +96,9 @@ def test_a_pool_size_that_is_not_a_positive_whole_number_is_refused(value):
         load_settings({"DB_POOL_SIZE": value})
 
 
-def test_the_setting_is_salt_caravan_unless_setting_names_another():
-    settings = load_settings({})
-    assert setting_dir(settings.worlds_dir, settings.setting) == DEFAULT_SETTING_DIR
-    assert load_settings({"SETTING": ""}).setting == settings.setting
+def test_one_world_is_named_only_where_setting_names_it():
+    assert load_settings({}).setting is None
+    assert load_settings({"SETTING": ""}).setting is None
     assert load_settings({"SETTING": "night_ferry"}).setting == "night_ferry"
 
 

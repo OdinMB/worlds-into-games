@@ -13,7 +13,8 @@ from typing import Any
 import pytest
 import yaml
 
-from worlds_into_games.settings import DEFAULT_SETTING, load_settings
+from worlds_into_games.content.site import site_worlds
+from worlds_into_games.settings import load_settings
 
 ROOT = Path(__file__).resolve().parents[2]
 BLUEPRINT = ROOT / "render.yaml"
@@ -31,8 +32,8 @@ MINIMAL = {"ENVIRONMENT": "production", "DATABASE_URL": "postgresql://db.invalid
 NOT_IN_BLUEPRINT: dict[str, str] = {
     "ARBITER": "development only: production runs live by default and refuses the stand-ins",
     "RUNS_DIR": "development only: production keeps its runs in Postgres",
-    "SETTING": "the default is the game that is deployed; whoever hosts another world sets it on "
-    "both services, in the dashboard",
+    "SETTING": "the site has the games worlds/site.json lists; whoever hosts one world alone sets "
+    "it on both services, in the dashboard",
 }
 
 # Variables a library reads itself; the loader never sees them.
@@ -336,7 +337,7 @@ def test_21_both_services_build_from_the_root_where_the_worlds_are(services):
 
 def test_22_the_installed_server_is_told_where_the_worlds_are(backend):
     worlds = ROOT / env_value(backend, "WORLDS_DIR")
-    assert (worlds / DEFAULT_SETTING).is_dir()
+    assert all((worlds / name).is_dir() for name in site_worlds(worlds))
 
 
 def test_23_a_change_to_a_world_deploys_both_services_and_one_to_the_other_service_neither(

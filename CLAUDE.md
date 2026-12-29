@@ -83,8 +83,8 @@ script.
   resting places, whether a world can be played at all, a resting place's actions and recon,
   exchange, turning a Set out into an encounter, the retry rule, applying an outcome, storage in
   files or in Postgres), `content/`
-  (loading a setting: one folder of files in `worlds/` at the repository's root, chosen by `SETTING`;
-  ADR-0052, ADR-0059),
+  (loading a setting: one folder of files in `worlds/` at the repository's root; a server holds the
+  worlds `worlds/site.json` lists, or the one `SETTING` names alone; ADR-0052, ADR-0059, ADR-0064),
   `alerts/` (silent pushes to the owner's phone, in production only), `evals/` (the judging
   harness), `world_kit/` (the tools for whoever makes a world; the server never imports it).
 - `run/` and `api/` import only what `worlds_into_games.arbiter` exports (ADR-0017, held by
@@ -96,7 +96,8 @@ script.
 - The prompt's exact text is held in `server/tests/fixtures/prompt/`: it changes only when a change
   to the prompt is meant (`.context/development.md`, "Another setting").
 - A route that loads a run holds `tellings.hold(run_id)` from the load to the save, and calls the
-  store through `in_thread` (`api/store_calls.py`; ADR-0047).
+  store through `in_thread` (`api/store_calls.py`; ADR-0047). It gets the run's content with the run, from
+  `api/loaded_run.py`: a run stays in its own world, and no route picks one for it (ADR-0064).
 - The client sends an action once: where its answer is lost it reads the run again, never sends the
   action again, since a Set out costs a paid telling (ADR-0050).
 - An alert to the owner goes through `alerts.owner.Alerts` and says only what its template in

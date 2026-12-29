@@ -1,15 +1,16 @@
-"""The composition root: the setting `SETTING` names, a folder of `WORLDS_DIR`, loaded once
-(ADR-0052, ADR-0059), the run store (the database `DATABASE_URL` names, else the files in
-`RUNS_DIR`; ADR-0046), the tellings over the model `ARBITER` names (ADR-0022, ADR-0025), the owner's
-alerts, in production only (ADR-0054), the spend cap per run, and the routes.
+"""The composition root: the worlds the server holds, folders of `WORLDS_DIR`, each loaded once: the
+one `SETTING` names, else those of the site (ADR-0059, ADR-0064); the run store (the database
+`DATABASE_URL` names, else the files in `RUNS_DIR`; ADR-0046), the tellings over the model `ARBITER`
+names (ADR-0022, ADR-0025), the owner's alerts, in production only (ADR-0054), the spend cap per
+run, and the routes.
 
 `create_app` builds the app from one `Settings`, so a test can start one on its own settings with
-`with TestClient(create_app(settings))`, or on content, a store and tellings of its own
+`with TestClient(create_app(settings))`, or on worlds, a store and tellings of its own
 (`AppParts`), as the route tests and the simulator do; `app` is built from the process
 environment, for uvicorn's `worlds_into_games.api.app:app`.
 """
 
-from collections.abc import AsyncIterator, Callable, Iterator
+from collections.abc import AsyncIterator, Callable, Iterator, Mapping
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
 
@@ -22,6 +23,7 @@ from worlds_into_games.api.runs import router as runs_router
 from worlds_into_games.api.stand_ins import stand_in_for
 from worlds_into_games.api.tellings import Tellings
 from worlds_into_games.content.library import Content
+from worlds_into_games.content.site import site_worlds
 from worlds_into_games.logging import setup_logging
 from worlds_into_games.run.file_store import FileRunStore
 from worlds_into_games.run.playable import playable_content
@@ -44,32 +46,38 @@ def check_arbiter_can_tell(settings: Settings) -> None:
         )
 
 
-def _content(settings: Settings) -> Content:
-    """The content of the setting `settings` names, refused where no run can be played in it."""
-    content = playable_content(settings.worlds_dir, settings.setting)
-    logger.info("The game is played in the setting {}", settings.setting)
-    if content.setting.example is None:
-        logger.warning(
-            "The setting {} has no example.yaml, so the arbiter is shown no encounter told well; "
-            "expect it to judge worse",
-            settings.setting,
-        )
-    return content
+def _worlds(settings: Settings) -> dict[str, Content]:
+    """The worlds this server holds, by name: the one `SETTING` names alone, else the site's in
+    their order (`content.site`), the first being the one it plays unasked. Refused where no run can
+    be played in any one of them."""
+    one = settings.setting
+    names = site_worlds(settings.worlds_dir) if one is None else (one,)
+    worlds: dict[str, Content] = {}
+    for name in names:
+        content = playable_content(settings.worlds_dir, name)
+        if content.setting.example is None:
+            logger.warning(
+                "The world {} has no example.yaml, so the arbiter is shown no encounter told "
+                "well; expect it to judge worse",
+                name,
+            )
+        worlds[name] = content
+    logger.info("Runs are played in {}", ", ".join(worlds))
+    return worlds
 
 
 @contextmanager
-def _run_store(settings: Settings, content_hash: str) -> Iterator[RunStore]:
+def _run_store(settings: Settings) -> Iterator[RunStore]:
     """The store the settings name, open: Postgres where they hold a database's address, else
     files. Opening Postgres blocks the event loop until the database answers, which at startup
     holds up nobody."""
     if not settings.database_url:
-        yield FileRunStore(settings.runs_dir, content_hash=content_hash)
+        yield FileRunStore(settings.runs_dir)
         return
     with PostgresRunStore(
         settings.database_url,
         schema=settings.db_schema,
         pool_size=settings.db_pool_size,
-        content_hash=content_hash,
     ) as store:
         yield store
 
@@ -100,11 +108,11 @@ async def health() -> dict[str, str]:
 @dataclass(frozen=True)
 class AppParts:
     """What a test or a simulator hands `create_app` in place of what its lifespan builds: the
-    content, the run store and the tellings, which the caller closes, and optionally where a new
-    run's seed comes from (a fresh random one otherwise) and who hears the routes' alerts (nobody
-    otherwise)."""
+    worlds by name, in their order, the run store and the tellings, which the caller closes, and
+    optionally where a new run's seed comes from (a fresh random one otherwise) and who hears the
+    routes' alerts (nobody otherwise)."""
 
-    content: Content
+    worlds: Mapping[str, Content]
     store: RunStore
     tellings: Tellings
     seed: Callable[[], int] | None = None
@@ -119,8 +127,8 @@ def create_app(
 ) -> FastAPI:
     """The app over `settings`, the process environment's when None: logging at their level
     unless `configure_logging` is off, the spend cap on the app's state, and a lifespan that
-    refuses a live arbiter without its key and a setting no run can be played in, then puts the
-    content, the run store, the tellings and the owner's alerts on the app's state, and stops
+    refuses a live arbiter without its key and a world no run can be played in, then puts the
+    worlds, the run store, the tellings and the owner's alerts on the app's state, and stops
     every telling on shutdown.
 
     Given `parts`, the app runs on them instead: they are on its state from the start, so a
@@ -138,13 +146,13 @@ def create_app(
             yield
             return
         logger.info("Encounters are told by the {} arbiter", settings.arbiter)
-        content = _content(settings)
+        worlds = _worlds(settings)
         # The tellings close first, since they may still be saving to the store and alert the owner
         # as they end; then the alerts, which count in the store's database; then the store.
-        with _run_store(settings, content.content_hash()) as store:
+        with _run_store(settings) as store:
             alerts = _owner_alerts(settings, store)
-            tellings = Tellings(store, content, stand_in_for(settings.arbiter), alerts=alerts)
-            app.state.content = content
+            tellings = Tellings(store, worlds, stand_in_for(settings.arbiter), alerts=alerts)
+            app.state.worlds = worlds
             app.state.store = store
             app.state.tellings = tellings
             app.state.alerts = alerts
@@ -157,7 +165,7 @@ def create_app(
     built = FastAPI(title="Worlds into Games", version="0.1.0", lifespan=lifespan)
     built.state.spend_cap = settings.run_spend_cap_usd
     if parts is not None:
-        built.state.content = parts.content
+        built.state.worlds = parts.worlds
         built.state.store = parts.store
         built.state.tellings = parts.tellings
         built.state.seed = parts.seed

@@ -68,3 +68,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0060 · What the client needs of a world is one generated file in its folder, held to its sources by a test](decisions/0060-one-generated-file-per-world.md)
 - [ADR-0061 · The client asks for a picture by what it shows and always gets one, the world's or a drawn stand-in](decisions/0061-a-picture-by-what-it-shows.md)
 - [ADR-0063 · A loop without a given length is made seamless by the player](decisions/0063-the-player-makes-a-loop-seamless.md)
+- [ADR-0064 · Both games run on one site and one server, and each run names its world](decisions/0064-one-site-one-server-and-each-run-names-its-world.md)

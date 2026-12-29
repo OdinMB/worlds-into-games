@@ -18,12 +18,10 @@ __all__ = ["FileRunStore"]
 
 
 class FileRunStore:
-    """The runs kept in one folder. `content_hash` is the hash of the content the server
-    loaded; a run rolled on other content is logged as a warning when loaded."""
+    """The runs kept in one folder."""
 
-    def __init__(self, directory: Path, *, content_hash: str | None = None) -> None:
+    def __init__(self, directory: Path) -> None:
         self._directory = directory
-        self._content_hash = content_hash
 
     def save(self, state: RunState) -> None:
         """Write the run whole, replacing its last save in one step."""
@@ -44,7 +42,7 @@ class FileRunStore:
             text = path.read_text(encoding="utf-8")
         except FileNotFoundError:
             raise RunNotFound(run_id) from None
-        return parse_run(text, str(path), self._content_hash)
+        return parse_run(text, str(path))
 
     def _path(self, run_id: str) -> Path:
         return self._directory / f"{run_id}.json"

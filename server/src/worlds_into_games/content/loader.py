@@ -13,6 +13,7 @@ shows as the right one missing.
 """
 
 import hashlib
+import os
 from collections.abc import Sequence
 from pathlib import Path, PurePosixPath
 
@@ -93,7 +94,7 @@ def setting_dir(worlds_dir: Path, name: str) -> Path:
     if name not in folders:
         raise ValueError(
             f"there is no setting {name!r}: {worlds_dir} holds {', '.join(sorted(folders))}, and "
-            f"SETTING names one by its folder"
+            f"SETTING and site.json name one by its folder"
         )
     return folders[name]
 
@@ -102,8 +103,9 @@ def load_content(root: Path) -> Content:
     """Load the setting in `root`, or raise `ContentError` listing every problem in it."""
     files, problems = _layout(root)
     raw = {name: (root / name).read_bytes() for name in files}
-    # Resolved, since "." has no name of its own.
-    setting = read_setting(root.resolve().name, raw, problems)
+    # Made absolute, since "." has no name of its own, but not resolved: a world that is a link is
+    # called what the folder of worlds calls it, as `SETTING` and a run's `world` do.
+    setting = read_setting(Path(os.path.abspath(root)).name, raw, problems)
     roots = [
         entry
         for name, data in raw.items()

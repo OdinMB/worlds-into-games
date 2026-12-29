@@ -87,6 +87,7 @@ def new_run(
     members = _picked(content, crew) if crew is not None else _drawn_crew(content, seed)
     return RunState(
         id=uuid4().hex,
+        world=content.setting.name,
         seed=seed,
         content_hash=content.content_hash(),
         created=datetime.now(UTC),

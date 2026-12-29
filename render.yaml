@@ -55,7 +55,8 @@ services:
       - key: LOG_LEVEL
         value: INFO
       # The folder of worlds, from the repository's root, where the server is started: the installed
-      # package cannot find it. SETTING chooses among them, by default Salt Caravan.
+      # package cannot find it. The server holds the worlds its site.json lists (ADR-0064); SETTING,
+      # left out here, would name one to hold alone.
       - key: WORLDS_DIR
         value: worlds
       - key: RUN_SPEND_CAP_USD

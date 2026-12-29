@@ -1,9 +1,11 @@
 """The composition root: an app built from its settings wires the run store to the database
 DATABASE_URL names, or to the files in RUNS_DIR without one, the tellings to the stand-in ARBITER
-names and the spend cap to RUN_SPEND_CAP_USD; a live arbiter
+names and the spend cap to RUN_SPEND_CAP_USD; it holds the world SETTING names, or the site's
+(ADR-0064); a live arbiter
 without its key refuses to start, naming the stand-ins (ADR-0025), and so does a setting that is
 not there, too small or broken (ADR-0052); an app handed its parts runs on them."""
 
+import json
 import shutil
 from dataclasses import dataclass, field
 from functools import partial
@@ -12,9 +14,12 @@ from pathlib import Path
 import httpx
 import pytest
 import yaml
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from tests.api_support import worlds_of
 from tests.arbiter_support import FIXTURE
+from tests.ferry_support import FERRY, put_ferry, put_shipped
 from tests.run_support import shipped_content
 from worlds_into_games.alerts.kinds import AlertKind
 from worlds_into_games.alerts.owner import NO_ALERTS, Alerts, OwnerAlerts
@@ -22,7 +27,6 @@ from worlds_into_games.api import app as app_module
 from worlds_into_games.api.app import AppParts, check_arbiter_can_tell, create_app
 from worlds_into_games.api.stand_ins import ModelFor, rehearsal
 from worlds_into_games.api.tellings import Tellings
-from worlds_into_games.content.loader import DEFAULT_SETTING_DIR
 from worlds_into_games.run.file_store import FileRunStore
 from worlds_into_games.settings import ArbiterMode, load_settings
 
@@ -170,7 +174,6 @@ def test_an_app_given_a_database_keeps_its_runs_there_until_the_tellings_have_st
     assert happened == ["opened", "tellings stopped", "closed"]
     assert not (tmp_path / "files").exists()
     assert (asked["url"], asked["schema"], asked["pool_size"]) == (address, "caravan", 2)
-    assert asked["content_hash"] == shipped_content().content_hash()
 
 
 # A live server that alerts its owner. The key is no key, and no test here sets out, so nothing is
@@ -227,13 +230,13 @@ async def test_an_app_handed_its_parts_runs_on_them_without_building_its_own(
     monkeypatch.setattr(app_module, "stand_in_for", nothing_built)
     monkeypatch.setattr(app_module, "playable_content", nothing_built)
     monkeypatch.setattr(app_module, "setup_logging", nothing_built)
-    content = shipped_content()
-    store = FileRunStore(tmp_path / "runs", content_hash=content.content_hash())
-    tellings = Tellings(store, content, partial(rehearsal, pause_s=0), retry_pauses=())
+    worlds = worlds_of(shipped_content())
+    store = FileRunStore(tmp_path / "runs")
+    tellings = Tellings(store, worlds, partial(rehearsal, pause_s=0), retry_pauses=())
     settings = load_settings({"ARBITER": "rehearsal", "RUN_SPEND_CAP_USD": "0.05"})
     app = create_app(
         settings,
-        parts=AppParts(content, store, tellings, seed=lambda: 41),
+        parts=AppParts(worlds, store, tellings, seed=lambda: 41),
         configure_logging=False,
     )
     # No lifespan runs under httpx's ASGITransport: the parts and the cap are there already.
@@ -256,8 +259,8 @@ def worlds(tmp_path: Path) -> Path:
     return folder
 
 
-def refusal_to_start(worlds: Path, setting: str) -> str:
-    app = create_app(
+def app_on(worlds: Path, setting: str = "") -> FastAPI:
+    return create_app(
         load_settings(
             {
                 "ARBITER": "rehearsal",
@@ -267,9 +270,42 @@ def refusal_to_start(worlds: Path, setting: str) -> str:
             }
         )
     )
-    with pytest.raises(ValueError) as refused, TestClient(app):
+
+
+def refusal_to_start(worlds: Path, setting: str = "") -> str:
+    with pytest.raises(ValueError) as refused, TestClient(app_on(worlds, setting)):
         pass
     return str(refused.value)
+
+
+@pytest.fixture
+def site(worlds: Path) -> Path:
+    """A folder of worlds whose site has two games, the ferry first."""
+    put_ferry(worlds)
+    put_shipped(worlds, "caravan")
+    games = [{"world": FERRY, "path": "/play/"}, {"world": "caravan", "path": "/caravan/"}]
+    (worlds / "site.json").write_text(json.dumps(games), encoding="utf-8")
+    return worlds
+
+
+def test_a_server_told_no_world_holds_those_of_the_site_in_their_order(site: Path):
+    app = app_on(site)
+    with TestClient(app):
+        assert list(app.state.worlds) == [FERRY, "caravan"]
+
+
+def test_a_server_told_a_world_holds_that_one_alone_on_the_site_or_not(site: Path):
+    put_shipped(site, "a_strangers")
+    for name in ("caravan", "a_strangers"):
+        app = app_on(site, name)
+        with TestClient(app):
+            assert list(app.state.worlds) == [name]
+
+
+def test_one_game_of_the_site_that_cannot_be_played_stops_the_start(site: Path):
+    (site / "caravan" / "example.yaml").write_text("encounter: {}\nepisode: {}\n", encoding="utf-8")
+    refused = refusal_to_start(site)
+    assert "caravan" in refused and "example.yaml" in refused
 
 
 def test_a_setting_without_a_folder_refuses_to_start_naming_those_there_are(worlds: Path):
@@ -302,8 +338,7 @@ def test_a_setting_too_small_for_a_run_refuses_to_start_naming_all_it_lacks(worl
 
 
 def test_a_setting_whose_example_cannot_be_shown_refuses_to_start(worlds: Path):
-    broken = worlds / "broken"
-    shutil.copytree(DEFAULT_SETTING_DIR, broken)
+    broken = put_shipped(worlds, "broken")
     (broken / "example.yaml").write_text("encounter: {}\nepisode: {}\n", encoding="utf-8")
     refused = refusal_to_start(worlds, "broken")
     assert "example.yaml" in refused

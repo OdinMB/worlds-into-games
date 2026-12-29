@@ -76,6 +76,9 @@ class Setting:
     """One loaded setting's texts. Two are equal only when they are the same object, so whatever
     is built from one can be kept by it."""
 
+    # Its folder's name, which a run keeps (ADR-0064).
+    name: str
+    # The text of `world.md`.
     world: str
     guidance: Guidance
     words: SettingWords
@@ -97,7 +100,9 @@ def read_setting(
     book = read_book(name, files, problems)
     if world is None or guidance is None or words is None or book is None:
         return None
-    return Setting(world=world, guidance=guidance, words=words, book=book, example=example)
+    return Setting(
+        name=name, world=world, guidance=guidance, words=words, book=book, example=example
+    )
 
 
 def _model[M: BaseModel](

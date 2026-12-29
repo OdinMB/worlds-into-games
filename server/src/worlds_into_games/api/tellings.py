@@ -17,7 +17,7 @@ tellings before anyone who waited for the hold goes on.
 """
 
 import asyncio
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from weakref import WeakValueDictionary
 
 from loguru import logger
@@ -42,21 +42,23 @@ class TellingRunning(Exception):
 
 
 class Tellings:
-    """The running tellings and the holds on their runs. `model_for` builds each attempt's model
-    from its seed, or is None for the live arbiter; `retry_pauses` are the pauses after a timeout
-    or transport error; `alerts` hears of each telling that ends whether its story was told."""
+    """The running tellings and the holds on their runs. Each run is told in its own world, one of
+    `worlds`, which the caller has checked it is (`api.loaded_run`; ADR-0064). `model_for` builds
+    each attempt's model from its seed, or is None for the live arbiter; `retry_pauses` are the
+    pauses after a timeout or transport error; `alerts` hears of each telling that ends whether its
+    story was told."""
 
     def __init__(
         self,
         store: RunStore,
-        content: Content,
+        worlds: Mapping[str, Content],
         model_for: ModelFor | None,
         *,
         retry_pauses: Sequence[float] = RETRY_PAUSES_S,
         alerts: Alerts = NO_ALERTS,
     ) -> None:
         self._store = store
-        self._content = content
+        self._worlds = worlds
         self._model_for = model_for
         self._retry_pauses = tuple(retry_pauses)
         self._alerts = alerts
@@ -90,7 +92,7 @@ class Tellings:
         has told this threshold since; `TellingRunning` if one is telling it now."""
         if self.is_running(state.id):
             raise TellingRunning(state.id)
-        encounter = assemble_encounter(self._content, setup)
+        encounter = assemble_encounter(self._worlds[state.world], setup)
         feed = TellingFeed()
         self._feeds[state.id] = feed
         self._tasks[state.id] = asyncio.create_task(
@@ -159,7 +161,7 @@ class Tellings:
     ) -> None:
         """End the telling under the run's hold, then tell the owner whether the story reached the
         player. `outcome` is None where `tell` itself failed."""
-        store, content = self._store, self._content
+        store, content = self._store, self._worlds[state.world]
         told = False
         try:
             async with self.hold(state.id):

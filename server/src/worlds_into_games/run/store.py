@@ -9,7 +9,6 @@ both refuse anything else before they look it up.
 import re
 from typing import Protocol
 
-from loguru import logger
 from pydantic import ValidationError
 
 from worlds_into_games.run.state import RunState
@@ -51,19 +50,11 @@ def is_run_id(value: str) -> bool:
     return _UUID4_HEX.fullmatch(value) is not None
 
 
-def parse_run(text: str, source: str, content_hash: str | None) -> RunState:
+def parse_run(text: str, source: str) -> RunState:
     """The run a store kept as `text`; `RunUnreadable`, naming `source`, where it no longer
-    validates. A run rolled on other content than `content_hash` (None to leave that unchecked)
-    is logged as a warning."""
+    validates. Whether the content still has what the run names is for whoever has that content
+    to ask (`api.loaded_run`): a store knows no world."""
     try:
-        state = RunState.model_validate_json(text)
+        return RunState.model_validate_json(text)
     except ValidationError as error:
         raise RunUnreadable(f"{source} does not read as a run: {error}") from error
-    if content_hash is not None and state.content_hash != content_hash:
-        logger.warning(
-            "Run {} was rolled on other content (hash {}, now {}); ids it names may be gone",
-            state.id,
-            state.content_hash,
-            content_hash,
-        )
-    return state
