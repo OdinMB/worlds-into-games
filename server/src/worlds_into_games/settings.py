@@ -106,7 +106,7 @@ def _runs_dir(env: Mapping[str, str]) -> Path:
 def _database_url(env: Mapping[str, str], environment: str) -> str:
     """DATABASE_URL, the address of the database runs are kept in; without it they are kept in
     files, which production refuses, since its disk is lost at every restart (ADR-0046)."""
-    value = env.get("DATABASE_URL", "")
+    value = _pasted(env, "DATABASE_URL")
     if environment == "production" and not value:
         raise ValueError("DATABASE_URL must be set in production, which keeps its runs in Postgres")
     return value
@@ -122,12 +122,41 @@ def _db_pool_size(env: Mapping[str, str]) -> int:
     return int(value)
 
 
+def _pasted(env: Mapping[str, str], variable: str) -> str:
+    """A variable pasted into a dashboard, where a space or a line end comes along easily."""
+    return env.get(variable, "").strip()
+
+
+def _ntfy_topic(env: Mapping[str, str]) -> str:
+    """NTFY_TOPIC, empty for no alerts. Any other name ntfy would refuse with every alert, which
+    only the log would tell. The error leaves the value out, since a topic is a secret."""
+    value = _pasted(env, "NTFY_TOPIC")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{0,64}", value):
+        raise ValueError(
+            "NTFY_TOPIC must be the topic's name alone: at most 64 letters, digits, hyphens and "
+            "underscores"
+        )
+    return value
+
+
+def _ntfy_url(env: Mapping[str, str]) -> str:
+    """NTFY_URL, the server alone: alerts are posted to its root, with the topic in the body, so a
+    path would lose every one. The error leaves the value out, since it may hold the topic."""
+    value = _pasted(env, "NTFY_URL") or DEFAULT_NTFY_URL
+    if not re.fullmatch(r"https://[A-Za-z0-9.-]+(:[0-9]+)?/?", value):
+        raise ValueError(
+            "NTFY_URL must be an https:// address of a server and nothing after it, such as "
+            f"{DEFAULT_NTFY_URL}; the topic goes into NTFY_TOPIC"
+        )
+    return value.rstrip("/")
+
+
 def load_settings(env: Mapping[str, str]) -> Settings:
     environment = env.get("ENVIRONMENT", "development")
     return Settings(
         environment=environment,
         log_level=env.get("LOG_LEVEL", "DEBUG").upper(),
-        openai_api_key=env.get("OPENAI_API_KEY", ""),
+        openai_api_key=_pasted(env, "OPENAI_API_KEY"),
         setting=_plain_name(env, "SETTING", DEFAULT_SETTING),
         arbiter=_arbiter(env, environment),
         run_spend_cap_usd=_run_spend_cap(env),
@@ -136,10 +165,9 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         # A plain name, since it goes into the connection's options.
         db_schema=_plain_name(env, "DB_SCHEMA", DEFAULT_DB_SCHEMA),
         db_pool_size=_db_pool_size(env),
-        # Pasted into a dashboard, where a space or a line end comes along easily.
-        ntfy_topic=env.get("NTFY_TOPIC", "").strip(),
-        ntfy_token=env.get("NTFY_TOKEN", "").strip(),
-        ntfy_url=env.get("NTFY_URL", "").strip() or DEFAULT_NTFY_URL,
+        ntfy_topic=_ntfy_topic(env),
+        ntfy_token=_pasted(env, "NTFY_TOKEN"),
+        ntfy_url=_ntfy_url(env),
     )
 
 

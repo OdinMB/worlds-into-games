@@ -119,6 +119,42 @@ def test_alerts_go_to_ntfy_sh_unless_ntfy_url_names_another_server():
     assert load_settings({"NTFY_URL": "https://ntfy.invalid"}).ntfy_url == "https://ntfy.invalid"
 
 
+@pytest.mark.parametrize(
+    "value",
+    [
+        "ntfy.sh",
+        "http://ntfy.sh",
+        "https://",
+        "https://ntfy.sh/a-topic",
+        "https://ntfy.sh?a-topic",
+        "https://a-user:a-pass@ntfy.sh",
+    ],
+)
+def test_an_alerts_address_that_is_not_a_bare_https_server_is_refused_unquoted(value):
+    with pytest.raises(ValueError, match="NTFY_URL") as refused:
+        load_settings({"NTFY_URL": value})
+    assert "a-topic" not in str(refused.value) and "a-pass" not in str(refused.value)
+
+
+def test_an_alerts_address_may_end_in_a_slash():
+    assert load_settings({"NTFY_URL": "https://ntfy.invalid/"}).ntfy_url == "https://ntfy.invalid"
+
+
+@pytest.mark.parametrize("value", ["https://ntfy.sh/secret", "secret topic", "secret" * 11])
+def test_a_topic_ntfy_would_not_take_is_refused_unquoted(value):
+    with pytest.raises(ValueError, match="NTFY_TOPIC") as refused:
+        load_settings({"NTFY_TOPIC": value})
+    assert "secret" not in str(refused.value)
+
+
+def test_a_pasted_key_and_database_address_lose_their_outer_space():
+    settings = load_settings({"OPENAI_API_KEY": " sk-test\r\n", "DATABASE_URL": " db-address\n"})
+    assert (settings.openai_api_key, settings.database_url) == ("sk-test", "db-address")
+    assert load_settings({"OPENAI_API_KEY": " \n"}).openai_api_key == ""
+    with pytest.raises(ValueError, match="DATABASE_URL"):
+        load_settings({"ENVIRONMENT": "production", "DATABASE_URL": " \n"})
+
+
 def test_the_api_key_is_read_and_kept_out_of_repr():
     settings = load_settings({"OPENAI_API_KEY": "sk-test"})
     assert settings.openai_api_key == "sk-test"
