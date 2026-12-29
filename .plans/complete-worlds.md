@@ -56,6 +56,32 @@ the rest of the plan where they differ.
 Open: a heist the owner hosts needs their legal pages, which ADR-0062 leaves out of other worlds'
 builds. Settle this before it goes online.
 
+## Progress
+
+**Milestone 1, done 2026-12-29.** Baseline taken from `b949b59`, in
+`C:\Users\User\AppData\Local\Temp\claude\s\586481234637\scratchpad\baseline\` (`README.txt` there):
+`runs/` (the stored runs at the five moments, and a live telling), `api/` (what the server answers on
+them), `pages/` (174 pages: every spread and the crew pick, as elements and as words with labels) and
+`dist/` (the client as built).
+
+- **To compare**, from the repository root: `bash <baseline>/make/capture.sh <name>`. It draws every page
+  again and writes the differences to `<baseline>/<name>.diff` and `<name>-api.diff`; both must be empty.
+- **Screenshots are missing**: the agent had no browser. They have to be taken from `b949b59` (its build is
+  `dist/`), as `README.txt` says; the pages are drawn without a layout, so they show no size and no colour.
+- **The glob holds** in dev, vitest and the Rolldown build, with a file added or removed while dev runs,
+  and `server.fs.allow` refuses `server/`. No `virtual:world-files` needed. Only the part of a key after
+  `/pictures/` is the same everywhere (the part before differs between dev and build, and may itself hold a
+  folder of that name, so take the last one). A new file shows only where the plugin adds the world's folder to
+  `server.watcher`.
+- **uvicorn's reload on `client.json` holds**: about 3 s, written in place or replaced; a YAML file beside it
+  causes none.
+- **For milestone 11, on Windows:** uvicorn reloads by sending Ctrl+C, which reaches every process on the
+  same console. So `dev.mjs` hears a SIGINT at each reload and stops everything, and npm and Vite end; an
+  edit to a `.py` file does this under today's `npm run dev` too. Proven remedy: start the client with
+  `detached: true, windowsHide: true` (no console of its own), and in `dev.mjs` ignore a SIGINT that comes
+  with the server's line "Reloading...". The server's lines must go on being written to the terminal:
+  without that, the reload hangs for half a minute or more, as it does in a background shell.
+
 ## Problem
 
 The overview invites people to "Try it with yours", but only a world's texts can be changed. About 21
