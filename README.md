@@ -1,7 +1,8 @@
 # Salt Caravan
 
-An experiment in game design: the designer writes people, places and stakes in plain sentences,
-and an AI judges what happens and tells it as a story. No rule table says what helps against what.
+For worldbuilders and storytellers: you write people, places and stakes in plain sentences, and an
+AI judges what happens and tells it as a story, in place of the stats, rules and code that usually
+settle a game's outcomes. The idea isn't new; this is one exploration of it.
 
 Salt Caravan is the demo, a browser roguelike. You lead a salt caravan's crew across a desert,
 choose who steps forward at each threshold, how they behave and what they carry, and a language

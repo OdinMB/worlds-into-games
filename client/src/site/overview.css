@@ -92,6 +92,10 @@ h3 {
   border-color: #fff;
 }
 
+.top p + p {
+  margin-top: 12px;
+}
+
 .acts {
   display: flex;
   flex-wrap: wrap;
@@ -487,11 +491,6 @@ pre b {
 }
 
 .told blockquote {
-  font-size: 20px;
-  line-height: 1.42;
-}
-
-.ai .told blockquote {
   font: 600 clamp(20px, 1.9vw, 24px) / 1.36 var(--head);
 }
 
