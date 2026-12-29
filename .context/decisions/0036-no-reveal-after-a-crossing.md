@@ -4,7 +4,7 @@ title: A crossed threshold's rolled parts, hook and deciding lines stay on the s
 status: accepted
 date: 2026-11-29
 deciders: ["Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 ---
 
 # ADR-0036 · A crossed threshold's rolled parts, hook and deciding lines stay on the server; the told page sums up the crossing

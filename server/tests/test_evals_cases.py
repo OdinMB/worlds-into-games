@@ -12,10 +12,11 @@ from typing import Any
 import pytest
 import yaml
 
-from narrative_rogue.content.library import Content
-from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
-from narrative_rogue.content.models import Piece
-from narrative_rogue.evals.cases import (
+from tests.arbiter_support import broker_setup, dune_setup, fixture_content
+from worlds_into_games.content.library import Content
+from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, load_content
+from worlds_into_games.content.models import Piece
+from worlds_into_games.evals.cases import (
     DEFAULT_CASES_DIR,
     CaseError,
     EvalCase,
@@ -23,9 +24,8 @@ from narrative_rogue.evals.cases import (
     load_cases,
     select_cases,
 )
-from narrative_rogue.evals.picks import PickKind
-from narrative_rogue.evals.probes import ProbeError, redescribe
-from tests.arbiter_support import broker_setup, dune_setup, fixture_content
+from worlds_into_games.evals.picks import PickKind
+from worlds_into_games.evals.probes import ProbeError, redescribe
 
 CASES = Path(__file__).parent / "fixtures" / "cases"
 

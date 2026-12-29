@@ -4,7 +4,7 @@ title: Production keeps each run whole as JSON in one Postgres table; developmen
 status: accepted
 date: 2026-12-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: [cost]
 ---
 

@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, setting_dir
-from narrative_rogue.settings import DEFAULT_RUN_SPEND_CAP_USD, DEFAULT_RUNS_DIR, load_settings
+from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, setting_dir
+from worlds_into_games.settings import DEFAULT_RUN_SPEND_CAP_USD, DEFAULT_RUNS_DIR, load_settings
 
 # Production as far as the database goes: an address of no real server, without a credential.
 PRODUCTION = {"ENVIRONMENT": "production", "DATABASE_URL": "postgresql://db.invalid/runs"}

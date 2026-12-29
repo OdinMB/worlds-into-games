@@ -4,7 +4,7 @@ title: Resting places are fixed content rolled onto the road, with a closed tabl
 status: accepted
 date: 2026-11-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 ---
 
 # ADR-0030 · Resting places are fixed content rolled onto the road, with a closed table of action kinds the run applies

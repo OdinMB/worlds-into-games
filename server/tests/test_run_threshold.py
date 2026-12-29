@@ -4,8 +4,9 @@ know of this threshold, and the run-tied hook chosen by the seed among those who
 
 import pytest
 
-from narrative_rogue.arbiter import assemble_encounter, find_setup_problems
-from narrative_rogue.run.state import (
+from tests.run_support import PLAIN_CREW, at_seven_ropes, set_out, shipped_content
+from worlds_into_games.arbiter import assemble_encounter, find_setup_problems
+from worlds_into_games.run.state import (
     CrewState,
     FaceUp,
     ForwardChoice,
@@ -14,8 +15,7 @@ from narrative_rogue.run.state import (
     RunState,
     SetOut,
 )
-from narrative_rogue.run.threshold import LoadoutRefused, encounter_setup
-from tests.run_support import PLAIN_CREW, at_seven_ropes, set_out, shipped_content
+from worlds_into_games.run.threshold import LoadoutRefused, encounter_setup
 
 CONTENT = shipped_content()
 SEVEN_ROPES = CONTENT.challenges["seven-ropes"]

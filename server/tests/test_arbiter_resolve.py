@@ -17,23 +17,6 @@ from langchain_core.runnables import Runnable, RunnableLambda
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, ValidationError
 
-from narrative_rogue.arbiter import ArbiterFailure, resolve_encounter
-from narrative_rogue.arbiter.consequences import (
-    AppliedConsequence,
-    applied_consequences,
-    members_lost,
-)
-from narrative_rogue.arbiter.episode_stream import first_beat_offset
-from narrative_rogue.arbiter.prompt import render_encounter, system_prompt
-from narrative_rogue.arbiter.resolve import ARBITER_MAX_OUTPUT_TOKENS, estimated_first_beat
-from narrative_rogue.engine import llm
-from narrative_rogue.engine.cost import (
-    COST_PER_MILLION,
-    calculate_cost,
-    get_cost_log,
-    tracked_calls,
-)
-from narrative_rogue.engine.streaming import StreamTimer
 from tests.arbiter_support import (
     assemble,
     beat,
@@ -45,6 +28,23 @@ from tests.arbiter_support import (
     make_episode,
     staged_for,
 )
+from worlds_into_games.arbiter import ArbiterFailure, resolve_encounter
+from worlds_into_games.arbiter.consequences import (
+    AppliedConsequence,
+    applied_consequences,
+    members_lost,
+)
+from worlds_into_games.arbiter.episode_stream import first_beat_offset
+from worlds_into_games.arbiter.prompt import render_encounter, system_prompt
+from worlds_into_games.arbiter.resolve import ARBITER_MAX_OUTPUT_TOKENS, estimated_first_beat
+from worlds_into_games.engine import llm
+from worlds_into_games.engine.cost import (
+    COST_PER_MILLION,
+    calculate_cost,
+    get_cost_log,
+    tracked_calls,
+)
+from worlds_into_games.engine.streaming import StreamTimer
 
 CONTENT = fixture_content()
 PAIR = dune_encounter()

@@ -4,7 +4,7 @@ title: The catalogue ships in the client as a committed JSON file that a server 
 status: accepted
 date: 2026-12-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: []
 ---
 

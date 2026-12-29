@@ -13,12 +13,12 @@ import pytest
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
-from narrative_rogue.run.postgres_store import PostgresRunStore
-from narrative_rogue.run.state import RunState, SetOut, Spend, ThresholdRecord
-from narrative_rogue.run.store import RunNotFound, StoreFull
 from tests.arbiter_support import episode_data, make_episode
 from tests.postgres_support import OwnSchema, database_for_tests
 from tests.run_support import rolled
+from worlds_into_games.run.postgres_store import PostgresRunStore
+from worlds_into_games.run.state import RunState, SetOut, Spend, ThresholdRecord
+from worlds_into_games.run.store import RunNotFound, StoreFull
 
 # --- keeping runs --------------------------------------------------------------------------------
 
@@ -221,8 +221,8 @@ def test_libpq_quotes_the_password_of_an_address_it_cannot_parse():
 @pytest.mark.parametrize(
     "address",
     [
-        "postgresql://postgres@127.0.0.1:5434/narrative_rogue",
-        "postgresql://postgres@127.0.0.1:5434/test_narrative_rogue",
+        "postgresql://postgres@127.0.0.1:5434/worlds_into_games",
+        "postgresql://postgres@127.0.0.1:5434/test_worlds_into_games",
         "postgresql://postgres@127.0.0.1:5434",
         "not an address",
     ],

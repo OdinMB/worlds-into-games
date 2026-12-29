@@ -5,7 +5,7 @@ from string import Formatter
 
 import pytest
 
-from narrative_rogue.alerts.kinds import (
+from worlds_into_games.alerts.kinds import (
     RUNS_PUSHED_A_DAY,
     TEMPLATES,
     AlertKind,

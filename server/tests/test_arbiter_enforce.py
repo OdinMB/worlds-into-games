@@ -7,11 +7,6 @@ from typing import Any
 
 import pytest
 
-from narrative_rogue.arbiter.consequences import clamp_judgement
-from narrative_rogue.arbiter.corrections import Correction
-from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce, enforce_judgement
-from narrative_rogue.arbiter.episode import Beat, Episode
 from tests.arbiter_support import (
     EpisodeData,
     assemble,
@@ -26,6 +21,11 @@ from tests.arbiter_support import (
     make_episode,
     staged_for,
 )
+from worlds_into_games.arbiter.consequences import clamp_judgement
+from worlds_into_games.arbiter.corrections import Correction
+from worlds_into_games.arbiter.encounter import Encounter
+from worlds_into_games.arbiter.enforce import EpisodeRejected, enforce, enforce_judgement
+from worlds_into_games.arbiter.episode import Beat, Episode
 
 # Idris (carries the blue bead and the iron needle) and Tariq (carries the salt cake; carries the
 # scar rope-hard-hands). The rite is ask-leave-at-sunset and the custom we-pour-the-first-water.

@@ -4,7 +4,7 @@ title: The episode schema is static; encounter ids are checked and repaired by t
 status: accepted
 date: 2026-11-23
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 themes: [ai-risk]
 ---
 

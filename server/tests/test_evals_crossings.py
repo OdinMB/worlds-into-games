@@ -7,16 +7,16 @@ from typing import Any
 
 import pytest
 
-from narrative_rogue.content.models import Item, Trait
-from narrative_rogue.evals.crossings import (
+from tests.arbiter_support import episode_data, judged, liability
+from tests.evals_support import shipped_content as shipped
+from tests.evals_support import well_encounter as at_the_well
+from worlds_into_games.content.models import Item, Trait
+from worlds_into_games.evals.crossings import (
     COST_NEEDS,
     CROSSED_ONCE_THE_ASK_IS_MET,
     Crossings,
     crossings_in,
 )
-from tests.arbiter_support import episode_data, judged, liability
-from tests.evals_support import shipped_content as shipped
-from tests.evals_support import well_encounter as at_the_well
 
 IRON_FAITH = "daoud-iron-faith"
 HAGGLER = "farida-born-haggler"

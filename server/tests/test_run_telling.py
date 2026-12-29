@@ -13,8 +13,9 @@ import httpx2
 import openai
 import pytest
 
-from narrative_rogue.api.stand_ins import rehearsal
-from narrative_rogue.arbiter import (
+from tests.arbiter_support import dune_encounter, episode_data, judged, liability, make_episode
+from worlds_into_games.api.stand_ins import rehearsal
+from worlds_into_games.arbiter import (
     Encounter,
     LiveEpisode,
     Resolution,
@@ -22,14 +23,13 @@ from narrative_rogue.arbiter import (
     parts_of,
     resolve_encounter,
 )
-from narrative_rogue.arbiter.corrections import Correction
-from narrative_rogue.engine.llm import MissingApiKeyError
-from narrative_rogue.evals.fake_model import FakeArbiterChatModel
-from narrative_rogue.evals.picks import PickKind, TurnExpectation
-from narrative_rogue.run import telling
-from narrative_rogue.run.state import Spend
-from narrative_rogue.run.telling import MAX_ATTEMPTS, Retold, Told, Untold, tell
-from tests.arbiter_support import dune_encounter, episode_data, judged, liability, make_episode
+from worlds_into_games.arbiter.corrections import Correction
+from worlds_into_games.engine.llm import MissingApiKeyError
+from worlds_into_games.evals.fake_model import FakeArbiterChatModel
+from worlds_into_games.evals.picks import PickKind, TurnExpectation
+from worlds_into_games.run import telling
+from worlds_into_games.run.state import Spend
+from worlds_into_games.run.telling import MAX_ATTEMPTS, Retold, Told, Untold, tell
 
 DUNE = dune_encounter()
 TAKEN = "singing-dune-whistler-taken"  # grave, licensed only by a crossing

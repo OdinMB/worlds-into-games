@@ -7,15 +7,6 @@ from typing import Any
 
 import pytest
 
-from narrative_rogue.arbiter.encounter import (
-    CREW_ACTOR,
-    Encounter,
-    EncounterSetup,
-    SetupError,
-    assemble_encounter,
-)
-from narrative_rogue.arbiter.setup import find_setup_problems, hook_subjects
-from narrative_rogue.content.models import SLOT_NAMES, Hook
 from tests.arbiter_support import (
     SetupData,
     assemble,
@@ -25,6 +16,15 @@ from tests.arbiter_support import (
     fixture_content,
     forward,
 )
+from worlds_into_games.arbiter.encounter import (
+    CREW_ACTOR,
+    Encounter,
+    EncounterSetup,
+    SetupError,
+    assemble_encounter,
+)
+from worlds_into_games.arbiter.setup import find_setup_problems, hook_subjects
+from worlds_into_games.content.models import SLOT_NAMES, Hook
 
 CONTENT = fixture_content()
 

@@ -15,9 +15,9 @@ from typing import Any, Literal
 import httpx
 import pytest
 
-from narrative_rogue.api import tellings as tellings_module
-from narrative_rogue.run.state import RunState
 from tests.api_support import Api, events, hold_tellings
+from worlds_into_games.api import tellings as tellings_module
+from worlds_into_games.run.state import RunState
 
 
 class _Stop:

@@ -4,7 +4,7 @@ title: Store calls run in worker threads, and each run's load-to-save sequence h
 status: accepted
 date: 2026-12-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: []
 ---
 

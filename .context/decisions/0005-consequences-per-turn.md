@@ -4,7 +4,7 @@ title: Each turn ends with one authored consequence the arbiter picks and the se
 status: accepted
 date: 2026-11-24
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 themes: [ai-risk]
 ---
 

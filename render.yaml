@@ -1,11 +1,11 @@
-# Render blueprint for narrative-rogue ("Salt Caravan").
+# Render blueprint for worlds-into-games ("Salt Caravan").
 #
 # Services:
-# - narrative-rogue-api: the FastAPI server on Render's native `python` runtime.
+# - worlds-into-games-api: the FastAPI server on Render's native `python` runtime.
 #   It needs nothing beyond its own Python dependencies, so there is no Dockerfile.
 #   It installs from the locked requirements.txt, then the package itself without
 #   resolving again.
-# - narrative-rogue: the overview, the legal pages and the game's React client as a static
+# - worlds-into-games: the overview, the legal pages and the game's React client as a static
 #   site on Render's CDN. It rewrites /api/* to the backend, so the browser sees one
 #   origin, as with the Vite dev proxy.
 #
@@ -26,7 +26,7 @@
 # app's graceful-shutdown timeout, every page has its rewrites, and tracing is off.
 services:
   - type: web
-    name: narrative-rogue-api
+    name: worlds-into-games-api
     runtime: python
     # The owner's choice (2026-12-28). The instance sleeps after 15 minutes without a request
     # and loses its disk each time, so nothing is kept on it.
@@ -36,7 +36,7 @@ services:
     autoDeployTrigger: checksPass
     rootDir: server
     buildCommand: pip install -r requirements.txt && pip install --no-deps .
-    startCommand: uvicorn narrative_rogue.api.app:app --host 0.0.0.0 --port $PORT --no-proxy-headers --timeout-graceful-shutdown 20
+    startCommand: uvicorn worlds_into_games.api.app:app --host 0.0.0.0 --port $PORT --no-proxy-headers --timeout-graceful-shutdown 20
     healthCheckPath: /api/health
     numInstances: 1
     maxShutdownDelaySeconds: 30
@@ -53,7 +53,7 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: DB_SCHEMA
-        value: narrative_rogue
+        value: worlds_into_games
       # Connections the server opens at most, within the login's limit on the shared instance.
       - key: DB_POOL_SIZE
         value: "3"
@@ -73,10 +73,10 @@ services:
       - key: LANGSMITH_TRACING
         value: "false"
       - key: LANGSMITH_PROJECT
-        value: narrative-rogue
+        value: worlds-into-games
 
   - type: web
-    name: narrative-rogue
+    name: worlds-into-games
     runtime: static
     rootDir: client
     buildCommand: npm ci && npm run build
@@ -86,7 +86,7 @@ services:
     routes:
       - type: rewrite
         source: /api/*
-        destination: https://narrative-rogue-api.onrender.com/api/*
+        destination: https://worlds-into-games-api.onrender.com/api/*
       # Both forms of every page but the first, since Render's docs do not say what it serves for a
       # folder. No rule catches everything: an unknown address is a 404.
       - type: rewrite

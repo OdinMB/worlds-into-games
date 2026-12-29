@@ -13,7 +13,7 @@ model decides the outcome from the whole situation. The game itself enforces the
 ## Build another world
 
 A world is one folder of text files. Salt Caravan's is
-`server/src/narrative_rogue/content/data/salt_caravan/`:
+`server/src/worlds_into_games/content/data/salt_caravan/`:
 
 - `world.md`: how the world works. `guidance.md`: how the AI judges and tells in it.
 - `challenges/`, `crew.yaml`, `items.yaml`, `rites.yaml`, `customs.yaml`, `stances.yaml`,

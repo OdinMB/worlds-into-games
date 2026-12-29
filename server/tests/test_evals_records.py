@@ -9,14 +9,14 @@ from typing import Any
 
 import pytest
 
-from narrative_rogue.arbiter.consequences import AppliedConsequence
-from narrative_rogue.arbiter.corrections import Correction
-from narrative_rogue.arbiter.resolve import ArbiterFailure, Resolution, Timing
-from narrative_rogue.evals.grader_records import GraderRecord
-from narrative_rogue.evals.measured import MeasuredCall, append_record, read_records, spend_of
-from narrative_rogue.evals.picks import PickKind, TurnPick
-from narrative_rogue.evals.records import CallKey, CallRecord, record_of
 from tests.arbiter_support import dune_encounter, make_episode
+from worlds_into_games.arbiter.consequences import AppliedConsequence
+from worlds_into_games.arbiter.corrections import Correction
+from worlds_into_games.arbiter.resolve import ArbiterFailure, Resolution, Timing
+from worlds_into_games.evals.grader_records import GraderRecord
+from worlds_into_games.evals.measured import MeasuredCall, append_record, read_records, spend_of
+from worlds_into_games.evals.picks import PickKind, TurnPick
+from worlds_into_games.evals.records import CallKey, CallRecord, record_of
 
 # One line of each file as the bake-off writes it, every field set.
 CALL_LINE: dict[str, Any] = {

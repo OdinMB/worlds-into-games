@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { counts } from './analytics'
 
 describe('counting a visit', () => {
-  it.each(['narrative-rogue.onrender.com', 'salt.example'])('counts on the real site, %s', (host) => {
+  it.each(['worlds-into-games.onrender.com', 'salt.example'])('counts on the real site, %s', (host) => {
     expect(counts(true, host)).toBe(true)
   })
 
@@ -15,6 +15,6 @@ describe('counting a visit', () => {
   )
 
   it('never counts in development', () => {
-    expect(counts(false, 'narrative-rogue.onrender.com')).toBe(false)
+    expect(counts(false, 'worlds-into-games.onrender.com')).toBe(false)
   })
 })

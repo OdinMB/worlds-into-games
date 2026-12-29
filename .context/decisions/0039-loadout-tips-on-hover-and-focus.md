@@ -4,7 +4,7 @@ title: Loadout gift badges and the item show their details in a hover and focus 
 status: accepted
 date: 2026-11-29
 deciders: ["claude-code (AI)"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: [accessibility]
 ---
 

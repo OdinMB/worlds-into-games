@@ -9,13 +9,13 @@ from uuid import uuid4
 import httpx
 import pytest
 
-from narrative_rogue.api.app import AppParts, create_app
-from narrative_rogue.api.stand_ins import rehearsal
-from narrative_rogue.api.tellings import Tellings
-from narrative_rogue.run.file_store import FileRunStore
-from narrative_rogue.settings import load_settings
 from tests.api_support import CAP, CONTENT, SEED, Api, RecordedAlerts
 from tests.postgres_support import OwnSchema, database_for_tests
+from worlds_into_games.api.app import AppParts, create_app
+from worlds_into_games.api.stand_ins import rehearsal
+from worlds_into_games.api.tellings import Tellings
+from worlds_into_games.run.file_store import FileRunStore
+from worlds_into_games.settings import load_settings
 
 
 @pytest.fixture

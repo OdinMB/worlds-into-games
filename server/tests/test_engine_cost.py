@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage
 
-from narrative_rogue.engine.cost import (
+from worlds_into_games.engine.cost import (
     COST_PER_MILLION,
     LLMUsage,
     calculate_cost,

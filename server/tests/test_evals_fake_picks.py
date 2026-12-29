@@ -8,12 +8,12 @@ from functools import cache
 
 import pytest
 
-from narrative_rogue.arbiter.consequences import clamp_consequences
-from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.episode import TurnJudgement
-from narrative_rogue.content.models import ConsequenceEntry
-from narrative_rogue.evals.fake_picks import FakePick, PickLedger
 from tests.arbiter_support import judged, liability, listed_dune, make_episode
+from worlds_into_games.arbiter.consequences import clamp_consequences
+from worlds_into_games.arbiter.encounter import Encounter
+from worlds_into_games.arbiter.episode import TurnJudgement
+from worlds_into_games.content.models import ConsequenceEntry
+from worlds_into_games.evals.fake_picks import FakePick, PickLedger
 
 RUNNING = "singing-dune-forbids-running"
 ENCOUNTERS = {

@@ -4,7 +4,7 @@ title: A real id in the wrong form, field or hands is misplaced, not invented; a
 status: accepted
 date: 2026-11-25
 deciders: ["claude-code (AI)"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 themes: [ai-risk]
 ---
 

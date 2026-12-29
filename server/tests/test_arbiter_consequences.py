@@ -6,17 +6,6 @@ from typing import Any
 
 import pytest
 
-from narrative_rogue.arbiter.consequences import (
-    AppliedConsequence,
-    applied_consequences,
-    applied_from_judgement,
-    clamp_consequences,
-    clamp_judgement,
-    members_lost,
-)
-from narrative_rogue.arbiter.corrections import Correction
-from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.episode import Episode
 from tests.arbiter_support import (
     CUT,
     DEBT,
@@ -32,6 +21,17 @@ from tests.arbiter_support import (
     listed_dune,
     make_episode,
 )
+from worlds_into_games.arbiter.consequences import (
+    AppliedConsequence,
+    applied_consequences,
+    applied_from_judgement,
+    clamp_consequences,
+    clamp_judgement,
+    members_lost,
+)
+from worlds_into_games.arbiter.corrections import Correction
+from worlds_into_games.arbiter.encounter import Encounter
+from worlds_into_games.arbiter.episode import Episode
 
 CONTENT = fixture_content()
 

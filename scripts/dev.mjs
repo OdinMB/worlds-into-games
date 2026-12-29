@@ -27,7 +27,7 @@ if (!existsSync(uvicorn)) {
   process.exit(1);
 }
 
-const serverArgs = ["narrative_rogue.api.app:app", "--reload", "--reload-dir", "server/src", "--app-dir", "server/src"];
+const serverArgs = ["worlds_into_games.api.app:app", "--reload", "--reload-dir", "server/src", "--app-dir", "server/src"];
 if (existsSync(join(root, "server", ".env"))) serverArgs.push("--env-file", "server/.env");
 const serverEnv = mode ? { ...process.env, ARBITER: mode } : process.env;
 

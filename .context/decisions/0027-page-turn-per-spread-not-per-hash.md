@@ -4,7 +4,7 @@ title: The book turns a page per spread, not per hash; choosing a crew member re
 status: accepted
 date: 2026-11-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: [accessibility]
 ---
 

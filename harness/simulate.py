@@ -114,7 +114,7 @@ def check_child(args: argparse.Namespace) -> guard.NetworkBlock:
     if args.guard_test:
         guard.plant(args.guard_test, os.environ)
 
-    from narrative_rogue.settings import load_settings
+    from worlds_into_games.settings import load_settings
 
     settings = load_settings(os.environ)
     problems = guard.environment_problems(

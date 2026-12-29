@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-import narrative_rogue
+import worlds_into_games
 
-PACKAGE = Path(narrative_rogue.__file__).parent
+PACKAGE = Path(worlds_into_games.__file__).parent
 CALLERS = sorted((*PACKAGE.joinpath("run").rglob("*.py"), *PACKAGE.joinpath("api").rglob("*.py")))
 
 
@@ -34,5 +34,5 @@ def test_there_are_callers_to_check():
 
 @pytest.mark.parametrize("path", CALLERS, ids=_label)
 def test_a_caller_imports_the_arbiter_only_through_its_exports(path: Path):
-    inside = [name for name in _imported(path) if name.startswith("narrative_rogue.arbiter.")]
+    inside = [name for name in _imported(path) if name.startswith("worlds_into_games.arbiter.")]
     assert inside == []

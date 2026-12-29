@@ -4,7 +4,7 @@ title: Entries whole on a wide book and Read chips on a narrower one are both dr
 status: accepted
 date: 2026-11-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 themes: [accessibility]
 ---
 

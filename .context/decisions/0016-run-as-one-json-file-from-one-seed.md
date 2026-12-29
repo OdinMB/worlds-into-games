@@ -4,7 +4,7 @@ title: A run is one JSON file, written whole after each change, its randomness d
 status: accepted
 date: 2026-11-25
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 themes: [ai-risk, cost]
 ---
 

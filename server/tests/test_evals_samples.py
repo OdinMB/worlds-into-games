@@ -13,14 +13,14 @@ from typing import Any
 
 import pytest
 
-from narrative_rogue.arbiter.setup import EncounterSetup
-from narrative_rogue.evals.cases import Category, EvalCase, ProbeRole
-from narrative_rogue.evals.cli import main
-from narrative_rogue.evals.records import CallRecord
-from narrative_rogue.evals.samples import UnknownArmError, choose_samples, player_pages
 from tests.arbiter_support import dune_encounter, dune_setup, episode_data, judged
 from tests.evals_support import BAD, GOOD, GRAVE, NONE, SETUP, Kinds, call, case
 from tests.test_evals_cli import run_dirs, run_on_fixtures
+from worlds_into_games.arbiter.setup import EncounterSetup
+from worlds_into_games.evals.cases import Category, EvalCase, ProbeRole
+from worlds_into_games.evals.cli import main
+from worlds_into_games.evals.records import CallRecord
+from worlds_into_games.evals.samples import UnknownArmError, choose_samples, player_pages
 
 GIFT, DAY_LOST = "singing-dune-lulled", "singing-dune-day-lost"
 SWALLOWED = "singing-dune-sand-swallowed"

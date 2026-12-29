@@ -11,8 +11,8 @@ import httpx2
 import openai
 import pytest
 
-from narrative_rogue.engine.claude_cli import ClaudeCliError
-from narrative_rogue.engine.retry import (
+from worlds_into_games.engine.claude_cli import ClaudeCliError
+from worlds_into_games.engine.retry import (
     RETRY_AFTER_CEILING_S,
     is_retryable_error,
     pause_before_retry,

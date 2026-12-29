@@ -161,11 +161,11 @@ async def _play_one(client: httpx.AsyncClient, catalogue: View, seed: int, style
 async def play(out: Path, *, runs: int, seed: int, style: str, crew: str,
                model_for: ModelFor, episodes: int, judge: str) -> View:
     """Play `runs` roads one after another and return the report."""
-    from narrative_rogue.api.app import AppParts, create_app
-    from narrative_rogue.api.tellings import Tellings
-    from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
-    from narrative_rogue.run.file_store import FileRunStore
-    from narrative_rogue.settings import load_settings
+    from worlds_into_games.api.app import AppParts, create_app
+    from worlds_into_games.api.tellings import Tellings
+    from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, load_content
+    from worlds_into_games.run.file_store import FileRunStore
+    from worlds_into_games.settings import load_settings
 
     content = load_content(DEFAULT_SETTING_DIR)
     store = FileRunStore(out / "runs", content_hash=content.content_hash())
@@ -215,14 +215,14 @@ async def play(out: Path, *, runs: int, seed: int, style: str, crew: str,
 
 
 def model_factory(judge: str, relay_port: int | None) -> ModelFor:
-    from narrative_rogue.api.stand_ins import rehearsal
+    from worlds_into_games.api.stand_ins import rehearsal
 
     if judge == "rehearsal":
         return partial(rehearsal, pause_s=0)
     if judge == "haiku":
         import sys
 
-        from narrative_rogue.engine.claude_cli import ClaudeCliChatModel
+        from worlds_into_games.engine.claude_cli import ClaudeCliChatModel
 
         if relay_port is None:
             raise ValueError("the Haiku judge needs the launcher's relay")
@@ -235,7 +235,7 @@ def model_factory(judge: str, relay_port: int | None) -> ModelFor:
 def main(args: argparse.Namespace) -> int:
     import asyncio
 
-    from narrative_rogue.logging import setup_logging
+    from worlds_into_games.logging import setup_logging
 
     setup_logging("WARNING")
     out = args.out.resolve()

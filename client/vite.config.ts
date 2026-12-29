@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 /** The site's public host, which the credit in the pages' footers names (`%PUBLIC_HOST%` there): a
  * domain of its own, once it has one, changes it here. */
-const PUBLIC_HOST = 'narrative-rogue.onrender.com'
+const PUBLIC_HOST = 'worlds-into-games.onrender.com'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

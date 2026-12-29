@@ -9,21 +9,6 @@ from typing import Any
 
 import pytest
 
-from narrative_rogue.api.stand_ins import rehearsal
-from narrative_rogue.arbiter import live_episode
-from narrative_rogue.arbiter.consequences import AppliedConsequence, applied_consequences
-from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.enforce import enforce
-from narrative_rogue.arbiter.episode import Episode
-from narrative_rogue.arbiter.live_episode import (
-    LiveEpisode,
-    ShownBeat,
-    ShownPart,
-    StepEnded,
-    StepOpened,
-    parts_of,
-)
-from narrative_rogue.arbiter.resolve import resolve_encounter
 from tests.arbiter_support import (
     EpisodeData,
     beat,
@@ -33,6 +18,21 @@ from tests.arbiter_support import (
     liability,
     make_episode,
 )
+from worlds_into_games.api.stand_ins import rehearsal
+from worlds_into_games.arbiter import live_episode
+from worlds_into_games.arbiter.consequences import AppliedConsequence, applied_consequences
+from worlds_into_games.arbiter.encounter import Encounter
+from worlds_into_games.arbiter.enforce import enforce
+from worlds_into_games.arbiter.episode import Episode
+from worlds_into_games.arbiter.live_episode import (
+    LiveEpisode,
+    ShownBeat,
+    ShownPart,
+    StepEnded,
+    StepOpened,
+    parts_of,
+)
+from worlds_into_games.arbiter.resolve import resolve_encounter
 
 DUNE = dune_encounter()
 

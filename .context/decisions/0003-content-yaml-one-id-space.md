@@ -4,7 +4,7 @@ title: Game content is YAML inside the package, one global id space, validated a
 status: accepted
 date: 2026-11-23
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 themes: [handover]
 ---
 

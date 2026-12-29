@@ -9,8 +9,9 @@ from typing import Any
 
 import pytest
 
-from narrative_rogue.arbiter.episode import Beat, Episode, Judgement
-from narrative_rogue.arbiter.episode_stream import (
+from tests.arbiter_support import beat, episode_data, judged, liability
+from worlds_into_games.arbiter.episode import Beat, Episode, Judgement
+from worlds_into_games.arbiter.episode_stream import (
     BeatText,
     EpisodeReader,
     JudgementText,
@@ -19,7 +20,6 @@ from narrative_rogue.arbiter.episode_stream import (
     TurnTitle,
     first_beat_offset,
 )
-from tests.arbiter_support import beat, episode_data, judged, liability
 
 # --- first_beat_offset ---------------------------------------------------------------------------
 

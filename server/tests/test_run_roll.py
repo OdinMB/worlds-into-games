@@ -9,7 +9,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-from narrative_rogue.arbiter import (
+from tests.arbiter_support import fixture_content
+from tests.run_support import five, rolled, roster_ids, shipped_content, stance
+from worlds_into_games.arbiter import (
     Beliefs,
     EncounterSetup,
     ForwardPick,
@@ -17,10 +19,10 @@ from narrative_rogue.arbiter import (
     RosterEntry,
     assemble_encounter,
 )
-from narrative_rogue.content.library import Content
-from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
-from narrative_rogue.content.models import SLOT_NAMES
-from narrative_rogue.run.roll import (
+from worlds_into_games.content.library import Content
+from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, load_content
+from worlds_into_games.content.models import SLOT_NAMES
+from worlds_into_games.run.roll import (
     MAX_FALSE_RUMOURS,
     RESTS_EVERY,
     ROAD_LENGTH,
@@ -31,9 +33,7 @@ from narrative_rogue.run.roll import (
     rng_for,
     shortages,
 )
-from narrative_rogue.run.state import CREW_SIZE, RunState, ThresholdRoll
-from tests.arbiter_support import fixture_content
-from tests.run_support import five, rolled, roster_ids, shipped_content, stance
+from worlds_into_games.run.state import CREW_SIZE, RunState, ThresholdRoll
 
 CONTENT = shipped_content()
 SEEDS = range(60)

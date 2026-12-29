@@ -4,7 +4,7 @@ title: Gates 1 and 4 judge a call's picks over the encounter, in any order of th
 status: accepted
 date: 2026-11-24
 deciders: ["claude-code (AI)"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 themes: [ai-risk]
 ---
 

@@ -1,7 +1,7 @@
 // The game's paper cut-out illustrations, served from public/art/ and keyed by content id, and
 // the lookups that resolve an id to its art or what stands in for it. They are WebP copies of the
 // generated PNGs; the first set of those also serves as the style kit's references
-// (.claude/skills/narrative-rogue-style/assets/paper/). Content without art yet has no entry, so
+// (.claude/skills/worlds-into-games-style/assets/paper/). Content without art yet has no entry, so
 // callers fall back.
 
 const ART = '/art'

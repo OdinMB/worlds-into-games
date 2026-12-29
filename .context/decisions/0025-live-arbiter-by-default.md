@@ -4,7 +4,7 @@ title: The live arbiter is the default everywhere, and a live server without an 
 status: accepted
 date: 2026-11-27
 deciders: ["Odin Mühlenbein", "claude-code (AI)"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 supersedes: ["ADR-0022"]
 themes: [cost]
 ---

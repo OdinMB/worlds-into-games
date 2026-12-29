@@ -4,7 +4,7 @@ title: The Challenge's chosen rite and custom are drawn once in fixed slots, the
 status: accepted
 date: 2026-11-30
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: [accessibility]
 ---
 

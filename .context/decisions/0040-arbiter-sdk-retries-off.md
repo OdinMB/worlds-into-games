@@ -4,7 +4,7 @@ title: An arbiter model built for a call has the provider SDK's retries off; the
 status: accepted
 date: 2026-11-29
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 themes: [cost, ai-risk]
 ---
 

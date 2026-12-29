@@ -4,7 +4,7 @@ title: The book's stylesheet is the prototype's, ported whole over the Tailwind 
 status: accepted
 date: 2026-11-26
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 themes: [handover]
 ---
 

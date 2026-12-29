@@ -3,11 +3,11 @@ answers them all alike."""
 
 import pytest
 
-from narrative_rogue.run.exchange import ExchangeRefused
-from narrative_rogue.run.refused import RunRefused
-from narrative_rogue.run.rest import RestRefused
-from narrative_rogue.run.roll import CrewRefused
-from narrative_rogue.run.threshold import LoadoutRefused
+from worlds_into_games.run.exchange import ExchangeRefused
+from worlds_into_games.run.refused import RunRefused
+from worlds_into_games.run.rest import RestRefused
+from worlds_into_games.run.roll import CrewRefused
+from worlds_into_games.run.threshold import LoadoutRefused
 
 
 @pytest.mark.parametrize("refusal", [CrewRefused, LoadoutRefused, RestRefused, ExchangeRefused])

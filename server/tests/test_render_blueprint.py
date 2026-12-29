@@ -13,15 +13,15 @@ from typing import Any
 import pytest
 import yaml
 
-from narrative_rogue.settings import load_settings
+from worlds_into_games.settings import load_settings
 
 ROOT = Path(__file__).resolve().parents[2]
 BLUEPRINT = ROOT / "render.yaml"
-SERVER_SRC = ROOT / "server" / "src" / "narrative_rogue"
+SERVER_SRC = ROOT / "server" / "src" / "worlds_into_games"
 CLIENT_SRC = ROOT / "client" / "src"
 
-BACKEND = "narrative-rogue-api"
-STATIC_SITE = "narrative-rogue"
+BACKEND = "worlds-into-games-api"
+STATIC_SITE = "worlds-into-games"
 
 # What the loader needs before it reads the rest: production, with an address of no real server
 # and without a credential.

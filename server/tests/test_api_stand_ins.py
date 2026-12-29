@@ -1,10 +1,10 @@
 """The development stand-ins for the arbiter's model (ADR-0022): which one each ARBITER mode
 builds, and that a rehearsal tells an encounter end to end, streamed and free."""
 
-from narrative_rogue.api.stand_ins import RehearsalArbiter, rehearsal, stand_in_for
-from narrative_rogue.arbiter import resolve_encounter
-from narrative_rogue.engine.claude_cli import ClaudeCliChatModel
 from tests.arbiter_support import dune_encounter
+from worlds_into_games.api.stand_ins import RehearsalArbiter, rehearsal, stand_in_for
+from worlds_into_games.arbiter import resolve_encounter
+from worlds_into_games.engine.claude_cli import ClaudeCliChatModel
 
 DUNE = dune_encounter()
 

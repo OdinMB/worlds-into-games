@@ -7,14 +7,14 @@ blind export.
 
 Records are built by hand (`tests.evals_support`), never by the runner."""
 
-from narrative_rogue.evals.modal import (
+from tests.evals_support import BAD, GOOD, GRAVE, NONE, case, every, repeats
+from worlds_into_games.evals.modal import (
     Modal,
     kind_multiset,
     modal_episodes,
     multiset_modal,
     turn_modals,
 )
-from tests.evals_support import BAD, GOOD, GRAVE, NONE, case, every, repeats
 
 # --- a modal over any keys ------------------------------------------------------------------------
 

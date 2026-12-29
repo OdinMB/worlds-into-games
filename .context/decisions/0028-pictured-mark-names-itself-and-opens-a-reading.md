@@ -4,7 +4,7 @@ title: A small pictured mark names itself in the cue tag and opens a reading on 
 status: accepted
 date: 2026-11-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: [accessibility]
 ---
 

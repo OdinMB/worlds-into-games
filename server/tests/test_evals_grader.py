@@ -19,24 +19,26 @@ from langchain_core.outputs import ChatResult
 from langchain_openai import ChatOpenAI
 from openai.lib._pydantic import to_strict_json_schema  # what the OpenAI SDK sends for a model
 
-from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.prompt import render_encounter
-from narrative_rogue.engine import llm
-from narrative_rogue.engine.cost import COST_PER_MILLION
-from narrative_rogue.engine.llm import MissingApiKeyError, model_id, model_provider
-from narrative_rogue.evals import grader as grader_module
-from narrative_rogue.evals.arms import ARMS
-from narrative_rogue.evals.capped_call import CallLimits
-from narrative_rogue.evals.cases import EvalCase, build_encounter, load_cases
-from narrative_rogue.evals.cost import (
+from tests.arbiter_support import fixture_content
+from tests.evals_support import BAD, GOOD, GRAVE, NONE, Kinds, WatchedGuard, every
+from worlds_into_games.arbiter.encounter import Encounter
+from worlds_into_games.arbiter.prompt import render_encounter
+from worlds_into_games.engine import llm
+from worlds_into_games.engine.cost import COST_PER_MILLION
+from worlds_into_games.engine.llm import MissingApiKeyError, model_id, model_provider
+from worlds_into_games.evals import grader as grader_module
+from worlds_into_games.evals.arms import ARMS
+from worlds_into_games.evals.capped_call import CallLimits
+from worlds_into_games.evals.cases import EvalCase, build_encounter, load_cases
+from worlds_into_games.evals.cost import (
     BudgetExceeded,
     SpendGuard,
     UnpricedModelError,
     estimate_tokens,
     worst_case_usd,
 )
-from narrative_rogue.evals.fake_model import FAKE_MODEL_NAME, FakeArbiterChatModel
-from narrative_rogue.evals.grader import (
+from worlds_into_games.evals.fake_model import FAKE_MODEL_NAME, FakeArbiterChatModel
+from worlds_into_games.evals.grader import (
     GRADER_EFFORT,
     GRADER_MAX_OUTPUT_TOKENS,
     GRADER_MODEL,
@@ -48,20 +50,18 @@ from narrative_rogue.evals.grader import (
     grader_calls,
     grader_input_tokens,
 )
-from narrative_rogue.evals.grader_prompt import grader_message, grader_system_prompt
-from narrative_rogue.evals.grader_records import (
+from worlds_into_games.evals.grader_prompt import grader_message, grader_system_prompt
+from worlds_into_games.evals.grader_records import (
     DisagreementReason,
     GraderRecord,
     GraderStatus,
     disagreements_in,
 )
-from narrative_rogue.evals.measured import read_records, spend_of
-from narrative_rogue.evals.modal import ModalEpisode, modal_episodes
-from narrative_rogue.evals.picks import KIND_ORDER, PickKind
-from narrative_rogue.evals.records import CallRecord
-from narrative_rogue.evals.runner import run_bakeoff
-from tests.arbiter_support import fixture_content
-from tests.evals_support import BAD, GOOD, GRAVE, NONE, Kinds, WatchedGuard, every
+from worlds_into_games.evals.measured import read_records, spend_of
+from worlds_into_games.evals.modal import ModalEpisode, modal_episodes
+from worlds_into_games.evals.picks import KIND_ORDER, PickKind
+from worlds_into_games.evals.records import CallRecord
+from worlds_into_games.evals.runner import run_bakeoff
 
 CASES = Path(__file__).parent / "fixtures" / "cases"
 FAKE_PRICES = {"input": 100.0, "cache_read": 10.0, "cache_write": 125.0, "output": 100.0}

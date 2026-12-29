@@ -11,10 +11,10 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from narrative_rogue.arbiter.encounter import Encounter, EncounterSetup, assemble_encounter
-from narrative_rogue.arbiter.episode import Episode
-from narrative_rogue.content.loader import Content, load_content
-from narrative_rogue.content.models import ConsequenceEntry, Effect, Severity
+from worlds_into_games.arbiter.encounter import Encounter, EncounterSetup, assemble_encounter
+from worlds_into_games.arbiter.episode import Episode
+from worlds_into_games.content.loader import Content, load_content
+from worlds_into_games.content.models import ConsequenceEntry, Effect, Severity
 
 FIXTURE = Path(__file__).parent / "fixtures" / "content"
 

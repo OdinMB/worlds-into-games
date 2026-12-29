@@ -12,12 +12,12 @@ from typing import Any
 
 import pytest
 
-from narrative_rogue.engine.cost import COST_PER_MILLION
-from narrative_rogue.evals.arms import ARMS
-from narrative_rogue.evals.cost import GRADER_LINE, CostLine, CostProjection
-from narrative_rogue.evals.fake_model import FAKE_MODEL_NAME
-from narrative_rogue.evals.results import default_results_dir, make_run_dir, write_meta
-from narrative_rogue.evals.run_folder import measured_from
+from worlds_into_games.engine.cost import COST_PER_MILLION
+from worlds_into_games.evals.arms import ARMS
+from worlds_into_games.evals.cost import GRADER_LINE, CostLine, CostProjection
+from worlds_into_games.evals.fake_model import FAKE_MODEL_NAME
+from worlds_into_games.evals.results import default_results_dir, make_run_dir, write_meta
+from worlds_into_games.evals.run_folder import measured_from
 
 SERVER = Path(__file__).resolve().parents[1]
 STARTED = datetime(2026, 11, 23, 9, 5)

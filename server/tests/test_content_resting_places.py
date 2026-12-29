@@ -4,8 +4,8 @@ every item the game holds can be gained at one (the owner's decisions, 2026-11-2
 
 from collections import defaultdict
 
-from narrative_rogue.content.models import LearnEffect, TendEffect, TradeEffect
 from tests.run_support import shipped_content
+from worlds_into_games.content.models import LearnEffect, TendEffect, TradeEffect
 
 CONTENT = shipped_content()
 

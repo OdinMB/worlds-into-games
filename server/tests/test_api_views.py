@@ -2,7 +2,9 @@
 customs the crew know, the resting places on the road and the one the crew stand at, what recon
 revealed of the threshold ahead and of later ones, and the visits kept in the History."""
 
-from narrative_rogue.api.rest_views import (
+from tests.arbiter_support import make_episode
+from tests.run_support import PLAIN_CREW, at_seven_ropes, set_out, shipped_content
+from worlds_into_games.api.rest_views import (
     LearnEffectView,
     LearnLineView,
     ReconClueView,
@@ -16,8 +18,8 @@ from narrative_rogue.api.rest_views import (
     TradeEffectView,
     TradeLineView,
 )
-from narrative_rogue.api.views import run_view
-from narrative_rogue.content.models import (
+from worlds_into_games.api.views import run_view
+from worlds_into_games.content.models import (
     LearnEffect,
     Picture,
     ReconEffect,
@@ -27,7 +29,7 @@ from narrative_rogue.content.models import (
     TendEffect,
     TradeEffect,
 )
-from narrative_rogue.run.state import (
+from worlds_into_games.run.state import (
     CrewState,
     FaceUp,
     KnownClue,
@@ -40,8 +42,6 @@ from narrative_rogue.run.state import (
     ThresholdRecord,
     TradeTaken,
 )
-from tests.arbiter_support import make_episode
-from tests.run_support import PLAIN_CREW, at_seven_ropes, set_out, shipped_content
 
 
 def _action(action_id: str, effect: RestEffect, cost: int) -> RestAction:

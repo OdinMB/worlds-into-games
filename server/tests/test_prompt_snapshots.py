@@ -12,10 +12,10 @@ from pathlib import Path
 
 import pytest
 
-from narrative_rogue.arbiter.prompt import prompt_version, render_encounter, system_prompt
-from narrative_rogue.evals.grader_prompt import grader_system_prompt
 from tests.arbiter_support import assemble, broker_setup, dune_setup
 from tests.run_support import shipped_content
+from worlds_into_games.arbiter.prompt import prompt_version, render_encounter, system_prompt
+from worlds_into_games.evals.grader_prompt import grader_system_prompt
 
 HELD = Path(__file__).parent / "fixtures" / "prompt"
 PROMPT_VERSION_HELD = "04f0e93f404e"

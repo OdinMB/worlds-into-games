@@ -4,7 +4,7 @@ title: Owner alerts go to ntfy from one entry point, throttled by one Postgres r
 status: accepted
 date: 2026-12-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: [cost]
 ---
 

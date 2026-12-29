@@ -4,7 +4,7 @@ title: The site is four HTML entries of one Vite build, and only the game's entr
 status: accepted
 date: 2026-12-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: [accessibility]
 ---
 

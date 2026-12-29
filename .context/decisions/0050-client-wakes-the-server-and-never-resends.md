@@ -4,7 +4,7 @@ title: The client waits for a real health answer before any request, and after a
 status: accepted
 date: 2026-12-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: [cost]
 ---
 

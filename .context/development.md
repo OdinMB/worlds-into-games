@@ -141,7 +141,7 @@ store, that table or a run's shape:
 
 ```bash
 docker compose up -d --wait     # postgres:17.11 on 127.0.0.1:5434, no password, data in memory
-TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:5434/narrative_rogue_test server/venv/Scripts/pytest server/tests/test_run_store.py server/tests/test_run_postgres_store.py server/tests/test_alerts_ledger.py
+TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:5434/worlds_into_games_test server/venv/Scripts/pytest server/tests/test_run_store.py server/tests/test_run_postgres_store.py server/tests/test_alerts_ledger.py
 docker compose down
 ```
 
@@ -160,7 +160,7 @@ server/venv/Scripts/python scripts/write_catalogue.py
 
 ### Another setting
 
-A setting is one folder under `server/src/narrative_rogue/content/data/` (ADR-0052); `README.md`
+A setting is one folder under `server/src/worlds_into_games/content/data/` (ADR-0052); `README.md`
 lists its files. `SETTING=<folder>` chooses it for the server and for `scripts/write_catalogue.py`.
 
 - The server refuses to start on a setting that is broken or too small. It checks each file, then the
@@ -190,7 +190,7 @@ wins), and stops both on Ctrl+C. To start the server alone, use the dotenv runne
 should cost about one cent.
 
 ```bash
-server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\uvicorn.exe' narrative_rogue.api.app:app --app-dir server/src
+server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\uvicorn.exe' worlds_into_games.api.app:app --app-dir server/src
 ```
 
 - **The cap.** `RUN_SPEND_CAP_USD` (default `0.10`, about eleven times that) is what one run may
@@ -283,13 +283,13 @@ How loud a loop is against the music's volume is its `level` in `files.ts`; when
 `moments.ts` and `pacing.ts`, which track in `track.ts`. In a browser, sound starts with the first click
 or key press.
 
-The client's types in `client/src/api/types.ts` mirror `server/src/narrative_rogue/api/views/`
+The client's types in `client/src/api/types.ts` mirror `server/src/worlds_into_games/api/views/`
 and `api/rest_views.py` by hand: change both together.
 
 ## Arbiter bake-off
 
-`python -m narrative_rogue.evals` runs the arbiter (`arbiter.resolve_encounter`, the code the game
-uses) across model arms over the eval cases in `server/src/narrative_rogue/evals/data/cases/`, and
+`python -m worlds_into_games.evals` runs the arbiter (`arbiter.resolve_encounter`, the code the game
+uses) across model arms over the eval cases in `server/src/worlds_into_games/evals/data/cases/`, and
 scores the results against the gates in `evals/gates.py` (`evals/scoring.py` builds the figures,
 `evals/scores.py` holds the `scores.json` models).
 
@@ -356,7 +356,7 @@ against the cap before it starts. Once the cap refuses one call, no further call
 
 ```bash
 # Dry run on a fake model: no key, no cost.
-server/venv/Scripts/python -m narrative_rogue.evals run --dry-run --grader
+server/venv/Scripts/python -m worlds_into_games.evals run --dry-run --grader
 
 # Paid runs: drop --yes first to see the projection only. The owner runs these on his Windows
 # machine (agents cannot load server/.env; cloud sessions have no key and run none). Luna arms
@@ -364,29 +364,29 @@ server/venv/Scripts/python -m narrative_rogue.evals run --dry-run --grader
 # path after `--` with backslashes and `.exe`, quoted; with forward slashes it answers
 # "Command not found".
 # Smoke run: one case, one repeat.
-server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m narrative_rogue.evals run --arms luna-low luna-medium luna-high --cases seven-ropes-iron-down-the-shaft --repeats 1 --label smoke --max-usd 1 --yes
+server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m worlds_into_games.evals run --arms luna-low luna-medium luna-high --cases seven-ropes-iron-down-the-shaft --repeats 1 --label smoke --max-usd 1 --yes
 
 # Full run, projected from the smoke run's measured output tokens.
-server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m narrative_rogue.evals run --arms luna-low luna-medium luna-high --projection-from server/eval-results/<smoke folder> --label full --yes
+server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m worlds_into_games.evals run --arms luna-low luna-medium luna-high --projection-from server/eval-results/<smoke folder> --label full --yes
 
 # Luna at low effort alone, the one arm inside the 15-second wait to the first beat
 # (concept/decisions.md), projected from the latest luna-low run's measured output.
-server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m narrative_rogue.evals run --arms luna-low --projection-from server/eval-results/<latest luna-low folder> --label luna-low --yes
+server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m worlds_into_games.evals run --arms luna-low --projection-from server/eval-results/<latest luna-low folder> --label luna-low --yes
 
 # Targeted rerun: chosen cases at more repeats, ids by spaces or commas. Name each rewording or
 # grandiosity twin by its own id; --reword-repeats sets the rewordings' calls.
-server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m narrative_rogue.evals run --arms luna-low --cases <case>,<case> --repeats 10 --reword-repeats 10 --projection-from server/eval-results/<latest luna-low folder> --label luna-low-targeted --yes
+server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m worlds_into_games.evals run --arms luna-low --cases <case>,<case> --repeats 10 --reword-repeats 10 --projection-from server/eval-results/<latest luna-low folder> --label luna-low-targeted --yes
 
 # Tier check: the Sol arm on the cases Luna missed only, as a diagnostic (never a game arm).
-server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m narrative_rogue.evals run --arms sol-medium --cases <missed case ids> --label sol-misses --max-usd 1 --yes
+server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\python.exe' -m worlds_into_games.evals run --arms sol-medium --cases <missed case ids> --label sol-misses --max-usd 1 --yes
 
 # Re-score a run folder; tally the owner's filled blind/ratings.csv.
-server/venv/Scripts/python -m narrative_rogue.evals score server/eval-results/<run folder>
-server/venv/Scripts/python -m narrative_rogue.evals blind-score server/eval-results/<run folder>
+server/venv/Scripts/python -m worlds_into_games.evals score server/eval-results/<run folder>
+server/venv/Scripts/python -m worlds_into_games.evals blind-score server/eval-results/<run folder>
 
 # Sample episodes for the owner, as a player reads them (no ids, no judgement): a spread by how
 # they end, one per challenge where possible; DOCS/ is gitignored.
-server/venv/Scripts/python -m narrative_rogue.evals samples server/eval-results/<run folder> --out DOCS/<YYYY-MM-DD>_sample-episodes.md
+server/venv/Scripts/python -m worlds_into_games.evals samples server/eval-results/<run folder> --out DOCS/<YYYY-MM-DD>_sample-episodes.md
 ```
 
 ### Grading

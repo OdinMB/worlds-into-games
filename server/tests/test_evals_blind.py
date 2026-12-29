@@ -18,19 +18,19 @@ from typing import Any
 
 import pytest
 
-from narrative_rogue.evals.arms import ARMS
-from narrative_rogue.evals.blind import (
+from tests.arbiter_support import fixture_content
+from tests.evals_support import BAD, GOOD, NONE, Kinds, Outcome, call, case, every, expecting
+from worlds_into_games.evals.arms import ARMS
+from worlds_into_games.evals.blind import (
     RATING_COLUMNS,
     BlindRatingError,
     export_blind_pairs,
     score_blind_ratings,
 )
-from narrative_rogue.evals.cases import EvalCase, build_encounter
-from narrative_rogue.evals.fake_episode import write_episode
-from narrative_rogue.evals.fake_model import FAKE_MODEL_NAME
-from narrative_rogue.evals.records import CallRecord
-from tests.arbiter_support import fixture_content
-from tests.evals_support import BAD, GOOD, NONE, Kinds, Outcome, call, case, every, expecting
+from worlds_into_games.evals.cases import EvalCase, build_encounter
+from worlds_into_games.evals.fake_episode import write_episode
+from worlds_into_games.evals.fake_model import FAKE_MODEL_NAME
+from worlds_into_games.evals.records import CallRecord
 
 FIRST, SECOND = case("first"), case("second")
 REWORDED = case("first-shuffled", "rewording", twin_of="first")

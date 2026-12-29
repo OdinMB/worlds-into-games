@@ -8,13 +8,13 @@ Calls are written as their three turns' kinds; nothing here reads a record."""
 
 import pytest
 
-from narrative_rogue.evals.outcomes import (
+from tests.evals_support import BAD, GOOD, GRAVE, NONE, Kinds, every
+from worlds_into_games.evals.outcomes import (
     Outcome,
     outcome_modal,
     outcomes_agree,
 )
-from narrative_rogue.evals.picks import PickKind
-from tests.evals_support import BAD, GOOD, GRAVE, NONE, Kinds, every
+from worlds_into_games.evals.picks import PickKind
 
 # --- one outcome ----------------------------------------------------------------------------------
 

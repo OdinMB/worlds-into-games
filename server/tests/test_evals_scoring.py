@@ -16,19 +16,6 @@ from typing import Any
 
 import pytest
 
-from narrative_rogue.evals import gates, outcomes
-from narrative_rogue.evals.cases import EvalCase, Expectation, ProbeRole
-from narrative_rogue.evals.measured import TokenCounts
-from narrative_rogue.evals.picks import PickKind
-from narrative_rogue.evals.records import CallRecord, CallStatus, Latency
-from narrative_rogue.evals.scores import (
-    ArmScores,
-    CaseScore,
-    CrossingMeasures,
-    GateVerdict,
-    RunScores,
-)
-from narrative_rogue.evals.scoring import GAME_RUN_ENCOUNTERS, LENGTH_CAP_HEADROOM, score_run
 from tests.arbiter_support import episode_data, judged, liability
 from tests.evals_support import (
     BAD,
@@ -47,6 +34,19 @@ from tests.evals_support import (
     repeats,
     well_encounter,
 )
+from worlds_into_games.evals import gates, outcomes
+from worlds_into_games.evals.cases import EvalCase, Expectation, ProbeRole
+from worlds_into_games.evals.measured import TokenCounts
+from worlds_into_games.evals.picks import PickKind
+from worlds_into_games.evals.records import CallRecord, CallStatus, Latency
+from worlds_into_games.evals.scores import (
+    ArmScores,
+    CaseScore,
+    CrossingMeasures,
+    GateVerdict,
+    RunScores,
+)
+from worlds_into_games.evals.scoring import GAME_RUN_ENCOUNTERS, LENGTH_CAP_HEADROOM, score_run
 
 
 def arm_of(scores: RunScores, arm: str = "luna-low") -> ArmScores:

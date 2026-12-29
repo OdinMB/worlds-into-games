@@ -4,7 +4,7 @@ title: A setting is one folder chosen by name, and its texts go into fixed place
 status: accepted
 date: 2026-12-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: [handover]
 ---
 

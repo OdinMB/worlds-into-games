@@ -1,6 +1,6 @@
 // The fixed paper outlines: every deckled edge is a clip-path polygon generated once from a fixed
 // seed, so the shapes are the same on every load. A port of the style kit's generators
-// (.claude/skills/narrative-rogue-style/prototypes/wings.html, "Deckled cut-paper outlines"),
+// (.claude/skills/worlds-into-games-style/prototypes/wings.html, "Deckled cut-paper outlines"),
 // with its seeds, followed by the client's own outlines on seeds of their own; all written to
 // :root as --dk-<name>.
 

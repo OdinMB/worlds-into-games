@@ -1,4 +1,4 @@
-// The API's routes (server/src/narrative_rogue/api/runs.py), on the client's own origin. Every
+// The API's routes (server/src/worlds_into_games/api/runs.py), on the client's own origin. Every
 // request waits for the server to be awake (awake.ts) and is sent once: one whose answer is lost is
 // never sent again by itself, since a Set out the server took would be paid for twice (ADR-0050). An
 // action is given up, unsent, where the server does not wake within three minutes. Only a telling's

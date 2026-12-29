@@ -5,8 +5,8 @@ content change that leaves the file behind would show the player other words tha
 import json
 from pathlib import Path
 
-from narrative_rogue.api.views import catalogue_view
 from tests.run_support import shipped_content
+from worlds_into_games.api.views import catalogue_view
 
 CATALOGUE_FILE = Path(__file__).resolve().parents[2] / "client" / "src" / "api" / "catalogue.json"
 REWRITE = "server/venv/Scripts/python scripts/write_catalogue.py"

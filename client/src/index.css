@@ -2,7 +2,7 @@
 /* The book's whole look, ported from the style kit's prototype (ADR-0024). */
 @import "./book/book.css";
 
-/* Paper Proscenium: the style kit's palette and type (.claude/skills/narrative-rogue-style/).
+/* Paper Proscenium: the style kit's palette and type (.claude/skills/worlds-into-games-style/).
    book.css reads these colours under the prototype's names. */
 @theme {
   --color-umber: #3a281e;

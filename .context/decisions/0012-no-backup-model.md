@@ -4,7 +4,7 @@ title: The engine runs every tier on one provider and keeps no backup model on a
 status: accepted
 date: 2026-11-24
 deciders: ["claude-code (AI)"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 themes: [vendor, cost]
 ---
 

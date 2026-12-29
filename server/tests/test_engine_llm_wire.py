@@ -15,8 +15,8 @@ import httpx
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from narrative_rogue.engine.cost import tracked_calls
-from narrative_rogue.engine.llm import (
+from worlds_into_games.engine.cost import tracked_calls
+from worlds_into_games.engine.llm import (
     ModelTier,
     StructuredOutputError,
     generate_structured,

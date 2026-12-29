@@ -10,9 +10,9 @@ from langchain_core.runnables import Runnable, RunnableLambda
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, ValidationError
 
-from narrative_rogue.engine import llm
-from narrative_rogue.engine.cost import COST_PER_MILLION, is_priced, tracked_calls
-from narrative_rogue.engine.llm import (
+from worlds_into_games.engine import llm
+from worlds_into_games.engine.cost import COST_PER_MILLION, is_priced, tracked_calls
+from worlds_into_games.engine.llm import (
     MODEL_CONFIG,
     LLMRefusal,
     MissingApiKeyError,

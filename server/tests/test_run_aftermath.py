@@ -6,10 +6,12 @@ from collections.abc import Sequence
 
 import pytest
 
-from narrative_rogue.arbiter import AppliedConsequence, Resolution
-from narrative_rogue.arbiter.resolve import Timing
-from narrative_rogue.run.aftermath import apply_resolution, leave, record_spend
-from narrative_rogue.run.state import (
+from tests.arbiter_support import extra, make_episode
+from tests.run_support import PLAIN_CREW, at_seven_ropes, member, set_out, shipped_content
+from worlds_into_games.arbiter import AppliedConsequence, Resolution
+from worlds_into_games.arbiter.resolve import Timing
+from worlds_into_games.run.aftermath import apply_resolution, leave, record_spend
+from worlds_into_games.run.state import (
     CrewState,
     RecordedConsequence,
     RestStop,
@@ -19,9 +21,7 @@ from narrative_rogue.run.state import (
     Spend,
     TradeTaken,
 )
-from narrative_rogue.run.threshold import encounter_setup
-from tests.arbiter_support import extra, make_episode
-from tests.run_support import PLAIN_CREW, at_seven_ropes, member, set_out, shipped_content
+from worlds_into_games.run.threshold import encounter_setup
 
 CONTENT = shipped_content()
 EPISODE = make_episode()

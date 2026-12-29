@@ -5,10 +5,10 @@ loadouts."""
 from collections.abc import Sequence
 from functools import cache
 
-from narrative_rogue.arbiter import RolledParts
-from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, Content, load_content
-from narrative_rogue.run.roll import new_run
-from narrative_rogue.run.state import CrewState, ForwardChoice, RunState, SetOut, ThresholdRoll
+from worlds_into_games.arbiter import RolledParts
+from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, Content, load_content
+from worlds_into_games.run.roll import new_run
+from worlds_into_games.run.state import CrewState, ForwardChoice, RunState, SetOut, ThresholdRoll
 
 
 @cache

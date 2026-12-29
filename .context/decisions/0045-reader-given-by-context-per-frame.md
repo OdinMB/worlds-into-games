@@ -4,7 +4,7 @@ title: The step pages get the reader from a context that each page-turn frame pr
 status: accepted
 date: 2026-11-30
 deciders: ["claude-code (AI)"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: [maintainability]
 ---
 

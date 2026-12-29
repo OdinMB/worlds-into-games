@@ -1,9 +1,9 @@
 """What an encounter takes out of the crew's inventory: each item an `item-lost` consequence takes
 and each item spent on the ask, once each, in loadout order; a wound takes no item."""
 
-from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.inventory import items_gone
 from tests.arbiter_support import assemble, broker_setup, judged, make_episode
+from worlds_into_games.arbiter.encounter import Encounter
+from worlds_into_games.arbiter.inventory import items_gone
 
 LONG_ROAD = "salt-pan-broker-long-road"  # item-lost
 KNOTTED = "salt-pan-broker-knotted"  # a bad wound

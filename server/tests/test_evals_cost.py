@@ -12,12 +12,13 @@ from pathlib import Path
 
 import pytest
 
-from narrative_rogue.arbiter.prompt import render_encounter, system_prompt
-from narrative_rogue.engine.cost import COST_PER_MILLION, calculate_cost
-from narrative_rogue.engine.llm import ModelTier, Provider
-from narrative_rogue.evals.arms import ARMS, Arm
-from narrative_rogue.evals.cases import EvalCase, build_encounter, load_cases
-from narrative_rogue.evals.cost import (
+from tests.arbiter_support import fixture_content
+from worlds_into_games.arbiter.prompt import render_encounter, system_prompt
+from worlds_into_games.engine.cost import COST_PER_MILLION, calculate_cost
+from worlds_into_games.engine.llm import ModelTier, Provider
+from worlds_into_games.evals.arms import ARMS, Arm
+from worlds_into_games.evals.cases import EvalCase, build_encounter, load_cases
+from worlds_into_games.evals.cost import (
     ARBITER_VISIBLE_TOKENS,
     GRADER_VISIBLE_TOKENS,
     REASONING_TOKENS,
@@ -32,9 +33,8 @@ from narrative_rogue.evals.cost import (
     require_priced,
     worst_case_usd,
 )
-from narrative_rogue.evals.measured import TokenCounts
-from narrative_rogue.evals.records import CallRecord
-from tests.arbiter_support import fixture_content
+from worlds_into_games.evals.measured import TokenCounts
+from worlds_into_games.evals.records import CallRecord
 
 CASES = Path(__file__).parent / "fixtures" / "cases"
 LUNA = {"input": 1.0, "cache_read": 0.1, "cache_write": 1.25, "output": 10.0}

@@ -3,9 +3,9 @@ down among the spares, free at any time before the run ends and blind to resting
 
 import pytest
 
-from narrative_rogue.run.exchange import ExchangeRefused, exchange
-from narrative_rogue.run.state import CrewState, RestStop, RunEnd, RunState
 from tests.run_support import at_seven_ropes, crew_with, member
+from worlds_into_games.run.exchange import ExchangeRefused, exchange
+from worlds_into_games.run.state import CrewState, RestStop, RunEnd, RunState
 
 
 def refusal(state: RunState, member_id: str, item: str | None) -> tuple[str, ...]:

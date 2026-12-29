@@ -12,10 +12,11 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from narrative_rogue.alerts.kinds import AlertKind
-from narrative_rogue.api import tellings as tellings_module
-from narrative_rogue.api.tellings import Tellings
-from narrative_rogue.content.models import (
+from tests.run_support import five, shipped_content
+from worlds_into_games.alerts.kinds import AlertKind
+from worlds_into_games.api import tellings as tellings_module
+from worlds_into_games.api.tellings import Tellings
+from worlds_into_games.content.models import (
     LearnEffect,
     Picture,
     ReconEffect,
@@ -24,10 +25,9 @@ from narrative_rogue.content.models import (
     RestingPlace,
     TradeEffect,
 )
-from narrative_rogue.run.roll import new_run
-from narrative_rogue.run.state import RestStop
-from narrative_rogue.run.store import RunStore
-from tests.run_support import five, shipped_content
+from worlds_into_games.run.roll import new_run
+from worlds_into_games.run.state import RestStop
+from worlds_into_games.run.store import RunStore
 
 
 def _action(action_id: str, effect: RestEffect, cost: int) -> RestAction:

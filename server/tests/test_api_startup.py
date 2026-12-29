@@ -14,18 +14,18 @@ import pytest
 import yaml
 from fastapi.testclient import TestClient
 
-from narrative_rogue.alerts.kinds import AlertKind
-from narrative_rogue.alerts.owner import NO_ALERTS, Alerts, OwnerAlerts
-from narrative_rogue.api import app as app_module
-from narrative_rogue.api.app import AppParts, check_arbiter_can_tell, create_app
-from narrative_rogue.api.stand_ins import ModelFor, rehearsal
-from narrative_rogue.api.tellings import Tellings
-from narrative_rogue.content import loader
-from narrative_rogue.content.loader import DEFAULT_SETTING_DIR
-from narrative_rogue.run.file_store import FileRunStore
-from narrative_rogue.settings import ArbiterMode, load_settings
 from tests.arbiter_support import FIXTURE
 from tests.run_support import shipped_content
+from worlds_into_games.alerts.kinds import AlertKind
+from worlds_into_games.alerts.owner import NO_ALERTS, Alerts, OwnerAlerts
+from worlds_into_games.api import app as app_module
+from worlds_into_games.api.app import AppParts, check_arbiter_can_tell, create_app
+from worlds_into_games.api.stand_ins import ModelFor, rehearsal
+from worlds_into_games.api.tellings import Tellings
+from worlds_into_games.content import loader
+from worlds_into_games.content.loader import DEFAULT_SETTING_DIR
+from worlds_into_games.run.file_store import FileRunStore
+from worlds_into_games.settings import ArbiterMode, load_settings
 
 
 def test_a_live_arbiter_without_a_key_refuses_to_start_and_names_the_stand_ins():

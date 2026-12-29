@@ -7,11 +7,11 @@ first deploy.
 
 ## Services
 
-- `narrative-rogue-api`: the FastAPI server on the native `python` runtime, region Frankfurt. It
+- `worlds-into-games-api`: the FastAPI server on the native `python` runtime, region Frankfurt. It
   installs from `server/requirements.txt` and then the package with `--no-deps`; `PYTHON_VERSION`
   copies `.python-version`. Health check: `/api/health`. Uvicorn's graceful shutdown is 20 s
   (`--timeout-graceful-shutdown`), inside Render's 30 s `maxShutdownDelaySeconds`.
-- `narrative-rogue`: the client as a static site (ADR-0056): the overview at `/`, the game at
+- `worlds-into-games`: the client as a static site (ADR-0056): the overview at `/`, the game at
   `/play/`, the legal notice at `/imprint/`, the privacy page at `/privacy/`. It rewrites `/api/*` to
   the backend's public address, and each of the three folders, with and without its last slash, to
   its page. Any other address is a 404. `NODE_VERSION` copies `.node-version`.
@@ -41,7 +41,7 @@ Runs are kept in the Postgres instance the owner's projects share, one row per r
 production server refuses to start without `DATABASE_URL`. The owner runs all SQL there, by the
 `side-project-render` skill (`references/shared-postgres.md`).
 
-- **Database, login and schema:** all `narrative_rogue`. The server creates the schema and its
+- **Database, login and schema:** all `worlds_into_games`. The server creates the schema and its
   tables, `runs` and, where alerts are on, `alerts`, on its first start, with the `CREATE` right that
   skill gives the login on its own database. A login without it works too, once the schema has been
   made for it.
@@ -49,7 +49,7 @@ production server refuses to start without `DATABASE_URL`. The owner runs all SQ
   server each hold one, and the rest is for the owner's own sessions.
 - **Address:** a password in `DATABASE_URL` is letters and digits, or percent-encoded. The server
   refuses to start on one with a bare `%`, `@` or `/`, and says so without quoting it.
-- **Joined:** 2026-12-29.
+- **Joined:** TBD, on the day the owner adds the project under its present name.
 - **Data sensitivity:** no personal data (the owner's statement, 2026-12-28). A row holds a random
   id, content ids, the player's choices from fixed options, and the told stories.
 
@@ -60,8 +60,8 @@ already stored play on. To look, and to make room by deleting the runs untouched
 project's login:
 
 ```sql
-SELECT count(*), pg_size_pretty(pg_total_relation_size('narrative_rogue.runs')) FROM narrative_rogue.runs;
-DELETE FROM narrative_rogue.runs WHERE saved_at < now() - interval '30 days';
+SELECT count(*), pg_size_pretty(pg_total_relation_size('worlds_into_games.runs')) FROM worlds_into_games.runs;
+DELETE FROM worlds_into_games.runs WHERE saved_at < now() - interval '30 days';
 ```
 
 ## Alerts to the owner

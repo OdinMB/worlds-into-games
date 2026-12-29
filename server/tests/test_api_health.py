@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
-from narrative_rogue.api.app import create_app
-from narrative_rogue.settings import load_settings
+from worlds_into_games.api.app import create_app
+from worlds_into_games.settings import load_settings
 
 
 def test_health_returns_ok():

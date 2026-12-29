@@ -4,7 +4,7 @@ title: The reader's place is client state held above the page turn, and a step's
 status: accepted
 date: 2026-11-30
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: [accessibility]
 ---
 

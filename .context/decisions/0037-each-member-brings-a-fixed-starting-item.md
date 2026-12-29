@@ -4,7 +4,7 @@ title: Each crew member brings one fixed starting item, named in content, and a 
 status: accepted
 date: 2026-11-29
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 ---
 
 # ADR-0037 · Each crew member brings one fixed starting item, named in content, and a run starts with no spares

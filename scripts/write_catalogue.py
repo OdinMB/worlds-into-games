@@ -12,9 +12,9 @@ design: it holds the committed file to the shipped setting.
 import json
 from pathlib import Path
 
-from narrative_rogue.api.views import catalogue_view
-from narrative_rogue.content.loader import load_content, setting_dir
-from narrative_rogue.settings import get_settings
+from worlds_into_games.api.views import catalogue_view
+from worlds_into_games.content.loader import load_content, setting_dir
+from worlds_into_games.settings import get_settings
 
 TARGET = Path(__file__).resolve().parents[1] / "client" / "src" / "api" / "catalogue.json"
 

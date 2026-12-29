@@ -4,7 +4,7 @@ title: What the player does sounds where it happens; what comes to lie open soun
 status: accepted
 date: 2026-12-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: []
 ---
 

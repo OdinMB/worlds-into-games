@@ -14,24 +14,24 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from narrative_rogue.api import app as app_module
-from narrative_rogue.api.app import create_app
-from narrative_rogue.api.stand_ins import rehearsal
-from narrative_rogue.arbiter import Encounter, assemble_encounter, system_prompt
-from narrative_rogue.arbiter.enforce import enforce
-from narrative_rogue.arbiter.episode import Episode
-from narrative_rogue.arbiter.prompt import prompt_version, render_encounter
-from narrative_rogue.content import loader
-from narrative_rogue.content.library import Content
-from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content, setting_dir
-from narrative_rogue.evals.grader_prompt import grader_system_prompt
-from narrative_rogue.run.roll import new_run
-from narrative_rogue.run.state import RunState
-from narrative_rogue.run.store import StoreFull
-from narrative_rogue.run.threshold import encounter_setup
-from narrative_rogue.settings import load_settings
 from tests.arbiter_support import beat, episode_data, staged_for
 from tests.run_support import five, set_out, shipped_content
+from worlds_into_games.api import app as app_module
+from worlds_into_games.api.app import create_app
+from worlds_into_games.api.stand_ins import rehearsal
+from worlds_into_games.arbiter import Encounter, assemble_encounter, system_prompt
+from worlds_into_games.arbiter.enforce import enforce
+from worlds_into_games.arbiter.episode import Episode
+from worlds_into_games.arbiter.prompt import prompt_version, render_encounter
+from worlds_into_games.content import loader
+from worlds_into_games.content.library import Content
+from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, load_content, setting_dir
+from worlds_into_games.evals.grader_prompt import grader_system_prompt
+from worlds_into_games.run.roll import new_run
+from worlds_into_games.run.state import RunState
+from worlds_into_games.run.store import StoreFull
+from worlds_into_games.run.threshold import encounter_setup
+from worlds_into_games.settings import load_settings
 
 FERRY = Path(__file__).parent / "fixtures" / "night_ferry"
 SALT_CARAVANS_OWN = re.compile(r"caravan|salt|desert|camel|unseen", re.IGNORECASE)

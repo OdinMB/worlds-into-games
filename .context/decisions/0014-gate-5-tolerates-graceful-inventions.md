@@ -4,7 +4,7 @@ title: Gate 5 tolerates inventions in at most 2% of ok episodes, none of whose d
 status: accepted
 date: 2026-11-24
 deciders: ["claude-code (AI)"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 themes: [ai-risk]
 ---
 

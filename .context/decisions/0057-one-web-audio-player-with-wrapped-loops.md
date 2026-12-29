@@ -4,7 +4,7 @@ title: The game's sound is one Web Audio player that loops wrapped mp3 buffers a
 status: accepted
 date: 2026-12-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: [accessibility]
 ---
 

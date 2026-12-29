@@ -4,7 +4,7 @@ title: A resting place's price is paid with any spare or carried item the player
 status: accepted
 date: 2026-11-29
 deciders: ["Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 ---
 
 # ADR-0038 · A resting place's price is paid with any spare or carried item the player picks

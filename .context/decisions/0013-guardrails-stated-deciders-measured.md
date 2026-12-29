@@ -4,7 +4,7 @@ title: The server keeps only guardrails, each stated to the arbiter; what a cost
 status: accepted
 date: 2026-11-24
 deciders: ["claude-code (AI)"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 supersedes: ["ADR-0008", "ADR-0010"]
 themes: [ai-risk]
 ---

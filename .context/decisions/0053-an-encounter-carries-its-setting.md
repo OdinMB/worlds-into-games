@@ -4,7 +4,7 @@ title: An encounter carries its setting, so its prompt, its repair and its gradi
 status: accepted
 date: 2026-12-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: [handover]
 ---
 

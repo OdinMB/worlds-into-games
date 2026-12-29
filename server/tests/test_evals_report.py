@@ -12,17 +12,6 @@ import re
 from collections.abc import Sequence
 from pathlib import Path
 
-from narrative_rogue.engine.cost import COST_PER_MILLION
-from narrative_rogue.evals.arms import ARMS
-from narrative_rogue.evals.cases import EvalCase
-from narrative_rogue.evals.cost import CostLine, CostProjection
-from narrative_rogue.evals.gate_table import gate_table
-from narrative_rogue.evals.grader import GRADER_EFFORT, GRADER_MODEL
-from narrative_rogue.evals.grader_records import GraderRecord
-from narrative_rogue.evals.records import CallRecord
-from narrative_rogue.evals.report import write_summary
-from narrative_rogue.evals.results import RunOutcome, read_meta, record_outcome, write_meta
-from narrative_rogue.evals.scoring import GAME_RUN_ENCOUNTERS, score_run
 from tests.arbiter_support import episode_data, judged, liability
 from tests.evals_support import (
     CLEAN_CASES,
@@ -40,6 +29,17 @@ from tests.evals_support import (
     repeats,
     well_encounter,
 )
+from worlds_into_games.engine.cost import COST_PER_MILLION
+from worlds_into_games.evals.arms import ARMS
+from worlds_into_games.evals.cases import EvalCase
+from worlds_into_games.evals.cost import CostLine, CostProjection
+from worlds_into_games.evals.gate_table import gate_table
+from worlds_into_games.evals.grader import GRADER_EFFORT, GRADER_MODEL
+from worlds_into_games.evals.grader_records import GraderRecord
+from worlds_into_games.evals.records import CallRecord
+from worlds_into_games.evals.report import write_summary
+from worlds_into_games.evals.results import RunOutcome, read_meta, record_outcome, write_meta
+from worlds_into_games.evals.scoring import GAME_RUN_ENCOUNTERS, score_run
 
 CAP = 1.25
 # A full bake-off's calls per arm, as the run's meta.json records them.

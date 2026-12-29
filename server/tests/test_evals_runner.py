@@ -15,33 +15,33 @@ import pytest
 from langchain_core.messages import BaseMessage
 from langchain_core.outputs import ChatResult
 
-from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.resolve import ARBITER_MAX_OUTPUT_TOKENS
-from narrative_rogue.engine.cost import COST_PER_MILLION
-from narrative_rogue.engine.llm import MissingApiKeyError, Provider, model_id
-from narrative_rogue.evals.arms import ARMS, DEFAULT_ARMS, Arm, select_arms
-from narrative_rogue.evals.capped_call import CallLimits
-from narrative_rogue.evals.cases import EvalCase, build_encounter, load_cases
-from narrative_rogue.evals.cost import (
+from tests.arbiter_support import fixture_content
+from tests.evals_support import WatchedGuard
+from worlds_into_games.arbiter.encounter import Encounter
+from worlds_into_games.arbiter.resolve import ARBITER_MAX_OUTPUT_TOKENS
+from worlds_into_games.engine.cost import COST_PER_MILLION
+from worlds_into_games.engine.llm import MissingApiKeyError, Provider, model_id
+from worlds_into_games.evals.arms import ARMS, DEFAULT_ARMS, Arm, select_arms
+from worlds_into_games.evals.capped_call import CallLimits
+from worlds_into_games.evals.cases import EvalCase, build_encounter, load_cases
+from worlds_into_games.evals.cost import (
     SpendGuard,
     UnpricedModelError,
     arbiter_input_tokens,
     worst_case_usd,
 )
-from narrative_rogue.evals.fake_model import FAKE_MODEL_NAME, FakeArbiterChatModel, Fault
-from narrative_rogue.evals.gates import accepted_on_every_turn
-from narrative_rogue.evals.measured import read_records
-from narrative_rogue.evals.picks import PickKind, TurnPick
-from narrative_rogue.evals.records import CallRecord
-from narrative_rogue.evals.runner import (
+from worlds_into_games.evals.fake_model import FAKE_MODEL_NAME, FakeArbiterChatModel, Fault
+from worlds_into_games.evals.gates import accepted_on_every_turn
+from worlds_into_games.evals.measured import read_records
+from worlds_into_games.evals.picks import PickKind, TurnPick
+from worlds_into_games.evals.records import CallRecord
+from worlds_into_games.evals.runner import (
     PlannedCall,
     RunResult,
     fake_model_for,
     plan_calls,
     run_bakeoff,
 )
-from tests.arbiter_support import fixture_content
-from tests.evals_support import WatchedGuard
 
 CASES = Path(__file__).parent / "fixtures" / "cases"
 # A price for the fake, so a dry run spends and the guard has something to hold.

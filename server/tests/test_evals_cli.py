@@ -1,4 +1,4 @@
-"""The bake-off's command line (`python -m narrative_rogue.evals`): every run prints its cost
+"""The bake-off's command line (`python -m worlds_into_games.evals`): every run prints its cost
 projection first; a dry run then runs on the fake model with no key and writes every result file; a
 paid run refuses an unpriced model, stops after the projection without --yes, and refuses to start
 when the projection passes its cap, in each case before any model is built; --projection-from takes
@@ -16,27 +16,27 @@ from typing import Any
 
 import pytest
 
-from narrative_rogue.content.loader import load_content
-from narrative_rogue.engine import llm
-from narrative_rogue.engine.cost import COST_PER_MILLION
-from narrative_rogue.evals.arms import ARMS, DEFAULT_ARMS, select_arms
-from narrative_rogue.evals.cases import (
+from tests.evals_support import GOOD, call, case, every, has_line
+from worlds_into_games.content.loader import load_content
+from worlds_into_games.engine import llm
+from worlds_into_games.engine.cost import COST_PER_MILLION
+from worlds_into_games.evals.arms import ARMS, DEFAULT_ARMS, select_arms
+from worlds_into_games.evals.cases import (
     DEFAULT_REPEATS,
     DEFAULT_REWORD_REPEATS,
     load_cases,
     select_cases,
 )
-from narrative_rogue.evals.cli import main
-from narrative_rogue.evals.cost import project_run_cost
-from narrative_rogue.evals.fake_model import FAKE_MODEL_NAME
-from narrative_rogue.evals.gates import GATE_NAMES, accepted_on_every_turn
-from narrative_rogue.evals.grader import GRADER_EFFORT, GRADER_MODEL
-from narrative_rogue.evals.grader_records import GraderRecord, disagreements_in
-from narrative_rogue.evals.measured import TokenCounts, append_record, read_records
-from narrative_rogue.evals.records import CallRecord
-from narrative_rogue.evals.scores import RunScores
-from narrative_rogue.settings import Settings
-from tests.evals_support import GOOD, call, case, every, has_line
+from worlds_into_games.evals.cli import main
+from worlds_into_games.evals.cost import project_run_cost
+from worlds_into_games.evals.fake_model import FAKE_MODEL_NAME
+from worlds_into_games.evals.gates import GATE_NAMES, accepted_on_every_turn
+from worlds_into_games.evals.grader import GRADER_EFFORT, GRADER_MODEL
+from worlds_into_games.evals.grader_records import GraderRecord, disagreements_in
+from worlds_into_games.evals.measured import TokenCounts, append_record, read_records
+from worlds_into_games.evals.records import CallRecord
+from worlds_into_games.evals.scores import RunScores
+from worlds_into_games.settings import Settings
 
 FIXTURES = Path(__file__).parent / "fixtures"
 TWO_CASES = ["dune-pair-answers", "broker-full-measure"]
@@ -231,7 +231,7 @@ def test_an_unexpected_runtime_error_keeps_its_traceback(
     def failing(options: Any) -> int:
         raise RuntimeError("a bug, not a missing key")
 
-    monkeypatch.setattr("narrative_rogue.evals.cli.run_command", failing)
+    monkeypatch.setattr("worlds_into_games.evals.cli.run_command", failing)
     with pytest.raises(RuntimeError, match="a bug"):
         main(run_on_fixtures("--dry-run", "--out", str(tmp_path / "results")))
 

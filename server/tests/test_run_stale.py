@@ -5,9 +5,9 @@ from collections.abc import Callable
 
 import pytest
 
-from narrative_rogue.run.stale import missing_ids
-from narrative_rogue.run.state import KnownClue, RestStop, RunState
 from tests.run_support import rolled, shipped_content
+from worlds_into_games.run.stale import missing_ids
+from worlds_into_games.run.state import KnownClue, RestStop, RunState
 
 CONTENT = shipped_content()
 GONE = "gone-from-the-content"

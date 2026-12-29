@@ -8,19 +8,19 @@ from dataclasses import replace
 
 import pytest
 
-from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.enforce import enforce
-from narrative_rogue.arbiter.episode import Ask, Episode
-from narrative_rogue.arbiter.prompt import (
+from tests.arbiter_support import SetupData, assemble, broker_setup, dune_setup, fixture_content
+from tests.run_support import shipped_content
+from worlds_into_games.arbiter.encounter import Encounter
+from worlds_into_games.arbiter.enforce import enforce
+from worlds_into_games.arbiter.episode import Ask, Episode
+from worlds_into_games.arbiter.prompt import (
     FALSE_BELIEF_MARK,
     render_encounter,
     system_prompt,
 )
-from narrative_rogue.arbiter.worked_example import worked_example
-from narrative_rogue.content.library import Content
-from narrative_rogue.content.setting import Example, Setting
-from tests.arbiter_support import SetupData, assemble, broker_setup, dune_setup, fixture_content
-from tests.run_support import shipped_content
+from worlds_into_games.arbiter.worked_example import worked_example
+from worlds_into_games.content.library import Content
+from worlds_into_games.content.setting import Example, Setting
 
 CONTENT = fixture_content()
 

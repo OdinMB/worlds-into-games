@@ -15,17 +15,17 @@ from collections.abc import Sequence
 from functools import cache
 from typing import Any
 
-from narrative_rogue.arbiter.encounter import Encounter, assemble_encounter
-from narrative_rogue.arbiter.setup import EncounterSetup
-from narrative_rogue.content.library import Content
-from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, load_content
-from narrative_rogue.evals.arms import ArmRole
-from narrative_rogue.evals.cases import Category, EvalCase, Expectation, ProbeRole
-from narrative_rogue.evals.cost import Reservation, SpendGuard
-from narrative_rogue.evals.measured import TokenCounts
-from narrative_rogue.evals.picks import PickKind, TurnExpectation, TurnPick
-from narrative_rogue.evals.records import CallRecord, CallStatus, CorrectionRecord, Latency
 from tests.arbiter_support import broker_setup
+from worlds_into_games.arbiter.encounter import Encounter, assemble_encounter
+from worlds_into_games.arbiter.setup import EncounterSetup
+from worlds_into_games.content.library import Content
+from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, load_content
+from worlds_into_games.evals.arms import ArmRole
+from worlds_into_games.evals.cases import Category, EvalCase, Expectation, ProbeRole
+from worlds_into_games.evals.cost import Reservation, SpendGuard
+from worlds_into_games.evals.measured import TokenCounts
+from worlds_into_games.evals.picks import PickKind, TurnExpectation, TurnPick
+from worlds_into_games.evals.records import CallRecord, CallStatus, CorrectionRecord, Latency
 
 SETUP = EncounterSetup.model_validate(broker_setup())
 GOOD, BAD, GRAVE, NONE = PickKind.good, PickKind.bad, PickKind.grave, PickKind.none

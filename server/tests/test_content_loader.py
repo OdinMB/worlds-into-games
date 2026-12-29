@@ -9,8 +9,8 @@ from typing import Any, get_args
 import pytest
 import yaml
 
-from narrative_rogue.content.loader import DEFAULT_SETTING_DIR, ContentError, load_content
-from narrative_rogue.content.models import EFFECTS, ConsequenceEntry, Effect
+from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, ContentError, load_content
+from worlds_into_games.content.models import EFFECTS, ConsequenceEntry, Effect
 
 FIXTURE = Path(__file__).parent / "fixtures" / "content"
 BROKER = "challenges/salt-pan-broker.yaml"

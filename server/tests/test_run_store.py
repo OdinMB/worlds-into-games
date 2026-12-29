@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 from loguru import logger
 
-from narrative_rogue.run.file_store import FileRunStore
-from narrative_rogue.run.store import RunNotFound, RunStore, RunUnreadable, is_run_id
 from tests.postgres_support import OwnSchema
 from tests.run_support import rolled
+from worlds_into_games.run.file_store import FileRunStore
+from worlds_into_games.run.store import RunNotFound, RunStore, RunUnreadable, is_run_id
 
 
 @dataclass(frozen=True)

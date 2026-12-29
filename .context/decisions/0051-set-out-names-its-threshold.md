@@ -4,7 +4,7 @@ title: Set out names the threshold the page shows, and the server refuses it whe
 status: accepted
 date: 2026-12-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: OdinMB/narrative-rogue
+context-repo: OdinMB/worlds-into-games
 themes: [cost]
 ---
 

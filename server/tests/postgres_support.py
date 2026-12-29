@@ -9,7 +9,7 @@ import pytest
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict
 
-from narrative_rogue.run.postgres_store import PostgresRunStore
+from worlds_into_games.run.postgres_store import PostgresRunStore
 
 
 def database_for_tests(url: str | None) -> str:

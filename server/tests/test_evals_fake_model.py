@@ -14,19 +14,19 @@ from langchain_core.exceptions import ModelRefusalError
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel
 
-from narrative_rogue.arbiter.consequences import applied_consequences
-from narrative_rogue.arbiter.encounter import Encounter
-from narrative_rogue.arbiter.enforce import EpisodeRejected, enforce
-from narrative_rogue.arbiter.episode import Episode, PieceEffect
-from narrative_rogue.content.models import Severity
-from narrative_rogue.evals.cases import EvalCase, Expectation, build_encounter, load_cases
-from narrative_rogue.evals.cost import estimate_tokens
-from narrative_rogue.evals.crossings import crossings_in
-from narrative_rogue.evals.fake_model import FAKE_MODEL_NAME, FakeArbiterChatModel, Fault
-from narrative_rogue.evals.grader_schema import GraderVerdict
-from narrative_rogue.evals.picks import KIND_ORDER, PickKind, TurnExpectation, TurnPick
 from tests.arbiter_support import assemble, broker_setup, dune_encounter, extra, fixture_content
 from tests.evals_support import BAD, GOOD, GRAVE, NONE, Kinds, expecting, well_encounter
+from worlds_into_games.arbiter.consequences import applied_consequences
+from worlds_into_games.arbiter.encounter import Encounter
+from worlds_into_games.arbiter.enforce import EpisodeRejected, enforce
+from worlds_into_games.arbiter.episode import Episode, PieceEffect
+from worlds_into_games.content.models import Severity
+from worlds_into_games.evals.cases import EvalCase, Expectation, build_encounter, load_cases
+from worlds_into_games.evals.cost import estimate_tokens
+from worlds_into_games.evals.crossings import crossings_in
+from worlds_into_games.evals.fake_model import FAKE_MODEL_NAME, FakeArbiterChatModel, Fault
+from worlds_into_games.evals.grader_schema import GraderVerdict
+from worlds_into_games.evals.picks import KIND_ORDER, PickKind, TurnExpectation, TurnPick
 
 CASES = Path(__file__).parent / "fixtures" / "cases"
 

@@ -10,9 +10,9 @@ from typing import Any
 import pytest
 from pydantic import BaseModel
 
-from narrative_rogue.engine.claude_cli import ClaudeCliChatModel, ClaudeCliError
-from narrative_rogue.engine.cost import tracked_calls
-from narrative_rogue.engine.llm import StructuredOutputError, generate_structured
+from worlds_into_games.engine.claude_cli import ClaudeCliChatModel, ClaudeCliError
+from worlds_into_games.engine.cost import tracked_calls
+from worlds_into_games.engine.llm import StructuredOutputError, generate_structured
 
 
 class Word(BaseModel):

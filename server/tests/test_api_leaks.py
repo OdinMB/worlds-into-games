@@ -5,9 +5,9 @@ crossed threshold keeps its rolled parts, hook and deciding lines on the server.
 from collections.abc import Iterator
 from typing import Any
 
-from narrative_rogue.content.models import SLOT_NAMES
-from narrative_rogue.run.state import RunState
 from tests.api_support import CONTENT, Api, carrier, events, paying, recons, walkers
+from worlds_into_games.content.models import SLOT_NAMES
+from worlds_into_games.run.state import RunState
 
 
 def _texts(value: object) -> Iterator[str]:

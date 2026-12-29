@@ -4,7 +4,7 @@ title: Gates 2 and 3 count calls as one outcome when their losses match and thei
 status: accepted
 date: 2026-11-24
 deciders: ["claude-code (AI)"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 themes: [ai-risk]
 ---
 

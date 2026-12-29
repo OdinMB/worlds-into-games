@@ -7,7 +7,7 @@ from contextlib import redirect_stderr
 import pytest
 from loguru import logger
 
-from narrative_rogue.logging import setup_logging
+from worlds_into_games.logging import setup_logging
 
 
 @pytest.fixture

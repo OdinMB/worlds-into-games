@@ -3,7 +3,7 @@
 import asyncio
 import json
 
-from narrative_rogue.api.feed import TellingFeed, sse
+from worlds_into_games.api.feed import TellingFeed, sse
 
 
 async def _all(feed: TellingFeed, after: int = 0) -> list[tuple[int, str]]:

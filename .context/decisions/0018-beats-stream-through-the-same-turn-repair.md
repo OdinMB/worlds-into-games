@@ -4,7 +4,7 @@ title: Beats stream as each is written, through the same turn repair the whole e
 status: accepted
 date: 2026-11-25
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 themes: [ai-risk, cost]
 ---
 

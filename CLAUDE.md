@@ -1,4 +1,4 @@
-# CLAUDE.md — narrative-rogue
+# CLAUDE.md — worlds-into-games
 
 "Salt Caravan", a browser roguelike: the player leads a salt caravan's crew down a road of
 thresholds, fills a loadout from fixed slots, and an LLM arbiter (GPT-6 Luna on OpenAI, with no
@@ -33,7 +33,7 @@ install: server/venv/Scripts/pip install -r server/requirements-dev.txt && serve
          npm run client:install
 dev:     npm run dev [-- haiku|rehearsal]   # server and client together; reads server/.env if
                                             # present; agents pass rehearsal or haiku
-         (separately: server/venv/Scripts/uvicorn narrative_rogue.api.app:app --reload
+         (separately: server/venv/Scripts/uvicorn worlds_into_games.api.app:app --reload
           --app-dir server/src, and npm run client:dev, which proxies /api to localhost:8000)
 arbiter: ARBITER=live      (default: GPT-6 Luna on OpenAI, spends tokens; production's only
                             mode; without OPENAI_API_KEY the server refuses to start)
@@ -68,7 +68,7 @@ script.
 
 ## Conventions
 
-- `narrative_rogue/settings.py` is the only module that reads the environment; everything else
+- `worlds_into_games/settings.py` is the only module that reads the environment; everything else
   takes a `Settings` value.
 - Every LLM call goes through `engine.llm.generate_structured()` with a Pydantic output model;
   never a raw `.invoke()`. Model ids and default efforts live in `engine/llm.py` only, prices in
@@ -83,7 +83,7 @@ script.
   (loading a setting: one folder of files under `content/data/`, chosen by `SETTING`; ADR-0052),
   `alerts/` (silent pushes to the owner's phone, in production only), `evals/` (the judging
   harness).
-- `run/` and `api/` import only what `narrative_rogue.arbiter` exports (ADR-0017, held by
+- `run/` and `api/` import only what `worlds_into_games.arbiter` exports (ADR-0017, held by
   `test_run_import_boundary.py`); the `api/views/` package is the only projection of run state
   and content into responses (`api/rest_views.py`, the resting place's part, builds on it), and
   its `run.py` alone projects what a threshold hides; it never sends
@@ -109,7 +109,7 @@ script.
 
 - `concept/decisions.md` — the owner's product decisions for the game; read before changing game
   rules, content or the arbiter's role
-- `../narrative-rogue-pm/references/design/` — the owner's earlier design documents, and
+- `../worlds-into-games-pm/references/design/` — the owner's earlier design documents, and
   `artifacts/mockups/` there the storybook mockups, in the private -pm repo (cloned beside this
   one, in cloud sessions too); `concept/decisions.md` wins where they differ
 - `.context/development.md` — the commands not listed above

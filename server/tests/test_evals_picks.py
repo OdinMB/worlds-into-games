@@ -8,8 +8,9 @@ from itertools import product
 import pytest
 from pydantic import ValidationError
 
-from narrative_rogue.content.models import Severity
-from narrative_rogue.evals.picks import (
+from tests.arbiter_support import dune_encounter
+from worlds_into_games.content.models import Severity
+from worlds_into_games.evals.picks import (
     KIND_ORDER,
     PickKind,
     TurnExpectation,
@@ -17,7 +18,6 @@ from narrative_rogue.evals.picks import (
     UnknownTokens,
     is_wide,
 )
-from tests.arbiter_support import dune_encounter
 
 GOOD, BAD, GRAVE, NONE = PickKind.good, PickKind.bad, PickKind.grave, PickKind.none
 

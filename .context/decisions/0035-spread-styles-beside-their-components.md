@@ -4,7 +4,7 @@ title: A spread's client-only styles live beside its component; book.css keeps t
 status: accepted
 date: 2026-11-29
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 themes: [handover]
 ---
 

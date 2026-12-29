@@ -9,10 +9,10 @@ from datetime import datetime
 import psycopg
 import pytest
 
-from narrative_rogue.alerts.kinds import AlertKind
-from narrative_rogue.alerts.ledger import AlertLedger
-from narrative_rogue.run.postgres_store import PostgresRunStore
 from tests.postgres_support import OwnSchema
+from worlds_into_games.alerts.kinds import AlertKind
+from worlds_into_games.alerts.ledger import AlertLedger
+from worlds_into_games.run.postgres_store import PostgresRunStore
 
 
 @pytest.fixture

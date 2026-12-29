@@ -4,7 +4,7 @@ title: Every road draws at least one resting place that offers a tend; a draw wi
 status: accepted
 date: 2026-11-28
 deciders: ["Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 ---
 
 # ADR-0032 · Every road draws at least one resting place that offers a tend; a draw without one is drawn again

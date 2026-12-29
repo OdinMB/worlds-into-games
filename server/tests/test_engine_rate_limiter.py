@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from narrative_rogue.engine import rate_limiter
-from narrative_rogue.engine.rate_limiter import SlidingWindowLimiter
+from worlds_into_games.engine import rate_limiter
+from worlds_into_games.engine.rate_limiter import SlidingWindowLimiter
 
 
 class Clock:

@@ -3,7 +3,8 @@ or a refusal with every problem found, up to three per visit and each once."""
 
 import pytest
 
-from narrative_rogue.content.models import (
+from tests.run_support import at_seven_ropes, crew_with, member, shipped_content
+from worlds_into_games.content.models import (
     SLOT_NAMES,
     LearnEffect,
     Picture,
@@ -15,8 +16,8 @@ from narrative_rogue.content.models import (
     TendEffect,
     TradeEffect,
 )
-from narrative_rogue.run.rest import ACTIONS_PER_REST, RestRefused, TakeAction, take_action
-from narrative_rogue.run.state import (
+from worlds_into_games.run.rest import ACTIONS_PER_REST, RestRefused, TakeAction, take_action
+from worlds_into_games.run.state import (
     CrewState,
     FaceUp,
     KnownClue,
@@ -28,7 +29,6 @@ from narrative_rogue.run.state import (
     TendTaken,
     TradeTaken,
 )
-from tests.run_support import at_seven_ropes, crew_with, member, shipped_content
 
 
 def _action(action_id: str, effect: RestEffect, cost: int = 0) -> RestAction:

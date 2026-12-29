@@ -14,15 +14,15 @@ import httpx
 import pytest
 from loguru import logger
 
-from narrative_rogue.api import telling_end
-from narrative_rogue.api import tellings as tellings_module
-from narrative_rogue.api.stand_ins import rehearsal
-from narrative_rogue.api.tellings import Tellings
-from narrative_rogue.run.state import RecordedConsequence, RunEnd, RunState, Spend
-from narrative_rogue.run.store import StoreFull
-from narrative_rogue.run.telling import Told, Untold
 from tests.api_support import CAP, CONTENT, Api, events, hold_tellings, paying, recons, walkers
 from tests.run_support import roster_ids
+from worlds_into_games.api import telling_end
+from worlds_into_games.api import tellings as tellings_module
+from worlds_into_games.api.stand_ins import rehearsal
+from worlds_into_games.api.tellings import Tellings
+from worlds_into_games.run.state import RecordedConsequence, RunEnd, RunState, Spend
+from worlds_into_games.run.store import StoreFull
+from worlds_into_games.run.telling import Told, Untold
 
 
 @pytest.fixture

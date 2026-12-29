@@ -4,8 +4,8 @@ list does not hold stays as it is.
 
 The episodes are JSON-shaped data built by hand (`tests.arbiter_support`), as records keep them."""
 
-from narrative_rogue.evals.pages import episode_pages
 from tests.arbiter_support import dune_encounter, episode_data, judged
+from worlds_into_games.evals.pages import episode_pages
 
 
 def reveal(lines: list[str]) -> list[str]:

@@ -4,7 +4,7 @@ title: Clues and rumours point at part variants, and their truth is derived from
 status: accepted
 date: 2026-11-23
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 themes: [ai-risk]
 ---
 

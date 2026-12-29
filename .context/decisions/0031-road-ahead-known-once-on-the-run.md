@@ -4,7 +4,7 @@ title: What the crew know of the road ahead is kept once on the run by threshold
 status: accepted
 date: 2026-11-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 ---
 
 # ADR-0031 · What the crew know of the road ahead is kept once on the run by threshold and shown for each threshold recon reached

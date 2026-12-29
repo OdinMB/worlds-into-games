@@ -13,10 +13,10 @@ from contextlib import redirect_stderr
 import httpx
 import pytest
 
-from narrative_rogue.alerts import owner as owner_module
-from narrative_rogue.alerts.kinds import AlertKind, Push
-from narrative_rogue.alerts.owner import NO_ALERTS, OwnerAlerts
-from narrative_rogue.logging import setup_logging
+from worlds_into_games.alerts import owner as owner_module
+from worlds_into_games.alerts.kinds import AlertKind, Push
+from worlds_into_games.alerts.owner import NO_ALERTS, OwnerAlerts
+from worlds_into_games.logging import setup_logging
 
 TOPIC = "topic-nobody-may-read"
 TOKEN = "token-nobody-may-read"

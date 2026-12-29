@@ -4,7 +4,7 @@ title: Spent, rest and the night's four consequence effects retire from content,
 status: accepted
 date: 2026-11-28
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 supersedes: ["ADR-0011", "ADR-0023"]
 themes: [ai-risk]
 ---

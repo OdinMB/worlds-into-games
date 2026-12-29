@@ -9,8 +9,8 @@ from typing import Any
 import pytest
 from openai.lib._pydantic import to_strict_json_schema  # what the OpenAI SDK sends for a model
 
-from narrative_rogue.arbiter.episode import Ask, Episode, PieceEffect
 from tests.arbiter_support import episode_data, judged
+from worlds_into_games.arbiter.episode import Ask, Episode, PieceEffect
 
 # --- reading what a model sends -------------------------------------------------------------------
 

@@ -4,10 +4,10 @@ cost per call and then p50 latency, which never ranks a reference arm."""
 
 import pytest
 
-from narrative_rogue.evals.arms import ARMS
-from narrative_rogue.evals.gate_table import gate_table
-from narrative_rogue.evals.scoring import score_run
 from tests.evals_support import CLEAN_CASES, call, clean_run
+from worlds_into_games.evals.arms import ARMS
+from worlds_into_games.evals.gate_table import gate_table
+from worlds_into_games.evals.scoring import score_run
 
 
 def test_the_gate_table_shows_all_nine_gates_for_every_arm() -> None:

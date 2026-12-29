@@ -1,5 +1,5 @@
 {
-  "name": "narrative-rogue",
+  "name": "worlds-into-games",
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.mjs",

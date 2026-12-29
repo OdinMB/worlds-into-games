@@ -5,7 +5,7 @@ status: superseded
 superseded-by: ADR-0029
 date: 2026-11-28
 deciders: ["claude-code (AI)"]
-context-repo: narrative-rogue
+context-repo: worlds-into-games
 themes: [ai-risk]
 ---
 
