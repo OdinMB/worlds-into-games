@@ -23,7 +23,7 @@ if (mode !== undefined && !MODES.includes(mode)) {
 
 const uvicorn = join(root, "server", "venv", windows ? "Scripts" : "bin", windows ? "uvicorn.exe" : "uvicorn");
 if (!existsSync(uvicorn)) {
-  console.error("The server's venv is missing: run the install lines in CLAUDE.md first.");
+  console.error("The server's venv is missing: run the install lines in README.md, "Run it", first.");
   process.exit(1);
 }
 

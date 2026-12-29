@@ -20,10 +20,12 @@ unknown-import errors.
 
 ```bash
 python -m venv server/venv                     # the Python in .python-version
-server/venv/Scripts/pip install pip-tools
-server/venv/Scripts/pip install -r server/requirements-dev.txt
-server/venv/Scripts/pip install --no-deps -e server
+server/venv/Scripts/python -m pip install -r server/requirements-dev.txt
+server/venv/Scripts/python -m pip install --no-deps -e server
 ```
+
+`python -m pip`, not `pip`: the install may update pip itself (`pip-tools` needs a recent one), which
+`pip` refuses to do on Windows.
 
 On Linux, as in a Claude cloud session, `bash scripts/cloud-setup.sh` does this with `python3`
 and `server/venv/bin/`, and installs the client from its lock.

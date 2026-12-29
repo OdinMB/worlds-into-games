@@ -29,7 +29,7 @@ settle how they are stored and for how long before building it.
 All from the repository root (Windows venv paths; on Unix use `server/venv/bin/`).
 
 ```
-install: server/venv/Scripts/pip install -r server/requirements-dev.txt && server/venv/Scripts/pip install --no-deps -e server
+install: server/venv/Scripts/python -m pip install -r server/requirements-dev.txt && server/venv/Scripts/python -m pip install --no-deps -e server
          npm run client:install
 dev:     npm run dev [-- haiku|rehearsal]   # server and client together; reads server/.env if
                                             # present; agents pass rehearsal or haiku

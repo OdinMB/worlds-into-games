@@ -21,13 +21,27 @@ A world is one folder of text files. Salt Caravan's is
 - `setting.yaml`: a few words the game uses in its own sentences. `example.yaml`: one encounter told
   well, which shows the AI the form (optional).
 
-Copy the folder, rewrite it, and start the server with `SETTING=<your folder>`. It lists what is
-missing. A run needs 8 challenges, 5 crew, 2 resting places (one that treats wounds), 2 rites, 2
-customs and a stance. Then run `scripts/write_catalogue.py` with the same `SETTING`, so the client
-knows your crew.
+Copy the folder under a name of lower-case letters, digits and underscores, and rewrite its files one
+by one. Rewrite or delete `example.yaml` too, or the AI is shown a scene from the desert. Then, once
+the setup under "Run it" is done, from the repository root:
 
-No Python changes. The pictures and the book's look are Salt Caravan's, and so are a few words in
-the client. A complete second world has not been tried yet.
+```
+export SETTING=your_world                        # PowerShell: $env:SETTING="your_world"
+server/venv/bin/python scripts/write_catalogue.py   # so the client knows your crew
+npm run dev -- rehearsal
+```
+
+The server says which file and field still needs what, and won't run until nothing is missing. It
+doesn't notice changes to these files: restart it after each one.
+
+A run needs at least 8 challenges, 5 crew, 2 resting places (one that treats wounds), 2 rites, 2
+customs and a stance. Most of the writing is in the challenges: each has several parts with three
+variants apiece. With more rites and customs than the minimum, the crew have something left to learn
+on the road.
+
+No Python changes. The pictures and the book's look are Salt Caravan's, and so are some of the
+client's own sentences, among them the ending's. A small second world, a heist, has been played
+through with placeholder stories; none has been played with live ones yet.
 
 ## Run it
 
@@ -36,8 +50,8 @@ repository root:
 
 ```
 python -m venv server/venv
-server/venv/bin/pip install -r server/requirements-dev.txt
-server/venv/bin/pip install --no-deps -e server
+server/venv/bin/python -m pip install -r server/requirements-dev.txt
+server/venv/bin/python -m pip install --no-deps -e server
 npm run client:install
 npm run dev -- rehearsal
 ```
