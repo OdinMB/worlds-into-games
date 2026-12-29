@@ -15,6 +15,19 @@
   --ratio:1.6;
   --top:clamp(40px, 6.4vh, 64px);
   --bw:min(calc(100vw - 40px), calc((100svh - var(--top) - 26px) * var(--ratio)), 1320px);
+  /* client: the shades of paper beside the ten colours: the desk, a second placard's paper, a
+     loadout card and an empty one's chip, the two leaves beneath the page, and an empty niche's
+     back and edge */
+  --desk:#E4CFA9; --paper-light:#E9D3AC; --paper-card:#E0C495; --paper-empty:#CFB386;
+  --leaf-1:#CBAE80; --leaf-2:#B7976A; --niche:#C9AB7C; --niche-edge:#A88758;
+}
+/* client: in a world with colours of its own (world/plugin.ts marks its page) they are mixed from
+   those, near the shades above when mixed from the palette's */
+:root[data-own-colours]{
+  --desk:color-mix(in srgb, var(--sky) 44%, var(--kraft)); --paper-light:color-mix(in srgb, var(--sky) 60%, var(--kraft));
+  --paper-card:color-mix(in srgb, var(--kraft) 85%, var(--ochre)); --paper-empty:color-mix(in srgb, var(--kraft) 70%, var(--far));
+  --leaf-1:color-mix(in srgb, var(--kraft) 60%, var(--far)); --leaf-2:color-mix(in srgb, var(--kraft) 20%, var(--far));
+  --niche:color-mix(in srgb, var(--kraft) 55%, var(--far)); --niche-edge:color-mix(in srgb, var(--far) 88%, var(--mid));
 }
 /* phone held sideways: a wider spread that fills the screen, down to 344px of height (what 390px of
    screen leave). Its 13px type does not shrink with the book, so a smaller one loses Set out off the
@@ -30,7 +43,7 @@
 html{ -webkit-text-size-adjust:100%; }
 body{
   margin:0; color:var(--soot); min-height:100svh; overflow-x:clip;
-  background-color:#E4CFA9; background-image:var(--grain);
+  background-color:var(--desk); background-image:var(--grain);
   font-family:'IM Fell English', 'Iowan Old Style', Georgia, serif;
 }
 /* client: the base layer sizes every image to its box; the book's cut-outs size themselves */
@@ -48,15 +61,15 @@ body{
   position:absolute; z-index:0; inset:calc(var(--bu) * -1.1) calc(var(--bu) * -1.2);
   background:var(--umber) var(--grain); border-radius:calc(var(--bu) * .5);
   box-shadow:calc(var(--bu) * .4) calc(var(--bu) * .8) calc(var(--bu) * 1.8) rgba(44,31,22,.45),
-             inset 0 0 0 calc(var(--bu) * .18) rgba(176,138,94,.35);
+             inset 0 0 0 calc(var(--bu) * .18) color-mix(in srgb, var(--far) 35%, transparent);
 }
 .bed{ position:absolute; top:0; height:100%; width:50%; z-index:2;
   filter:drop-shadow(0 calc(var(--bu) * .2) calc(var(--bu) * .35) rgba(20,12,6,.45)); }
 .bed.l{ left:0; } .bed.r{ left:50%; }
 .bed i, .bed .sw, .bed .pw{ position:absolute; inset:0; display:block; }
 .bed .sw, .bed .pw{ filter:drop-shadow(calc(var(--bu) * .06) calc(var(--bu) * .1) calc(var(--bu) * .12) rgba(44,31,22,.3)); }
-.bed .s2{ background:#B7976A var(--grain); }
-.bed .s1{ background:#CBAE80 var(--grain); }
+.bed .s2{ background:var(--leaf-2) var(--grain); }
+.bed .s1{ background:var(--leaf-1) var(--grain); }
 .paper{ background-color:var(--kraft); background-image:var(--fibre), var(--grain); }
 .bed.l i{ clip-path:var(--dk-page-l); } .bed.r i{ clip-path:var(--dk-page-r); }
 .bed.l .s2{ translate:calc(var(--bu) * -.6) calc(var(--bu) * .45); }
@@ -189,8 +202,8 @@ body{
 /* empty slot: a recessed cut-paper niche */
 .hole{ position:absolute; filter:drop-shadow(var(--sh)); }
 .hole i{ position:absolute; inset:0; clip-path:var(--dk-niche); background:var(--sky) var(--grain); }
-.hole i + i{ inset:9% 11% 0 11%; background:#A88758 var(--grain); }
-.hole i + i + i{ inset:calc(9% + 3px) 11% 0 calc(11% + 3px); background:#C9AB7C var(--grain); }
+.hole i + i{ inset:9% 11% 0 11%; background:var(--niche-edge) var(--grain); }
+.hole i + i + i{ inset:calc(9% + 3px) 11% 0 calc(11% + 3px); background:var(--niche) var(--grain); }
 
 /* ================= the clickable affordance: pinned paper tab =================
    Everything the player can change (crew slot, stance, item, rite, custom) is a
@@ -260,7 +273,7 @@ body{
 .wa-frame{ display:block; clip-path:var(--dk-wa); background:var(--umber) var(--grain); padding:max(calc(var(--bu) * .3), 3px); }
 .wa-in{ position:relative; display:block; clip-path:var(--dk-wa2); background-color:var(--ochre); background-image:var(--fibre), var(--grain);
   padding:.5em 1.15em .55em calc(var(--tok) * .62); }
-.wa-in::before{ content:''; position:absolute; inset:.3em .32em; border:1.5px dashed rgba(58,40,30,.55); pointer-events:none; }
+.wa-in::before{ content:''; position:absolute; inset:.3em .32em; border:1.5px dashed color-mix(in srgb, var(--umber) 55%, transparent); pointer-events:none; }
 .wa-dm{ position:absolute; inset:0; pointer-events:none; }
 .wa-dm::before, .wa-dm::after{ content:''; position:absolute; width:.4em; height:.4em; background:var(--terra); rotate:45deg; }
 .wa-dm.t::before{ left:.12em; top:.12em; } .wa-dm.t::after{ right:.12em; top:.12em; }
@@ -370,7 +383,7 @@ a.plain{ text-decoration:none; }
 .ch-open, .rest-desc{ --rot:-.7deg; width:94%; margin-top:calc(var(--bh) * -1); }
 .ch-known, .hd-whole{ --rot:.9deg; --dk:var(--dk-pc); width:90%; align-self:flex-end; margin-top:calc(var(--bh) * 1.2); }
 /* client: no chip overlaps its foot (the kit's act-row did), so it keeps the placard's padding */
-.ch-known .pp, .hd-whole .pp{ --pbg:#E9D3AC; }
+.ch-known .pp, .hd-whole .pp{ --pbg:var(--paper-light); }
 .known{ list-style:none; margin:.3em 0 0; padding:0; }
 .known li{ position:relative; padding-left:1.05em; margin:.14em 0; }
 .known li::before{ content:''; position:absolute; left:.1em; top:.55em; width:.36em; height:.36em; background:var(--terra); rotate:45deg; }
@@ -381,7 +394,7 @@ a.plain{ text-decoration:none; }
 :is(.v-challenge, .v-rest).l .act-row{ margin:calc(var(--bh) * 1.6) calc(var(--bu) * -.6) 0 0; }
 /* client: a chip that opens a reading, on the second placard's paper: its title, and an italic
    line on what the reading holds */
-.read-pick .chip > .pp, .idesc .chip > .pp{ --pbg:#E9D3AC; }
+.read-pick .chip > .pp, .idesc .chip > .pp{ --pbg:var(--paper-light); }
 .read-pick .rp-t{ display:block; font:400 1em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; }
 .read-pick .rp-c{ display:block; margin-top:.15em; font-style:italic; color:var(--mid); font-size:max(13px, .88em); }
 
@@ -389,7 +402,7 @@ a.plain{ text-decoration:none; }
 .crew-row{ position:relative; z-index:7; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:calc(var(--bu) * 1.1); --figh:calc(var(--bh) * 28); }
 .card{ position:relative; display:flex; flex-direction:column; gap:calc(var(--bh) * 1); rotate:var(--rot, 0deg);
   padding:calc(var(--bh) * 1.2) calc(var(--bu) * .7) calc(var(--bh) * 1.4); filter:drop-shadow(var(--sh)); }
-.card::before{ content:''; position:absolute; inset:0; z-index:-1; clip-path:var(--dk-card); background-color:#E0C495; background-image:var(--fibre), var(--grain); }
+.card::before{ content:''; position:absolute; inset:0; z-index:-1; clip-path:var(--dk-card); background-color:var(--paper-card); background-image:var(--fibre), var(--grain); }
 .card:hover, .card:focus-within{ z-index:9; }
 .card .pick{ width:100%; }
 .card .who .fig-box{ height:var(--figh); margin:0 0 calc(var(--bh) * .9); }
@@ -433,7 +446,7 @@ a.plain{ text-decoration:none; }
 .card.empty .who{ flex:1 1 auto; display:flex; flex-direction:column; }
 .card.empty .fig-box{ flex:1 1 auto; }
 .card.empty .hole{ left:50%; translate:-50% 0; bottom:0; height:92%; aspect-ratio:.62; }
-.card.empty .chip > .pp{ --pbg:#CFB386; }
+.card.empty .chip > .pp{ --pbg:var(--paper-empty); }
 /* client: a card's tips are kept from the book's edges by the outer cards: the first card's run
    right from their pick, the last card's run left; and a shown tip lies over what follows the
    cards (the rite and custom, Set out) */
@@ -471,7 +484,7 @@ a.plain{ text-decoration:none; }
 .conseq{ position:relative; z-index:8; filter:drop-shadow(var(--sh-lift)); rotate:-1deg; margin-top:calc(var(--bh) * -1); }
 .conseq > .pp{ position:relative; clip-path:var(--dk-pa); padding:calc(var(--bh) * 2.4) calc(var(--bu) * 2.4) calc(var(--bh) * 2.2) calc(var(--bu) * 2.4); background-image:var(--fibre), var(--grain); }
 .conseq.good > .pp{ background-color:var(--pale); }
-.conseq.good > .pp::before{ content:''; position:absolute; inset:calc(var(--bh) * .9) calc(var(--bu) * .7); border:1.5px solid rgba(111,107,60,.55); border-radius:calc(var(--bu) * 1.2); pointer-events:none; }
+.conseq.good > .pp::before{ content:''; position:absolute; inset:calc(var(--bh) * .9) calc(var(--bu) * .7); border:1.5px solid color-mix(in srgb, var(--sage) 55%, transparent); border-radius:calc(var(--bu) * 1.2); pointer-events:none; }
 .sprig{ position:absolute; z-index:2; left:calc(var(--bu) * -1.6); top:calc(var(--bh) * -4.2); width:max(calc(var(--bu) * 10), 64px); rotate:-16deg; filter:drop-shadow(var(--sh)); }
 .conseq.bad > .pp{ clip-path:var(--dk-torn); background-color:var(--umber); color:var(--sky); }
 .conseq.grave > .pp{ clip-path:var(--dk-torn); background-color:var(--soot); color:var(--sky); }
@@ -557,7 +570,7 @@ a.plain{ text-decoration:none; }
 .gift .pp{ padding:calc(var(--bh) * 1.8) calc(var(--bu) * 2) calc(var(--bh) * 1.8) !important; }
 .gift .head, .wound .head{ display:flex; align-items:baseline; gap:.55em; flex-wrap:wrap; }
 .gift .line{ margin-top:.25em; }
-.cost{ margin-top:calc(var(--bh) * 1.2); padding-top:calc(var(--bh) * 1.1); border-top:1.5px dashed rgba(124,90,60,.55); }
+.cost{ margin-top:calc(var(--bh) * 1.2); padding-top:calc(var(--bh) * 1.1); border-top:1.5px dashed color-mix(in srgb, var(--mid) 55%, transparent); }
 .cost i{ color:var(--umber); }
 .wound{ --rot:1.2deg; --back:var(--terra); --brot:-1.6deg; --dk:var(--dk-pc); width:92%; align-self:flex-end; margin-top:calc(var(--bh) * 2.4); }
 .wound .pp{ padding:calc(var(--bh) * 1.6) calc(var(--bu) * 1.8) !important; }
@@ -600,11 +613,11 @@ a.plain{ text-decoration:none; }
 .pk-list{ list-style:none; margin:0; padding:0; }
 .opt{ appearance:none; border:0; background:none; width:100%; margin:0; font:inherit; color:inherit; text-align:left; cursor:pointer;
   display:flex; align-items:center; gap:.55em; padding:.3em .5em; min-height:30px; }
-.opt:hover, .opt:focus-visible{ background:rgba(226,181,122,.5); outline:2px dashed var(--terra); outline-offset:-2px; }
+.opt:hover, .opt:focus-visible{ background:color-mix(in srgb, var(--ochre) 50%, transparent); outline:2px dashed var(--terra); outline-offset:-2px; }
 .opt .on{ font:400 1.02em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.03em; }
 .opt .os{ font-style:italic; color:var(--mid); font-size:.92em; }
 .opt .opic{ width:30px; height:30px; flex:none; }
-.opt .omark{ width:.5em; height:.5em; flex:none; rotate:45deg; background:transparent; box-shadow:inset 0 0 0 1px rgba(124,90,60,.5); }
+.opt .omark{ width:.5em; height:.5em; flex:none; rotate:45deg; background:transparent; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--mid) 50%, transparent); }
 .opt[aria-pressed="true"] .omark{ background:var(--terra); box-shadow:none; }
 .opt[aria-disabled="true"]{ opacity:.45; cursor:not-allowed; }
 /* client: a crew member's picture in an option, sized to its box */

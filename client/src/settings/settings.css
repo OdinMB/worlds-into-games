@@ -29,7 +29,7 @@ button.tab{ appearance:none; border:0; margin:0; background:none; cursor:pointer
 
 /* in the controls popover (book.css's .setting): a switch, then a slider to a row, and in the gear's
    the links under them */
-.setting .site-links{ margin-top:.7em; padding:.5em .2em 0; column-gap:.9em; border-top:1.5px dashed rgba(124,90,60,.55); font-size:14px; }
+.setting .site-links{ margin-top:.7em; padding:.5em .2em 0; column-gap:.9em; border-top:1.5px dashed color-mix(in srgb, var(--mid) 55%, transparent); font-size:14px; }
 .snd{ display:grid; row-gap:.35em; font-size:15px; }
 .snd-switch{ appearance:none; border:0; margin:0; padding:0 .2em; background:none; color:inherit; cursor:pointer;
   display:flex; align-items:center; justify-content:space-between; min-height:34px;

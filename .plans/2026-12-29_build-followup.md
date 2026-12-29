@@ -19,6 +19,11 @@ Plan: `.plans/complete-worlds.md`. Branch: `feat/complete-worlds`.
   background) instead of keeping the one it has.
 - After milestone 5: an encounter's sound waits as long as the world's own Set out sound lasts, no longer a
   fixed 2.8 s. **Behavior change:** Salt Caravan's file lasts 2.82 s, so its encounters sound 0.02 s later.
+- Milestone 7: `og:site_name` stays "Worlds into Games" for another world too, where the plan says its
+  title: until the pages of the site are settled, every build has them around the game.
+- Milestone 7: the site's `og.jpg` and icons now exist twice, as the plan says, for the overview and in Salt
+  Caravan's `pictures/`. No test compares them; `.context/development.md` (the picture) and the style
+  skill's table (the icons) name both places.
 
 ## Decisions to Review
 
@@ -69,8 +74,20 @@ None: ADR-0059, ADR-0060, ADR-0061 and ADR-0063 name Odin Mühlenbein from the p
   goes to the client, which reads none of them. Drop them from the server's views and `types.ts` together.
 - Listen to a loop the player has made seamless (ADR-0063), on the first world that has music without
   `seconds`: it is measured, not heard.
-- **Milestone 7:** the host stands in `client/vite.config.ts` (`PUBLIC_HOST`) and in Salt Caravan's
-  `book.yaml`, and nothing compares them.
+- **Two games on one site** (`.plans/two-games-one-site.md`), in `client/world/`: make the play page's
+  address and that of its files options of `playHead` beside `siteName`; give it the site's host for a game
+  on the site, instead of each world's `host`; find the page by its path, since the marker alone does not
+  say which world it is; and move the filling of the page (marker, `data-own-colours`, file names) out of
+  `world()` into a pure function in `head.ts`, which `promises.test.ts` can then call.
+- **Milestone 10:** `check` should name an `icon.png` that is no PNG, which today gives the tab a nonsense
+  size or stops the build without the file's name, and a file whose name differs in upper and lower case
+  (`Share.JPG`), which works on Windows and is missing on Render.
+- An encounter's sound waits as long as the world's Set out sound lasts, so a very long `set-out.mp3` (20 s)
+  would let it sound pages later. Name a sensible length in the README's sound line, or cap the wait.
+- The browser's bar follows `sand` alone, as the plan says; a world that sets only `kraft` gets a page in
+  another colour than its bar.
+- The road's last stop is still called `city` in the client's code (`book/road.ts`, `RoadBand.tsx`,
+  `.rd-city`), and `worlds/salt_caravan/book.yaml`'s header does not mention host, link preview or colours.
 - `ahead_used_up` and `rehearsal_epilogue` are the server's sentences and reach the client's file unused.
 - A world's folder that is a symbolic link works on the server and not in the client
   (`client/world/plugin.ts`).

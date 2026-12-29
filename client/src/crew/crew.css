@@ -64,7 +64,7 @@
 .carries .idesc{ min-width:0; max-width:100%; justify-self:start; }
 .idesc .id-t{ display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-style:italic; }
 /* a wound's chip is backed in terracotta, as its placard was */
-.mark-wound .chip > .pp{ --pbg:#E9D3AC; }
+.mark-wound .chip > .pp{ --pbg:var(--paper-light); }
 .mark-wound .chip::before{ content:''; position:absolute; z-index:-1; inset:-.2em -.26em; clip-path:var(--dk-chip2); background:var(--terra) var(--grain); rotate:2.2deg; }
 /* client: on a wide book the marks are read whole on the page, each as its chip's reading draws
    it (two or more scars keep their chip), and the item is written out on its slip; the chips are
@@ -103,7 +103,7 @@
    beside what they name, and the marks' chips need none */
 @container book (width > 1100px){
   .v-crew.r .cr-sec{ display:flex; align-items:center; gap:.5em; margin:calc(var(--bh) * 1.5) 0 calc(var(--bh) * .4); }
-  .v-crew.r .cr-sec::after{ content:''; flex:0 1 6em; border-top:1.5px dashed rgba(124,90,60,.55); }
+  .v-crew.r .cr-sec::after{ content:''; flex:0 1 6em; border-top:1.5px dashed color-mix(in srgb, var(--mid) 55%, transparent); }
   .v-crew.r .cr-head + .cr-part > .cr-sec{ margin-top:calc(var(--bh) * .8); }
   .v-crew.r .carries, .v-crew.r .remem{ margin-top:0; }
   .v-crew.r .carries > .cr-sec{ margin-bottom:calc(var(--bh) * .4); }

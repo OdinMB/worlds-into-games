@@ -129,6 +129,22 @@ milestone 5's.
 - The night ferry fixture has a `book.yaml` with the two sentences the server says, for
   `test_other_setting.py`. Milestone 9's heist needs both in its own.
 
+**Milestone 7, done 2026-12-29.** The play page's head, icons, share picture and colours are the world's.
+The pages equal milestone 5's but for the drawn marks, whose palette colours moved from `fill` and `stroke`
+into `style`, one for one.
+
+- Salt Caravan's head has its lines as before, with the icons and the picture at `/world/…`, byte for byte
+  the files the site has at `/favicon.ico` and so on.
+- `og:site_name` is "Worlds into Games" for every world, since every build still has the project's site
+  around the game; `playHead` takes the name, or null for a world that is a site by itself.
+- `client/world/head.ts` holds the page's address and that of its files as two constants (`PLAY`,
+  `WORLD_FILES`), and a world's colours stand in its page's own head. Two play pages in one build need
+  these two and the `@world` alias to become a world's own.
+- The lanterns' glow and `#8C8A55`, a second green of the sprig that is not in the palette, stay the same
+  in every world.
+- **Milestone 8 is not begun**: the owner wants one site that starts two games, so its decision (ADR-0062)
+  is being planned anew in `.plans/two-games-one-site.md`.
+
 ## Problem
 
 The overview invites people to "Try it with yours", but only a world's texts can be changed. About 21

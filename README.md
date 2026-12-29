@@ -19,12 +19,17 @@ A world is one folder. Salt Caravan's is `worlds/salt_caravan/`:
   `conditions.yaml`, `moods.yaml`, `wounds.yaml`, `resting_places.yaml`: what is in it.
 - `setting.yaml`: a few words the game uses in its own sentences. `example.yaml`: one encounter told
   well, which shows the AI the form (optional). `book.yaml`: the game's own sentences, the ending's among
-  them, each with a neutral one where you leave it out, the book's title (not shown yet), and the exact
-  length of a loop prepared for one (leave `loops` out for any other). The file is optional.
+  them, each with a neutral one where you leave it out; the title and the lines a shared link shows; the
+  book's `colours` (`umber`, `mid`, `far`, `sand`, `ochre`, `terracotta`, `kraft`, `soot`, `sage` and
+  `pale`, for example `sand: "#efddbc"`); `host`, the address you publish it at, without `https://`, since
+  a shared link shows no picture without one; and the exact length of a loop prepared for one (leave
+  `loops` out for any other). The file is optional.
 - `pictures/` (optional): `crew/halima.webp` is Halima, by the id in `crew.yaml`, and so on for `items`,
   `gifts`, `rites`, `customs`, `challenges` and `places`. `book/` holds the book's own:
   `camp`, `company`, `arch`, `token`, `set-out`, `here-mark`, `rest-mark` and `end-mark`. WebP, PNG or
-  SVG. The game draws a neutral cut-paper picture for each one that isn't there.
+  SVG. The game draws a neutral cut-paper picture for each one that isn't there. Beside the folders lie
+  the tab's icon, `icon.png` (512 by 512) and, if you like, `icon.ico` and `icon-touch.png` (180 by 180),
+  and `share.jpg` (1200 by 630), the picture of a shared link.
 - `sounds/` (optional), all mp3: `music/road`, `music/reading` and `music/background`, which play in a
   loop, `set-out`, and one for each member in `crew/` and each challenge in `encounters/`, by id. About
   a minute is a good length for a loop, since a longer one takes much of a phone's memory. What isn't
@@ -33,8 +38,8 @@ A world is one folder. Salt Caravan's is `worlds/salt_caravan/`:
 
 Copy the folder under a name of lower-case letters, digits and underscores, delete its `pictures/` and
 `sounds/`, and rewrite its files one by one. Rewrite or delete `example.yaml` too, or the AI is shown a
-scene from the desert, and `book.yaml`, or your book speaks of camels and your music is cut to the length
-of Salt Caravan's loops. Then, once the setup under "Run it" is done, from the repository root:
+scene from the desert, and `book.yaml`, or your book speaks of camels, names our address as its own and
+cuts your music to the length of Salt Caravan's loops. Then, once the setup under "Run it" is done, from the repository root:
 
 ```
 export SETTING=your_world      # PowerShell: $env:SETTING="your_world"
@@ -51,7 +56,7 @@ customs and a stance. Most of the writing is in the challenges: each has several
 variants apiece. With more rites and customs than the minimum, the crew have something left to learn
 on the road.
 
-No code changes. The book's look is still Salt Caravan's. A small second world, a heist, has been played
+No code changes. The cut-paper style, the type and the layout are the same in every world. A small second world, a heist, has been played
 through with placeholder stories; none has been played with live ones yet.
 
 ## Run it

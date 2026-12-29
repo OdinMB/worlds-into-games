@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest'
+
+import { playHead, type HeadBook, type HeadFiles } from './head'
+
+const PLAIN: HeadBook = {
+  title: 'The Long Weekend',
+  description: null,
+  share_description: null,
+  share_alt: null,
+  host: null,
+  colours: {},
+}
+const NOTHING: HeadFiles = { ico: false, png: null, touch: false, share: false }
+const EVERYTHING: HeadFiles = { ico: true, png: 192, touch: true, share: true }
+
+const head = (book: Partial<HeadBook> = {}, files: Partial<HeadFiles> = {}) =>
+  playHead({ ...PLAIN, ...book }, { files: { ...NOTHING, ...files }, siteName: null })
+
+describe('the head of the play page', () => {
+  it('has every line, in the order Salt Caravan’s was written by hand, where the world has everything', () => {
+    const book: HeadBook = {
+      title: 'Salt Caravan',
+      description: 'Lead a crew across the desert.',
+      share_description: 'You choose who steps forward.',
+      share_alt: 'A caravan cut from paper',
+      host: 'caravan.example',
+      colours: {},
+    }
+    expect(playHead(book, { files: EVERYTHING, siteName: 'Worlds into Games' })).toEqual([
+      '<link rel="icon" href="/world/icon.ico" sizes="16x16 32x32 48x48" />',
+      '<link rel="icon" href="/world/icon.png" type="image/png" sizes="192x192" />',
+      '<link rel="apple-touch-icon" href="/world/icon-touch.png" />',
+      '<title>Salt Caravan</title>',
+      '<meta name="description" content="Lead a crew across the desert." />',
+      '<link rel="canonical" href="https://caravan.example/play/" />',
+      '<meta name="theme-color" content="#e4cfa9" />',
+      '<meta property="og:type" content="website" />',
+      '<meta property="og:site_name" content="Worlds into Games" />',
+      '<meta property="og:url" content="https://caravan.example/play/" />',
+      '<meta property="og:title" content="Salt Caravan" />',
+      '<meta property="og:description" content="You choose who steps forward." />',
+      '<meta property="og:image" content="https://caravan.example/world/share.jpg" />',
+      '<meta property="og:image:width" content="1200" />',
+      '<meta property="og:image:height" content="630" />',
+      '<meta property="og:image:alt" content="A caravan cut from paper" />',
+      '<meta name="twitter:card" content="summary_large_image" />',
+    ])
+  })
+
+  it('gives no address where the world has no host, whatever pictures it has', () => {
+    const lines = head({}, EVERYTHING).join('\n')
+    expect(lines).not.toMatch(/https?:|canonical|og:url|og:image/)
+    expect(lines).toContain('<meta name="twitter:card" content="summary" />')
+  })
+
+  it('shows no picture where there is a host and none, and does not describe one', () => {
+    const lines = head({ host: 'heist.example', share_alt: 'A van' }).join('\n')
+    expect(lines).toContain('<link rel="canonical" href="https://heist.example/play/" />')
+    expect(lines).not.toContain('og:image')
+  })
+
+  it('names the world as its own site where there is none around it', () => {
+    expect(head()).toContain('<meta property="og:site_name" content="The Long Weekend" />')
+  })
+
+  it('shares the one description there is, and leaves out what is not there', () => {
+    expect(head({ description: 'A van.' })).toContain('<meta property="og:description" content="A van." />')
+    expect(head().join('\n')).not.toMatch(/description|null/)
+  })
+
+  it('writes a title with a quote, an ampersand and a tag as words', () => {
+    const lines = head({ title: 'Fish & "Chips" </title><script>' }).join('\n')
+    expect(lines).toContain('<title>Fish &amp; &quot;Chips&quot; &lt;/title&gt;&lt;script&gt;</title>')
+    expect(lines).toContain('content="Fish &amp; &quot;Chips&quot; &lt;/title&gt;&lt;script&gt;"')
+  })
+
+  it('draws an icon in the world’s colours where the world has none', () => {
+    const [icon] = head({ colours: { umber: '#112233' } })
+    expect(icon).toMatch(/^<link rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml,[^"<>]+" \/>$/)
+    expect(decodeURIComponent(icon!)).toContain('#112233')
+    expect(head({}, { ico: true }).join('\n')).not.toContain('data:')
+    expect(head({}, { png: 512 }).join('\n')).not.toContain('data:')
+  })
+
+  it('sets the colours the world has, and no others', () => {
+    expect(head().join('\n')).not.toContain('<style>')
+    const lines = head({ colours: { sand: '#ddeeff', terracotta: '#cc0044' } })
+    expect(lines).toContain('<style>:root{--color-sand:#ddeeff;--color-terracotta:#cc0044}</style>')
+    expect(lines).toContain('<meta name="theme-color" content="#ddeeff" />')
+  })
+})

@@ -146,11 +146,11 @@ function Sprig() {
       <path d="M4 50 C 34 42 70 30 116 8" fill="none" stroke="#5A3A24" strokeWidth="3" />
       {SPRIG_LEAVES.map(([x, y, r], i) => (
         <g key={x}>
-          <ellipse cx={x} cy={y - 7} rx="7" ry="3.2" transform={`rotate(${r - 35} ${x} ${y - 7})`} fill={i % 2 ? '#6F6B3C' : '#8C8A55'} />
-          <ellipse cx={x + 3} cy={y + 6} rx="7" ry="3.2" transform={`rotate(${r + 40} ${x + 3} ${y + 6})`} fill={i % 2 ? '#8C8A55' : '#6F6B3C'} />
+          <ellipse cx={x} cy={y - 7} rx="7" ry="3.2" transform={`rotate(${r - 35} ${x} ${y - 7})`} style={{ fill: i % 2 ? 'var(--sage)' : '#8C8A55' }} />
+          <ellipse cx={x + 3} cy={y + 6} rx="7" ry="3.2" transform={`rotate(${r + 40} ${x + 3} ${y + 6})`} style={{ fill: i % 2 ? '#8C8A55' : 'var(--sage)' }} />
         </g>
       ))}
-      <circle cx="114" cy="9" r="4" fill="#E2B57A" stroke="#7A4E26" strokeWidth="1.5" />
+      <circle cx="114" cy="9" r="4" style={{ fill: 'var(--ochre)' }} stroke="#7A4E26" strokeWidth="1.5" />
     </svg>
   )
 }
@@ -237,9 +237,9 @@ export function FlagIcon({ flag }: { flag: Flag }) {
         <span className="flag-ic">
           <svg viewBox="0 0 100 100" aria-hidden="true">
             <g transform="rotate(-35 50 50)">
-              <path d="M13 37 C 8 44 8 56 13 63 L 87 62 C 92 55 92 45 87 38 Z" fill="#EFDDBC" stroke="#7A4E26" strokeWidth="4" />
-              <path d="M37 37 L 63 38 L 62 62 L 38 63 Z" fill="#E2B57A" stroke="#7A4E26" strokeWidth="3" />
-              <path d="M50 43 V 57 M 43 50 H 57" stroke="#B4532A" strokeWidth="5" strokeLinecap="round" />
+              <path d="M13 37 C 8 44 8 56 13 63 L 87 62 C 92 55 92 45 87 38 Z" style={{ fill: 'var(--sky)' }} stroke="#7A4E26" strokeWidth="4" />
+              <path d="M37 37 L 63 38 L 62 62 L 38 63 Z" style={{ fill: 'var(--ochre)' }} stroke="#7A4E26" strokeWidth="3" />
+              <path d="M50 43 V 57 M 43 50 H 57" style={{ stroke: 'var(--terra)' }} strokeWidth="5" strokeLinecap="round" />
             </g>
           </svg>
         </span>
@@ -270,7 +270,7 @@ export function TapGlyph() {
       <path d="M50 13 V 3 M 37 17 L 30 10 M 63 17 L 70 10" stroke="#7A4E26" strokeWidth="6" strokeLinecap="round" />
       <path
         d="M43 60 V 30 C 43 21 57 21 57 30 V 52 C 60 47 68 48 69 54 C 72 50 80 52 80 59 C 83 56 90 59 89 66 V 76 C 89 88 80 96 67 96 H 58 C 49 96 43 91 38 84 L 26 67 C 22 61 29 54 35 59 Z"
-        fill="#B4532A"
+        style={{ fill: 'var(--terra)' }}
         stroke="#7A4E26"
         strokeWidth="4.5"
         strokeLinejoin="round"
@@ -283,10 +283,10 @@ export function TapGlyph() {
 export function ExchangeArrows() {
   return (
     <svg className="xarrows" viewBox="0 0 100 100" aria-hidden="true">
-      <path d="M20 46 C 24 25 54 15 71 29" fill="none" stroke="#B4532A" strokeWidth="9" strokeLinecap="round" />
-      <path d="M61 16 L 82 31 L 59 43 Z" fill="#B4532A" />
-      <path d="M80 54 C 76 75 46 85 29 71" fill="none" stroke="#B4532A" strokeWidth="9" strokeLinecap="round" />
-      <path d="M39 84 L 18 69 L 41 57 Z" fill="#B4532A" />
+      <path d="M20 46 C 24 25 54 15 71 29" fill="none" style={{ stroke: 'var(--terra)' }} strokeWidth="9" strokeLinecap="round" />
+      <path d="M61 16 L 82 31 L 59 43 Z" style={{ fill: 'var(--terra)' }} />
+      <path d="M80 54 C 76 75 46 85 29 71" fill="none" style={{ stroke: 'var(--terra)' }} strokeWidth="9" strokeLinecap="round" />
+      <path d="M39 84 L 18 69 L 41 57 Z" style={{ fill: 'var(--terra)' }} />
     </svg>
   )
 }

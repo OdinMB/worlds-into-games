@@ -35,8 +35,8 @@ const GEAR = Array.from({ length: 8 }, (_, k) =>
 export function Gear() {
   return (
     <svg className="gear" viewBox="0 0 100 100" aria-hidden="true">
-      <polygon points={GEAR} fill="#EFDDBC" stroke="#5A3A24" strokeWidth="4" strokeLinejoin="round" />
-      <circle cx="50" cy="50" r="13" fill="#B4532A" stroke="#5A3A24" strokeWidth="4" />
+      <polygon points={GEAR} style={{ fill: 'var(--sky)' }} stroke="#5A3A24" strokeWidth="4" strokeLinejoin="round" />
+      <circle cx="50" cy="50" r="13" style={{ fill: 'var(--terra)' }} stroke="#5A3A24" strokeWidth="4" />
     </svg>
   )
 }

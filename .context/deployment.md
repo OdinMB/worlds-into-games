@@ -105,8 +105,9 @@ counted. The free plan asks for a credit in the footer that carries the site's h
 
 Waiting for the first deploy, with the owner at Render's dashboard:
 
-- **The host name.** `PUBLIC_HOST` in `client/vite.config.ts` is the name Render is expected to give.
-  Correct it if the name or a domain of its own turns out otherwise.
+- **The host name.** `PUBLIC_HOST` in `client/vite.config.ts` and `host` in
+  `worlds/salt_caravan/book.yaml` are the name Render is expected to give. Correct both if the name or a
+  domain of its own turns out otherwise, and write `client.json` again; a test compares them.
 - **The pages.** `/play`, `/imprint` and `/privacy` open with and without a last slash, an unknown
   address is a 404, and the game keeps its `#…` through a reload.
 - **Visit counts.** Before the deploy the owner adds the site in Simple Analytics, on a free slot. Then a

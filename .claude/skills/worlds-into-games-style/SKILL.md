@@ -51,8 +51,10 @@ plain modern type and colour, in `client/src/site/` (ADR-0056).
 | `--sage` / `sage` | `#6F6B3C` | "Gained", the good consequence's rule and sprig |
 | `--pale` / `pale` | `#F4E8CC` | Good consequence paper, name chips, crew-card chips |
 
-Supporting paper tints used once each: desk `#E4CFA9`, page beds `#B7976A` and `#CBAE80`, crew
-card `#E0C495`, second placard `#E9D3AC`, empty chip `#CFB386`. The client's Tailwind `@theme`
+Supporting paper tints: desk `#E4CFA9`, page beds `#B7976A` and `#CBAE80`, crew card `#E0C495`,
+second placard `#E9D3AC`, empty chip `#CFB386`, empty niche `#C9AB7C` with its edge `#A88758`. In the
+client they are variables at the top of `book.css` (`--desk`, `--paper-card`, ...), mixed from the ten in
+a world that sets its own colours, so name the variable, never the hex. The client's Tailwind `@theme`
 (`client/src/index.css`) holds all ten colours, `sage` and `pale` included; the client's
 stylesheet defines the prototype's names from them (`--umber: var(--color-umber)`), so the
 palette lives in one place.
@@ -668,7 +670,7 @@ played: ADR-0057, ADR-0058 and ADR-0063; the files: `.context/development.md`, "
 | The rest action and the lanterns | `RestActionButton` in `client/src/book/controls.tsx`, `Lanterns` in `client/src/book/paper.tsx` |
 | The Crew spread (the crew line, and the member chosen on it) | `client/src/crew/CrewSpread.tsx` |
 | One mark or carried item read as an entry (on a crew page, in its readings, from a gift badge or the gifts mark) | `client/src/crew/EntryReading.tsx` |
-| Favicon: the tab icon, the 192px icon and the apple touch icon, linked in each page's HTML (`client/play/index.html` is the game's) | `client/public/favicon.ico`, `client/public/favicon-192.png`, `client/public/apple-touch-icon.png` |
+| Favicon: the tab icon, the 192px icon and the apple touch icon, linked in the HTML of the overview and the legal pages, and copies of the three for the game, linked by `client/world/head.ts` | `client/public/favicon.ico`, `client/public/favicon-192.png`, `client/public/apple-touch-icon.png`; `worlds/salt_caravan/pictures/icon.ico`, `icon.png`, `icon-touch.png` |
 | Items, Rites & Customs, and the one entry both draw (whole, or a *Read* chip); an item's carriers mark | `client/src/items/ItemsSpread.tsx`, `client/src/rites/RitesSpread.tsx`, `client/src/book/Article.tsx`, `client/src/items/Carriers.tsx` |
 | The crew pick | `client/src/start/CrewPickPage.tsx` |
 | The wait, and the step and told spreads (live and re-read); the step counter's ribbons; the quiet slip; the told page's crossing and what the crew said | `client/src/episode/EpisodeSpreads.tsx` (the wait in `TheWait.tsx`, the plate's stage `PlateStage` in `parts.tsx`), `StepRibbons` and `QuietCard` in `client/src/book/paper.tsx`, `client/src/episode/TheCrossing.tsx` (lines from `crossing.ts`), `client/src/episode/WhatTheCrewSaid.tsx` (its compact fit counted in `said.ts`) |

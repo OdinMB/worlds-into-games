@@ -172,6 +172,13 @@ A picture is found by its name (ADR-0061): `<Picture of={{ kind: 'crew', id: 'ha
 (`client/src/world/standIns.tsx`). To see the drawings in the book, play a copy of a world without its
 `pictures/`.
 
+The head of `/play/` is the world's too: `client/world/head.ts` writes its lines, and the plugin puts them
+at the marker in `client/play/index.html` and serves the icons and `share.jpg` under `/world/`. Colours a
+world sets stand there as well, over the palette in `client/src/index.css`, and `data-own-colours` on
+`<html>` has the book's shades of paper mixed from them (the top of `book.css`). So a colour in the book is
+a variable, but for the shadows, the cut-outs' outlines, the brass, the wax and the lanterns' glow, which are the same in
+every world.
+
 ### Another setting
 
 A setting is one folder in `worlds/` (ADR-0052, ADR-0059); `README.md` lists its files.
@@ -269,9 +276,11 @@ are encoded, and `contact.ts` writes them out in the browser.
 
 ### The link preview
 
-What a shared link shows is in the `<head>` of the overview and of the game; both show
-`client/public/og.jpg`. That is a picture of `client/og.html`, which the build leaves out: after a change
-to it, open it on the dev server in a window of 1200 by 630 and save a JPEG screenshot (quality 88).
+What a shared link shows is in the `<head>` of the overview, and for the game in the world's `book.yaml`.
+The overview shows `client/public/og.jpg`, and Salt Caravan a copy of it,
+`worlds/salt_caravan/pictures/share.jpg`. It is a picture of `client/og.html`, which the build leaves out:
+after a change to it, open it on the dev server in a window of 1200 by 630, save a JPEG screenshot
+(quality 88) and replace both.
 
 ### Sound
 

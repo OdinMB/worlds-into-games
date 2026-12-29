@@ -1,11 +1,15 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import type { AddressInfo } from 'node:net'
+import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-import { resolveConfig } from 'vite'
-import { describe, expect, it } from 'vitest'
+import { build, createServer, resolveConfig, type InlineConfig, type Rolldown } from 'vite'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { world } from './plugin'
 
 const ROOT = resolve(import.meta.dirname, '../..')
+const PLAY_PAGE = readFileSync(join(ROOT, 'client', 'play', 'index.html'), 'utf-8')
 
 describe('the world a build is connected to', () => {
   it('is refused where there is no such folder, naming those there are', () => {
@@ -25,5 +29,82 @@ describe('the world a build is connected to', () => {
     const allowed = config.server.fs.allow.map((folder) => resolve(folder).toLowerCase())
     const open = [join(ROOT, 'client'), join(ROOT, 'worlds', 'salt_caravan')].map((folder) => folder.toLowerCase())
     expect(new Set(allowed)).toEqual(new Set(open))
+  })
+})
+
+describe('the play page', () => {
+  let folder: string
+
+  beforeEach(() => {
+    folder = mkdtempSync(join(tmpdir(), 'world-'))
+    mkdirSync(join(folder, 'client', 'play'), { recursive: true })
+    // The game's own page, without the game.
+    writeFileSync(join(folder, 'client', 'play', 'index.html'), PLAY_PAGE.replace(/<script.*<\/script>/, ''))
+  })
+
+  afterEach(() => {
+    rmSync(folder, { recursive: true, force: true })
+  })
+
+  /** A world called `heist` with these colours and files in its `pictures/`. */
+  function heist(colours: Record<string, string>, pictures: Record<string, Buffer> = {}): InlineConfig {
+    const worlds = join(folder, 'worlds')
+    for (const part of ['generated', 'pictures']) mkdirSync(join(worlds, 'heist', part), { recursive: true })
+    const book = { title: 'The Heist', description: null, share_description: null, share_alt: null, host: null, colours }
+    writeFileSync(join(worlds, 'heist', 'generated', 'client.json'), JSON.stringify({ book }))
+    for (const [name, data] of Object.entries(pictures)) writeFileSync(join(worlds, 'heist', 'pictures', name), data)
+    return { configFile: false, root: join(folder, 'client'), logLevel: 'silent', plugins: [world('heist', worlds)] }
+  }
+
+  async function built(config: InlineConfig): Promise<Map<string, string>> {
+    const rolldownOptions = { input: ['play/index.html'] }
+    const { output } = (await build({ ...config, build: { write: false, rolldownOptions } })) as Rolldown.RolldownOutput
+    return new Map(output.map((file) => [file.fileName, file.type === 'asset' ? String(file.source) : file.code]))
+  }
+
+  /** The start of a PNG `width` pixels wide, as far as anyone reads it here. */
+  function png(width: number): Buffer {
+    const data = Buffer.alloc(24)
+    data.write('PNG', 1)
+    data.write('IHDR', 12)
+    data.writeUInt32BE(width, 16)
+    return data
+  }
+
+  it('is given the world’s head by the build, and the files that names', async () => {
+    const files = await built(heist({}, { 'icon.png': png(512), 'share.jpg': Buffer.from('a picture') }))
+    const page = files.get('play/index.html')!
+    expect(page).toContain('<title>The Heist</title>')
+    expect(page).toContain('href="/world/icon.png" type="image/png" sizes="512x512"')
+    expect(page).not.toContain('icon.ico')
+    expect([...files.keys()].filter((name) => name.startsWith('world/')).sort()).toEqual(['world/icon.png', 'world/share.jpg'])
+    expect(files.get('world/share.jpg')).toBe('a picture')
+  })
+
+  it('is marked where the world has colours of its own, and only there', async () => {
+    const marked = /<html[^>]* data-own-colours/
+    expect((await built(heist({ sand: '#ddeeff' }))).get('play/index.html')).toMatch(marked)
+    expect((await built(heist({}))).get('play/index.html')).not.toMatch(marked)
+  })
+
+  it('has the same from the dev server, where no other file of the world is served that way', async () => {
+    const config = heist({ sand: '#ddeeff' }, { 'share.jpg': Buffer.from('a picture') })
+    // The page lies outside the real client here, which the plugin opens.
+    const fs = { allow: [join(folder, 'client')] }
+    const server = await createServer({ ...config, appType: 'mpa', server: { port: 0, host: '127.0.0.1', fs }, optimizeDeps: { noDiscovery: true } })
+    try {
+      await server.listen()
+      const { port } = server.httpServer!.address() as AddressInfo
+      const get = (path: string) => fetch(`http://127.0.0.1:${port}${path}`)
+      const page = await (await get('/play/')).text()
+      expect(page).toContain('<title>The Heist</title>')
+      expect(page).toContain('data-own-colours')
+      const picture = await get('/world/share.jpg')
+      expect([picture.status, await picture.text()]).toEqual([200, 'a picture'])
+      expect((await get('/world/icon.png')).status).toBe(404)
+      expect((await get('/world/generated/client.json')).status).toBe(404)
+    } finally {
+      await server.close()
+    }
   })
 })
