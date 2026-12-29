@@ -8,8 +8,7 @@
 // says so. It changes nothing; items change hands on the Challenge and Crew spreads.
 
 import type { Piece, RunView } from '../api/types'
-import { artOf, itemArt } from '../art'
-import { Articles } from '../book/Article'
+import { Articles, type Entry } from '../book/Article'
 import { Page, type Side } from '../book/Book'
 import { names } from '../book/names'
 import { Cartouche } from '../book/paper'
@@ -36,9 +35,9 @@ function ItemsPage({ data, side }: PageArgs & { side: Side }) {
   const { run, catalogue } = data
   const named = names(catalogue)
   const items = held(run, catalogue.items)
-  const entries = onPage(items, side).map(({ item, holders }) => ({
+  const entries = onPage(items, side).map(({ item, holders }): Entry => ({
     id: item.id,
-    picture: artOf(itemArt, item.id),
+    picture: { kind: 'item', id: item.id },
     name: item.name,
     words: item.description,
     attached: {

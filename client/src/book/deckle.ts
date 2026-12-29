@@ -4,17 +4,10 @@
 // with its seeds, followed by the client's own outlines on seeds of their own; all written to
 // :root as --dk-<name>.
 
+import { random } from '../random'
+
 type Point = [number, number]
 type End = 'point' | 'notch' | 'flat'
-
-/** A Park-Miller generator, as the prototype's `R(seed)`. */
-function random(seed: number): () => number {
-  let s = seed
-  return () => {
-    s = (s * 16807) % 2147483647
-    return (s - 1) / 2147483646
-  }
-}
 
 function pct(v: number): string {
   return `${Math.round(v * 10) / 10}%`

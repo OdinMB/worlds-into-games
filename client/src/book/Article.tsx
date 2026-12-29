@@ -14,14 +14,14 @@ import './articles.css'
 
 import type { ReactNode } from 'react'
 
+import type { PictureRef } from '../world/pictures'
 import { Pick } from './controls'
 import { Pic, Placard } from './paper'
 import { usePicker, type OpenReading } from './usePicker'
 
 export interface Entry {
   id: string
-  /** The art's URL; the bundle glyph where there is none yet. */
-  picture: string | undefined
+  picture: PictureRef
   name: string
   /** An italic line under the name: what a rite or custom is chosen for. */
   meta?: string
@@ -38,7 +38,7 @@ export interface Entry {
 function ArticleWhole({ entry, className = '' }: { entry: Entry; className?: string }) {
   return (
     <div className={`art-whole ${className}`}>
-      <Pic src={entry.picture} className="art-pic" />
+      <Pic of={entry.picture} className="art-pic" />
       <h3 className="art-nm">{entry.name}</h3>
       {entry.meta !== undefined && <p className="art-meta">{entry.meta}</p>}
       <p className="art-words">{entry.words}</p>
@@ -82,7 +82,7 @@ function Article({ entry, toggle, rot }: ArticleProps) {
           })
         }
       >
-        <Pic src={entry.picture} className="art-cpic" />
+        <Pic of={entry.picture} className="art-cpic" />
         <span className="tn">{entry.name}</span>
         {chosen && <i className="omark" aria-hidden="true" />}
         {mark && <span aria-hidden="true">{mark(null)}</span>}

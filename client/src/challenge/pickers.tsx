@@ -7,13 +7,13 @@
 // ChallengeRight lays out the page and wires these.
 
 import type { Catalogue, Member, Piece, RunView } from '../api/types'
-import { artOf } from '../art'
 import { player } from '../audio/player'
 import { flagsOf, forwardStatus, type Names } from '../book/names'
 import { CrewPic, Flags, ItemPic, Pic } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
 import type { PickerSpec } from '../book/usePicker'
 import { exchangeOption, heldItem } from '../items/holding'
+import { prepRef } from '../world/pictures'
 import {
   itemChoices,
   setSlot,
@@ -138,14 +138,12 @@ export function itemPicker(book: LoadoutBook, slot: ForwardSlot): PickerSpec {
 export function prepPicker({
   title,
   pieces,
-  art,
   none,
   current,
   choose,
 }: {
   title: string
   pieces: Piece[]
-  art: Readonly<Record<string, string>>
   /** The option for none: *No rite*, *No custom*. */
   none: string
   current: Piece | undefined
@@ -158,7 +156,7 @@ export function prepPicker({
     options: ids.map((id, i) => ({
       key: id ?? none,
       label: id === null ? none : pieces[i].name,
-      picture: id === null ? undefined : <Pic src={artOf(art, id)} className="opic" />,
+      picture: id === null ? undefined : <Pic of={prepRef(id)} className="opic" />,
       chosen: (current?.id ?? null) === id,
     })),
     onChoose: (i) => choose(ids[i]),

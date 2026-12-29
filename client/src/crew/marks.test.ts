@@ -67,11 +67,9 @@ describe('marks', () => {
 })
 
 describe('giftsMark', () => {
-  const pictured = (...ids: string[]) => (one: Trait) => ids.includes(one.id)
-
-  it('shows the first gift with a picture and reads every gift, in order', () => {
-    const mark = giftsMark([trait('a'), trait('b'), trait('c')], pictured('b', 'c'))
-    expect(mark?.face).toBe('b')
+  it('shows the first gift and reads every gift, in order', () => {
+    const mark = giftsMark([trait('a'), trait('b'), trait('c')])
+    expect(mark?.face).toBe('a')
     expect(mark?.entries.map((entry) => [entry.kind, entry.name, entry.line, entry.cost, entry.trait])).toEqual([
       ['Gift', 'a name', 'a gift', 'a cost', 'a'],
       ['Gift', 'b name', 'b gift', 'b cost', 'b'],
@@ -79,14 +77,12 @@ describe('giftsMark', () => {
     ])
   })
 
-  it('counts the gifts beyond the one it shows, pictured or not', () => {
-    expect(giftsMark([trait('a'), trait('b')], pictured('a', 'b'))?.more).toBe(1)
-    expect(giftsMark([trait('a'), trait('b'), trait('c')], pictured('c'))?.more).toBe(2)
-    expect(giftsMark([trait('a')], pictured('a'))?.more).toBe(0)
+  it('counts the gifts beyond the one it shows', () => {
+    expect(giftsMark([trait('a'), trait('b'), trait('c')])?.more).toBe(2)
+    expect(giftsMark([trait('a')])?.more).toBe(0)
   })
 
-  it('is nothing where no gift has a picture, as the row of badges draws none', () => {
-    expect(giftsMark([trait('a'), trait('b')], pictured())).toBeNull()
-    expect(giftsMark([], pictured())).toBeNull()
+  it('is nothing for a member with no gift', () => {
+    expect(giftsMark([])).toBeNull()
   })
 })

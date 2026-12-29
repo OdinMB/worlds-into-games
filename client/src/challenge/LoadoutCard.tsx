@@ -11,7 +11,6 @@
 
 import type { ReactNode } from 'react'
 
-import { crewArt } from '../art'
 import { PieceTip, Pick } from '../book/controls'
 import { flagsOf, flagWords, names } from '../book/names'
 import { EmptyNiche, FigBox, Flags, ItemPic } from '../book/paper'
@@ -81,8 +80,8 @@ export function EmptyCard({ index, ask, busy, onWho }: { index: number; ask: str
 }
 
 /** A filled loadout card: the member's figure as the *Choose who* chip (named with their flags'
- * words), over it the icon of a wound and along its bottom the pictures of their gifts that have
- * one (`CardGifts`), then the stance and the item. Each `on*` opens its picker, or is null where it
+ * words), over it the icon of a wound and along its bottom the pictures of their gifts
+ * (`CardGifts`), then the stance and the item. Each `on*` opens its picker, or is null where it
  * opens nothing (while a threshold is told, or no item choices). */
 export function FilledCard({
   index,
@@ -118,7 +117,7 @@ export function FilledCard({
           label={flagged ? `${name}, ${flagged}` : name}
           className="who"
           busy={busy}
-          before={<FigBox src={crewArt[slot.member]} alt="" />}
+          before={<FigBox member={slot.member} />}
           onOpen={onWho}
         >
           <WhoWords>

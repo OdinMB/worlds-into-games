@@ -19,7 +19,6 @@
 import './crew.css'
 
 import type { Member } from '../api/types'
-import { crewArt, placePicture, uiArt } from '../art'
 import { Page } from '../book/Book'
 import { ExchangeIcon, Pick } from '../book/controls'
 import { flagsOf, flagWords, names, type Names } from '../book/names'
@@ -54,12 +53,12 @@ export function CrewLeft({ data, id }: PageArgs & { id: string }) {
         <Piece className="moon" />
         {rest === null ? (
           <Cut
-            src={uiArt.campWild}
+            of={{ kind: 'book', id: 'camp' }}
             className="vign"
             alt="The camp: a tent, a fire, the well frame and a kneeling camel"
           />
         ) : (
-          <Cut src={placePicture(rest.place)} className="vign" alt={rest.name} />
+          <Cut of={{ kind: 'place', id: rest.place }} className="vign" alt={rest.name} />
         )}
       </div>
       <nav className="lineup" aria-label="The crew">
@@ -78,7 +77,7 @@ export function CrewLeft({ data, id }: PageArgs & { id: string }) {
                 aria-label={`${name}, ${status.join(', ')}`}
               >
                 <span className="cf-fig">
-                  <FigBox src={crewArt[member.member]} alt="" />
+                  <FigBox member={member.member} />
                   <Flags flags={flagsOf(member)} />
                 </span>
                 <span className="tag">

@@ -5,7 +5,6 @@
 // reading instead: the crossing above them leaves a wider book no more room in lines.
 
 import type { Aftermath } from '../api/types'
-import { crewArt } from '../art'
 import { ReadingChip } from '../book/controls'
 import type { Names } from '../book/names'
 import { FigBox, Placard } from '../book/paper'
@@ -21,7 +20,7 @@ function Lines({ debrief, named }: { debrief: Debrief; named: Names }) {
     <ul className="said">
       {debrief.map((line) => (
         <li key={line.member}>
-          <FigBox src={crewArt[line.member]} alt="" className="bust said-bust" />
+          <FigBox member={line.member} className="bust said-bust" />
           <span className="said-b">
             <span className="who">{named.crew(line.member)}</span> <span className="said-t">“{line.line}”</span>
           </span>

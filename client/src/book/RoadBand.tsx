@@ -7,55 +7,26 @@
 // (ADR-0028): the camp's placard names the resting place the crew stand at (written out under
 // *You camp here* on a wide book; on a compact one only to a screen reader, as the Rest spread's
 // cartouche names it), and the History's visits the ones behind. Each page draws its half of the
-// one band.
+// one band. Fire, tent, city and arch are Salt Caravan's own pictures (`pictures/book/`); a world
+// without them has a pin, a bench, a flag and a plain frame there.
 
 import type { RunView } from '../api/types'
-import { uiArt } from '../art'
+import { Picture } from '../world/Picture'
 import type { Side } from './Book'
-import { roadStops, type RoadStop, type Tent as TentMark } from './road'
+import { roadStops, type RoadStop, type Tent } from './road'
 
 const Y = 58
 
-function Tent() {
-  return (
-    <svg viewBox="0 0 40 30">
-      <path d="M2 28 L20 3 L38 28 Z" fill="#7C5A3C" />
-      <path d="M15 28 L20 15 L25 28Z" fill="#E2B57A" />
-    </svg>
-  )
-}
-
-function Fire() {
-  return (
-    <svg viewBox="0 0 40 46">
-      <path d="M5 44 L35 37 M7 37 L35 44" stroke="#3A281E" strokeWidth="4" strokeLinecap="round" />
-      <path d="M20 2 C 31 14 34 23 30 33 C 27 40 13 40 10 33 C 6 23 14 18 20 2Z" fill="#B4532A" />
-      <path d="M20 16 C 26 24 26 30 23 35 C 20 38 16 36 15 32 C 14 27 18 24 20 16Z" fill="#E2B57A" />
-    </svg>
-  )
-}
-
-function City() {
-  return (
-    <svg viewBox="0 0 60 40">
-      <path
-        d="M2 40 V18 h6 v-4 h4 v4 h6 V9 h5 v-4 h4 v4 h5 v9 h6 v-4 h4 v4 h6 v22 Z"
-        fill="#3A281E"
-      />
-      <path d="M25 40 v-10 a5 5 0 0 1 10 0 v10Z" fill="#E2B57A" />
-    </svg>
-  )
-}
-
-/** A resting place on the road: its tent over the well it follows (none under the next
- * threshold's arch), labelled *resting place* while ahead; once reached, the tent alone, which
+/** A resting place on the road: its mark over the well it follows (none under the next
+ * threshold's arch), labelled *resting place* while ahead; once reached, the mark alone, which
  * names the place to a screen reader. */
-function RestingPlace({ x, tent, glyph }: { x: number; tent: TentMark; glyph: boolean }) {
+function RestingPlace({ x, tent, glyph }: { x: number; tent: Tent; glyph: boolean }) {
   const at = { left: `${x}%`, top: `${Y}%` }
+  const mark = <Picture of={{ kind: 'book', id: 'rest-mark' }} />
   if (tent.name !== null) {
     return (
       <span className="rd-mark rd-glyph" style={at} role="img" aria-label={tent.name}>
-        <Tent />
+        {mark}
       </span>
     )
   }
@@ -63,7 +34,7 @@ function RestingPlace({ x, tent, glyph }: { x: number; tent: TentMark; glyph: bo
     <>
       {glyph && (
         <span className="rd-mark rd-glyph" style={at} aria-hidden="true">
-          <Tent />
+          {mark}
         </span>
       )}
       <span className="rd-lab small" style={{ left: `${x}%`, top: '70%' }}>
@@ -88,7 +59,7 @@ function Stop({ stop, resting }: { stop: RoadStop; resting: string | null }) {
       return (
         <>
           <span className="rd-mark rd-fire" style={at} aria-hidden="true">
-            <Fire />
+            <Picture of={{ kind: 'book', id: 'here-mark' }} />
           </span>
           <span
             className="rd-place rd-here"
@@ -104,7 +75,7 @@ function Stop({ stop, resting }: { stop: RoadStop; resting: string | null }) {
     case 'next':
       return (
         <>
-          <img className="rd-mark rd-arch" style={at} src={uiArt.arch} alt="" />
+          <Picture of={{ kind: 'book', id: 'arch' }} className="rd-mark rd-arch" style={at} />
           <span className="rd-lab rd-next" style={{ left: `${stop.x}%`, top: 0 }}>
             <span className="small">next threshold</span>
             <span className="nm">{stop.name}</span>
@@ -116,7 +87,7 @@ function Stop({ stop, resting }: { stop: RoadStop; resting: string | null }) {
       return (
         <>
           <span className="rd-mark rd-city" style={at} aria-hidden="true">
-            <City />
+            <Picture of={{ kind: 'book', id: 'end-mark' }} />
           </span>
           <span className="rd-end" tabIndex={0} style={{ top: 0 }}>
             <span className="nm">the city</span>{' '}

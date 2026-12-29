@@ -15,7 +15,6 @@
 
 import './challenge.css'
 
-import { artOf, challengeArt, customArt, riteArt } from '../art'
 import { Page } from '../book/Book'
 import { SetOut } from '../book/controls'
 import { listed, names, type Names } from '../book/names'
@@ -39,7 +38,6 @@ import { hasItemChoices, itemPicker, prepPicker, stancePicker, whoPicker, type L
 export function ChallengeLeft({ data }: PageArgs) {
   const { challenge } = data.run.next
   const { toggle, picker } = usePicker()
-  const plate = artOf(challengeArt, challenge.picture)
 
   return (
     <Page side="l" view="challenge">
@@ -49,7 +47,7 @@ export function ChallengeLeft({ data }: PageArgs) {
         </h2>
       </Cartouche>
       <Stage className="s-ch" mid>
-        {plate && <Cut src={plate} className="tree cx" />}
+        <Cut of={{ kind: 'challenge', id: challenge.id }} className="tree cx" />
       </Stage>
       <Placard className="ch-open">
         <p className="read dc">{challenge.opening}</p>
@@ -125,7 +123,6 @@ export function ChallengeRight({ data, actions }: PageArgs) {
       prepPicker({
         title: 'Change rite',
         pieces: riteChoices(run, catalogue),
-        art: riteArt,
         none: 'No rite',
         current: rite,
         choose: (id) => change(setRite(form, id)),
@@ -138,7 +135,6 @@ export function ChallengeRight({ data, actions }: PageArgs) {
       prepPicker({
         title: 'Change custom',
         pieces: customChoices(run, catalogue),
-        art: customArt,
         none: 'No custom',
         current: custom,
         choose: (id) => change(setCustom(form, id)),
@@ -191,7 +187,6 @@ export function ChallengeRight({ data, actions }: PageArgs) {
         <PrepCard
           label="Rite"
           piece={rite}
-          art={riteArt}
           cue="Change rite"
           ask="Add a rite"
           rot={-0.7}
@@ -201,7 +196,6 @@ export function ChallengeRight({ data, actions }: PageArgs) {
         <PrepCard
           label="Custom"
           piece={custom}
-          art={customArt}
           cue="Change custom"
           ask="Add a custom"
           rot={0.6}

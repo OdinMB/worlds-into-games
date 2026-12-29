@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { challengeArt } from '../art'
 import { catalogue } from '../world/world'
 import { COMMON, fileOf, LOOPS, outcomeEffect } from './files'
 
 const served = new Set(
   Object.keys(import.meta.glob('/public/audio/**/*.mp3')).map((path) => path.replace(/^\/public/, '')),
+)
+
+const challenges = Object.keys(import.meta.glob('@world/challenges/*.yaml')).map((path) =>
+  path.replace(/^.*\/|\.yaml$/g, ''),
 )
 
 describe('the sound files', () => {
@@ -15,7 +18,7 @@ describe('the sound files', () => {
   })
 
   it('has a sound that is there for every challenge', () => {
-    const challenges = Object.keys(challengeArt).map((picture) => picture.split('.')[1])
+    expect(challenges.length).toBeGreaterThan(0)
     for (const challenge of challenges) expect(served).toContain(fileOf({ kind: 'encounter', challenge }))
   })
 

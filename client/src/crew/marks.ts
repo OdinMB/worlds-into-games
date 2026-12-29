@@ -47,13 +47,11 @@ export interface GiftsMark {
 }
 
 /** A member's gifts gathered on one mark, as a compact book's loadout card and crew pick slot
- * draw them, where a row of badges would cover the small bust: the first gift with a picture on
- * its face, and every gift, pictured or not, in its reading. Nothing where no gift has a picture,
- * as the row draws none. */
-export function giftsMark(traits: Trait[], pictured: (trait: Trait) => boolean): GiftsMark | null {
-  const face = traits.find(pictured)
-  if (face === undefined) return null
-  return { face: face.id, more: traits.length - 1, entries: traits.map(giftEntry) }
+ * draw them, where a row of badges would cover the small bust: the first on its face, and every
+ * gift in its reading; null for a member with none. */
+export function giftsMark(traits: Trait[]): GiftsMark | null {
+  if (traits.length === 0) return null
+  return { face: traits[0].id, more: traits.length - 1, entries: traits.map(giftEntry) }
 }
 
 function single(id: string, only: Entry): Mark {

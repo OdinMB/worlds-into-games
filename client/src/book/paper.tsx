@@ -1,17 +1,16 @@
 // The book's paper pieces, which draw and do nothing: placards, the title cartouche, the stage's
 // set pieces, cut-outs, a crew figure on its pool of light, the empty niche of a slot nobody
-// fills, the consequence card and the quiet
-// slip of a step that ended with none, a step spread's ribbon bookmarks, the lanterns of
-// a resting place's actions left, a member's standing icon (a wound), the tapping hand on a step's
-// Go on and Read on, and the exchange arrows, a
-// piece's picture (or the glyph for one with no picture yet), a gift's picture, a member's
-// portrait in a picker, and the slip a refusal is written on. Markup and class names as the style
-// kit's prototype (prototypes/wings.html, "Small markup helpers").
+// fills, the consequence card and the quiet slip of a step that ended with none, a step spread's
+// ribbon bookmarks, the lanterns of a resting place's actions left, a member's standing icon (a
+// wound), the tapping hand on a step's Go on and Read on, the exchange arrows, a piece's picture, a
+// gift's, a member's portrait in a picker, and the slip a refusal is written on. Which file a
+// picture is, or that it is drawn, is world/Picture.tsx's. Markup and class names as the style kit's
+// prototype (prototypes/wings.html, "Small markup helpers").
 
 import type { CSSProperties, ReactNode } from 'react'
 
 import type { Consequence } from '../api/types'
-import { artOf, crewArt, itemArt, traitArt, uiArt } from '../art'
+import { Picture, type PictureProps } from '../world/Picture'
 import { cardinal, consequenceLabel, ordinal, type Flag } from './names'
 
 interface PlacardProps {
@@ -48,8 +47,8 @@ export function Cartouche({ children }: { children: ReactNode }) {
 }
 
 /** A cut-out picture: free-standing, its halo trimmed by the #cut filter. */
-export function Cut({ src, alt = '', className = '' }: { src: string; alt?: string; className?: string }) {
-  return <img className={`cut ${className}`} src={src} alt={alt} draggable={false} />
+export function Cut({ of, alt, className = '' }: Omit<PictureProps, 'style'>) {
+  return <Picture of={of} alt={alt} className={`cut ${className}`} />
 }
 
 /** A cut-paper set piece: sky, dunes, floor, lip, a pool of light, the moon. */
@@ -78,29 +77,22 @@ export function Stage({
       <Piece className="dfar cx" />
       {mid && <Piece className="dmid cx" />}
       <Piece className="floor" />
-      <Cut src={uiArt.arch} className="arch cx" />
+      <Cut of={{ kind: 'book', id: 'arch' }} className="arch cx" />
       {children}
       <Piece className="lip" />
     </div>
   )
 }
 
-/** A crew figure with a pool of light under the feet. */
-export function FigBox({
-  src,
-  alt,
-  className = '',
-}: {
-  src: string | undefined
-  alt: string
-  className?: string
-}) {
+/** A crew figure, by the member's id, with a pool of light under the feet. The words beside it always
+ * name them, so a screen reader hears nothing of it. */
+export function FigBox({ member, className = '' }: { member: string; className?: string }) {
   return (
     <span className={`fig-box ${className}`}>
       <span className="pc pool">
         <i />
       </span>
-      {src && <img className="cut" src={src} alt={alt} draggable={false} />}
+      <Picture of={{ kind: 'crew', id: member }} className="cut" />
     </span>
   )
 }
@@ -118,46 +110,24 @@ export function EmptyNiche() {
   )
 }
 
-/** A tied cloth bundle in cut paper: the picture of an item that has none yet. */
-export function Glyph({ className = '' }: { className?: string }) {
-  return (
-    <span className={`ipic glyph ${className}`} aria-hidden="true">
-      <svg viewBox="0 0 100 100">
-        <path d="M22 86 C 10 70 14 46 34 40 L 66 40 C 86 46 90 70 78 86 Z" fill="#E2B57A" stroke="#7A4E26" strokeWidth="3.5" />
-        <path d="M34 40 C 28 27 40 18 50 31 C 60 18 72 27 66 40 Z" fill="#EFDDBC" stroke="#7A4E26" strokeWidth="3" />
-        <path d="M30 63 Q 50 72 72 61" fill="none" stroke="#C99A55" strokeWidth="2.5" />
-        <path d="M31 42 Q 50 50 69 42" fill="none" stroke="#B4532A" strokeWidth="5" strokeLinecap="round" />
-        <path d="M48 46 L 40 60 M 53 46 L 61 58" stroke="#B4532A" strokeWidth="3.5" strokeLinecap="round" />
-      </svg>
-    </span>
-  )
-}
-
-/** A piece's picture (an item, a rite, a custom): its cut-out, or the bundle glyph while it has
- * none. */
-export function Pic({ src, className = '' }: { src: string | undefined; className?: string }) {
-  if (src === undefined) return <Glyph className={className} />
-  return <img className={`ipic ${className}`} src={src} alt="" draggable={false} />
+/** A small picture beside the words that say the same: of an item, a rite, a custom, a threshold. */
+export function Pic({ of, className = '' }: Pick<PictureProps, 'of' | 'className'>) {
+  return <Picture of={of} className={`ipic ${className}`} />
 }
 
 /** An item's picture, by its id. */
-export function ItemPic({ item, className = '' }: { item: string; className?: string }) {
-  return <Pic src={artOf(itemArt, item)} className={className} />
+export function ItemPic({ item, className }: { item: string; className?: string }) {
+  return <Pic of={{ kind: 'item', id: item }} className={className} />
 }
 
-/** A gift's picture, by its trait id, or nothing where it has none: never the bundle glyph, which
- * means an item. */
+/** A gift's picture, by its trait id. */
 export function GiftPic({ trait, className = '' }: { trait: string; className?: string }) {
-  const src = artOf(traitArt, trait)
-  if (src === undefined) return null
-  return <img className={`ipic gpic ${className}`} src={src} alt="" draggable={false} />
+  return <Pic of={{ kind: 'gift', id: trait }} className={`gpic ${className}`} />
 }
 
-/** A member's portrait, by crew id, as a picker option shows it, or nothing where they have none. */
-export function CrewPic({ member, className = '' }: { member: string; className?: string }) {
-  const src = artOf(crewArt, member)
-  if (src === undefined) return null
-  return <img className={`ipic ${className}`} src={src} alt="" draggable={false} />
+/** A member's portrait, by crew id, as a picker option shows it. */
+export function CrewPic({ member, className }: { member: string; className?: string }) {
+  return <Pic of={{ kind: 'crew', id: member }} className={className} />
 }
 
 const SPRIG_LEAVES: [number, number, number][] = [
@@ -236,7 +206,7 @@ export function Lanterns({ slots, left }: { slots: number; left: number }) {
     <div className="lanterns" role="img" aria-label={`${left} of ${slots} actions left`}>
       {lanterns.map((state, i) => (
         <span key={i} className={`lant ${state}`}>
-          <Cut src={uiArt.lantern} />
+          <Cut of={{ kind: 'book', id: 'token' }} />
         </span>
       ))}
     </div>

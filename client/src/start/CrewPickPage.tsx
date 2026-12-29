@@ -21,7 +21,6 @@ import { useRef, useState } from 'react'
 import { SLOW_TO_STIR, type Server } from '../api/awake'
 import type { Catalogue, CrewMember, NewRunRequest, Piece } from '../api/types'
 import { useServer } from '../api/useServer'
-import { crewArt } from '../art'
 import { player } from '../audio/player'
 import { Book, Page } from '../book/Book'
 import { ItemBadge, SetOut, Ticket } from '../book/controls'
@@ -90,7 +89,7 @@ function FilledSlot({
           aria-disabled={busy || undefined}
           onClick={onTakeOff}
         >
-          <FigBox src={crewArt[member.id]} alt="" />
+          <FigBox member={member.id} />
           <span className="chip">
             <span className="pp">
               <span className="nm">{member.name}</span>
@@ -182,7 +181,7 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
                   }}
                   onClick={() => choose(member.id)}
                 >
-                  <FigBox src={crewArt[member.id]} alt="" className="bust" />
+                  <FigBox member={member.id} className="bust" />
                   <span className="tag">
                     <span>
                       <span className="nm">{member.name}</span>

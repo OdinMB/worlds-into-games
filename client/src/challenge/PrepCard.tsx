@@ -8,15 +8,14 @@
 // the page.
 
 import type { Piece } from '../api/types'
-import { artOf } from '../art'
 import { Pick, PieceTip } from '../book/controls'
 import { EmptyNiche, Pic } from '../book/paper'
+import { prepRef } from '../world/pictures'
 import type { Open } from './LoadoutCard'
 
 export function PrepCard({
   label,
   piece,
-  art,
   cue,
   ask,
   rot,
@@ -27,7 +26,6 @@ export function PrepCard({
   label: string
   /** The chosen piece, or undefined for none. */
   piece: Piece | undefined
-  art: Readonly<Record<string, string>>
   /** The chip's cue: *Change rite*, *Change custom*. */
   cue: string
   /** The empty chip's words: *Add a rite*, *Add a custom*. */
@@ -45,7 +43,7 @@ export function PrepCard({
         label={piece?.name ?? ask}
         className="prep"
         busy={busy}
-        before={piece ? <Pic src={artOf(art, piece.id)} className="prep-pic" /> : <EmptyNiche />}
+        before={piece ? <Pic of={prepRef(piece.id)} className="prep-pic" /> : <EmptyNiche />}
         onOpen={onOpen}
         tip={piece && <PieceTip piece={piece} />}
       >

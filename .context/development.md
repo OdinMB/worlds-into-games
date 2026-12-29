@@ -163,8 +163,13 @@ server/venv/Scripts/python -m worlds_into_games.world_kit build salt_caravan
 
 It writes nothing for a world the server would refuse to start on (`run/playable.py` judges for both).
 The client imports the chosen world's folder as `@world` (`client/world/plugin.ts`), only in
-`client/src/world/`. `client/tsconfig.app.json` points that name at Salt Caravan, so the type check
+`client/src/world/`, tests aside. `client/tsconfig.app.json` points that name at Salt Caravan, so the type check
 holds the file's shape to `world.ts`.
+
+A picture is found by its name (ADR-0061): `<Picture of={{ kind: 'crew', id: 'halima' }} />` shows
+`pictures/crew/halima.webp`, else `.png`, else `.svg`, and otherwise a drawing for a crew member
+(`client/src/world/standIns.tsx`). To see the drawings in the book, play a copy of a world without its
+`pictures/`.
 
 ### Another setting
 

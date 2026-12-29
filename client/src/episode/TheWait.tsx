@@ -6,7 +6,6 @@
 // its lip. Nothing moves. Its styles are episode/episode.css's.
 
 import type { SetOutRequest } from '../api/types'
-import { crewArt } from '../art'
 import { Page } from '../book/Book'
 import { stepLabel, type Names } from '../book/names'
 import { Cartouche, FigBox, Placard, StepRibbons } from '../book/paper'
@@ -91,7 +90,7 @@ export function WaitRight({ episode, named }: EpisodePage) {
           <div className="wait-crew">
             {committed.forward.map((choice) => (
               <div key={choice.member} className="wait-fig">
-                <FigBox src={crewArt[choice.member]} alt="" />
+                <FigBox member={choice.member} />
                 <span className="wait-cap">
                   <span>
                     <span className="nm">{named.crew(choice.member)}</span>

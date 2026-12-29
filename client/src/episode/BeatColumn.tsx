@@ -10,10 +10,10 @@
 import { useEffectEvent, useLayoutEffect, useRef } from 'react'
 
 import type { BeatEvent, Challenge } from '../api/types'
-import { artOf, beatPictures, challengeArt, crewArt, itemArt } from '../art'
 import { speaksOf, type Names } from '../book/names'
 import { usePageMode } from '../book/pageMode'
 import { Cartouche, Cut } from '../book/paper'
+import { beatPicture, type PictureRef } from '../world/pictures'
 import type { PageMeasures } from './measures'
 import type { Side, Slot } from './pack'
 import type { Step } from './playback'
@@ -24,30 +24,26 @@ const BEAT_LOOK: { rot: number; dk?: string }[] = [
   { rot: -0.4, dk: 'pc' },
 ]
 
-const CREW_ART = new Set(Object.values(crewArt))
-const CHALLENGE_ART = new Set(Object.values(challengeArt))
+/** How a picture stands beside its beat: a challenge as wide as its room, a member as tall. */
+const LOOK: Partial<Record<PictureRef['kind'], string>> = { challenge: 'tree', crew: 'fig' }
 
-/** A beat's picture: the item it shows close up, else its first picture with art, else the
- * actor's portrait, else the challenge's plate. */
-function BeatPicture({ beat, plate, named }: { beat: BeatEvent; plate: string | undefined; named: Names }) {
-  const close = beat.close_up !== null && Object.hasOwn(itemArt, beat.close_up) ? beat.close_up : null
-  if (close !== null) {
+/** A beat's picture, an item shown close up on a pool of light with its name under it. */
+function BeatPicture({ beat, challenge, named }: { beat: BeatEvent; challenge: Challenge; named: Names }) {
+  const { of, close } = beatPicture(beat, challenge)
+  if (close) {
     return (
       <>
         <span className="close">
           <span className="pc pool">
             <i />
           </span>
-          <Cut src={itemArt[close]} alt={named.item(close)} />
+          <Cut of={of} alt={named.item(of.id)} />
         </span>
-        <span className="cap">{named.item(close)}</span>
+        <span className="cap">{named.item(of.id)}</span>
       </>
     )
   }
-  const [src] = beatPictures(beat.pictures, crewArt[beat.actor], plate)
-  if (src === undefined) return null
-  const look = CHALLENGE_ART.has(src) ? 'tree' : CREW_ART.has(src) ? 'fig' : ''
-  return <Cut src={src} className={look} />
+  return <Cut of={of} className={LOOK[of.kind]} />
 }
 
 function Beat({
@@ -68,7 +64,7 @@ function Beat({
   return (
     <div className={`beat ${index % 2 ? 'flip' : ''}`}>
       <div className="bp">
-        <BeatPicture beat={beat} plate={artOf(challengeArt, challenge.picture)} named={named} />
+        <BeatPicture beat={beat} challenge={challenge} named={named} />
       </div>
       <div className={`placard ${lit.length ? 'lit' : ''}`} style={style}>
         <div className="pp">

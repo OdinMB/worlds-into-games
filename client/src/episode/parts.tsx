@@ -5,7 +5,6 @@
 import type { ReactNode } from 'react'
 
 import type { Challenge } from '../api/types'
-import { artOf, challengeArt } from '../art'
 import type { Names } from '../book/names'
 import { Cut, Placard, Stage } from '../book/paper'
 import type { Episode } from './EpisodeSpreads'
@@ -39,10 +38,9 @@ export function PlateStage({
   className: string
   children?: ReactNode
 }) {
-  const plate = artOf(challengeArt, challenge.picture)
   return (
     <Stage className={`s-turn ${className}`}>
-      {plate && <Cut src={plate} className="tab-pic cx" />}
+      <Cut of={{ kind: 'challenge', id: challenge.id }} className="tab-pic cx" />
       {children}
     </Stage>
   )

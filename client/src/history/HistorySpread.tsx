@@ -14,7 +14,6 @@ import './history.css'
 import type { ReactNode } from 'react'
 
 import type { Catalogue, HistoryEntry, RunView } from '../api/types'
-import { pictureArt, uiArt } from '../art'
 import { Page, type Side } from '../book/Book'
 import { isOpen, type BookData } from '../book/bookData'
 import { Ticket } from '../book/controls'
@@ -49,7 +48,6 @@ function HistoryPage({
   empty: boolean
 }) {
   const { toggle, picker } = usePicker()
-  const picture = entry?.picture ? pictureArt(entry.picture) : undefined
   const named = names(catalogue)
   const busy = entry !== null && isBusy(entry, named)
   return (
@@ -63,7 +61,9 @@ function HistoryPage({
               Read it again
             </Ticket>
           </div>
-          <div className="h-pic">{picture && <Cut src={picture} />}</div>
+          <div className="h-pic">
+            <Cut of={{ kind: 'challenge', id: entry.challenge }} />
+          </div>
         </>
       ) : empty ? (
         <>
@@ -73,7 +73,7 @@ function HistoryPage({
             </h2>
           </Placard>
           <div className="h-pic">
-            <Cut src={uiArt.friezeCaravan} alt="The salt caravan on the road, camels in single file" />
+            <Cut of={{ kind: 'book', id: 'company' }} alt="The salt caravan on the road, camels in single file" />
           </div>
         </>
       ) : null}

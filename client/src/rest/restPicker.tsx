@@ -5,7 +5,6 @@
 // closes the picker and sends nothing.
 
 import type { Catalogue, RestAction, RestActionRequest, RunView } from '../api/types'
-import { prepArt } from '../art'
 import { player } from '../audio/player'
 import type { Names } from '../book/names'
 import type { PaymentOption } from '../items/holding'
@@ -22,12 +21,12 @@ const TITLES: Record<RestOption['choice'], string> = {
 
 /** A rite or custom to learn, as its option shows it: its name, its cut-out, and which it is. */
 function pieceOption(catalogue: Catalogue, named: Names, piece: string): PickerOption {
-  const rite = catalogue.rites.some((one) => one.id === piece)
+  const kind = catalogue.rites.some((one) => one.id === piece) ? 'rite' : 'custom'
   return {
     key: piece,
     label: named.prep(piece) ?? piece,
-    sub: rite ? 'a rite' : 'a custom',
-    picture: <Pic src={prepArt(piece)} className="opic" />,
+    sub: `a ${kind}`,
+    picture: <Pic of={{ kind, id: piece }} className="opic" />,
   }
 }
 

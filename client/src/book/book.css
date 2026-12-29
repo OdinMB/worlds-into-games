@@ -325,21 +325,21 @@ a.plain{ text-decoration:none; }
 @keyframes nudge{ 0%, 16.7%, 100%{ translate:0 0; } 8%{ translate:0 -3px; } }
 .plain > .nudge{ animation:nudge 3s ease-in-out 6s infinite; }
 
-/* item pictures: free cut-outs, or a drawn cut-paper glyph where no picture exists yet */
+/* client: a picture is an img, or an svg where the book draws a stand-in for one the world has not
+   made (world/standIns.tsx), so a rule that sizes one by its element names both */
+/* small pictures of what the page names: free cut-outs */
 .ipic{ position:relative; display:block; flex:none; filter:url(#cut) drop-shadow(var(--sh)); }
-.glyph{ filter:drop-shadow(var(--sh)); }
-.glyph svg{ display:block; width:100%; height:100%; }
 
 /* a crew figure standing on its pool of light; the wounded keep their own sling and staff */
 .fig-box{ position:relative; display:block; }
 .fig-box .pool{ position:absolute; left:50%; translate:-50% 0; bottom:-4%; width:86%; height:13%; }
-.fig-box > img{ position:absolute; left:50%; bottom:0; height:100%; translate:-50% 0; }
+.fig-box > :is(img, svg){ position:absolute; left:50%; bottom:0; height:100%; translate:-50% 0; }
 /* client: a bust, a crew figure cropped to head and shoulders in its box with no pool of light: a
    crew pick figure, a carrier on an item, a speaker of what the crew said, the run end's roll.
    Each use may enlarge and lower the figure its own way (--crop, --crop-top). A loadout card's and
    a crew pick slot's figure is cropped the same way on a compact book only (small books' rules) */
 .bust{ overflow:hidden; }
-.bust > img{ height:var(--crop, 205%); bottom:auto; top:var(--crop-top, 3%); }
+.bust > :is(img, svg){ height:var(--crop, 205%); bottom:auto; top:var(--crop-top, 3%); }
 .bust > .pool{ display:none; }
 
 /* client: a refusal from the server, a torn umber slip pinned at the foot of the page whose action
@@ -529,10 +529,10 @@ a.plain{ text-decoration:none; }
 .well.past{ background:var(--umber) var(--grain); box-shadow:inset 0 0 0 2px var(--far); }
 .well.ahead{ background:var(--sky) var(--grain); box-shadow:inset 0 0 0 2px var(--umber); }
 .rd-fire{ width:max(calc(var(--bu) * 3), 24px); translate:-50% -72%; }
-.rd-fire svg, .rd-glyph svg{ display:block; width:100%; height:auto; filter:drop-shadow(var(--sh)); }
+:is(.rd-fire, .rd-glyph) :is(img, svg){ display:block; width:100%; height:auto; filter:drop-shadow(var(--sh)); }
 .rd-glyph{ width:max(calc(var(--bu) * 2.2), 18px); translate:-50% -100%; margin-top:calc(-1 * max(calc(var(--bu) * .6), 5px)); }
 .rd-city{ width:max(calc(var(--bu) * 3.6), 28px); translate:-50% -82%; }
-.rd-city svg{ display:block; width:100%; height:auto; }
+.rd-city :is(img, svg){ display:block; width:100%; height:auto; }
 .rd-arch{ height:max(calc(var(--bh) * 8), 26px); translate:-50% -78%; filter:url(#cut) drop-shadow(var(--sh)); }
 .rd-lab{ position:absolute; z-index:4; translate:-50% 0; text-align:center; font-size:13px; line-height:1.12; white-space:nowrap; }
 .rd-lab.small{ font-style:italic; color:var(--umber); }
@@ -585,6 +585,8 @@ a.plain{ text-decoration:none; }
 :is(.entry, .entry-read, .crossing) .gl.x::before{ background:var(--terra); clip-path:polygon(0 18%, 18% 0, 50% 32%, 82% 0, 100% 18%, 68% 50%, 100% 82%, 82% 100%, 50% 68%, 18% 100%, 0 82%, 32% 50%); }
 .h-pic{ position:relative; z-index:6; flex:1 1 0; min-height:0; }
 .h-pic .cut{ left:50%; bottom:6%; translate:-50% 0; max-height:88%; max-width:96%; }
+/* client: a drawing has no size of its own for those limits to hold back */
+.h-pic svg.cut{ height:88%; width:96%; }
 /* client: the History spread's own rules are in history/history.css (ADR-0035) */
 
 /* ========================= the picker (pasted placard popover) ========================= */
@@ -706,7 +708,7 @@ a.plain{ text-decoration:none; }
   .v-challenge.r, .v-rest.r{ --pg:calc(var(--bu) * 2.2); --po:calc(var(--bu) * 1.6); }
   /* and so does a crew pick slot, drawn as a card: each figure a bust, as .bust crops one */
   :is(.crew-row, .pick-slots) .fig-box{ overflow:hidden; }
-  :is(.crew-row, .pick-slots) .fig-box > img{ height:205%; bottom:auto; top:3%; }
+  :is(.crew-row, .pick-slots) .fig-box > :is(img, svg){ height:205%; bottom:auto; top:3%; }
   :is(.crew-row, .pick-slots) .fig-box .pool{ display:none; }
   .card .who .fig-box{ margin-bottom:-7px; }
   .card .chev{ right:.36em; width:.54em; }

@@ -7,9 +7,9 @@
 import type { Ahead, RunView } from '../api/types'
 import { counted } from '../book/names'
 
-/** One threshold ahead as the crew have heard of it: what the server sends of a later one, less
- * its challenge's id, which the page does not read. */
-export type Heard = Omit<Ahead, 'challenge'>
+/** One threshold ahead as the crew have heard of it: what the server sends of a later one, less the
+ * id of its picture, which the page finds by the challenge. */
+export type Heard = Omit<Ahead, 'picture'>
 
 /** The thresholds ahead the crew have heard of, the next first where recon found something
  * there, then each later one recon reached. */
@@ -20,8 +20,8 @@ export function heardAhead(run: RunView): Heard[] {
     const { challenge } = next
     heard.push({
       index: next.index,
+      challenge: challenge.id,
       name: challenge.name,
-      picture: challenge.picture,
       face_up: next.face_up,
       clues: next.clues,
     })

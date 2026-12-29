@@ -1,5 +1,5 @@
-// The game's sounds: which file each is, served from public/audio/ and keyed by content id as the
-// art is (../art.ts), and the three loops, each with its exact length and level. Content without a
+// The game's sounds: which file each is, served from public/audio/ and keyed by content id, and the
+// three loops, each with its exact length and level. Content without a
 // sound of its own gives none.
 
 import type { Consequence } from '../api/types'

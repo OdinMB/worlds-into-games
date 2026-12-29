@@ -66,3 +66,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0058 · What the player does sounds where it happens; what comes to lie open sounds once its page has landed](decisions/0058-presses-sound-at-once-pages-once-landed.md)
 - [ADR-0059 · Worlds live in worlds/ at the repository root, and both Render services build from the root](decisions/0059-worlds-at-the-repository-root.md)
 - [ADR-0060 · What the client needs of a world is one generated file in its folder, held to its sources by a test](decisions/0060-one-generated-file-per-world.md)
+- [ADR-0061 · The client asks for a picture by what it shows and always gets one, the world's or a drawn stand-in](decisions/0061-a-picture-by-what-it-shows.md)

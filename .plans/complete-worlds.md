@@ -9,11 +9,7 @@ themes: [handover]
 decisions:
   - ref: .context/decisions/0059-worlds-at-the-repository-root.md
   - ref: .context/decisions/0060-one-generated-file-per-world.md
-  - id: ADR-0061
-    title: The client asks for a picture by what it shows and always gets one, the world's or a drawn stand-in
-    status: proposed
-    context: Each place that shows a picture handles missing art its own way, with blanks, desert pictures or gifts nobody can open.
-    decision: One component, Picture, takes a reference (kind and id) and draws the world's file or a neutral cut-paper drawing of that kind.
+  - ref: .context/decisions/0061-a-picture-by-what-it-shows.md
   - id: ADR-0062
     title: The overview, the legal pages and the visit count ship only with Salt Caravan's build
     status: proposed
@@ -93,6 +89,29 @@ exports. ADR-0060 is in the log and 0049 superseded.
 - `picture_style` and `sound_style` are read and stay out of `client.json`, since no page needs them.
 - `SETTING` now also chooses the client's world, in dev and build; without a world's `client.json` the
   client does not start.
+
+**Milestone 4, done 2026-12-29.** Salt Caravan's pictures are in its folder, every page asks for one by
+kind and id, and a copy of the world without `pictures/` was looked at in the browser, wide and compact:
+every page is whole. ADR-0061 is in the log.
+
+- `client/src/world/` has more files than planned: `folder.ts` (`inFolder(found, folder)`: a glob's files by
+  their path in the folder, for sounds as well), and for the drawings `cutPaper.tsx` (the papers) and
+  `torn.ts` (their edges). `pictures.ts` also exports `bestOf`, for its test, and `prepRef(id)`, for a rite or
+  custom known by its id alone.
+- `beatPicture` returns `{ of, close }`: `close` says that the picture is the item held close up, with its
+  frame and caption.
+- The glob takes only the folders of kinds, `pictures/*/*`. The files beside them (`icon.png`, `share.jpg`)
+  are milestone 7's, which serves them under `/world/`.
+- A stand-in is an `svg` without a width or height, so a new rule that sizes a picture by its element has to
+  name `img` and `svg`, and one that only limits its size needs a size for the `svg` (`.h-pic` in `book.css`).
+  Lines 37 and 609 of that file stay as they were: neither does anything to an `svg`.
+- The pages find a threshold's picture by the challenge's id, History too, and read no `picture` that the
+  server sends beside it.
+- The drawings name the palette's variables only (`cutPaper.tsx`), so they take on a world's colours in
+  milestone 7 without a change.
+- Pages compared with the baseline differ in the addresses, in the road's three marks (an `img` in place
+  of an `svg`), in `draggable="false"` on the road's arch, and in the hidden bundle that keeps an empty
+  loadout card's room.
 
 ## Problem
 

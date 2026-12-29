@@ -331,7 +331,7 @@ comment.
   small curved terracotta arrows pinned over the top right corner of the item's picture (still a
   24px target), with the chip's cue and busy behaviour.
 - **Gift badge** (ADR-0028, ADR-0039). On a filled loadout card and a crew pick slot above a
-  compact book each of the member's gifts that has a picture is a bare-icon pick, the badges in a
+  compact book each of the member's gifts is a bare-icon pick, the badges in a
   row centred along the bottom of the figure, just above the name chip
   (`client/src/crew/CardGifts.tsx`; the owner's pick of 2026-11-29 over badges stacked from the
   figure's top right), its picture on a roughly circular hand-cut sand-paper blob (`gift-a/b/c`,
@@ -452,7 +452,7 @@ comment.
   fades, and dips at most a hair below the frame: hung lower, it covers the first line of what the
   action does and, on a compact book, the top of the action below. One that opens a picker first
   says so (`aria-haspopup`).
-- **Set out.** The grandest button: a picture of the caravan setting off (`ui/set-out.webp`:
+- **Set out.** The grandest button: a picture of the caravan setting off (`book/set-out.webp`:
   two laden camels and three walkers turned to the road), the picture itself the button, over a
   small caption on a terracotta ribbon in sand SC, turned −1.5°; bottom right of the
   challenge's right page, and *Set out with these five* on the crew pick. Hover lifts it;
@@ -513,9 +513,14 @@ comment.
   still allows, then one grey unlit lantern for each taken, and no label, count or limit line
   beside them: the accessible name gives it (*2 of 3 actions left*), and the foot chip's *up to
   three* the limit. Smaller on a compact book.
-- **Missing art.** Until an item, rite or custom has its picture, draw a small cut-paper SVG glyph in the palette
-  (the prototype has beads, a sealed letter, a lump of gum); an empty slot is a niche; a resting
-  place without its own picture shows the wild camp. Never a grey box or a broken image.
+- **Missing art.** A picture the world has no file for is drawn: a stand-in for its kind of thing, cut from
+  the same papers (`client/src/world/standIns.tsx`), that names no world (ADR-0061): a figure with
+  the member's initial, a tied bundle for an item, a star for a gift, a bowl for a rite, a knot for a
+  custom, an open doorway for a challenge, a table with a lamp for a resting place. Its colours are
+  the palette's names (`var(--umber)`), so it follows a world's own. To draw one: torn sheets from
+  `cutPaper.tsx`, back to front, each with its light edge at the upper left; no outlines, no
+  gradients. A page asks for a picture by kind and id and never handles a missing one itself. An
+  empty slot is a niche. Never a grey box or a broken image.
 
 ## Imagery
 
@@ -565,19 +570,20 @@ reference from `assets/paper/`. WebP references are fine: the script re-encodes 
 | Crew figure | 1024x1536 | `crew-selma.webp` (or the crew member's own figure when redrawing them) | A full-length standing figure of `<name>`, `<age, build>`, `<role>` of the salt caravan, in `<plain clothes and headwrap>`, holding `<their props>`, `<a pose that shows their gift>`, standing on a small torn scrap of ground. |
 | Item | 1024x1024 | `item-camel-bell.webp` | A single `<item>`: `<material, size, wear>`, shown whole and slightly turned, as if lifted off the page; no hands, no ground. |
 | Rite or custom | 1024x1024 | `tableau-pouring.webp` where the description has figures, else `item-camel-bell.webp` | A small emblem for a caravan `<rite \| custom>`: `<its picture.description, whole>`, drawn as one compact cut-out group, figures small and plain in labourers' clothes, any sky or dunes only as a torn scrap behind them; no frame. These show at about 57px on a wide book and 22px on a chip, so one clear subject, distinct in outline from its neighbours on the spread. The first twelve (2026-11-28) came back as busy scenes with wells and caravans, which the style block's "desert of wells" invites. What worked on the redo: an object-only description as "a still-life emblem with nobody in it" ending "objects only: no people, no figures, no hands, no faces, no landscape, no sky, no wells, no camels"; figures as "two figures only, large in the picture", headwraps not hats; and after the subject, "Use the reference image for its cut-paper style, palette and finish only, not its subject." |
-| Gift emblem | sheets of nine at 1536x1536 or six at 1536x1024, cut apart; a redo alone at 1024x1024 | `item-whistle.webp` | Style block, then "Subject: a sheet of `<n>` separate small still-life emblems in a `<3 by 3 \| 3 by 2>` grid, wide clear transparent space between them, each wholly inside its own cell, no grid lines, no labels, no numbers, no text", the cells in reading order by row, then "Each emblem is one object or small group only: no people, no faces, no full figures, no landscape, no ground strip, nothing that is not named for its cell", then the reference sentence. Not the blanket "no hands, no camels, no wells, no sky": each cell names exactly what it may show. Cut each cell at the transparent gap nearest its line, trim to the firm alpha, pad square, 512x512 WebP quality 90, `traits/<trait id>.webp`. They show at 22–26px on a loadout card, so one compact object: on the first sheets (2026-11-28) a camel's head came back as a horse's (redone as a whole kneeling camel) and five camels in a straight file read as a dotted line at 22px (redone along a tight curve, the nearest largest). About $0.11 a sheet, $0.07–0.09 a single. |
+| Gift emblem | sheets of nine at 1536x1536 or six at 1536x1024, cut apart; a redo alone at 1024x1024 | `item-whistle.webp` | Style block, then "Subject: a sheet of `<n>` separate small still-life emblems in a `<3 by 3 \| 3 by 2>` grid, wide clear transparent space between them, each wholly inside its own cell, no grid lines, no labels, no numbers, no text", the cells in reading order by row, then "Each emblem is one object or small group only: no people, no faces, no full figures, no landscape, no ground strip, nothing that is not named for its cell", then the reference sentence. Not the blanket "no hands, no camels, no wells, no sky": each cell names exactly what it may show. Cut each cell at the transparent gap nearest its line, trim to the firm alpha, pad square, 512x512 WebP quality 90, `gifts/<trait id>.webp`. They show at 22–26px on a loadout card, so one compact object: on the first sheets (2026-11-28) a camel's head came back as a horse's (redone as a whole kneeling camel) and five camels in a straight file read as a dotted line at 22px (redone along a tight curve, the nearest largest). About $0.11 a sheet, $0.07–0.09 a single. |
 | Favicon | 1024x1024 | `item-camel-bell.webp` | A single laden camel in profile, umber, salt cakes roped on its back in sand and one terracotta saddle cloth, standing on a round torn disc of sand paper that fills the picture; bold simple shapes that read at sixteen pixels. Made into `client/public/favicon.ico` (16, 32, 48), `favicon-192.png` and `apple-touch-icon.png` (180, on a sand square, since iOS fills transparency black); the opaque disc reads on light and dark tabs. |
 | Challenge plate | 1536x1024 | `lender-of-shade.webp` | `<The challenge's fixed core: place, being, hazard or rite>` as one staged set piece with `<its always-true signs>`; low dune layers behind; no crew. |
 | Scene vignette or tableau | 1536x1024 | `tableau-pouring.webp`, plus the crew figures who appear | `<Who>` `<doing what>` at `<place>`, each with their own props, on a ground strip with a few far dune layers, the whole scene an irregular torn-edged island. |
-| Resting place | 1536x1024 | `camp-wild.webp`, not `tableau-pouring.webp`: the places stand on the camp's stage, under its moon | A resting place on the caravan road, `<the place's picture description as a scene>`, on a ground strip with a few far dune layers, the whole scene an irregular torn-edged island like a stage set. Then "Use the reference image for its cut-paper style, palette, finish and island shape only, not its subject." Saved as `places/<place id>.webp` in `placeArt`; a place without one shows the wild camp (`placePicture`). The six (2026-11-28) were all accepted from the first call, about $0.43 by the budget tool. |
+| Resting place | 1536x1024 | `camp-wild.webp`, not `tableau-pouring.webp`: the places stand on the camp's stage, under its moon | A resting place on the caravan road, `<the place's picture description as a scene>`, on a ground strip with a few far dune layers, the whole scene an irregular torn-edged island like a stage set. Then "Use the reference image for its cut-paper style, palette, finish and island shape only, not its subject." Saved as `places/<place id>.webp`. The six (2026-11-28) were all accepted from the first call, about $0.43 by the budget tool. |
 | Wide frieze | 3072x1024 | `frieze-caravan.webp` | `<A procession or landscape>` in a long low strip, figures small, torn top and bottom edges. |
 | UI ornament or token | 1024x1024 (arch 1536x1024) | `ornament-arch.webp` or `token-watch.webp` | A `<ornament>` in layered cut-paper fretwork, symmetrical, front-on, umber, mid-brown and ochre with terracotta dots. |
 
 After generating: look at it (no background, nothing cropped, no text, no pastiche), convert to
-WebP at quality 90 with alpha kept (the `edit-image` skill converts formats), save it as
-`client/public/art/<crew|items|traits|rites|customs|challenges|places|tableaux|ui>/<content id>.webp` (challenges by
-their `picture.id`), and add it to `client/src/art.ts`. Copy it into `assets/paper/` only when it
-should become a new reference.
+WebP at quality 90 with alpha kept (the `edit-image` skill converts formats), and save it as
+`worlds/salt_caravan/pictures/<crew|items|gifts|rites|customs|challenges|places>/<content id>.webp`, or
+under its name in `book/` (the `BookPicture`s of `client/src/world/pictures.ts`). The client finds it
+there; there is no list to add it to. Copy it into `assets/paper/` only when it should become a new
+reference.
 
 ## Tone of voice
 
@@ -649,8 +655,8 @@ played: ADR-0057 and ADR-0058; the files: `.context/development.md`, "Sound".
 | Style explorer (how the look was chosen) | `.claude/skills/worlds-into-games-style/style-explorer.html` |
 | Generation references, WebP with alpha | `.claude/skills/worlds-into-games-style/assets/paper/` |
 | Founding reference: the layered paper theatre image the owner chose the direction from (opaque, not a cut-out) | `.claude/skills/worlds-into-games-style/assets/layered-story.png` |
-| Game art, served | `client/public/art/` |
-| Art manifest, by content id | `client/src/art.ts` (`crewArt`, `itemArt`, `traitArt`, `riteArt`, `customArt`, `challengeArt`, `placeArt` with `placePicture`, `tableauArt`, `uiArt`) |
+| Salt Caravan's pictures, by content id | `worlds/salt_caravan/pictures/`; the overview's own copies in `client/public/overview/` |
+| Which picture shows a thing, the component that shows it, and the drawing where there is no file | `client/src/world/pictures.ts`, `client/src/world/Picture.tsx`, `client/src/world/standIns.tsx` (its papers in `cutPaper.tsx`, their torn edges in `torn.ts`) |
 | Colour and font tokens | `client/src/index.css` (`@theme`); fonts self-hosted from the `@fontsource` packages, imported in `client/src/main.tsx` |
 | The client's stylesheet, the prototype's CSS ported (ADR-0024), with the tokens and the rules spreads share | `client/src/book/book.css` |
 | A spread's own styles, imported by its component (ADR-0035) | `client/src/crew/crew.css`, `client/src/book/articles.css` (Items, Rites & Customs and the entry written out), `client/src/rest/rest.css`, `client/src/settings/settings.css`, `client/src/challenge/challenge.css`, `client/src/episode/episode.css` (step, told and wait pages), `client/src/history/history.css`, `client/src/start/crewPick.css`, `client/src/end/end.css`; what the Challenge's cards share with the crew pick's slots, the standing icons (`.flags`) and the one bust crop (`.bust`) stay in `book.css` |
@@ -683,10 +689,10 @@ played: ADR-0057 and ADR-0058; the files: `.context/development.md`, "Sound".
 |---|---|---|
 | `crew-farida.webp`, `crew-halima.webp`, `crew-musa.webp`, `crew-nour.webp`, `crew-selma.webp` | Crew figures, 1024x1536 | `crew/<id>.webp` |
 | `item-camel-bell.webp`, `item-lute.webp`, `item-palm-rope.webp`, `item-salt-cake.webp`, `item-tally-cord.webp`, `item-waterskin.webp` | Items, 1024x1024 | `items/copper-camel-bell`, `three-string-lute`, `palm-rope`, `cargo-salt-cake`, `tally-cord`, `well-water-gourd` |
-| `item-whistle.webp` | Musa's work whistle, a trait emblem, 1024x1024 | `traits/musa-work-whistle.webp` |
-| `lender-of-shade.webp` | Challenge plate, 1536x1024 | `challenges/challenge.lender-of-shade.main.webp` |
-| `tableau-pouring.webp` | Episode tableau, 1536x1024 | `tableaux/lender-of-shade-asks-water-at-the-root.webp` |
-| `camp-wild.webp` | Camp vignette, the wild camp, 1536x1024; the resting places' reference | `ui/camp-wild.webp` |
-| `frieze-caravan.webp` | Wide frieze, 3072x1024 | `ui/frieze-caravan.webp` |
-| `ornament-arch.webp` | Stage arch ornament, 1536x1024 | `ui/arch.webp` |
-| `token-watch.webp` | Hanging lantern (the prototype's watch token; in the game an action left at a resting place), 1024x1024 | `ui/lantern.webp` |
+| `item-whistle.webp` | Musa's work whistle, a trait emblem, 1024x1024 | `gifts/musa-work-whistle.webp` |
+| `lender-of-shade.webp` | Challenge plate, 1536x1024 | `challenges/lender-of-shade.webp` |
+| `tableau-pouring.webp` | Episode tableau, 1536x1024 | none: the game shows no tableaux |
+| `camp-wild.webp` | Camp vignette, the wild camp, 1536x1024; the resting places' reference | `book/camp.webp` |
+| `frieze-caravan.webp` | Wide frieze, 3072x1024 | `book/company.webp` |
+| `ornament-arch.webp` | Stage arch ornament, 1536x1024 | `book/arch.webp` |
+| `token-watch.webp` | Hanging lantern (the prototype's watch token; in the game an action left at a resting place), 1024x1024 | `book/token.webp` |

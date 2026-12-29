@@ -11,9 +11,12 @@ Plan: `.plans/complete-worlds.md`. Branch: `feat/complete-worlds`.
 - Milestone 3: an `example.yaml` naming a stance the world lacks now stops the server's start, as the plan
   says. Behavior change for whoever has such a world.
 
+- Milestone 4: a resting place without a picture shows the drawn table with a lamp, no longer the world's
+  camp, as the plan's table says. Salt Caravan has all six, so nothing changes there.
+
 ## Decisions to Review
 
-None: ADR-0059 and ADR-0060 name Odin Mühlenbein from the plan's confirmation line.
+None: ADR-0059, ADR-0060 and ADR-0061 name Odin Mühlenbein from the plan's confirmation line.
 
 ## Records to Refresh
 
@@ -48,10 +51,16 @@ None: ADR-0059 and ADR-0060 name Odin Mühlenbein from the plan's confirmation l
   same for 0056 and 0057.
 - **Milestone 10:** the server takes only lower-case letters, digits and underscores in `SETTING`, while
   `build` and the client take any folder name (`night-ferry`). Share the rule when `new` is built.
+- **Milestone 10:** the client finds a picture by the id of its piece, and the server checks only the shape
+  of a `picture.id` in the texts. `check` should point out one that names another piece.
 - **Milestone 11:** `client.json` is written in place, so an interrupted write loses the last good file.
   Consider a temporary file and a rename once every edit rebuilds it; both reload uvicorn.
 - **Until milestone 9:** the client's tests follow the shell's `SETTING`, and fail for a world without
-  sounds.
+  Salt Caravan's pictures and sounds.
+- **Milestone 12:** the overview still says that the pictures are the desert's, while its file list now
+  names `pictures/`. The plan's sentence for it settles that.
+- The `picture` of a challenge, a threshold ahead, a resting place, a History entry and an aftermath still
+  goes to the client, which reads none of them. Drop them from the server's views and `types.ts` together.
 - **Until milestone 5:** the loops' lengths stand in `client/src/audio/files.ts` and in `book.yaml`; change
   both.
 - **Milestone 7:** the host stands in `client/vite.config.ts` (`PUBLIC_HOST`) and in Salt Caravan's

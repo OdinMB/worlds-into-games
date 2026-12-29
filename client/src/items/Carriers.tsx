@@ -6,7 +6,6 @@
 // entry's chip, itself a button, the busts are pictures only, each naming its carrier on hover,
 // and the chip's reading names them in words.
 
-import { crewArt } from '../art'
 import { CarrierBadge } from '../book/controls'
 import type { Names } from '../book/names'
 import { CrewPic, FigBox } from '../book/paper'
@@ -47,7 +46,7 @@ export function Carriers({
     <span className="carriers">
       {holders.carriers.map((id) => {
         const name = named.crew(id)
-        const bust = <FigBox src={crewArt[id]} alt="" className="bust" />
+        const bust = <FigBox member={id} className="bust" />
         // inside the chip a bust is a pick's look without its button, so its cue tag names the
         // carrier on hover as the slip's busts do
         return open === null ? (

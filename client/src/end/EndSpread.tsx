@@ -9,7 +9,6 @@
 import './end.css'
 
 import type { HistoryEntry, Member } from '../api/types'
-import { crewArt } from '../art'
 import { Page } from '../book/Book'
 import type { EndedBook, EndedRun } from '../book/bookData'
 import { Ticket } from '../book/controls'
@@ -50,7 +49,7 @@ export function EndLeft({ data, actions }: PageArgs<EndedBook>) {
       <ul className="roll">
         {run.crew.map((member) => (
           <li key={member.member} className={member.status === 'lost' ? 'stayed' : undefined}>
-            <FigBox src={crewArt[member.member]} alt="" className="bust" />
+            <FigBox member={member.member} className="bust" />
             <span className="read-s">{crewLine(member, arrived, run.history, named)}</span>
           </li>
         ))}

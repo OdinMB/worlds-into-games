@@ -1,11 +1,10 @@
 // The Resting place spread, while the crew stand at a resting place whose visit is open, beside
 // the next threshold's Challenge. Left: the place's name on its cartouche, its picture on the
-// stage under the moon (the wild camp until it has its own, art.ts), its description on a
-// placard, and what the crew have heard of the road ahead (rest/HeardAhead.tsx). Right: the
-// lanterns of the actions left, hung at staggered heights on an umber backing (they and the foot
-// chip's *up to three* keep the visit's limit); then each of the place's actions as an adorned
-// button with its cost, or its cost and why
-// it is not offered (rest/restFlow.ts, rest/words.ts), marked once taken; on a book wider than
+// stage under the moon, its description on a placard, and what the crew have heard of the road
+// ahead (rest/HeardAhead.tsx). Right: the lanterns of the actions left, hung at staggered heights
+// on an umber backing (they and the foot chip's *up to three* keep the visit's limit); then each of
+// the place's actions as an adorned button with its cost, or its cost and why it is not offered
+// (rest/restFlow.ts, rest/words.ts), marked once taken; on a book wider than
 // 1100px what each does is written under it (its words, and the items a trade gains or the rites
 // and customs a learn teaches, pictured), and on a narrower one a Read chip at the foot opens them
 // all (ADR-0026). Pressing an action opens the page's picker for each choice it needs
@@ -15,7 +14,6 @@
 import './rest.css'
 
 import type { Rest, RestAction, RestEffect, RunView } from '../api/types'
-import { placePicture, prepArt } from '../art'
 import { Page } from '../book/Book'
 import { ReadingChip, RestActionButton, Ticket } from '../book/controls'
 import { cardinal, counted, names, type Names } from '../book/names'
@@ -23,6 +21,7 @@ import { Cartouche, Cut, ItemPic, Lanterns, Pic, Piece, Placard } from '../book/
 import { CHALLENGE, toHash } from '../book/route'
 import type { PageArgs } from '../book/spread'
 import { usePicker } from '../book/usePicker'
+import { prepRef } from '../world/pictures'
 import { HeardAhead } from './HeardAhead'
 import { knownPieces, whyNot } from './restFlow'
 import { asksFirst, chooseAndTake, type RestBook } from './restPicker'
@@ -50,7 +49,7 @@ export function RestLeft({ rest, data }: RestArgs) {
       </Cartouche>
       <div className="campstage">
         <Piece className="moon" />
-        <Cut src={placePicture(rest.place)} className="vign" />
+        <Cut of={{ kind: 'place', id: rest.place }} className="vign" />
       </div>
       <Placard className="rest-desc">
         <p className="read dc">{rest.description}</p>
@@ -85,7 +84,7 @@ function Gives({ effect, run, named }: { effect: RestEffect; run: RunView; named
           <span className="lab">Teaches one of</span>
           {effect.teaches.map((piece) => (
             <span key={piece} className={`ra-g ${known.has(piece) ? 'had' : ''}`}>
-              <Pic src={prepArt(piece)} className="ra-pic" />
+              <Pic of={prepRef(piece)} className="ra-pic" />
               <span>
                 {named.prep(piece) ?? piece}
                 {known.has(piece) && <i>, known</i>}

@@ -30,10 +30,10 @@ describe('heardAhead', () => {
     expect(heardAhead(atRest(crew, { next: next() }))).toEqual([])
   })
 
-  it('takes the next threshold with a clue heard alone, and its name and picture from its challenge', () => {
+  it('takes the next threshold with a clue heard alone, and its name and id from its challenge', () => {
     const run = atRest(crew, { next: next({ clues: [clue('It drinks at dusk.')] }) })
     const [first] = heardAhead(run)
-    expect(first).toMatchObject({ index: 3, name: 'The Lender of Shade', picture: 'p' })
+    expect(first).toMatchObject({ index: 3, name: 'The Lender of Shade', challenge: 'c' })
     expect(first.clues).toEqual([clue('It drinks at dusk.')])
   })
 

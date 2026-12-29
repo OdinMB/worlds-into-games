@@ -8,11 +8,11 @@
 // Challenge spread.
 
 import type { Piece } from '../api/types'
-import { artOf, customArt, riteArt } from '../art'
 import { Articles, type Entry } from '../book/Article'
 import { Page, type Side } from '../book/Book'
 import { Cartouche } from '../book/paper'
 import type { PageArgs } from '../book/spread'
+import { prepRef } from '../world/pictures'
 import { knownPieces } from './shelf'
 
 interface Shelf {
@@ -21,7 +21,6 @@ interface Shelf {
   pieces: Piece[]
   /** The ids of those the crew know. */
   known: string[]
-  art: Readonly<Record<string, string>>
   /** The piece chosen for the coming threshold, if any. */
   chosen: string | null
   /** The coming threshold's challenge, for the chosen piece's line. */
@@ -29,13 +28,13 @@ interface Shelf {
   problems?: string[]
 }
 
-function ShelfPage({ side, title, pieces, known, art, chosen, challenge, problems }: Shelf) {
+function ShelfPage({ side, title, pieces, known, chosen, challenge, problems }: Shelf) {
   const start = side === 'l'
   const entries = knownPieces(pieces, known).map((piece): Entry => {
     const picked = piece.id === chosen
     return {
       id: piece.id,
-      picture: artOf(art, piece.id),
+      picture: prepRef(piece.id),
       name: piece.name,
       words: piece.description,
       chosen: picked,
@@ -61,7 +60,6 @@ export function RitesLeft({ data }: PageArgs) {
       title="Rites"
       pieces={data.catalogue.rites}
       known={data.run.rites}
-      art={riteArt}
       chosen={data.form.rite}
       challenge={data.run.next.challenge.name}
     />
@@ -75,7 +73,6 @@ export function RitesRight({ data }: PageArgs) {
       title="Customs"
       pieces={data.catalogue.customs}
       known={data.run.customs}
-      art={customArt}
       chosen={data.form.custom}
       challenge={data.run.next.challenge.name}
       problems={data.problems}

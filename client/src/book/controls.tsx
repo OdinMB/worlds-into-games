@@ -12,7 +12,7 @@
 import { useEffect, useId, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 
 import type { Piece, Trait } from '../api/types'
-import { uiArt } from '../art'
+import { Picture } from '../world/Picture'
 import type { FocusRef } from './carriedFocus'
 import { listed } from './names'
 import { Cut, ExchangeArrows, GiftPic, ItemPic } from './paper'
@@ -156,8 +156,7 @@ export function ExchangeIcon({
 /** A member's gift on a loadout card or a crew pick slot above a compact book, drawn as its
  * picture alone: hover and keyboard focus show its tip (its name, what it gives and what it
  * costs), and pressing it opens the same in the page's reading (ADR-0028, ADR-0039). It changes
- * nothing, so it is never busy and opens while a threshold is told. Drawn only for a gift with a
- * picture. */
+ * nothing, so it is never busy and opens while a threshold is told. */
 export function GiftBadge({
   trait,
   member,
@@ -329,7 +328,7 @@ export function RestActionButton({ title, cost, taken, disabled, asks, busy, onC
           <span className="wa-c">{cost}</span>
         </span>
       </span>
-      <Cut src={uiArt.lantern} className="wa-tok" />
+      <Cut of={{ kind: 'book', id: 'token' }} className="wa-tok" />
       {taken && (
         <span className="wa-taken" aria-hidden="true">
           <i className="pin" />
@@ -386,7 +385,7 @@ export function SetOut({
     >
       {/* the picture and its caption fade together while it waits; the tip does not */}
       <span className="so-face">
-        <img className="so-pic" src={uiArt.setOut} alt="" draggable={false} />
+        <Picture of={{ kind: 'book', id: 'set-out' }} className="so-pic" />
         <span className="so-cap">
           <span>{children}</span>
         </span>

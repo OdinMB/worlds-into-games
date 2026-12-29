@@ -7,8 +7,8 @@
 // heard.
 
 import type { RunView } from '../api/types'
-import { artOf, challengeArt } from '../art'
 import { ordinal } from '../book/names'
+import { Pic } from '../book/paper'
 import type { Toggle } from '../book/usePicker'
 import { WholeOrRead } from '../book/WholeOrRead'
 import { heardAhead, heardCount, type Heard } from './heard'
@@ -24,21 +24,18 @@ function HeardList({ heard }: { heard: Heard[] }) {
         <span className="lab">{HEARD}</span>
       </div>
       <ul className="heard">
-        {heard.map((one) => {
-          const plate = artOf(challengeArt, one.picture)
-          return (
-            <li key={one.index}>
-              <div className="hd-head">
-                {plate && <img className="ipic hd-pic" src={plate} alt="" draggable={false} />}
-                <span className="hd-nm">{one.name}</span>
-                <span className="hd-ord">{ordinal(one.index + 1).toLowerCase()} threshold</span>
-              </div>
-              <ul className="known">
-                <ReconFinds finds={one} />
-              </ul>
-            </li>
-          )
-        })}
+        {heard.map((one) => (
+          <li key={one.index}>
+            <div className="hd-head">
+              <Pic of={{ kind: 'challenge', id: one.challenge }} className="hd-pic" />
+              <span className="hd-nm">{one.name}</span>
+              <span className="hd-ord">{ordinal(one.index + 1).toLowerCase()} threshold</span>
+            </div>
+            <ul className="known">
+              <ReconFinds finds={one} />
+            </ul>
+          </li>
+        ))}
       </ul>
     </>
   )
