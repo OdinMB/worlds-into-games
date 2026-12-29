@@ -92,8 +92,31 @@ h3 {
   border-color: #fff;
 }
 
-.top p + p {
-  margin-top: 12px;
+/* Who does what, each in the colour of its card in the graph below. */
+.who li {
+  font-size: clamp(19px, 1.6vw, 22px);
+  line-height: 1.4;
+}
+
+.who li + li {
+  margin-top: 8px;
+}
+
+.who b {
+  font-family: var(--head);
+  color: var(--yellow);
+}
+
+.who li:nth-child(2) b {
+  color: var(--pink);
+}
+
+.who li:nth-child(3) b {
+  color: var(--mint);
+}
+
+.top p {
+  margin-top: 18px;
 }
 
 .acts {
@@ -117,7 +140,16 @@ h3 {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 22px 56px;
-  align-items: end;
+  align-items: start;
+}
+
+/* Three lines beside the text on a wide screen, filling its height. */
+@media (min-width: 861px) {
+  .top h1 {
+    font-size: clamp(56px, 7.2vw, 100px);
+    line-height: 0.98;
+    max-width: 6.5em;
+  }
 }
 
 .graph {
