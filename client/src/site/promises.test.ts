@@ -35,8 +35,9 @@ describe('the privacy page', () => {
 })
 
 describe('what the site loads', () => {
-  /** The page without its comments and its plain links, which load nothing by themselves. */
-  const loading = (html: string) => html.replace(/<!--.*?-->|<a\s[^>]*>/gs, '')
+  /** The page without its comments, its plain links and its own address, which load nothing by
+   * themselves. */
+  const loading = (html: string) => html.replace(/<!--.*?-->|<a\s[^>]*>|<link rel="canonical"[^>]*>/gs, '')
 
   it.each(Object.entries(pages))('comes from our own site on the %s page', (_, html) => {
     const loaded = found(loading(html), /\s(?:src|srcset|href|data|poster|action)="([^"]*)"/g)
@@ -119,6 +120,19 @@ describe('the legal pages', () => {
   it('have the site’s name put into that credit by the build', () => {
     expect(viteConfig).toMatch(/define: \{ 'import\.meta\.env\.PUBLIC_HOST': JSON\.stringify\(PUBLIC_HOST\) \}/)
     expect(viteConfig).toMatch(/^const PUBLIC_HOST = '[\w-]+(\.[\w-]+)+'$/m)
+  })
+})
+
+describe('a shared link', () => {
+  const shared = { '/': overview, '/play/': game }
+
+  it.each(Object.entries(shared))('to %s shows a title, words and our picture at its full address', (path, html) => {
+    const said = new Map([...html.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)"/g)].map((match) => [match[1], match[2]]))
+    for (const name of ['description', 'og:title', 'og:description', 'og:image:alt']) expect(said.get(name), name).toBeTruthy()
+    expect(said.get('og:url')).toBe(`https://%PUBLIC_HOST%${path}`)
+    expect(html).toContain(`<link rel="canonical" href="https://%PUBLIC_HOST%${path}" />`)
+    expect(said.get('og:image')).toBe('https://%PUBLIC_HOST%/og.jpg')
+    expect(Object.keys(import.meta.glob('/public/og.jpg'))).toHaveLength(1)
   })
 })
 

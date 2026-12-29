@@ -252,6 +252,12 @@ the privacy page names every `localStorage` entry the code uses, nothing is load
 but Simple Analytics, and the postal address and the email stand nowhere in plain text. In the pages they
 are encoded, and `contact.ts` writes them out in the browser.
 
+### The link preview
+
+What a shared link shows is in the `<head>` of the overview and of the game; both show
+`client/public/og.jpg`. That is a picture of `client/og.html`, which the build leaves out: after a change
+to it, open it on the dev server in a window of 1200 by 630 and save a JPEG screenshot (quality 88).
+
 ### Sound
 
 The game's sounds are in `client/public/audio/`, named by content id (`client/src/audio/files.ts`). The
