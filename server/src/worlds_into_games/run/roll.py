@@ -102,8 +102,8 @@ def new_run(
 
 def shortages(content: Content, road_length: int = ROAD_LENGTH) -> tuple[str, ...]:
     """Every reason the content is too small for a run on a road of `road_length`; none when it
-    is large enough. The server asks once at its start, so a small setting never reaches a
-    player (`api.app`)."""
+    is large enough. Asked before anything is played (`run.playable`), so a small setting never
+    reaches a player."""
     rests = len(_rest_positions(road_length))
     places = content.resting_places
     lacking: list[str] = []

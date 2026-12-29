@@ -1,0 +1,73 @@
+# How the book looks and speaks: its title, the game's own sentences, its music's lengths. The AI is
+# told none of it (setting.yaml holds the words it is told), so nothing here changes how it judges.
+# Every line can be left out; the game then uses a sentence that fits any world. After a change, write
+# generated/client.json again (README.md, "Build another world").
+
+title: Salt Caravan
+
+# For search engines, and for the preview where someone shares the link, whose picture `share_alt`
+# describes.
+description: >-
+  Lead a salt caravan’s crew across the desert. Choose who steps forward and with what; an AI judges
+  each encounter and tells it as a storybook episode. Free, in the browser, without an account.
+share_description: >-
+  Lead a salt caravan’s crew across the desert. You choose who steps forward; an AI judges each
+  encounter and tells it as a story. Free, in the browser.
+share_alt: >-
+  A salt caravan of camels and walkers cut from paper, beside the words: You write. Players choose.
+  The AI judges.
+
+# Where the game is hosted: the name alone, without https://.
+host: worlds-into-games.onrender.com
+
+words:
+  # While the server wakes up, and when an answer or the player's run is lost.
+  slow_to_wake: The caravan is slow to stir. This can take a minute.
+  not_reached: That did not reach the caravan. Try it again.
+  place_lost: >-
+    The book could not find your place on the road. Choose a new crew, or reload the page to look
+    again.
+  loading: The camels are still being loaded. Choose your five; the road opens in a minute or so.
+  loading_wait: Wait until the camels are loaded
+
+  # The crew between encounters. `camp_alt` describes the picture of their camp.
+  between: camped on the road
+  camp_alt: "The camp: a tent, a fire, the well frame and a kneeling camel"
+  left_behind: left at camp
+  leaves_behind: Leaves it at camp
+  carries: What the Caravan Carries
+  carries_nothing: The caravan carries nothing.
+
+  # What lies ahead. `here` and `end_mark` stand on the drawing of the road, `company_alt` describes the
+  # picture of the crew on their way, and `go_on` is the button that leaves a finished story.
+  # `ahead_used_up` follows an action's name and a colon.
+  ahead: Heard of the road ahead
+  ahead_nothing: Nothing heard yet of the road ahead.
+  ahead_used_up: nothing is left to find out on the road it reaches
+  here: You camp here
+  end_mark: the city
+  end_mark_hint: its gates close at the new moon
+  company_alt: The salt caravan on the road, camels in single file
+  go_on: The road goes on
+  rehearsal_epilogue: The road goes on beyond the threshold.
+
+  # The two ends of a run. {place} is the last encounter's name, {name} a member of the crew.
+  arrived_title: The City
+  arrived: The caravan reaches the city before the gates close.
+  arrived_member: "{name} walks in at the gates."
+  failed_title: The Road Ends
+  failed: Too few can walk on. The road ends at {place}.
+  failed_member: "{name} still walks."
+
+  # On the Settings page.
+  keep_run: Keep walking this road
+  end_run: Ends the road you are on, and you choose a new crew.
+  sound_kinds: Music, wind and effects
+  music: Music and wind
+
+# The exact length in seconds of a loop whose file carries half a second of itself at each end. Leave it
+# out for a file as any tool makes it.
+loops:
+  road: {seconds: 68.568322}
+  reading: {seconds: 68.684422}
+  background: {seconds: 25.000249}

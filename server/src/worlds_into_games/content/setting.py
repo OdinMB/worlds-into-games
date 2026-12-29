@@ -1,8 +1,9 @@
 """What a setting is beyond its pieces: how its world works, how the arbiter judges and tells in
-it, the words the game uses in its own sentences, and one encounter told well (ADR-0052).
+it, the words the game uses in its own sentences, and one encounter told well (ADR-0052); and how
+its book looks and speaks (`content.book`).
 
-These texts go into fixed places of the engine's prompt (`arbiter.prompt`), so the files say what
-belongs to the world, and never which rules the server enforces. Each text is stripped of its
+All but the book go into fixed places of the engine's prompt (`arbiter.prompt`), so the files say
+what belongs to the world, and never which rules the server enforces. Each text is stripped of its
 outer blank lines and otherwise sent as written.
 """
 
@@ -11,8 +12,10 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, StringConstraints
 
+from worlds_into_games.content.book import BOOK_FILE, Book, read_book
+from worlds_into_games.content.fields import Line, Strict
 from worlds_into_games.content.problems import Problem
 from worlds_into_games.content.reading import document_in, text_in, validated
 
@@ -32,12 +35,8 @@ _GUIDANCE = "guidance.md"
 _WORDS = "setting.yaml"
 EXAMPLE_FILE = "example.yaml"
 REQUIRED_SETTING_FILES = (_WORLD, _GUIDANCE, _WORDS)
-OPTIONAL_SETTING_FILES = (EXAMPLE_FILE,)
+OPTIONAL_SETTING_FILES = (EXAMPLE_FILE, BOOK_FILE)
 
-# A few words for the middle of an engine's sentence.
-Line = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, pattern=r"^[^\r\n]*$")
-]
 # One lower-case word without a hyphen, since a beat's words are read that way
 # (`arbiter.held_things`); written any other way it would never match.
 Thing = Annotated[str, StringConstraints(pattern=r"^[a-z]+$")]
@@ -53,11 +52,9 @@ class Guidance:
     voice: str
 
 
-class SettingWords(BaseModel):
+class SettingWords(Strict):
     """The setting's words in the engine's own sentences. `setting.yaml` says of each where it
     goes."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
 
     company: Line
     crew: Line
@@ -66,11 +63,9 @@ class SettingWords(BaseModel):
     carried_things: frozenset[Thing]
 
 
-class Example(BaseModel):
+class Example(Strict):
     """The worked example as written: an encounter and an episode for it, checked against the
     arbiter's own models before the prompt is built (`arbiter.worked_example`)."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
 
     encounter: dict[str, Any]
     episode: dict[str, Any]
@@ -84,19 +79,25 @@ class Setting:
     world: str
     guidance: Guidance
     words: SettingWords
+    # What the arbiter is never told: how the world's book looks and speaks.
+    book: Book
     example: Example | None = None
 
 
-def read_setting(files: Mapping[str, bytes], problems: list[Problem]) -> Setting | None:
-    """The setting in `files` (each file's bytes by its name), or None after adding every problem
-    in those that are there. A missing required file is the caller's to report."""
+def read_setting(
+    name: str, files: Mapping[str, bytes], problems: list[Problem]
+) -> Setting | None:
+    """The setting in the folder `name` from its `files` (each file's bytes by its name), or None
+    after adding every problem in those that are there. A missing required file is the caller's to
+    report."""
     world = text_in(_WORLD, files[_WORLD], problems) if _WORLD in files else None
     guidance = _guidance(files[_GUIDANCE], problems) if _GUIDANCE in files else None
     words = _model(SettingWords, _WORDS, files, problems)
     example = _model(Example, EXAMPLE_FILE, files, problems)
-    if world is None or guidance is None or words is None:
+    book = read_book(name, files, problems)
+    if world is None or guidance is None or words is None or book is None:
         return None
-    return Setting(world=world, guidance=guidance, words=words, example=example)
+    return Setting(world=world, guidance=guidance, words=words, book=book, example=example)
 
 
 def _model[M: BaseModel](

@@ -78,12 +78,13 @@ script.
 - Server packages: `api/` (FastAPI: routes, the projection of what the player may see, the
   running tellings), `engine/` (LLM calls), `arbiter/` (encounter resolution: prompts, episode
   schema, validation, consequence caps), `run/` (the run engine: rolling a run with its
-  resting places, a resting place's actions and recon, exchange, turning a Set out into an
-  encounter, the retry rule, applying an outcome, storage in files or in Postgres), `content/`
+  resting places, whether a world can be played at all, a resting place's actions and recon,
+  exchange, turning a Set out into an encounter, the retry rule, applying an outcome, storage in
+  files or in Postgres), `content/`
   (loading a setting: one folder of files in `worlds/` at the repository's root, chosen by `SETTING`;
   ADR-0052, ADR-0059),
   `alerts/` (silent pushes to the owner's phone, in production only), `evals/` (the judging
-  harness).
+  harness), `world_kit/` (the tools for whoever makes a world; the server never imports it).
 - `run/` and `api/` import only what `worlds_into_games.arbiter` exports (ADR-0017, held by
   `test_run_import_boundary.py`); the `api/views/` package is the only projection of run state
   and content into responses (`api/rest_views.py`, the resting place's part, builds on it), and
@@ -133,9 +134,10 @@ implementation, plus one title line at the bottom of the index, `.context/decisi
   variable templates are `server/env.example` and `client/env.example`, with no leading dot.
 - No production personal data in a context window. Work against synthetic data.
 - Never commit secrets, generated files, or anything under `DOCS/` (the owner's regenerated
-  documents, such as sample episodes, gitignored). One generated file is committed:
-  `client/src/api/catalogue.json`, written by `server/venv/Scripts/python
-  scripts/write_catalogue.py` after a change to the content or its catalogue view (ADR-0049).
+  documents, such as sample episodes, gitignored). One generated file per world is committed:
+  `worlds/<name>/generated/client.json`, written by `server/venv/Scripts/python -m
+  worlds_into_games.world_kit build <name>` after a change to the world's files, the catalogue view or
+  a default in `content/book.py` (ADR-0060).
 - The postal address and the contact email of the legal pages stand encoded in their HTML and never in
   plain text anywhere: no file, commit message, build or page source (`client/src/site/plain.ts`).
 - Players never send free text to the server; nothing a player could type may reach a prompt.

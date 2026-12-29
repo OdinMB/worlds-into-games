@@ -334,6 +334,25 @@ def test_content_hash_follows_each_of_the_settings_texts(setting: Path, name: st
     assert load_content(setting).content_hash() != original
 
 
+def test_the_book_is_read_with_the_setting_and_stays_out_of_the_content_hash(
+    setting: Path,
+) -> None:
+    # Rewording a button must not mark every stored run as rolled on other content.
+    before = load_content(setting)
+    write("book.yaml", "title: The Fixture's Road\n")(setting)
+    after = load_content(setting)
+    assert after.setting.book.title == "The Fixture's Road"
+    assert after.setting.book != before.setting.book
+    assert after.content_hash() == before.content_hash()
+
+
+def test_a_setting_loads_from_inside_its_own_folder(
+    setting: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(setting)
+    assert load_content(Path(".")).setting.book.title == "Setting"
+
+
 def test_content_with_replaced_pieces_keeps_its_setting() -> None:
     content = load_content(FIXTURE)
     stance = content.stances["lead"].model_copy(update={"description": "walks first"})
@@ -770,6 +789,7 @@ BROKEN = [
     ),
     pytest.param(write(EXAMPLE, "- encounter\n"), EXAMPLE, "", id="example-that-is-a-list"),
     pytest.param(write(EXAMPLE, "encounter: {}\n"), EXAMPLE, "episode", id="example-half-there"),
+    pytest.param(write("book.yaml", "motto: Go.\n"), "book.yaml", "motto", id="unknown-book-field"),
 ]
 
 

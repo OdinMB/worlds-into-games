@@ -3,8 +3,8 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { heard, lost } from '../api/awake'
-import { catalogue } from '../api/catalogue'
 import { htmlAnswer, jsonAnswer } from '../testing/server'
+import { catalogue } from '../world/world'
 import { CrewPickPage } from './CrewPickPage'
 
 const fetched = vi.fn<typeof fetch>()

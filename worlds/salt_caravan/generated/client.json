@@ -1,0 +1,496 @@
+{
+  "catalogue": {
+    "crew": [
+      {
+        "id": "halima",
+        "name": "Halima",
+        "old_trade": "camel driver",
+        "history": "Twenty-two crossings with salt strings. She signed on this time because the debt is her late husband's.",
+        "picture": "crew.halima",
+        "traits": [
+          {
+            "id": "halima-camel-tongue",
+            "name": "Camel-Tongue",
+            "gift": "Camels kneel, rise and walk for her even in a storm, and she can quiet a whole string with a click of her tongue.",
+            "cost": "She puts the animals before any person. She will water, feed or chase down a camel first, whatever ground she has to cross and whoever is waiting."
+          },
+          {
+            "id": "halima-few-words",
+            "name": "Few Words",
+            "gift": "Her word, once given, is kept to the letter, and the unseen know it and take it.",
+            "cost": "She will not explain herself or apologise, and hosts take her for rude."
+          }
+        ],
+        "starting_item": "copper-camel-bell"
+      },
+      {
+        "id": "musa",
+        "name": "Musa",
+        "old_trade": "debt-singer",
+        "history": "He sang out who owed whom in the salt market, until one of the debts he sang turned out to be his own.",
+        "picture": "crew.musa",
+        "traits": [
+          {
+            "id": "musa-ready-verse",
+            "name": "Ready Verse",
+            "gift": "He has a verse for any host, and his verses sweeten a hard bargain.",
+            "cost": "He cannot let a call, a riddle or an insult go unanswered. He answers at once, out loud, in front of everyone."
+          },
+          {
+            "id": "musa-work-whistle",
+            "name": "Work-Whistle",
+            "gift": "His whistled tunes keep a string of camels in step for hours.",
+            "cost": "He whistles without noticing, day or night."
+          }
+        ],
+        "starting_item": "three-string-lute"
+      },
+      {
+        "id": "tiziri",
+        "name": "Tiziri",
+        "old_trade": "well-diviner",
+        "history": "She was raised by a well-keeper's family at the third well and has divined for caravans since she was twelve.",
+        "picture": "crew.tiziri",
+        "traits": [
+          {
+            "id": "tiziri-well-kin",
+            "name": "Well-Kin",
+            "gift": "The unseen of the wells greet her as one of their own.",
+            "cost": "They want her back, and she half wants to go; she lingers at wells."
+          },
+          {
+            "id": "tiziri-dreamer",
+            "name": "Dreamer",
+            "gift": "She dreams where water lies, and her dreams are right more often than not.",
+            "cost": "She falls asleep wherever it is cool and quiet, sitting up, in the middle of a task."
+          }
+        ],
+        "starting_item": "well-water-gourd"
+      },
+      {
+        "id": "daoud",
+        "name": "Daoud",
+        "old_trade": "salt cutter",
+        "history": "He cut salt slabs at the pans for twelve years and has the scars on his forearms to show for it.",
+        "picture": "crew.daoud",
+        "traits": [
+          {
+            "id": "daoud-strong-back",
+            "name": "Strong Back",
+            "gift": "He can lift a camel's load alone and haul a full bucket hand over hand from a deep well.",
+            "cost": "He takes loads out of other people's hands without asking, the crew's or a host's."
+          },
+          {
+            "id": "daoud-iron-faith",
+            "name": "Iron-Faith",
+            "gift": "He trusts iron to keep the unseen off, and he is never afraid of them.",
+            "cost": "He puts whatever iron he carries on anything the unseen might touch: a doorpost, a bucket, a guest's mat."
+          }
+        ],
+        "starting_item": "iron-spade"
+      },
+      {
+        "id": "selma",
+        "name": "Selma",
+        "old_trade": "water-carrier",
+        "history": "She carried water for her family's string as a girl. On her ninth crossing her brother wandered from camp and was never found.",
+        "picture": "crew.selma",
+        "traits": [
+          {
+            "id": "selma-water-keeper",
+            "name": "Water-Keeper",
+            "gift": "She knows to the cup how much water the crew carry, and makes it last.",
+            "cost": "When thirst is bad she gives the crew water first, before animals, guests or anyone's rules."
+          },
+          {
+            "id": "selma-lost-brother",
+            "name": "Lost Brother",
+            "gift": "She remembers every face she has seen on the road, and every voice.",
+            "cost": "She lost her little brother on this road as a girl, and she follows any sign of him, a voice, a scrap of cloth, a name, wherever it leads."
+          }
+        ],
+        "starting_item": "sour-milk-skin"
+      },
+      {
+        "id": "amastan",
+        "name": "Amastan",
+        "old_trade": "guide",
+        "history": "He has guided strings across the nine wells for thirty years and lost only one walker, a boy, whose name he will not say.",
+        "picture": "crew.amastan",
+        "traits": [
+          {
+            "id": "amastan-star-reader",
+            "name": "Star-Reader",
+            "gift": "By night he can hold a straight line across any flat by the stars.",
+            "cost": "By day, in the glare, he trusts his eyes and walks toward whatever he can see."
+          },
+          {
+            "id": "amastan-wary-at-night",
+            "name": "Wary at Night",
+            "gift": "Nothing has ever crept up on a camp he has set.",
+            "cost": "At night he bars every gate and ties every flap shut, whoever's house it is."
+          }
+        ],
+        "starting_item": "brass-mirror"
+      },
+      {
+        "id": "farida",
+        "name": "Farida",
+        "old_trade": "salt trader",
+        "history": "She sold salt from a stall in the city for fifteen years, and came out on the road to see the debt paid with her own eyes.",
+        "picture": "crew.farida",
+        "traits": [
+          {
+            "id": "farida-born-haggler",
+            "name": "Born Haggler",
+            "gift": "She can get a fair price from anyone, living or unseen.",
+            "cost": "She cannot take a first price or a free gift. She bargains over everything, water and hospitality included."
+          },
+          {
+            "id": "farida-appraisers-eye",
+            "name": "Appraiser's Eye",
+            "gift": "She knows the worth of anything at a glance, pure salt from cut, silver from tin.",
+            "cost": "She has to handle whatever looks valuable, picking it up to weigh it in her palm, whoever it belongs to and wherever it lies."
+          }
+        ],
+        "starting_item": "purse-of-copper"
+      },
+      {
+        "id": "idir",
+        "name": "Idir",
+        "old_trade": "camel boy",
+        "history": "This is his first crossing. He signed on to pay off his mother's part of the debt.",
+        "picture": "crew.idir",
+        "traits": [
+          {
+            "id": "idir-quick-feet",
+            "name": "Quick Feet",
+            "gift": "He is the fastest runner in the caravan and can catch a bolting camel.",
+            "cost": "When he is frightened he runs, and he does not look where."
+          },
+          {
+            "id": "idir-new-hand",
+            "name": "New Hand",
+            "gift": "Nobody on the road knows his face or holds a debt of his.",
+            "cost": "He does not know the guest law well yet, and breaks small courtesies without noticing."
+          }
+        ],
+        "starting_item": "palm-rope"
+      },
+      {
+        "id": "zaid",
+        "name": "Zaid",
+        "old_trade": "caravan cook",
+        "history": "He cooked for three caravans and a wedding house before this one, and left each of them owing him money.",
+        "picture": "crew.zaid",
+        "traits": [
+          {
+            "id": "zaid-cooks-tongue",
+            "name": "Cook's Tongue",
+            "gift": "He can tell what is in any dish, and he can make poor food good.",
+            "cost": "He tastes every dish he sees, his own or anyone's, before he thinks to ask."
+          },
+          {
+            "id": "zaid-fire-gatherer",
+            "name": "Fire-Gatherer",
+            "gift": "He has a fire going in a quarter of an hour, anywhere.",
+            "cost": "He picks up and breaks any dry wood he sees for the fire, whatever it is part of."
+          }
+        ],
+        "starting_item": "cargo-salt-cake"
+      },
+      {
+        "id": "nour",
+        "name": "Nour",
+        "old_trade": "merchants' clerk",
+        "history": "The merchants' house that holds the debt sent her to keep the caravan's accounts. The crew have not decided whose side she is on.",
+        "picture": "crew.nour",
+        "traits": [
+          {
+            "id": "nour-ledger-mind",
+            "name": "Ledger Mind",
+            "gift": "She knows what every walker owes and is owed, to the grain, without looking at the cord.",
+            "cost": "She asks every stranger their name and where they come from, so the account is right."
+          },
+          {
+            "id": "nour-counts-aloud",
+            "name": "Counts Aloud",
+            "gift": "She counts camels, sacks and walkers without a slip.",
+            "cost": "She counts out loud whatever is in front of her, even another caravan's camels and goods."
+          }
+        ],
+        "starting_item": "tally-cord"
+      }
+    ],
+    "items": [
+      {
+        "id": "hem-needle",
+        "name": "Iron Needle in a Hem",
+        "description": "A long iron needle sewn flat into the hem of a robe, hidden unless the hem is turned. Iron keeps the unseen at arm's length. They cannot touch the wearer, and they cannot take anything from the wearer's hand either.",
+        "picture": "item.hem-needle"
+      },
+      {
+        "id": "cargo-salt-cake",
+        "name": "Cake of Cargo Salt",
+        "description": "A round cake of the sealed cargo's own salt, stamped with the merchants' mark. Salt shared is a truce for three days. It is also everyone's debt. Every cake given away is a cake short at the city gate, and the whole crew know it.",
+        "picture": "item.cargo-salt-cake"
+      },
+      {
+        "id": "blue-beads",
+        "name": "String of Blue Beads",
+        "description": "Twelve blue glass beads on a cord. The unseen take one bead as fair coin for a small thing, a drink or a direction. They never give change, and a bead given is gone.",
+        "picture": "item.blue-beads"
+      },
+      {
+        "id": "letter-of-passage",
+        "name": "Letter of Passage",
+        "description": "A folded letter under the wax seal of the merchants' house that holds the debt. It names the caravan, its master and its cargo. The living who keep accounts honour it. The unseen cannot read, but they know a promise in writing when they see one, and whose seal is on it. If the seal is broken, the letter is worth nothing.",
+        "picture": "item.letter-of-passage"
+      },
+      {
+        "id": "brass-mirror",
+        "name": "Brass Mirror",
+        "description": "A polished brass mirror the size of a palm, kept in a felt pouch. It throws a flash of sun a mile. It shows whoever looks into it, seen or unseen, exactly as they are.",
+        "picture": "item.brass-mirror"
+      },
+      {
+        "id": "well-water-gourd",
+        "name": "Gourd of Well Water",
+        "description": "A gourd holding four cups of water from the last well, stoppered with wax. The water was asked for and given there, so it carries that well's leave with it.",
+        "picture": "item.well-water-gourd"
+      },
+      {
+        "id": "copper-camel-bell",
+        "name": "Copper Camel Bell",
+        "description": "The dented copper bell from the lead camel's neck. Its clank carries over dunes, and every camel in the string walks toward it. It cannot be carried quietly unless its mouth is stuffed with cloth.",
+        "picture": "item.copper-camel-bell"
+      },
+      {
+        "id": "three-string-lute",
+        "name": "Three-String Lute",
+        "description": "A short-necked lute with three of its five strings left, its body carved from one piece of acacia wood. It plays loud enough for a feast. Its strings slip out of tune in the cold.",
+        "picture": "item.three-string-lute"
+      },
+      {
+        "id": "sour-milk-skin",
+        "name": "Skin of Sour Milk",
+        "description": "A goatskin of soured camel's milk, a day's food for two. Hosts on the road take milk as a proper guest-gift. Once opened it stinks, and the smell clings to hands and cloth.",
+        "picture": "item.sour-milk-skin"
+      },
+      {
+        "id": "tally-cord",
+        "name": "Caravan Tally Cord",
+        "description": "The caravan's account: a long cord with a white knot for every sack of salt and a red knot for every share owed to a walker. Whoever holds it can say what the caravan carries and what it owes, and to whom. Without it, nobody can prove the count.",
+        "picture": "item.tally-cord"
+      },
+      {
+        "id": "iron-spade",
+        "name": "Short Iron Spade",
+        "description": "An iron-bladed spade for clearing wells and digging camels out of sand. It is heavy, and it rings when it strikes stone. Digging with it needs leave asked aloud, as any digging does.",
+        "picture": "item.iron-spade"
+      },
+      {
+        "id": "palm-rope",
+        "name": "Coil of Palm Rope",
+        "description": "Forty arm-lengths of new rope twisted from date-palm fibre, strong enough to lower a walker down a well or to rope a whole crew together. It still smells of the oasis where it was made.",
+        "picture": "item.palm-rope"
+      },
+      {
+        "id": "clay-lamp",
+        "name": "Clay Oil Lamp",
+        "description": "A small clay lamp and a flask of oil for two nights. Its flame lights a walker's face and hands and nothing beyond. In the dark it can be seen from far off, by anything.",
+        "picture": "item.clay-lamp"
+      },
+      {
+        "id": "acacia-gum",
+        "name": "Lump of Acacia Gum",
+        "description": "A fist-sized lump of amber gum, bled from an acacia's bark. Chewed, it eases thirst. Burned, it gives a sweet smoke that clings to cloth for a day. Hosts take it as a guest-gift.",
+        "picture": "item.acacia-gum"
+      },
+      {
+        "id": "purse-of-copper",
+        "name": "Purse of Copper",
+        "description": "Twenty copper coins from the last market, good for any trade with the living. The unseen have no use for coin, and some take the offer of it as an insult, since a coin is a promise someone else made.",
+        "picture": "item.purse-of-copper"
+      },
+      {
+        "id": "frame-drum",
+        "name": "Frame Drum",
+        "description": "A goatskin drum on a wooden hoop, struck with the hand. It keeps a marching beat a whole string can walk to, and its thump carries through sand and stone as well as through air.",
+        "picture": "item.frame-drum"
+      }
+    ],
+    "stances": [
+      {
+        "id": "lead",
+        "name": "Lead",
+        "description": "goes first and sets the pace",
+        "picture": null
+      },
+      {
+        "id": "shield",
+        "name": "Shield",
+        "description": "stands between the crew and harm",
+        "picture": null
+      },
+      {
+        "id": "distract",
+        "name": "Distract",
+        "description": "draws its attention elsewhere",
+        "picture": null
+      },
+      {
+        "id": "bargain",
+        "name": "Bargain",
+        "description": "offers terms and asks for terms",
+        "picture": null
+      },
+      {
+        "id": "slip-past",
+        "name": "Slip past",
+        "description": "tries to get by unnoticed",
+        "picture": null
+      },
+      {
+        "id": "watch",
+        "name": "Watch",
+        "description": "hangs back and reads what happens",
+        "picture": null
+      },
+      {
+        "id": "offer",
+        "name": "Offer",
+        "description": "gives something freely",
+        "picture": null
+      }
+    ],
+    "rites": [
+      {
+        "id": "salt-ring",
+        "name": "Draw a Salt Ring",
+        "description": "Before the threshold each walker gives a pinch of their own salt, and a ring of it is poured around the crew. Anyone who steps inside the ring is a guest of the crew, and may neither harm nor be harmed. Stepping out of it ends that. It costs every walker a little of their share.",
+        "picture": "rite.salt-ring"
+      },
+      {
+        "id": "ask-leave-aloud",
+        "name": "Ask Leave Aloud",
+        "description": "Before the threshold the crew stand facing it and ask aloud, each in their own name, for leave to pass, to camp and to draw water. Leave asked is not leave given; the answer has to be waited for.",
+        "picture": "rite.ask-leave-aloud"
+      },
+      {
+        "id": "bury-a-loaf",
+        "name": "Bury a Loaf",
+        "description": "A loaf of the crew's bread is buried at the roadside, with leave to dig asked first, so that the road will feed them. The road counts it as a meal given, and the crew as its hosts for one night.",
+        "picture": "rite.bury-a-loaf"
+      },
+      {
+        "id": "silent-hour",
+        "name": "Keep the Silent Hour",
+        "description": "For the hour before the threshold nobody speaks; the crew go over the plan with hands and nods. They arrive calm, and anything listening has heard nothing of them: no names, no plans, no fears.",
+        "picture": "rite.silent-hour"
+      },
+      {
+        "id": "count-the-shares",
+        "name": "Count the Shares Aloud",
+        "description": "The crew sit in a ring, and each walker's share of the salt, and what each owes, is counted aloud on the tally for everyone to hear. A walker who has heard their share said aloud is bound to it and walks steadier for it. Anything listening learns what each of them is worth.",
+        "picture": "rite.count-the-shares"
+      },
+      {
+        "id": "smoke-the-robes",
+        "name": "Smoke the Robes",
+        "description": "The crew hold their robes over a smouldering fire of camel dung and green wood until the cloth reeks. The smoke hides a walker's own smell from anything that hunts by smell, and it calms the camels. Any host smells it at once and knows the crew came ready for trouble.",
+        "picture": "rite.smoke-the-robes"
+      }
+    ],
+    "customs": [
+      {
+        "id": "first-water-to-the-ground",
+        "name": "We pour the first water",
+        "description": "At any well, cistern or skin, the first water goes to the ground, then to the animals, then to people. No walker drinks before the camels have drunk, whatever their thirst.",
+        "picture": "custom.first-water-to-the-ground"
+      },
+      {
+        "id": "no-strangers-salt",
+        "name": "We eat no stranger's salt",
+        "description": "No walker takes salt or food from a host they do not know, whatever the insult. They may give salt; they may not take it.",
+        "picture": "custom.no-strangers-salt"
+      },
+      {
+        "id": "no-whistling-after-dark",
+        "name": "We never whistle after dark",
+        "description": "From sunset to sunrise no walker whistles, not a tune and not a call to a camel. A whistle after dark calls the unseen.",
+        "picture": "custom.no-whistling-after-dark"
+      },
+      {
+        "id": "none-left-behind",
+        "name": "We leave no one behind",
+        "description": "No walker is left on the road, in a host's house or with the unseen while the others go on. If one stays, the crew stay with them or come back for them.",
+        "picture": "custom.none-left-behind"
+      },
+      {
+        "id": "no-true-names",
+        "name": "We give no true names",
+        "description": "On the road each walker answers only to a road-name, and nobody says another walker's true name aloud, not even among the crew. A name given is a hold given.",
+        "picture": "custom.no-true-names"
+      },
+      {
+        "id": "debts-said-plain",
+        "name": "We say our debts plainly",
+        "description": "Asked what they owe, any walker says it in full, to anyone, without shame and without bargaining. No walker hides a debt or takes one on in secret.",
+        "picture": "custom.debts-said-plain"
+      }
+    ]
+  },
+  "words": {
+    "slow_to_wake": "The caravan is slow to stir. This can take a minute.",
+    "not_reached": "That did not reach the caravan. Try it again.",
+    "place_lost": "The book could not find your place on the road. Choose a new crew, or reload the page to look again.",
+    "loading": "The camels are still being loaded. Choose your five; the road opens in a minute or so.",
+    "loading_wait": "Wait until the camels are loaded",
+    "between": "camped on the road",
+    "camp_alt": "The camp: a tent, a fire, the well frame and a kneeling camel",
+    "left_behind": "left at camp",
+    "leaves_behind": "Leaves it at camp",
+    "carries": "What the Caravan Carries",
+    "carries_nothing": "The caravan carries nothing.",
+    "ahead": "Heard of the road ahead",
+    "ahead_nothing": "Nothing heard yet of the road ahead.",
+    "ahead_used_up": "nothing is left to find out on the road it reaches",
+    "here": "You camp here",
+    "end_mark": "the city",
+    "end_mark_hint": "its gates close at the new moon",
+    "company_alt": "The salt caravan on the road, camels in single file",
+    "go_on": "The road goes on",
+    "rehearsal_epilogue": "The road goes on beyond the threshold.",
+    "arrived_title": "The City",
+    "arrived": "The caravan reaches the city before the gates close.",
+    "arrived_member": "{name} walks in at the gates.",
+    "failed_title": "The Road Ends",
+    "failed": "Too few can walk on. The road ends at {place}.",
+    "failed_member": "{name} still walks.",
+    "keep_run": "Keep walking this road",
+    "end_run": "Ends the road you are on, and you choose a new crew.",
+    "sound_kinds": "Music, wind and effects",
+    "music": "Music and wind"
+  },
+  "book": {
+    "title": "Salt Caravan",
+    "description": "Lead a salt caravan’s crew across the desert. Choose who steps forward and with what; an AI judges each encounter and tells it as a storybook episode. Free, in the browser, without an account.",
+    "share_description": "Lead a salt caravan’s crew across the desert. You choose who steps forward; an AI judges each encounter and tells it as a story. Free, in the browser.",
+    "share_alt": "A salt caravan of camels and walkers cut from paper, beside the words: You write. Players choose. The AI judges.",
+    "host": "worlds-into-games.onrender.com",
+    "source_url": "https://github.com/OdinMB/worlds-into-games",
+    "colours": {},
+    "loops": {
+      "road": {
+        "seconds": 68.568322
+      },
+      "reading": {
+        "seconds": 68.684422
+      },
+      "background": {
+        "seconds": 25.000249
+      }
+    }
+  }
+}

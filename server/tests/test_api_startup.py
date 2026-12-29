@@ -225,7 +225,7 @@ async def test_an_app_handed_its_parts_runs_on_them_without_building_its_own(
         raise AssertionError("an app handed its parts builds none of its own")
 
     monkeypatch.setattr(app_module, "stand_in_for", nothing_built)
-    monkeypatch.setattr(app_module, "load_content", nothing_built)
+    monkeypatch.setattr(app_module, "playable_content", nothing_built)
     monkeypatch.setattr(app_module, "setup_logging", nothing_built)
     content = shipped_content()
     store = FileRunStore(tmp_path / "runs", content_hash=content.content_hash())

@@ -185,7 +185,8 @@ class Content:
         return self._entry(piece_id).owner
 
     def content_hash(self) -> str:
-        """sha256 over the setting's files' bytes, in sorted order: which content a result used."""
+        """sha256 over the setting's files' bytes but the book's, in sorted order: which content a
+        result used."""
         return self._hash
 
     def with_replaced(self, pieces: Iterable[Piece]) -> "Content":

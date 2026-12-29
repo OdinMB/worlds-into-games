@@ -10,7 +10,7 @@
 // start (ADR-0037), its name and description in the same tip a loadout card's item shows on hover and
 // focus, and in a reading when pressed (the ten on the left page show none); an empty slot the niche
 // alone; then Set out with these five, which says how many are left to pick while it waits. The page
-// is here before the server is awake (ADR-0049, ADR-0050): the crew can be picked at once, and Set out
+// is here before the server is awake (ADR-0060, ADR-0050): the crew can be picked at once, and Set out
 // waits for the server too, a note beside it saying so once that takes more than a second. Its own
 // styles: start/crewPick.css.
 

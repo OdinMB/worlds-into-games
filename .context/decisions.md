@@ -55,7 +55,7 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0046 · Production keeps each run whole as JSON in one Postgres table; development and tests keep files](decisions/0046-production-runs-in-one-postgres-table.md)
 - [ADR-0047 · Store calls run in worker threads, and each run's load-to-save sequence holds that run's lock](decisions/0047-store-calls-in-threads-under-a-run-lock.md)
 - [ADR-0048 · A run is reached only by its random id, which the player's browser remembers](decisions/0048-run-reached-only-by-its-random-id.md)
-- [ADR-0049 · The catalogue ships in the client as a committed JSON file that a server test holds to the content](decisions/0049-catalogue-ships-with-the-client.md)
+- [ADR-0049 · The catalogue ships in the client as a committed JSON file that a server test holds to the content](decisions/0049-catalogue-ships-with-the-client.md) — superseded by ADR-0060
 - [ADR-0050 · The client waits for a real health answer before any request, and after a failed action re-reads the run instead of sending it again](decisions/0050-client-wakes-the-server-and-never-resends.md)
 - [ADR-0051 · Set out names the threshold the page shows, and the server refuses it when the run has gone on](decisions/0051-set-out-names-its-threshold.md)
 - [ADR-0052 · A setting is one folder chosen by name, and its texts go into fixed places of the engine's prompt](decisions/0052-a-setting-is-one-folder-chosen-by-name.md)
@@ -65,3 +65,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0057 · The game's sound is one Web Audio player that loops wrapped mp3 buffers and drops what it cannot play in time](decisions/0057-one-web-audio-player-with-wrapped-loops.md)
 - [ADR-0058 · What the player does sounds where it happens; what comes to lie open sounds once its page has landed](decisions/0058-presses-sound-at-once-pages-once-landed.md)
 - [ADR-0059 · Worlds live in worlds/ at the repository root, and both Render services build from the root](decisions/0059-worlds-at-the-repository-root.md)
+- [ADR-0060 · What the client needs of a world is one generated file in its folder, held to its sources by a test](decisions/0060-one-generated-file-per-world.md)

@@ -27,6 +27,7 @@ from worlds_into_games.arbiter.setup import (
     find_setup_problems,
     hook_subjects,
 )
+from worlds_into_games.arbiter.worked_example import example_problems
 
 __all__ = [
     "INVENTIONS",
@@ -47,6 +48,7 @@ __all__ = [
     "StepEnded",
     "StepOpened",
     "assemble_encounter",
+    "example_problems",
     "find_setup_problems",
     "hook_subjects",
     "parts_of",

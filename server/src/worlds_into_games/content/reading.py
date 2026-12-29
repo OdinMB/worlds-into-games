@@ -23,13 +23,18 @@ def text_in(name: str, data: bytes, problems: list[Problem]) -> str | None:
     return text
 
 
-def document_in(name: str, data: bytes, problems: list[Problem]) -> object | None:
-    """The file's YAML document; an empty file is a problem."""
+def document_in(
+    name: str, data: bytes, problems: list[Problem], *, when_empty: object | None = None
+) -> object | None:
+    """The file's YAML document; `when_empty` for a file that holds nothing but comments, which is a
+    problem where None is given."""
     try:
         document: object = yaml.safe_load(data.decode("utf-8"))
     except (UnicodeDecodeError, yaml.YAMLError) as error:
         problems.append(Problem(name, "", f"not readable as UTF-8 YAML: {error}"))
         return None
+    if document is None:
+        document = when_empty
     if document is None:
         problems.append(Problem(name, "", "is empty"))
     return document

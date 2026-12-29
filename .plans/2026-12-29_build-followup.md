@@ -4,11 +4,28 @@ Plan: `.plans/complete-worlds.md`. Branch: `feat/complete-worlds`.
 
 ## Controversial Decisions
 
+- Milestone 3: `colours` in `client.json` holds only what a world sets, not the ten defaults. The palette
+  then stands once, in `client/src/index.css`, and the client can tell whether a world has its own.
+- Milestone 3: a key left empty in `book.yaml` counts as left out, but an empty colour is refused, since
+  that is what `sand: #efddbc` without quotes reads as.
+- Milestone 3: an `example.yaml` naming a stance the world lacks now stops the server's start, as the plan
+  says. Behavior change for whoever has such a world.
+
 ## Decisions to Review
+
+None: ADR-0059 and ADR-0060 name Odin Mühlenbein from the plan's confirmation line.
 
 ## Records to Refresh
 
 ## Skipped Items
+
+- `client/src/api/catalogue.ts`, `client/src/api/catalogue.json` and `scripts/write_catalogue.py` are to be
+  deleted by milestone 3 and still there: the command that deletes them was refused (see Implementation
+  Issues). Nothing imports them. Once `write_catalogue.py` is gone, `scripts/` holds no Python:
+  `scripts/ruff.toml` and the `scripts` argument of the lint lines in `CLAUDE.md` and
+  `.context/development.md` can go too.
+- Screenshots of milestone 1's baseline: the agent had no browser. The recipe is in the baseline's
+  `README.txt`, the commit is `b949b59`.
 
 ## User Input Needed
 
@@ -17,7 +34,33 @@ Plan: `.plans/complete-worlds.md`. Branch: `feat/complete-worlds`.
 
 ## Implementation Issues
 
+- Three commands were refused by the permission check without a reason, and none was tried another way:
+  one that would have deleted and redrawn the baseline's pages (only the redrawing was then run), one
+  that deletes the three files above together with a run of the client's checks (the checks were then run
+  alone), and one that marks new files for a diff handed to the reviewers (they read the files instead).
+
 ## Suggested Follow-Up Work
+
+- **Milestone 11, Windows:** uvicorn's reload sends Ctrl+C to everything on the console, so today's
+  `npm run dev` stops at any edit of a `.py` file. The plan's Progress section names the proven remedy.
+- **Milestone 12:** the plan asks for "notes" in ADR-0052, 0056 and 0057. The bodies of accepted entries are
+  frozen (DOC-007); ADR-0059 already says which part of 0052 it replaces, and the new ADRs should do the
+  same for 0056 and 0057.
+- **Milestone 10:** the server takes only lower-case letters, digits and underscores in `SETTING`, while
+  `build` and the client take any folder name (`night-ferry`). Share the rule when `new` is built.
+- **Milestone 11:** `client.json` is written in place, so an interrupted write loses the last good file.
+  Consider a temporary file and a rename once every edit rebuilds it; both reload uvicorn.
+- **Until milestone 9:** the client's tests follow the shell's `SETTING`, and fail for a world without
+  sounds.
+- **Until milestone 5:** the loops' lengths stand in `client/src/audio/files.ts` and in `book.yaml`; change
+  both.
+- **Milestone 7:** the host stands in `client/vite.config.ts` (`PUBLIC_HOST`) and in Salt Caravan's
+  `book.yaml`, and nothing compares them.
+- `ahead_used_up` and `rehearsal_epilogue` are the server's sentences and reach the client's file unused.
+- A world's folder that is a symbolic link works on the server and not in the client
+  (`client/world/plugin.ts`).
+- ADR-0045 (an unknown theme) and ADR-0050 (a title over 120 characters) do not validate against the
+  handbook's schema. Both are older than this branch.
 
 ## Mod code and load settings written
 

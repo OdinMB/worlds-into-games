@@ -18,20 +18,23 @@ A world is one folder of text files. Salt Caravan's is `worlds/salt_caravan/`:
 - `challenges/`, `crew.yaml`, `items.yaml`, `rites.yaml`, `customs.yaml`, `stances.yaml`,
   `conditions.yaml`, `moods.yaml`, `wounds.yaml`, `resting_places.yaml`: what is in it.
 - `setting.yaml`: a few words the game uses in its own sentences. `example.yaml`: one encounter told
-  well, which shows the AI the form (optional).
+  well, which shows the AI the form (optional). `book.yaml`: the book's title and own sentences
+  (optional; not shown yet, the client still has Salt Caravan's).
+- `generated/client.json`: what the client reads of all this. The command below writes it.
 
 Copy the folder under a name of lower-case letters, digits and underscores, and rewrite its files one
-by one. Rewrite or delete `example.yaml` too, or the AI is shown a scene from the desert. Then, once
-the setup under "Run it" is done, from the repository root:
+by one. Rewrite or delete `example.yaml` too, or the AI is shown a scene from the desert, and
+`book.yaml`, or your book keeps Salt Caravan's title. Then, once the setup under "Run it" is done, from the repository root:
 
 ```
-export SETTING=your_world                        # PowerShell: $env:SETTING="your_world"
-server/venv/bin/python scripts/write_catalogue.py   # so the client knows your crew
+export SETTING=your_world      # PowerShell: $env:SETTING="your_world"
+server/venv/bin/python -m worlds_into_games.world_kit build your_world
 npm run dev -- rehearsal
 ```
 
-The server says which file and field still needs what, and won't run until nothing is missing. It
-doesn't notice changes to these files: restart it after each one.
+The second line says which file and field still needs what, and writes nothing until nothing is
+missing; the server doesn't start before that either. Neither notices changes to these files: after
+each one, run the second line again and restart the game.
 
 A run needs at least 8 challenges, 5 crew, 2 resting places (one that treats wounds), 2 rites, 2
 customs and a stance. Most of the writing is in the challenges: each has several parts with three

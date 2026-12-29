@@ -13,24 +13,15 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Annotated, Literal, Self
 
-from pydantic import (
-    AfterValidator,
-    BaseModel,
-    ConfigDict,
-    Field,
-    StringConstraints,
-    model_validator,
-)
+from pydantic import AfterValidator, Field, StringConstraints, model_validator
+
+from worlds_into_games.content.fields import Strict, Text
 
 _KEBAB = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 
 # A content id: kebab-case, and unique across every kind of content in a setting (ADR-0003). The
 # arbiter cites pieces by these bare ids.
 Id = Annotated[str, StringConstraints(pattern=rf"^{_KEBAB}$")]
-
-# Any line or paragraph of content text; surrounding whitespace (a YAML block's trailing newline)
-# is dropped, and it may not be empty.
-Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 ChallengeKind = Literal["being", "group", "place", "hazard", "situation", "rite", "phenomenon"]
 ConditionFamily = Literal["weather", "hour", "state"]
@@ -39,11 +30,7 @@ SLOT_NAMES: tuple[SlotName, ...] = ("asks", "forbids", "third")
 Requirement = Literal["trait", "item", "wound", "nobody"]
 
 
-class _Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-
-class Picture(_Strict):
+class Picture(Strict):
     """A fixed illustration: its id in the picture namespace, and one line saying what it shows.
     The pictures themselves do not exist yet."""
 
@@ -137,7 +124,7 @@ EFFECTS: Mapping[Effect, EffectRule] = MappingProxyType(
 )
 
 
-class ConsequenceEntry(_Strict):
+class ConsequenceEntry(Strict):
     """One way a turn of an encounter can end: the story words the player sees (`name`), what in
     the scene earns it, for the arbiter (`when`), and an effect from `EFFECTS` the server applies,
     with the wound card or item that effect needs. `ask`, when set, is where the encounter's ask
@@ -184,14 +171,14 @@ class ConsequenceEntry(_Strict):
 # --- challenges ----------------------------------------------------------------------------------
 
 
-class Clue(_Strict):
+class Clue(Strict):
     """A reading that speaks to one variant: true when that variant was rolled."""
 
     id: Id
     wording: Text
 
 
-class Variant(_Strict):
+class Variant(Strict):
     """One authored answer to a slot, written as facts plus one line of why, and the consequence
     entries it adds to the encounter's list when it is rolled."""
 
@@ -202,7 +189,7 @@ class Variant(_Strict):
     consequences: tuple[ConsequenceEntry, ...] = ()
 
 
-class Slot(_Strict):
+class Slot(Strict):
     """A part of a challenge with three variants, one of which is rolled per run."""
 
     variants: Annotated[tuple[Variant, ...], _count(3, 3)]
@@ -214,7 +201,7 @@ class ThirdSlot(Slot):
     name: Text
 
 
-class Hook(_Strict):
+class Hook(Strict):
     """A run-tied line that holds when a crew member has the required trait, item or wound, or,
     for `nobody`, as the fallback when no other hook holds."""
 
@@ -232,7 +219,7 @@ class Hook(_Strict):
         return self
 
 
-class Rumour(_Strict):
+class Rumour(Strict):
     """Hearsay pointing at one variant of its challenge; false when another variant was rolled."""
 
     id: Id
@@ -240,7 +227,7 @@ class Rumour(_Strict):
     variant: Id
 
 
-class Trait(_Strict):
+class Trait(Strict):
     """A two-sided trait: what it gives, and what it costs when it fires. Crew traits and the
     scars that tended wounds become are both traits.
 
@@ -254,7 +241,7 @@ class Trait(_Strict):
     cost: Text
 
 
-class WoundCard(_Strict):
+class WoundCard(Strict):
     """A named wound with only a cost, read like a trait cost; tending turns it into its scar."""
 
     id: Id
@@ -263,7 +250,7 @@ class WoundCard(_Strict):
     scar: Trait
 
 
-class Vignette(_Strict):
+class Vignette(Strict):
     """A small reveal picture for one striking variant, shown only in turn 3."""
 
     id: Id
@@ -308,7 +295,7 @@ def _one_grave_per_variant(slot: Slot) -> Slot:
     return slot
 
 
-class Challenge(_Strict):
+class Challenge(Strict):
     """A threshold's fixed core with its core consequence entries, its three slots of variants,
     and what ties it to a run. `stakes` is story framing only: the entries say what happens.
     `wait_passage` is the player's alone, read while the crew wait for the first beat: it tells
@@ -340,14 +327,14 @@ class Challenge(_Strict):
 # --- the crew and the loadout --------------------------------------------------------------------
 
 
-class Tie(_Strict):
+class Tie(Strict):
     """A bond or grudge: the other crew member, and the line that explains it."""
 
     member: Id
     line: Text
 
 
-class CrewMember(_Strict):
+class CrewMember(Strict):
     """A member of the roster: two gifts, and the one item they bring to a run (ADR-0037)."""
 
     id: Id
@@ -361,14 +348,14 @@ class CrewMember(_Strict):
     picture: CrewPicture
 
 
-class Item(_Strict):
+class Item(Strict):
     id: Id
     name: Text
     description: Text
     picture: ItemPicture
 
 
-class Rite(_Strict):
+class Rite(Strict):
     """A prep ritual the crew perform before the threshold."""
 
     id: Id
@@ -377,7 +364,7 @@ class Rite(_Strict):
     picture: RitePicture
 
 
-class Custom(_Strict):
+class Custom(Strict):
     """A standing rule the crew have sworn, binding in every scene; its name is the vow."""
 
     id: Id
@@ -386,7 +373,7 @@ class Custom(_Strict):
     picture: CustomPicture
 
 
-class Stance(_Strict):
+class Stance(Strict):
     id: Id
     name: Text
     description: Text
@@ -395,7 +382,7 @@ class Stance(_Strict):
 # --- the world around the threshold -------------------------------------------------------------
 
 
-class Condition(_Strict):
+class Condition(Strict):
     """Weather, hour or state at a threshold; each challenge has one note per condition, keyed by
     the condition's id."""
 
@@ -405,7 +392,7 @@ class Condition(_Strict):
     description: Text
 
 
-class MoodPlate(_Strict):
+class MoodPlate(Strict):
     """A shared plate from the mood library, available to any encounter."""
 
     id: Id
@@ -415,7 +402,7 @@ class MoodPlate(_Strict):
 # --- resting places: where the road brings the crew between thresholds ------------------------
 
 
-class TradeEffect(_Strict):
+class TradeEffect(Strict):
     """Items that join the spares."""
 
     kind: Literal["trade"] = "trade"
@@ -425,7 +412,7 @@ class TradeEffect(_Strict):
 Reveals = Literal["part", "clue"]
 
 
-class ReconEffect(_Strict):
+class ReconEffect(Strict):
     """Something still hidden about each of the next `ahead` thresholds comes to light: a part
     turned face-up, or a true clue of a face-down part (`run.recon` draws which)."""
 
@@ -434,7 +421,7 @@ class ReconEffect(_Strict):
     ahead: Annotated[int, Field(ge=1, le=3)]
 
 
-class TendEffect(_Strict):
+class TendEffect(Strict):
     """Wounds become their scars: one walking member's wound the player picks, or every walking
     member's wounds."""
 
@@ -442,7 +429,7 @@ class TendEffect(_Strict):
     scope: Literal["one", "all"]
 
 
-class LearnEffect(_Strict):
+class LearnEffect(Strict):
     """The crew learn one of these rites or customs, the player's pick among those not known."""
 
     kind: Literal["learn"] = "learn"
@@ -456,7 +443,7 @@ RestEffect = Annotated[
 ]
 
 
-class RestAction(_Strict):
+class RestAction(Strict):
     """One thing the crew can do at a resting place: what the player reads, its price in items
     (none or one, a spare or an item a walking member carries: `run.rest`), and its effect."""
 
@@ -467,7 +454,7 @@ class RestAction(_Strict):
     effect: RestEffect
 
 
-class RestingPlace(_Strict):
+class RestingPlace(Strict):
     """A place the road brings the crew to between thresholds (a market town, an oasis, another
     caravan met), its arrival as the player reads it, and the actions it offers. Every place
     offers recon, since recon has no other source."""

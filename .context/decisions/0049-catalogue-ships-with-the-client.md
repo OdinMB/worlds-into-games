@@ -1,8 +1,9 @@
 ---
 id: ADR-0049
 title: The catalogue ships in the client as a committed JSON file that a server test holds to the content
-status: accepted
-date: 2026-12-28
+status: superseded
+superseded-by: ADR-0060
+date: 2026-12-29
 deciders: ["claude-code (AI)", "Odin Mühlenbein"]
 context-repo: OdinMB/worlds-into-games
 themes: []

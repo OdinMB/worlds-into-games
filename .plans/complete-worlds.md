@@ -1,18 +1,14 @@
 ---
 plan-id: complete-worlds
 title: A stranger makes a whole world in one folder, with its words, pictures, sounds and look, and the tools say what is missing
-status: approved
+status: in-progress
 created: 2026-12-29
 author: claude-code (AI)
 repo: OdinMB/worlds-into-games
 themes: [handover]
 decisions:
   - ref: .context/decisions/0059-worlds-at-the-repository-root.md
-  - id: ADR-0060
-    title: What the client needs of a world is one generated file in the world's folder, held to its sources by a test
-    status: proposed
-    context: The one committed catalogue is overwritten when another world is chosen, and the client's own sentences and look must come from the world too.
-    decision: Python writes worlds/<name>/generated/client.json (catalogue, words, look, loops, defaults filled in) from the YAML, and the client reads the chosen world through the alias @world; supersedes ADR-0049.
+  - ref: .context/decisions/0060-one-generated-file-per-world.md
   - id: ADR-0061
     title: The client asks for a picture by what it shows and always gets one, the world's or a drawn stand-in
     status: proposed
@@ -82,6 +78,21 @@ them), `pages/` (174 pages: every spread and the crew pick, as elements and as w
 a folder of worlds that is not there stops the server with an error naming `WORLDS_DIR`, since that is
 what an installed server without the variable meets. Only Render itself can show that the new build
 commands work there.
+
+**Milestone 3, done 2026-12-29 but for one step.** Each world's `generated/client.json` holds `catalogue`,
+`words` and `book` (title, descriptions, host, `source_url`, `colours`, `loops`), the names `world.ts`
+exports. ADR-0060 is in the log and 0049 superseded.
+
+- **Still to do:** delete `client/src/api/catalogue.ts`, `client/src/api/catalogue.json` and
+  `scripts/write_catalogue.py`. Nothing imports them any more; the command that deletes them was refused to
+  the agent, which did not try another way.
+- `colours` holds only what a world sets, so it is empty for Salt Caravan: the default palette stays in
+  `index.css` alone, and milestone 7 can tell from it whether a world sets colours of its own.
+- `read_book` takes the folder's name as well, for the default title. `description`, `share_description`,
+  `share_alt`, `host` and `end_mark_hint` are null where a world gives none.
+- `picture_style` and `sound_style` are read and stay out of `client.json`, since no page needs them.
+- `SETTING` now also chooses the client's world, in dev and build; without a world's `client.json` the
+  client does not start.
 
 ## Problem
 

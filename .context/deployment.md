@@ -17,7 +17,8 @@ first deploy.
   its page. Any other address is a 404. `NODE_VERSION` copies `.node-version`.
 
 Both services build from the repository's root, without a `rootDir`, since both read `worlds/`
-(ADR-0059); the server is told where it is by `WORLDS_DIR`. Each service's `buildFilter` names the
+(ADR-0059); the server is told where it is by `WORLDS_DIR`. To host another world, set `SETTING` to its
+folder's name on both services, in the dashboard. Each service's `buildFilter` names the
 folders whose changes deploy it. Render does not say whether leaving `rootDir` out of the blueprint
 clears it on a service that has one: where the services were created before this change, check in the
 dashboard that *Root Directory* is empty on both.

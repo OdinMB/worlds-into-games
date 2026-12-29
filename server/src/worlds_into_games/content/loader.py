@@ -2,10 +2,10 @@
 
 A setting is a folder: `challenges/<challenge id>.yaml` with one challenge each (its consequence
 entries included), one list file per other kind, `wounds.yaml` holding the generic wound cards,
-and the setting's own texts (`content.setting`): `world.md`, `guidance.md`, `setting.yaml` and an
-optional `example.yaml`. Problems are found in two rounds: first each file's shape, then, once
-every file has its shape, the rules over the whole setting (`content.checks`). A broken file
-therefore never shows up a second time as references to nothing elsewhere.
+and the setting's own texts (`content.setting`): `world.md`, `guidance.md`, `setting.yaml` and the
+optional `example.yaml` and `book.yaml`. Problems are found in two rounds: first each file's shape,
+then, once every file has its shape, the rules over the whole setting (`content.checks`). A broken
+file therefore never shows up a second time as references to nothing elsewhere.
 
 A YAML file the setting has no place for is a problem, since a misspelt challenge would otherwise
 go missing in silence. Any other file is ignored, a README or a picture; a misspelt text file
@@ -18,6 +18,7 @@ from pathlib import Path, PurePosixPath
 
 from loguru import logger
 
+from worlds_into_games.content.book import BOOK_FILE
 from worlds_into_games.content.checks import find_problems
 from worlds_into_games.content.library import Content, Entry, expand
 from worlds_into_games.content.models import (
@@ -90,8 +91,8 @@ def setting_dir(worlds_dir: Path, name: str) -> Path:
     folders = {path.name: path for path in worlds_dir.iterdir() if path.is_dir()}
     if name not in folders:
         raise ValueError(
-            f"SETTING names no setting: there is no folder {name!r} in {worlds_dir}, which "
-            f"holds {', '.join(sorted(folders))}"
+            f"there is no setting {name!r}: {worlds_dir} holds {', '.join(sorted(folders))}, and "
+            f"SETTING names one by its folder"
         )
     return folders[name]
 
@@ -100,7 +101,8 @@ def load_content(root: Path) -> Content:
     """Load the setting in `root`, or raise `ContentError` listing every problem in it."""
     files, problems = _layout(root)
     raw = {name: (root / name).read_bytes() for name in files}
-    setting = read_setting(raw, problems)
+    # Resolved, since "." has no name of its own.
+    setting = read_setting(root.resolve().name, raw, problems)
     roots = [
         entry
         for name, data in raw.items()
@@ -196,7 +198,8 @@ def _parse_list(
 
 
 def _hash(files: dict[str, bytes]) -> str:
+    """Of every file but the book, whose sentences no run depends on."""
     digest = hashlib.sha256()
-    for name in sorted(files):
+    for name in sorted(files.keys() - {BOOK_FILE}):
         digest.update(files[name])
     return digest.hexdigest()

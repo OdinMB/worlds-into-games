@@ -150,31 +150,37 @@ docker compose down
 Each test uses a schema of its own and drops it, and refuses a database whose name does not end in
 `_test`. Never point it, or a development server, at the shared instance.
 
-### The client's catalogue
+### What the client reads of a world
 
-`client/src/api/catalogue.json` is generated from the content and committed (ADR-0049). After a
-change to the content or to the catalogue view, write it again; `server/tests/test_catalogue_file.py`
-fails until then:
+`worlds/<name>/generated/client.json` holds the catalogue, the game's own sentences, and the book's
+title, colours and loop lengths, with every default filled in. It is generated from the world's files and
+committed (ADR-0060). After a change to them, to the catalogue view or to a default in
+`content/book.py`, write it again; `server/tests/test_client_files.py` fails until then:
 
 ```bash
-server/venv/Scripts/python scripts/write_catalogue.py
+server/venv/Scripts/python -m worlds_into_games.world_kit build salt_caravan
 ```
+
+It writes nothing for a world the server would refuse to start on (`run/playable.py` judges for both).
+The client imports the chosen world's folder as `@world` (`client/world/plugin.ts`), only in
+`client/src/world/`. `client/tsconfig.app.json` points that name at Salt Caravan, so the type check
+holds the file's shape to `world.ts`.
 
 ### Another setting
 
 A setting is one folder in `worlds/` (ADR-0052, ADR-0059); `README.md` lists its files.
-`SETTING=<folder>` chooses it for the server and for `scripts/write_catalogue.py`. A server installed as
-a package finds `worlds/` through `WORLDS_DIR`.
+`SETTING=<folder>` chooses it for the server and for the client's dev server and build: set it for both.
+A server installed as a package finds `worlds/` through `WORLDS_DIR`.
 
 - The server refuses to start on a setting that is broken or too small. It checks each file, then the
   references between them, then the size and the example together, and names every problem of the
   first check that fails. A run needs 8 challenges, 5 crew, 2 resting places of which one offers a
-  tend, 2 rites, 2 customs and a stance (`run.roll.shortages`). Without an `example.yaml` it starts
-  with a warning.
+  tend, 2 rites, 2 customs and a stance (`run.roll.shortages`), and an `example.yaml` may name only
+  stances the world has. Without an `example.yaml` it starts with a warning.
 - What the server enforces is stated in `arbiter/prompt.py`; a setting's texts go into fixed places
   there. `guidance.md`'s four headings are fixed, and its introduction is never sent.
-- Writing the catalogue for another setting makes `server/tests/test_catalogue_file.py` fail by
-  design: the committed file is Salt Caravan's.
+- `book.yaml` never reaches the arbiter and stays out of the content hash, so rewording the book marks no
+  stored run as rolled on other content (`content/book.py`, which holds every default).
 - `server/tests/test_other_setting.py` plays a threshold of a small second world
   (`fixtures/night_ferry/`). The simulation harness plays Salt Caravan only.
 

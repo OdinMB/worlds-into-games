@@ -147,7 +147,8 @@ describe('a screen reader', () => {
 
 describe('the overview', () => {
   it('lists the files a setting really consists of', () => {
-    const files = Object.keys(import.meta.glob('../../../worlds/salt_caravan/**'))
+    // What the tools write into the folder is no file an author writes.
+    const files = Object.keys(import.meta.glob(['../../../worlds/salt_caravan/**', '!**/generated/**', '!**/prompts.md']))
     const real = new Set(files.map((path) => path.split('/salt_caravan/')[1]!.replace(/\/.*/, '/')))
     const listed = found(overview, /^ {2}([\w.]+\/?) +<i>/gm)
     expect(new Set(listed)).toEqual(real)

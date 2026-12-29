@@ -12,7 +12,6 @@ environment, for uvicorn's `worlds_into_games.api.app:app`.
 from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
-from pathlib import Path
 
 from fastapi import FastAPI
 from loguru import logger
@@ -22,13 +21,11 @@ from worlds_into_games.alerts.owner import NO_ALERTS, Alerts, OwnerAlerts
 from worlds_into_games.api.runs import router as runs_router
 from worlds_into_games.api.stand_ins import stand_in_for
 from worlds_into_games.api.tellings import Tellings
-from worlds_into_games.arbiter import system_prompt
 from worlds_into_games.content.library import Content
-from worlds_into_games.content.loader import load_content, setting_dir
 from worlds_into_games.logging import setup_logging
 from worlds_into_games.run.file_store import FileRunStore
+from worlds_into_games.run.playable import playable_content
 from worlds_into_games.run.postgres_store import PostgresRunStore
-from worlds_into_games.run.roll import shortages
 from worlds_into_games.run.store import RunStore
 from worlds_into_games.settings import Settings, get_settings
 
@@ -46,27 +43,15 @@ def check_arbiter_can_tell(settings: Settings) -> None:
         )
 
 
-def _playable_content(worlds_dir: Path, name: str) -> Content:
-    """The setting called `name` in `worlds_dir`, ready for a run: `ValueError` or `ContentError`
-    for one that is not there or cannot be read, then `ValueError` listing both what it lacks for
-    a run and why its example cannot be shown to the arbiter. Found here, none of it waits for a
-    player (ADR-0052)."""
-    content = load_content(setting_dir(worlds_dir, name))
-    wrong = list(shortages(content))
-    try:
-        # Built for its problems; the first telling then finds it ready.
-        system_prompt(content.setting)
-    except ValueError as error:
-        wrong.append(str(error))
-    if wrong:
-        listed = "\n".join(f"  {reason}" for reason in wrong)
-        raise ValueError(f"no run can be played in the setting {name!r}:\n{listed}")
-    logger.info("The game is played in the setting {}", name)
+def _content(settings: Settings) -> Content:
+    """The content of the setting `settings` names, refused where no run can be played in it."""
+    content = playable_content(settings.worlds_dir, settings.setting)
+    logger.info("The game is played in the setting {}", settings.setting)
     if content.setting.example is None:
         logger.warning(
             "The setting {} has no example.yaml, so the arbiter is shown no encounter told well; "
             "expect it to judge worse",
-            name,
+            settings.setting,
         )
     return content
 
@@ -152,7 +137,7 @@ def create_app(
             yield
             return
         logger.info("Encounters are told by the {} arbiter", settings.arbiter)
-        content = _playable_content(settings.worlds_dir, settings.setting)
+        content = _content(settings)
         # The tellings close first, since they may still be saving to the store and alert the owner
         # as they end; then the alerts, which count in the store's database; then the store.
         with _run_store(settings, content.content_hash()) as store:

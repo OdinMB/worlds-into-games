@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { catalogue } from '../api/catalogue'
 import { challengeArt } from '../art'
+import { catalogue } from '../world/world'
 import { COMMON, fileOf, LOOPS, outcomeEffect } from './files'
 
 const served = new Set(
