@@ -1,7 +1,7 @@
 ---
 plan-id: complete-worlds
 title: A stranger makes a whole world in one folder, with its words, pictures, sounds and look, and the tools say what is missing
-status: draft
+status: approved
 created: 2026-12-29
 author: claude-code (AI)
 repo: OdinMB/worlds-into-games
@@ -38,6 +38,24 @@ complexity: complex
 
 # Complete worlds
 
+Confirmed by Odin Mühlenbein on 2026-12-29: every decision this plan states, with the extension below.
+
+## Extension the owner approved with the plan (2026-12-29)
+
+The heist becomes a full world in the same paper book, not only a small example. This section wins over
+the rest of the plan where they differ.
+
+1. Milestones 1 to 12 as written, on `feat/complete-worlds`, branched from `main`.
+2. Then the heist's texts grow to about Salt Caravan's extent: ten crew, about 16 items, six each of
+   resting places, rites and customs, eight encounters in full, fuller guidance for the judge and a
+   worked example. A few live test runs follow, for less than 10 US cents in total.
+3. Stop there. The owner plays it and picks an art style from a few samples. No picture or sound is
+   generated, samples included, before the owner agrees to that spending.
+4. Then the full set of pictures and sounds.
+
+Open: a heist the owner hosts needs their legal pages, which ADR-0062 leaves out of other worlds'
+builds. Settle this before it goes online.
+
 ## Problem
 
 The overview invites people to "Try it with yours", but only a world's texts can be changed. About 21
@@ -64,7 +82,7 @@ worlds/salt_caravan/
   generated/client.json                        written by the tools, committed
 ```
 
-All decisions below are the agent's; no person has reviewed them yet.
+All decisions below are the agent's, confirmed by the owner as the line at the top says.
 
 ### Where worlds live (ADR-0059)
 
@@ -286,7 +304,7 @@ the night ferry fixture. *Rejected:* a test-only fixture, which nobody could lea
 
 ## Changes
 
-Work on a new branch `feat/complete-worlds` from `fix/before-launch`, so the first deploy from `main`
+Work on a new branch `feat/complete-worlds` from `main`, so the first deploy from `main`
 does not wait for any of it. `PKG` is `server/src/worlds_into_games`. Each milestone is one or more
 commits with server, harness and client tests, both linters, pyright and the client build green, and
 changes in the same commit every line of `CLAUDE.md`, `README.md` and `.context/` that names a path or
