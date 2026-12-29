@@ -4,6 +4,7 @@
 
 import { Ticket } from '../book/controls'
 import { usePicker } from '../book/usePicker'
+import { words } from '../world/world'
 
 export function BeginAnew({ disabled, onEnd }: { disabled: boolean; onEnd: () => void }) {
   const { toggle, picker } = usePicker()
@@ -15,7 +16,7 @@ export function BeginAnew({ disabled, onEnd }: { disabled: boolean; onEnd: () =>
           toggle(anchor, {
             title: 'End this run?',
             options: [
-              { key: 'keep', label: 'Keep walking this road' },
+              { key: 'keep', label: words.keep_run },
               { key: 'end', label: 'End it and choose a new crew' },
             ],
             onChoose: (index) => {

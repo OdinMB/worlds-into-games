@@ -25,9 +25,11 @@ from worlds_into_games.arbiter.episode import Episode
 from worlds_into_games.arbiter.prompt import prompt_version, render_encounter
 from worlds_into_games.content.library import Content
 from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, load_content, setting_dir
+from worlds_into_games.content.models import SLOT_NAMES, ReconEffect
 from worlds_into_games.evals.grader_prompt import grader_system_prompt
+from worlds_into_games.run.rest import RestRefused, TakeAction, take_action
 from worlds_into_games.run.roll import new_run
-from worlds_into_games.run.state import RunState
+from worlds_into_games.run.state import FaceUp, RestStop, RunState
 from worlds_into_games.run.store import StoreFull
 from worlds_into_games.run.threshold import encounter_setup
 from worlds_into_games.settings import Settings, load_settings
@@ -128,11 +130,32 @@ def test_the_server_plays_the_ferry(
         out = {"forward": [{"member": five()[0], "stance": "lead", "carries_item": True}]}
         address = f"/api/runs/{run['id']}"
         assert client.post(f"{address}/set-out?position=0", json=out).status_code == 202
-        assert "event: told" in client.get(f"{address}/telling").text
+        told = client.get(f"{address}/telling").text
+        assert "event: told" in told
+        assert "The ferry pushes on into the fog." in told
         assert client.get(address).json()["position"] == 1
         behind = client.post(f"{address}/set-out?position=0", json=out)
         assert behind.status_code == 409
         assert behind.json()["detail"] == "the ferry has gone on from here"
+
+
+def test_an_action_with_nothing_left_to_find_out_says_so_in_the_ferrys_words(ferry: Content):
+    place, recon = next(
+        (place, action)
+        for place in ferry.resting_places.values()
+        for action in place.actions
+        if action.cost == 0 and isinstance(action.effect, ReconEffect)
+    )
+    run = new_run(ferry, seed=7, crew=five())
+    everything = tuple(
+        FaceUp(threshold=index, part=part, action="earlier")
+        for index in range(len(run.road))
+        for part in SLOT_NAMES
+    )
+    here = run.model_copy(update={"rest": RestStop(place=place.id), "face_up": everything})
+    with pytest.raises(RestRefused) as refused:
+        take_action(here, ferry, TakeAction(action=recon.id))
+    assert refused.value.problems == (f"{recon.name}: the far bank keeps the rest to itself",)
 
 
 def test_a_player_the_ferry_has_no_room_for_reads_so_in_its_words(

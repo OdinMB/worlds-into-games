@@ -14,6 +14,7 @@ import { names } from '../book/names'
 import { Cartouche } from '../book/paper'
 import type { PageArgs } from '../book/spread'
 import type { OpenReading } from '../book/usePicker'
+import { words } from '../world/world'
 import { Carriers } from './Carriers'
 import { holdersOf, holdingLine, type Holders } from './holding'
 
@@ -53,11 +54,11 @@ function ItemsPage({ data, side }: PageArgs & { side: Side }) {
       {side === 'l' && (
         <Cartouche>
           <h2 className="title" tabIndex={-1} data-start>
-            What the Caravan Carries
+            {words.carries}
           </h2>
         </Cartouche>
       )}
-      {side === 'l' && items.length === 0 && <p className="none-held">The caravan carries nothing.</p>}
+      {side === 'l' && items.length === 0 && <p className="none-held">{words.carries_nothing}</p>}
       <Articles entries={entries} />
     </Page>
   )

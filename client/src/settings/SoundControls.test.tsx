@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { player } from '../audio/player'
 import { getSound, setSound } from '../audio/sound'
+import { words } from '../world/world'
 import { SoundControls } from './SoundControls'
 
 const played = vi.spyOn(player, 'play')
@@ -16,7 +17,7 @@ beforeEach(() => {
 
 afterEach(cleanup)
 
-const music = () => screen.getByRole<HTMLInputElement>('slider', { name: 'Music and wind' })
+const music = () => screen.getByRole<HTMLInputElement>('slider', { name: words.music })
 const effects = () => screen.getByRole<HTMLInputElement>('slider', { name: 'Effects' })
 const whole = () => screen.getByRole('switch', { name: /Sound/ })
 

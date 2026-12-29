@@ -153,7 +153,7 @@ def create_app(
                 await tellings.close()
                 await alerts.close()
 
-    built = FastAPI(title="Salt Caravan", version="0.1.0", lifespan=lifespan)
+    built = FastAPI(title="Worlds into Games", version="0.1.0", lifespan=lifespan)
     built.state.spend_cap = settings.run_spend_cap_usd
     if parts is not None:
         built.state.content = parts.content

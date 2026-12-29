@@ -67,7 +67,7 @@ def write_episode(
         judgement=judgement,
         turns=tuple(_story_turn(encounter, number, rng) for number in (1, 2, 3)),
         aftermath=Aftermath(
-            epilogue="The road goes on beyond the threshold.",
+            epilogue=encounter.setting.book.words.rehearsal_epilogue,
             picture=encounter.main_plate,
             debrief=tuple(
                 DebriefLine(member=member.id, line=f"{member.crew.name} has a word to say.")

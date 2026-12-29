@@ -23,6 +23,7 @@ import { RoadBand } from '../book/RoadBand'
 import { FIRST_STEP, toHash } from '../book/route'
 import type { PageArgs } from '../book/spread'
 import { usePicker } from '../book/usePicker'
+import { words } from '../world/world'
 import { isBusy } from './busy'
 import { CrossingChip, Entry } from './Entry'
 import { historyPages } from './pages'
@@ -73,7 +74,7 @@ function HistoryPage({
             </h2>
           </Placard>
           <div className="h-pic">
-            <Cut of={{ kind: 'book', id: 'company' }} alt="The salt caravan on the road, camels in single file" />
+            <Cut of={{ kind: 'book', id: 'company' }} alt={words.company_alt} />
           </div>
         </>
       ) : null}

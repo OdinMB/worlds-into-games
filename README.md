@@ -18,9 +18,9 @@ A world is one folder. Salt Caravan's is `worlds/salt_caravan/`:
 - `challenges/`, `crew.yaml`, `items.yaml`, `rites.yaml`, `customs.yaml`, `stances.yaml`,
   `conditions.yaml`, `moods.yaml`, `wounds.yaml`, `resting_places.yaml`: what is in it.
 - `setting.yaml`: a few words the game uses in its own sentences. `example.yaml`: one encounter told
-  well, which shows the AI the form (optional). `book.yaml`: the book's title and own sentences
-  (optional; not shown yet, the client still has Salt Caravan's), and the exact length of a loop
-  prepared for one (leave `loops` out for any other).
+  well, which shows the AI the form (optional). `book.yaml`: the game's own sentences, the ending's among
+  them, each with a neutral one where you leave it out, the book's title (not shown yet), and the exact
+  length of a loop prepared for one (leave `loops` out for any other). The file is optional.
 - `pictures/` (optional): `crew/halima.webp` is Halima, by the id in `crew.yaml`, and so on for `items`,
   `gifts`, `rites`, `customs`, `challenges` and `places`. `book/` holds the book's own:
   `camp`, `company`, `arch`, `token`, `set-out`, `here-mark`, `rest-mark` and `end-mark`. WebP, PNG or
@@ -33,8 +33,8 @@ A world is one folder. Salt Caravan's is `worlds/salt_caravan/`:
 
 Copy the folder under a name of lower-case letters, digits and underscores, delete its `pictures/` and
 `sounds/`, and rewrite its files one by one. Rewrite or delete `example.yaml` too, or the AI is shown a
-scene from the desert, and `book.yaml`, or your book keeps Salt Caravan's title and your music is cut to
-the length of its loops. Then, once the setup under "Run it" is done, from the repository root:
+scene from the desert, and `book.yaml`, or your book speaks of camels and your music is cut to the length
+of Salt Caravan's loops. Then, once the setup under "Run it" is done, from the repository root:
 
 ```
 export SETTING=your_world      # PowerShell: $env:SETTING="your_world"
@@ -51,8 +51,7 @@ customs and a stance. Most of the writing is in the challenges: each has several
 variants apiece. With more rites and customs than the minimum, the crew have something left to learn
 on the road.
 
-No Python changes. The book's look is Salt Caravan's, and so are some of the client's own sentences,
-among them the ending's. A small second world, a heist, has been played
+No code changes. The book's look is still Salt Caravan's. A small second world, a heist, has been played
 through with placeholder stories; none has been played with live ones yet.
 
 ## Run it

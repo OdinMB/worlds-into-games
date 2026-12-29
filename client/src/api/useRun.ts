@@ -7,8 +7,7 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 
 import { isOpen, type BookActions, type RunData } from '../book/bookData'
 import { useLoadout } from '../challenge/useLoadout'
-import { catalogue } from '../world/world'
-import { SLOW_TO_STIR } from './awake'
+import { catalogue, words } from '../world/world'
 import { endRun, exchangeItem, setOut, startRun, takeAction, wordsOf } from './client'
 import { keepAwake } from './keepAwake'
 import { forgetRun, keepRun, ownRun } from './ownRun'
@@ -20,10 +19,8 @@ import { useServer } from './useServer'
 import { useTelling } from './useTelling'
 
 const NO_PROBLEMS: string[] = []
-const WAITING = [SLOW_TO_STIR]
-const UNREADABLE = [
-  'The book could not find your place on the road. Choose a new crew, or reload the page to look again.',
-]
+const WAITING = [words.slow_to_wake]
+const UNREADABLE = [words.place_lost]
 
 /** The run and what the player can do to it; `data` is null only while the run this browser
  * remembers is being opened. */

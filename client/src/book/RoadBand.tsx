@@ -7,11 +7,13 @@
 // (ADR-0028): the camp's placard names the resting place the crew stand at (written out under
 // *You camp here* on a wide book; on a compact one only to a screen reader, as the Rest spread's
 // cartouche names it), and the History's visits the ones behind. Each page draws its half of the
-// one band. Fire, tent, city and arch are Salt Caravan's own pictures (`pictures/book/`); a world
-// without them has a pin, a bench, a flag and a plain frame there.
+// one band. Fire, tent, city and arch are Salt Caravan's own pictures (`pictures/book/`), and *You
+// camp here* and what stands at the city are its words; a world without the pictures has a pin, a
+// bench, a flag and a plain frame there.
 
 import type { RunView } from '../api/types'
 import { Picture } from '../world/Picture'
+import { words } from '../world/world'
 import type { Side } from './Book'
 import { roadStops, type RoadStop, type Tent } from './road'
 
@@ -66,7 +68,7 @@ function Stop({ stop, resting }: { stop: RoadStop; resting: string | null }) {
             style={{ left: `${stop.x}%`, top: '88%', '--rot': '-1.5deg' }}
           >
             <span>
-              <span className="nm">You camp here</span>
+              <span className="nm">{words.here}</span>
               {resting !== null && <span className="hint">at {resting}</span>}
             </span>
           </span>
@@ -90,8 +92,13 @@ function Stop({ stop, resting }: { stop: RoadStop; resting: string | null }) {
             <Picture of={{ kind: 'book', id: 'end-mark' }} />
           </span>
           <span className="rd-end" tabIndex={0} style={{ top: 0 }}>
-            <span className="nm">the city</span>{' '}
-            <span className="hint">its gates close at the new moon</span>
+            <span className="nm">{words.end_mark}</span>
+            {words.end_mark_hint !== null && (
+              <>
+                {' '}
+                <span className="hint">{words.end_mark_hint}</span>
+              </>
+            )}
           </span>
         </>
       )

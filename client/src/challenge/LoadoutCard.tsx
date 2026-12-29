@@ -18,6 +18,7 @@ import type { PageArgs } from '../book/spread'
 import type { Toggle } from '../book/usePicker'
 import { CardGifts } from '../crew/CardGifts'
 import { heldItem } from '../items/holding'
+import { words } from '../world/world'
 import type { ForwardSlot } from './loadout'
 
 const CARD_ROT = [-1.1, 0.8, -0.6]
@@ -145,7 +146,7 @@ export function FilledCard({
       </Pick>
       <Pick
         cue="Exchange"
-        label={holding === null ? 'no item' : `${named.item(holding)}${slot.carriesItem ? '' : ', left at camp'}`}
+        label={holding === null ? 'no item' : `${named.item(holding)}${slot.carriesItem ? '' : `, ${words.left_behind}`}`}
         className="item"
         rot={index % 2 ? -0.6 : 0.7}
         busy={busy}
@@ -158,7 +159,7 @@ export function FilledCard({
           <>
             <ItemPic item={holding} className={slot.carriesItem ? '' : 'left'} />
             <span className="in">
-              {slot.carriesItem ? named.item(holding) : <span className="empty-t">left at camp</span>}
+              {slot.carriesItem ? named.item(holding) : <span className="empty-t">{words.left_behind}</span>}
             </span>
           </>
         )}

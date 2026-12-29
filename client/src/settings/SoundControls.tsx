@@ -9,6 +9,7 @@ import type { Ref, RefCallback } from 'react'
 
 import { player } from '../audio/player'
 import { LOUDEST, setSound, useSound } from '../audio/sound'
+import { words } from '../world/world'
 
 function hear(): void {
   player.play({ kind: 'choice' })
@@ -71,7 +72,7 @@ export function SoundControls() {
           <span>{on ? 'On' : 'Off'}</span>
         </span>
       </button>
-      <Volume label="Music and wind" value={music} onSet={(value) => setSound({ music: value })} />
+      <Volume label={words.music} value={music} onSet={(value) => setSound({ music: value })} />
       <Volume
         label="Effects"
         value={effects}

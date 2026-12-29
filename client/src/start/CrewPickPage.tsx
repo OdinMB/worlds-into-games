@@ -18,7 +18,7 @@ import './crewPick.css'
 
 import { useRef, useState } from 'react'
 
-import { SLOW_TO_STIR, type Server } from '../api/awake'
+import type { Server } from '../api/awake'
 import type { Catalogue, CrewMember, NewRunRequest, Piece } from '../api/types'
 import { useServer } from '../api/useServer'
 import { player } from '../audio/player'
@@ -30,6 +30,7 @@ import { usePicker, type Toggle } from '../book/usePicker'
 import { CardGifts } from '../crew/CardGifts'
 import { EntryReading } from '../crew/EntryReading'
 import { GearButton } from '../settings/GearButton'
+import { words } from '../world/world'
 import { canBegin, CREW_SIZE, drawFive, togglePick, toNewRunRequest } from './crewPick'
 
 interface Props {
@@ -41,10 +42,6 @@ interface Props {
 
 const SLOT_ROT = [-1.1, 0.8, -0.6, 0.9, -0.8]
 
-/** What the page says beside Set out while the server is slow to wake and the crew can still be
- * picked; once the five are sent it only says that the wait goes on. */
-const LOADING = 'The camels are still being loaded. Choose your five; the road opens in a minute or so.'
-
 /** How many are left to pick (*Pick three more*). */
 function toPick(picked: string[]): string {
   const left = CREW_SIZE - picked.length
@@ -55,7 +52,7 @@ function toPick(picked: string[]): string {
  * pick, which the player can do something about, then the server, until it is awake. */
 function whyWait(picked: string[], server: Server): string | null {
   if (!canBegin(picked)) return toPick(picked)
-  return server === 'ready' ? null : 'Wait until the camels are loaded'
+  return server === 'ready' ? null : words.loading_wait
 }
 
 /** A picked member's slot: their figure and tag, pressed to take them off, their gifts, and under
@@ -234,9 +231,10 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
             })}
           </ul>
           <div className="begin">
-            {/* always here, so that a screen reader hears it fill */}
+            {/* always here, so that a screen reader hears it fill; once the five are sent it only says
+                that the wait goes on */}
             <p className="begin-note" role="status">
-              {server === 'waking' && (busy ? SLOW_TO_STIR : LOADING)}
+              {server === 'waking' && (busy ? words.slow_to_wake : words.loading)}
             </p>
             <SetOut
               busy={busy}

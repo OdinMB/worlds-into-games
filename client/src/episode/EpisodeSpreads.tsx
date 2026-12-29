@@ -38,6 +38,7 @@ import { usePageMode } from '../book/pageMode'
 import { Cartouche, ConsequenceCard, Placard, QuietCard, StepRibbons, TapGlyph } from '../book/paper'
 import { STEPS, type EpisodeRoute } from '../book/route'
 import { usePicker, type OpenReading } from '../book/usePicker'
+import { words } from '../world/world'
 import { BeatColumn } from './BeatColumn'
 import { crossingOf } from './crossing'
 import { AGAIN, Aside, PlateStage, UNTOLD, WAITING, type EpisodePage } from './parts'
@@ -82,7 +83,7 @@ function ToldFoot({ links, told }: { links: EpisodeLinks; told: boolean }) {
   if (foot.kind === 'back') return <Ticket href={foot.href}>Back to History</Ticket>
   return (
     <Ticket className="go-on" onClick={foot.goOn}>
-      {told ? 'The road goes on' : 'Set out again'}
+      {told ? words.go_on : 'Set out again'}
     </Ticket>
   )
 }

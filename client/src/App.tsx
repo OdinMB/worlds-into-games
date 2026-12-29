@@ -12,7 +12,6 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-import { SLOW_TO_STIR } from './api/awake'
 import { useRun } from './api/useRun'
 import { useServer } from './api/useServer'
 import type { Track } from './audio/files'
@@ -31,6 +30,7 @@ import {
 } from './book/route'
 import { ShownBook } from './book/ShownBook'
 import { CrewPickPage } from './start/CrewPickPage'
+import { words } from './world/world'
 
 function App() {
   const { data, actions } = useRun()
@@ -107,7 +107,7 @@ function Opening() {
     <div className="wrap">
       <div className="opening" role="status">
         <p>Opening the book…</p>
-        {server === 'waking' && <p>{SLOW_TO_STIR}</p>}
+        {server === 'waking' && <p>{words.slow_to_wake}</p>}
       </div>
     </div>
   )

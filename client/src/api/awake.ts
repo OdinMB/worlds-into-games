@@ -13,9 +13,6 @@ import { pause } from './pause'
  * the next request finds out. */
 export type Server = 'ready' | 'asking' | 'waking'
 
-/** What a page says while the server keeps it waiting. */
-export const SLOW_TO_STIR = 'The caravan is slow to stir. This can take a minute.'
-
 /** How long the server counts as awake after an answer; the host waits a minute longer. */
 const AWAKE_MS = 14 * 60_000
 /** How long a page waits before it says so, so that a server awake never flashes a note. */

@@ -7,7 +7,8 @@ import { emptyLoadout, type LoadoutForm } from '../challenge/loadout'
 import { member, runView } from '../testing/fixtures'
 import { htmlAnswer, jsonAnswer } from '../testing/server'
 import { memoryStorage } from '../testing/storage'
-import { heard, lost, SLOW_TO_STIR } from './awake'
+import { words } from '../world/world'
+import { heard, lost } from './awake'
 import * as client from './client'
 import { keepAwake } from './keepAwake'
 import { keepRun, ownRun } from './ownRun'
@@ -207,7 +208,7 @@ describe('an action', () => {
     expect(hook.result.current.data?.problems).toEqual([])
   })
 
-  it('says on the slip that the caravan is slow to stir, only while it waits on a server asleep', async () => {
+  it('says on the slip that the game is slow to wake, only while it waits on a server asleep', async () => {
     const { result } = await opened()
     let answer: (run: RunView) => void = () => {}
     vi.mocked(client.exchangeItem).mockReturnValue(new Promise((resolve) => (answer = resolve)))
@@ -215,7 +216,7 @@ describe('an action', () => {
     await pass(1000)
     expect(result.current.data?.problems).toEqual([])
     act(() => void result.current.actions.exchange('halima', null))
-    expect(result.current.data?.problems).toEqual([SLOW_TO_STIR])
+    expect(result.current.data?.problems).toEqual([words.slow_to_wake])
     act(() => heard())
     expect(result.current.data?.problems).toEqual([])
     await act(async () => answer(after))
@@ -276,7 +277,7 @@ describe('a Set out pressed offline', () => {
       taken = hook.result.current.actions.setOut(request)
     })
     await pass(3 * 60_000 - 1)
-    expect(hook.result.current.data).toMatchObject({ busy: true, problems: [SLOW_TO_STIR] })
+    expect(hook.result.current.data).toMatchObject({ busy: true, problems: [words.slow_to_wake] })
     await pass(1)
     expect(hook.result.current.data).toMatchObject({ busy: false, run: before, form })
     expect(await taken).toBe(false)

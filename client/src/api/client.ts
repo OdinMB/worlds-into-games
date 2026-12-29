@@ -5,6 +5,7 @@
 // stream does none of this: it follows on a run just read, and the browser takes it up again by
 // itself.
 
+import { words } from '../world/world'
 import { heard, lost, wake, wakeBy } from './awake'
 import {
   TELLING_EVENT_NAMES,
@@ -33,7 +34,7 @@ export class Refused extends Error {
 /** The app gave no answer: whether it took the request is not known. */
 export class Unreachable extends Error {
   constructor() {
-    super('That did not reach the caravan. Try it again.')
+    super(words.not_reached)
   }
 }
 

@@ -150,8 +150,8 @@ def _effect_problems(
         case ReconEffect():
             if revealed is None or revealed.nothing:
                 # The one refusal a player meets in play (the client cannot see what is still
-                # hidden ahead), so it names the action as the book does.
-                yield f"{action.name}: nothing is left to find out on the road it reaches"
+                # hidden ahead), so it speaks as the book does.
+                yield f"{action.name}: {content.setting.book.words.ahead_used_up}"
         case TendEffect() as effect:
             yield from _tend_problems(state, content, effect, request)
         case LearnEffect() as effect:

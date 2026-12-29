@@ -14,6 +14,7 @@ import { Pick } from '../book/controls'
 import { Cartouche, Placard } from '../book/paper'
 import { reading, type PageArgs } from '../book/spread'
 import { usePicker } from '../book/usePicker'
+import { words } from '../world/world'
 import { setPace, usePace, type Pace } from './pace'
 import { BeginAnew } from './BeginAnew'
 import { SiteLinks } from './SiteLinks'
@@ -35,7 +36,7 @@ export function SettingsLeft({ data, actions }: PageArgs) {
       </Cartouche>
       <Placard className="set-run">
         <div className="lab">This run</div>
-        <p className="read-s">Ends the road you are on, and you choose a new crew.</p>
+        <p className="read-s">{words.end_run}</p>
       </Placard>
       <div className="set-act">
         <BeginAnew disabled={reading(data) || data.busy} onEnd={() => void actions.beginAnew()} />
@@ -75,7 +76,7 @@ export function SettingsRight() {
       </div>
       <Placard className="set-sound">
         <div className="lab">Sound</div>
-        <p className="read-s">Music, wind and effects</p>
+        <p className="read-s">{words.sound_kinds}</p>
       </Placard>
       <div className="set-act">
         <Pick

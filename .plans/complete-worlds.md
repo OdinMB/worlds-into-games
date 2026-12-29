@@ -119,6 +119,16 @@ every page is whole. ADR-0061 is in the log.
 - `client/public/audio/` and `client/public/art/` are gone. `client/public/` holds only the site's own files,
   as milestone 8 needs it.
 
+**Milestone 6, done 2026-12-29.** Every sentence in the table comes from the world, on the pages from
+`words` in `world/world.ts` and on the server from `setting.book.words`. Pages and API answers equal
+milestone 5's.
+
+- `history/busy.ts` needed no change: an entry of the History holds only the engine's words.
+- `SLOW_TO_STIR` is gone from `api/awake.ts`, which the overview loads too: that file must not import
+  `world.ts`, or the overview would load the whole world.
+- The night ferry fixture has a `book.yaml` with the two sentences the server says, for
+  `test_other_setting.py`. Milestone 9's heist needs both in its own.
+
 ## Problem
 
 The overview invites people to "Try it with yours", but only a world's texts can be changed. About 21

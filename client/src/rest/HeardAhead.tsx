@@ -11,17 +11,16 @@ import { ordinal } from '../book/names'
 import { Pic } from '../book/paper'
 import type { Toggle } from '../book/usePicker'
 import { WholeOrRead } from '../book/WholeOrRead'
+import { words } from '../world/world'
 import { heardAhead, heardCount, type Heard } from './heard'
 import { ReconFinds } from './ReconFinds'
-
-const HEARD = 'Heard of the road ahead'
 
 /** The list under its heading, the same on the page and in the reading. */
 function HeardList({ heard }: { heard: Heard[] }) {
   return (
     <>
       <div className="pk-h">
-        <span className="lab">{HEARD}</span>
+        <span className="lab">{words.ahead}</span>
       </div>
       <ul className="heard">
         {heard.map((one) => (
@@ -43,10 +42,10 @@ function HeardList({ heard }: { heard: Heard[] }) {
 
 export function HeardAhead({ run, toggle }: { run: RunView; toggle: Toggle }) {
   const heard = heardAhead(run)
-  if (heard.length === 0) return <p className="heard-none">Nothing heard yet of the road ahead.</p>
+  if (heard.length === 0) return <p className="heard-none">{words.ahead_nothing}</p>
   return (
     <WholeOrRead
-      title={HEARD}
+      title={words.ahead}
       line={heardCount(heard)}
       rot={0.9}
       open={toggle}

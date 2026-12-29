@@ -28,6 +28,7 @@ import { toHash } from '../book/route'
 import { reading, type PageArgs } from '../book/spread'
 import { usePicker, type PickerSpec, type Toggle } from '../book/usePicker'
 import { exchangeOption, exchangeOptions, walking, type ExchangeOption } from '../items/holding'
+import { words } from '../world/world'
 import { EntryReading } from './EntryReading'
 import { marks, onSlip, type Mark } from './marks'
 
@@ -47,7 +48,7 @@ export function CrewLeft({ data, id }: PageArgs & { id: string }) {
         <h2 className="title" tabIndex={-1} data-start>
           The Crew
         </h2>
-        <p className="who">{rest === null ? 'camped on the road' : `at ${rest.name}`}</p>
+        <p className="who">{rest === null ? words.between : `at ${rest.name}`}</p>
       </Cartouche>
       <div className="campstage">
         <Piece className="moon" />
@@ -55,7 +56,7 @@ export function CrewLeft({ data, id }: PageArgs & { id: string }) {
           <Cut
             of={{ kind: 'book', id: 'camp' }}
             className="vign"
-            alt="The camp: a tent, a fire, the well frame and a kneeling camel"
+            alt={words.camp_alt}
           />
         ) : (
           <Cut of={{ kind: 'place', id: rest.place }} className="vign" alt={rest.name} />
@@ -196,8 +197,8 @@ function exchangePicker(
       ? []
       : [{ key: 'held', label: named.item(holding), picture: <ItemPic item={holding} className="opic" />, chosen: true }]
   const offered = choices.map((choice): PickerOption => {
-    const { item, ...words } = exchangeOption(choice, named, 'with the spares')
-    return { ...words, picture: item === null ? undefined : <ItemPic item={item} className="opic" /> }
+    const { item, ...option } = exchangeOption(choice, named, 'with the spares')
+    return { ...option, picture: item === null ? undefined : <ItemPic item={item} className="opic" /> }
   })
   return {
     title: 'Exchange',

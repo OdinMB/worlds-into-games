@@ -2,7 +2,7 @@
 // page to open on the chip that asked: who steps forward into a slot (each walking member with
 // their old trade, standing and a wound's icon, a member on another card faded but still
 // choosable, then no one), a member's stance (*Choose a stance* while they have none), what a
-// member does with their item (carry it, leave it at camp, then the exchanges, items/holding.ts),
+// member does with their item (carry it, leave it behind, then the exchanges, items/holding.ts),
 // and a rite or a custom of those the crew know. A member who steps forward has a sound of their own.
 // ChallengeRight lays out the page and wires these.
 
@@ -14,6 +14,7 @@ import type { PickerOption } from '../book/Picker'
 import type { PickerSpec } from '../book/usePicker'
 import { exchangeOption, heldItem } from '../items/holding'
 import { prepRef } from '../world/pictures'
+import { words } from '../world/world'
 import {
   itemChoices,
   setSlot,
@@ -97,10 +98,10 @@ function itemOption(named: Names, member: string, holding: string | null, choice
         disabled: !choice.allowed,
       }
     case 'leave':
-      return { key: 'leave', label: 'Leaves it at camp', chosen: choice.chosen }
+      return { key: 'leave', label: words.leaves_behind, chosen: choice.chosen }
     default: {
-      const { item, ...words } = exchangeOption(choice, named, `${named.crew(member)} keeps no item`)
-      return { ...words, picture: item === null ? undefined : <ItemPic item={item} className="opic" /> }
+      const { item, ...option } = exchangeOption(choice, named, `${named.crew(member)} keeps no item`)
+      return { ...option, picture: item === null ? undefined : <ItemPic item={item} className="opic" /> }
     }
   }
 }
