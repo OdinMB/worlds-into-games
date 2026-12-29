@@ -163,8 +163,9 @@ server/venv/Scripts/python -m worlds_into_games.world_kit build salt_caravan
 
 It writes nothing for a world the server would refuse to start on (`run/playable.py` judges for both).
 The client imports the chosen world's folder as `@world` (`client/world/plugin.ts`), only in
-`client/src/world/`, tests aside. `client/tsconfig.app.json` points that name at Salt Caravan, so the type check
-holds the file's shape to `world.ts`.
+`client/src/world/` and, for the sounds, in `client/src/audio/files.ts`, tests aside.
+`client/tsconfig.app.json` points that name at Salt Caravan, so the type check holds the file's shape
+to `world.ts`.
 
 A picture is found by its name (ADR-0061): `<Picture of={{ kind: 'crew', id: 'halima' }} />` shows
 `pictures/crew/halima.webp`, else `.png`, else `.svg`, and otherwise a drawing for a crew member
@@ -274,9 +275,17 @@ to it, open it on the dev server in a window of 1200 by 630 and save a JPEG scre
 
 ### Sound
 
-The game's sounds are in `client/public/audio/`, named by content id (`client/src/audio/files.ts`). The
-masters are the owner's, in `DOCS/2026-12-28_sound/` on his machine. Effects are copied as they are, but
-for five that measured too weak against the music: `page-turn` (`-af volume=6dB`), `idir` (5dB), `selma`
+A world's sounds are in its `sounds/`, found by name (`client/src/audio/files.ts`): `crew/<id>.mp3`,
+`encounters/<challenge id>.mp3`, `set-out.mp3`, and the loops `music/road.mp3`, `music/reading.mp3` and
+`music/background.mp3`. What isn't there is silent. The sounds of the book itself (a page turned, a
+choice, what was gained or lost) are the engine's, in `client/src/audio/shared/`.
+
+A loop can be any mp3: where `book.yaml` gives it no `seconds`, the player blends its last two seconds
+into its first (ADR-0063). Salt Caravan's are
+made the longer way below, with their lengths in its `book.yaml`, and play to the sample as composed.
+
+The masters of Salt Caravan's sounds and the book's are the owner's, in `DOCS/2026-12-28_sound/` on his
+machine. Effects are copied as they are, but for five that measured too weak against the music: `page-turn` (`-af volume=6dB`), `idir` (5dB), `selma`
 (3.5dB), `wadi-wedding` (3dB), and `grave`, all bass and so silent on a phone's speaker, which carries
 overtones of itself:
 
@@ -284,23 +293,23 @@ overtones of itself:
 ffmpeg -i outcome_grave.mp3 -filter_complex "[0:a]asplit=2[dry][w];[w]volume=20dB,asoftclip=type=tanh,highpass=f=350,highpass=f=350,lowpass=f=2500,volume=1dB[h];[dry]volume=2dB[d];[d][h]amix=inputs=2:normalize=0[out]" -map "[out]" -map_metadata -1 -c:a libmp3lame -b:a 128k grave.mp3
 ```
 
-A loop is encoded with half a second of itself at each end (ADR-0057):
+A loop with a length is encoded with half a second of itself at each end (ADR-0057):
 
 ```bash
-ffmpeg -i music-c_caravan-of-nights.wav -filter_complex "[0:a]asplit=3[a][b][c];[a]atrim=start_sample=3001813,asetpts=PTS-STARTPTS[tail];[b]anull[body];[c]atrim=end_sample=22050,asetpts=PTS-STARTPTS[head];[tail][body][head]concat=n=3:v=0:a=1[out]" -map "[out]" -map_metadata -1 -c:a libmp3lame -b:a 96k caravan-of-nights.mp3
+ffmpeg -i music-c_caravan-of-nights.wav -filter_complex "[0:a]asplit=3[a][b][c];[a]atrim=start_sample=3001813,asetpts=PTS-STARTPTS[tail];[b]anull[body];[c]atrim=end_sample=22050,asetpts=PTS-STARTPTS[head];[tail][body][head]concat=n=3:v=0:a=1[out]" -map "[out]" -map_metadata -1 -c:a libmp3lame -b:a 96k road.mp3
 ```
 
-`start_sample` is the master's length in samples (at 44.1 kHz) minus 22050, and the loop's length in
-`files.ts` is that length divided by 44100:
+`start_sample` is the master's length in samples (at 44.1 kHz) minus 22050, and the loop's `seconds` in
+`book.yaml` is that length divided by 44100; `world_kit build` then writes it for the client:
 
-| Loop | Samples | `start_sample` | Seconds |
-|---|---|---|---|
-| `caravan-of-nights` | 3,023,863 | 3001813 | 68.568322 |
-| `thousand-and-one` | 3,028,983 | 3006933 | 68.684422 |
-| `wind` (add `-ac 1`, `-b:a 64k`) | 1,102,511 | 1080461 | 25.000249 |
+| Loop | Master | Samples | `start_sample` | Seconds |
+|---|---|---|---|---|
+| `road` | `caravan-of-nights` | 3,023,863 | 3001813 | 68.568322 |
+| `reading` | `thousand-and-one` | 3,028,983 | 3006933 | 68.684422 |
+| `background` (add `-ac 1`, `-b:a 64k`) | `wind` | 1,102,511 | 1080461 | 25.000249 |
 
-How loud a loop is against the music's volume is its `level` in `files.ts`; when an effect plays is in
-`moments.ts` and `pacing.ts`, which track in `track.ts`. In a browser, sound starts with the first click
+A loop plays as loud as its file is: Salt Caravan's wind measures about 15 dB below its music, and at
+25 dB below was not heard. When an effect plays is in `moments.ts` and `pacing.ts`, which track in `track.ts`. In a browser, sound starts with the first click
 or key press.
 
 The client's types in `client/src/api/types.ts` mirror `server/src/worlds_into_games/api/views/`

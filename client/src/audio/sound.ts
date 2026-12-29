@@ -1,5 +1,5 @@
-// The player's sound settings: whether the game sounds at all, and how loud its music (with the wind)
-// and its effects are. Kept in this browser as the reading pace is (settings/pace.ts), and stored
+// The player's sound settings: whether the game sounds at all, and how loud its music (with what runs
+// under it) and its effects are. Kept in this browser as the reading pace is (settings/pace.ts), and stored
 // only once the player changes something. Whatever cannot be read, or is no volume, reads as the
 // default, and settings that cannot be written still hold in memory for this visit.
 

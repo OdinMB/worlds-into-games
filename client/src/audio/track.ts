@@ -5,26 +5,23 @@
 import type { Route } from '../book/route'
 import type { Track } from './files'
 
-const ROAD: Track = 'caravan-of-nights'
-const QUIET: Track = 'thousand-and-one'
-
 /** The track for the spread asked for, null being the crew pick, while `playing` plays. */
 export function trackFor(route: Route | null, playing: Track | null): Track {
-  if (route === null) return ROAD
+  if (route === null) return 'road'
   switch (route.kind) {
     case 'challenge':
     case 'end':
-      return ROAD
+      return 'road'
     case 'step':
     case 'told':
     case 'past':
     case 'rest':
-      return QUIET
+      return 'reading'
     case 'crew':
     case 'items':
     case 'rites':
     case 'history':
     case 'settings':
-      return playing ?? ROAD
+      return playing ?? 'road'
   }
 }

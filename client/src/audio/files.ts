@@ -1,45 +1,32 @@
-// The game's sounds: which file each is, served from public/audio/ and keyed by content id, and the
-// three loops, each with its exact length and level. Content without a
-// sound of its own gives none.
+// The game's sounds: which file each is. The world's are found in its `sounds/` by name, as its pictures
+// are (world/pictures.ts), and what it has no file for is silent (ADR-0063); the sounds of the book itself
+// are the engine's, in shared/ here.
 
 import type { Consequence } from '../api/types'
+import { inFolder } from '../world/folder'
+import { book } from '../world/world'
+import chip from './shared/chip.mp3?url&no-inline'
+import gained from './shared/gained.mp3?url&no-inline'
+import grave from './shared/grave.mp3?url&no-inline'
+import lost from './shared/lost.mp3?url&no-inline'
+import pageTurn from './shared/page-turn.mp3?url&no-inline'
 
-const AUDIO = '/audio'
+const WORLD = inFolder(
+  import.meta.glob<string>('@world/sounds/**/*.mp3', { query: '?url&no-inline', import: 'default', eager: true }),
+  'sounds',
+)
 
-/** The music: the lively track for the road and the crew, the quiet one for reading. */
-export type Track = 'caravan-of-nights' | 'thousand-and-one'
+/** The music: one track for the road and the crew, a quieter one for reading. */
+export type Track = 'road' | 'reading'
+
+/** The two tracks, and what runs under both: in Salt Caravan the wind. */
+export type LoopName = Track | 'background'
 
 /** A sound that plays once. `choice` is the small sound of anything chosen or set. */
 export type Effect =
   | { kind: 'page-turn' | 'choice' | 'set-out' | 'gained' | 'lost' | 'grave' }
   | { kind: 'encounter'; challenge: string }
   | { kind: 'crew'; member: string }
-
-/** The crew members with a sound, by crew id. */
-const CREW: ReadonlySet<string> = new Set([
-  'amastan',
-  'daoud',
-  'farida',
-  'halima',
-  'idir',
-  'musa',
-  'nour',
-  'selma',
-  'tiziri',
-  'zaid',
-])
-
-/** The challenges with a sound, by challenge id. */
-const ENCOUNTERS: ReadonlySet<string> = new Set([
-  'empty-waystation',
-  'lender-of-shade',
-  'noon-city',
-  'returning-string',
-  'seven-ropes',
-  'stranger-at-the-fire',
-  'wadi-wedding',
-  'white-crust',
-])
 
 /** The effects that belong to no content, loaded as soon as sound has started. */
 export const COMMON: readonly Effect[] = [
@@ -51,22 +38,25 @@ export const COMMON: readonly Effect[] = [
   { kind: 'grave' },
 ]
 
-/** An effect's file, or null where the content has no sound. */
+/** An effect's file, or null where the world has none. */
 export function fileOf(effect: Effect): string | null {
   switch (effect.kind) {
     case 'choice':
-      return `${AUDIO}/book/chip.mp3`
+      return chip
     case 'page-turn':
-    case 'set-out':
-      return `${AUDIO}/book/${effect.kind}.mp3`
+      return pageTurn
     case 'gained':
+      return gained
     case 'lost':
+      return lost
     case 'grave':
-      return `${AUDIO}/outcomes/${effect.kind}.mp3`
+      return grave
+    case 'set-out':
+      return WORLD.get('set-out.mp3') ?? null
     case 'encounter':
-      return ENCOUNTERS.has(effect.challenge) ? `${AUDIO}/encounters/${effect.challenge}.mp3` : null
+      return WORLD.get(`encounters/${effect.challenge}.mp3`) ?? null
     case 'crew':
-      return CREW.has(effect.member) ? `${AUDIO}/crew/${effect.member}.mp3` : null
+      return WORLD.get(`crew/${effect.member}.mp3`) ?? null
   }
 }
 
@@ -77,20 +67,25 @@ export function outcomeEffect(consequence: Consequence): Effect {
 
 export interface Loop {
   file: string
-  /** The loop's exact length. */
-  seconds: number
-  /** Its loudness against the music's volume, 0 to 1. */
-  level: number
+  /** The loop's exact length, where its file carries `LOOP_START` of itself at each end; null for a
+   * file as it comes, which the player makes seamless itself (seam.ts). */
+  seconds: number | null
 }
 
-/** Seconds of itself a loop's file carries before its start and after its end. An mp3 begins with a
- * little silence that browsers trim differently, so the player loops this far inside the file, where
- * a small shift is never heard (ADR-0057; .context/development.md says how the files are made). */
+/** Seconds of itself a loop's file carries before its start and after its end, where the book gives its
+ * length. An mp3 begins with a little silence that browsers trim differently, so the player loops this
+ * far inside the file, where a small shift is never heard (ADR-0057; .context/development.md says how the
+ * files are made). */
 export const LOOP_START = 0.5
 
-export const LOOPS: Readonly<Record<Track | 'wind', Loop>> = {
-  'caravan-of-nights': { file: `${AUDIO}/music/caravan-of-nights.mp3`, seconds: 68.568322, level: 1 },
-  'thousand-and-one': { file: `${AUDIO}/music/thousand-and-one.mp3`, seconds: 68.684422, level: 1 },
-  // Under both tracks, about 15 dB below them by measurement; at 0.3 it was 25 below and not heard.
-  wind: { file: `${AUDIO}/music/wind.mp3`, seconds: 25.000249, level: 1 },
+/** A loop, or null where the world has none. How loud it is against the others is its file's own. */
+function loop(name: LoopName): Loop | null {
+  const file = WORLD.get(`music/${name}.mp3`)
+  return file === undefined ? null : { file, seconds: book.loops[name].seconds }
+}
+
+export const LOOPS: Readonly<Record<LoopName, Loop | null>> = {
+  road: loop('road'),
+  reading: loop('reading'),
+  background: loop('background'),
 }

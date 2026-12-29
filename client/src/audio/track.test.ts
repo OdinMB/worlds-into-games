@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import type { Route } from '../book/route'
 import { trackFor } from './track'
 
-const road = 'caravan-of-nights'
-const quiet = 'thousand-and-one'
+const road = 'road'
+const quiet = 'reading'
 
 const told: Route = { kind: 'told' }
 const reading: Route[] = [

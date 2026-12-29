@@ -15,11 +15,7 @@ decisions:
     status: proposed
     context: Those pages carry the owner's name, address, host and privacy promises, which would be false on a stranger's site.
     decision: One constant names the world the site presents; a build of any other world holds the game alone, its first page leading to it, with one link to the source code.
-  - id: ADR-0063
-    title: A loop without a given length is made seamless by the player
-    status: proposed
-    context: A wrapped loop needs ffmpeg and a length to the sample, which a stranger cannot be asked for.
-    decision: Where book.yaml names no length for a loop, the player blends the file's end into its start; ADR-0057's wrapped loops stay for the files that have one.
+  - ref: .context/decisions/0063-the-player-makes-a-loop-seamless.md
 type: feature
 complexity: complex
 ---
@@ -112,6 +108,16 @@ every page is whole. ADR-0061 is in the log.
 - Pages compared with the baseline differ in the addresses, in the road's three marks (an `img` in place
   of an `svg`), in `draggable="false"` on the road's arch, and in the hidden bundle that keeps an empty
   loadout card's room.
+
+**Milestone 5, done 2026-12-29.** Salt Caravan's sounds are in its folder, the book's own five in
+`client/src/audio/shared/`, and a world without a sound is silent there. ADR-0063 is in the log.
+
+- Loops are named `road`, `reading` and `background`, in `files.ts` and as files. Their lengths come from
+  `book.loops`. `level`, which was 1 for all three, is gone: a loop is as loud as its file.
+- The seam was tried on Salt Caravan's three files with a browser's own decoder: the jump where the loop turns
+  is no larger than 0.0015 of full scale, and the blend takes 4 to 9 ms. Nobody has listened to it yet.
+- `client/public/audio/` and `client/public/art/` are gone. `client/public/` holds only the site's own files,
+  as milestone 8 needs it.
 
 ## Problem
 

@@ -19,17 +19,22 @@ A world is one folder. Salt Caravan's is `worlds/salt_caravan/`:
   `conditions.yaml`, `moods.yaml`, `wounds.yaml`, `resting_places.yaml`: what is in it.
 - `setting.yaml`: a few words the game uses in its own sentences. `example.yaml`: one encounter told
   well, which shows the AI the form (optional). `book.yaml`: the book's title and own sentences
-  (optional; not shown yet, the client still has Salt Caravan's).
+  (optional; not shown yet, the client still has Salt Caravan's), and the exact length of a loop
+  prepared for one (leave `loops` out for any other).
 - `pictures/` (optional): `crew/halima.webp` is Halima, by the id in `crew.yaml`, and so on for `items`,
   `gifts`, `rites`, `customs`, `challenges` and `places`. `book/` holds the book's own:
   `camp`, `company`, `arch`, `token`, `set-out`, `here-mark`, `rest-mark` and `end-mark`. WebP, PNG or
   SVG. The game draws a neutral cut-paper picture for each one that isn't there.
+- `sounds/` (optional), all mp3: `music/road`, `music/reading` and `music/background`, which play in a
+  loop, `set-out`, and one for each member in `crew/` and each challenge in `encounters/`, by id. About
+  a minute is a good length for a loop, since a longer one takes much of a phone's memory. What isn't
+  there is silent.
 - `generated/client.json`: what the client reads of the texts. The command below writes it.
 
-Copy the folder under a name of lower-case letters, digits and underscores, delete its `pictures/`, and
-rewrite its files one by one. Rewrite or delete `example.yaml` too, or the AI is shown a scene from
-the desert, and `book.yaml`, or your book keeps Salt Caravan's title. Then, once the setup under "Run
-it" is done, from the repository root:
+Copy the folder under a name of lower-case letters, digits and underscores, delete its `pictures/` and
+`sounds/`, and rewrite its files one by one. Rewrite or delete `example.yaml` too, or the AI is shown a
+scene from the desert, and `book.yaml`, or your book keeps Salt Caravan's title and your music is cut to
+the length of its loops. Then, once the setup under "Run it" is done, from the repository root:
 
 ```
 export SETTING=your_world      # PowerShell: $env:SETTING="your_world"
@@ -46,8 +51,8 @@ customs and a stance. Most of the writing is in the challenges: each has several
 variants apiece. With more rites and customs than the minimum, the crew have something left to learn
 on the road.
 
-No Python changes. The sounds and the book's look are Salt Caravan's, and so are some of the
-client's own sentences, among them the ending's. A small second world, a heist, has been played
+No Python changes. The book's look is Salt Caravan's, and so are some of the client's own sentences,
+among them the ending's. A small second world, a heist, has been played
 through with placeholder stories; none has been played with live ones yet.
 
 ## Run it

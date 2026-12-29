@@ -611,7 +611,7 @@ files; the interface never invents game facts and never shows a grade.
 ## Sound
 
 The owner picked the sounds and the music (`concept/decisions.md`, "Sound and music"). How they are
-played: ADR-0057 and ADR-0058; the files: `.context/development.md`, "Sound".
+played: ADR-0057, ADR-0058 and ADR-0063; the files: `.context/development.md`, "Sound".
 
 - **Effects are paper, labour and the place itself:** a page turned, a chip set down, a spoon on a pot, a
   camel bell, salt creaking over mud. Short and small, never a fanfare: a gain is two rising notes, a
@@ -678,7 +678,7 @@ played: ADR-0057 and ADR-0058; the files: `.context/development.md`, "Sound".
 | Re-reading a crossed threshold | `client/src/history/PastSpread.tsx` |
 | The Settings spread; *Begin a new run* and its picker; *Reading* and the pace it keeps; the tab's gear | `client/src/settings/SettingsSpread.tsx`, `client/src/settings/BeginAnew.tsx`, `client/src/settings/pace.ts`, `client/src/book/Tabs.tsx` |
 | The sound's controls, the site links, and the gear as a button where there is no Settings tab; the popover that holds controls | `client/src/settings/SoundControls.tsx`, `client/src/settings/SiteLinks.tsx`, `client/src/settings/GearButton.tsx`, `client/src/book/ControlsPopover.tsx` |
-| Sound: the files by content id, the player, which track plays, what sounds on first sight, how often, and the settings | `client/public/audio/`, `client/src/audio/` (`files.ts`, `player.ts`, `track.ts`, `moments.ts` with `useBookSounds.ts`, `pacing.ts`, `sound.ts`) |
+| Sound: Salt Caravan's files by content id, the book's own, the player with its seam for a loop, which track plays, what sounds on first sight, how often, and the settings | `worlds/salt_caravan/sounds/`, `client/src/audio/shared/`, `client/src/audio/` (`files.ts`, `player.ts`, `seam.ts`, `track.ts`, `moments.ts` with `useBookSounds.ts`, `pacing.ts`, `sound.ts`) |
 | The overview and the legal pages, which this kit does not cover | `client/index.html`, `client/imprint/`, `client/privacy/`, `client/src/site/` |
 | The run end spread | `client/src/end/EndSpread.tsx` |
 | Product decisions behind the look | `concept/decisions.md` |

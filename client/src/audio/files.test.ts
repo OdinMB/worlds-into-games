@@ -1,30 +1,41 @@
+// Salt Caravan has every sound. What a world without one hears is player.test.ts's.
 import { describe, expect, it } from 'vitest'
 
-import { catalogue } from '../world/world'
+import { book, catalogue } from '../world/world'
 import { COMMON, fileOf, LOOPS, outcomeEffect } from './files'
-
-const served = new Set(
-  Object.keys(import.meta.glob('/public/audio/**/*.mp3')).map((path) => path.replace(/^\/public/, '')),
-)
 
 const challenges = Object.keys(import.meta.glob('@world/challenges/*.yaml')).map((path) =>
   path.replace(/^.*\/|\.yaml$/g, ''),
 )
 
 describe('the sound files', () => {
-  it('has a sound that is there for every crew member', () => {
+  it('has a sound for every crew member, by their id', () => {
     expect(catalogue.crew.length).toBeGreaterThan(0)
-    for (const { id } of catalogue.crew) expect(served).toContain(fileOf({ kind: 'crew', member: id }))
+    for (const { id } of catalogue.crew) {
+      expect(fileOf({ kind: 'crew', member: id }), id).toContain(`/sounds/crew/${id}.mp3`)
+    }
   })
 
-  it('has a sound that is there for every challenge', () => {
+  it('has a sound for every challenge, by its id', () => {
     expect(challenges.length).toBeGreaterThan(0)
-    for (const challenge of challenges) expect(served).toContain(fileOf({ kind: 'encounter', challenge }))
+    for (const challenge of challenges) {
+      expect(fileOf({ kind: 'encounter', challenge }), challenge).toContain(`/sounds/encounters/${challenge}.mp3`)
+    }
   })
 
-  it('has the loops and the effects that belong to no content', () => {
-    for (const loop of Object.values(LOOPS)) expect(served).toContain(loop.file)
-    for (const effect of COMMON) expect(served).toContain(fileOf(effect))
+  it('has the loops, by their names, with the lengths the book gives', () => {
+    for (const name of ['road', 'reading', 'background'] as const) {
+      expect(LOOPS[name]?.file).toContain(`/sounds/music/${name}.mp3`)
+      expect(LOOPS[name]?.seconds).toBe(book.loops[name].seconds)
+      expect(LOOPS[name]?.seconds).toBeGreaterThan(0)
+    }
+  })
+
+  it('has the effects that belong to no content: Set out from the world, the others from the engine', () => {
+    for (const effect of COMMON) {
+      const from = effect.kind === 'set-out' ? '/sounds/set-out.mp3' : '/audio/shared/'
+      expect(fileOf(effect), effect.kind).toContain(from)
+    }
   })
 
   it('gives none for content without a sound', () => {

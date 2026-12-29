@@ -5,11 +5,15 @@
 // late is left out without a word: an effect that cannot sound within a second is dropped, never
 // queued, and a file that did not come is asked for again when it is next wanted.
 //
-// Music and wind are loops that, once started, run on unheard, so a track goes on where it was and
-// never starts over. A change of track is a crossfade, which waits for the new one to be loaded.
+// The two tracks and what runs under them are loops that, once started, run on unheard, so a track goes
+// on where it was and never starts over. A change of track is a crossfade, which waits for the new one to
+// be loaded. A loop whose length the book gives is looped inside its file; any other is made seamless
+// here (ADR-0063). What the world has no file for is silent: a track that is not there still ends the one
+// before it.
 
-import { COMMON, fileOf, LOOP_START, LOOPS, type Effect, type Track } from './files'
+import { COMMON, fileOf, LOOP_START, LOOPS, type Effect, type LoopName, type Track } from './files'
 import { nothingYet, paced } from './pacing'
+import { seamless } from './seam'
 import { getSound, LOUDEST, subscribeSound } from './sound'
 
 export interface Player {
@@ -23,6 +27,9 @@ export interface Player {
 /** Seconds one track takes to give way to another, and a volume to change without a click. */
 const CROSSFADE_S = 3
 const VOLUME_S = 0.05
+
+/** Seconds of a loop's end blended into its start, where the book gives it no length. */
+const BLEND_S = 2
 
 /** Seconds after which an effect not ready yet comes too late. */
 const LATE_S = 1
@@ -41,8 +48,8 @@ interface Graph {
   context: AudioContext
   music: GainNode
   effects: GainNode
-  /** The loops started so far, by file, each under its own gain. */
-  loops: Map<string, GainNode>
+  /** The loops started so far, each under its own gain. */
+  loops: Map<LoopName, GainNode>
 }
 
 function gainNode(context: AudioContext, to: AudioNode, value: number): GainNode {
@@ -66,6 +73,32 @@ function newGraph(): Graph {
 /** Moves a gain to `value` in about `seconds`, from wherever it is by then. */
 function slide({ context }: Graph, { gain }: GainNode, value: number, seconds: number): void {
   gain.setTargetAtTime(value, context.currentTime, seconds / 4)
+}
+
+/** A copy of the sound that loops whole without a gap. */
+function withoutGap(context: AudioContext, sound: AudioBuffer): AudioBuffer {
+  const channels = Array.from({ length: sound.numberOfChannels }, (_, i) =>
+    seamless(sound.getChannelData(i), Math.round(BLEND_S * sound.sampleRate)),
+  )
+  const looped = context.createBuffer(channels.length, channels[0].length, sound.sampleRate)
+  channels.forEach((samples, i) => looped.copyToChannel(samples, i))
+  return looped
+}
+
+/** Starts a sound that loops from now on: inside its file where its length is given, else whole. */
+function startLoop(context: AudioContext, sound: AudioBuffer, seconds: number | null, to: AudioNode): void {
+  const source = context.createBufferSource()
+  source.loop = true
+  source.connect(to)
+  if (seconds === null) {
+    source.buffer = withoutGap(context, sound)
+    source.start(0)
+  } else {
+    source.buffer = sound
+    source.loopStart = LOOP_START
+    source.loopEnd = LOOP_START + seconds
+    source.start(0, LOOP_START)
+  }
 }
 
 export function createPlayer(): Player {
@@ -96,21 +129,22 @@ export function createPlayer(): Player {
     return loading
   }
 
-  /** The gain of a loop, started silent the first time it is asked for. */
-  async function loopGain(on: Graph, name: keyof typeof LOOPS): Promise<GainNode> {
-    const { file, seconds } = LOOPS[name]
-    const buffer = await load(on, file)
-    const running = on.loops.get(file)
+  /** The gain of a loop, started silent the first time it is asked for, or null where the world has
+   * none. */
+  async function loopGain(on: Graph, name: LoopName): Promise<GainNode | null> {
+    const loop = LOOPS[name]
+    if (loop === null) return null
+    const running = on.loops.get(name)
     if (running !== undefined) return running
+    const buffer = await load(on, loop.file)
+    const meanwhile = on.loops.get(name)
+    if (meanwhile !== undefined) return meanwhile
     const gain = gainNode(on.context, on.music, 0)
-    const source = on.context.createBufferSource()
-    source.buffer = buffer
-    source.loop = true
-    source.loopStart = LOOP_START
-    source.loopEnd = LOOP_START + seconds
-    source.connect(gain)
-    source.start(0, LOOP_START)
-    on.loops.set(file, gain)
+    startLoop(on.context, buffer, loop.seconds, gain)
+    on.loops.set(name, gain)
+    // The running loop holds what it plays. Of one made seamless that is a copy, and a minute of the
+    // original would take another 20 MB or so.
+    buffers.delete(loop.file)
     return gain
   }
 
@@ -121,23 +155,24 @@ export function createPlayer(): Player {
     if (track === null || track === playing) return
     const gain = await loopGain(on, track)
     if (track !== wanted || track === playing) return
-    const before = playing === null ? undefined : on.loops.get(LOOPS[playing].file)
+    const before = playing === null ? undefined : on.loops.get(playing)
     if (before !== undefined) slide(on, before, 0, CROSSFADE_S)
-    slide(on, gain, LOOPS[track].level, CROSSFADE_S)
+    if (gain !== null) slide(on, gain, 1, CROSSFADE_S)
     playing = track
   }
 
-  async function startWind(on: Graph): Promise<void> {
-    if (on.loops.has(LOOPS.wind.file)) return
-    slide(on, await loopGain(on, 'wind'), LOOPS.wind.level, CROSSFADE_S)
+  async function startBackground(on: Graph): Promise<void> {
+    if (on.loops.has('background')) return
+    const gain = await loopGain(on, 'background')
+    if (gain !== null) slide(on, gain, 1, CROSSFADE_S)
   }
 
-  /** The wanted track with the wind under it. Neither before a track is wanted: the page on which the
-   * book is being opened has no gear to stop them with. */
+  /** The wanted track with the background under it. Neither before a track is wanted: the page on which
+   * the book is being opened has no gear to stop them with. */
   async function playMusic(on: Graph): Promise<void> {
     if (wanted === null) return
     await changeTrack(on).catch(() => {})
-    if (allowed()) await startWind(on).catch(() => {})
+    if (allowed()) await startBackground(on).catch(() => {})
   }
 
   /** Everything the game needs soon, one after the other: the music first. Stops where sound is
@@ -146,7 +181,8 @@ export function createPlayer(): Player {
     await playMusic(on)
     for (const effect of COMMON) {
       if (!allowed()) return
-      await load(on, fileOf(effect)!).catch(() => {})
+      const file = fileOf(effect)
+      if (file !== null) await load(on, file).catch(() => {})
     }
   }
 
