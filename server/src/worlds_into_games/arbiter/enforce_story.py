@@ -17,6 +17,7 @@ from worlds_into_games.arbiter.corrections import CorrectionKind
 from worlds_into_games.arbiter.encounter import Encounter
 from worlds_into_games.arbiter.episode import Aftermath, Beat, Turn, TurnJudgement
 from worlds_into_games.arbiter.held_things import unheld_thing
+from worlds_into_games.arbiter.limits import MAX_BEATS_PER_TURN, MAX_PICTURES_PER_BEAT, TURNS
 from worlds_into_games.arbiter.near_ids import (
     challenge_in_picture_form,
     liability_holder,
@@ -24,9 +25,6 @@ from worlds_into_games.arbiter.near_ids import (
 )
 from worlds_into_games.arbiter.piece_credit import Named, credit_pieces
 from worlds_into_games.arbiter.repair_log import (
-    MAX_BEATS_PER_TURN,
-    MAX_PICTURES_PER_BEAT,
-    TURNS,
     EpisodeRejected,
     RepairLog,
     first_of_each,

@@ -144,6 +144,8 @@ def check_child(args: argparse.Namespace) -> guard.NetworkBlock:
 
 
 def child(args: argparse.Namespace) -> int:
+    # Play this checkout's game: in a worktree the installed package is the main folder's.
+    sys.path.insert(0, str(REPO / "server" / "src"))
     try:
         block = check_child(args)
     except guard.GuardRefused as refused:

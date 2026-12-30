@@ -2,7 +2,8 @@
 builds, and that a rehearsal tells an encounter end to end, streamed and free."""
 
 from tests.arbiter_support import dune_encounter
-from worlds_into_games.api.stand_ins import RehearsalArbiter, rehearsal, stand_in_for
+from worlds_into_games.api.rehearsal import RehearsalArbiter, rehearsal
+from worlds_into_games.api.stand_ins import stand_in_for
 from worlds_into_games.arbiter import resolve_encounter
 from worlds_into_games.engine.claude_cli import ClaudeCliChatModel
 

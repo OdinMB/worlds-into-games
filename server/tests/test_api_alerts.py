@@ -11,7 +11,7 @@ from tests.api_support import WORLDS, Api, events, hold_tellings
 from worlds_into_games.alerts.kinds import AlertKind
 from worlds_into_games.api import telling_end
 from worlds_into_games.api import tellings as tellings_module
-from worlds_into_games.api.stand_ins import rehearsal
+from worlds_into_games.api.rehearsal import rehearsal
 from worlds_into_games.api.tellings import Tellings
 from worlds_into_games.run.state import RunState
 from worlds_into_games.run.store import StoreFull

@@ -20,7 +20,7 @@ from tests.run_support import five, shipped_content
 from worlds_into_games.alerts.kinds import AlertKind
 from worlds_into_games.api import tellings as tellings_module
 from worlds_into_games.api.app import AppParts, create_app
-from worlds_into_games.api.stand_ins import rehearsal
+from worlds_into_games.api.rehearsal import rehearsal
 from worlds_into_games.api.tellings import Tellings
 from worlds_into_games.content.library import Content
 from worlds_into_games.content.models import (
@@ -172,16 +172,16 @@ class Api:
 
 
 @asynccontextmanager
-async def serving(runs: Path, *contents: Content) -> AsyncIterator[Api]:
+async def serving(runs: Path, *contents: Content, seed: int = SEED) -> AsyncIterator[Api]:
     """The run routes on an app of their own that holds the worlds of `contents`, over the runs in
-    the folder `runs` and the rehearsal arbiter with no pause, every run on `SEED`."""
+    the folder `runs` and the rehearsal arbiter with no pause, every run on `seed`."""
     worlds, store, alerts = worlds_of(*contents), FileRunStore(runs), RecordedAlerts()
     tellings = Tellings(
         store, worlds, partial(rehearsal, pause_s=0), retry_pauses=(), alerts=alerts
     )
     app = create_app(
         load_settings({"ARBITER": "rehearsal", "RUN_SPEND_CAP_USD": str(CAP)}),
-        parts=AppParts(worlds, store, tellings, seed=lambda: SEED, alerts=alerts),
+        parts=AppParts(worlds, store, tellings, seed=lambda: seed, alerts=alerts),
         configure_logging=False,
     )
     transport = httpx.ASGITransport(app=app)

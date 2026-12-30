@@ -10,7 +10,8 @@ whose descriptions say what each field holds; this prompt says how the fields wo
 The engine keeps the prompt's order and every rule that says what the server enforces or how the
 output fits together; a setting's own texts (`content.setting`) go into fixed places among them
 (ADR-0052). A guardrail of the server's is therefore stated here, never in a setting's files,
-where whoever writes a world could drop it unseen.
+where whoever writes a world could drop it unseen, and its number comes from `arbiter.limits`, the
+one the server enforces.
 
 The user message carries fixed game content and the player's slot choices only, never text a
 player typed, and only the rolled variants, since the `Encounter` holds no others.
@@ -28,6 +29,17 @@ from worlds_into_games.arbiter.encounter import (
     MenuPicture,
 )
 from worlds_into_games.arbiter.episode import episode_form
+from worlds_into_games.arbiter.limits import (
+    MAX_BEATS_PER_TURN,
+    MAX_NEW_WOUNDS_FOR_CREW,
+    MAX_NEW_WOUNDS_PER_MEMBER,
+    MAX_PICTURES_PER_BEAT,
+    TURNS,
+    WOUNDS_TO_LOSE,
+    ordinal,
+    spelled,
+    up_to,
+)
 from worlds_into_games.arbiter.worked_example import worked_example
 from worlds_into_games.content.models import AskNeed, ConsequenceEntry, SlotName, Trait
 from worlds_into_games.content.setting import Setting
@@ -343,11 +355,16 @@ is picked at most once. A grave entry is never moved: it goes on the turn its co
 line, and any other entry whose fact holds on that turn moves instead. When any other entry's \
 `when` holds, pick it, on the turn its fact first holds or, if that turn has its pick, the next \
 one left without a pick: the ask's entry on the turn the ask is met. An entry about how the \
-encounter ends goes on turn 3, or, if turn 3 has its pick, on the latest turn left without one.
+encounter ends goes on turn {TURNS}, or, if turn {TURNS} has its pick, on the latest turn left \
+without one.
 - A pick agrees with the ask you record. An entry marked "Needs the ask met." stands only on a \
-turn whose ask is met, or on an unmet turn when every later turn ends with a pick and turn 3's \
-ask is met. An entry marked "The price of the ask still unmet at the end." stands only on a turn \
-whose ask is unmet, with turn 3's ask unmet too."""
+turn whose ask is met, or on an unmet turn when every later turn ends with a pick and turn \
+{TURNS}'s ask is met. An entry marked "The price of the ask still unmet at the end." stands only \
+on a turn whose ask is unmet, with turn {TURNS}'s ask unmet too."""
+
+
+def _new_wounds(count: int) -> str:
+    return f"{count} new wound" if count == 1 else f"{count} new wounds"
 
 
 def _instructions(setting: Setting) -> str:
@@ -359,7 +376,8 @@ At each threshold the player has chosen who steps \
 forward, how each of them stands, what each carries, the {words.the_rite} the crew \
 performed beforehand and the {words.customs} the crew have sworn. Then the player only watches. \
 You judge what happens when these choices meet this threshold, and you tell it as a storybook \
-episode in three turns, one page per beat, each page one line and one or two pictures.
+episode in {spelled(TURNS)} turns, one page per beat, each page one line and \
+{up_to(MAX_PICTURES_PER_BEAT, spelled)} pictures.
 </role>
 
 <world>
@@ -371,10 +389,11 @@ episode in three turns, one page per beat, each page one line and one or two pic
 {judging_rules(setting)}
 - Back-row members stayed behind. They never act, take a consequence, appear in a picture or \
 speak in the debrief.
-- Over the encounter, each member takes at most 1 new wound when two or more step forward, and \
-the crew at most 2 new wounds; a grave consequence's wound counts toward neither.
-- No consequence falls on a member once a grave `lost` or their second wound, a wound held going \
-in counting, has taken them out of the encounter.
+- Over the encounter, each member takes at most {_new_wounds(MAX_NEW_WOUNDS_PER_MEMBER)} when two \
+or more step forward, and the crew at most {_new_wounds(MAX_NEW_WOUNDS_FOR_CREW)}; a grave \
+consequence's wound counts toward neither.
+- No consequence falls on a member once a grave `lost` or their {ordinal(WOUNDS_TO_LOSE)} wound, a \
+wound held going in counting, has taken them out of the encounter.
 - The server drops any consequence, id, actor, item or picture the list or these rules do not \
 allow, and the rest of the episode stands without it.
 - Never narrate a death. Never decide or say who is lost, except by telling a grave consequence \
@@ -405,16 +424,18 @@ does its work.
 - A fired liability names a forward member and one of their own sources: a trait or scar id, or \
 a wound card id they hold. crosses_forbids is true only when the cost made them break what the \
 challenge forbids.
-- Pictures come only from the picture menu, in the turns it allows. Give each page one or two: \
-the acting member's portrait, the item in play, the challenge's main plate, a mood plate for the \
-hour or the weather. Reveal vignettes belong to turn 3 and the aftermath.
+- Pictures come only from the picture menu, in the turns it allows. Give each page \
+{up_to(MAX_PICTURES_PER_BEAT, spelled)}: the acting member's portrait, the item in play, the \
+challenge's main plate, a mood plate for the hour or the weather. Reveal vignettes belong to turn \
+{TURNS} and the aftermath.
 </ids_and_pictures>
 
 <story>
-- The judgement's three turns and the story's three turns are the same turns: the story shows \
-what the judgement decided. Each turn's story tells its picked consequence, if any, and no other \
-entry's outcome.
-- Each turn has 1 to 5 beats. Each beat is one page: one actor, one short action, one line.
+- The judgement's {spelled(TURNS)} turns and the story's {spelled(TURNS)} turns are the same \
+turns: the story shows what the judgement decided. Each turn's story tells its picked consequence, \
+if any, and no other entry's outcome.
+- Each turn has {up_to(MAX_BEATS_PER_TURN)} beats. Each beat is one page: one actor, one short \
+action, one line.
 - {setting.guidance.voice}
 - The story, its titles included, never names a consequence's kind or id; it tells what happens.
 - The debrief gives each forward member one line in their own voice; they may boast, grumble or \

@@ -14,12 +14,13 @@ import openai
 import pytest
 
 from tests.arbiter_support import dune_encounter, episode_data, judged, liability, make_episode
-from worlds_into_games.api.stand_ins import rehearsal
+from worlds_into_games.api.rehearsal import rehearsal
 from worlds_into_games.arbiter import (
     Encounter,
     LiveEpisode,
     Resolution,
     ShownPart,
+    StepEnded,
     parts_of,
     resolve_encounter,
 )
@@ -29,7 +30,8 @@ from worlds_into_games.evals.fake_model import FakeArbiterChatModel
 from worlds_into_games.evals.picks import PickKind, TurnExpectation
 from worlds_into_games.run import telling
 from worlds_into_games.run.state import Spend
-from worlds_into_games.run.telling import MAX_ATTEMPTS, Retold, Told, Untold, tell
+from worlds_into_games.run.telling import MAX_ATTEMPTS, Told, Untold, tell
+from worlds_into_games.run.untold import Retold
 
 DUNE = dune_encounter()
 TAKEN = "singing-dune-whistler-taken"  # grave, licensed only by a crossing
@@ -210,6 +212,38 @@ async def test_three_failures_leave_the_threshold_untold_with_every_attempts_spe
     assert outcome.failure == "refusal"
     assert outcome.spend.calls == MAX_ATTEMPTS
     assert shown.parts == []
+
+
+async def test_a_paid_episode_that_cannot_be_shown_still_counts_its_calls(script):
+    kept = await _a_resolution()
+    assert kept.usage is not None
+    kept = dataclasses.replace(kept, usage=dataclasses.replace(kept.usage, cost_usd=0.01))
+    script([ConnectionError("connection reset"), kept])
+
+    def broken(part: ShownPart | Retold) -> None:
+        raise RuntimeError("a bug in showing a part")
+
+    outcome = await tell(DUNE, model_for=rehearsed, publish=broken, pauses=NO_PAUSES)
+    assert outcome == Untold(
+        attempts=2, spend=Spend(calls=2, dollars=0.01, unreported=1), failure="error"
+    )
+
+
+async def test_an_episode_whose_showing_breaks_midway_is_taken_back(script):
+    script([await _a_resolution()])
+    shown = Shown()
+
+    def broken_at_the_first_step_end(part: ShownPart | Retold) -> None:
+        if isinstance(part, StepEnded):
+            raise RuntimeError("a bug in showing a part")
+        shown(part)
+
+    outcome = await tell(
+        DUNE, model_for=rehearsed, publish=broken_at_the_first_step_end, pauses=NO_PAUSES
+    )
+    assert isinstance(outcome, Untold) and outcome.failure == "error"
+    assert len(shown.parts) > 1
+    assert shown.parts[-1] == Retold()
 
 
 async def test_a_timeout_is_a_failed_attempt_of_unreported_cost(script):

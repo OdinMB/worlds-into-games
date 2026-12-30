@@ -162,7 +162,14 @@ def create_app(
                 await tellings.close()
                 await alerts.close()
 
-    built = FastAPI(title="Worlds into Games", version="0.1.0", lifespan=lifespan)
+    built = FastAPI(
+        title="Worlds into Games",
+        version="0.1.0",
+        lifespan=lifespan,
+        # FastAPI's schema, and with it the pages that show it, for whoever works on the routes:
+        # the game's own client reads neither, so players' server serves none.
+        openapi_url=None if settings.environment == "production" else "/openapi.json",
+    )
     built.state.spend_cap = settings.run_spend_cap_usd
     if parts is not None:
         built.state.worlds = parts.worlds

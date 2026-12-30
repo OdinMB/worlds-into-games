@@ -1,4 +1,4 @@
-"""The shared terms of a repair: its log, its limits and its rejection.
+"""The shared terms of a repair: its log and its rejection.
 
 `arbiter.enforce` (the judgement, and the whole episode) and `arbiter.enforce_story` (the told
 story) both write to one `RepairLog` per episode and use these helpers on its lists, so neither
@@ -9,13 +9,9 @@ from collections.abc import Callable, Sequence
 
 from worlds_into_games.arbiter.corrections import Correction, CorrectionKind
 from worlds_into_games.arbiter.dropped_effect import PutBack
-from worlds_into_games.arbiter.encounter import ALL_TURNS
 from worlds_into_games.arbiter.piece_credit import Credit
 
 __all__ = [
-    "MAX_BEATS_PER_TURN",
-    "MAX_PICTURES_PER_BEAT",
-    "TURNS",
     "EpisodeRejected",
     "Indexed",
     "RepairLog",
@@ -25,10 +21,6 @@ __all__ = [
     "values",
     "within",
 ]
-
-TURNS = len(ALL_TURNS)
-MAX_BEATS_PER_TURN = 5
-MAX_PICTURES_PER_BEAT = 2
 
 
 class EpisodeRejected(Exception):

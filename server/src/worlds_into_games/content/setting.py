@@ -10,7 +10,7 @@ outer blank lines and otherwise sent as written.
 import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel
 
@@ -68,6 +68,11 @@ class SettingWords(Strict):
     # Single words, since a beat's are read that way (`arbiter.held_things`); written any other way
     # one would never match.
     carried_things: frozenset[Word]
+
+    if TYPE_CHECKING:
+        # Pydantic gives a frozen model its hash, which a type checker cannot see, and the answer's
+        # form is kept by these words (`arbiter.episode.episode_form`).
+        def __hash__(self) -> int: ...
 
     @property
     def the_rite(self) -> str:

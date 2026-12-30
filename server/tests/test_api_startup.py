@@ -25,7 +25,8 @@ from worlds_into_games.alerts.kinds import AlertKind
 from worlds_into_games.alerts.owner import NO_ALERTS, Alerts, OwnerAlerts
 from worlds_into_games.api import app as app_module
 from worlds_into_games.api.app import AppParts, check_arbiter_can_tell, create_app
-from worlds_into_games.api.stand_ins import ModelFor, rehearsal
+from worlds_into_games.api.rehearsal import rehearsal
+from worlds_into_games.api.stand_ins import ModelFor
 from worlds_into_games.api.tellings import Tellings
 from worlds_into_games.run.file_store import FileRunStore
 from worlds_into_games.settings import ArbiterMode, load_settings
@@ -214,6 +215,19 @@ def test_nobody_is_alerted_outside_production_or_without_a_topic(
 ):
     assert _start_a_run_on({**ALERTING, **changed}) is NO_ALERTS
     assert database.counted == []
+
+
+@pytest.mark.parametrize(("environment", "answer"), [("production", 404), ("development", 200)])
+def test_the_pages_that_document_the_routes_are_for_development_only(
+    environment: str, answer: int
+):
+    app = create_app(
+        load_settings({**ALERTING, "ENVIRONMENT": environment}), configure_logging=False
+    )
+    client = TestClient(app)
+    pages = ("/docs", "/redoc", "/openapi.json")
+    assert {page: client.get(page).status_code for page in pages} == dict.fromkeys(pages, answer)
+    assert client.get("/api/health").status_code == 200
 
 
 def test_a_table_that_cannot_be_made_costs_the_alerts_and_not_the_game(database: Database):

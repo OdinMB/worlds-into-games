@@ -6,7 +6,6 @@ import email.utils
 import math
 import time
 from collections.abc import Awaitable, Callable
-from typing import Any
 
 from loguru import logger
 
@@ -47,10 +46,16 @@ def is_retryable_error(error: Exception) -> bool:
     status, its class or a base class, or its text: an SDK's timeout need not say "timeout"
     (OpenAI's says "Request timed out."). The statuses retried are the ones the OpenAI SDK
     retried itself before its retries were turned off (408, 409, 429 and 5xx; ADR-0040).
+
+    A server error OpenAI reports inside a stream it had accepted carries no status and need not
+    say anything transient; LangChain marks it `is_retryable`. Only its True counts: False is
+    every LangChain model error's default, so it says nothing, and the reading goes on.
     """
     said = _should_retry_header(error)
     if said is not None:
         return said
+    if getattr(error, "is_retryable", None) is True:
+        return True
     status = getattr(error, "status_code", None)
     if isinstance(status, int):
         return status in _RETRYABLE_STATUSES or status >= 500
@@ -68,6 +73,8 @@ def is_retryable_error(error: Exception) -> bool:
         "rate limit", "too many requests", "429",
         "502", "503", "504",
         "timeout", "connection", "temporary",
+        # OpenAI's codes for a full server, which LangChain leaves unmarked inside a stream.
+        "overloaded", "slow_down",
     ]
     return any(pattern in error_str for pattern in retryable)
 
@@ -118,20 +125,20 @@ def _retry_after_s(error: BaseException) -> float | None:
         return None
 
 
-async def retry_with_backoff(
-    func: Callable[..., Awaitable[Any]],
+async def retry_with_backoff[T](
+    func: Callable[[], Awaitable[T]],
     *,
-    max_retries: int = 3,
+    max_attempts: int = 3,
     base_delay: float = 1.0,
     timeout: float | None = None,
     operation_name: str = "operation",
-) -> Any:
+) -> T:
     """
     Execute an async function with exponential backoff retry.
 
     Args:
         func: Zero-arg async callable to execute (use functools.partial or a lambda).
-        max_retries: Maximum number of attempts (including the first).
+        max_attempts: Maximum number of attempts, the first included.
         base_delay: Base delay in seconds (doubles each retry); an error whose Retry-After asks
             for longer waits that long, up to `RETRY_AFTER_CEILING_S`.
         timeout: Optional per-attempt timeout in seconds.
@@ -141,11 +148,11 @@ async def retry_with_backoff(
         Result from successful execution.
 
     Raises:
-        The last exception if all retries are exhausted.
+        The last attempt's exception, or the first one not worth another attempt.
     """
     last_exception: Exception | None = None
 
-    for attempt in range(max_retries):
+    for attempt in range(max_attempts):
         try:
             if timeout:
                 result = await asyncio.wait_for(func(), timeout=timeout)
@@ -158,7 +165,7 @@ async def retry_with_backoff(
 
         except TimeoutError as e:
             last_exception = e
-            if attempt < max_retries - 1:
+            if attempt < max_attempts - 1:
                 delay = base_delay * (2 ** attempt)
                 logger.warning(
                     "{} timeout (attempt {}), retrying in {:.1f}s",
@@ -166,14 +173,14 @@ async def retry_with_backoff(
                 )
                 await asyncio.sleep(delay)
             else:
-                logger.error("{} failed after {} attempts: timeout", operation_name, max_retries)
+                logger.error("{} failed after {} attempts: timeout", operation_name, max_attempts)
                 raise
 
         except Exception as e:
             last_exception = e
             retryable = is_retryable_error(e)
 
-            if retryable and attempt < max_retries - 1:
+            if retryable and attempt < max_attempts - 1:
                 delay = pause_before_retry(e, base_delay * (2 ** attempt))
                 logger.warning(
                     "{} error (attempt {}), retrying in {:.1f}s: {}",

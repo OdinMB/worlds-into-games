@@ -4,10 +4,11 @@ hold that keeps two changes of one run apart (ADR-0047).
 A Set out hands its telling to `Tellings`, built once in the app's lifespan. Each run has at
 most one telling task at a time, held here by a strong reference so it is never collected
 mid-call, and its `TellingFeed`, kept until the run's next Set out so a reloaded page can follow
-the story again. A closed tab does not stop the task: it tells the threshold, ends the telling
-(`api.telling_end`: the outcome applied, the run saved, `told` or `untold` published) and closes
-the feed, whatever goes wrong, so no listener hangs. The saved run changes only then, so a restart
-mid-story leaves the run before its threshold with nothing lost but the call.
+the story again, or until `KEPT_FEEDS` other stories have ended since. A closed tab does not stop
+the task: it tells the threshold, ends the telling (`api.telling_end`: the outcome applied, the run
+saved, `told` or `untold` published) and closes the feed, whatever goes wrong, so no listener
+hangs. The saved run changes only then, so a restart mid-story leaves the run before its threshold
+with nothing lost but the call.
 
 The store is called in worker threads, so anything may run between a run's load and its save.
 Whoever loads a run therefore takes its hold first and keeps it to the save, or to the check
@@ -32,9 +33,16 @@ from worlds_into_games.arbiter import Encounter, EncounterSetup, ShownPart, asse
 from worlds_into_games.content.library import Content
 from worlds_into_games.run.state import RunState, SetOut
 from worlds_into_games.run.store import RunStore
-from worlds_into_games.run.telling import RETRY_PAUSES_S, ModelFactory, Retold, Told, Untold, tell
+from worlds_into_games.run.telling import RETRY_PAUSES_S, ModelFactory, Told, Untold, tell
+from worlds_into_games.run.untold import Retold
 
 __all__ = ["TellingRunning", "Tellings"]
+
+
+# The closed feeds kept, over all runs, the last to close: whole stories in memory, for a page that
+# reloads soon after. Past them the page reads the run again, which has the story once it was told.
+# Must be above zero: `[:-0]` is empty, so nothing would be dropped.
+KEPT_FEEDS = 200
 
 
 class TellingRunning(Exception):
@@ -83,7 +91,8 @@ class Tellings:
         return run_id in self._tasks
 
     def feed(self, run_id: str) -> TellingFeed | None:
-        """The run's latest telling's feed, running or closed; None before its first Set out."""
+        """The run's latest telling's feed, running or closed; None before its first Set out, and
+        once `KEPT_FEEDS` others have closed after it."""
         return self._feeds.get(run_id)
 
     def start(self, state: RunState, setup: EncounterSetup, set_out: SetOut) -> None:
@@ -146,8 +155,15 @@ class Tellings:
             self._leave(state.id)
 
     def _leave(self, run_id: str) -> None:
-        """The run's telling is over: close its feed and take it off the running tellings."""
-        self._feeds[run_id].close()
+        """The run's telling is over: close its feed, which stands last among the closed ones from
+        here on, and take it off the running tellings. Only closed feeds make room, so a telling
+        that runs is never dropped, however long it takes."""
+        feed = self._feeds.pop(run_id)
+        feed.close()
+        self._feeds[run_id] = feed
+        closed = [run for run, kept in self._feeds.items() if kept.closed]
+        for run in closed[:-KEPT_FEEDS]:
+            del self._feeds[run]
         self._finishing.discard(run_id)
         self._tasks.pop(run_id, None)
 

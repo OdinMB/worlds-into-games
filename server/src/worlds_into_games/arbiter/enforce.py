@@ -66,7 +66,8 @@ and a turn left without beats.
 This module holds the judgement's checks and `enforce`'s composition. The told story's repairs
 (beats, their references and pictures, the aftermath) are in `arbiter.enforce_story`, which
 repairs a turn beat by beat so the streamed episode (`arbiter.live_episode`) runs the same units;
-the shared log, list helpers, limits and `EpisodeRejected` are in `arbiter.repair_log`.
+the shared log, list helpers and `EpisodeRejected` are in `arbiter.repair_log`, the limits in
+`arbiter.limits`.
 """
 
 from collections.abc import Sequence
@@ -85,10 +86,10 @@ from worlds_into_games.arbiter.episode import (
     PieceJudgement,
     TurnJudgement,
 )
+from worlds_into_games.arbiter.limits import MAX_DECIDING_LINES, TURNS
 from worlds_into_games.arbiter.near_ids import shortened_entry, shortened_liability
 from worlds_into_games.arbiter.piece_credit import Named, credit_pieces
 from worlds_into_games.arbiter.repair_log import (
-    TURNS,
     EpisodeRejected,
     Indexed,
     RepairLog,
@@ -101,8 +102,6 @@ from worlds_into_games.arbiter.repair_log import (
 from worlds_into_games.content.models import ConsequenceEntry
 
 __all__ = ["Correction", "EnforcedEpisode", "EpisodeRejected", "enforce", "enforce_judgement"]
-
-MAX_DECIDING_LINES = 3
 
 
 @dataclass(frozen=True)

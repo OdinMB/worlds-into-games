@@ -12,6 +12,14 @@ from tests.api_support import CONTENT, Api, serving
 from tests.postgres_support import OwnSchema, database_for_tests
 
 
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption(
+        "--write-samples",
+        action="store_true",
+        help="write client/src/testing/serverSamples.ts anew (test_api_samples.py)",
+    )
+
+
 @pytest.fixture
 async def api(tmp_path: Path) -> AsyncIterator[Api]:
     """The run routes over the shipped world with a test lookout, their runs in a temp folder."""

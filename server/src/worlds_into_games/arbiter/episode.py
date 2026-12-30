@@ -17,9 +17,10 @@ checks every id and count against the encounter. Both providers' structured-outp
   casing.
 
 Class docstrings and field descriptions are prompt text, sent on every call; engineer notes are
-comments. A `{name}` in one stands for a word of the world's own, which `episode_form` writes out;
-`Episode` itself, with its names still in it, is never sent. `test_arbiter_episode.py` checks the
-limits over the schemas both SDKs build.
+comments. A `{name}` in one stands for a word of the world's own or for one of the server's limits
+(`arbiter.limits`), which `episode_form` writes out; `Episode` itself, with its names still in it,
+is never sent. `test_arbiter_episode.py` checks the providers' limits over the schemas both SDKs
+build.
 """
 
 from collections.abc import Mapping
@@ -29,6 +30,14 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, WithJsonSchema
 
+from worlds_into_games.arbiter.limits import (
+    MAX_BEATS_PER_TURN,
+    MAX_DECIDING_LINES,
+    MAX_PICTURES_PER_BEAT,
+    TURNS,
+    spelled,
+    up_to,
+)
 from worlds_into_games.content.setting import SettingWords
 
 __all__ = [
@@ -184,12 +193,12 @@ class Judgement(_Bound):
         )
     )
     turns: tuple[TurnJudgement, ...] = Field(
-        description="Exactly 3 entries, one per turn, in order."
+        description="Exactly {n_turns} entries, one per turn, in order."
     )
     deciding: tuple[str, ...] = Field(
         description=(
-            "Up to 3 short lines for the reveal page, each naming something that decided the "
-            "outcome."
+            "Up to {n_deciding_lines} short lines for the reveal page, each naming something that "
+            "decided the outcome."
         )
     )
 
@@ -198,7 +207,7 @@ class Judgement(_Bound):
 
 
 class Beat(_Bound):
-    """One page of the storybook: one actor does one thing, with one line and one or two
+    """One page of the storybook: one actor does one thing, with one line and {pictures}
     pictures."""
 
     actor: str = Field(
@@ -225,7 +234,9 @@ class Beat(_Bound):
     )
     line: str = Field(description="One short line of narration or speech. Never narrate a death.")
     pictures: tuple[str, ...] = Field(
-        description="1 or 2 picture ids from the encounter's picture menu, allowed in this turn."
+        description=(
+            "{n_pictures} picture ids from the encounter's picture menu, allowed in this turn."
+        )
     )
     close_up: str | None = Field(
         description=(
@@ -241,7 +252,7 @@ class Turn(_Bound):
     title: str = Field(
         description="A short chapter title. It never names a consequence's kind."
     )
-    beats: tuple[Beat, ...] = Field(description="1 to 5 beats, in the order they happen.")
+    beats: tuple[Beat, ...] = Field(description="{n_beats} beats, in the order they happen.")
 
 
 class DebriefLine(_Bound):
@@ -265,24 +276,35 @@ class Aftermath(_Bound):
 # story before its first beat streams; `episode_stream.first_beat_offset` and its `EpisodeReader`
 # rely on the narrated turns being the top-level `turns`.
 class Episode(_Bound):
-    """One encounter: your judgement first, then the story told in three turns of beats, then the
+    """One encounter: your judgement first, then the story told in {turns} turns of beats, then the
     aftermath. The story must show what the judgement decided."""
 
     judgement: Judgement
     turns: tuple[Turn, ...] = Field(
-        description="Exactly 3 turns, in order, matching judgement.turns."
+        description="Exactly {n_turns} turns, in order, matching judgement.turns."
     )
     aftermath: Aftermath
 
 
 # --- the form in a world's words ------------------------------------------------------------------
 
+# The server's limits, as the descriptions above name them: `{n_…}` in digits, else in words.
+_LIMITS = {
+    "{n_turns}": str(TURNS),
+    "{turns}": spelled(TURNS),
+    "{n_beats}": up_to(MAX_BEATS_PER_TURN),
+    "{n_pictures}": up_to(MAX_PICTURES_PER_BEAT),
+    "{pictures}": up_to(MAX_PICTURES_PER_BEAT, spelled),
+    "{n_deciding_lines}": str(MAX_DECIDING_LINES),
+}
+
 
 @cache
 def episode_form(words: SettingWords) -> type[Episode]:
     """`Episode` as the judge of one world is sent it: the same fields, described in that world's
-    `words`. What it parses is an `Episode`."""
+    `words` and with the server's limits. What it parses is an `Episode`."""
     told = {
+        **_LIMITS,
         "{rite}": words.the_rite,
         "{customs}": words.customs,
         "{a_custom}": words.custom,

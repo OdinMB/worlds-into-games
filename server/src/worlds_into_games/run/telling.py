@@ -27,8 +27,8 @@ or before the telling ends untold.
 
 import asyncio
 from collections.abc import Callable, Sequence
+from contextlib import suppress
 from dataclasses import dataclass
-from typing import Literal
 
 from langchain_core.language_models import BaseChatModel
 from loguru import logger
@@ -45,6 +45,7 @@ from worlds_into_games.arbiter import (
 )
 from worlds_into_games.engine.retry import is_retryable_error, pause_before_retry
 from worlds_into_games.run.state import Spend
+from worlds_into_games.run.untold import Retold, UntoldKind
 
 __all__ = [
     "ATTEMPT_TIMEOUT_S",
@@ -52,10 +53,8 @@ __all__ = [
     "RETRY_PAUSES_S",
     "ModelFactory",
     "Publish",
-    "Retold",
     "Told",
     "Untold",
-    "UntoldKind",
     "tell",
 ]
 
@@ -67,28 +66,10 @@ ATTEMPT_TIMEOUT_S = 120.0
 RETRY_PAUSES_S: tuple[float, ...] = (1.0, 2.0)
 
 
-@dataclass(frozen=True)
-class Retold:
-    """An attempt failed after parts of it were shown: the player discards them."""
-
-
 # The model for one attempt (1-based) at an encounter; None tells it on the live arbiter.
 ModelFactory = Callable[[Encounter, int], BaseChatModel]
 # Receives what the player is shown, in order.
 Publish = Callable[[ShownPart | Retold], None]
-
-# Why the last attempt failed: the arbiter's own failure kinds, a timeout, a transport error, two
-# or more inventions one of which moved an outcome, or an error that ended the telling at once.
-UntoldKind = Literal[
-    "refusal",
-    "invalid",
-    "truncated",
-    "rejected",
-    "timeout",
-    "transport",
-    "moved-outcome",
-    "error",
-]
 
 
 @dataclass(frozen=True)
@@ -153,8 +134,16 @@ async def tell(
         else:
             spend = spend.plus(Spend.of_call(resolution.usage))
             if not _moved_by_inventions(resolution):
-                told = parts_of(resolution.episode, resolution.consequences)
-                _show_the_rest(live.shown, told, publish, encounter)
+                try:
+                    told = parts_of(resolution.episode, resolution.consequences)
+                    _show_the_rest(live.shown, told, publish, encounter)
+                except Exception:
+                    # A bug, but the call is paid for: ending here keeps what it cost on the run.
+                    logger.exception("Telling {} could not be shown", encounter.challenge.id)
+                    # Any part may have been shown by now. Publishing may be what broke.
+                    with suppress(Exception):
+                        publish(Retold())
+                    return Untold(attempts=attempt, spend=spend, failure="error")
                 return Told(resolution=resolution, attempts=attempt, spend=spend)
             failure = "moved-outcome"
         _discard(live, publish)

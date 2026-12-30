@@ -236,12 +236,12 @@ async def test_a_refusal_raises_llm_refusal_with_its_stop_reason(
     assert caught.value.stop_reason == stop_reason
 
 
-async def test_a_refusal_is_not_retried():
-    model = FakeNamedByModelName(
-        reply=reply({"finish_reason": "refusal", "normalized_finish_reason": "refusal"})
-    )
-    with pytest.raises(LLMRefusal):
-        await generate_structured("system", "user", Answer, chat_model=model, max_attempts=3)
+@pytest.mark.parametrize("reason", ["refusal", "length", "stop"])
+async def test_a_failed_call_is_made_once(reason: str):
+    """Trying again is the caller's, which counts what each call costs (ADR-0040)."""
+    model = FakeNamedByModelName(reply=reply({"normalized_finish_reason": reason}))
+    with pytest.raises((LLMRefusal, StructuredOutputError)):
+        await generate_structured("system", "user", Answer, chat_model=model)
     assert model.calls == 1
 
 

@@ -26,7 +26,8 @@ from worlds_into_games.run.store import RunNotFound, StoreFull, is_run_id, parse
 
 __all__ = ["KEPT_DAYS", "MAX_RUNS", "PostgresRunStore"]
 
-# Days a run is kept after its last save.
+# Days a run is kept after its last save. The privacy page promises them to players
+# (`client/privacy/index.html`; `tests/test_numbers_kept_twice.py` holds the two together).
 KEPT_DAYS = 90
 
 # The most runs stored at once. Measured 2026-12-28 on Postgres 17.11 with finished 8-threshold
