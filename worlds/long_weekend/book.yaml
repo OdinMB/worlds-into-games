@@ -1,4 +1,4 @@
-# How the book looks and speaks: its title, the game's own sentences, its colours, and the styles its
+# How the book looks and speaks: its title, the game's own sentences, its look, and the styles its
 # pictures and sounds are to be made in. The AI is told none of it (setting.yaml holds the words it is
 # told), so nothing here changes how it judges. There is no `host`, which only a game with an address
 # of its own needs, and no `loops`, which only music with a measured length needs.
@@ -68,20 +68,8 @@ words:
   sound_kinds: Music, the city at night and effects
   music: Music and the city at night
 
-# Ink and lamplight: dark blues for ink and covers, moonlit papers, one lamp yellow and one brick red.
-# Text stands in soot, mid, umber, terracotta and sage on the light papers (kraft, sand, pale), and in
-# sand on umber, terracotta and soot. Every pair of these has a contrast of at least 4.5 to 1.
-colours:
-  umber: "#1f2b47"
-  mid: "#3f4b68"
-  far: "#90a1bf"
-  sand: "#e3e6ea"
-  ochre: "#e9b44c"
-  terracotta: "#94291f"
-  kraft: "#c8d1de"
-  soot: "#131929"
-  sage: "#2f553f"
-  pale: "#f3f0e2"
+# Dark pages, beams of light and big plain shapes, in the colours the poster brings along.
+look: poster
 
 picture_style: >-
   Mid-century jazz record sleeve and caper film poster, printed in few flat inks: bold simplified

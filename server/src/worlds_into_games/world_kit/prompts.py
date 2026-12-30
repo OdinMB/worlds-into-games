@@ -1,10 +1,10 @@
 """A ready prompt for each picture and sound a world has no file for yet, to paste into any tool
 that makes them. The game's tools call none themselves."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
-from worlds_into_games.content.book import Book, ColourName
+from worlds_into_games.content.book import Book, ColourName, LookName
 from worlds_into_games.world_kit.assets import Asset
 from worlds_into_games.world_kit.unwritten import MARK
 
@@ -59,7 +59,7 @@ def _introduction(name: str) -> str:
 
 def _entry(asset: Asset, book: Book) -> str:
     if asset.kind == "picture":
-        style, needs = book.picture_style or _paper_style(book), _picture_needs(asset)
+        style, needs = book.picture_style or _STYLES[book.look](book), _picture_needs(asset)
     else:
         style, needs = book.sound_style or _SOUND, f"Length: {asset.size}."
     prompt = f"{style}\n\n{asset.shows}\n\n{needs}"
@@ -67,8 +67,8 @@ def _entry(asset: Asset, book: Book) -> str:
 
 
 def _paper_style(book: Book) -> str:
-    """The style of a world that names none: that of the drawings the game shows until then."""
-    colour = {name: book.colours.get(name, value) for name, value in PAPERS.items()}
+    """That of the drawings the game shows until then."""
+    colour = {**PAPERS, **book.palette}
     return (
         "A cut-paper illustration like the stage of a paper theatre: three or four layers of "
         f"tinted handmade paper, the nearest {colour['umber']}, behind it {colour['mid']}, "
@@ -77,6 +77,25 @@ def _paper_style(book: Book) -> str:
         "soft shadows between the layers, light from the upper left. No outlines, no gradients, no "
         "gloss, no pure black."
     )
+
+
+def _poster_style(book: Book) -> str:
+    colour = book.palette
+    return (
+        "A mid-century film poster printed in few flat inks: big, simple, angular shapes with "
+        f"straight edges, in {colour['umber']}, {colour['far']}, {colour['ochre']} and "
+        f"{colour['sand']}, with {colour['terracotta']} for what matters most. One source of "
+        "light, which falls as a plain beam and throws long shadows with hard edges. A thin "
+        f"{colour['sand']} edge all round, since the page behind is {colour['kraft']}. No "
+        "outlines, no torn edges, no gradients, no soft shadows, no gloss."
+    )
+
+
+# The style of a world that names none, for each look.
+_STYLES: Mapping[LookName, Callable[[Book], str]] = {
+    "paper": _paper_style,
+    "poster": _poster_style,
+}
 
 
 def _picture_needs(asset: Asset) -> str:

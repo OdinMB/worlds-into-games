@@ -42,7 +42,7 @@ export interface Words {
   music: string
 }
 
-/** The colours a world may set; the others stay those of index.css. */
+/** The colours a look or a world may set; the others stay those of index.css. */
 export type Colour =
   | 'umber'
   | 'mid'
@@ -64,6 +64,9 @@ export interface Book {
   host: string | null
   /** Where a game alone links its source code. */
   source_url: string
+  /** A folder of src/looks/, which the build has taken in as `@look` (ADR-0066). */
+  look: string
+  /** The look's colours, with the world's own over them. */
   colours: Partial<Record<Colour, string>>
   /** A loop's length, for a file that carries half a second of itself at each end (ADR-0057). */
   loops: Record<'road' | 'reading' | 'background', { seconds: number | null }>

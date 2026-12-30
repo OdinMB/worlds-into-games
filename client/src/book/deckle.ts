@@ -151,10 +151,10 @@ export function deckles(): Record<string, string> {
   }
 }
 
-/** Writes every outline onto `root` as a --dk-<name> custom property; call once before the
- * first render. */
-export function installDeckles(root: HTMLElement): void {
-  for (const [name, shape] of Object.entries(deckles())) {
+/** Writes every outline onto `root` as a --dk-<name> custom property, a look's own `outlines` in place of
+ * the torn ones of their names; call once before the first render. */
+export function installDeckles(root: HTMLElement, outlines: Readonly<Record<string, string>>): void {
+  for (const [name, shape] of Object.entries({ ...deckles(), ...outlines })) {
     root.style.setProperty(`--dk-${name}`, shape)
   }
 }

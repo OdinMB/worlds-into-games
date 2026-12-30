@@ -14,6 +14,9 @@ export interface HeadBook {
   share_alt: string | null
   /** Where the game is hosted alone, without a scheme. On the site, the site's own host counts. */
   host: string | null
+  /** A folder of src/looks/. */
+  look: string
+  /** The look's colours, with the world's own over them. */
   colours: Readonly<Record<string, string | undefined>>
 }
 
@@ -26,8 +29,11 @@ export interface HeadFiles {
   share: boolean
 }
 
-/** The desk's paper (`--desk` in book.css), which a world's own sand stands in for. */
+/** The paper look's desk (`--desk` in book.css). */
 const DESK = '#e4cfa9'
+/** Which of the book's colours stands for the desk around it, for each look; paper mixes its own, and sand
+ * comes near. */
+const DESK_COLOUR: Readonly<Record<string, string>> = { paper: 'sand', poster: 'far' }
 
 function escaped(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -68,7 +74,7 @@ function sharedPicture(folder: string, alt: string | null): string[] {
   ]
 }
 
-/** The world's own colours in place of the palette's (index.css), or nothing where it sets none. */
+/** The book's colours in place of the palette's (index.css), or nothing where it has none of its own. */
 function ownColours({ colours }: HeadBook): string[] {
   const set = Object.entries(colours).map(([name, value]) => `--color-${name}:${value}`)
   return set.length === 0 ? [] : [`<style>:root{${set.join(';')}}</style>`]
@@ -87,7 +93,7 @@ export function playHead(book: HeadBook, files: HeadFiles, { site, page, base }:
     `<title>${escaped(book.title)}</title>`,
     ...(book.description === null ? [] : [named('description', book.description)]),
     ...(origin === null ? [] : [`<link rel="canonical" href="${origin}${page}" />`]),
-    named('theme-color', book.colours.sand ?? DESK),
+    named('theme-color', book.colours[DESK_COLOUR[book.look] ?? 'sand'] ?? DESK),
     property('og:type', 'website'),
     property('og:site_name', site?.name ?? book.title),
     ...(origin === null ? [] : [property('og:url', `${origin}${page}`)]),

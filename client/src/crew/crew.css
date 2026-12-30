@@ -26,11 +26,11 @@
 .campfig .flags{ position:absolute; z-index:3; right:-12%; bottom:-4%; flex-direction:column-reverse; gap:2px; }
 .campfig .flag-ic{ width:max(15px, min(14cqh, 10cqw)); height:max(15px, min(14cqh, 10cqw)); }
 .campfig:hover{ translate:0 -3px; }
-.campfig:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
+.campfig:focus-visible{ outline:2px dashed var(--ring); outline-offset:2px; }
 .campfig .tag{ position:relative; z-index:4; margin-top:3px; text-align:center; filter:drop-shadow(var(--sh)); }
 .campfig .tag > span{ display:block; clip-path:var(--dk-chip); background:var(--sky) var(--grain); padding:.25em .5em .3em; }
-.campfig .tag .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1.05 'IM Fell English SC', Georgia, serif; }
-.campfig .tag .st{ display:block; font-style:italic; font-size:13px; line-height:1.12; color:var(--mid); }
+.campfig .tag .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1.05 var(--face-title), Georgia, serif; }
+.campfig .tag .st{ display:block; font-style:italic; font-size:13px; line-height:1.12; color:var(--ink-soft); }
 .campfig .fig-box .pool{ opacity:0; transition:opacity .2s ease; }
 .campfig .fig-box{ transform-origin:50% 100%; transition:scale .2s ease, opacity .2s ease, filter .2s ease; }
 .campfig[aria-current="true"]{ z-index:4; translate:0 calc(-1 * max(var(--bh) * 2.2, 10px)); }
@@ -50,14 +50,14 @@
 .cr-head .who{ margin:0; }
 .cr-head .flags{ align-self:center; gap:3px; }
 .cr-head .flag-ic{ width:max(calc(var(--bu) * 1.6), 18px); height:max(calc(var(--bu) * 1.6), 18px); }
-.v-crew .status{ display:inline-block; margin-top:.25em; font:400 clamp(13px, calc(var(--bu) * 1.2), 18px)/1 'IM Fell English SC', Georgia, serif; letter-spacing:.08em; color:var(--terra); }
+.v-crew .status{ display:inline-block; margin-top:.25em; font:400 clamp(13px, calc(var(--bu) * 1.2), 18px)/1 var(--face-title), Georgia, serif; letter-spacing:.08em; color:var(--ink-accent); }
 /* client: a member's gifts, wounds and scars run longer than the kit's deck, so each is a chip with
    its name, in a row that wraps, which opens its Gift and Cost in a reading (below) */
 .traits{ position:relative; z-index:7; display:flex; flex-wrap:wrap; align-items:flex-start; gap:calc(var(--bh) * 1.6) calc(var(--bu) * 1.2); margin-top:calc(var(--bh) * 1.2); }
 .mark .chip > .pp{ display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.45em; }
 .mark .lab{ font-size:max(13px, .82em); }
-.mark .tn{ font:400 1.12em/1.05 'IM Fell English SC', Georgia, serif; letter-spacing:.02em; }
-.mark .more{ font-size:max(13px, .88em); color:var(--mid); }
+.mark .tn{ font:400 1.12em/1.05 var(--face-title), Georgia, serif; letter-spacing:.02em; }
+.mark .more{ font-size:max(13px, .88em); color:var(--ink-soft); }
 /* a gift's chip carries its picture before its name */
 .mark .mark-pic{ width:22px; height:22px; align-self:center; margin:-.25em -.1em -.25em -.35em; }
 /* what the member carries: the start of its description on a chip, which reads the rest */
@@ -119,7 +119,7 @@
 .cs-pics:has(.cs-pic) .xicon{ position:absolute; z-index:3; right:-.55em; top:-.5em; }
 .cs-text .trait{ font-size:clamp(15px, calc(var(--bu) * 1.5), 22px); }
 .cs-words{ margin:.15em 0 0; font-style:italic; font-size:clamp(13px, calc(var(--bu) * 1.2), 17px); line-height:1.22; }
-.cs-none{ margin:0; font-style:italic; color:var(--mid); font-size:clamp(15px, calc(var(--bu) * 1.5), 22px); }
+.cs-none{ margin:0; font-style:italic; color:var(--ink-soft); font-size:clamp(15px, calc(var(--bu) * 1.5), 22px); }
 /* the Exchange pick as its icon: two terracotta arrows, small but a 24px target, lifting and cued
    as a chip is, its cue tag to its right so the slip's deckled edge does not cut it */
 .xicon{ width:max(calc(var(--bu) * 1.85), 24px); height:max(calc(var(--bu) * 1.85), 24px); }

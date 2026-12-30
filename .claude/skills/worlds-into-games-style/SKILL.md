@@ -33,11 +33,13 @@ the record of the approved original: the game's book has since lost the Camp spr
 Crew, Items, Rites & Customs and, while the crew stand at one, the Resting place ("The book"
 below; the game's routes, `#rest` among them, are in `.context/development.md`).
 
-**The book and the world in it:** the paper, the type, the layout and the components belong to the book, in
-every world. The desert is Salt Caravan's alone: its sentences (many quoted below), its pictures and its
-sounds are in `worlds/salt_caravan/`. Its colours are the book's own (`client/src/index.css`), which another
-world can replace in its `book.yaml`. No world's words stand in the book's code: a sentence that names the
-desert goes into `book.yaml`, with a neutral default in the server's `content/book.py`.
+**The book and the world in it:** the layout and the components belong to the book, in every world. The desert
+is Salt Caravan's alone: its sentences (many quoted below), its pictures and its sounds are in
+`worlds/salt_caravan/`. No world's words stand in the book's code: a sentence that names the desert goes into
+`book.yaml`, with a neutral default in the server's `content/book.py`.
+
+**The book has two looks,** and a world names one in its `book.yaml`. This kit describes `paper`, Salt Caravan's
+and the default; the other is under "The poster look". A world can also replace any of the ten colours.
 
 **Not covered:** the overview before the game and the legal pages. They have a look of their own, in
 plain modern type and colour, in `client/src/site/` (ADR-0056).
@@ -73,7 +75,7 @@ marks one thing per area, not decoration; paper is flat tint plus texture, never
 Three free IM Fell faces (SIL Open Font License, the licence shipped in each package), served
 from the game's own origin: the pinned `@fontsource/im-fell-dw-pica` (regular and italic),
 `@fontsource/im-fell-english-sc` (regular) and `@fontsource/im-fell-english` (regular and
-italic) packages, imported in `client/src/main.tsx` (latin subset, `font-display: swap`); no
+italic) packages, imported in `client/src/looks/paper/index.ts` (latin subset, `font-display: swap`); no
 request goes to Google. The family names are the Google ones, so the look is unchanged. Fallback
 `'Iowan Old Style', Georgia, serif`. Client tokens: `font-fell`, `font-fell-sc`, `font-pica`.
 
@@ -631,7 +633,26 @@ played: ADR-0057, ADR-0058 and ADR-0063; the files: `.context/development.md`, "
 - **Never the only carrier.** Whatever a sound says is on the page too, so the game loses nothing with
   sound off. No sound before the player's first click or key press, and none from a hidden tab.
 
+## The poster look
+
+`look: poster`, the heist's: a film poster at night, bound as a book. Midnight pages crossed by a beam of light, big
+plain angular shapes with straight cuts, flat shadows moved down and to the right without a blur, tall capitals
+(Staatliches) over a plain serif (Spectral). It holds no word or picture of the heist, so any world may pick it.
+
+- **What holds in every look:** the layout, the components and what each does, the sizes of type (but for a
+  title's), 13px as the smallest, the page turn, no other animation, cut-out pictures that stand free, one accent.
+- **What is paper's alone:** torn edges, curtains, the little stage around a picture, the moon over a camp, the title's backing, brass and
+  wax, warm shadows, "never a gradient".
+- **Light:** full beams only on the Challenge, where every word lies on a paper of its own. Any other page is calm:
+  one broad beam a tone lighter. A beam also marks who steps forward, is picked or is shown.
+- **Words** take their colour from the paper they lie on (ADR-0067). A new paper gets a block in `grounds.css`
+  with its five inks, which a test holds to 4.5 to 1. Never a light word on ochre.
+- **Only paint** goes into `spreads.css`, no size or padding outside a container query but those its head names: it comes after every
+  spread's styles, and so would beat the small books' measured fits.
+
 ## Avoid
+
+In the poster look too, but for the edges, and for gradients, which draw its beams.
 
 - Arabian Nights pastiche (but for the music): palaces, onion domes, minarets, sultans, courts, scripture, genies,
   magic lamps, flying carpets, jewelled turbans.
@@ -658,7 +679,8 @@ played: ADR-0057, ADR-0058 and ADR-0063; the files: `.context/development.md`, "
 | Founding reference: the layered paper theatre image the owner chose the direction from (opaque, not a cut-out) | `.claude/skills/worlds-into-games-style/assets/layered-story.png` |
 | Salt Caravan's pictures, by content id | `worlds/salt_caravan/pictures/`; the overview's own copies in `client/public/overview/` |
 | Which picture shows a thing, the component that shows it, and the drawing where there is no file | `client/src/world/pictures.ts`, `client/src/world/Picture.tsx`, `client/src/world/standIns.tsx` (its papers in `cutPaper.tsx`, their torn edges in `torn.ts`) |
-| Colour and font tokens | `client/src/index.css` (`@theme`); fonts self-hosted from the `@fontsource` packages, imported in `client/src/main.tsx` |
+| Colour and font tokens | `client/src/index.css` (`@theme`); the inks and the two faces a look may change at the top of `client/src/book/book.css`; fonts self-hosted from the `@fontsource` packages, imported by each look |
+| The looks, of which a build holds one (ADR-0066) | `client/src/looks/paper/index.ts` (its fonts); `client/src/looks/poster/`: `type.css` (faces, set no wider than IM Fell), `grounds.css` (papers and their inks), `spreads.css` (shapes, shadows, light), `outlines.ts` (straight cuts); `client/src/looks/contrast.test.ts`; its ten colours in the server's `content/book.py` |
 | The client's stylesheet, the prototype's CSS ported (ADR-0024), with the tokens and the rules spreads share | `client/src/book/book.css` |
 | A spread's own styles, imported by its component (ADR-0035) | `client/src/crew/crew.css`, `client/src/book/articles.css` (Items, Rites & Customs and the entry written out), `client/src/rest/rest.css`, `client/src/settings/settings.css`, `client/src/challenge/challenge.css`, `client/src/episode/episode.css` (step, told and wait pages), `client/src/history/history.css`, `client/src/start/crewPick.css`, `client/src/end/end.css`; what the Challenge's cards share with the crew pick's slots, the standing icons (`.flags`) and the one bust crop (`.bust`) stay in `book.css` |
 | Deckled edges, generated once before the first render | `client/src/book/deckle.ts` |

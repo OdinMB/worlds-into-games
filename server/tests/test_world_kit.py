@@ -323,6 +323,14 @@ def test_the_style_of_a_world_that_names_none_has_the_books_own_colours():
     assert {name: palette[name] for name in PAPERS} == PAPERS
 
 
+def test_a_poster_world_that_names_no_style_is_asked_for_a_poster_and_no_torn_paper(started: Path):
+    edit(started / "book.yaml", "#look: poster", "look: poster")
+    assert main(["prompts", started.name]) == 0
+    text = (started / PROMPTS_FILE).read_text(encoding="utf-8")
+    assert "handmade paper" not in text and "paper theatre" not in text
+    assert open_world(started.parent, started.name).setting.book.palette["ochre"] in text
+
+
 # the commands
 
 

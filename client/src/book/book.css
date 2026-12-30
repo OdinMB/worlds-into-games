@@ -7,6 +7,12 @@
    book/deckle.ts. Rules the client adds are marked "client:".
    ================================================================== */
 :root{
+  /* client: what a look may change (src/looks/, ADR-0066). Words take their colour from these inks and
+     never from a paper's own colour, so that a look can set them anew on each paper it paints and what
+     lies on it follows (ADR-0067): words, labels, notes, the accent, and the dashed ring of the focus.
+     Then the two faces, words and titles */
+  --ink:var(--soot); --ink-soft:var(--mid); --ink-note:var(--umber); --ink-accent:var(--terra); --ring:var(--terra);
+  --face-text:'IM Fell English'; --face-title:'IM Fell English SC';
   --umber:var(--color-umber); --mid:var(--color-mid); --far:var(--color-far); --sky:var(--color-sand); --ochre:var(--color-ochre);
   --terra:var(--color-terracotta); --kraft:var(--color-kraft); --soot:var(--color-soot); --sage:var(--color-sage); --pale:var(--color-pale);
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .12 0 0 0 0 .08 .5 0 0 0 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
@@ -42,9 +48,9 @@
 *{ box-sizing:border-box; }
 html{ -webkit-text-size-adjust:100%; }
 body{
-  margin:0; color:var(--soot); min-height:100svh; overflow-x:clip;
+  margin:0; color:var(--ink); min-height:100svh; overflow-x:clip;
   background-color:var(--desk); background-image:var(--grain);
-  font-family:'IM Fell English', 'Iowan Old Style', Georgia, serif;
+  font-family:var(--face-text), 'Iowan Old Style', Georgia, serif;
 }
 /* client: the base layer sizes every image to its box; the book's cut-outs size themselves */
 :where(.wrap, .picker) img{ max-width:none; }
@@ -52,7 +58,7 @@ body{
 .wrap{ overflow:clip; min-height:100svh; display:flex; align-items:center; justify-content:center; padding:var(--top) 14px 12px; }
 @media (orientation: landscape) and (max-height: 540px){ .wrap{ padding:var(--top) 14px 6px; } }
 /* client: the lines shown while the book opens */
-.opening{ text-align:center; font-size:clamp(14px, 1.6vw, 22px); font-style:italic; color:var(--mid); }
+.opening{ text-align:center; font-size:clamp(14px, 1.6vw, 22px); font-style:italic; color:var(--ink-soft); }
 
 /* ============================ the book ============================ */
 .book{ position:relative; width:var(--bw); aspect-ratio:var(--ratio); container-type:inline-size; container-name:book; isolation:isolate; }
@@ -95,8 +101,8 @@ body{
 .tab{
   position:relative; display:block; height:calc(max(var(--bu) * 3.3, 25px) + var(--bu) * 1.4);
   padding:max(calc(var(--bu) * .75), 6px) max(calc(var(--bu) * 1.8), 13px) 0;
-  font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1 'IM Fell English SC', Georgia, serif; letter-spacing:.07em;
-  color:var(--soot); text-decoration:none; transition:translate .18s ease;
+  font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1 var(--face-title), Georgia, serif; letter-spacing:.07em;
+  color:var(--ink); text-decoration:none; transition:translate .18s ease;
   filter:drop-shadow(calc(var(--bu) * .12) calc(var(--bu) * -.05) calc(var(--bu) * .22) rgba(44,31,22,.38));
 }
 .tab::before{ content:''; position:absolute; inset:0; z-index:-1; clip-path:var(--dk-tab); background-color:var(--ochre); background-image:var(--fibre), var(--grain); }
@@ -105,7 +111,7 @@ body{
 .tab.on{ translate:0 calc(-1 * max(var(--bu) * .95, 6px)); rotate:-1deg; color:var(--sky);
   filter:drop-shadow(calc(var(--bu) * .25) calc(var(--bu) * -.1) calc(var(--bu) * .4) rgba(44,31,22,.5)); }
 .tab.on::before{ background-color:var(--terra); }
-.tab:focus-visible{ outline:2px dashed var(--terra); outline-offset:3px; }
+.tab:focus-visible{ outline:2px dashed var(--ring); outline-offset:3px; }
 /* client: the Settings tab shows its cut-paper gear alone, last on the road */
 .tab[data-tab="settings"]{ padding-left:max(calc(var(--bu) * 1.1), 9px); padding-right:max(calc(var(--bu) * 1.2), 10px); }
 .tab .gear{ display:block; width:1.3em; height:1.3em; margin-top:-.12em; }
@@ -133,21 +139,21 @@ body{
 /* client: a running head only on a step or told page; the book prints no page numbers (the
    prototype's folios are left out) */
 .rh{ position:relative; z-index:7; text-align:center; margin:0 0 calc(var(--bh) * .8);
-  font:400 clamp(13px, calc(var(--bu) * 1.1), 17px)/1.2 'IM Fell English SC', Georgia, serif;
-  letter-spacing:.14em; color:var(--mid); }
+  font:400 clamp(13px, calc(var(--bu) * 1.1), 17px)/1.2 var(--face-title), Georgia, serif;
+  letter-spacing:.14em; color:var(--ink-soft); }
 
 /* type */
 .read{ font-size:clamp(14px, calc(var(--bu) * 1.75), 25px); line-height:1.28; margin:0; }
 .read-s{ font-size:clamp(13.5px, calc(var(--bu) * 1.4), 20px); line-height:1.28; margin:0; }
-.lab{ font:400 clamp(13px, calc(var(--bu) * 1.1), 17px)/1.25 'IM Fell English SC', Georgia, serif; letter-spacing:.09em; color:var(--mid); }
-.terra{ color:var(--terra) !important; }
-.title{ font:400 clamp(19px, calc(var(--bu) * 3), 44px)/1.04 'IM Fell English SC', Georgia, serif; margin:0; letter-spacing:.02em; }
-.name{ font:400 clamp(16px, calc(var(--bu) * 2.1), 31px)/1.08 'IM Fell English SC', Georgia, serif; margin:0; }
-.who{ font-style:italic; color:var(--mid); font-size:clamp(13px, calc(var(--bu) * 1.2), 18px); line-height:1.2; margin:0 0 .2em; }
-.dc::first-letter{ font-family:'IM Fell English SC', Georgia, serif; float:left; font-size:2.4em; line-height:.8; padding:.07em .07em 0 0; color:var(--terra); }
+.lab{ font:400 clamp(13px, calc(var(--bu) * 1.1), 17px)/1.25 var(--face-title), Georgia, serif; letter-spacing:.09em; color:var(--ink-soft); }
+.terra{ color:var(--ink-accent) !important; }
+.title{ font:400 clamp(19px, calc(var(--bu) * 3), 44px)/1.04 var(--face-title), Georgia, serif; margin:0; letter-spacing:.02em; }
+.name{ font:400 clamp(16px, calc(var(--bu) * 2.1), 31px)/1.08 var(--face-title), Georgia, serif; margin:0; }
+.who{ font-style:italic; color:var(--ink-soft); font-size:clamp(13px, calc(var(--bu) * 1.2), 18px); line-height:1.2; margin:0 0 .2em; }
+.dc::first-letter{ font-family:var(--face-title), Georgia, serif; float:left; font-size:2.4em; line-height:.8; padding:.07em .07em 0 0; color:var(--ink-accent); }
 .sec{ position:relative; z-index:7; display:flex; align-items:center; gap:.5em; margin:calc(var(--bh) * .4) 0 calc(var(--bh) * 1); }
 .sec::before{ content:''; width:.38em; height:.38em; background:var(--terra); rotate:45deg; flex:none; }
-.soft{ font-family:'IM Fell English', Georgia, serif; font-style:italic; letter-spacing:0; text-transform:none; }
+.soft{ font-family:var(--face-text), Georgia, serif; font-style:italic; letter-spacing:0; text-transform:none; }
 [data-start]:focus{ outline:none; }
 /* client: words for a screen reader only, beside icons that say them in pictures */
 .vh{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
@@ -216,7 +222,7 @@ body{
   font-size:clamp(13px, calc(var(--bu) * 1.35), 20px); line-height:1.15;
 }
 .pick:hover{ translate:0 -2px; filter:drop-shadow(var(--sh-lift)); z-index:20; }
-.pick:focus-visible{ outline:2px dashed var(--terra); outline-offset:3px; z-index:20; }
+.pick:focus-visible{ outline:2px dashed var(--ring); outline-offset:3px; z-index:20; }
 .chip{ position:relative; display:block; }
 .chip > .pp{ display:block; clip-path:var(--dk-chip); background-color:var(--pbg, var(--sky)); background-image:var(--fibre), var(--grain);
   padding:.42em 1.55em .46em .95em; }
@@ -228,7 +234,7 @@ body{
 .pick::after{
   content:attr(data-cue); position:absolute; z-index:30; right:-.3em; bottom:calc(100% + .15em);
   white-space:nowrap; pointer-events:none; opacity:0; translate:0 3px; transition:opacity .14s ease, translate .14s ease;
-  font:italic 400 13px/1 'IM Fell English', Georgia, serif; color:var(--sky);
+  font:italic 400 13px/1 var(--face-text), Georgia, serif; color:var(--sky);
   background:var(--umber) var(--grain); padding:.32em .65em .38em; clip-path:var(--dk-chip2);
 }
 .pick:hover::after, .pick:focus-visible::after{ opacity:1; translate:0 0; }
@@ -239,16 +245,16 @@ body{
    otherwise (the Challenge spread's cards) */
 .tip{ position:absolute; z-index:31; top:calc(100% + .35em); left:50%; --tx:-50%; translate:var(--tx) 3px; display:block; width:max-content; max-width:17em;
   pointer-events:none; opacity:0; transition:opacity .14s ease, translate .14s ease; text-align:left; white-space:normal;
-  font:italic 400 13px/1.25 'IM Fell English', Georgia, serif; letter-spacing:0; color:var(--sky);
+  font:italic 400 13px/1.25 var(--face-text), Georgia, serif; letter-spacing:0; color:var(--sky);
   background:var(--umber) var(--grain); padding:.55em .9em .65em; clip-path:var(--dk-pb); }
 .pick:hover > .tip, .pick:focus-visible > .tip{ opacity:1; translate:var(--tx) 0; }
 /* client: while a pick's popover is open (book/usePicker.tsx sets aria-expanded), its cue tag and
    tip stay hidden, so neither peeks out under the words it opened */
 .pick[aria-expanded="true"]::after, .pick[aria-expanded="true"] > .tip{ display:none; }
-.tip-nm{ display:block; font:400 14px/1.1 'IM Fell English SC', Georgia, serif; font-style:normal; letter-spacing:.04em; color:var(--ochre); }
+.tip-nm{ display:block; font:400 14px/1.1 var(--face-title), Georgia, serif; font-style:normal; letter-spacing:.04em; color:var(--ochre); }
 .tip-t, .tip-c{ display:block; margin-top:.3em; }
 .tip-c .lab{ font-size:13px; letter-spacing:.06em; color:var(--ochre); font-style:normal; }
-.pick .empty-t{ font-style:italic; color:var(--mid); }
+.pick .empty-t{ font-style:italic; color:var(--ink-soft); }
 /* client: while the server answers, a chip opens nothing; while a threshold is told it is a
    plain placard, with no pin, chevron or cue */
 .pick[aria-disabled="true"]{ cursor:progress; }
@@ -263,13 +269,13 @@ body{
    lozenges, and the lantern token hanging at the left edge.
    client: in the game it is a resting place's action (the night's watch is gone) */
 .watch-act{
-  appearance:none; border:0; background:none; margin:0; font:inherit; color:var(--soot); text-align:left; cursor:pointer;
+  appearance:none; border:0; background:none; margin:0; font:inherit; color:var(--ink); text-align:left; cursor:pointer;
   --tok:max(calc(var(--bu) * 3.4), 30px);
   position:relative; display:inline-block; padding:0 0 0 calc(var(--tok) * .5);
   filter:drop-shadow(var(--sh)); transition:translate .16s ease, filter .16s ease; rotate:var(--rot, -1deg);
 }
 .watch-act:hover{ translate:0 -2px; filter:drop-shadow(var(--sh-lift)); }
-.watch-act:focus-visible{ outline:2px dashed var(--terra); outline-offset:3px; }
+.watch-act:focus-visible{ outline:2px dashed var(--ring); outline-offset:3px; }
 .wa-frame{ display:block; clip-path:var(--dk-wa); background:var(--umber) var(--grain); padding:max(calc(var(--bu) * .3), 3px); }
 .wa-in{ position:relative; display:block; clip-path:var(--dk-wa2); background-color:var(--ochre); background-image:var(--fibre), var(--grain);
   padding:.5em 1.15em .55em calc(var(--tok) * .62); }
@@ -278,8 +284,8 @@ body{
 .wa-dm::before, .wa-dm::after{ content:''; position:absolute; width:.4em; height:.4em; background:var(--terra); rotate:45deg; }
 .wa-dm.t::before{ left:.12em; top:.12em; } .wa-dm.t::after{ right:.12em; top:.12em; }
 .wa-dm.b::before{ left:.12em; bottom:.12em; } .wa-dm.b::after{ right:.12em; bottom:.12em; }
-.wa-t{ display:block; font:400 clamp(14px, calc(var(--bu) * 1.55), 22px)/1.05 'IM Fell English SC', Georgia, serif; letter-spacing:.06em; }
-.wa-c{ display:block; margin-top:.2em; font:italic 400 clamp(13px, calc(var(--bu) * 1.1), 16px)/1.15 'IM Fell English', Georgia, serif; color:var(--umber); }
+.wa-t{ display:block; font:400 clamp(14px, calc(var(--bu) * 1.55), 22px)/1.05 var(--face-title), Georgia, serif; letter-spacing:.06em; }
+.wa-c{ display:block; margin-top:.2em; font:italic 400 clamp(13px, calc(var(--bu) * 1.1), 16px)/1.15 var(--face-text), Georgia, serif; color:var(--ink-note); }
 .wa-tok{ position:absolute; left:0; top:50%; height:calc(var(--tok) * 1.5); translate:-12% -52%; }
 .watch-act[aria-disabled="true"]{ cursor:not-allowed; }
 .watch-act[aria-disabled="true"] > .wa-frame, .watch-act[aria-disabled="true"] > .wa-tok{ opacity:.55; }
@@ -290,7 +296,7 @@ body{
    the frame, so it covers neither what the action does, written under it, nor the action below */
 .wa-taken{ position:absolute; z-index:3; right:-.25em; bottom:-.1em; rotate:-2.5deg; filter:drop-shadow(var(--sh)); pointer-events:none; }
 .wa-taken > span{ display:block; clip-path:var(--dk-chip); background-color:var(--pale); background-image:var(--fibre), var(--grain); padding:.18em .6em .24em 1em; white-space:nowrap;
-  font:400 13px/1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; color:var(--soot); }
+  font:400 13px/1 var(--face-title), Georgia, serif; letter-spacing:.04em; color:var(--ink); }
 .wa-taken .pin{ left:.25em; top:-.15em; font-size:13px; }
 
 /* ================= the grandest action: Set out =================
@@ -302,13 +308,13 @@ body{
   position:relative; display:inline-flex; flex-direction:column; align-items:center; transition:translate .16s ease;
 }
 .setout:hover{ translate:0 -3px; }
-.setout:focus-visible{ outline:2px dashed var(--terra); outline-offset:4px; }
+.setout:focus-visible{ outline:2px dashed var(--ring); outline-offset:4px; }
 .so-pic{ display:block; height:var(--soh); width:auto; filter:url(#cut) drop-shadow(var(--sh)); }
 .setout:hover .so-pic{ filter:url(#cut) drop-shadow(var(--sh-lift)); }
 .so-cap{ position:relative; z-index:2; display:block; margin-top:calc(var(--soh) * -.12); rotate:-1.5deg; filter:drop-shadow(var(--sh)); }
 .so-cap > span{ display:block; clip-path:var(--dk-ribbon); background-color:var(--terra); background-image:var(--fibre), var(--grain);
   color:var(--sky); white-space:nowrap; letter-spacing:.1em; padding:.2em 1.4em .22em;
-  font:400 var(--socapf)/1 'IM Fell English SC', Georgia, serif; }
+  font:400 var(--socapf)/1 var(--face-title), Georgia, serif; }
 .so-face{ display:flex; flex-direction:column; align-items:center; }
 /* client: Set out waits, its picture and caption faded together, until the loadout is ready; why
    it waits shows in a tip (book/controls.tsx) above it at its right, clear of the page's foot, on
@@ -322,10 +328,10 @@ body{
 /* ordinary buttons stay plain: one ochre ticket */
 .plain{ appearance:none; border:0; background:none; margin:0; padding:0; font:inherit; cursor:pointer; position:relative; display:inline-block;
   filter:drop-shadow(var(--sh)); rotate:-1.5deg; }
-.plain > span{ display:block; clip-path:var(--dk-ticket); background:var(--ochre) var(--grain); color:var(--soot); white-space:nowrap;
-  padding:.45em 2.1em .5em 1.5em; font:400 clamp(13.5px, calc(var(--bu) * 1.35), 19px)/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.06em; }
+.plain > span{ display:block; clip-path:var(--dk-ticket); background:var(--ochre) var(--grain); color:var(--ink); white-space:nowrap;
+  padding:.45em 2.1em .5em 1.5em; font:400 clamp(13.5px, calc(var(--bu) * 1.35), 19px)/1.1 var(--face-title), Georgia, serif; letter-spacing:.06em; }
 .plain:hover{ translate:0 -1px; }
-.plain:focus-visible{ outline:2px dashed var(--terra); outline-offset:3px; }
+.plain:focus-visible{ outline:2px dashed var(--ring); outline-offset:3px; }
 /* client: a ticket that is a link, and one that waits */
 a.plain{ text-decoration:none; }
 .plain[aria-disabled="true"]{ cursor:progress; opacity:.7; }
@@ -387,7 +393,7 @@ a.plain{ text-decoration:none; }
 .known{ list-style:none; margin:.3em 0 0; padding:0; }
 .known li{ position:relative; padding-left:1.05em; margin:.14em 0; }
 .known li::before{ content:''; position:absolute; left:.1em; top:.55em; width:.36em; height:.36em; background:var(--terra); rotate:45deg; }
-.known .lab{ font-size:1em; letter-spacing:.04em; color:var(--terra); }
+.known .lab{ font-size:1em; letter-spacing:.04em; color:var(--ink-accent); }
 .act-row{ position:relative; z-index:8; display:flex; justify-content:flex-end; margin:calc(var(--bh) * -2.2) calc(var(--bu) * -.6) 0 0; }
 /* client: the act row holds only a Read chip, on the Challenge and Resting place spreads' left
    pages, clear of the placard above it */
@@ -395,8 +401,8 @@ a.plain{ text-decoration:none; }
 /* client: a chip that opens a reading, on the second placard's paper: its title, and an italic
    line on what the reading holds */
 .read-pick .chip > .pp, .idesc .chip > .pp{ --pbg:var(--paper-light); }
-.read-pick .rp-t{ display:block; font:400 1em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; }
-.read-pick .rp-c{ display:block; margin-top:.15em; font-style:italic; color:var(--mid); font-size:max(13px, .88em); }
+.read-pick .rp-t{ display:block; font:400 1em/1.1 var(--face-title), Georgia, serif; letter-spacing:.04em; }
+.read-pick .rp-c{ display:block; margin-top:.15em; font-style:italic; color:var(--ink-soft); font-size:max(13px, .88em); }
 
 .v-challenge.r, .v-rest.r{ --pg:calc(var(--bu) * 3); --po:calc(var(--bu) * 2.4); }
 .crew-row{ position:relative; z-index:7; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:calc(var(--bu) * 1.1); --figh:calc(var(--bh) * 28); }
@@ -407,10 +413,10 @@ a.plain{ text-decoration:none; }
 .card .pick{ width:100%; }
 .card .who .fig-box{ height:var(--figh); margin:0 0 calc(var(--bh) * .9); }
 .card .who .chip > .pp{ --pbg:var(--pale); }
-.card .nm{ display:block; font:400 clamp(14px, calc(var(--bu) * 1.7), 25px)/1.05 'IM Fell English SC', Georgia, serif; }
+.card .nm{ display:block; font:400 clamp(14px, calc(var(--bu) * 1.7), 25px)/1.05 var(--face-title), Georgia, serif; }
 /* client: an old trade keeps one line on a card (the picker gives it whole) */
-.card .ln{ display:block; font-style:italic; color:var(--mid); font-size:max(13px, .86em); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.card .stance .chip > .pp{ font:400 1em/1.1 'IM Fell English SC', Georgia, serif; color:var(--terra); letter-spacing:.04em; white-space:nowrap; }
+.card .ln{ display:block; font-style:italic; color:var(--ink-soft); font-size:max(13px, .86em); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card .stance .chip > .pp{ font:400 1em/1.1 var(--face-title), Georgia, serif; color:var(--ink-accent); letter-spacing:.04em; white-space:nowrap; }
 .card .item .chip > .pp{ display:flex; align-items:center; gap:.35em; padding-left:.5em; padding-right:1.4em; }
 .card .item .ipic{ width:max(calc(var(--bu) * 2.6), 22px); height:max(calc(var(--bu) * 2.6), 22px); }
 .card .item .in{ min-width:0; }
@@ -461,7 +467,7 @@ a.plain{ text-decoration:none; }
 .foot .setout{ margin-bottom:max(calc(var(--bh) * .6), 4px); }
 
 /* ========================= Turn spread ========================= */
-.v-turn .step{ position:relative; z-index:7; text-align:center; margin:0 0 calc(var(--bh) * .6); color:var(--terra); }
+.v-turn .step{ position:relative; z-index:7; text-align:center; margin:0 0 calc(var(--bh) * .6); color:var(--ink-accent); }
 .v-turn .ttl{ align-self:center; --rot:.8deg; --brot:-1.2deg; }
 /* client: the step and told pages' own rules (the beats' column, the stage's art, the ending, the
    wait, the crossing) are in episode/episode.css (ADR-0035) */
@@ -475,7 +481,7 @@ a.plain{ text-decoration:none; }
 .bp .close{ position:absolute; inset:0 6% 26%; }
 .bp .close .pool{ position:absolute; inset:0; filter:drop-shadow(var(--sh)); --bg:var(--pale); }
 .bp .close .cut{ height:96%; bottom:2%; }
-.bp .cap{ position:absolute; left:-10%; right:-10%; bottom:0; text-align:center; font-style:italic; font-size:13px; line-height:1.1; color:var(--umber); }
+.bp .cap{ position:absolute; left:-10%; right:-10%; bottom:0; text-align:center; font-style:italic; font-size:13px; line-height:1.1; color:var(--ink-note); }
 .beat .placard .pp{ padding:calc(var(--bh) * 1.4) calc(var(--bu) * 1.6); }
 .lit-rib{ position:absolute; right:calc(var(--bu) * -.6); bottom:calc(var(--bh) * -2.6); z-index:9; filter:drop-shadow(var(--sh)); rotate:-2deg; }
 .lit-rib > span{ display:block; clip-path:var(--dk-ribbon); background:var(--ochre) var(--grain); padding:.25em 1.3em .3em; font-style:italic; font-size:13px; white-space:nowrap; }
@@ -493,7 +499,7 @@ a.plain{ text-decoration:none; }
 .tally{ position:relative; z-index:8; margin:calc(var(--bh) * 1.4) 0 0 calc(var(--bu) * 1); }
 .tally .lab{ font-size:1em; }
 .gain{ color:var(--sage) !important; }
-.loss{ color:var(--terra) !important; }
+.loss{ color:var(--ink-accent) !important; }
 .v-turn .foot .plain{ margin-bottom:calc(var(--bh) * .4); }
 
 /* ========================= client: titles and the camp's stage ========================= */
@@ -548,37 +554,37 @@ a.plain{ text-decoration:none; }
 .rd-city :is(img, svg){ display:block; width:100%; height:auto; }
 .rd-arch{ height:max(calc(var(--bh) * 8), 26px); translate:-50% -78%; filter:url(#cut) drop-shadow(var(--sh)); }
 .rd-lab{ position:absolute; z-index:4; translate:-50% 0; text-align:center; font-size:13px; line-height:1.12; white-space:nowrap; }
-.rd-lab.small{ font-style:italic; color:var(--umber); }
+.rd-lab.small{ font-style:italic; color:var(--ink-note); }
 .rd-lab .lab{ font-size:13px; }
 .rd-place{ position:absolute; z-index:5; translate:-50% -50%; filter:drop-shadow(var(--sh)); rotate:var(--rot, 0deg); }
 .rd-place > span{ display:block; clip-path:var(--dk-pb); background-color:var(--pbg, var(--sky)); background-image:var(--fibre), var(--grain); padding:.3em .8em .35em; text-align:center; }
-.rd-place .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.25), 18px)/1.1 'IM Fell English SC', Georgia, serif; white-space:nowrap; }
-.rd-place .hint{ display:block; font-style:italic; font-size:clamp(13px, calc(var(--bu) * 1.05), 16px); line-height:1.15; color:var(--umber); width:max-content; max-width:calc(var(--bu) * 17); margin:.15em auto 0; }
+.rd-place .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.25), 18px)/1.1 var(--face-title), Georgia, serif; white-space:nowrap; }
+.rd-place .hint{ display:block; font-style:italic; font-size:clamp(13px, calc(var(--bu) * 1.05), 16px); line-height:1.15; color:var(--ink-note); width:max-content; max-width:calc(var(--bu) * 17); margin:.15em auto 0; }
 .rd-here{ --pbg:var(--ochre); }
-.rd-here .nm{ color:var(--soot); }
+.rd-here .nm{ color:var(--ink); }
 .rd-next{ display:flex; flex-direction:column; align-items:center; }
-.rd-next .small{ font-style:italic; color:var(--umber); font-size:clamp(13px, calc(var(--bu) * 1.05), 16px); }
-.rd-next .nm{ font:400 clamp(13px, calc(var(--bu) * 1.25), 18px)/1.1 'IM Fell English SC', Georgia, serif; }
-.rd-fork{ position:absolute; z-index:4; font-size:clamp(13px, calc(var(--bu) * 1.15), 17px); font-style:italic; line-height:1.1; white-space:nowrap; color:var(--soot); }
+.rd-next .small{ font-style:italic; color:var(--ink-note); font-size:clamp(13px, calc(var(--bu) * 1.05), 16px); }
+.rd-next .nm{ font:400 clamp(13px, calc(var(--bu) * 1.25), 18px)/1.1 var(--face-title), Georgia, serif; }
+.rd-fork{ position:absolute; z-index:4; font-size:clamp(13px, calc(var(--bu) * 1.15), 17px); font-style:italic; line-height:1.1; white-space:nowrap; color:var(--ink); }
 .rd-end{ position:absolute; z-index:4; right:1%; text-align:right; line-height:1.12; }
-.rd-end .nm{ font:400 clamp(13px, calc(var(--bu) * 1.25), 18px)/1.1 'IM Fell English SC', Georgia, serif; }
-.rd-end .hint{ display:block; font-style:italic; font-size:13px; color:var(--umber); }
+.rd-end .nm{ font:400 clamp(13px, calc(var(--bu) * 1.25), 18px)/1.1 var(--face-title), Georgia, serif; }
+.rd-end .hint{ display:block; font-style:italic; font-size:13px; color:var(--ink-note); }
 
 /* ========================= Crew spread ========================= */
 /* client: the game's Crew spread draws these on its right page (crew/crew.css holds its own) */
-.trait{ font:400 clamp(16px, calc(var(--bu) * 2), 29px)/1.05 'IM Fell English SC', Georgia, serif; margin:0; }
+.trait{ font:400 clamp(16px, calc(var(--bu) * 2), 29px)/1.05 var(--face-title), Georgia, serif; margin:0; }
 .gift .pp{ padding:calc(var(--bh) * 1.8) calc(var(--bu) * 2) calc(var(--bh) * 1.8) !important; }
 .gift .head, .wound .head{ display:flex; align-items:baseline; gap:.55em; flex-wrap:wrap; }
 .gift .line{ margin-top:.25em; }
 .cost{ margin-top:calc(var(--bh) * 1.2); padding-top:calc(var(--bh) * 1.1); border-top:1.5px dashed color-mix(in srgb, var(--mid) 55%, transparent); }
-.cost i{ color:var(--umber); }
+.cost i{ color:var(--ink-note); }
 .wound{ --rot:1.2deg; --back:var(--terra); --brot:-1.6deg; --dk:var(--dk-pc); width:92%; align-self:flex-end; margin-top:calc(var(--bh) * 2.4); }
 .wound .pp{ padding:calc(var(--bh) * 1.6) calc(var(--bu) * 1.8) !important; }
 .carries{ position:relative; z-index:7; display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; column-gap:calc(var(--bu) * 1.2); margin-top:calc(var(--bh) * 2.6); }
 .carries > .lab{ grid-column:1 / -1; margin-bottom:calc(var(--bh) * .5); }
 .itemcard{ display:flex; align-items:center; gap:.2em; --rot:-1.2deg; }
 .itemcard .ipic{ width:max(calc(var(--bu) * 6.2), 44px); height:max(calc(var(--bu) * 6.2), 44px); margin-right:-.6em; z-index:3; }
-.itemcard .chip > .pp{ padding-left:1.1em; font:400 1em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.03em; }
+.itemcard .chip > .pp{ padding-left:1.1em; font:400 1em/1.1 var(--face-title), Georgia, serif; letter-spacing:.03em; }
 .carries .idesc{ font-style:italic; }
 .remem{ position:relative; z-index:7; margin-top:calc(var(--bh) * 2.6); }
 .remem .read-s{ font-style:italic; margin-top:.15em; }
@@ -607,15 +613,15 @@ a.plain{ text-decoration:none; }
 .picker[hidden]{ display:none; }
 .picker > .pp{ clip-path:var(--dk-pk); background-color:var(--sky); background-image:var(--fibre), var(--grain); padding:.75em .7em .8em; max-height:calc(100svh - 16px); overflow:auto; }
 .pk-h{ display:flex; align-items:center; gap:.5em; margin:0 .3em .35em; }
-.pk-h .lab{ color:var(--terra); }
+.pk-h .lab{ color:var(--ink-accent); }
 /* client: a picker's line on what its chip holds (the loadout item's description), under its title */
-.pk-about{ margin:0 .3em .5em; font-style:italic; font-size:.92em; line-height:1.25; color:var(--umber); }
+.pk-about{ margin:0 .3em .5em; font-style:italic; font-size:.92em; line-height:1.25; color:var(--ink-note); }
 .pk-list{ list-style:none; margin:0; padding:0; }
 .opt{ appearance:none; border:0; background:none; width:100%; margin:0; font:inherit; color:inherit; text-align:left; cursor:pointer;
   display:flex; align-items:center; gap:.55em; padding:.3em .5em; min-height:30px; }
-.opt:hover, .opt:focus-visible{ background:color-mix(in srgb, var(--ochre) 50%, transparent); outline:2px dashed var(--terra); outline-offset:-2px; }
-.opt .on{ font:400 1.02em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.03em; }
-.opt .os{ font-style:italic; color:var(--mid); font-size:.92em; }
+.opt:hover, .opt:focus-visible{ background:color-mix(in srgb, var(--ochre) 50%, transparent); outline:2px dashed var(--ring); outline-offset:-2px; }
+.opt .on{ font:400 1.02em/1.1 var(--face-title), Georgia, serif; letter-spacing:.03em; }
+.opt .os{ font-style:italic; color:var(--ink-soft); font-size:.92em; }
 .opt .opic{ width:30px; height:30px; flex:none; }
 .opt .omark{ width:.5em; height:.5em; flex:none; rotate:45deg; background:transparent; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--mid) 50%, transparent); }
 .opt[aria-pressed="true"] .omark{ background:var(--terra); box-shadow:none; }

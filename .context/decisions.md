@@ -70,3 +70,5 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0063 · A loop without a given length is made seamless by the player](decisions/0063-the-player-makes-a-loop-seamless.md)
 - [ADR-0064 · Both games run on one site and one server, and each run names its world](decisions/0064-one-site-one-server-and-each-run-names-its-world.md)
 - [ADR-0065 · Each game is a build of its own, and only a build without SETTING is the owner's site](decisions/0065-each-game-is-a-build-of-its-own.md)
+- [ADR-0066 · A look of the book ships with the client, a world picks it by name, and a build holds only that one](decisions/0066-a-world-picks-a-look-by-name.md)
+- [ADR-0067 · Words take their colour from the paper they lie on, through inherited variables](decisions/0067-words-take-their-colour-from-their-paper.md)

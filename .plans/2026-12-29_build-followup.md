@@ -59,10 +59,35 @@ Plan: `.plans/complete-worlds.md`. Branch: `feat/complete-worlds`.
 - Two games, B: `npm run dev -- rehearsal salt_caravan` now shows the game alone, without the overview.
   **Behavior change**, as ADR-0065 says; without a world the overview is there as before.
 
+- The heist's look, milestone 2: `size-adjust` is 90% for Spectral, 85% for its italic (the mock-up's 90% made
+  it up to 7% wider than IM Fell) and 98% for Staatliches. Titles are 3.4bu, 13% larger than in the paper look and
+  not the mock-up's 4bu, at which several would run longer than today.
+- The heist's look, milestone 2: Vitest read every stylesheet as empty, so `promises.test.ts` had never looked
+  into one for another host or for the address. It does now (`vitest.config.ts`), and finds nothing.
+- The heist's look, milestone 4: a lit lantern's light is a flat disc smaller than the paper look's glow, since
+  the plan names no size and two at the old one would run together. The dashed rule beside a part's label on the
+  Crew page is sand, as its brown would vanish on midnight. An action not to be had fades to .75, not .55, so
+  that its reason can be read.
+- The heist's look: three of the plan's shades of paper (`--paper-light`, `--paper-card`, `--paper-empty`) are not
+  set, since the poster paints each of those papers itself and nothing read them.
+- The heist's look, milestone 5, first round: the poster has no moon of its own over a camp, against the plan,
+  since the pictures bring one. On the compact crew pick a trade's word of 53px fits its tag at 667x325 and one
+  of 61 at 844x390; a longer one breaks, with a hyphen where the browser knows `hyphenate-limit-chars`. No test
+  holds these fits: they were reckoned from the styles and the font's widths.
+- The heist's look: tests were written by the implementer itself, and two reviewers read all four milestones
+  together, before the last commit.
+
 ## Decisions to Review
 
-None: ADR-0059, ADR-0060, ADR-0061, ADR-0063, ADR-0064 and ADR-0065 name Odin Mühlenbein from the plans'
-confirmation lines.
+ADR-0059, ADR-0060, ADR-0061, ADR-0063, ADR-0064 and ADR-0065 name Odin Mühlenbein from the plans'
+confirmation lines. These two name only the agent:
+
+- ADR-0066, "A look of the book ships with the client, a world picks it by name, and a build holds only that
+  one": a world writes `look: poster` or nothing, and an author who wants a third look needs code. From
+  `.plans/a-worlds-own-look.md`. Review optional.
+- ADR-0067, "Words take their colour from the paper they lie on, through inherited variables": a page added later
+  can be read in every look by itself, and a test holds the poster's words to 4.5 to 1. From the same plan. Review
+  optional.
 
 ## Records to Refresh
 
@@ -74,6 +99,8 @@ confirmation lines.
 ## User Input Needed
 
 - Which auto-deploy setting `render.yaml` gets (first entry of "Suggested Follow-Up Work").
+- The heist's look (`concept/decisions.md`, "The heist's own look"): is it right that any world may pick the poster,
+  that full beams are on the Challenge only, and that its red and teal are a shade darker than in the picture?
 
 ## Implementation Issues
 
@@ -127,6 +154,17 @@ confirmation lines.
 - `ahead_used_up` and `rehearsal_epilogue` are the server's sentences and reach the client's file unused.
 - A world's folder that is a symbolic link works on the server and not in the client
   (`client/world/plugin.ts`).
+- The heist's look, to judge in the browser (milestone 5): an empty rite or custom slot shows the same waiting
+  figure as an empty crew slot (`.prep-card .hole i + i + i{ display:none; }` would take it out); an item close
+  up in a beat lies on a trapezoid, not a round pool (`outlines.ts`, `pool`); on the Crew page the beam is wider
+  than the figure and passes under the end of its focus ring.
+- The heist's look, smaller: the beam behind a figure is written twice in `looks/poster/spreads.css`; a look
+  missing from `DESK_COLOUR` (`client/world/head.ts`) silently gets the paper look's bar; the rule-order test in
+  `client/world/build.test.ts` holds only while a game has one stylesheet; the template's `book.yaml` explains the
+  ten colours by their role in the paper look only; the heads of `book.css` and `index.css` still call
+  themselves the book's whole look.
+- `README.md` ("Build another world") and a comment in `client/world/build.test.ts` say that the heist's sounds
+  are still to come; they are there.
 - ADR-0045 (an unknown theme) and ADR-0050 (a title over 120 characters) do not validate against the
   handbook's schema. Both are older than this branch.
 
@@ -138,3 +176,5 @@ none
 
 - `OdinMB/worlds-into-games`, branch `feat/complete-worlds`, base `main`, push only, after the owner's
   first deploy. Remote protection: check at landing. Status: in progress.
+- `OdinMB/worlds-into-games`, branch `feat/heist-look`, base `feat/complete-worlds`, a local merge into it, then
+  pushed with it. Status: milestones 1 to 4 are built; milestone 5, what the browser shows, is open.

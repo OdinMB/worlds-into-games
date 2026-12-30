@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 import { build, createServer, resolveConfig, type InlineConfig, type Rolldown } from 'vite'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { world } from './plugin'
 import { buildFor, type Build } from './site'
@@ -48,12 +48,19 @@ describe('the play page', () => {
     rmSync(folder, { recursive: true, force: true })
   })
 
+  const clientFile = () => join(folder, 'worlds', 'heist', 'generated', 'client.json')
+
+  /** Writes the heist's client.json; without a look, as an older file is. */
+  function writeBook(colours: Record<string, string>, look?: string): void {
+    const book = { title: 'The Heist', description: null, share_description: null, share_alt: null, host: null, look, colours }
+    writeFileSync(clientFile(), JSON.stringify({ book }))
+  }
+
   /** A world called `heist` with these colours and files in its `pictures/`, built as asked. */
-  function heist(colours: Record<string, string>, pictures: Record<string, Buffer> = {}, asked: Build = alone('heist')): InlineConfig {
+  function heist(colours: Record<string, string>, pictures: Record<string, Buffer> = {}, asked: Build = alone('heist'), look?: string): InlineConfig {
     const worlds = join(folder, 'worlds')
     for (const part of ['generated', 'pictures']) mkdirSync(join(worlds, 'heist', part), { recursive: true })
-    const book = { title: 'The Heist', description: null, share_description: null, share_alt: null, host: null, colours }
-    writeFileSync(join(worlds, 'heist', 'generated', 'client.json'), JSON.stringify({ book }))
+    writeBook(colours, look)
     for (const [name, data] of Object.entries(pictures)) writeFileSync(join(worlds, 'heist', 'pictures', name), data)
     return { configFile: false, root: join(folder, 'client'), base: asked.base, logLevel: 'silent', plugins: [world(asked, worlds)] }
   }
@@ -94,6 +101,39 @@ describe('the play page', () => {
     const marked = /<html[^>]* data-own-colours/
     expect((await built(heist({ sand: '#ddeeff' }))).get('play/index.html')).toMatch(marked)
     expect((await built(heist({}))).get('play/index.html')).not.toMatch(marked)
+    // The poster says which of its colours each paper has; nothing is mixed for it.
+    expect((await built(heist({ sand: '#ddeeff' }, {}, alone('heist'), 'poster'))).get('play/index.html')).not.toMatch(marked)
+  })
+
+  it.each([
+    ['the look its book names', 'poster', 'poster'],
+    ['paper where the file names none', undefined, 'paper'],
+  ])('is drawn in %s', async (_, named, look) => {
+    const config = await resolveConfig(heist({}, {}, alone('heist'), named), 'build')
+    const { replacement } = config.resolve.alias.find(({ find }) => find === '@look')!
+    expect(resolve(replacement)).toBe(join(ROOT, 'client', 'src', 'looks', look, 'index.ts'))
+  })
+
+  it('is refused in a look there is not, naming those there are', async () => {
+    await expect(resolveConfig(heist({}, {}, alone('heist'), 'postr'), 'build')).rejects.toThrow(/postr.*paper, poster/)
+  })
+
+  it('starts the dev server again where the world takes another look, and for no other change', async () => {
+    const server = await createServer({ ...heist({}, {}, alone('heist'), 'poster'), server: { middlewareMode: true, ws: false, watch: null } })
+    const restart = vi.spyOn(server, 'restart').mockResolvedValue()
+    const rewritten = () => server.watcher.emit('all', 'change', clientFile())
+    try {
+      writeBook({ sand: '#ddeeff' }, 'poster')
+      rewritten()
+      expect(restart).not.toHaveBeenCalled()
+      writeBook({}, 'paper')
+      server.watcher.emit('all', 'change', join(folder, 'worlds', 'heist', 'crew.yaml'))
+      expect(restart).not.toHaveBeenCalled()
+      rewritten()
+      expect(restart).toHaveBeenCalledOnce()
+    } finally {
+      await server.close()
+    }
   })
 
   it('has the same from the dev server, where no other file of the world is served that way', async () => {

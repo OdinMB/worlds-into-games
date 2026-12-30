@@ -6,7 +6,7 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "types": ["vite/client"],
-    "paths": { "@world/*": ["../worlds/salt_caravan/*"] },
+    "paths": { "@world/*": ["../worlds/salt_caravan/*"], "@look": ["./src/looks/paper/index.ts"] },
     "skipLibCheck": true,
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,

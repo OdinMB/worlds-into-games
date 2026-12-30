@@ -480,6 +480,7 @@
     "share_alt": "A salt caravan of camels and walkers cut from paper, beside the words: You write. Players choose. The AI judges.",
     "host": null,
     "source_url": "https://github.com/OdinMB/worlds-into-games",
+    "look": "paper",
     "colours": {},
     "loops": {
       "road": {

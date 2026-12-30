@@ -13,7 +13,7 @@
 .signon:hover{ translate:0 -3px; }
 .signon[aria-disabled="true"]{ cursor:progress; }
 .signon[aria-disabled="true"]:hover{ translate:none; }
-.signon:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
+.signon:focus-visible{ outline:2px dashed var(--ring); outline-offset:2px; }
 /* each of the ten a bust (book.css's .bust), its pool of light kept to show who is picked; above
    the compact book tall enough that the two rows fill most of the page (at 15bh they sat mid-page
    between broad bands of empty paper at 1440x900) */
@@ -24,8 +24,8 @@
 .signon .tag{ position:relative; z-index:4; margin-top:-2px; filter:drop-shadow(var(--sh)); max-width:100%; }
 .signon .tag > span{ display:block; clip-path:var(--dk-chip); background:var(--sky) var(--grain); padding:.25em .5em .3em; }
 .signon[aria-pressed="true"] .tag > span{ background-color:var(--ochre); }
-.signon .tag .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1.05 'IM Fell English SC', Georgia, serif; }
-.signon .tag .st{ display:block; font-style:italic; font-size:13px; line-height:1.12; color:var(--mid); }
+.signon .tag .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1.05 var(--face-title), Georgia, serif; }
+.signon .tag .st{ display:block; font-style:italic; font-size:13px; line-height:1.12; color:var(--ink-soft); }
 /* Draw five at random under the ten on the left page */
 .draw-row{ position:relative; z-index:8; display:flex; justify-content:center; margin-top:calc(var(--bh) * 1.4); padding-bottom:calc(var(--bh) * .6); }
 /* the crew of five on the right page, a slot each drawn as a loadout card draws its member: the
@@ -65,7 +65,7 @@
 /* the note left of Set out while the server is slow to wake: it takes the row's free width and
    runs up to the picture, and holds no room while it is empty */
 .begin-note{ flex:1 1 0; min-width:0; align-self:center; margin:0 calc(var(--bu) * 1.2) 0 0; text-align:right; text-wrap:balance;
-  font-style:italic; font-size:clamp(13.5px, calc(var(--bu) * 1.4), 20px); line-height:1.2; color:var(--mid); }
+  font-style:italic; font-size:clamp(13.5px, calc(var(--bu) * 1.4), 20px); line-height:1.2; color:var(--ink-soft); }
 
 @container book (max-width: 860px){
   .signon .fig-box{ height:calc(var(--bh) * 13); }

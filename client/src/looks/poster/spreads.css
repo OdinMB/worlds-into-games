@@ -1,0 +1,174 @@
+/* The poster's shapes and shadows, spread by spread. Paper and ink are in grounds.css, the outlines in
+   outlines.ts.
+
+   Only paint stands here: colour, shape, shadow, light. These rules come after every spread's own, so a size
+   or a padding would also beat the compact book's, which carry fits that were measured; one that is needed
+   goes into a container query and says what asked for it. Exempt are the title's size, the picture on its bare
+   stage, and the shapes of light and shade that hold no words. */
+
+/* ========================= every spread ========================= */
+
+/* straight covers, no curtains */
+.cover{ border-radius:2px;
+  box-shadow:calc(var(--bu) * .5) calc(var(--bu) * .7) 0 var(--shadow), inset 0 0 0 calc(var(--bu) * .18) color-mix(in srgb, var(--far) 35%, transparent); }
+.wing{ display:none; }
+
+/* the shadows, a second ink printed out of register: no blur, so each is its paper's own outline moved down
+   and to the right; a placard's is the longest, and what lies on it has the usual one again */
+.page{
+  --sh-near:calc(var(--bu) * .22) calc(var(--bu) * .3) 0 var(--shadow);
+  --sh:var(--sh-near);
+  --sh-lift:calc(var(--bu) * .4) calc(var(--bu) * .6) 0 var(--shadow);
+}
+.placard{ --sh:calc(var(--bu) * .55) calc(var(--bu) * .6) 0 var(--shadow); }
+.placard > *{ --sh:var(--sh-near); }
+.tab, .tab.on, .snd-on{ filter:drop-shadow(2px 3px 0 var(--shadow)); }
+.upright > .placard{ --sh:2px 3px 0 var(--shadow); }
+.picker{ filter:drop-shadow(5px 6px 0 var(--shadow)); }
+/* a picture is no flat paper: it keeps the soft one, the road's small ones too */
+.page :is(.cut, .ipic, .so-pic, .rd-fire, .rd-glyph, .rd-city, .rd-arch){
+  --sh:calc(var(--bu) * .22) calc(var(--bu) * .34) calc(var(--bu) * .3) color-mix(in srgb, var(--shadow) 45%, transparent);
+  --sh-lift:calc(var(--bu) * .45) calc(var(--bu) * .7) calc(var(--bu) * .55) color-mix(in srgb, var(--shadow) 45%, transparent);
+}
+
+/* flat pins, and the slider's */
+.pin{ background:var(--terra); box-shadow:none; }
+.snd-strip{ --brass:var(--terra); }
+.snd-strip input::-webkit-slider-thumb{ box-shadow:none; }
+.snd-strip input::-moz-range-thumb{ box-shadow:none; }
+
+/* a title on its slab, with nothing behind it. Its size is the largest at which no title of the two worlds is
+   longer than in the paper look (3.42bu, by the fonts' widths); the lines are lower, so that its box is no
+   taller */
+.placard.ttl::before{ display:none; }
+.ttl .title{ font-size:clamp(21px, calc(var(--bu) * 3.4), 49px); line-height:.91; letter-spacing:.03em; }
+/* a long place's name, which the compact book sets smaller (rest/rest.css), by as much more */
+@container book (max-width: 860px){
+  .v-rest.l .ttl .title.long{ font-size:clamp(18px, calc(var(--bu) * 2.78), 40px); }
+}
+
+/* the drawn icons' edges */
+.gear :is(polygon, circle), .tap path, .flag-ic path, .sprig circle{ stroke:var(--umber); }
+.sprig path{ stroke:var(--sage); }
+/* the leaves' two greens are set on them */
+.sprig ellipse{ fill:var(--sage) !important; }
+
+/* the light. The page draws it and not the bed beneath, so it belongs to its spread and turns with the leaf:
+   over the bed's paper (2) and under the fold's shade (3). Calm on every page whose words lie on the page
+   itself: one broad beam a tone lighter, on which they can be read as well (contrast.test.ts) */
+.page::before{ content:''; position:absolute; z-index:2; inset:0; pointer-events:none; background-image:var(--grain), var(--beams); }
+.page.l{ --beams:linear-gradient(108deg, transparent 24%, var(--beam) 24.1% 50%, transparent 50.1%); }
+.page.r{ --beams:linear-gradient(72deg, transparent 24%, var(--beam) 24.1% 50%, transparent 50.1%); }
+body{ background-image:var(--grain), linear-gradient(115deg, transparent 58%, color-mix(in srgb, var(--umber) 35%, transparent) 58.1% 72%, transparent 72.1%); }
+
+/* what a beam lights on the ground at its end */
+.fig-box .pool{ --bg:var(--ochre); }
+
+/* a picture on its page's own dark, without the little theatre around it */
+.stage > :is(.sky, .dfar, .dmid, .floor, .arch, .lip){ display:none; }
+
+/* an empty slot: a dark doorway, a beam through it, and someone still to come */
+.hole i{ clip-path:polygon(8% 6%, 96% 0, 100% 100%, 0 96%); background-color:var(--umber); }
+.hole i + i{ inset:0; clip-path:polygon(38% 0, 62% 0, 100% 100%, 0 100%); background-color:var(--ochre); }
+.hole i + i + i{ inset:auto 26% 6%; height:46%; background-color:var(--umber);
+  clip-path:polygon(50% 0, 64% 4%, 69% 18%, 62% 30%, 88% 42%, 100% 100%, 0 100%, 12% 42%, 38% 30%, 31% 18%, 36% 4%); }
+
+/* whoever steps forward, or is picked, stands in a beam */
+.card .who > .fig-box:not(:has(.hole))::before, .signon[aria-pressed="true"] .fig-box::before{
+  content:''; position:absolute; inset:-4% 4% 0; background:var(--ochre) var(--grain); clip-path:polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
+
+/* ========================= Crew pick ========================= */
+
+/* a trade's longest word is wider than its tag on the compact book (switchboard has 54px, the tag's inside had
+   51 at 844x390 and 44 at 667x325): the ten reach a little into the page's margins, which are straight here,
+   and each tag into the gap beside it. A word of 53px then fits at 667x325 and one of 61 at 844x390; a longer
+   one breaks, at a syllable where the browser can be kept from doing so to short words */
+@container book (max-width: 860px){
+  .pick-grid{ margin-inline:calc(var(--bu) * -1.2); }
+  .signon .tag{ max-width:calc(100% + var(--bu) * .3); }
+  .signon .tag > span{ padding-inline:.12em; overflow-wrap:anywhere; }
+  .signon .tag .st{ letter-spacing:-.02em; }
+  @supports (hyphenate-limit-chars: 11 4 4){
+    .signon .tag .st{ hyphens:auto; hyphenate-limit-chars:11 4 4; }
+  }
+}
+
+/* ========================= Challenge ========================= */
+
+/* the beams of the poster itself, on the one spread where every word lies on a paper of its own */
+.v-challenge.l{ --beams:linear-gradient(108deg, transparent 24%, color-mix(in srgb, var(--ochre) 92%, transparent) 24.1% 50%, transparent 50.1%),
+  linear-gradient(180deg, transparent 74%, var(--terra) 74.1%); }
+.v-challenge.r{ --beams:linear-gradient(76deg, var(--terra) 13%, transparent 13.1%),
+  linear-gradient(104deg, transparent 82%, color-mix(in srgb, var(--far) 60%, transparent) 82.1%); }
+.v-challenge.l .ttl{ --rot:-3deg; }
+/* the picture takes the whole stage and stands on its foot, here and on an episode's pages. Its stage gives
+   way first on a short page, and the picture shrinks with it (3 to 2) */
+.s-ch .tree, .s-turn .tab-pic{ bottom:0; width:min(100cqw, 150cqh); }
+
+/* ========================= Episode ========================= */
+
+/* while they wait, the picture hangs at the top of its stage and the members sent stand at its foot */
+.s-wait .tab-pic{ bottom:auto; top:0; }
+
+/* the step counter: passed in far, read now in ochre, to come in sand */
+.ribbons i{ background-color:var(--sky); }
+.ribbons i.now{ background-color:var(--ochre); }
+
+/* what a step ended with: good news with a plain sage bar at its edge, a grave loss with a flat seal */
+.conseq.good > .pp::before{ inset:0 auto 0 0; width:calc(var(--bu) * .7); border:0; border-radius:0; background:var(--sage); }
+.conseq.grave::after{ background:var(--terra); box-shadow:none; }
+
+/* ========================= Crew and Resting place ========================= */
+
+/* no moon of the stage's own: a night picture brings one, and two would hang there */
+.campstage .moon{ display:none; }
+.lineup .floor{ --bg:var(--far); }
+/* the one shown stands in a beam, with no glow and no pool */
+.campfig[aria-current="true"] .cf-fig::before{ bottom:0; width:120%; height:122%; aspect-ratio:auto; border-radius:0;
+  background:var(--ochre) var(--grain); clip-path:polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
+.campfig .fig-box .pool{ display:none; }
+/* a small book's lineup is so low that the beam and the head of the one shown stood in the place's picture, the
+   beam by 18px at 844x390 and still by 9 at 960x540, whose book is 932px wide: they rise less, and the picture
+   hangs higher, where the moon was */
+@container book (max-width: 960px){
+  .v-crew .campstage .vign{ bottom:18cqh; }
+  .campfig[aria-current="true"]{ translate:0 -6px; }
+  .campfig[aria-current="true"] .fig-box{ scale:1.08; }
+  .campfig[aria-current="true"] .cf-fig::before{ height:112%; }
+}
+/* the dashed rule after a part's label */
+.v-crew.r .cr-sec::after{ border-top-color:color-mix(in srgb, var(--sky) 45%, transparent); }
+
+/* a lit lantern's light is a flat disc, smaller than the glow, or two beside each other would run together */
+.lant.lit::before, .rest-head .lant.lit::before{ width:calc(var(--th) * .85); background:var(--ochre); }
+/* what the crew know already is faded, but can be read */
+.ra-g.had{ opacity:.75; }
+/* and so is an action not to be had, whose cost line says why */
+.watch-act[aria-disabled="true"] > .wa-frame{ opacity:.75; }
+
+/* ========================= History ========================= */
+
+.rd-edge{ stroke:var(--soot); }
+.well.past{ box-shadow:inset 0 0 0 2px var(--sky); }
+
+/* ========================= the picker ========================= */
+
+/* a member on another card fades in the picture alone (the child: the picture in it is an .opic as well) */
+.opt.subdued, .opt.subdued:hover, .opt.subdued:focus-visible{ opacity:1; }
+.opt.subdued > .opic{ opacity:.55; }
+.opt.subdued:is(:hover, :focus-visible) > .opic{ opacity:.85; }
+
+/* ========================= page turn ========================= */
+
+/* the strengths of book.css's, in midnight; the sheen at half, since on a dark page more looks like fog */
+.dark{ background:linear-gradient(270deg, rgb(8, 11, 26), rgba(8, 11, 26, .62)); }
+.leaf.fwd .front .dark, .leaf.back .rev .dark{ background:linear-gradient(90deg, rgba(8, 11, 26, .62), rgb(8, 11, 26)); }
+.lite{ background:linear-gradient(90deg, rgba(200, 215, 255, .275), rgba(200, 215, 255, .45) 50%, rgba(200, 215, 255, .275)); }
+.cast.r{ background:linear-gradient(90deg, rgba(8, 11, 26, .46), rgba(8, 11, 26, .38) 80%, rgba(8, 11, 26, 0)); }
+.cast.l{ background:linear-gradient(270deg, rgba(8, 11, 26, .46), rgba(8, 11, 26, .38) 80%, rgba(8, 11, 26, 0)); }
+
+/* under reduced motion the new pages fade in over the fold's shade, so each paints its half of it too, or it
+   would vanish and pop back. The last two of each list are the beams: the Challenge has two layers of them */
+.xfade .page::before{ background-size:8% 100%, auto, auto, auto; background-repeat:no-repeat, repeat, repeat, repeat; }
+.xfade .page.l::before{ background-image:var(--fold-l), var(--grain), var(--beams); background-position:right, 0 0, 0 0, 0 0; }
+.xfade .page.r::before{ background-image:var(--fold-r), var(--grain), var(--beams); }

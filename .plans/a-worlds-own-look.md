@@ -1,22 +1,14 @@
 ---
 plan-id: a-worlds-own-look
 title: A world picks the look of its book by name, and the heist gets the caper poster
-status: draft
+status: in-progress
 created: 2026-12-30
 author: claude-code (AI)
 repo: OdinMB/worlds-into-games
 themes: [handover]
 decisions:
-  - id: ADR-0066
-    title: A look of the book ships with the client, a world picks it by name, and a build holds only that one
-    status: proposed
-    context: A world could change ten colours but not type, shapes, shadows or stage, and its author is promised to need no code.
-    decision: "`look:` in book.yaml names one of the client's looks (paper, poster); the build takes in that look's folder alone, as `@look`."
-  - id: ADR-0067
-    title: Words take their colour from the paper they lie on, through inherited variables
-    status: proposed
-    context: The shared styles colour each word directly, for light paper only, so words on a dark page or card would vanish.
-    decision: Shared styles name roles (--ink, --ink-soft, --ink-note, --ink-accent, --ring); a look sets them once per ground, and a test holds each pair to 4.5 to 1.
+  - ref: .context/decisions/0066-a-world-picks-a-look-by-name.md
+  - ref: .context/decisions/0067-words-take-their-colour-from-their-paper.md
 type: feature
 complexity: complex
 ---

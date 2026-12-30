@@ -46,7 +46,14 @@ const read = (files: Files): string =>
     .map(([, data]) => data.toString('utf-8').replace(/\\+(["'`])/g, '$1'))
     .join('\n')
 
-/** The files of a world's own folder, which hold its look and sound. */
+/** The game's styles, in the order the browser reads them. */
+const styles = (files: Files): string =>
+  [...files]
+    .filter(([path]) => path.endsWith('.css'))
+    .map(([, data]) => data.toString('utf-8'))
+    .join('\n')
+
+/** The files of a world's own folder, its pictures and sounds. */
 const media = (world: string): Files => {
   const files = filesIn(join(WORLDS, world))
   return new Map([...files].filter(([path]) => /^\/(pictures|sounds)\//.test(path)))
@@ -175,9 +182,38 @@ describe('the site with two games', () => {
     expect(colours).toHaveLength(10)
     const page = heist.get('/long-weekend/index.html')!.toString('utf-8')
     expect(colours.filter((colour) => !page.includes(colour))).toEqual([])
-    expect(page).toContain('data-own-colours')
     expect(colours.filter((colour) => read(first).toLowerCase().includes(colour))).toEqual([])
-    expect(first.get('/play/index.html')!.toString('utf-8')).not.toContain('data-own-colours')
+    // Neither has shades of paper mixed for it: the one has no colours of its own, the other is a poster.
+    for (const game of [page, first.get('/play/index.html')!.toString('utf-8')]) expect(game).not.toContain('data-own-colours')
+  })
+
+  it('takes into each game the look its world names, with its fonts, and nothing of the other', () => {
+    const fonts = (files: Files) => [...files.keys()].filter((path) => path.endsWith('.woff2')).map((path) => path.split('/').at(-1)!)
+    const ofPaper = /im-fell/
+    const ofPoster = /spectral|staatliches/
+    // The first of each pair says that a font of the look would be found, the last what only its styles have.
+    expect(fonts(first).filter((font) => ofPaper.test(font))).not.toEqual([])
+    expect(fonts(first).filter((font) => ofPoster.test(font))).toEqual([])
+    expect(fonts(heist).filter((font) => ofPoster.test(font))).not.toEqual([])
+    expect(fonts(heist).filter((font) => ofPaper.test(font))).toEqual([])
+    expect(styles(heist)).toMatch(/--ground/)
+    expect(styles(first)).not.toMatch(/--ground/)
+  })
+
+  it('has the poster’s rules after the last spread’s, so that they win', () => {
+    // One of each spread's own.
+    const spreads = ['.lineup', '.pick-grid', '.articles', '.prep-row', '.cq-slot', '.rest-acts', '.mk', '.reread', '.snd-row']
+    const css = styles(heist)
+    const last = spreads.map((name) => css.indexOf(`${name}{`))
+    expect(last.filter((at) => at < 0)).toEqual([])
+    expect(css.indexOf('--ground')).toBeGreaterThan(Math.max(...last))
+  })
+
+  it('asks no other host for a font or a style', () => {
+    for (const files of [first, heist]) {
+      const text = [...files].filter(([path]) => /\.(html|css)$/.test(path)).map(([, data]) => data.toString('utf-8')).join('\n')
+      expect(text.match(/(?:url\(|@import |<link rel="(?:stylesheet|preload|preconnect)"[^>]*href=)["']?(?:https?:)?\/\/[^"') >]+/g)).toBeNull()
+    }
   })
 })
 

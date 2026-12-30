@@ -51,8 +51,8 @@
 .art-whole{ font-size:clamp(13px, calc(var(--bu) * 1.1), 16px); line-height:1.2; }
 .art-whole::after{ content:''; display:block; clear:both; }
 .art-pic{ float:left; width:max(calc(var(--bu) * 4.4), 36px); height:max(calc(var(--bu) * 4.4), 36px); margin:0 .45em .15em -.15em; }
-.art-nm{ font:400 clamp(14px, calc(var(--bu) * 1.4), 20px)/1.06 'IM Fell English SC', Georgia, serif; letter-spacing:.02em; margin:0; padding-top:.2em; }
-.art-meta{ margin:.12em 0 0; font-style:italic; color:var(--mid); }
+.art-nm{ font:400 clamp(14px, calc(var(--bu) * 1.4), 20px)/1.06 var(--face-title), Georgia, serif; letter-spacing:.02em; margin:0; padding-top:.2em; }
+.art-meta{ margin:.12em 0 0; font-style:italic; color:var(--ink-soft); }
 .art-words{ margin:.28em 0 0; }
 .articles .art-whole{ font-size:clamp(13px, calc(var(--bu) * (1.1 + .45 * var(--s))), 22px); }
 .articles .art-pic{ width:max(calc(var(--bu) * (4.4 + 4.4 * var(--s))), 36px); height:max(calc(var(--bu) * (4.4 + 4.4 * var(--s))), 36px); }
@@ -63,7 +63,7 @@
 .art-slip.backed::before{ --brot:-1.4deg; }
 .art-chip .omark{ display:block; width:.5em; height:.5em; flex:none; rotate:45deg; background:var(--terra); margin-left:.1em; }
 /* client: Items with nothing carried and nothing spare */
-.none-held{ position:relative; z-index:7; margin:calc(var(--bh) * 2) 0 0; text-align:center; font-style:italic; color:var(--mid);
+.none-held{ position:relative; z-index:7; margin:calc(var(--bh) * 2) 0 0; text-align:center; font-style:italic; color:var(--ink-soft);
   font-size:clamp(14px, calc(var(--bu) * 1.5), 22px); }
 .art-chip{ width:max-content; max-width:100%; }
 .art-chip .chip > .pp{ display:flex; align-items:center; gap:.35em; padding-left:.45em; }
@@ -72,7 +72,7 @@
 .art-chip:has(.carriers) .chip > .pp{ position:relative; isolation:isolate; clip-path:none; background:none; }
 .art-chip:has(.carriers) .chip > .pp::before{ content:''; position:absolute; inset:0; z-index:-1; clip-path:var(--dk-chip); background-color:var(--pbg, var(--sky)); background-image:var(--fibre), var(--grain); }
 .art-chip .art-cpic{ width:calc(22px + 12px * var(--s, 0)); height:calc(22px + 12px * var(--s, 0)); }
-.art-chip .tn{ min-width:0; font:400 1em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.03em; }
+.art-chip .tn{ min-width:0; font:400 1em/1.1 var(--face-title), Georgia, serif; letter-spacing:.03em; }
 .reading .art-read{ font-size:inherit; line-height:inherit; }
 .reading .art-read .art-pic{ width:64px; height:64px; }
 .reading .art-nm{ font-size:1.15em; }
@@ -95,7 +95,7 @@
 .art-chip .pick.carrier:hover{ translate:none; }
 .art-att{ position:absolute; z-index:9; top:calc(var(--bh) * -1.4); right:calc(var(--bu) * -.4); }
 /* the chip's reading says who holds the item, in the words a screen reader gets */
-.reading .art-held{ margin:.45em 0 0; font-style:italic; color:var(--mid); }
+.reading .art-held{ margin:.45em 0 0; font-style:italic; color:var(--ink-soft); }
 /* client: the name keeps clear of that mark, which reaches into the slip past its padding: room for
    one bust, and .72 of one more for each bust after it (two carriers' busts covered the
    end of Copper Camel Bell's first line) */

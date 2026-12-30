@@ -480,17 +480,18 @@
     "share_alt": "Five figures cut from paper walking in single file past a tall dark bank with one lit window, beside the words: You write. Players choose. The AI judges.",
     "host": null,
     "source_url": "https://github.com/OdinMB/worlds-into-games",
+    "look": "poster",
     "colours": {
-      "umber": "#1f2b47",
-      "mid": "#3f4b68",
-      "far": "#90a1bf",
-      "sand": "#e3e6ea",
-      "ochre": "#e9b44c",
-      "terracotta": "#94291f",
-      "kraft": "#c8d1de",
-      "soot": "#131929",
-      "sage": "#2f553f",
-      "pale": "#f3f0e2"
+      "umber": "#161f3d",
+      "mid": "#4b5270",
+      "far": "#3a777e",
+      "sand": "#f4ead2",
+      "ochre": "#f2b63c",
+      "terracotta": "#bf3825",
+      "kraft": "#202c54",
+      "soot": "#141a30",
+      "sage": "#24605f",
+      "pale": "#fff8e6"
     },
     "loops": {
       "road": {

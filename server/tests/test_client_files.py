@@ -5,11 +5,13 @@ server answers, so a file left behind would show the player other words than the
 import json
 import shutil
 from pathlib import Path
+from typing import get_args
 
 import pytest
 
 from tests.arbiter_support import FIXTURE
 from worlds_into_games.api.views import catalogue_view
+from worlds_into_games.content.book import LookName
 from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, load_content
 from worlds_into_games.run.playable import playable_content
 from worlds_into_games.settings import DEFAULT_WORLDS_DIR
@@ -50,6 +52,20 @@ def test_the_styles_for_drawing_the_world_stay_out_of_the_players_file(tmp_path:
     shutil.copytree(FIXTURE, world)
     (world / "book.yaml").write_text("picture_style: In charcoal\n", encoding="utf-8")
     assert "charcoal" not in json.dumps(client_file(load_content(world)))
+
+
+def test_the_file_names_the_look_and_holds_the_colours_it_brings(tmp_path: Path):
+    world = tmp_path / "world"
+    shutil.copytree(FIXTURE, world)
+    (world / "book.yaml").write_text("look: poster\n", encoding="utf-8")
+    content = load_content(world)
+    book = client_file(content)["book"]
+    assert (book["look"], book["colours"]) == ("poster", content.setting.book.palette)
+
+
+def test_the_looks_a_world_may_name_are_those_the_client_has():
+    looks = DEFAULT_WORLDS_DIR.parent / "client" / "src" / "looks"
+    assert {path.name for path in looks.iterdir() if path.is_dir()} == set(get_args(LookName))
 
 
 def test_build_writes_the_file_of_the_world_it_is_given(

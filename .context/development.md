@@ -162,7 +162,7 @@ Each test uses a schema of its own and drops it, and refuses a database whose na
 ### What the client reads of a world
 
 `worlds/<name>/generated/client.json` holds the catalogue, the game's own sentences, and the book's
-title, colours and loop lengths, with every default filled in. It is generated from the world's files and
+title, look, colours and loop lengths, with every default filled in. It is generated from the world's files and
 committed (ADR-0060). After a change to them, to the catalogue view or to a default in
 `content/book.py`, write it again; `server/tests/test_client_files.py` fails until then:
 
@@ -183,11 +183,11 @@ A picture is found by its name (ADR-0061): `<Picture of={{ kind: 'crew', id: 'ha
 
 The head of the game's page is the world's too: `client/world/head.ts` writes its lines, and the plugin puts
 them at the marker in `client/play/index.html` and serves the icons and `share.jpg` from `world/` under the
-build's own address (`/world/`, or for a further game of the site `/<its address>/world/`). Colours a
-world sets stand there as well, over the palette in `client/src/index.css`, and `data-own-colours` on
-`<html>` has the book's shades of paper mixed from them (the top of `book.css`). So a colour in the book is
-a variable, but for the shadows, the cut-outs' outlines, the brass, the wax and the lanterns' glow, which are the same in
-every world.
+build's own address (`/world/`, or for a further game of the site `/<its address>/world/`). The colours of the
+world's look and its own over them stand there as well, over the palette in `client/src/index.css`. Where a
+world of the paper look has colours of its own, `data-own-colours` on `<html>` has the book's shades of paper
+mixed from them (the top of `book.css`). So a colour in the book is a variable, but for the shadows, the
+cut-outs' outlines, the brass, the wax and the lanterns' glow, which are the same in every world of that look.
 
 ### The tools for a world
 
@@ -225,6 +225,14 @@ it for both, as `npm run dev -- <mode> <world>` does. A game enters `site.json` 
   there. `guidance.md`'s four headings are fixed, and its introduction is never sent.
 - `book.yaml` never reaches the arbiter and stays out of the content hash, so rewording the book marks no
   stored run as rolled on other content (`content/book.py`, which holds every default).
+- `look:` in `book.yaml` names a folder of `client/src/looks/`, and a build takes in that one alone, as `@look`
+  (ADR-0066). For another look, add its name and colours to `content/book.py` (`LookName`, `LOOK_COLOURS`),
+  its picture style to `world_kit/prompts.py` (`_STYLES`), the browser bar's colour to `client/world/head.ts`
+  (`DESK_COLOUR`), to `client/world/plugin.ts` (`MIXES_ITS_SHADES`) only if its papers are mixed from a world's own
+  colours, and a folder whose `index.ts` imports its fonts and styles and exports `outlines`. Its words take
+  their colour from the paper they lie on (ADR-0067), and its faces are set no wider than IM Fell, since
+  `episode/said.ts` and `history/busy.ts` count characters to a line. `client/src/looks/poster/` shows how;
+  `client/src/looks/contrast.test.ts` measures only its papers until it is told to read another look's.
 - That a second world works, and that nothing of Salt Caravan's shows in it, is tested on the heist
   (`worlds/long_weekend/`), not yet a game of the site: its judge's prompts in
   `server/tests/test_other_setting.py`, both worlds' whole roads on one server in `test_api_worlds.py`, its
@@ -297,8 +305,9 @@ Client tests run in Node by default. A test of a hook renders it with `@testing-
 page turn, so measures are reported by hand there.
 
 Fonts are self-hosted from pinned `@fontsource` packages, and Vite bundles their files into
-`dist/assets`. The game's IM Fell faces are imported in `client/src/main.tsx`; the overview's and the
-legal pages' (Gabarito, Rethink Sans, Fira Code) in `client/src/site/site.css`.
+`dist/assets`. The game's faces come with the world's look (`client/src/looks/`): IM Fell with paper, Spectral
+and Staatliches with the poster. The overview's and the legal pages' (Gabarito, Rethink Sans, Fira Code) are in
+`client/src/site/site.css`.
 
 ### The pages before the game
 
