@@ -214,7 +214,7 @@ A setting is one folder in `worlds/` (ADR-0052, ADR-0059); `README.md` lists its
 its own world (ADR-0064), and the client is built once for each (`client/build.mjs`, ADR-0065).
 `SETTING=<folder>` gives one world's game alone, for the server and for the client's dev server and build: set
 it for both, as `npm run dev -- <mode> <world>` does. A game enters `site.json` once it is finished
-(`test_world_kit.py`), with two rewrites in `render.yaml` and its run's key on the privacy page. A server installed as a package finds `worlds/` through `WORLDS_DIR`.
+(`test_world_kit.py`), with two rewrites and a cache header in `render.yaml` and its run's key on the privacy page. A server installed as a package finds `worlds/` through `WORLDS_DIR`.
 
 - The server refuses to start on a setting that is broken or too small. It checks each file, then the
   references between them, then the size and the example together, and names every problem of the
@@ -370,9 +370,6 @@ ffmpeg -i music-c_caravan-of-nights.wav -filter_complex "[0:a]asplit=3[a][b][c];
 A loop plays as loud as its file is: Salt Caravan's wind measures about 15 dB below its music, and at
 25 dB below was not heard. When an effect plays is in `moments.ts` and `pacing.ts`, which track in `track.ts`. In a browser, sound starts with the first click
 or key press.
-
-The client's types in `client/src/api/types.ts` mirror `server/src/worlds_into_games/api/views/`
-and `api/rest_views.py` by hand: change both together.
 
 ## Arbiter bake-off
 

@@ -63,7 +63,7 @@ SERVICE_KEYS = {
     "type", "name", "runtime", "plan", "region", "branch", "autoDeployTrigger", "rootDir",
     "buildCommand", "startCommand", "healthCheckPath", "numInstances",
     "maxShutdownDelaySeconds", "staticPublishPath", "routes", "envVars", "buildFilter",
-    "preDeployCommand",
+    "preDeployCommand", "headers",
 }
 ENV_VAR_KEYS = {"key", "value", "sync"}
 ROUTE_KEYS = {"type", "source", "destination"}
@@ -333,6 +333,14 @@ def test_25_every_game_of_the_site_is_reached_with_and_without_its_slash(static_
         assert path.startswith("/") and path.endswith("/"), path
         for source in (path.removesuffix("/"), path):
             assert rewrites.get(source) == f"{path}index.html", source
+
+
+def test_26_browsers_keep_only_the_files_named_by_their_content(static_site):
+    # The first game's files stand in /assets/, a further one's in its own folder.
+    games = json.loads((ROOT / "worlds" / "site.json").read_text(encoding="utf-8"))
+    folders = ["/assets/*", *(f"{game['path']}assets/*" for game in games[1:])]
+    kept = {"name": "Cache-Control", "value": "public, max-age=31536000, immutable"}
+    assert static_site["headers"] == [{"path": folder, **kept} for folder in folders]
 
 
 # ---------------------------------------------------------------------------

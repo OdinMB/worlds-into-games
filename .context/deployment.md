@@ -15,7 +15,10 @@ first deploy.
   `/play/`, the legal notice at `/imprint/`, the privacy page at `/privacy/`. It rewrites `/api/*` to
   the backend's public address, and each of the three folders, with and without its last slash, to
   its page. Any other address is a 404. `NODE_VERSION` copies `.node-version`. Its build runs once for
-  each game of `worlds/site.json` (`client/build.mjs`, ADR-0065); a further game needs its two rewrites.
+  each game of `worlds/site.json` (`client/build.mjs`, ADR-0065); a further game needs its two rewrites
+  and a `Cache-Control` header for its own `assets/`. Files in `assets/` are named by their content, so
+  browsers keep them for a year; pages and `world/` have Render's default, which its documentation
+  doesn't state.
 
 Both services build from the repository's root, without a `rootDir`, since both read `worlds/`
 (ADR-0059); the server is told where it is by `WORLDS_DIR`, and holds the worlds `worlds/site.json` lists,
@@ -116,6 +119,7 @@ Waiting for the first deploy, with the owner at Render's dashboard:
   it there, and nowhere else, if the name or a domain of its own turns out otherwise.
 - **The pages.** `/play`, `/imprint` and `/privacy` open with and without a last slash, an unknown
   address is a 404, and the game keeps its `#…` through a reload.
+- **Caching.** A picture under `/assets/` answers with `max-age=31536000, immutable`; a page does not.
 - **Visit counts.** Before the deploy the owner adds the site in Simple Analytics, on a free slot. Then a
   visit to the overview and one to the game count one each, and leafing through the book adds none.
 - **What the privacy page says.** No answer carries `Set-Cookie`; the backend's access log holds no

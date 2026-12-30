@@ -4,7 +4,7 @@
 # Run it from anywhere in the repository: bash scripts/cloud-setup.sh
 #
 # Python: the server needs Python 3.12 or newer (server/pyproject.toml, requires-python >= 3.12);
-# .python-version pins 3.12.1, which Render uses too. Node: .node-version pins 22.23.4.
+# .python-version pins 3.12.16, which Render uses too. Node: .node-version pins 22.23.4.
 #
 # It reads no .env file and needs no key: tests, lint, type checks and the bake-off's dry run work
 # without one. Paid bake-off runs stay on the owner's machine.
