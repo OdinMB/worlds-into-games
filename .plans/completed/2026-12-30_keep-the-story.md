@@ -1,17 +1,13 @@
 ---
 plan-id: keep-the-story
 title: A button at the run's end saves the finished run as one page the player keeps
-status: in-progress
+status: implemented
 created: 2026-12-30
 author: claude-code (AI)
 repo: OdinMB/worlds-into-games
 themes: []
 decisions:
-  - id: ADR-0071
-    title: A kept story is one self-contained HTML file made in the player's browser
-    status: proposed
-    context: A finished run can be reread only in the browser that played it, and is deleted after 90 days without play.
-    decision: The client builds the file from what the player was already sent and downloads it; the server gets no new route, stores nothing new and publishes nothing.
+  - ref: .context/decisions/0071-a-kept-story-is-one-file-made-in-the-browser.md
 type: feature
 complexity: complex
 ---

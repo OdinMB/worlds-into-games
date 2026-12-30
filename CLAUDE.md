@@ -16,7 +16,8 @@ Postgres, deleted after 90 days untouched) with nothing about the player: a rand
 choices and told stories. The client keeps three things in `localStorage`: the reading pace
 (`salt-caravan.pace`), the sound settings (`salt-caravan.sound`) and the random id of this browser's
 run (`salt-caravan.run`; each game of the site keeps its own, by its world's name), the only way to that
-run (ADR-0048). Simple Analytics counts visits to the overview and the site's games, without cookies and
+run (ADR-0048). A story the player keeps is a file made in the browser and never sent, without the run's id
+(ADR-0071). Simple Analytics counts visits to the overview and the site's games, without cookies and
 only on the live site. `client/privacy/index.html` says all
 this to players: change it, and its date, in the same commit as anything stored or sent. OpenAI is
 told to store no call (`store: false`), and the owner's alerts through ntfy hold fixed words and
