@@ -6,6 +6,7 @@
 
 import type { Catalogue, Member, Piece, RunView, SetOutRequest } from '../api/types'
 import { exchangeOptions, walking, type ExchangeOption } from '../items/holding'
+import { knownPieces } from '../rites/shelf'
 
 export interface ForwardSlot {
   member: string
@@ -129,20 +130,14 @@ export function setCustom(form: LoadoutForm, custom: string | null): LoadoutForm
   return { ...form, custom }
 }
 
-/** The pieces the crew know, in the catalogue's order. */
-function known(pieces: Piece[], ids: string[]): Piece[] {
-  const have = new Set(ids)
-  return pieces.filter((piece) => have.has(piece.id))
-}
-
 /** The rites the rite picker offers: those the crew know (`run.rites`), not the catalogue's all. */
 export function riteChoices(run: RunView, catalogue: Catalogue): Piece[] {
-  return known(catalogue.rites, run.rites)
+  return knownPieces(catalogue.rites, run.rites)
 }
 
 /** The customs the custom picker offers: those the crew know (`run.customs`). */
 export function customChoices(run: RunView, catalogue: Catalogue): Piece[] {
-  return known(catalogue.customs, run.customs)
+  return knownPieces(catalogue.customs, run.customs)
 }
 
 /** The form after the crew changed (an exchange, or a payment at a resting place), with `canCarry`'s rule applied

@@ -23,7 +23,7 @@ import type { PageArgs } from '../book/spread'
 import { usePicker } from '../book/usePicker'
 import { prepRef } from '../world/pictures'
 import { HeardAhead } from './HeardAhead'
-import { knownPieces, whyNot } from './restFlow'
+import { knownIds, whyNot } from './restFlow'
 import { asksFirst, chooseAndTake, type RestBook } from './restPicker'
 import { costLine, costWords } from './words'
 
@@ -78,7 +78,7 @@ function Gives({ effect, run, named }: { effect: RestEffect; run: RunView; named
         </p>
       )
     case 'learn': {
-      const known = knownPieces(run)
+      const known = knownIds(run)
       return (
         <p className="ra-gives">
           <span className="lab">Teaches one of</span>
@@ -137,7 +137,7 @@ export function RestRight({ data, actions, rest }: RestArgs) {
   const { toggle, open, picker } = usePicker()
   /** How many actions the visit allows: those taken and those left. */
   const limit = rest.actions.filter((action) => action.taken).length + rest.actions_left
-  const book: RestBook = { run, catalogue, named }
+  const book: RestBook = { run, named }
   return (
     <Page
       side="r"

@@ -22,6 +22,8 @@ export interface Player {
   play: (effect: Effect) => void
   /** Has this track play from now on, or once sound starts. */
   playTrack: (track: Track) => void
+  /** Silent until the page is loaded again: the page that broke has nothing to switch sound off with. */
+  stop: () => void
 }
 
 /** Seconds one track takes to give way to another, and a volume to change without a click. */
@@ -108,10 +110,11 @@ export function createPlayer(): Player {
   let wanted: Track | null = null
   let playing: Track | null = null
   let past = nothingYet
+  let stopped = false
   const buffers = new Map<string, Promise<AudioBuffer>>()
 
   function allowed(): boolean {
-    return getSound().on && document.visibilityState === 'visible'
+    return !stopped && getSound().on && document.visibilityState === 'visible'
   }
 
   /** The file decoded, downloaded once; one that fails is forgotten, so it is tried again. */
@@ -255,6 +258,11 @@ export function createPlayer(): Player {
     playTrack(track) {
       wanted = track
       if (graph?.context.state === 'running') void playMusic(graph)
+    },
+
+    stop() {
+      stopped = true
+      sleep()
     },
   }
 }

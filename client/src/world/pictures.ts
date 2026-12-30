@@ -64,7 +64,7 @@ export function refOf(pictureId: string): PictureRef | null {
 }
 
 /** A rite or a custom, where only its id is known. */
-export function prepRef(id: string): PictureRef {
+export function prepRef(id: string): { kind: 'rite' | 'custom'; id: string } {
   return { kind: catalogue.rites.some((rite) => rite.id === id) ? 'rite' : 'custom', id }
 }
 

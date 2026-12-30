@@ -31,7 +31,7 @@ import { CardGifts } from '../crew/CardGifts'
 import { EntryReading } from '../crew/EntryReading'
 import { GearButton } from '../settings/GearButton'
 import { words } from '../world/world'
-import { canBegin, CREW_SIZE, drawFive, togglePick, toNewRunRequest } from './crewPick'
+import { canBegin, CREW_SIZE, CREW_SIZE_WORD, drawFive, togglePick, toNewRunRequest } from './crewPick'
 
 interface Props {
   catalogue: Catalogue
@@ -40,6 +40,7 @@ interface Props {
   onBegin: (request: NewRunRequest) => void
 }
 
+/** How the slots' cards lie, askew each its own way, over again for a larger crew. */
 const SLOT_ROT = [-1.1, 0.8, -0.6, 0.9, -0.8]
 
 /** How many are left to pick (*Pick three more*). */
@@ -191,7 +192,7 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
           </div>
           <div className="draw-row">
             <Ticket disabled={busy} onClick={draw}>
-              Draw five at random
+              Draw {CREW_SIZE_WORD} at random
             </Ticket>
           </div>
           {/* what a draw put in the slots, for a screen reader: focus stays on the ticket */}
@@ -201,7 +202,7 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
         </Page>
         <Page side="r" view="pick" problems={problems}>
           <div className="lab sec">
-            The crew of five <span className="soft">· {picked.length} of {CREW_SIZE} picked</span>
+            The crew of {CREW_SIZE_WORD} <span className="soft">· {picked.length} of {CREW_SIZE} picked</span>
           </div>
           <ul className="pick-slots">
             {slots.map((id, i) => {
@@ -210,7 +211,7 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
                 <li
                   key={id ?? `empty-${i}`}
                   className={`card ${member ? '' : 'empty'}`}
-                  style={{ '--rot': `${SLOT_ROT[i]}deg` }}
+                  style={{ '--rot': `${SLOT_ROT[i % SLOT_ROT.length]}deg` }}
                 >
                   {member ? (
                     <FilledSlot
@@ -241,7 +242,7 @@ export function CrewPickPage({ catalogue, busy, problems, onBegin }: Props) {
               why={whyWait(picked, server)}
               onClick={() => onBegin(toNewRunRequest(picked))}
             >
-              Set out with these five
+              Set out with these {CREW_SIZE_WORD}
             </SetOut>
           </div>
           {picker}

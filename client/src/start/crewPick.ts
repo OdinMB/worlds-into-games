@@ -3,8 +3,13 @@
 // 2026-11-25). The server checks the pick again (run/roll.py).
 
 import type { NewRunRequest } from '../api/types'
+import { cardinal } from '../book/names'
 
+/** How many sign on. The server holds the same number (run/state.py); the client has it only here. */
 export const CREW_SIZE = 5
+
+/** The same in words, as the page's labels say it: *five*. */
+export const CREW_SIZE_WORD = cardinal(CREW_SIZE).toLowerCase()
 
 /** The pick with `member` added, or taken out if already picked; a sixth is not taken. */
 export function togglePick(picked: string[], member: string): string[] {
