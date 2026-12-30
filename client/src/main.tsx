@@ -5,6 +5,7 @@ import { countVisit } from './analytics'
 import App from './App.tsx'
 import { wake } from './api/awake'
 import { player } from './audio/player'
+import { BookBoundary } from './book/BookBoundary'
 import { installDeckles } from './book/deckle'
 import { UprightNote } from './book/UprightNote'
 // The world's look (client/world/plugin.ts). Last, so that its styles follow every spread's.
@@ -24,7 +25,9 @@ installDeckles(document.documentElement, outlines)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <UprightNote />
-    <App />
+    <BookBoundary>
+      <UprightNote />
+      <App />
+    </BookBoundary>
   </StrictMode>,
 )
