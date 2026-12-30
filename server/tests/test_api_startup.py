@@ -216,6 +216,19 @@ def test_nobody_is_alerted_outside_production_or_without_a_topic(
     assert database.counted == []
 
 
+@pytest.mark.parametrize(("environment", "answer"), [("production", 404), ("development", 200)])
+def test_the_pages_that_document_the_routes_are_for_development_only(
+    environment: str, answer: int
+):
+    app = create_app(
+        load_settings({**ALERTING, "ENVIRONMENT": environment}), configure_logging=False
+    )
+    client = TestClient(app)
+    pages = ("/docs", "/redoc", "/openapi.json")
+    assert {page: client.get(page).status_code for page in pages} == dict.fromkeys(pages, answer)
+    assert client.get("/api/health").status_code == 200
+
+
 def test_a_table_that_cannot_be_made_costs_the_alerts_and_not_the_game(database: Database):
     database.table_fails = True
     assert _start_a_run_on(ALERTING) is NO_ALERTS
