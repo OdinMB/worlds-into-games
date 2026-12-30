@@ -86,7 +86,7 @@ async def call_within_cap[T](
     try:
         outcome = await retry_with_backoff(
             attempt,
-            max_retries=limits.max_attempts,
+            max_attempts=limits.max_attempts,
             base_delay=limits.retry_base_delay_s,
             timeout=limits.call_timeout_s,
             operation_name=name,
