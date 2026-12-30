@@ -49,6 +49,38 @@
 /* the leaves' two greens are set on them */
 .sprig ellipse{ fill:var(--sage) !important; }
 
+/* the light. The page draws it and not the bed beneath, so it belongs to its spread and turns with the leaf:
+   over the bed's paper (2) and under the fold's shade (3). Calm on every page whose words lie on the page
+   itself: one broad beam a tone lighter, on which they can be read as well (contrast.test.ts) */
+.page::before{ content:''; position:absolute; z-index:2; inset:0; pointer-events:none; background-image:var(--grain), var(--beams); }
+.page.l{ --beams:linear-gradient(108deg, transparent 24%, var(--beam) 24.1% 50%, transparent 50.1%); }
+.page.r{ --beams:linear-gradient(72deg, transparent 24%, var(--beam) 24.1% 50%, transparent 50.1%); }
+body{ background-image:var(--grain), linear-gradient(115deg, transparent 58%, color-mix(in srgb, var(--umber) 35%, transparent) 58.1% 72%, transparent 72.1%); }
+
+/* what a beam lights on the ground at its end */
+.fig-box .pool{ --bg:var(--ochre); }
+
+/* a picture on its page's own dark, without the little theatre around it */
+.stage > :is(.sky, .dfar, .dmid, .floor, .arch, .lip){ display:none; }
+
+/* an empty slot: a dark doorway, a beam through it, and someone still to come */
+.hole i{ clip-path:polygon(8% 6%, 96% 0, 100% 100%, 0 96%); background-color:var(--umber); }
+.hole i + i{ inset:0; clip-path:polygon(38% 0, 62% 0, 100% 100%, 0 100%); background-color:var(--ochre); }
+.hole i + i + i{ inset:auto 26% 6%; height:46%; background-color:var(--umber);
+  clip-path:polygon(50% 0, 64% 4%, 69% 18%, 62% 30%, 88% 42%, 100% 100%, 0 100%, 12% 42%, 38% 30%, 31% 18%, 36% 4%); }
+
+/* whoever steps forward, or is picked, stands in a beam */
+.card .who > .fig-box:not(:has(.hole))::before, .signon[aria-pressed="true"] .fig-box::before{
+  content:''; position:absolute; inset:-4% 4% 0; background:var(--ochre) var(--grain); clip-path:polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
+
 /* ========================= Challenge ========================= */
 
+/* the beams of the poster itself, on the one spread where every word lies on a paper of its own */
+.v-challenge.l{ --beams:linear-gradient(108deg, transparent 24%, color-mix(in srgb, var(--ochre) 92%, transparent) 24.1% 50%, transparent 50.1%),
+  linear-gradient(180deg, transparent 74%, var(--terra) 74.1%); }
+.v-challenge.r{ --beams:linear-gradient(76deg, var(--terra) 13%, transparent 13.1%),
+  linear-gradient(104deg, transparent 82%, color-mix(in srgb, var(--far) 60%, transparent) 82.1%); }
 .v-challenge.l .ttl{ --rot:-3deg; }
+/* the picture takes the whole stage and stands on its foot. Its stage gives way first on a short page, and
+   the picture shrinks with it (3 to 2) */
+.s-ch .tree{ bottom:0; width:min(100cqw, 150cqh); }

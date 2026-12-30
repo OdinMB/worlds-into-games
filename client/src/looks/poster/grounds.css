@@ -16,7 +16,7 @@
   --shadow:#0e1530;
 }
 
-/* the page, whose paper the bed beneath it paints, and the tone of the beam that crosses it */
+/* the page, whose beams (spreads.css) lie on this same paper, and the tone of the calm one */
 .page{
   --ground:var(--kraft); --beam:color-mix(in srgb, var(--far) 10%, var(--kraft));
   --ink:var(--pale); --ink-soft:var(--sky); --ink-note:var(--sky); --ink-accent:var(--ochre); --ring:var(--pale); color:var(--ink);
@@ -26,7 +26,7 @@ body, .card{
   --ground:var(--far);
   --ink:var(--pale); --ink-soft:var(--pale); --ink-note:var(--pale); --ink-accent:var(--pale); --ring:var(--pale); color:var(--ink);
 }
-body, .card::before{ background-color:var(--ground); }
+body, .page::before, .card::before{ background-color:var(--ground); }
 
 /* light papers */
 .placard > .pp, .chip > .pp, .signon .tag > span, .campfig .tag > span, .wait-cap > span, .rd-place > span, .conseq.quiet > .pp{
