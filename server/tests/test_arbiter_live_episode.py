@@ -18,21 +18,21 @@ from tests.arbiter_support import (
     liability,
     make_episode,
 )
-from worlds_into_games.api.stand_ins import rehearsal
+from worlds_into_games.api.rehearsal import rehearsal
 from worlds_into_games.arbiter import live_episode
 from worlds_into_games.arbiter.consequences import AppliedConsequence, applied_consequences
 from worlds_into_games.arbiter.encounter import Encounter
 from worlds_into_games.arbiter.enforce import enforce
 from worlds_into_games.arbiter.episode import Episode
-from worlds_into_games.arbiter.live_episode import (
-    LiveEpisode,
+from worlds_into_games.arbiter.live_episode import LiveEpisode
+from worlds_into_games.arbiter.resolve import resolve_encounter
+from worlds_into_games.arbiter.shown_parts import (
     ShownBeat,
     ShownPart,
     StepEnded,
     StepOpened,
     parts_of,
 )
-from worlds_into_games.arbiter.resolve import resolve_encounter
 
 DUNE = dune_encounter()
 

@@ -4,7 +4,7 @@ from collections import Counter
 from functools import partial
 from pathlib import Path
 
-from worlds_into_games.api.stand_ins import rehearsal
+from worlds_into_games.api.rehearsal import rehearsal
 
 import roads
 

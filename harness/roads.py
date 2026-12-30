@@ -216,7 +216,7 @@ async def play(out: Path, *, runs: int, seed: int, style: str, crew: str,
 
 
 def model_factory(judge: str, relay_port: int | None) -> ModelFor:
-    from worlds_into_games.api.stand_ins import rehearsal
+    from worlds_into_games.api.rehearsal import rehearsal
 
     if judge == "rehearsal":
         return partial(rehearsal, pause_s=0)

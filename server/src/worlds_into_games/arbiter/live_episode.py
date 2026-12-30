@@ -1,16 +1,12 @@
-"""The parts of an episode the player may be shown, in the order the book shows them, from a
-finished episode or from one being streamed (ADR-0018).
+"""The parts of an episode the player may be shown (`arbiter.shown_parts`), from one still being
+streamed (ADR-0018).
 
-A step (the code's turn) opens with its title, shows its beats in order, and ends with the
-consequence that stands for it, or none: a step's consequence card closes its step. `parts_of`
-gives that sequence for a finished, enforced episode: the game shows a held-back telling through
-it, and History will re-read a past one the same way.
-
-`LiveEpisode` gives the same sequence while the arbiter's call streams. The judgement is written
-before the story and decides every gain and loss, so once it closes it is repaired
-(`enforce_judgement`) and clamped (`clamp_judgement`) exactly as `enforce` does within the whole
-episode, and each beat then goes through the same `TurnRepair` that `enforce_turn` composes. What
-streams therefore equals `parts_of` of the episode `enforce` returns, provided the call keeps it.
+`LiveEpisode` gives, while the arbiter's call streams, the sequence that `parts_of` gives for a
+finished episode. The judgement is written before the story and decides every gain and loss, so
+once it closes it is repaired (`enforce_judgement`) and clamped (`clamp_judgement`) exactly as
+`enforce` does within the whole episode, and each beat then goes through the same `TurnRepair`
+that `enforce_turn` composes. What streams therefore equals `parts_of` of the episode `enforce`
+returns, provided the call keeps it.
 
 The rest of the attempt is held back, never shown, when what it would show could still change:
 
@@ -27,8 +23,7 @@ is skipped: the whole reply will not parse either, and the telling retries. Turn
 are ignored; `enforce` rejects the episode.
 """
 
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable
 from typing import Any
 
 from langchain_core.callbacks import BaseCallbackHandler
@@ -43,7 +38,7 @@ from worlds_into_games.arbiter.consequences import (
 from worlds_into_games.arbiter.encounter import Encounter
 from worlds_into_games.arbiter.enforce import enforce_judgement
 from worlds_into_games.arbiter.enforce_story import TurnRepair, cost_takers
-from worlds_into_games.arbiter.episode import Beat, Episode, Judgement
+from worlds_into_games.arbiter.episode import Beat, Judgement
 from worlds_into_games.arbiter.episode_stream import (
     BeatText,
     EpisodeReader,
@@ -54,50 +49,10 @@ from worlds_into_games.arbiter.episode_stream import (
 )
 from worlds_into_games.arbiter.limits import TURNS
 from worlds_into_games.arbiter.repair_log import EpisodeRejected, RepairLog
+from worlds_into_games.arbiter.shown_parts import ShownBeat, ShownPart, StepEnded, StepOpened
 from worlds_into_games.engine.streaming import visible_text
 
-__all__ = ["LiveEpisode", "ShownBeat", "ShownPart", "StepEnded", "StepOpened", "parts_of"]
-
-
-@dataclass(frozen=True)
-class StepOpened:
-    """A step begins: its number (1-3) and its chapter title."""
-
-    turn: int
-    title: str
-
-
-@dataclass(frozen=True)
-class ShownBeat:
-    """One beat of a step, as enforced."""
-
-    turn: int
-    beat: Beat
-
-
-@dataclass(frozen=True)
-class StepEnded:
-    """A step is over, with the consequence that stands for it, or None."""
-
-    turn: int
-    consequence: AppliedConsequence | None
-
-
-ShownPart = StepOpened | ShownBeat | StepEnded
-
-
-def parts_of(
-    episode: Episode, consequences: Sequence[AppliedConsequence]
-) -> tuple[ShownPart, ...]:
-    """Every part of a finished episode, step by step. Pass the enforced episode and the
-    consequences that stand (`Resolution.consequences`), so nothing the server dropped shows."""
-    by_turn = {applied.turn: applied for applied in consequences}
-    parts: list[ShownPart] = []
-    for number, turn in enumerate(episode.turns, start=1):
-        parts.append(StepOpened(turn=number, title=turn.title))
-        parts.extend(ShownBeat(turn=number, beat=beat) for beat in turn.beats)
-        parts.append(StepEnded(turn=number, consequence=by_turn.get(number)))
-    return tuple(parts)
+__all__ = ["LiveEpisode"]
 
 
 class LiveEpisode(BaseCallbackHandler):

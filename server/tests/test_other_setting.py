@@ -25,7 +25,7 @@ from tests.world_support import (
 )
 from worlds_into_games.api import app as app_module
 from worlds_into_games.api.app import create_app
-from worlds_into_games.api.stand_ins import rehearsal
+from worlds_into_games.api.rehearsal import rehearsal
 from worlds_into_games.arbiter import Encounter, assemble_encounter, system_prompt
 from worlds_into_games.arbiter.enforce import enforce
 from worlds_into_games.arbiter.episode import Episode, episode_form

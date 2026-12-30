@@ -14,7 +14,7 @@ import openai
 import pytest
 
 from tests.arbiter_support import dune_encounter, episode_data, judged, liability, make_episode
-from worlds_into_games.api.stand_ins import rehearsal
+from worlds_into_games.api.rehearsal import rehearsal
 from worlds_into_games.arbiter import (
     Encounter,
     LiveEpisode,
@@ -29,7 +29,8 @@ from worlds_into_games.evals.fake_model import FakeArbiterChatModel
 from worlds_into_games.evals.picks import PickKind, TurnExpectation
 from worlds_into_games.run import telling
 from worlds_into_games.run.state import Spend
-from worlds_into_games.run.telling import MAX_ATTEMPTS, Retold, Told, Untold, tell
+from worlds_into_games.run.telling import MAX_ATTEMPTS, Told, Untold, tell
+from worlds_into_games.run.untold import Retold
 
 DUNE = dune_encounter()
 TAKEN = "singing-dune-whistler-taken"  # grave, licensed only by a crossing

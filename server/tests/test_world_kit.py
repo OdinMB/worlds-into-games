@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from tests.api_support import paying, recons
 from worlds_into_games.api import app as app_module
 from worlds_into_games.api.app import create_app
-from worlds_into_games.api.stand_ins import rehearsal
+from worlds_into_games.api.rehearsal import rehearsal
 from worlds_into_games.content.book import BookWords
 from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, load_content
 from worlds_into_games.content.site import site_worlds

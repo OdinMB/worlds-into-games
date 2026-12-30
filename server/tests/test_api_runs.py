@@ -28,7 +28,7 @@ from tests.api_support import (
 from tests.run_support import roster_ids
 from worlds_into_games.api import telling_end
 from worlds_into_games.api import tellings as tellings_module
-from worlds_into_games.api.stand_ins import rehearsal
+from worlds_into_games.api.rehearsal import rehearsal
 from worlds_into_games.api.tellings import Tellings
 from worlds_into_games.run.state import RecordedConsequence, RunEnd, RunState, Spend
 from worlds_into_games.run.store import StoreFull

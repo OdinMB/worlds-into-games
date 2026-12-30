@@ -22,7 +22,7 @@ from worlds_into_games.arbiter import (
 from worlds_into_games.content.library import Content
 from worlds_into_games.content.models import ConsequenceEntry
 from worlds_into_games.run.state import RunState, ThresholdRecord
-from worlds_into_games.run.telling import Retold, UntoldKind
+from worlds_into_games.run.untold import Retold, UntoldKind
 
 __all__ = [
     "AftermathView",

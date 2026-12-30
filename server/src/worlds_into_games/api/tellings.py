@@ -33,7 +33,8 @@ from worlds_into_games.arbiter import Encounter, EncounterSetup, ShownPart, asse
 from worlds_into_games.content.library import Content
 from worlds_into_games.run.state import RunState, SetOut
 from worlds_into_games.run.store import RunStore
-from worlds_into_games.run.telling import RETRY_PAUSES_S, ModelFactory, Retold, Told, Untold, tell
+from worlds_into_games.run.telling import RETRY_PAUSES_S, ModelFactory, Told, Untold, tell
+from worlds_into_games.run.untold import Retold
 
 __all__ = ["TellingRunning", "Tellings"]
 
