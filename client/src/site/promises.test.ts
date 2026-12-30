@@ -27,13 +27,38 @@ function found(text: string, pattern: RegExp): string[] {
   return [...text.matchAll(pattern)].map((match) => match[1] ?? match[0])
 }
 
+/** The keys a file writes to the browser's storage, read from its calls of `writeStored` (storage.ts): a text,
+ * a constant of the file that holds one, or a run's key, which each of the site's games has. A key given in
+ * any other way, or `writeStored` used without a call this can see, is an error, so that none is missed. */
+function keysWritten([path, text]: [string, string]): string[] {
+  const calls = found(text, /\bwriteStored\(\s*([^,]*?)\s*,/g)
+  const uses = found(text, /\bwriteStored\b/g).length - found(text, /^import\s*\{[^}]*\bwriteStored\b(?!\s+as\b)[^}]*\}/gm).length
+  if (calls.length === 0 || calls.length !== uses) throw new Error(`${path}: writeStored is used in a way this test cannot read`)
+  return calls.flatMap((key) => {
+    if (key === 'runKey(world)') return GAMES.map(({ world }) => runKey(world))
+    const written = /^\w+$/.test(key) ? new RegExp(`^(?:export )?const ${key} = (.+)$`, 'm').exec(text)?.[1] : key
+    const literal = /^'([^']+)'$/.exec(written ?? '')?.[1]
+    if (literal === undefined) throw new Error(`${path}: which key is ${key}?`)
+    return [literal]
+  })
+}
+
 describe('the privacy page', () => {
-  it('names every key the browser keeps, and no other', () => {
-    // Those written out in the code are the same in every game; each game has its run's besides.
-    const everywhere = sources.flatMap(([, text]) => found(text, /['"`](salt-caravan\.[\w-]+)['"`]/g))
-    expect(everywhere).not.toEqual([])
-    const kept = [...everywhere, ...GAMES.map(({ world }) => runKey(world))]
-    expect(new Set(found(privacy, /<code>([\w-]+\.[\w-]+)<\/code>/g))).toEqual(new Set(kept))
+  it('names every key the browser keeps, whatever it is called, and no other', () => {
+    const writers = sources.filter(([path, text]) => path !== '/src/storage.ts' && text.includes('writeStored'))
+    const kept = writers.flatMap(keysWritten)
+    expect(kept).not.toEqual([])
+    expect(new Set(found(privacy, /<code>([^<]+)<\/code>/g))).toEqual(new Set(kept))
+  })
+
+  it('would miss no key: one of any name is found, and one that cannot be read is an error', () => {
+    const from = "import { readStored, writeStored } from '../storage'\n"
+    expect(keysWritten(['a.ts', `${from}writeStored('volume', '3')`])).toEqual(['volume'])
+    expect(keysWritten(['a.ts', `${from}const LAST = 'last seen'\nwriteStored(LAST, now)\nwriteStored('b', null)`])).toEqual(['last seen', 'b'])
+    for (const unread of ['writeStored(`${name}.x`, now)', 'writeStored(LAST, now)', 'const keep = writeStored', "keep('x', now)"]) {
+      expect(() => keysWritten(['a.ts', from + unread]), unread).toThrow('a.ts')
+    }
+    expect(() => keysWritten(['a.ts', "import { writeStored as keep } from '../storage'\nkeep('x', now)"])).toThrow('a.ts')
   })
 
   it('is right that nothing is kept another way: only one file touches the browser’s storage, and none a cookie', () => {
