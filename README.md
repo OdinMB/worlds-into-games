@@ -1,12 +1,13 @@
-# Salt Caravan
+# Worlds into Games
 
 For worldbuilders and storytellers: you write people, places and stakes in plain sentences, and an
 AI judges what happens and tells it as a story, in place of the stats, rules and code that usually
 settle a game's outcomes. The idea isn't new; this is one exploration of it.
 
-Salt Caravan is the demo, a browser roguelike. You lead a salt caravan's crew across a desert,
-choose who steps forward at each threshold, how they behave and what they carry, and a language
-model decides the outcome from the whole situation. The game itself enforces the limits on harm.
+Two small browser roguelikes try it out. In Salt Caravan you lead a salt caravan's crew across a desert;
+in The Long Weekend, a crew of likeable thieves through a bank. You choose who steps forward at each
+threshold, how they behave and what they carry, and a language model decides the outcome from the whole
+situation. The game itself enforces the limits on harm.
 
 **Status:** a solo hobby project in development.
 
@@ -49,7 +50,7 @@ npm run dev -- rehearsal
 Then open <http://localhost:5173/play/>. `rehearsal` tells placeholder stories, needs no key and costs
 nothing. Ctrl+C stops the game.
 
-**Live stories** need an OpenAI API key and cost money: about one US cent for a whole run of Salt Caravan.
+**Live stories** need an OpenAI API key and cost money: one to two US cents for a whole run.
 Copy `server/env.example` to `server/.env`, write your key after `OPENAI_API_KEY=` (without the `#` in front),
 and start with `npm run dev -- live`.
 
@@ -125,7 +126,7 @@ layout is the same in every world.
 **6. Play it with live stories:** `npm run dev -- live your_world`. This is the real test of your
 `guidance.md`, and it costs about as much as Salt Caravan does (above).
 
-**Two worlds to learn from:** `worlds/salt_caravan/`, the demo, with everything a world can have; and
+**Two worlds to learn from:** `worlds/salt_caravan/`, "Salt Caravan", with everything a world can have; and
 `worlds/long_weekend/`, "The Long Weekend", a bank heist with pictures, sounds and a look of its own. Play the
 second with `npm run dev -- rehearsal long_weekend`.
 

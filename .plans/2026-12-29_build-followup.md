@@ -110,9 +110,6 @@ confirmation lines. These two name only the agent:
 
 ## User Input Needed
 
-- `main` has no `.github/workflows/checks.yml` yet: the owner agreed to it, but the permission prompt for the file
-  went unanswered. It is the rebuild branch's file, unchanged. The matching line in `.context/deployment.md` waits
-  uncommitted in the worktree `.claude/worktrees/main-checks`.
 - Try *Keep the story* once on a real iPhone and an Android phone.
 
 - The heist's look (`concept/decisions.md`, "The heist's own look"): is it right that any world may pick the poster,

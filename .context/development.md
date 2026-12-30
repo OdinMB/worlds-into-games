@@ -348,10 +348,10 @@ are encoded, and `contact.ts` writes them out in the browser.
 
 What a shared link shows is in the `<head>` of the overview, and for the game in the world's `book.yaml`. The
 site's games have its name and host there (`client/world/site.ts`), a game alone its own title and `host`.
-The overview shows `client/public/og.jpg`, and Salt Caravan a copy of it,
-`worlds/salt_caravan/pictures/share.jpg`. It is a picture of `client/og.html`, which the build leaves out:
-after a change to it, open it on the dev server in a window of 1200 by 630, save a JPEG screenshot
-(quality 88) and replace both.
+The overview shows `client/public/og.jpg`, a picture of `client/og.html`, which the build leaves out: after
+a change to it, open it on the dev server in a window of 1200 by 630 and save a JPEG screenshot (quality
+88). Each game shows its world's own `pictures/share.jpg`; Salt Caravan's is the overview's earlier picture,
+with the caravan alone.
 
 ### Sound
 

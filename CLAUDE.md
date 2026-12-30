@@ -1,7 +1,7 @@
 # CLAUDE.md — worlds-into-games
 
-"Salt Caravan", a browser roguelike: the player leads a salt caravan's crew down a road of
-thresholds, fills a loadout from fixed slots, and an LLM arbiter (GPT-6 Luna on OpenAI, with no
+Two browser roguelikes on one engine and one site, "Salt Caravan" (`/play/`) and the heist "The Long
+Weekend" (`/long-weekend/`): the player leads a crew down a road of thresholds, fills a loadout from fixed slots, and an LLM arbiter (GPT-6 Luna on OpenAI, with no
 fallback to another provider) judges each encounter and writes it as a storybook episode. All
 game content is generated before release and fixed at ship; encounter resolution is the only LLM
 work during a run. A solo hobby project, deployed on Render. The product decisions, and what is
@@ -13,9 +13,9 @@ sees or the arbiter decides.
 Nobody's. Players play anonymously and never type free text, so model calls carry only fixed game
 content and the player's slot choices. Runs are stored (in production in the owner's shared
 Postgres, deleted after 90 days untouched) with nothing about the player: a random id, content ids,
-choices and told stories. The client keeps three things in `localStorage`: the reading pace
-(`salt-caravan.pace`), the sound settings (`salt-caravan.sound`) and the random id of this browser's
-run (`salt-caravan.run`; each game of the site keeps its own, by its world's name), the only way to that
+choices and told stories. The client keeps up to four things in `localStorage`: the reading pace
+(`salt-caravan.pace`) and the sound settings (`salt-caravan.sound`), both for both games, and the random id
+of this browser's run in each game (`salt-caravan.run`, `long-weekend.run`), the only way to that
 run (ADR-0048). A story the player keeps is a file made in the browser and never sent, without the run's id
 (ADR-0071). Simple Analytics counts visits to the overview and the site's games, without cookies and
 only on the live site. `client/privacy/index.html` says all

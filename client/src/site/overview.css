@@ -59,7 +59,7 @@ h2 {
 }
 
 h3,
-.demo h2 {
+.games h2 {
   font-size: clamp(22px, 2.2vw, 28px);
   font-weight: 750;
   line-height: 1.2;
@@ -286,41 +286,51 @@ h3,
   }
 }
 
-/* The way into the demo. */
+/* The way into the two games. */
 
-.demo {
+.games {
   background: var(--yellow);
   color: var(--yellow-ink);
 }
 
-.demo .in {
+.games .in {
   display: grid;
-  grid-template-columns: minmax(0, 300px) minmax(0, 1fr) auto;
-  gap: 18px 40px;
-  align-items: center;
-  padding-block: 26px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px 48px;
+  padding-block: 34px;
 }
 
-.demo img {
+.games h2,
+.games .in > p {
+  grid-column: 1 / -1;
+}
+
+.games article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.games img {
   height: auto;
 }
 
-.demo p {
-  margin-top: 4px;
-  max-width: 62ch;
+.games article p {
+  margin: 4px 0 16px;
 }
 
-.demo .play {
+.games .play {
   background: var(--night);
   color: #fff;
 }
 
-.demo .play:hover {
+.games .play:hover {
   background: var(--plum);
 }
 
 /* The shared mint ring does not show on yellow. */
-.demo :focus-visible {
+.games :focus-visible {
   outline-color: var(--night);
 }
 
@@ -581,6 +591,10 @@ pre b {
   border-top: 1px solid #58b3a4;
 }
 
+.laws + h4 {
+  margin-top: 22px;
+}
+
 .laws li:first-child,
 .said li:first-child {
   border-top: 0;
@@ -803,7 +817,7 @@ pre b {
   .row,
   .sure .in,
   .end .in,
-  .demo .in,
+  .games .in,
   .scene,
   .work {
     grid-template-columns: minmax(0, 1fr);
@@ -823,14 +837,6 @@ pre b {
   .n {
     position: static;
     width: auto;
-  }
-
-  .demo img {
-    max-width: 220px;
-  }
-
-  .demo .play {
-    justify-self: start;
   }
 
   .scene img {

@@ -233,7 +233,9 @@ describe('the heist alone', () => {
   it('has nothing of the owner’s site: no page, picture, legal link, host or visit count', () => {
     const site = resolve(import.meta.dirname, '../public')
     expect(existsSync(site)).toBe(true)
-    expect(shared(alone, filesIn(site))).toEqual([])
+    // The overview shows copies of some of the world's own pictures: those are the game's by right.
+    const own = shared(alone, media(HEIST.world))
+    expect(shared(alone, filesIn(site)).filter((path) => !own.includes(path))).toEqual([])
     expect(read(alone).match(/\/imprint\/|\/privacy\/|onrender\.com|simpleanalytics/g)).toBeNull()
   })
 

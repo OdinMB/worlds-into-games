@@ -11,9 +11,9 @@ first deploy.
   installs from `server/requirements.txt` and then the package with `--no-deps`; `PYTHON_VERSION`
   copies `.python-version`. Health check: `/api/health`. Uvicorn's graceful shutdown is 20 s
   (`--timeout-graceful-shutdown`), inside Render's 30 s `maxShutdownDelaySeconds`.
-- `worlds-into-games`: the client as a static site (ADR-0056): the overview at `/`, the game at
-  `/play/`, the legal notice at `/imprint/`, the privacy page at `/privacy/`. It rewrites `/api/*` to
-  the backend's public address, and each of the three folders, with and without its last slash, to
+- `worlds-into-games`: the client as a static site (ADR-0056): the overview at `/`, Salt Caravan at
+  `/play/`, The Long Weekend at `/long-weekend/`, the legal notice at `/imprint/`, the privacy page at
+  `/privacy/`. It rewrites `/api/*` to the backend's public address, and each of the four folders, with and without its last slash, to
   its page. Any other address is a 404. `NODE_VERSION` copies `.node-version`. Its build runs once for
   each game of `worlds/site.json` (`client/build.mjs`, ADR-0065); a further game needs its two rewrites
   and a `Cache-Control` header for its own `assets/`. Files in `assets/` are named by their content, so
@@ -43,7 +43,7 @@ The backend's plain settings are in the blueprint too: among them `RUN_SPEND_CAP
 the dollars one run may spend on model calls before Set out is refused (`.context/development.md`,
 "A live run").
 
-**Rolling back.** Once the site has a second game, never roll the server back to a version from before
+**Rolling back.** Once the site is online with both games, never roll the server back to a version from before
 runs named their world (ADR-0064): it would start a Salt Caravan run for a player of the other game, and
 answer 500 for that game's stored runs. Salt Caravan's are stored as before, so either version reads them.
 

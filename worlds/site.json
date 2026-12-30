@@ -1,1 +1,4 @@
-[{ "world": "salt_caravan", "path": "/play/" }]
+[
+  { "world": "salt_caravan", "path": "/play/" },
+  { "world": "long_weekend", "path": "/long-weekend/" }
+]

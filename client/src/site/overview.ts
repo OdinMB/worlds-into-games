@@ -27,9 +27,14 @@ buttons.forEach((button, at) => button.addEventListener('click', () => show(at))
 show(0)
 tabs.hidden = false
 
-// On `pageshow`, which also comes when Back returns here from the game: the page is then shown as it
-// was left, and the run may have begun or ended since.
+/** Has each game's buttons lead back to this browser's run in that game, where it has one, and otherwise
+ * say what they say in the page. */
+const plays = [...document.querySelectorAll<HTMLElement>('[data-play]')].map((button) => ({ button, written: button.textContent }))
+
+// On `pageshow`, which also comes when Back returns here from a game: the page is then shown as it
+// was left, and a run may have begun or ended since.
 window.addEventListener('pageshow', () => {
-  const words = ownRun() === null ? 'Play the demo' : 'Back to your caravan'
-  for (const button of document.querySelectorAll('[data-play]')) button.textContent = words
+  for (const { button, written } of plays) {
+    button.textContent = ownRun(button.dataset.play) === null ? written : button.dataset.back!
+  }
 })

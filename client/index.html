@@ -1,9 +1,12 @@
 <!doctype html>
 <!-- The site's front page: what the experiment is, before the game at /play/ (ADR-0056). Its look is
      src/site/overview.css, its behaviour src/site/overview.ts; it is whole without JavaScript. The
-     reasoning and the story lines of the three examples are the judge's own words from the test run of
-     2026-11-29, repeat 2 of each case. The files at the end are the real ones of the demo's setting,
-     held by src/site/promises.test.ts. -->
+     reasoning, the story lines and what the crews said are the judge's own words from recorded live runs,
+     and never written to fill a place; a scene whose texts change is recorded again. Salt Caravan's: the
+     test run of 2026-11-29, repeat 2 of each case. The Long Weekend's, all of 2026-12-30: the gallery and
+     Wen's line from run 95f59979, threshold 2; the guard dog from run b9cdc757, threshold 8; Ignatius's
+     line from the vault door, run b9cdc757, threshold 5. The files at the end are the real ones of a
+     setting, held by src/site/promises.test.ts. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -12,18 +15,18 @@
     <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Turn story worlds into games</title>
-    <meta name="description" content="Describe people, places and stakes in plain sentences. Players choose who steps forward, and an AI judges what happens and tells it as a story. With a small game to try, free and open source." />
+    <meta name="description" content="Describe people, places and stakes in plain sentences. Players choose who steps forward, and an AI judges what happens and tells it as a story. With two small games to try, free and open source." />
     <link rel="canonical" href="https://%PUBLIC_HOST%/" />
     <meta name="theme-color" content="#571a3f" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Worlds into Games" />
     <meta property="og:url" content="https://%PUBLIC_HOST%/" />
     <meta property="og:title" content="Turn story worlds into games" />
-    <meta property="og:description" content="You write people, places and stakes. Players choose who steps forward. The AI judges what happens. With a small game to try, free and open source." />
+    <meta property="og:description" content="You write people, places and stakes. Players choose who steps forward. The AI judges what happens. With two small games to try, free and open source." />
     <meta property="og:image" content="https://%PUBLIC_HOST%/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A salt caravan of camels and walkers cut from paper, beside the words: You write. Players choose. The AI judges." />
+    <meta property="og:image:alt" content="A salt caravan cut from paper and three tiptoeing burglars, beside the words: You write. Players choose. The AI judges." />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="/src/site/overview.css" />
     <script type="module" src="/src/site/overview.ts"></script>
@@ -39,9 +42,10 @@
               <li><b>Players choose</b> who steps forward, and how.</li>
               <li><b>The AI judges</b> what happens, and tells it as a story.</li>
             </ul>
-            <p>That last step used to take stats, rules and code. The idea isn’t new: this is one exploration of it, with a small game to try.</p>
+            <p>That last step used to take stats, rules and code. The idea isn’t new: this is one exploration of it, with two small games to try.</p>
             <div class="acts">
-              <a class="play" href="/play/" data-play>Play the demo</a>
+              <a class="play" href="/play/" data-play="salt_caravan" data-back="Back to your caravan">Play Salt Caravan</a>
+              <a class="play" href="/long-weekend/" data-play="long_weekend" data-back="Back to your heist">Play The Long Weekend</a>
               <a class="repo" href="https://github.com/OdinMB/worlds-into-games" target="_blank" rel="noopener">View the code on GitHub</a>
             </div>
           </div>
@@ -70,14 +74,26 @@
       </div>
     </header>
 
-    <section class="demo">
+    <section class="games">
       <div class="in">
-        <img src="/overview/set-out.webp" width="1536" height="1024" alt="A salt caravan setting off across the dunes" />
-        <div>
-          <h2>Salt Caravan tries this out</h2>
-          <p>It is a small game about a crew crossing a desert. The desert is just one possible world: yours could be a heist, a starship or a school play.</p>
-        </div>
-        <a class="play" href="/play/" data-play>Play the demo</a>
+        <h2>Two small games try this out</h2>
+        <article>
+          <img src="/overview/set-out.webp" width="1536" height="1024" alt="A salt caravan setting off across the dunes" />
+          <div>
+            <h3>Salt Caravan</h3>
+            <p>Lead a crew and their camels across a desert where even the unseen keep their word.</p>
+            <a class="play" href="/play/" data-play="salt_caravan" data-back="Back to your caravan">Play Salt Caravan</a>
+          </div>
+        </article>
+        <article>
+          <img src="/overview/heist-set-out.webp" width="1536" height="1024" alt="Three burglars tiptoeing along with a plan, a lamp and a bag of tools" />
+          <div>
+            <h3>The Long Weekend</h3>
+            <p>Lead a crew of likeable thieves through a bank that is shut until Tuesday.</p>
+            <a class="play" href="/long-weekend/" data-play="long_weekend" data-back="Back to your heist">Play The Long Weekend</a>
+          </div>
+        </article>
+        <p>They are only two possible worlds: yours could be a starship or a school play.</p>
       </div>
     </section>
 
@@ -89,14 +105,15 @@
           <!-- Shown by overview.ts, which then shows one example at a time. -->
           <div class="tabs" role="group" aria-label="Example" hidden>
             <button type="button">The wedding</button>
+            <button type="button">The gallery</button>
             <button type="button">The well</button>
-            <button type="button">The salt crust</button>
+            <button type="button">The guard dog</button>
           </div>
 
           <article class="case">
             <div class="scene">
               <div>
-                <small>A scene from the demo, Salt Caravan</small>
+                <small>A scene from Salt Caravan</small>
                 <h3>A flaw saves the day</h3>
                 <p>Ghostly hosts need a musician until dawn. The player sends Musa, who has no instrument, and Halima.</p>
               </div>
@@ -132,7 +149,43 @@
           <article class="case">
             <div class="scene">
               <div>
-                <small>A scene from the demo, Salt Caravan</small>
+                <small>A scene from The Long Weekend</small>
+                <h3>An old habit springs the trap</h3>
+                <p>Red beams sweep the bank’s picture gallery. The player sends Wen, once a museum guard, with Marcus and Priya.</p>
+              </div>
+              <img src="/overview/laser-hall.webp" width="1536" height="1024" loading="lazy" alt="A picture gallery crossed by thin red beams, a cleaner’s bucket among them" />
+            </div>
+            <div class="duel">
+              <section class="side rule">
+                <header><h3>A written rule</h3></header>
+                <div class="reads"><h4>What it reads</h4><div class="vars"><div>The gallery: guarded</div><div>Wen’s old trade: museum guard</div></div></div>
+                <div class="decides"><h4>How it decides</h4><pre><b>When</b> the crew cross a guarded room:
+  <b>if</b> the leader has been a guard,
+    they all slip through unseen
+  <b>otherwise</b>
+    the alarm goes off</pre></div>
+                <div class="verdict good"><strong>Success</strong><span>Wen knows the job.</span></div>
+                <div class="told"><h4>What the player reads</h4><blockquote>Wen’s experience pays off, and the crew slip through unseen.</blockquote><small>Written in advance. The same for every crew.</small></div>
+              </section>
+              <section class="side ai">
+                <header><h3>The AI</h3></header>
+                <div class="reads">
+                  <h4>What it reads (highlighted: what mattered this time)</h4>
+                  <p>The gallery is forty steps long. <mark>One of its pictures hangs crooked.</mark> <mark>Nobody may touch a frame, not even with one finger to push it straight: every frame hangs on a switch.</mark> The beams let one large thing cross, so <mark>everybody has to go over close together and in step.</mark></p>
+                  <p>Wen, once a museum guard, goes first. They can tell from the creak of a chair when a guard is about to look up. <mark>The cost: they straighten whatever hangs crooked, with both hands, before going on.</mark></p>
+                  <p>Marcus, once a night-bus driver, stands between the crew and trouble. <mark>Priya, once a lift engineer, stays by the way out and watches.</mark></p>
+                </div>
+                <div class="decides think"><h4>How it decides</h4><p>“Wen’s cost made them straighten the one crooked picture, and their hands touched its frame.”</p><p>“Priya stayed by the way out, so the forward crew did not cross close together and in step.”</p></div>
+                <div class="verdict bad"><strong>Fail</strong><span>Wen is caught, and the others crawl through the air duct.</span></div>
+                <div class="told"><h4>What the player reads</h4><blockquote>Wen reaches up with both hands. The picture becomes level, and the shutters come down around them.</blockquote><small>Written on the spot, for this crew in this scene.</small></div>
+              </section>
+            </div>
+          </article>
+
+          <article class="case">
+            <div class="scene">
+              <div>
+                <small>A scene from Salt Caravan</small>
                 <h3>A strength turns against its owner</h3>
                 <p>Something unseen holds up the water in an old well. The player sends Daoud, who trusts iron to keep such things away, and Idir.</p>
               </div>
@@ -168,40 +221,40 @@
           <article class="case">
             <div class="scene">
               <div>
-                <small>A scene from the demo, Salt Caravan</small>
-                <h3>A clever idea falls just short</h3>
-                <p>A thin crust of salt lies over deep mud. The player sends Nour, who walks barefoot and leaves clear prints, and Daoud.</p>
+                <small>A scene from The Long Weekend</small>
+                <h3>A small kindness pays off</h3>
+                <p>A very large dog called Biscuit lies across the only door. The player sends Kaia with her bucket, Hanneke and Dolores.</p>
               </div>
-              <img src="/overview/white-crust.webp" width="1536" height="1024" loading="lazy" alt="A line of leaning stakes across a white salt crust" />
+              <img src="/overview/guard-dog.webp" width="1536" height="1024" loading="lazy" alt="A very large shaggy dog lying across a doorway, one eye open" />
             </div>
             <div class="duel">
               <section class="side rule">
                 <header><h3>A written rule</h3></header>
-                <div class="reads"><h4>What it reads</h4><div class="vars"><div>Nour’s trait: Clear Prints</div></div></div>
-                <div class="decides"><h4>How it decides</h4><pre><b>When</b> the crew cross the salt crust:
-  <b>if</b> the leader leaves clear prints,
-    everyone follows them across
+                <div class="reads"><h4>What it reads</h4><div class="vars"><div>The door: guarded by a dog</div><div>Food carried: none</div></div></div>
+                <div class="decides"><h4>How it decides</h4><pre><b>When</b> a guard dog blocks the way:
+  <b>if</b> someone carries food,
+    the dog eats and lets them by
   <b>otherwise</b>
-    someone breaks through</pre></div>
-                <div class="verdict good"><strong>Success</strong><span>Everyone has a trail to follow.</span></div>
-                <div class="told"><h4>What the player reads</h4><blockquote>The crew follow the prints and cross safely.</blockquote><small>Written in advance. The same for every crew.</small></div>
+    the dog stays where it is</pre></div>
+                <div class="verdict bad"><strong>Fail</strong><span>Nobody has brought a treat.</span></div>
+                <div class="told"><h4>What the player reads</h4><blockquote>The dog growls and will not move.</blockquote><small>Written in advance. The same for every crew.</small></div>
               </section>
               <section class="side ai">
                 <header><h3>The AI</h3></header>
                 <div class="reads">
                   <h4>What it reads (highlighted: what mattered this time)</h4>
-                  <p>The road runs out onto a crust of white salt, half a day across, over brine mud as deep as a well. In places it gives like stale bread. <mark>The first walker must test each step with a stick, and everyone behind must step in their prints.</mark> <mark>A fresh step is a guess.</mark></p>
-                  <p>Nour, once a merchants’ clerk, goes first. She counts out loud whatever is in front of her. <mark>She goes barefoot everywhere now and leaves a clear print wherever she steps.</mark></p>
-                  <p>Daoud hangs back and watches. He can lift a camel’s load alone.</p>
+                  <p>With each breath the dog takes, the door rattles. <mark>The water bowl is empty</mark>, but for some orange peel. <mark>Biscuit wants company: someone who sits down alongside and stays quite still until the second eye shuts.</mark> Nobody may run. <mark>A dog who has been looked after brings a present.</mark></p>
+                  <p>Kaia, once a window cleaner, makes a small scene. <mark>She carries a bucket of warm soapy water.</mark></p>
+                  <p>Hanneke, once an insurance clerk, goes first and says out loud what is about to go wrong. <mark>Dolores, once a switchboard operator, lends a hand with whatever needs doing.</mark></p>
                 </div>
-                <div class="decides think"><h4>How it decides</h4><p>“Nour’s bare footprints were clear, but clarity was not the same as a tested track.”</p><p>“No one carried or used a stick to test each step.”</p></div>
-                <div class="verdict bad"><strong>Fail</strong><span>Nour cuts her foot, and the crew go the long way.</span></div>
-                <div class="told"><h4>What the player reads</h4><blockquote>Nour’s bare prints show plainly, but no one can tell which patch of salt will hold.</blockquote><small>Written on the spot, for this crew in this scene.</small></div>
+                <div class="decides think"><h4>How it decides</h4><p>“Dolores sat beside Biscuit and stayed still until the second eye shut.”</p><p>“Kaia cleaned the bowl, satisfying the extra condition for Biscuit’s present.”</p></div>
+                <div class="verdict good"><strong>Success</strong><span>Biscuit fetches them an old floor plan.</span></div>
+                <div class="told"><h4>What the player reads</h4><blockquote>When Biscuit’s second eye shuts, it gets up, goes away, and comes back with an old floor plan in its mouth.</blockquote><small>Written on the spot, for this crew in this scene.</small></div>
               </section>
             </div>
           </article>
 
-          <p class="source">The rules are made up for comparison. The AI’s reasoning and stories come from recorded test runs of the demo; scenes and reasoning are shortened.</p>
+          <p class="source">The rules are made up for comparison. The AI’s reasoning and stories come from recorded test runs of both games; scenes and reasoning are shortened.</p>
         </div>
       </section>
 
@@ -215,18 +268,22 @@
               <p>The AI considers the world’s rules in every scene, along with each person, item and choice, even where you never thought about how they meet.</p>
             </div>
             <div>
-              <h4>World rules in the demo, as the AI reads them</h4>
+              <h4>World rules in Salt Caravan, as the AI reads them</h4>
               <ul class="laws">
                 <li>Shared salt is a truce.</li>
                 <li>The unseen are bound by the exact words of a promise.</li>
-                <li>Hosts expect leave to be asked aloud before anyone camps, pours or digs.</li>
+              </ul>
+              <h4>And in The Long Weekend</h4>
+              <ul class="laws">
+                <li>People see the job, not the face.</li>
+                <li>A favour is paid back the same night.</li>
               </ul>
             </div>
           </div>
           <div class="row">
             <div>
               <h3>The same words mean different things</h3>
-              <p>Two habits of one character, in two places. Nobody wrote a rule that links Musa to either of them.</p>
+              <p>Two habits of one character from Salt Caravan, in two places. Nobody wrote a rule that links Musa to either of them.</p>
             </div>
             <div class="grid">
               <div class="place"><img src="/overview/wadi-wedding.webp" width="1536" height="1024" loading="lazy" alt="" /><b>At a wedding</b></div>
@@ -249,7 +306,8 @@
               <ul class="said">
                 <li><img src="/overview/musa.webp" width="640" height="960" loading="lazy" alt="" /><div><q>I was only whistling. The hosts made a wedding song of it.</q><small>Musa, after the wedding</small></div></li>
                 <li><img src="/overview/halima.webp" width="640" height="960" loading="lazy" alt="" /><div><q>No one crossed the edge while I was watching.</q><small>Halima, after the wedding</small></div></li>
-                <li><img src="/overview/nour.webp" width="640" height="960" loading="lazy" alt="" /><div><q>I only asked what any clerk must ask.</q><small>Nour, after her questions drove a guest away</small></div></li>
+                <li><img src="/overview/wen.webp" width="640" height="960" loading="lazy" alt="" /><div><q>It was crooked. I would do it again, though perhaps with fewer fingers.</q><small>Wen, after the picture gallery</small></div></li>
+                <li><img src="/overview/ignatius.webp" width="640" height="960" loading="lazy" alt="" /><div><q>I was not waiting. I was making sure she had room.</q><small>Ignatius, after holding a vault door open and being locked in</small></div></li>
               </ul>
             </div>
           </div>
@@ -286,10 +344,10 @@
         <div class="in">
           <div>
             <h2>You give up certainty</h2>
-            <p>The same scene doesn’t always end the same way. You also wait some seconds for each verdict, and pay about a tenth of a cent.</p>
+            <p>The same scene doesn’t always end the same way. You also wait some seconds for each verdict, and pay a fraction of a cent.</p>
           </div>
           <div class="five">
-            <small>One scene, played five times with the same choices</small>
+            <small>One scene of Salt Caravan, played five times with the same choices</small>
             <div><span>The caravan leaves without water</span><svg viewBox="0 0 150 22" role="img" aria-label="Five times out of five"><circle cx="11" cy="11" r="9" /><circle cx="43" cy="11" r="9" /><circle cx="75" cy="11" r="9" /><circle cx="107" cy="11" r="9" /><circle cx="139" cy="11" r="9" /></svg></div>
             <div><span>Its leader gets hurt</span><svg viewBox="0 0 150 22" role="img" aria-label="Four times out of five"><circle cx="11" cy="11" r="9" /><circle cx="43" cy="11" r="9" /><circle cx="75" cy="11" r="9" /><circle cx="107" cy="11" r="9" /><circle class="miss" cx="139" cy="11" r="9" /></svg></div>
           </div>
@@ -299,11 +357,12 @@
       <section class="band end">
         <div class="in">
           <div>
-            <h2>The demo is one world. Try it with yours.</h2>
-            <p>Behind Salt Caravan is an engine for games of this kind. Describe your world in text files: its rules, people, places and stakes, and how the AI should judge. The same judge and storyteller take it from there. Add pictures, music and sounds when you have them; the game plays without. Everything is open source.</p>
+            <h2>Two worlds so far. Try it with yours.</h2>
+            <p>Behind both games is one engine. Describe your world in text files: its rules, people, places and stakes, and how the AI should judge. The same judge and storyteller take it from there. Add pictures, music and sounds when you have them; the game plays without. Everything is open source.</p>
             <div class="acts">
               <a class="repo" href="https://github.com/OdinMB/worlds-into-games" target="_blank" rel="noopener">View the code on GitHub</a>
-              <a class="play" href="/play/" data-play>Play the demo</a>
+              <a class="play" href="/play/" data-play="salt_caravan" data-back="Back to your caravan">Play Salt Caravan</a>
+              <a class="play" href="/long-weekend/" data-play="long_weekend" data-back="Back to your heist">Play The Long Weekend</a>
             </div>
           </div>
           <div class="files" tabindex="0" role="group" aria-label="The files of a setting"><b>your-setting/</b>
@@ -324,14 +383,14 @@
   moods.yaml          <i>pictures of moods</i>
   pictures/           <i>what they look like</i>
   sounds/             <i>and what you hear</i></div>
-          <p class="note">The stories are written by an AI while you play (OpenAI’s GPT-6 Luna). The pictures, the sound and the world were also made with AI.</p>
+          <p class="note">The stories are written by an AI while you play (OpenAI’s GPT-6 Luna). The pictures, the sound and the worlds were also made with AI.</p>
         </div>
       </section>
     </main>
 
     <footer class="foot">
       <div class="in">
-        <span>Salt Caravan, an experiment by <a href="https://odins.website">Odin Mühlenbein</a></span>
+        <span>Worlds into Games, an experiment by <a href="https://odins.website">Odin Mühlenbein</a></span>
         <a href="/imprint/">Legal notice / Impressum</a>
         <a href="/privacy/">Privacy</a>
         <a href="https://github.com/OdinMB/worlds-into-games">Source code (AGPL-3.0)</a>
