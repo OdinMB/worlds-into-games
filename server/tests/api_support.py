@@ -172,16 +172,16 @@ class Api:
 
 
 @asynccontextmanager
-async def serving(runs: Path, *contents: Content) -> AsyncIterator[Api]:
+async def serving(runs: Path, *contents: Content, seed: int = SEED) -> AsyncIterator[Api]:
     """The run routes on an app of their own that holds the worlds of `contents`, over the runs in
-    the folder `runs` and the rehearsal arbiter with no pause, every run on `SEED`."""
+    the folder `runs` and the rehearsal arbiter with no pause, every run on `seed`."""
     worlds, store, alerts = worlds_of(*contents), FileRunStore(runs), RecordedAlerts()
     tellings = Tellings(
         store, worlds, partial(rehearsal, pause_s=0), retry_pauses=(), alerts=alerts
     )
     app = create_app(
         load_settings({"ARBITER": "rehearsal", "RUN_SPEND_CAP_USD": str(CAP)}),
-        parts=AppParts(worlds, store, tellings, seed=lambda: SEED, alerts=alerts),
+        parts=AppParts(worlds, store, tellings, seed=lambda: seed, alerts=alerts),
         configure_logging=False,
     )
     transport = httpx.ASGITransport(app=app)
