@@ -33,7 +33,14 @@ export interface HeadFiles {
 const DESK = '#e4cfa9'
 /** Which of the book's colours stands for the desk around it, for each look; paper mixes its own, and sand
  * comes near. */
-const DESK_COLOUR: Readonly<Record<string, string>> = { paper: 'sand', poster: 'far' }
+const DESK_COLOUR: Readonly<Record<string, string | undefined>> = { paper: 'sand', poster: 'far' }
+
+/** The colour of the browser's bar: the desk's, in `book`'s look and colours. */
+function barColour({ look, colours }: HeadBook): string {
+  const desk = DESK_COLOUR[look]
+  if (desk === undefined) throw new Error(`no colour for the browser's bar in the look "${look}": name one in DESK_COLOUR (client/world/head.ts)`)
+  return colours[desk] ?? DESK
+}
 
 function escaped(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -93,7 +100,7 @@ export function playHead(book: HeadBook, files: HeadFiles, { site, page, base }:
     `<title>${escaped(book.title)}</title>`,
     ...(book.description === null ? [] : [named('description', book.description)]),
     ...(origin === null ? [] : [`<link rel="canonical" href="${origin}${page}" />`]),
-    named('theme-color', book.colours[DESK_COLOUR[book.look] ?? 'sand'] ?? DESK),
+    named('theme-color', barColour(book)),
     property('og:type', 'website'),
     property('og:site_name', site?.name ?? book.title),
     ...(origin === null ? [] : [property('og:url', `${origin}${page}`)]),

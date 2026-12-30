@@ -109,4 +109,8 @@ describe('the head of the play page', () => {
     const lines = head({ look: 'poster', colours: { sand: '#ddeeff', far: '#336677' } })
     expect(lines).toContain('<meta name="theme-color" content="#336677" />')
   })
+
+  it('refuses a look it has no colour of the browser’s bar for, by its name', () => {
+    expect(() => head({ look: 'woodcut', colours: { sand: '#ddeeff' } })).toThrow('"woodcut"')
+  })
 })
