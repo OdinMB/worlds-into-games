@@ -1,0 +1,49 @@
+# The shared mood library: the street, the sky, the building and its small lights, each in one temper.
+- id: wet-street
+  picture:
+    id: mood.wet-street
+    description: Street lamps doubled in a wet road, nobody on it.
+- id: empty-corridor
+  picture:
+    id: mood.empty-corridor
+    description: A long corridor of shut doors, one strip light flickering at its far end.
+- id: roofs-by-moon
+  picture:
+    id: mood.roofs-by-moon
+    description: Chimneys and water tanks under a thin moon, one window lit.
+- id: fog-lamps
+  picture:
+    id: mood.fog-lamps
+    description: Three street lamps fading one behind the other into fog.
+- id: stairwell-down
+  picture:
+    id: mood.stairwell-down
+    description: A square stairwell seen from the top, its rails turning down into the dark.
+- id: guards-room
+  picture:
+    id: mood.guards-room
+    description: A small lit window with a teapot, a plate of biscuits and an empty chair behind it.
+- id: camera-turning
+  picture:
+    id: mood.camera-turning
+    description: One camera on a wall bracket, its cone of light sweeping an empty floor.
+- id: lit-window-high
+  picture:
+    id: mood.lit-window-high
+    description: The bank's tall dark front with a single yellow window near the roof.
+- id: noodle-car
+  picture:
+    id: mood.noodle-car
+    description: A parked car seen from behind, two heads inside, steam on its windows.
+- id: pigeons-startled
+  picture:
+    id: mood.pigeons-startled
+    description: A burst of pigeons leaving a ledge, black against a street lamp.
+- id: long-shadows
+  picture:
+    id: mood.long-shadows
+    description: Five long shadows of walking people on a cobbled lane, the people themselves out of sight.
+- id: grey-river
+  picture:
+    id: mood.grey-river
+    description: First grey light over a river bridge, one early bus crossing it.

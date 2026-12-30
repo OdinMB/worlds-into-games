@@ -1,0 +1,293 @@
+# A threshold: its fixed core, its three slots of variants and what ties it to a run. The thresholds come
+# in any order, so this one ends a night's work, never the job.
+id: way-out
+name: The Way Out
+kind: situation
+picture:
+  id: challenge.way-out.main
+  description: A small round van at a kerb with one wheel in a big puddle, a traffic warden in a long raincoat beside it, pen on a pad.
+opening: >-
+  The van stands where they left it, in the side street behind the bank. So does a traffic warden, who
+  was not there before. The warden has begun to write. Anyone who looked in at the van's back window would
+  have questions.
+signs:
+  - The ticket is half written, and the pen has stopped.
+  - The gutter is flooded, and the van stands in the middle of it.
+  - Two people sit at the bus stop on the corner, where no bus has stopped for a year.
+stakes: Drive off in the van, or leave it where it is and walk home with everything in their arms.
+# The wait passage states nothing a rolled condition can change.
+wait_passage: >-
+  The warden looks at the van, at the crew, and at the van again. The van is parked beautifully. That
+  has never helped anyone. Somewhere behind the crew a door is closing, quite slowly.
+consequences:
+  - id: way-out-good
+    severity: good
+    effect: item-gained
+    ask: met
+    name: The warden tears up the ticket, and points out that somebody has left a tin of honey cakes on the roof of the van.
+    when: >-
+      Only once what the warden asks is met: a forward member also treated the warden as company, with
+      a joke, a name, a song or a minute's talk about anything but the ticket, because people cross
+      the road when they see a warden, and a warden whom somebody talks to will talk back. Politeness
+      about the ticket is not this.
+    item: cake-tin
+  - id: way-out-bad
+    severity: bad
+    effect: wound
+    ask: unmet-at-end
+    name: The van is clamped, and the crew walk home across the whole city, carrying everything.
+    when: >-
+      By the end, what the warden asks was still unmet, so the ticket was finished and the clamp came
+      out, because a warden who has been given no reason does the job, and it is eleven stops to
+      Lantern Street, on foot.
+    card: dawn-tired
+  - id: way-out-in-the-gutter
+    severity: bad
+    effect: wound
+    name: The gutter is deeper than it looks, and somebody is in it to the waist.
+    when: >-
+      A forward member stepped, knelt or reached into the flooded gutter, to push the van, to hide, to
+      mend something or to fetch something out, because there is a hole under the water, and the
+      warden has a form about it from last March. Whoever keeps to the kerb, or works from it with
+      something long, stays dry.
+    card: dawn-soaked
+  - id: way-out-kept-as-evidence
+    severity: bad
+    effect: item-lost
+    name: The warden puts something of the crew's into a bag, writes a number on it, and says they may collect it on Tuesday.
+    when: >-
+      A forward member let the warden see an item they carry that plainly belongs to a guard, a cleaner
+      or the bank, or that no honest driver would be carrying at night, because the warden collects lost
+      property on the side, and is very thorough. What is given to the warden freely is not kept as evidence.
+asks:
+  variants:
+    - id: way-out-asks
+      facts: >-
+        The warden wants to be treated decently: something hot to drink, or somebody who says sorry for
+        where the van stands, and means it.
+      why: Everybody lies to wardens, and nobody has ever brought one a cup of anything.
+      clues:
+        - id: way-out-asks-clue
+          wording: The warden writes one word, yawns, and looks at a window across the street, where somebody is putting a kettle on.
+      consequences:
+        - id: way-out-ask-good
+          severity: good
+          effect: item-gained
+          name: The warden takes a guard's jacket off the railings, where it has hung since Friday, and says that it must be theirs.
+          when: >-
+            A forward member gave the warden something hot, or said sorry for the van and meant it,
+            because decency is so rare on this round that it has to be returned at once.
+          item: guards-jacket
+    - id: way-out-asks2
+      facts: >-
+        The warden wants the drain under the van cleared, so that the street stops flooding. The van must
+        be pushed back half its length first. Then the grating has to be cleared, with something long
+        or with a bare arm.
+      why: The council has had eleven letters about it, and sent eleven receipts.
+      clues:
+        - id: way-out-asks2-clue
+          wording: The warden's boots are full of water, and a form folded into a small boat is sailing past them.
+      consequences:
+        - id: way-out-ask2-good
+          severity: good
+          effect: item-gained
+          name: The drain gives a gulp, the street empties, and out comes the crowbar that was blocking it.
+          when: >-
+            A forward member cleared the grating, because what blocks a drain behind a bank is what some
+            other thief threw away in a hurry.
+          item: crowbar
+    - id: way-out-asks3
+      facts: >-
+        The warden wants a piece of paper with a stamp on it. Any paper and any stamp, so long as it can
+        be put in the bag and counted.
+      why: At the depot nobody has ever read one of the papers. They only weigh the bag, every morning.
+      clues:
+        - id: way-out-asks3-clue
+          wording: The warden's bag stands open on the van's bonnet, and beside it a small pair of kitchen scales.
+      consequences:
+        - id: way-out-ask3-good
+          severity: good
+          effect: item-gained
+          name: The warden weighs the paper, is delighted, and gives the crew a clean clipboard, since they obviously do things properly.
+          when: >-
+            A forward member handed over a paper with a stamp on it, because the bag is now heavy enough
+            to go home, and the warden has clipboards to spare and nobody to give them to.
+          item: clipboard
+forbids:
+  variants:
+    - id: way-out-forbids
+      facts: Nobody may take anything from the warden, not the whistle, not the pen and not a button.
+      why: The warden has been robbed on every street of this round, and has thought of something.
+      clues:
+        - id: way-out-forbids-clue
+          wording: Everything on the warden's belt is shiny, and hangs by a thread, and one of the buttons is a lens.
+      consequences:
+        - id: way-out-grave
+          severity: grave
+          effect: wound
+          name: The button takes a picture, a very sharp one, of a hand and of the face behind it.
+          when: >-
+            Only when a forward member's own fired cost made them take something from the warden; it
+            falls on that member, because every shiny thing on that belt is tied to the lens.
+          card: on-camera
+    - id: way-out-forbids2
+      facts: >-
+        Nobody may tell the warden, aloud or in writing, what the van is really for or who they really
+        are.
+      why: >-
+        Whatever a warden is told, a warden must write down. This one would much rather not know, and
+        is doing everything to say so.
+      clues:
+        - id: way-out-forbids2-clue
+          wording: The warden asks "And what have we been doing tonight?" and at once begins to cough, very loudly.
+      consequences:
+        - id: way-out-grave2
+          severity: grave
+          effect: wound
+          name: The warden closes both eyes, sighs, and writes it all down, name, time and van.
+          when: >-
+            Only when a forward member's own fired cost made them tell the warden, or sign, the truth
+            about the van or about themselves; it falls on that member, because a warden must write
+            down what a warden is told, and the guards read the warden's book.
+          card: in-the-log
+    - id: way-out-forbids3
+      facts: Nobody may greet, wave to, help or go near the two people at the bus stop.
+      why: >-
+        They are guards in their own coats, told to watch the street. They will not get up unless
+        somebody gives them a reason to.
+      clues:
+        - id: way-out-forbids3-clue
+          wording: One of the two at the bus stop is reading a newspaper, and the other is reading the same page from behind.
+      consequences:
+        - id: way-out-grave3
+          severity: grave
+          effect: lost
+          name: The two at the bus stop are so pleased to be spoken to that they take the friendly one in for tea, until Tuesday.
+          when: >-
+            Only when a forward member's own fired cost made them greet, wave to, help or go to the two
+            at the bus stop; it falls on that member, because the guards may sit there all night, but
+            whoever comes to them has to be asked in.
+third:
+  name: Who the warden is
+  variants:
+    - id: way-out-third
+      facts: >-
+        The warden was once in a crew like this one, knows exactly what the van is, and misses it more
+        than anyone at home is allowed to know.
+      why: Crews get old. One of them has to have a pension.
+      clues:
+        - id: way-out-third-clue
+          wording: The warden's shoes make no sound at all, not even in the puddle.
+      consequences:
+        - id: way-out-an-old-hand
+          severity: good
+          effect: item-gained
+          ask: met
+          name: The warden shows the crew how it used to be done, and gives them the long scarves from the old days.
+          when: >-
+            Only once what the warden asks is met: a forward member asked the warden's advice, or talked
+            to them as one of the trade, without saying what the van is for, because an old hand will
+            tell anyone how, so long as nobody says what.
+          item: silk-scarves
+    - id: way-out-third2
+      facts: >-
+        The van has been searched already, by somebody very tidy. Nothing is missing. One thing has been
+        added, under the driver's seat, and it is ticking.
+      why: >-
+        One of the bank's cleaners does not like the bank. She has left the crew her kitchen timer, as a
+        present, and wound it up so that they would find it.
+      clues:
+        - id: way-out-third2-clue
+          wording: The glove box is shut. They always leave it open.
+      consequences:
+        - id: way-out-under-the-seat
+          severity: good
+          effect: item-gained
+          name: What ticks under the seat is a clockwork hen, with a note that says GOOD LUCK, RONALD'S WIFE.
+          when: >-
+            A forward member noticed that something had been changed in the van and looked for it calmly,
+            because a present is found by whoever looks, and she gave the hen a whole hour.
+          item: hen-timer
+    - id: way-out-third3
+      facts: >-
+        The warden is not a warden any more. They were let go in the spring, and have walked the same
+        round every night since, in a uniform hired from a costume shop.
+      why: Nobody else knew about the drain, and a street ought to have somebody.
+      clues:
+        - id: way-out-third3-clue
+          wording: The number on the warden's badge is the telephone number of a costume shop.
+      consequences:
+        - id: way-out-the-cap-comes-off
+          severity: good
+          effect: item-gained
+          ask: met
+          name: The warden takes off the cap, sits down on the kerb for a minute, and leaves the crew the bucket the street is kept clean with.
+          when: >-
+            Only once what the warden asks is met: a forward member let the warden know, kindly, that
+            they had seen through the uniform, or thanked the warden for looking after the street,
+            because it is hard to be the only one who knows, and whoever knows may help.
+          item: bucket
+condition_notes:
+  rain: In hard rain the ticket is turning to soup, and the gutter is still rising.
+  river-fog: River fog fills the side street, and the two at the bus stop are only a newspaper.
+  hot-night: On a hot night the warden's collar is undone, and the flooded gutter has begun to smell.
+  shift-change: At shift change the warden would be off duty in ten minutes, and has just remembered it.
+  small-hours: In the small hours any engine sounds like the only one in the city.
+  first-light: At first light the baker's boy, the milk and three joggers are about to come round the corner.
+  police-nearby: With a patrol car across the street, the officers wave their chopsticks at the warden, and the warden waves back.
+  half-the-lights: With half the lights out only the lamp above the van is burning, as if on purpose.
+  another-crew: The other crew have been round the van, and left orange peel on its step.
+hooks:
+  - id: way-out-knows-tomasz
+    requirement: trait
+    required_id: tomasz-fast-exit
+    line: The warden has written Tomasz's bicycle eleven tickets, and has never once caught him.
+  - id: way-out-knows-the-lilies
+    requirement: item
+    required_id: lilies
+    line: The warden sees the lilies, thinks that somebody has died, and takes off the cap.
+  - id: way-out-knows-tired
+    requirement: wound
+    required_id: dawn-tired
+    line: The warden has walked home behind one of the crew already this weekend, and steered them round the lamp posts.
+  - id: way-out-knows-nobody
+    requirement: nobody
+    line: The warden has never given anyone in this crew a ticket, and is almost sorry to begin.
+rumours:
+  - id: way-out-rumour-hot-cup
+    wording: There's a warden behind Grandle's who has torn up a ticket for a cup of coffee.
+    variant: way-out-asks
+  - id: way-out-rumour-dont-tell
+    wording: When a warden coughs, stop talking.
+    variant: way-out-forbids2
+  - id: way-out-rumour-costume
+    wording: The costume shop on Mill Lane has had one uniform out on hire since the spring, and it is paid for every week.
+    variant: way-out-third3
+wound_cards:
+  - id: dawn-tired
+    name: Dead Tired
+    cost: They fall asleep whenever they stand still, and lean on whoever is nearest.
+    scar:
+      id: dawn-tired-scar
+      name: Cat-Napper
+      gift: Five minutes' sleep, anywhere at all, does them for a whole night.
+      cost: They cannot sit in a comfortable chair without shutting their eyes.
+  - id: dawn-soaked
+    name: Soaked Through
+    cost: They shiver and drip, and their shoes squeak at every step.
+    scar:
+      id: dawn-soaked-scar
+      name: Weatherproof
+      gift: No rain, puddle or cold wind has slowed them since.
+      cost: They walk straight through every puddle, and never notice who is splashed.
+vignettes:
+  - id: way-out-vignette-hen-under-the-seat
+    variant: way-out-third2
+    picture:
+      id: vignette.way-out-hen-under-the-seat
+      description: A tin clockwork hen on the floor under a car seat, a small folded note propped against it.
+  - id: way-out-vignette-costume-label
+    variant: way-out-third3
+    picture:
+      id: vignette.way-out-costume-label
+      description: The back of an open uniform collar with a paper hire tag hanging from it on a string.

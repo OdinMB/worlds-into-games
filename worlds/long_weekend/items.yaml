@@ -1,0 +1,133 @@
+# The items a crew can carry: the ten the crew bring, then six found on the way.
+- id: crowbar
+  name: Short Crowbar
+  description: >-
+    A forearm's length of steel. It opens crates, drains and stuck doors, and it rings like a bell
+    when it is dropped. Nobody who sees it believes that you are only visiting.
+  picture:
+    id: item.crowbar
+    description: A short steel bar with a hooked, split end, leaning on nothing.
+- id: thermos
+  name: Thermos of Coffee
+  description: >-
+    Two litres of coffee, hot and very sweet. No one on a night shift has ever refused a cup. It
+    stays too hot to hold for hours, and whoever drinks it will not sleep before noon.
+  picture:
+    id: item.thermos
+    description: A dented steel flask, its cup-shaped lid beside it, a curl of steam rising.
+- id: borrowed-pass
+  name: Borrowed Pass
+  description: >-
+    A cleaner's pass on a cord. It opens service doors, and it writes down every one it opens. The
+    photograph shows a bald man called Ronald.
+  picture:
+    id: item.borrowed-pass
+    description: A plastic pass with a small portrait of a bald man, hanging from a looped neck cord.
+- id: radio
+  name: Pocket Radio
+  description: >-
+    It hears the guards' channel. Turned up, or pressed to talk, the guards hear it too. If its
+    bent aerial touches metal, it plays dance music instead.
+  picture:
+    id: item.radio
+    description: A small box radio with one round dial and a long aerial bent like an elbow.
+- id: clipboard
+  name: Clipboard
+  description: >-
+    A clipboard with a delivery form and a pen on a string. People hold doors for it. Sooner or
+    later someone asks to see what is written on it, and the form is for forty chairs.
+  picture:
+    id: item.clipboard
+    description: A clipboard with one sheet of paper, a pen dangling from it on a string.
+- id: cake-tin
+  name: Tin of Honey Cakes
+  description: >-
+    A round tin of twelve honey cakes, baked this afternoon. The smell goes ahead of it round
+    corners. They are soft and sticky: fingers, papers and door handles stay sticky afterwards.
+  picture:
+    id: item.cake-tin
+    description: An open round tin of small domed cakes, its lid propped against it.
+- id: lilies
+  name: Bunch of White Lilies
+  description: >-
+    A dozen white lilies in paper. Nobody stops a person who is carrying flowers, and everybody
+    asks who they are for. The orange pollen stains whatever brushes past it, and it makes some
+    people sneeze.
+  picture:
+    id: item.lilies
+    description: A tall bunch of trumpet-shaped lilies wrapped in a cone of paper.
+- id: silk-scarves
+  name: Twenty Metres of Scarves
+  description: >-
+    Silk scarves in every colour, knotted end to end and packed into one sleeve. Once they start to
+    come out, they do not stop. They will hold a grown person's weight, and they can be seen from
+    across the square.
+  picture:
+    id: item.silk-scarves
+    description: A long chain of knotted scarves pouring out of a single empty sleeve into a heap.
+- id: rubber-stamp
+  name: Rubber Stamp
+  description: >-
+    A wooden stamp that prints APPROVED in red, with its own wet pad. Nobody at the bank has ever
+    questioned it. The ink takes an hour to dry and comes off on hands, cuffs and faces.
+  picture:
+    id: item.rubber-stamp
+    description: A wooden-handled stamp standing on an open tin ink pad.
+- id: bucket
+  name: Bucket and Squeegee
+  description: >-
+    A tin bucket of warm soapy water with a squeegee on a stick. People look straight through
+    anyone who is cleaning. The bucket slops when it is hurried, and a soapy floor is a slide.
+  picture:
+    id: item.bucket
+    description: A tin bucket topped with foam, a long-handled squeegee standing in it.
+- id: floor-plan
+  name: Floor Plan
+  description: >-
+    The building as it was drawn in 1987, on blue paper, with the architect's round stamp in the
+    corner. Most of the walls are still there. Unfolded, it is as big as a tablecloth and it
+    crackles.
+  picture:
+    id: item.floor-plan
+    description: A big sheet of folded blue paper half opened, white lines of rooms on it.
+- id: hen-timer
+  name: Clockwork Hen
+  description: >-
+    A kitchen timer in the shape of a hen. Wound up, it ticks loudly, and after any time up to an
+    hour it clucks and rings for ten seconds, wherever it has been left. It cannot be stopped once
+    it is wound.
+  picture:
+    id: item.hen-timer
+    description: A fat tin hen on a round base marked with minutes, a wind-up key in its side.
+- id: guards-jacket
+  name: Guard's Spare Jacket
+  description: >-
+    A real Grandle's guard's jacket, two sizes too big, with a badge and somebody's sandwich in the
+    pocket. Whoever wears it is taken for a guard, and is asked to do what guards do.
+  picture:
+    id: item.guards-jacket
+    description: An empty uniform jacket on a wire hanger, a badge on its chest, half a sandwich in its pocket.
+- id: mouth-organ
+  name: Mouth Organ
+  description: >-
+    It has played in the Marigold's band for thirty years, and it knows every dance there is.
+    Feet move when they hear it. It has no quiet way of being played.
+  picture:
+    id: item.mouth-organ
+    description: A short mouth organ with two rows of square holes, three notes of paper rising from it.
+- id: moving-blanket
+  name: Moving Blanket
+  description: >-
+    A thick grey blanket for wrapping pianos. It swallows sound and keeps people warm. Whatever is
+    under it, everyone takes for furniture, and nobody ever offers to help carry furniture.
+  picture:
+    id: item.moving-blanket
+    description: A heavy quilted blanket draped over something the shape of a small piano.
+- id: key-ring
+  name: Ring of Forty Keys
+  description: >-
+    An iron ring with forty keys. Each one opens something in this city, and nobody remembers what.
+    Finding the right one takes patience, and all the others jingle while you look.
+  picture:
+    id: item.key-ring
+    description: A big iron ring crowded with keys of every shape, fanned out like a wheel.

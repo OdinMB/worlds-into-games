@@ -1,0 +1,352 @@
+# The resting places between thresholds, each with its actions: trade, learn, recon and tend.
+- id: all-night-diner
+  name: The All-Night Diner
+  description: >-
+    Six stools, one cook, and a back booth that nobody can see from the street. The cook asks no
+    questions and burns the toast. Everyone who works at night in this city eats here sooner or
+    later, on both sides of the law.
+  picture:
+    id: place.all-night-diner
+    description: >-
+      A small lit diner on a dark corner, seen through its long window: six round stools at a
+      counter, a cook with a pan, steam against the glass.
+  actions:
+    - id: diner-gossip
+      name: Listen to the Cabbies
+      description: >-
+        The cabbies at the counter know every door in town: hear one true clue about the next
+        threshold.
+      cost: 0
+      effect:
+        kind: recon
+        reveals: clue
+        ahead: 1
+    - id: diner-swap
+      name: Swap with the Cook
+      description: >-
+        The cook takes one thing for his shelf of odd things, fills a thermos, and throws in the
+        clipboard the health inspector forgot.
+      cost: 1
+      effect:
+        kind: trade
+        gains: [thermos, clipboard]
+    - id: diner-first-aid
+      name: Use the First-Aid Box
+      description: >-
+        The cook was an army medic. For a gift he looks after one member's wound at the counter,
+        until it closes into a scar.
+      cost: 1
+      effect:
+        kind: tend
+        scope: one
+    - id: diner-lesson
+      name: Dry the Dishes
+      description: >-
+        The dishwasher ran with crews for thirty years and retired with clean hands. Bring a gift,
+        pick up a towel, and learn one of the old ways.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [phones-in-the-bag, one-pot-of-soup, we-pay-the-little-people]
+    # A second place teaching the crew to walk, and the truth to the night shift.
+    - id: diner-guards-table
+      name: Sit at the Guards' Table
+      description: >-
+        Two guards on their break move up to make room. Give them something for the table, and learn
+        what they notice about people and what they let go by.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [never-lie-to-the-night-shift, never-run]
+- id: lock-up
+  name: The Lock-Up Under the Railway
+  description: >-
+    A rented arch, full to the roof with other people's furniture. Every train shakes the lamps and
+    rings the teacups. Its owner did three jobs, was never caught, and has told nobody but everyone.
+  picture:
+    id: place.lock-up
+    description: >-
+      A brick railway arch with its shutter half up, stacked chairs and wardrobes inside round one
+      hanging lamp, a train passing over the top.
+  actions:
+    - id: lockup-railway-phone
+      name: Ring from the Railway Phone
+      description: >-
+        An old friend in the signal box sees half the city from his window, and tells one true clue
+        about the next threshold.
+      cost: 0
+      effect:
+        kind: recon
+        reveals: clue
+        ahead: 1
+    - id: lockup-plans
+      name: Study the Old Plans
+      description: >-
+        Leave a gift and spread the old plans on a wardrobe door: one hidden part of the next
+        threshold turns face-up.
+      cost: 1
+      effect:
+        kind: recon
+        reveals: part
+        ahead: 1
+    - id: lockup-shelf
+      name: Search the Shelves
+      description: >-
+        Leave one thing on the shelves and take two: a floor plan nobody has unfolded for years and
+        a pocket radio with a bent aerial.
+      cost: 1
+      effect:
+        kind: trade
+        gains: [floor-plan, radio]
+    - id: lockup-workbench
+      name: Clear the Workbench
+      description: >-
+        The owner wants his bench back. For an item he lets the crew carry off the crowbar and the
+        ring of keys that lie on it.
+      cost: 1
+      effect:
+        kind: trade
+        gains: [crowbar, key-ring]
+    - id: lockup-lesson
+      name: Hear How the Old Crew Did It
+      description: >-
+        Give the owner a gift and an hour of your time. He tells all three jobs from the beginning,
+        and there is one thing worth learning in them.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [walk-it-through, empty-pockets, nobody-goes-alone]
+- id: marigold
+  name: The Marigold
+  description: >-
+    The dance hall on Lantern Street, shut for the weekend and never quite empty. The street built
+    it with its own hands, and the floor still dips where the bricklayers stopped for lunch.
+    Somebody is always practising something in the back.
+  picture:
+    id: place.marigold
+    description: >-
+      The inside of an old dance hall, paper lanterns in a row over a wide bare floor, one couple
+      waltzing in their coats, a small empty bandstand behind.
+  actions:
+    - id: marigold-waltz
+      name: Dance One Waltz
+      description: >-
+        Put a gift in the band's hat and dance one slow waltz, all together. Everyone's wounds close
+        into scars before the music stops.
+      cost: 1
+      effect:
+        kind: tend
+        scope: all
+    - id: marigold-kitchen
+      name: Look In at the Kitchen
+      description: >-
+        The kitchen has baked for Saturday, since somebody must believe in Saturday. Take a tin of
+        honey cakes along.
+      cost: 0
+      effect:
+        kind: trade
+        gains: [cake-tin]
+    - id: marigold-band-room
+      name: Trade in the Band Room
+      description: >-
+        Leave something the band can use, and take the spare mouth organ and a very long sleeve of
+        scarves from the dressing-up box.
+      cost: 1
+      effect:
+        kind: trade
+        gains: [mouth-organ, silk-scarves]
+    - id: marigold-dance-lesson
+      name: Take a Lesson
+      description: >-
+        The dance teacher has kept three crews out of prison by teaching them to count. Bring a gift
+        and learn one of the ways to move together.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [walk-it-through, swap-a-shoe, only-the-wedding]
+    - id: marigold-cloakroom
+      name: Ask at the Cloakroom
+      description: >-
+        Everybody's cousin works at the bank, and the cloakroom attendant has hung up all their
+        coats. For a gift, hear a true clue about each of the next three thresholds.
+      cost: 1
+      effect:
+        kind: recon
+        reveals: clue
+        ahead: 3
+- id: laundrette
+  name: The Midnight Laundrette
+  description: >-
+    Twelve machines, a bench and a smell of warm soap. The bank sends its uniforms here in blue
+    sacks. The woman who runs it folds everything in thirds, empties every pocket and forgets
+    nothing she finds.
+  picture:
+    id: place.laundrette
+    description: >-
+      A row of round washing-machine doors glowing in a narrow shop, a woman folding a uniform at a
+      long table, blue sacks piled by her feet.
+  actions:
+    - id: laundrette-uniform-sacks
+      name: Help with the Uniform Sacks
+      description: >-
+        Give her something and take something: a guard's jacket nobody has claimed, and the blanket
+        the machines were delivered in.
+      cost: 1
+      effect:
+        kind: trade
+        gains: [guards-jacket, moving-blanket]
+    - id: laundrette-mop-the-floor
+      name: Mop the Floor
+      description: >-
+        One machine always leaks. Mop up after it and keep the bucket and squeegee, since she has
+        four.
+      cost: 0
+      effect:
+        kind: trade
+        gains: [bucket]
+    - id: laundrette-pocket-shelf
+      name: Read the Pocket Shelf
+      description: >-
+        Notes, lists and tickets from the guards' pockets lie on a shelf in rows. For a gift, read
+        them: a true clue about each of the next two thresholds.
+      cost: 1
+      effect:
+        kind: recon
+        reveals: clue
+        ahead: 2
+    - id: laundrette-hot-towel
+      name: Sit Under a Hot Towel
+      description: >-
+        For a gift she wraps one member in hot towels and tells them about her knees, until their
+        wound closes into a scar.
+      cost: 1
+      effect:
+        kind: tend
+        scope: one
+    - id: laundrette-folding
+      name: Fold with Her
+      description: >-
+        Bring a gift, take the other end of a sheet, and learn one of the ways to leave no trace of
+        yourself in anything.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [empty-pockets, swap-a-shoe, as-we-found-it]
+- id: bus-terminus
+  name: The Terminus of the N7
+  description: >-
+    The N7 does not run any more, but its shelter is still lit, and its drivers still meet there
+    out of habit. There is a lost-property office with nobody in it, and a flower stall that opens
+    before anybody could want flowers.
+  picture:
+    id: place.bus-terminus
+    description: >-
+      An old night bus parked beside a lit shelter, three drivers in long coats on its bench, a
+      flower stall with full pails next to them.
+  actions:
+    - id: terminus-timetable
+      name: Read the Back of the Timetable
+      description: >-
+        Drivers write what they see on the back of the old timetable: one hidden part of the next
+        threshold turns face-up.
+      cost: 0
+      effect:
+        kind: recon
+        reveals: part
+        ahead: 1
+    - id: terminus-last-round
+      name: Ride the Last Round
+      description: >-
+        For a gift a driver takes the N7 round once more, past every window of the bank. A true clue
+        about each of the next two thresholds goes by.
+      cost: 1
+      effect:
+        kind: recon
+        reveals: clue
+        ahead: 2
+    - id: terminus-lost-property
+      name: Visit Lost Property
+      description: >-
+        The rule is painted on the hatch: bring one, take two. There is a cleaner's pass in the
+        drawer, and yesterday's lilies stand in the sink, still good.
+      cost: 1
+      effect:
+        kind: trade
+        gains: [borrowed-pass, lilies]
+    - id: terminus-drivers-bench
+      name: Sit on the Drivers' Bench
+      description: >-
+        Give the drivers a gift and hear how forty years of nights have taught them to treat the
+        people who are awake.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [we-pay-the-little-people, never-lie-to-the-night-shift]
+    # A second place teaching the crew to own up.
+    - id: terminus-driver-training
+      name: Take the Driver's Test
+      description: >-
+        A new driver had to say aloud what they did badly before they got a bus. Bring the old
+        examiner a gift and learn why.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [own-up, never-run]
+- id: pigeon-loft
+  name: The Pigeon Loft
+  description: >-
+    A shed on a flat roof, straight across from the bank's top floor. Its keeper stamped papers at
+    the town hall for thirty years and now keeps forty pigeons, each named after a mayor. They can
+    see everything from up here, and so can the pigeons.
+  picture:
+    id: place.pigeon-loft
+    description: >-
+      A wooden pigeon shed on a flat roof at night, birds in a row along its gutter, a keeper in a
+      long scarf at a telescope pointed at a tall dark building.
+  actions:
+    - id: pigeon-loft-telescope
+      name: Look Through the Telescope
+      description: >-
+        Wait your turn behind the pigeons and look across: one true clue about the next threshold.
+      cost: 0
+      effect:
+        kind: recon
+        reveals: clue
+        ahead: 1
+    - id: pigeon-loft-notebook
+      name: Read the Keeper's Notebook
+      description: >-
+        The keeper writes down which window lights when. For a gift, a hidden part of each of the
+        next two thresholds turns face-up.
+      cost: 1
+      effect:
+        kind: recon
+        reveals: part
+        ahead: 2
+    - id: pigeon-loft-old-desk
+      name: Empty the Old Desk
+      description: >-
+        The keeper took the desk home from the town hall and never looked inside. For an item, have
+        what is in it: a red stamp and a clockwork hen.
+      cost: 1
+      effect:
+        kind: trade
+        gains: [rubber-stamp, hen-timer]
+    - id: pigeon-loft-soup
+      name: Share the Keeper's Supper
+      description: >-
+        Bring something for the shelf and sit down to onion soup among the pigeons. The keeper knows
+        how a crew should spend the hour before.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [one-pot-of-soup, own-up, phones-in-the-bag]
+    - id: pigeon-loft-homing
+      name: Bring the Pigeons In
+      description: >-
+        Give the keeper a gift and help count the birds home. Forty went out, and nobody goes to bed
+        until there are forty.
+      cost: 1
+      effect:
+        kind: learn
+        teaches: [nobody-goes-alone, as-we-found-it, only-the-wedding]

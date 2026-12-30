@@ -1,0 +1,276 @@
+# A threshold: its fixed core, its three slots of variants and what ties it to a run.
+id: guard-dog
+name: Biscuit
+kind: being
+picture:
+  id: challenge.guard-dog.main
+  description: A very large shaggy dog lying right across a narrow doorway, chin on its paws, one eye open.
+opening: >-
+  A very large dog lies across the only door in the corridor. The brass plate on the collar says
+  BISCUIT. One eye is shut. The other is looking at the crew's shoes. With each breath the dog takes,
+  the door rattles.
+signs:
+  - The water bowl is empty, and a small sink hangs on the wall above it.
+  - A lead hangs all crooked on a hook by the door, chewed through in two places.
+  - A rubber ball lies against the wall, flat on one side.
+stakes: Get past Biscuit and through the door, or go out of the window and along the ledge.
+# The wait passage states nothing a rolled condition can change.
+wait_passage: >-
+  Biscuit sighs, and the open eye goes slowly from one pair of shoes to the next. The dog is longer
+  than the door is wide. Nobody in the crew wants to be the first to step over.
+consequences:
+  - id: guard-dog-good
+    severity: good
+    effect: item-gained
+    ask: met
+    name: Biscuit goes away, comes back, and lays an old floor plan at the crew's feet, only slightly chewed.
+    when: >-
+      Only once what Biscuit asks is met: a forward member also put something of Biscuit's right that
+      Biscuit had not asked for, the bowl, the ball, the rattling door or the cold floor, by mending,
+      cleaning, straightening or covering it, because a dog who has been looked after brings a present,
+      and Biscuit's presents come from the guards' desk. Doing what Biscuit asks is not enough by
+      itself, and neither is patting.
+    item: floor-plan
+  - id: guard-dog-bad
+    severity: bad
+    effect: wound
+    ask: unmet-at-end
+    name: The crew take the ledge, a pigeon objects, and an ankle pays for it.
+    when: >-
+      By the end, what Biscuit asks was still unmet, so Biscuit did not move and the crew went round
+      by the window, because the ledge is as wide as a shoe and the pigeons think it is theirs.
+    card: twisted-ankle
+  - id: guard-dog-lies-down-on-them
+    severity: bad
+    effect: wound
+    name: Biscuit decides that somebody is a cushion, and lies down on them.
+    when: >-
+      A forward member lay down, curled up or stayed sitting on the floor beside Biscuit after Biscuit
+      had what was asked, or crawled past at Biscuit's own height, because whoever is warm, low and
+      not going anywhere is somewhere to lie. Sitting down for as long as the dog asks is not this.
+    card: dog-sat-on
+  - id: guard-dog-takes-it-to-bed
+    severity: bad
+    effect: item-lost
+    name: Biscuit takes something from a hand, very gently, and goes to sleep on it.
+    when: >-
+      A forward member held out or put down, within Biscuit's reach, an item they carry that is soft,
+      or smells of food or of another animal, because Biscuit sleeps on what Biscuit likes, and
+      nobody has ever got anything out from under Biscuit. A thing thrown for the dog to fetch, or
+      given as what the dog asks, is not taken this way.
+asks:
+  variants:
+    - id: guard-dog-asks
+      facts: >-
+        Biscuit wants company: someone who sits down on the floor alongside and stays there, quite
+        still, until Biscuit's second eye shuts.
+      why: Everybody who comes along this corridor steps over Biscuit on the way to somewhere else.
+      clues:
+        - id: guard-dog-asks-clue
+          wording: The carpet beside the dog is worn in the shape of a person sitting.
+      consequences:
+        - id: guard-dog-ask-good
+          severity: good
+          effect: item-gained
+          name: Biscuit rolls over with a groan, and there is a guard's jacket underneath, warm and hairy.
+          when: >-
+            A forward member sat down beside Biscuit and stayed until the second eye shut, because a
+            dog who feels safe rolls over, and Biscuit had been keeping the jacket warm for somebody
+            who used to sit there.
+          item: guards-jacket
+    - id: guard-dog-asks2
+      facts: >-
+        Biscuit wants fresh water in the bowl, with nothing in it: no soap, no coffee, no old leaves.
+      why: The guard forgot, the night is long, and Biscuit once drank from a cleaner's pail and remembers it.
+      clues:
+        - id: guard-dog-asks2-clue
+          wording: The bowl has been pushed along the floor until it stands exactly under the tap.
+      consequences:
+        - id: guard-dog-ask2-good
+          severity: good
+          effect: item-gained
+          name: Biscuit drinks for a full minute, then noses a lost radio out from under the sink.
+          when: >-
+            A forward member filled the bowl with clean water and put it where Biscuit could reach it,
+            because a dog who has drunk gets up, and what was behind the dog can be seen.
+          item: radio
+    - id: guard-dog-asks3
+      facts: >-
+        Biscuit wants something thrown along the corridor, away from the door, and then thrown again
+        when it comes back.
+      why: Nobody has played with Biscuit since the guard hurt his shoulder, and once is not a game.
+      clues:
+        - id: guard-dog-asks3-clue
+          wording: Whenever somebody lifts an arm, the tail hits the floor once, like a drum.
+      consequences:
+        - id: guard-dog-ask3-good
+          severity: good
+          effect: item-gained
+          name: On the second throw Biscuit brings back the wrong thing, a ring of forty keys.
+          when: >-
+            A forward member threw something for Biscuit twice, because a happy dog fetches whatever
+            lies nearest, and the guards leave their keys on the floor by the radiator.
+          item: key-ring
+forbids:
+  variants:
+    - id: guard-dog-forbids
+      facts: Nobody may run in the corridor, not toward Biscuit and not away.
+      why: Biscuit chases what runs, is faster than it looks, and does not know how to stop.
+      clues:
+        - id: guard-dog-forbids-clue
+          wording: Long skid marks cross the floor, and all of them end at the same dent in the wall.
+      consequences:
+        - id: guard-dog-grave
+          severity: grave
+          effect: lost
+          name: Biscuit catches the one who ran, sits on them, and will not get up before Tuesday.
+          when: >-
+            Only when a forward member's own fired cost made them run; it falls on that member,
+            because Biscuit chases what runs, and the guards bring tea to whatever Biscuit has caught.
+    - id: guard-dog-forbids2
+      facts: Nobody may touch the lead on the hook, not even to hang it straight.
+      why: The lead means the vet.
+      clues:
+        - id: guard-dog-forbids2-clue
+          wording: The wall under the hook is scratched, as high as a big dog can reach.
+      consequences:
+        - id: guard-dog-grave2
+          severity: grave
+          effect: wound
+          name: Biscuit takes the hand away from the lead, in very firm teeth, and keeps it for a while.
+          when: >-
+            Only when a forward member's own fired cost made them touch the lead; it falls on that
+            member, because the lead means the vet, and Biscuit is not going.
+          card: dog-torn-sleeve
+    - id: guard-dog-forbids3
+      facts: Nobody may feed Biscuit, by hand or from the floor, not one crumb.
+      why: >-
+        Biscuit is on a diet and has been taught a trick for it. Whoever offers food is led by the
+        sleeve to the guards' room, and Biscuit gets a carrot.
+      clues:
+        - id: guard-dog-forbids3-clue
+          wording: Beside the door hang a weighing chart, a red pencil and a bag of carrots.
+      consequences:
+        - id: guard-dog-grave3
+          severity: grave
+          effect: lost
+          name: Biscuit leads the one with the food to the guards' room by the sleeve, and is given a carrot.
+          when: >-
+            Only when a forward member's own fired cost made them feed Biscuit; it falls on that
+            member, because Biscuit has learned exactly one trick and is proud of it.
+third:
+  name: Whose dog it is
+  variants:
+    - id: guard-dog-third
+      facts: >-
+        Biscuit belongs to the head guard, who is asleep in a chair behind the next wall. Anything
+        louder than talking wakes him, and he comes out in his socks.
+      why: He brings the dog to work because he does not like the dark, and nobody knows that but Biscuit.
+      clues:
+        - id: guard-dog-third-clue
+          wording: Somebody is snoring on the other side of the wall, and Biscuit breathes in time with it.
+      consequences:
+        - id: guard-dog-guard-in-socks
+          severity: bad
+          effect: wound
+          name: The head guard comes out in his socks, says that nobody saw him asleep, and writes one of them down.
+          when: >-
+            Something a forward member did or carried made a noise louder than talking, because the
+            head guard sleeps lightly for a man who snores, and he would rather write down a stranger
+            than explain his socks.
+          card: in-the-log
+    - id: guard-dog-third2
+      facts: >-
+        Biscuit was trained by a thief and still knows the hand signs. An open palm means sit, a
+        pointing finger means go there, and two claps mean that the job is off and everyone goes home.
+      why: The bank bought the dog cheaply at a police sale and never asked why it was cheap.
+      clues:
+        - id: guard-dog-third2-clue
+          wording: When one of the crew holds up an open palm, Biscuit sits up at once, very straight.
+      consequences:
+        - id: guard-dog-old-colleague
+          severity: good
+          effect: item-gained
+          ask: met
+          name: Biscuit goes where the finger points, and comes back with the old crew's crowbar.
+          when: >-
+            Only once what Biscuit asks is met: a forward member then pointed at something, or gave
+            another clear sign with an open hand, because Biscuit works for friends who know the
+            signs, and has been waiting for years to be asked. Two claps are not this.
+          item: crowbar
+    - id: guard-dog-third3
+      facts: >-
+        Biscuit steals. For months gloves have been going missing, always one of a pair, and all of
+        them are behind that door in a very neat pile.
+      why: Gloves smell of people, and nobody suspects the dog. The guards suspect each other.
+      clues:
+        - id: guard-dog-third3-clue
+          wording: A notice on the wall says that glove theft is a serious matter, and the corner is chewed.
+condition_notes:
+  rain: In hard rain the ledge is a slide, and Biscuit smells twice as large.
+  river-fog: In river fog only the open eye can be seen, low down, like a small lamp.
+  hot-night: On a hot night Biscuit lies as flat as a rug and pants, and takes up twice the room.
+  shift-change: At shift change each guard believes that the other one fed and watered the dog.
+  small-hours: In the small hours half of Biscuit is dreaming, and now and then a paw knocks on the floor.
+  first-light: At first light Biscuit stretches one leg after another, and takes up even more of the corridor.
+  police-nearby: With a patrol car outside, anyone on the ledge is in plain view of two people eating noodles.
+  half-the-lights: With half the lights out the corridor is dark, and Biscuit is the darkest thing in it.
+  another-crew: The other crew have been here, for there is orange peel in the water bowl and Biscuit dislikes oranges.
+hooks:
+  - id: guard-dog-knows-abena
+    requirement: trait
+    required_id: abena-feeds-everyone
+    line: Biscuit has smelled Abena's bakery through the van's window on every trip to the vet, and knows her at once.
+  - id: guard-dog-knows-the-jacket
+    requirement: item
+    required_id: guards-jacket
+    line: The guard's jacket the crew carry has Biscuit's hair all over it, and half of Biscuit's favourite sandwich.
+  - id: guard-dog-knows-the-log
+    requirement: wound
+    required_id: in-the-log
+    line: Biscuit has heard the night book read aloud, and thumps the tail at the name of the one who is in it.
+  - id: guard-dog-knows-the-organ
+    requirement: item
+    required_id: mouth-organ
+    line: Biscuit sings. Nobody at the bank knows, because nobody at the bank has ever brought a mouth organ.
+  - id: guard-dog-knows-nobody
+    requirement: nobody
+    line: Biscuit has never smelled this crew before, and is taking them one shoe at a time.
+rumours:
+  - id: guard-dog-rumour-second-throw
+    wording: The cabbies say the bank's dog will do anything for a second throw.
+    variant: guard-dog-asks3
+  - id: guard-dog-rumour-no-titbits
+    wording: Don't give that dog anything to eat. My cousin did, and he was home on Tuesday.
+    variant: guard-dog-forbids3
+  - id: guard-dog-rumour-police-sale
+    wording: The bank got its dog at a police sale, and the police were glad to see it go.
+    variant: guard-dog-third2
+wound_cards:
+  - id: dog-sat-on
+    name: Sat On
+    cost: Their ribs ache and one leg has gone to sleep. They cannot carry anything heavy or squeeze through anything narrow.
+    scar:
+      id: dog-sat-on-scar
+      name: Dog's Friend
+      gift: Every dog in the city knows them, keeps quiet for them and walks beside them.
+      cost: They stop to greet every dog they meet, at the dog's own height.
+  - id: dog-torn-sleeve
+    name: Held Hand
+    cost: One hand has been in Biscuit's mouth for some time. It is bandaged and slow, and it smells of dog.
+    scar:
+      id: dog-torn-sleeve-scar
+      name: Firm Hand
+      gift: Animals and small children do what that hand tells them.
+      cost: They cannot shake hands without squeezing much too hard.
+vignettes:
+  - id: guard-dog-vignette-gloves
+    variant: guard-dog-third3
+    picture:
+      id: vignette.guard-dog-gloves
+      description: A neat pile of single gloves of every kind behind a half-open door, a dog's tail beside it.
+  - id: guard-dog-vignette-open-palm
+    variant: guard-dog-third2
+    picture:
+      id: vignette.guard-dog-open-palm
+      description: A large dog sitting bolt upright in front of one raised open hand.

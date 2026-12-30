@@ -1,0 +1,297 @@
+# A threshold: its fixed core, its three slots of variants and what ties it to a run.
+id: office-party
+name: The Office Party
+kind: situation
+picture:
+  id: challenge.office-party.main
+  description: An open-plan office hung with paper chains, a ring of people in paper hats around an empty patch of floor, a mirror ball above it.
+opening: >-
+  The eleventh floor ought to be empty. It is full of accountants in paper hats, and one of them is
+  singing. It is a farewell party for the manager, it has been going on since six, and everyone has
+  just turned round to look at the new guests.
+signs:
+  - Everything on the tables has a small numbered sticker on it, down to the spoons.
+  - A bowl of name badges stands by the door, for people who did not bring a name.
+  - The manager stands alone beside a very large cake and a very small cake knife, holding a balloon.
+stakes: Go through the party to the door on the other side, or wait in the stairwell until it is over.
+# The wait passage states nothing a rolled condition can change.
+wait_passage: >-
+  The song ends, and another begins at once with the same three notes. Somebody waves the crew in with
+  a paper plate. The door they need is behind the punch.
+consequences:
+  - id: office-party-good
+    severity: good
+    effect: item-gained
+    ask: met
+    name: The manager has never had so many flowers, and gives the crew the lilies that will not fit in the car.
+    when: >-
+      Only once what the party asks is met: a forward member also spent a kind moment with the manager
+      in person, a word, a dance, a plate of something or a true answer, because this is the manager's
+      own party, and nobody has spoken to the manager at it. Pleasing the room is not this.
+    item: lilies
+  - id: office-party-bad
+    severity: bad
+    effect: wound
+    ask: unmet-at-end
+    name: The crew wait in the stairwell for three hours, under a loudspeaker that knows one tune.
+    when: >-
+      By the end, what the party asks was still unmet, so the crew stayed strangers and were politely
+      kept near the door, because guests who add nothing are not let near the punch, and in the
+      stairwell the bank plays its own jingle day and night.
+    card: stuck-song
+  - id: office-party-new-manager
+    severity: bad
+    effect: wound
+    name: The accountants are told what to do by somebody, are delighted, and will not let them stop.
+    when: >-
+      A forward member gave orders to the party, settled one of its quarrels or took charge of the
+      room, because the old manager leaves today, nobody has been told who comes next, and
+      accountants like a gap to be filled.
+    card: taken-for-the-manager
+  - id: office-party-second-glass
+    severity: bad
+    effect: wound
+    name: The punch turns out to be the kind that asks questions later.
+    when: >-
+      A forward member drank the party's punch, to be polite, to be brave or because it was put into
+      their hand, because three departments made it and each of them added the rum. Whoever drinks what
+      the crew brought is spared this.
+    card: party-sugar-sick
+  - id: office-party-gift-table
+    severity: bad
+    effect: item-lost
+    name: Something of the crew's is put down for a moment, and is wrapped and given to the manager.
+    when: >-
+      A forward member put down an item they carry on a table or a chair and turned away from it,
+      because at this party whatever lies about without a sticker must be a present.
+asks:
+  variants:
+    - id: office-party-asks
+      facts: >-
+        The party wants somebody to say a few words about the manager into the microphone: something
+        kind, and something that could be true.
+      why: Everyone here has worked for the manager for years, and each of them thought another would do it.
+      clues:
+        - id: office-party-asks-clue
+          wording: A microphone stands all by itself, and people walk round it in a wide circle.
+      consequences:
+        - id: office-party-ask-good
+          severity: good
+          effect: item-gained
+          name: The manager is so moved that the speaker is given the manager's own stamp, to remember this by.
+          when: >-
+            A forward member said something kind about the manager to the whole room, because somebody
+            has finally approved of the manager, and the stamp for that will not be needed again.
+          item: rubber-stamp
+    - id: office-party-asks2
+      facts: >-
+        The party wants somebody to dance first. One is enough, so long as they stay on the floor until
+        a second person joins them.
+      why: They all practised for this, at home, alone, and nobody will be the first in front of the others.
+      clues:
+        - id: office-party-asks2-clue
+          wording: The floor under the mirror ball is empty, and round the edge of it twenty feet are tapping.
+      consequences:
+        - id: office-party-ask2-good
+          severity: good
+          effect: item-gained
+          name: The whole of Accounts is dancing, and the first dancer wins first prize, a mouth organ.
+          when: >-
+            A forward member danced first and kept dancing until somebody joined in, because the prize
+            for the first dance has been lying on the table since six, with sticker number one on it.
+          item: mouth-organ
+    - id: office-party-asks3
+      facts: >-
+        The party wants the cake cut into twenty-three pieces that all look the same, and handed round
+        by somebody who does not work here.
+      why: Twenty-three accountants have each measured it, and there are twenty-three opinions.
+      clues:
+        - id: office-party-asks3-clue
+          wording: Pencil lines have been drawn on the icing, rubbed out, and drawn again a little to the left.
+      consequences:
+        - id: office-party-ask3-good
+          severity: good
+          effect: item-gained
+          name: Nobody has cause to complain about their slice, and the cutter is given the clockwork hen that timed the speeches.
+          when: >-
+            A forward member cut the cake evenly and handed it round, because a fair slice is the
+            highest praise these people know, and there will be no more speeches now that there is
+            cake.
+          item: hen-timer
+forbids:
+  variants:
+    - id: office-party-forbids
+      facts: Nobody may put anyone right about a figure, a date or a sum, however wrong it is.
+      why: They have been arguing about last year's total since six, and have only just managed to stop.
+      clues:
+        - id: office-party-forbids-clue
+          wording: A board full of sums has been wiped with a sleeve, and a sheet has been hung over it.
+      consequences:
+        - id: office-party-grave
+          severity: grave
+          effect: wound
+          name: The argument starts again from the beginning, and the one who was right has to shout it to all twenty-three.
+          when: >-
+            Only when a forward member's own fired cost made them correct a figure, a date or a sum;
+            it falls on that member, because whoever puts these people right must prove it to each of
+            them, over the singing.
+          card: party-hoarse
+    - id: office-party-forbids2
+      facts: Nobody may pocket anything from the tables, not a spoon and not a toothpick.
+      why: These people count everything, all the time, and they find it restful.
+      clues:
+        - id: office-party-forbids2-clue
+          wording: Two accountants go from table to table with a list, whispering numbers, and smile at each other.
+      consequences:
+        - id: office-party-grave2
+          severity: grave
+          effect: lost
+          name: The count is one spoon short. The accountants find it, and then they audit the pocket it was in until Tuesday.
+          when: >-
+            Only when a forward member's own fired cost made them pocket something from the tables; it
+            falls on that member, because the accountants count again until the number is right, and a
+            pocket with one wrong thing in it may have others.
+    - id: office-party-forbids3
+      facts: Nobody but the manager may be clapped. No act, no trick, no bow.
+      why: >-
+        The manager has waited thirty years for one round of applause, and the accountants have
+        promised each other that it will be tonight.
+      clues:
+        - id: office-party-forbids3-clue
+          wording: A note goes from hand to hand. It says "Not yet", and everybody nods toward the manager.
+      consequences:
+        - id: office-party-grave3
+          severity: grave
+          effect: lost
+          name: The room claps for the wrong person, the manager weeps, and the performer has to stay until it has been made good.
+          when: >-
+            Only when a forward member's own fired cost made them perform and draw the applause; it
+            falls on that member, because the manager's one round of applause is used up, and the
+            accountants work out that it takes until Tuesday to earn another.
+third:
+  name: What nobody at the party says
+  variants:
+    - id: office-party-third
+      facts: >-
+        They know that the bank's figures are wrong, and they know by how much. They want somebody from
+        outside to notice, so that none of them has to be the one who said it.
+      why: Whoever says it first will be asked why they did not say it before.
+      clues:
+        - id: office-party-third-clue
+          wording: The paper hats are folded from balance sheets, and all of them show the same page.
+      consequences:
+        - id: office-party-someone-noticed
+          severity: good
+          effect: item-gained
+          ask: met
+          name: Somebody reads a paper hat aloud, the room breathes out, and the crew are handed a clipboard with every page that was missing.
+          when: >-
+            Only once what the party asks is met: a forward member noticed what the paper hats are
+            made of and read from one or asked about it, because reading out a number is not putting
+            it right, and now it was a stranger who said it.
+          item: clipboard
+    - id: office-party-third2
+      facts: >-
+        One of the guests is a detective. The bank sent her to watch the staff. She has been here since
+        six, nobody has offered her any cake, and she is beginning to be on the side of the staff.
+      why: The bank suspects its own people first, and has never thought about what that does to the one who watches them.
+      clues:
+        - id: office-party-third2-clue
+          wording: One paper hat is worn perfectly straight, and its owner is watching hands, not faces.
+      consequences:
+        - id: office-party-watched
+          severity: bad
+          effect: wound
+          name: The one in the straight hat has a very small camera and a very steady hand.
+          when: >-
+            A forward member took something, crept along the wall or told two people two different
+            stories, because the detective watches whoever does not want to be seen. Guests who dance,
+            eat and talk to her bore her, and she is glad of it.
+          card: on-camera
+    - id: office-party-third3
+      facts: >-
+        The manager would like to be robbed. A robbery this weekend would explain a hole in the books
+        that the manager made, slowly, over nine years, for reasons that seemed good at the time.
+      why: A thief can only be blamed by somebody who has been stolen from.
+      clues:
+        - id: office-party-third3-clue
+          wording: The manager's desk drawer stands wide open, and there is an arrow on it, made of tape.
+      consequences:
+        - id: office-party-please-do
+          severity: good
+          effect: item-gained
+          ask: met
+          name: The ring of keys from the open drawer goes, and the manager winks with both eyes.
+          when: >-
+            Only once what the party asks is met: a forward member took what lies in the manager's
+            drawer, or let the manager know that they had understood, because the drawer is not one
+            of the tables, it has no sticker, and the manager has been hoping all evening.
+          item: key-ring
+condition_notes:
+  rain: Hard rain has kept everyone from going home, and twenty-three wet umbrellas stand open on the desks.
+  river-fog: River fog stands at the windows, and the accountants say it is like being in an envelope.
+  hot-night: On a hot night the icing is sliding, the paper hats have gone soft, and everyone is reaching for the punch.
+  shift-change: At shift change the cleaners join the party, so half the room is new to the other half.
+  small-hours: In the small hours the party has reached the hour when accountants tell each other the truth.
+  first-light: At first light somebody opens the curtains, and everyone looks at everyone.
+  police-nearby: With a patrol car outside, somebody has proposed three times that they should be invited up for cake.
+  half-the-lights: With half the lights out the mirror ball turns in jerks, and the singing has gone on without the microphone.
+  another-crew: The other crew came through an hour ago. They were not good guests, and the accountants are still counting.
+hooks:
+  - id: office-party-knows-hanneke
+    requirement: trait
+    required_id: hanneke-worst-case
+    line: Half of Accounts learned their trade from Hanneke's letters. They keep the best ones in a frame.
+  - id: office-party-knows-the-cakes
+    requirement: item
+    required_id: cake-tin
+    line: The accountants can smell honey cake, and twenty-three heads are working out that twelve will not go round.
+  - id: office-party-knows-the-hum
+    requirement: wound
+    required_id: stuck-song
+    line: One of the crew is humming the bank's jingle, and the accountant who wrote it, long ago, has begun to cry with joy.
+  - id: office-party-knows-the-scarves
+    requirement: item
+    required_id: silk-scarves
+    line: The manager had a magician at a birthday once, at the age of six, and has never stopped hoping for another.
+  - id: office-party-knows-nobody
+    requirement: nobody
+    line: Nobody at the party knows anyone in this crew, and each of them thinks that it is only them.
+rumours:
+  - id: office-party-rumour-first-dancer
+    wording: Accountants only want one thing, and that is for someone else to dance first.
+    variant: office-party-asks2
+  - id: office-party-rumour-spoons
+    wording: Never borrow a spoon from the eleventh floor.
+    variant: office-party-forbids2
+  - id: office-party-rumour-odd-guest
+    wording: There's one at that party who isn't on the payroll, and it isn't you.
+    variant: office-party-third2
+wound_cards:
+  - id: party-hoarse
+    name: Hoarse
+    cost: They have shouted sums over three songs. All that is left of their voice is a whisper and a squeak.
+    scar:
+      id: party-hoarse-scar
+      name: Good Whisper
+      gift: Their whisper goes exactly as far as they want it to, and no farther.
+      cost: They cannot shout, not even to warn someone.
+  - id: party-sugar-sick
+    name: Too Much Punch
+    cost: The floor leans to the left. They love everyone, and tell them so, and tell them everything else as well.
+    scar:
+      id: party-sugar-sick-scar
+      name: Hard Head
+      gift: Nothing in a glass or a cup has any effect on them.
+      cost: They never refuse a glass, and always propose a toast with it.
+vignettes:
+  - id: office-party-vignette-paper-hat
+    variant: office-party-third
+    picture:
+      id: vignette.office-party-paper-hat
+      description: One pointed paper hat with columns of numbers running up its side, on an empty chair.
+  - id: office-party-vignette-open-drawer
+    variant: office-party-third3
+    picture:
+      id: vignette.office-party-open-drawer
+      description: A desk drawer pulled wide open with a big ring of keys inside, a balloon tied to its handle.

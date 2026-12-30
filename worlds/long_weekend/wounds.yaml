@@ -1,0 +1,121 @@
+# The generic wound cards: body, nerve and standing, each with its scar. Nothing here is worse than a
+# bad week.
+# --- body ---
+- id: twisted-ankle
+  name: Twisted Ankle
+  cost: >-
+    They limp, and their shoe drags on every step. They cannot run, climb or stand for long.
+  scar:
+    id: careful-step
+    name: Careful Step
+    gift: They never put a foot wrong in the dark, and no floorboard creaks for them.
+    cost: They will not jump, whatever is behind them.
+- id: jammed-thumb
+  name: Jammed Thumb
+  cost: >-
+    One thumb is bandaged to the size of an egg. They cannot turn a key, hold a pen or do up a
+    button.
+  scar:
+    id: weather-thumb
+    name: Weather Thumb
+    gift: The thumb aches before rain, before trouble and before a door is about to open.
+    cost: They hold it up and announce what it says, whoever is there.
+- id: heavy-cold
+  name: Heavy Cold
+  cost: >-
+    They sneeze without warning, three times and loudly, and can smell nothing at all.
+  scar:
+    id: cold-proof
+    name: Cold-Proof
+    gift: Draughts, wet socks and open windows no longer trouble them.
+    cost: They open every window they pass, because it is good for people.
+- id: green-hands
+  name: Green Hands
+  cost: >-
+    Both hands are bright green with the bank's own dye. It will not wash off, and it marks
+    whatever they touch.
+  scar:
+    id: never-touches
+    name: Never Touches
+    gift: They open doors with an elbow and leave no print on anything.
+    cost: They will not shake a hand or take what is held out to them.
+# --- nerve ---
+- id: shot-nerves
+  name: Shot Nerves
+  cost: >-
+    They jump at every beep and click, and whatever they are holding goes up in the air.
+  scar:
+    id: seen-it-all
+    name: Seen It All
+    gift: No bell, bang or shout moves them any more.
+    cost: When they ought to hurry, they finish their sandwich.
+- id: guilty-conscience
+  name: Guilty Conscience
+  cost: >-
+    They say sorry to everyone, for everything, and if somebody is kind to them they begin to
+    explain.
+  scar:
+    id: clean-slate
+    name: Clean Slate
+    gift: They have said the worst about themselves already, and nobody can shame them into anything.
+    cost: They forgive people out loud, on the spot, for things nobody had noticed.
+- id: stuck-song
+  name: Song in the Head
+  cost: >-
+    The bank's own jingle has got into their head. They hum it without knowing, and tap it on
+    whatever is near.
+  scar:
+    id: keeps-the-beat
+    name: Keeps the Beat
+    gift: They can count off minutes and seconds in their head without a clock.
+    cost: Their foot taps, and whoever stands beside them begins to walk in time.
+# --- standing ---
+- id: on-camera
+  name: On Camera
+  cost: >-
+    A very good picture of their face is pinned up in the guards' room. Guards look at them twice.
+  scar:
+    id: forgettable
+    name: Forgettable
+    gift: They have learned to look like nobody, and people forget them while they are still there.
+    cost: The crew forget them too, and count one short.
+- id: in-the-log
+  name: In the Night Book
+  cost: >-
+    A guard has written them down in the night book, with the time and what they did. Every guard
+    on duty has read it and wants to hear the story.
+  scar:
+    id: good-entry
+    name: Knows the Book
+    gift: They know what guards write down and what they leave out.
+    cost: They keep a diary now, with everything in it.
+- id: owes-a-favour
+  name: Owes a Favour
+  cost: >-
+    They promised somebody in this building a favour, and word got round. People keep coming up to
+    collect, and they cannot say no.
+  scar:
+    id: well-connected
+    name: Well Connected
+    gift: Somebody on every floor would do them a small good turn.
+    cost: They promise things on other people's behalf.
+- id: not-speaking
+  name: Not Speaking
+  cost: >-
+    They have fallen out with the rest of the crew. They speak to them only through a third person,
+    and do nothing the first time they are told.
+  scar:
+    id: made-up
+    name: Made Up
+    gift: After that quarrel, one look tells them what the rest of the crew are about to do.
+    cost: They stop to settle any quarrel they come across, and hear both sides.
+- id: taken-for-the-manager
+  name: Taken for the Manager
+  cost: >-
+    The whole building believes they are the new night manager. Everyone brings them problems, and
+    expects an answer.
+  scar:
+    id: decides-things
+    name: Decides Things
+    gift: Ask them anything and they have an answer at once, and people are glad of it.
+    cost: They cannot hear a question, anybody's, without deciding it.

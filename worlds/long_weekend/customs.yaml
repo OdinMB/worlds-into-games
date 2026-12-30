@@ -1,0 +1,55 @@
+# The house rules a crew can learn and keep all weekend.
+- id: we-pay-the-little-people
+  name: We pay the night staff
+  description: >-
+    Whoever is working at the threshold finds an envelope from the crew before they leave, tucked
+    where only that person will look, with a thank-you in it. The crew find a moment to leave it,
+    whatever else is happening, and they never say that it was them.
+  picture:
+    id: custom.we-pay-the-little-people
+    description: A plain envelope tucked under a steaming mug.
+- id: nobody-goes-alone
+  name: Nobody goes alone
+  description: >-
+    No member goes through a door, round a corner or into a talk without another beside them.
+    Where one stops, the other stops. A member who stepped forward by themselves goes no farther
+    than the crew can see them.
+  picture:
+    id: custom.nobody-goes-alone
+    description: Two hands gripping each other's wrists, sleeves of two different coats.
+- id: as-we-found-it
+  name: We leave it as we found it
+  description: >-
+    The crew shut every door they open, put back every chair they move and wipe up every crumb.
+    What was open stays open and what was broken stays broken. They leave nothing of their own
+    behind, not even a present.
+  picture:
+    id: custom.as-we-found-it
+    description: A dustpan and brush lying beside a chair set exactly back in its four marks on the floor.
+- id: never-run
+  name: We never run
+  description: >-
+    Someone who walks is working; someone who runs is a thief. No member runs, whatever is behind
+    them, and no member tells another to hurry. They walk out of trouble at the pace of a person
+    going to lunch.
+  picture:
+    id: custom.never-run
+    description: A snail in a small bowler hat, seen from the side.
+- id: only-the-wedding
+  name: We only talk about the wedding
+  description: >-
+    On a job nobody says bank, guard, box or alarm. The crew speak as if they were planning a
+    wedding: the box is the bride, the guards are the uncles, the alarm is the band. Anyone who
+    overhears them believes it, and has advice.
+  picture:
+    id: custom.only-the-wedding
+    description: A paper bride and groom from the top of a cake, a small padlock standing between them.
+- id: never-lie-to-the-night-shift
+  name: We never lie to the night shift
+  description: >-
+    What a member says to anyone who works nights is true. They may say nothing, change the
+    subject or tell only half, but they give no false name and no made-up story. A member in Talk
+    talks, and every word is true.
+  picture:
+    id: custom.never-lie-to-the-night-shift
+    description: A hand raised flat as if swearing an oath, a night watchman's lamp behind it.

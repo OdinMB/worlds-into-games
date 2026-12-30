@@ -1,0 +1,272 @@
+# A threshold: its fixed core, its three slots of variants and what ties it to a run.
+id: night-receptionist
+name: The Night Receptionist
+kind: being
+picture:
+  id: challenge.night-receptionist.main
+  description: A receptionist bent over a crossword at a long marble desk under one small lamp, an empty chair with a coat on it beside them.
+opening: >-
+  In the marble lobby one small lamp is on. Under it a receptionist sits at a very long desk, doing a
+  crossword. The lifts are behind the desk, and there is no way to them that does not go past it.
+signs:
+  - The crossword is finished but for one word.
+  - A second chair stands beside the desk, half in the way, with a coat over its back.
+  - The telephone on the desk is the old kind, with a cord, and it looks as if it is about to ring.
+stakes: Get to the lifts past the desk, or take the back stairs and the cameras on them.
+# The wait passage states nothing a rolled condition can change.
+wait_passage: >-
+  The lobby is so quiet that the crew can hear the pencil. The receptionist has seen them, and has
+  not looked up. Behind the desk the lift doors wait, very well polished.
+consequences:
+  - id: night-receptionist-good
+    severity: good
+    effect: item-gained
+    ask: met
+    name: The receptionist slides a spare pass across the desk without looking at it.
+    when: >-
+      Only once what the receptionist asks is met: a forward member stayed at the desk a little longer
+      when there was nothing more to get, to listen, to answer honestly or to share something,
+      because everyone who is nice to a receptionist leaves as soon as it has worked. Meeting the ask
+      and walking on to the lifts is not this.
+    item: borrowed-pass
+  - id: night-receptionist-bad
+    severity: bad
+    effect: wound
+    ask: unmet-at-end
+    name: The crew take the back stairs, and a camera on the third landing gets a very good likeness.
+    when: >-
+      By the end, what the receptionist asks was still unmet, so nobody was let past the desk, because
+      the back stairs are the only other way up, and there is a camera on every landing.
+    card: on-camera
+  - id: night-receptionist-caught-in-a-story
+    severity: bad
+    effect: wound
+    name: The story falls apart in the middle, and the one who told it turns red from the collar up.
+    when: >-
+      A forward member told the receptionist something untrue, and a true word, a true name, an item
+      in plain view or a second story showed it up, because the receptionist has heard every story
+      there is, usually before two o'clock. A silence or a half-truth is not a story.
+    card: lobby-guilty-face
+  - id: night-receptionist-cut-on-the-page
+    severity: bad
+    effect: wound
+    name: Somebody picks up the papers on the desk, and the edge of a page has them.
+    when: >-
+      A forward member handled the papers, the book or the crossword on the desk without being asked
+      to, to tidy, read, take or correct them, because the bank buys its paper by weight, thick and
+      sharp. Writing where the receptionist points is not this.
+    card: lobby-paper-cut
+asks:
+  variants:
+    - id: night-receptionist-asks
+      facts: >-
+        The receptionist wants the last word of the crossword: seven letters, "gone by morning".
+        EVENING fits. So does SNOWMAN. Whoever offers a word must look at the puzzle first.
+      why: It has been a long night, and a puzzle with one hole in it is longer.
+      clues:
+        - id: night-receptionist-asks-clue
+          wording: One row of seven squares has been rubbed out so often that the paper is see-through.
+      consequences:
+        - id: night-receptionist-ask-good
+          severity: good
+          effect: item-gained
+          name: The receptionist writes the word in, puts the pencil down, and hands over the flask kept for a finished puzzle.
+          when: >-
+            A forward member looked at the puzzle and offered a word that fits the seven squares,
+            because a finished crossword is worth a celebration, and the receptionist would only be
+            kept awake by it.
+          item: thermos
+    - id: night-receptionist-asks2
+      facts: >-
+        The receptionist wants ten minutes away from the desk, and somebody to stand behind it and look
+        like reception until then.
+      why: Nobody has come to give them a break since midnight, and the desk must never be empty.
+      clues:
+        - id: night-receptionist-asks2-clue
+          wording: A supper box stands on the desk, still tied up, and the receptionist's eyes keep going to it.
+      consequences:
+        - id: night-receptionist-ask2-good
+          severity: good
+          effect: item-gained
+          name: The receptionist leaves the desk's radio with whoever is minding it, and does not ask for it back.
+          when: >-
+            A forward member stayed behind the desk while the receptionist had a break, because
+            whoever minds the desk minds its radio, and after ten whole minutes of peace one stops
+            counting.
+          item: radio
+    - id: night-receptionist-asks3
+      facts: The receptionist wants to be asked their name, or greeted by it. Not their job, their name.
+      why: They have asked four hundred people for theirs this week, and written them all down, and not one asked back.
+      clues:
+        - id: night-receptionist-asks3-clue
+          wording: The sign on the desk says NIGHT RECEPTION, and a name has been pencilled under it, very small.
+      consequences:
+        - id: night-receptionist-ask3-good
+          severity: good
+          effect: item-gained
+          name: The receptionist gives the crew the lilies from the desk, which were addressed to "Reception".
+          when: >-
+            A forward member asked the receptionist's name or greeted them by it, because somebody who
+            has just been called by name has no use for flowers sent to a desk.
+          item: lilies
+forbids:
+  variants:
+    - id: night-receptionist-forbids
+      facts: Nobody but the receptionist may pick up the telephone on the desk.
+      why: It is the guards' room, ringing every hour to hear that all is well. They know exactly one voice.
+      clues:
+        - id: night-receptionist-forbids-clue
+          wording: A note on the telephone says MINE, and another note under it says I MEAN IT.
+      consequences:
+        - id: night-receptionist-grave
+          severity: grave
+          effect: lost
+          name: The guards' room asks the new voice to hold the line, please, and comes up to meet it.
+          when: >-
+            Only when a forward member's own fired cost made them pick up the telephone; it falls on
+            that member, because the guards know one voice and come for any other, however good it
+            sounds.
+    - id: night-receptionist-forbids2
+      facts: Nobody may sit in the second chair, move it, or touch the coat on it.
+      why: Somebody sat there for eleven years. The receptionist has not decided yet that the chair is empty.
+      clues:
+        - id: night-receptionist-forbids2-clue
+          wording: The second chair has been dusted tonight, and the desk has not.
+      consequences:
+        - id: night-receptionist-grave2
+          severity: grave
+          effect: wound
+          name: The receptionist puts the chair back without a word, and that is much worse than a guard.
+          when: >-
+            Only when a forward member's own fired cost made them sit in the second chair, move it or
+            touch its coat; it falls on that member, because the chair belongs to somebody who is
+            missed, and the receptionist only looks at them.
+          card: guilty-conscience
+    - id: night-receptionist-forbids3
+      facts: Nobody may give an order at this desk, however kindly it is meant.
+      why: The receptionist has taken orders for nineteen years, and decided at one o'clock this morning to stop.
+      clues:
+        - id: night-receptionist-forbids3-clue
+          wording: A letter lies beside the crossword. It begins "I have today decided", and the ink is still wet.
+      consequences:
+        - id: night-receptionist-grave3
+          severity: grave
+          effect: lost
+          name: The receptionist says "Certainly", opens a door for the one who gave the order, and it is the guards' room.
+          when: >-
+            Only when a forward member's own fired cost made them give an order in the lobby; it falls
+            on that member, because one more order is one too many, and the receptionist knows where
+            every door leads.
+third:
+  name: What the receptionist is not saying
+  variants:
+    - id: night-receptionist-third
+      facts: >-
+        There used to be two night receptionists. The other one was let go last week, by letter, and
+        left behind a coat, a drawer full of things and half a joke.
+      why: The bank worked out that nobody comes at night. It did not ask the two who sat there.
+      clues:
+        - id: night-receptionist-third-clue
+          wording: The coat on the chair still has its name badge on, and one glove in the pocket.
+      consequences:
+        - id: night-receptionist-from-the-drawer
+          severity: good
+          effect: item-gained
+          ask: met
+          name: The receptionist opens the other drawer at last, and gives the crew the mouth organ that lay in it.
+          when: >-
+            Only once what the receptionist asks is met: a forward member got them to talk about the
+            colleague who is gone, or finished the joke, because a thing that made two people laugh
+            should not lie in a drawer.
+          item: mouth-organ
+    - id: night-receptionist-third2
+      facts: >-
+        The receptionist knows the whole plan. The crew talked it over in the café where the
+        receptionist has breakfast, for three weeks, at the next table.
+      why: >-
+        They have told nobody. They do think the part with the van is weak, and would like to be asked.
+      clues:
+        - id: night-receptionist-third2-clue
+          wording: In the margin of the crossword are small drawings of people, and the crew know every one of them.
+      consequences:
+        - id: night-receptionist-a-small-favour
+          severity: bad
+          effect: wound
+          name: The receptionist will say nothing about the plan, and would like one small favour. Then a second one.
+          when: >-
+            A forward member made up a story for the receptionist, or asked them to keep quiet,
+            because they knew better from the start, and somebody who keeps a secret for you may ask
+            for something. Whoever tells them the truth, or asks what they think, owes nothing.
+          card: owes-a-favour
+    - id: night-receptionist-third3
+      facts: >-
+        The receptionist is writing a novel about a bank robbery. They are stuck in chapter nine,
+        where the thieves reach the lobby and nothing they say sounds real.
+      why: Nights are long, the bank is dull, and nobody at the bank has ever said anything worth writing down.
+      clues:
+        - id: night-receptionist-third3-clue
+          wording: Under the visitors' book lies a stack of typed pages, and the top one ends in the middle of a sentence.
+condition_notes:
+  rain: In hard rain every pair of shoes writes its way across the marble, and the receptionist reads it.
+  river-fog: River fog has come in through the revolving door, and the far end of the desk cannot be seen.
+  hot-night: On a hot night the marble is the only cool thing in the building, and the receptionist's shoes are off.
+  shift-change: At shift change the receptionist looks up at every step, hoping that it is the relief.
+  small-hours: In the small hours the receptionist answers questions that nobody asked.
+  first-light: At first light the receptionist is putting pencils away, and wants the night to be over.
+  police-nearby: With a patrol car outside, whatever happens in the lobby happens behind a glass front.
+  half-the-lights: With half the lights out there is only the little lamp, and beyond it people are voices.
+  another-crew: The other crew came by with a very good story, so the receptionist has heard a good one already tonight.
+hooks:
+  - id: night-receptionist-knows-kaia
+    requirement: trait
+    required_id: kaia-seen-through-the-glass
+    line: The receptionist has seen a pair of boots and a squeegee on the other side of the glass every Thursday, and always wondered.
+  - id: night-receptionist-knows-the-pass
+    requirement: item
+    required_id: borrowed-pass
+    line: The receptionist knows Ronald. Ronald comes by at four with the biscuits, and nobody in this crew is Ronald.
+  - id: night-receptionist-knows-the-camera
+    requirement: wound
+    required_id: on-camera
+    line: The guards have sent a picture of one of the crew up to the desk. The receptionist is using it as a bookmark.
+  - id: night-receptionist-knows-nobody
+    requirement: nobody
+    line: None of the crew has ever signed this visitors' book, and the receptionist has a very good memory for hands.
+rumours:
+  - id: night-receptionist-rumour-cover-the-desk
+    wording: Offer the one at the desk ten minutes off, and you could carry out the stairs.
+    variant: night-receptionist-asks2
+  - id: night-receptionist-rumour-let-it-ring
+    wording: If the telephone rings in that lobby, let it.
+    variant: night-receptionist-forbids
+  - id: night-receptionist-rumour-the-book
+    wording: Someone at Grandle's is writing a book with all of us in it.
+    variant: night-receptionist-third3
+wound_cards:
+  - id: lobby-guilty-face
+    name: Guilty Face
+    cost: They turn bright red whenever anybody asks them anything, even the time.
+    scar:
+      id: lobby-guilty-face-scar
+      name: Honest Blush
+      gift: Strangers trust that face at once, and tell it their own secrets.
+      cost: They cannot say an untrue thing to anyone who sits behind a desk.
+  - id: lobby-paper-cut
+    name: Deep Paper Cut
+    cost: A finger bleeds through every plaster. It leaves a small red mark on whatever they touch.
+    scar:
+      id: lobby-paper-cut-scar
+      name: Paper Sense
+      gift: They can tell a false paper from a true one by its edge.
+      cost: They cannot pass a form without reading it to the end, small print too.
+vignettes:
+  - id: night-receptionist-vignette-margin-drawings
+    variant: night-receptionist-third2
+    picture:
+      id: vignette.night-receptionist-margin-drawings
+      description: A crossword page with a row of five tiny pencil figures in its margin, a pencil lying across it.
+  - id: night-receptionist-vignette-chapter-nine
+    variant: night-receptionist-third3
+    picture:
+      id: vignette.night-receptionist-chapter-nine
+      description: A tall uneven stack of typed pages held down by a stapler, the top page half empty.

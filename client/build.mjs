@@ -11,11 +11,11 @@ const CLIENT = dirname(fileURLToPath(import.meta.url))
 const VITE = join(CLIENT, 'node_modules', 'vite', 'bin', 'vite.js')
 
 /** Builds into `folder`, which is emptied first: the further game `game` of the site, or without one what
- * the environment asks for (world/site.ts). */
-function build(folder, game) {
+ * the environment asks for (world/site.ts). `say` is Vite's log level. */
+function build(folder, say, game) {
   // Named here, since a test runner's own NODE_ENV would make a development build.
   const env = { ...process.env, NODE_ENV: 'production', SITE_GAME: game === undefined ? '' : JSON.stringify(game) }
-  const args = [VITE, 'build', '--outDir', folder, '--emptyOutDir']
+  const args = [VITE, 'build', '--outDir', folder, '--emptyOutDir', '--logLevel', say]
   const { status } = spawnSync(process.execPath, args, { cwd: CLIENT, env, stdio: 'inherit' })
   const what = game?.world ?? (process.env.SETTING || "the site's first game")
   if (status !== 0) throw new Error(`The client's build failed for ${what}; see above.`)
@@ -23,13 +23,14 @@ function build(folder, game) {
 
 /** Builds the site into `outDir`: its first game, always the first of site.json, beside the overview and the
  * legal pages, then each of `games` after the first. Where the environment has a `SETTING`, `buildFor` in
- * world/site.ts makes the first build that world's game alone, and nothing follows. */
-export function buildAll(games, outDir) {
-  build(outDir)
+ * world/site.ts makes the first build that world's game alone, and nothing follows. Its types are in
+ * build.d.mts. */
+export function buildAll(games, outDir, say = 'info') {
+  build(outDir, say)
   if (process.env.SETTING) return
   for (const game of games.slice(1)) {
     const folder = join(outDir, game.path)
-    build(folder, game)
+    build(folder, say, game)
     // Vite writes a page where it stands in client/, and this game is played at its folder's own address.
     renameSync(join(folder, 'play', 'index.html'), join(folder, 'index.html'))
     rmdirSync(join(folder, 'play'))

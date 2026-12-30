@@ -225,9 +225,11 @@ it for both, as `npm run dev -- <mode> <world>` does. A game enters `site.json` 
   there. `guidance.md`'s four headings are fixed, and its introduction is never sent.
 - `book.yaml` never reaches the arbiter and stays out of the content hash, so rewording the book marks no
   stored run as rolled on other content (`content/book.py`, which holds every default).
-- `server/tests/test_other_setting.py` plays a threshold of a small second world
-  (`fixtures/night_ferry/`), and `test_api_worlds.py` one server that holds both. The simulation harness
-  plays Salt Caravan only.
+- That a second world works, and that nothing of Salt Caravan's shows in it, is tested on the heist
+  (`worlds/long_weekend/`), not yet a game of the site: its judge's prompts in
+  `server/tests/test_other_setting.py`, both worlds' whole roads on one server in `test_api_worlds.py`, its
+  pages in the client's `*.otherworld.test.*`, and what its build holds in `client/world/build.test.ts`. The
+  simulation harness plays Salt Caravan only.
 
 The exact text the arbiter and the grader are sent on Salt Caravan is held in
 `server/tests/fixtures/prompt/`. After a change that is meant to change it,
@@ -285,6 +287,9 @@ npm run client:build        # TypeScript check + production build into client/di
 
 `vitest` is on 5.x rather than the scaffold's 4.x: with `^4.1.0`, npm 10.9 crashed while
 resolving vitest's optional peers (`Cannot read properties of null (reading 'edgesOut')`).
+
+Client tests run on the owner's site with its first game, whatever `SETTING` the shell has, and those named
+`*.otherworld.test.*` on the heist's game alone (`client/vitest.config.ts`).
 
 Client tests run in Node by default. A test of a hook renders it with `@testing-library/react`'s
 `renderHook` under jsdom, opted into per file with a first line `// @vitest-environment jsdom`

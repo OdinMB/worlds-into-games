@@ -1,0 +1,25 @@
+# The words the game uses in its own sentences. A change to `company`, `crew` or `given` changes what
+# the AI or its grader is told.
+
+# The crew as one: "`crew` for the outfit as a whole", and "the outfit has gone on from here".
+company: outfit
+
+# Who meets the threshold: "A heist crew meets a threshold."
+crew: a heist crew
+
+# What a crew may give a threshold without losing it.
+given: a favour, a hot drink, a signed form, something thrown for a dog
+
+# What a player reads when the server keeps as many runs as it may.
+store_full: Too many jobs are running this weekend. Try again another night.
+
+# Words for things a member carries, singular, except where the item's own name has only the plural.
+# A page on which a member uses "her crowbar" is dropped when nobody forward carries one. First the
+# items' own words, then tools that no item is, which the AI can only have invented. Left out, since
+# they mean other things too, or a scene has one of its own: plan, jacket, cap, phone, hen, cake.
+carried_things: [
+  crowbar, thermos, pass, radio, clipboard, tin, lilies, scarves, stamp, bucket, squeegee,
+  timer, organ, blanket, key,
+  gun, pistol, knife, rope, ladder, torch, laptop, lockpick, screwdriver, hammer, drill, saw,
+  spanner, wrench, pliers, binoculars, camera, umbrella, stethoscope,
+]

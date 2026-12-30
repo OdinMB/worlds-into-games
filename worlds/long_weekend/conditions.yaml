@@ -1,0 +1,54 @@
+# The conditions a threshold can be rolled with, by family.
+- id: rain
+  family: weather
+  name: Hard Rain
+  description: >-
+    Rain hammers on every roof. Shoes leave wet prints on clean floors, and nobody stays outside
+    who can be in.
+- id: river-fog
+  family: weather
+  name: River Fog
+  description: >-
+    Fog has come up from the river and in at every open door. Lamps are pale balls, faces are
+    shapes, and a sound could be from anywhere.
+- id: hot-night
+  family: weather
+  name: Hot Night
+  description: >-
+    The heat of the day has not left. The bank's cooling cannot keep up, windows stand open, and
+    everyone is thirsty and slow.
+- id: shift-change
+  family: hour
+  name: Shift Change
+  description: >-
+    One shift is leaving, the next is late, and for ten minutes nobody is sure who is on.
+- id: small-hours
+  family: hour
+  name: The Small Hours
+  description: >-
+    Four in the morning, the bottom of the night. Every small sound is large, and tired people say
+    things they would not say by day.
+- id: first-light
+  family: hour
+  name: First Light
+  description: >-
+    The sky goes grey behind the roofs. The first buses are running, and in an hour the streets
+    will have eyes.
+- id: police-nearby
+  family: state
+  name: A Patrol Car Outside
+  description: >-
+    Two officers are eating noodles in a parked car across the street. They are in no hurry, and
+    they look up at anything loud.
+- id: half-the-lights
+  family: state
+  name: Half the Lights Out
+  description: >-
+    A fuse has gone somewhere. Every second lamp is dark, and what runs on electricity runs slowly
+    or not at all.
+- id: another-crew
+  family: state
+  name: Another Crew About
+  description: >-
+    Other thieves have picked the same long weekend. The crew have not seen them, but things have
+    been moved, and somebody is leaving orange peel.

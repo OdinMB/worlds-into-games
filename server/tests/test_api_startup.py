@@ -19,8 +19,8 @@ from fastapi.testclient import TestClient
 
 from tests.api_support import worlds_of
 from tests.arbiter_support import FIXTURE
-from tests.ferry_support import FERRY, put_ferry, put_shipped
 from tests.run_support import shipped_content
+from tests.world_support import HEIST, HEIST_DIR, put_texts
 from worlds_into_games.alerts.kinds import AlertKind
 from worlds_into_games.alerts.owner import NO_ALERTS, Alerts, OwnerAlerts
 from worlds_into_games.api import app as app_module
@@ -280,10 +280,10 @@ def refusal_to_start(worlds: Path, setting: str = "") -> str:
 
 @pytest.fixture
 def site(worlds: Path) -> Path:
-    """A folder of worlds whose site has two games, the ferry first."""
-    put_ferry(worlds)
-    put_shipped(worlds, "caravan")
-    games = [{"world": FERRY, "path": "/play/"}, {"world": "caravan", "path": "/caravan/"}]
+    """A folder of worlds whose site has two games, the heist first."""
+    put_texts(worlds, HEIST, HEIST_DIR)
+    put_texts(worlds, "caravan")
+    games = [{"world": HEIST, "path": "/play/"}, {"world": "caravan", "path": "/caravan/"}]
     (worlds / "site.json").write_text(json.dumps(games), encoding="utf-8")
     return worlds
 
@@ -291,11 +291,11 @@ def site(worlds: Path) -> Path:
 def test_a_server_told_no_world_holds_those_of_the_site_in_their_order(site: Path):
     app = app_on(site)
     with TestClient(app):
-        assert list(app.state.worlds) == [FERRY, "caravan"]
+        assert list(app.state.worlds) == [HEIST, "caravan"]
 
 
 def test_a_server_told_a_world_holds_that_one_alone_on_the_site_or_not(site: Path):
-    put_shipped(site, "a_strangers")
+    put_texts(site, "a_strangers")
     for name in ("caravan", "a_strangers"):
         app = app_on(site, name)
         with TestClient(app):
@@ -338,7 +338,7 @@ def test_a_setting_too_small_for_a_run_refuses_to_start_naming_all_it_lacks(worl
 
 
 def test_a_setting_whose_example_cannot_be_shown_refuses_to_start(worlds: Path):
-    broken = put_shipped(worlds, "broken")
+    broken = put_texts(worlds, "broken")
     (broken / "example.yaml").write_text("encounter: {}\nepisode: {}\n", encoding="utf-8")
     refused = refusal_to_start(worlds, "broken")
     assert "example.yaml" in refused

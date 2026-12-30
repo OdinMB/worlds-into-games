@@ -115,21 +115,27 @@ class Api:
     async def start(
         self, body: dict[str, Any] | None = None, *, world: str | None = None
     ) -> dict[str, Any]:
-        """Start a run, in `world` where a page names one."""
+        """Start a run, in `world` where a page names one, by default with its first five."""
         params = {} if world is None else {"world": world}
+        worlds: dict[str, Content] = self.app.state.worlds
+        roster = worlds[world or next(iter(worlds))].crew
         response = await self.client.post(
-            "/api/runs", params=params, json=body or {"crew": list(five())}
+            "/api/runs", params=params, json=body or {"crew": list(roster)[:5]}
         )
         assert response.status_code == 201, response.text
         return response.json()
 
     async def set_out(self, run: dict[str, Any], *members: str) -> httpx.Response:
-        """Set out as a page showing `run` does."""
+        """Set out as a page showing `run` does, everyone in the first stance of its world."""
         held = {member["member"]: member["item"] for member in run["crew"]}
         chosen = members or (run["crew"][0]["member"],)
+        worlds: dict[str, Content] = self.app.state.worlds
+        # Told by its crew: a test may be holding the store's calls.
+        content = next(each for each in worlds.values() if run["crew"][0]["member"] in each.crew)
+        stance = next(iter(content.stances))
         body = {
             "forward": [
-                {"member": member, "stance": "lead", "carries_item": held[member] is not None}
+                {"member": member, "stance": stance, "carries_item": held[member] is not None}
                 for member in chosen
             ]
         }

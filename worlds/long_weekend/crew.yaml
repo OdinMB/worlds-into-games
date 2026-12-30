@@ -1,0 +1,301 @@
+# The crew: each member with two traits (a gift and its cost), a starting item, a history, bonds and
+# grudges. The AI judge sees the traits, never the history, bonds or grudges.
+# Each cost is a habit or an impulse that breaks some thresholds' rules and is harmless, or useful, at
+# others: Dolores answering any phone ruins the lobby and may save the lift.
+- id: priya
+  name: Priya
+  old_trade: lift engineer
+  traits:
+    - id: priya-machine-ear
+      name: Machine Ear
+      gift: >-
+        She puts her ear to a wall and hears what is wrong with any motor, lock or pipe behind it.
+      cost: >-
+        She cannot walk past a thing that rattles, squeaks or sticks. She stops and mends it,
+        whoever is waiting and whoever it belongs to.
+    - id: priya-steady-hands
+      name: Steady Hands
+      gift: Her hands never shake, on a ledge, on a lock or round a full cup.
+      cost: >-
+        Told to hurry, she stops altogether, and does not move again until everyone is calm.
+  starting_item: crowbar
+  history: >-
+    She kept the bank's lifts running for nine years and was let go by text message, on a Sunday.
+    Her parents met at the Marigold, and she learned to walk on its dance floor.
+  bonds:
+    - member: marcus
+      line: He drove her home the day she was let go, the long way round, and did not ask why.
+  grudges:
+    - member: tomasz
+      line: He once shouted "quick!" at her on a ladder. She is still waiting for him to say sorry.
+  picture:
+    id: crew.priya
+    description: A square-shouldered woman in overalls and a tool belt, one ear pressed flat to a steel door.
+- id: marcus
+  name: Marcus
+  old_trade: night-bus driver
+  traits:
+    - id: marcus-knows-the-streets
+      name: Knows the Streets
+      gift: >-
+        He knows every short cut, back gate and street camera in the city, and half the night
+        shift by the stop where they get off.
+      cost: >-
+        He cannot pass anyone who is lost, stuck or stranded. He stops and helps them on their way,
+        whatever he was in the middle of.
+    - id: marcus-big-laugh
+      name: Big Laugh
+      gift: People like him within a minute, and tell him things.
+      cost: When he is nervous he laughs out loud, and it fills the room.
+  starting_item: thermos
+  history: >-
+    He drove the N7 for twelve years, until the bank bought the bus company and closed the line. He
+    proposed to his husband at the Marigold, over the loudspeaker.
+  bonds:
+    - member: priya
+      line: She fixed the heater on his bus every winter and never sent a bill.
+    - member: ignatius
+      line: They have shared a bench at the terminus every New Year's Eve for ten years.
+  picture:
+    id: crew.marcus
+    description: A broad man in a long driver's coat and a flat cap, head thrown back, laughing.
+- id: wen
+  name: Wen
+  old_trade: museum guard
+  traits:
+    - id: wen-shift-sense
+      name: Shift Sense
+      gift: >-
+        Wen can tell from the creak of a chair when a guard is about to look up, stand up or nod
+        off.
+      cost: >-
+        Wen straightens whatever hangs, stands or sits crooked, with both hands, before going on.
+    - id: wen-good-uniform
+      name: Wears It Well
+      gift: >-
+        Put anything with a badge or a collar on Wen, and strangers take them for the one in
+        charge.
+      cost: >-
+        Wen gives orders to strangers, clearly and at once, as if the whole building worked for
+        them.
+  starting_item: borrowed-pass
+  history: >-
+    Wen guarded one painting for six years and never saw anyone look at it. They took dancing
+    lessons at the Marigold to have something to think about.
+  bonds:
+    - member: dolores
+      line: She rings Wen every evening at six, to hear about nothing in particular.
+  grudges:
+    - member: bashir
+      line: He made Wen's cap disappear at a birthday party and has not found it yet.
+  picture:
+    id: crew.wen
+    description: A slim upright figure in a guard's peaked cap, hands clasped behind the back, chin up.
+- id: dolores
+  name: Dolores
+  old_trade: switchboard operator
+  traits:
+    - id: dolores-any-voice
+      name: Any Voice
+      gift: >-
+        On a telephone, over a radio or through a door she can sound like anyone she has heard
+        once.
+      cost: >-
+        She answers any phone that rings and any voice that calls, on anybody's desk. She cannot
+        let it ring.
+    - id: dolores-long-memory
+      name: Long Memory
+      gift: She has never forgotten a number, a name or who was put through to whom.
+      cost: When somebody gets a fact, a name or a time wrong, she puts it right, out loud.
+  starting_item: radio
+  history: >-
+    She connected the city's calls for forty-one years and kept every secret she heard. One of them
+    was the banker's, about a paper in a red tin box, and it is the only one she has ever told.
+  bonds:
+    - member: wen
+      line: Wen is the only one who lets her finish a story.
+    - member: hanneke
+      line: They check each other's sums and are both happier for it.
+  picture:
+    id: crew.dolores
+    description: A small old woman with a telephone headset over white curls, a plug and a loop of cable in her raised hand.
+- id: tomasz
+  name: Tomasz
+  old_trade: bicycle courier
+  traits:
+    - id: tomasz-fast-exit
+      name: Fast Exit
+      gift: >-
+        He is over a wall or through a window before an alarm has finished its first ring.
+      cost: Startled, he runs, and he does not look where, or who is behind him.
+    - id: tomasz-light-fingers
+      name: Light Fingers
+      gift: >-
+        He can take a pass off a belt or a key off a hook in passing, and nobody feels it go.
+      cost: >-
+        Small shiny things end up in his pocket. He does not decide it, and finds them there later.
+  starting_item: clipboard
+  history: >-
+    He delivered the bank's post for three years, until the day he read some. He had been teaching
+    his little sister to waltz at the Marigold, and she asks every week how the job is going.
+  bonds:
+    - member: abena
+      line: She feeds him as if he were four people.
+  grudges:
+    - member: priya
+      line: She took forty minutes on that ladder, and his bicycle was gone when they got down.
+  picture:
+    id: crew.tomasz
+    description: A thin young man in a cycling cap, one long leg over a window sill, a satchel flying behind him.
+- id: abena
+  name: Abena
+  old_trade: wedding-cake baker
+  traits:
+    - id: abena-feeds-everyone
+      name: Feeds Everyone
+      gift: >-
+        She can get any room to sit down, eat and be friends, with whatever food is there.
+      cost: >-
+        She cannot see anyone hungry or tired. She puts food into them, hers or anybody's, guard
+        or dog, before she thinks to ask.
+    - id: abena-strong-arms
+      name: Strong Arms
+      gift: >-
+        She carries four-tier cakes up narrow stairs. She can lift a grown man, and nothing she
+        lifts ever tips.
+      cost: >-
+        Whatever stands in her way she picks up and puts somewhere better, a chair, a crate or a
+        bin, without asking whose it is.
+  starting_item: cake-tin
+  history: >-
+    She has made the cake for every wedding at the Marigold since she was nineteen. If the hall
+    closes, so does the bakery behind it.
+  bonds:
+    - member: tomasz
+      line: He was her Saturday boy, and never dropped a cake he was told was his.
+    - member: bashir
+      line: They have worked four hundred birthday parties together.
+  picture:
+    id: crew.abena
+    description: A tall wide woman in a baker's apron, sleeves rolled, carrying a four-tier cake high on one hand.
+- id: ignatius
+  name: Ignatius
+  old_trade: undertaker
+  traits:
+    - id: ignatius-solemn-face
+      name: Solemn Face
+      gift: >-
+        When he takes off his hat, people lower their voices and step aside, and nobody likes to
+        ask him why he is there.
+      cost: >-
+        Asked a straight question, he gives a straight and true answer. He has never told a lie to
+        anyone's face.
+    - id: ignatius-last-through-the-door
+      name: Last Through the Door
+      gift: >-
+        He always knows how many people went in, who is missing, and where they were last seen.
+      cost: >-
+        He holds every door open for whoever comes next, and will not go through it before them,
+        however many there are.
+  starting_item: lilies
+  history: >-
+    He buried half of Lantern Street and danced with the other half. He has promised three widows
+    that the Marigold will still be there on Saturday.
+  bonds:
+    - member: marcus
+      line: Marcus is the only person who can make him laugh, and has done it twice.
+  grudges:
+    - member: hanneke
+      line: She turned down a claim of his in 1998. She was right, and that is what he minds.
+  picture:
+    id: crew.ignatius
+    description: A very tall stooping man in a black tailcoat, a top hat held against his chest.
+- id: bashir
+  name: Bashir
+  old_trade: children's magician
+  traits:
+    - id: bashir-look-over-there
+      name: Look Over There
+      gift: When he points at something, everybody looks at it, grown people too.
+      cost: >-
+        Give him an audience and he performs. One clap, one "oh!", and he has to do another trick.
+    - id: bashir-folds-up-small
+      name: Folds Up Small
+      gift: >-
+        He can fold himself into a laundry basket, a cupboard or a suitcase, and stay there for an
+        hour.
+      cost: Tight places give him hiccups. They are loud, and they last.
+  starting_item: silk-scarves
+  history: >-
+    He was The Amazing Bashir at every children's party on Lantern Street. He is afraid of three
+    things: silence, pigeons, and giving up.
+  bonds:
+    - member: abena
+      line: She laughs at the same trick every time, and means it every time.
+  grudges:
+    - member: kaia
+      line: She saw through a window how he does the one with the egg, and he does not trust her to keep quiet.
+  picture:
+    id: crew.bashir
+    description: A small round-bellied man in a short cape and bow tie, a long chain of knotted scarves flying from one sleeve.
+- id: hanneke
+  name: Hanneke
+  old_trade: insurance clerk
+  traits:
+    - id: hanneke-form-perfect
+      name: Form-Perfect
+      gift: >-
+        Any form she fills in looks so correct that people sign it and file it without reading it.
+      cost: >-
+        She signs her own full name, always, with the true time beside it. Her hand will not write
+        another.
+    - id: hanneke-worst-case
+      name: Worst Case
+      gift: >-
+        She has already thought of whatever goes wrong, and knows what to do in the minute after
+        it does.
+      cost: She says out loud what is about to go wrong, to everyone in the room.
+  starting_item: rubber-stamp
+  history: >-
+    She insured the Marigold for twenty years. She knows to the penny what it is worth, and that
+    the number is wrong, because she has been to a Saturday there.
+  bonds:
+    - member: dolores
+      line: Dolores is the only person who has ever found a mistake of hers.
+  grudges:
+    - member: ignatius
+      line: He sent her flowers after that claim, and she has never known how he meant it.
+  picture:
+    id: crew.hanneke
+    description: A narrow woman in a buttoned cardigan and round glasses, a stack of folders in her arms up to her chin.
+- id: kaia
+  name: Kaia
+  old_trade: window cleaner
+  traits:
+    - id: kaia-head-for-heights
+      name: Head for Heights
+      gift: A ledge, a gutter or a lift shaft is a pavement to her, in any wind.
+      cost: >-
+        Where there is something to climb, she climbs it, even beside an open door, and calls the
+        others up after her.
+    - id: kaia-seen-through-the-glass
+      name: Seen Through the Glass
+      gift: >-
+        She has cleaned the bank's windows for six years. She knows who works where, what they eat
+        at their desks, and what they hide in which drawer.
+      cost: >-
+        She greets everyone she knows from their windows, by name and with a wave. They have never
+        met her.
+  starting_item: bucket
+  history: >-
+    She has seen the red tin box, once, through the top-floor window, being used to hold the door
+    open. Nobody had asked her until Dolores did.
+  bonds:
+    - member: priya
+      line: They have waved at each other through the glass of the bank's lift for six years.
+  grudges:
+    - member: bashir
+      line: He keeps offering her money to forget the egg.
+  picture:
+    id: crew.kaia
+    description: A wiry young woman hanging in a harness from a single line, feet against a wall, one arm out in a wave.

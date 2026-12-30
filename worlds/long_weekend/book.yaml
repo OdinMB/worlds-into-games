@@ -1,0 +1,106 @@
+# How the book looks and speaks: its title, the game's own sentences, its colours, and the styles its
+# pictures and sounds are to be made in. The AI is told none of it (setting.yaml holds the words it is
+# told), so nothing here changes how it judges. There is no `host`, which only a game with an address
+# of its own needs, and no `loops`, which only music with a measured length needs.
+
+title: The Long Weekend
+
+# For search engines, and for the preview where someone shares the link, whose picture `share_alt`
+# describes.
+description: >-
+  Lead a crew of likeable thieves through one bank over one long weekend. Choose who steps forward and
+  with what; an AI judges each encounter and tells it as a storybook episode. Free, in the browser,
+  without an account.
+share_description: >-
+  Lead a crew of likeable thieves through one bank over one long weekend. You choose who steps forward;
+  an AI judges each encounter and tells it as a story. Free, in the browser.
+share_alt: >-
+  Five figures cut from paper walking in single file past a tall dark bank with one lit window, beside
+  the words: You write. Players choose. The AI judges.
+
+words:
+  # While the server wakes up, and when an answer or the player's run is lost.
+  slow_to_wake: The van will not start at once. This can take a minute.
+  not_reached: Nobody answered on the radio. Try it again.
+  place_lost: >-
+    The book could not find your place in the plan. Choose a new crew, or reload the page to look
+    again.
+  loading: The van is still being loaded. Choose your five; the job can begin in a minute or so.
+  loading_wait: Wait until the van is loaded
+
+  # The crew between encounters. `camp_alt` describes the picture of where they wait.
+  between: waiting in the van
+  camp_alt: "Between two jobs: the van with its side door open, a lamp, and boxes to sit on"
+  left_behind: left in the van
+  leaves_behind: Leaves it in the van
+  carries: What Is in the Van
+  carries_nothing: There is nothing left in the van.
+
+  # What lies ahead. `here` and `end_mark` stand on the drawing of the way, `company_alt` describes the
+  # picture of the crew on it, and `go_on` is the button that leaves a finished story. `ahead_used_up`
+  # follows an action's name and a colon.
+  ahead: What the crew have heard
+  ahead_nothing: Nobody has told the crew anything yet.
+  ahead_used_up: nobody there knows any more than the crew do
+  here: The van is here
+  end_mark: the red tin box
+  end_mark_hint: the bank opens on Tuesday at nine
+  company_alt: The crew on their way past the dark bank, in single file
+  go_on: On with the job
+  rehearsal_epilogue: The van pulls out, and nobody says anything for a while.
+
+  # The two ends of a run. {place} is the last encounter's name, {name} a member of the crew.
+  arrived_title: The Red Tin Box
+  arrived: >-
+    On the top floor the red tin box is holding a door open, as it has for years, and the paper is in
+    it. The Marigold belongs to its street again, and on Saturday the band plays until the lamps go
+    out.
+  arrived_member: "{name} has not sat down once all evening."
+  failed_title: Tuesday at Nine
+  failed: >-
+    Too few are left to go on. The job ends at {place}, and on Tuesday at nine the bank opens its
+    doors.
+  failed_member: "{name} is home before breakfast."
+
+  # On the Settings page.
+  keep_run: Stay on this job
+  end_run: Calls off the job you are on, and you choose a new crew.
+  sound_kinds: Music, the city at night and effects
+  music: Music and the city at night
+
+# Ink and lamplight: dark blues for ink and covers, moonlit papers, one lamp yellow and one brick red.
+# Text stands in soot, mid, umber, terracotta and sage on the light papers (kraft, sand, pale), and in
+# sand on umber, terracotta and soot. Every pair of these has a contrast of at least 4.5 to 1.
+colours:
+  umber: "#1f2b47"
+  mid: "#3f4b68"
+  far: "#90a1bf"
+  sand: "#e3e6ea"
+  ochre: "#e9b44c"
+  terracotta: "#94291f"
+  kraft: "#c8d1de"
+  soot: "#131929"
+  sage: "#2f553f"
+  pale: "#f3f0e2"
+
+picture_style: >-
+  Layered cut-paper theatre for a storybook, set in one city at night. Every subject is an isolated
+  cut-out of thick handmade paper on a transparent background, with torn and slightly uneven edges,
+  faint paper fibre, a few overlapping layers and one small soft shadow under each layer. The light
+  comes from the upper left, as from a street lamp. Papers in midnight blue (#1f2b47), slate blue
+  (#3f4b68), fog blue (#90a1bf), moonlit grey (#c8d1de) and cream (#f3f0e2). Lamp yellow (#e9b44c) only
+  for what is lit from inside: a window, a lamp, a flask, a face near one. Brick red (#94291f) at most
+  once in a picture, on the one thing that matters. People are drawn as clear outlines with one or two
+  props, in plain working clothes of no particular year, round and friendly, with few facial features;
+  never masks, never weapons, never a striped jersey. The bank is tall, crooked and a little vain, nine
+  old houses pressed into one. One clear subject in each picture, easy to tell from its neighbours when
+  it is as small as a thumbnail. No outlines in ink, no gloss, no photographs, no writing, no numbers
+  and no brand marks.
+
+sound_style: >-
+  A small dance band after closing time: brushed snare, plucked double bass, a muted trumpet, a clarinet
+  and now and then a mouth organ, all of them playing quietly so as not to wake anyone. Slow swing and
+  slow waltzes, dry and close, with a smile and with room between the notes. Under it the city at night:
+  a far tram, a dripping gutter, a lift humming somewhere, pigeons. Effects are short, soft and made with
+  real things: paper, keys, a stamp, a van door, a kettle. Never sirens, gunshots, breaking glass, loud
+  alarms, spoken words or a famous tune, and nothing that sounds like a computer.

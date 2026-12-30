@@ -1,0 +1,54 @@
+# The rites a crew can perform before a threshold.
+- id: walk-it-through
+  name: Walk It Through
+  description: >-
+    Before the threshold the crew draw the place in chalk on a car park floor and walk through it
+    twice, in step, each saying their own part aloud. Everyone knows where to put their feet. They
+    know it for the place they drew, and their shoes leave white chalk prints.
+  picture:
+    id: rite.walk-it-through
+    description: Chalk lines of a room plan on dark ground with four pairs of shoes standing on them, nobody in them.
+- id: phones-in-the-bag
+  name: Phones in the Bag
+  description: >-
+    Every phone goes into one canvas bag and the bag stays in the van. Nobody forward can be rung,
+    traced or tempted. Nobody can call for help either, and for the first hour every hand keeps
+    going to an empty pocket.
+  picture:
+    id: rite.phones-in-the-bag
+    description: An open canvas bag stuffed with old telephones, one cord hanging over its side.
+- id: swap-a-shoe
+  name: Swap a Shoe
+  description: >-
+    Each member gives their left shoe to the one beside them and wears the one they get. No
+    footprint on the job fits anybody. Nobody walks quite right either, and nobody can run far.
+  picture:
+    id: rite.swap-a-shoe
+    description: Two mismatched shoes side by side, one large laced boot and one small buckled slipper.
+- id: one-pot-of-soup
+  name: One Pot of Soup
+  description: >-
+    The crew stand round one pot of onion soup and finish it, and no one talks about the job until
+    it is empty. Nobody goes in hungry or cross, and nobody goes in cold. Everyone smells of
+    onions until morning.
+  picture:
+    id: rite.one-pot-of-soup
+    description: A round soup pot with five spoons standing in it, steam curling up.
+- id: own-up
+  name: Own Up
+  description: >-
+    Before the threshold each member says aloud, "If it goes wrong because of me, it will be
+    because...", and finishes the sentence truthfully. Nobody may laugh or argue. The others then
+    know which habit to watch for and whose sleeve to hold. So does anyone who was listening.
+  picture:
+    id: rite.own-up
+    description: A ring of five empty stools facing inward, a single candle on the floor between them.
+- id: empty-pockets
+  name: Empty the Pockets
+  description: >-
+    Everyone turns their pockets out onto a cloth. What they need for the job goes back, and
+    everything else stays: coins, rings, letters, lucky buttons. Nothing jingles and nothing on
+    them carries a name. They have no change for a meter, and no lucky button.
+  picture:
+    id: rite.empty-pockets
+    description: A pair of trousers with both pockets pulled inside out, coins, a ring and a button on a cloth below.

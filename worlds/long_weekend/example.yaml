@@ -1,0 +1,438 @@
+# The worked example: one encounter and a good episode for it, the only whole episode the AI ever
+# sees, so keep it true to the game's rules (arbiter/prompt.py) and to guidance.md. Any change to it
+# changes what the AI is told.
+#
+# Its challenge, crew, items and the rest exist only here, under `ex-` ids that the game's content
+# never uses, so that no real episode can cite them. Only its stances are the game's own: copies of
+# two in stances.yaml, kept equal to them.
+#
+# The encounter's list holds one consequence of each shape the AI must weigh: a good and a bad core
+# entry this scene does not earn, a core wound, a good entry on what the tea lady asks, and a grave
+# `lost` on what is forbidden, which no cost here crosses. One of its beliefs is a false rumour that no
+# committed piece can act on: nobody forward sings.
+#
+# The episode shows, once each:
+# - everybody forward acting in turn 1, the one on Lookout without leaving the corner;
+# - the ask met in turn 1, by a committed piece that a true clue led there, with sugar a forward member
+#   carries, and met in every turn after;
+# - that sugar spent on the ask, so it leaves the loadout without being a bad consequence;
+# - the ask's good entry picked on the turn the ask is met, on the crew as a whole (its target is
+#   null), and told in its turn's story as a gift for people who are kind;
+# - a decisive piece lit where it acts, and shown in close-up;
+# - a cost that shows in the turn the scene touches it and takes a member on Lookout out of the corner,
+#   without crossing what is forbidden, while the traits this scene does not touch stay quiet;
+# - the wound picked on the turn the member whose cost earned it takes hold of the hot tap;
+# - a turn that ends with none, the crew acting through a custom, its story telling no entry's outcome;
+# - a picture of what was hidden, in turn 3.
+encounter:
+  challenge:
+    id: ex-tea-trolley
+    name: The Four O'Clock Trolley
+    kind: being
+    picture:
+      id: challenge.ex-tea-trolley.main
+      description: A tea lady in a flowered apron behind a trolley with a tall steaming urn, filling a narrow corridor.
+    opening: >-
+      On the sixth floor a tea lady stands in the corridor with her trolley. The trolley is exactly as
+      wide as the corridor. She looks at the crew, and then at her watch.
+    signs:
+      - The sugar bowl on the trolley is empty.
+      - The urn's little brass tap is dripping, and each drop hisses on the tray.
+    stakes: Get past the trolley, or wait behind it on its whole round of the floor.
+    consequences:
+      - id: ex-tea-trolley-key-to-the-pantry
+        severity: good
+        effect: item-gained
+        name: The tea lady gives the crew the pantry key, since the pantry has a second door.
+        when: >-
+          The crew took over the rest of her round for her, because somebody who does her round needs
+          her pantry.
+        item: ex-pantry-key
+      - id: ex-tea-trolley-tidied-away
+        severity: bad
+        effect: item-lost
+        name: Something of the crew's goes onto the lower shelf with the used cups, and off down the corridor.
+        when: >-
+          A member put something down on the trolley, because whatever stands on it at four o'clock
+          belongs to it.
+      - id: ex-tea-trolley-hot-tap
+        severity: bad
+        effect: wound
+        name: The brass tap is as hot as the tea, and somebody finds out with bare fingers.
+        when: >-
+          A member took hold of the urn or its tap without a cloth, because it has been boiling since
+          midnight.
+        card: ex-scalded-fingers
+    third_slot_name: What is on the lower shelf
+  asks:
+    id: ex-tea-trolley-asks-a-cup-of-her-own
+    facts: >-
+      The tea lady wants a cup of tea poured for her by somebody else, with two sugars in it.
+    why: >-
+      She has poured nine thousand cups in this building, and nobody has ever poured one for her.
+    clues:
+      - id: ex-tea-trolley-clue-clean-cup
+        wording: One cup on the trolley has a name on it, and it is the only one that has never been used.
+    consequences:
+      - id: ex-tea-trolley-ginger-biscuits
+        severity: good
+        effect: item-gained
+        name: The tea lady gives the crew the packet of ginger biscuits she keeps for people with manners.
+        when: >-
+          Somebody poured her a cup with two sugars, because she has been saving the good biscuits for
+          the first person who would think of it.
+        item: ex-ginger-biscuits
+  forbids:
+    id: ex-tea-trolley-forbids-moving-it
+    facts: Nobody but the tea lady may push or pull the trolley.
+    why: Its brake works only for her, and the corridor slopes all the way to the guards' room.
+    clues:
+      - id: ex-tea-trolley-clue-dented-door
+        wording: The door at the far end of the corridor has a dent in it, at the height of a trolley.
+    consequences:
+      - id: ex-tea-trolley-rides-to-the-guards
+        severity: grave
+        effect: lost
+        name: The trolley sets off for the guards' room with the one who pushed it, and arrives on time.
+        when: >-
+          A member's cost made them push or pull the trolley, because the brake lets go for a stranger,
+          and whoever is holding the trolley goes where it goes.
+  third:
+    id: ex-tea-trolley-hides-a-cat
+    facts: >-
+      On the lower shelf, behind the cloth, a cat is asleep with four kittens. The bank does not allow
+      cats.
+    why: She found them in the boiler room on Friday, and it is a long weekend.
+    clues:
+      - id: ex-tea-trolley-clue-purring
+        wording: The trolley purrs, although it is standing still.
+  conditions:
+    - condition:
+        id: ex-dead-of-winter
+        family: weather
+        name: A Bitter Night
+        description: Frost stands on the inside of the windows, and everyone's breath can be seen.
+      note: On a bitter night the steam from the urn fills the corridor, and nobody wants to leave it.
+  hook: null
+  beliefs:
+    - source: clue
+      id: ex-tea-trolley-clue-clean-cup
+      slot: asks
+      wording: One cup on the trolley has a name on it, and it is the only one that has never been used.
+      'true': true
+    - source: rumour
+      id: ex-tea-trolley-rumour-sing-to-her
+      slot: asks
+      wording: The porters say she will let anyone past who sings to her.
+      'true': false
+  forward:
+    - crew:
+        id: ex-nadia
+        name: Nadia
+        old_trade: hotel maid
+        traits:
+          - id: ex-nadia-sees-what-is-missing
+            name: Sees What Is Missing
+            gift: One look at a table or a room, and she knows what is not there and who is waiting for it.
+            cost: She cannot sit down while anyone else is on their feet.
+          - id: ex-nadia-quiet-doors
+            name: Quiet Doors
+            gift: No door makes a sound when she opens it.
+            cost: She knocks first, always, even at an empty room.
+        starting_item: ex-tea-towel
+        history: She turned down four hundred beds a week, and was tipped twice.
+        picture:
+          id: crew.ex-nadia
+          description: A sturdy woman in a hotel apron, a tall stack of folded towels on one arm.
+      wounds: []
+      scars: []
+      stance:
+        id: help
+        name: Help
+        description: lends a hand with whatever needs doing
+      items:
+        - id: ex-tea-towel
+          name: Clean Tea Towel
+          description: A thick striped tea towel, ironed and folded in four.
+          picture:
+            id: item.ex-tea-towel
+            description: A striped tea towel folded in four.
+    - crew:
+        id: ex-olu
+        name: Olu
+        old_trade: plumber
+        traits:
+          - id: ex-olu-hears-water
+            name: Hears Water
+            gift: He can hear a leak through two walls, and say which pipe it is.
+            cost: He cannot leave a tap to drip. He has to turn it off himself, there and then.
+          - id: ex-olu-long-reach
+            name: Long Reach
+            gift: He can get an arm round any bend.
+            cost: He knocks over whatever stands behind him.
+        starting_item: ex-sugar-lumps
+        history: He kept the river out of half the cellars in the city.
+        picture:
+          id: crew.ex-olu
+          description: A long thin man in rubber boots, one arm bent round a pipe.
+      wounds: []
+      scars: []
+      stance:
+        id: lookout
+        name: Lookout
+        description: stays by the way out and watches
+      items:
+        - id: ex-sugar-lumps
+          name: Bag of Sugar Lumps
+          description: A paper bag of sugar lumps, collected one café at a time.
+          picture:
+            id: item.ex-sugar-lumps
+            description: A crumpled paper bag with white sugar lumps spilling out of it.
+  back_row:
+    - crew:
+        id: ex-petra
+        name: Petra
+        old_trade: piano mover
+        traits:
+          - id: ex-petra-broad-back
+            name: Broad Back
+            gift: She can carry one end of anything.
+            cost: She always takes the heavy end, and says so.
+          - id: ex-petra-no-whisper
+            name: No Whisper
+            gift: She can be heard from the street to the fifth floor.
+            cost: She has only the one voice.
+        starting_item: ex-tea-towel
+        history: She has moved the same piano eleven times, for the same couple.
+        picture:
+          id: crew.ex-petra
+          description: A broad woman with a wide leather strap over one shoulder.
+      wounds: []
+      scars: []
+  rite: null
+  customs:
+    - id: ex-other-peoples-secrets
+      name: We keep other people's secrets
+      description: What the crew see on a job that is not part of the job, they never saw.
+      picture:
+        id: custom.ex-other-peoples-secrets
+        description: A keyhole with a small curtain drawn across it.
+  notes: []
+  pictures:
+    - id: challenge.ex-tea-trolley.main
+      description: A tea lady in a flowered apron behind a trolley with a tall steaming urn, filling a narrow corridor.
+      turns: [1, 2, 3]
+    - id: vignette.ex-tea-trolley-cat
+      description: A cat asleep with four kittens on the lower shelf of a trolley, behind a half-lifted cloth.
+      turns: [3]
+    - id: mood.ex-frosted-window
+      description: A tall window with frost on it and one street lamp behind.
+      turns: [1, 2, 3]
+    - id: crew.ex-nadia
+      description: A sturdy woman in a hotel apron, a tall stack of folded towels on one arm.
+      turns: [1, 2, 3]
+    - id: crew.ex-olu
+      description: A long thin man in rubber boots, one arm bent round a pipe.
+      turns: [1, 2, 3]
+    - id: item.ex-tea-towel
+      description: A striped tea towel folded in four.
+      turns: [1, 2, 3]
+    - id: item.ex-sugar-lumps
+      description: A crumpled paper bag with white sugar lumps spilling out of it.
+      turns: [1, 2, 3]
+    - id: custom.ex-other-peoples-secrets
+      description: A keyhole with a small curtain drawn across it.
+      turns: [1, 2, 3]
+  wound_cards:
+    - id: ex-scalded-fingers
+      name: Scalded Fingers
+      cost: Three fingers are wrapped in wet cloth. They cannot turn, press or button anything with that hand.
+      scar:
+        id: ex-tough-fingertips
+        name: Tough Fingertips
+        gift: They can lift a boiling pan by its rim.
+        cost: They no longer notice when they burn something.
+  spoils:
+    - id: ex-pantry-key
+      name: Pantry Key
+      description: A flat key on a wooden spoon, so that nobody puts it in a pocket.
+      picture:
+        id: item.ex-pantry-key
+        description: A small flat key tied to a wooden spoon.
+    - id: ex-ginger-biscuits
+      name: Packet of Ginger Biscuits
+      description: A packet of ginger biscuits, hard enough to knock with.
+      picture:
+        id: item.ex-ginger-biscuits
+        description: A round packet of biscuits, torn open at one end.
+episode:
+  judgement:
+    pieces:
+      - piece: ex-nadia
+        effect: decisive
+        reason: >-
+          Helping, and led by the one clean cup, she poured the tea lady a cup of her own, which is the
+          thing nobody had ever done.
+      - piece: ex-tea-towel
+        effect: helps
+        reason: Wrapped round the brass tap, it let Nadia pour without burning her hand.
+      - piece: ex-sugar-lumps
+        effect: helps
+        reason: The bowl was empty, and two of Olu's lumps made it the cup she wanted.
+      - piece: ex-olu
+        effect: hinders
+        reason: >-
+          He could not let the tap drip, left his corner and took hold of it with bare fingers.
+      - piece: ex-other-peoples-secrets
+        effect: helps
+        reason: Their custom made the crew see no cat, so the tea lady had nothing to fear from letting them by.
+    spent_on_ask:
+      - ex-sugar-lumps
+    turns:
+      - summary: >-
+          From his corner Olu slides his bag of sugar along the floor. Nadia wraps her tea towel round
+          the tap, fills the one clean cup, drops in two lumps and hands it to the tea lady, who gives
+          the crew her good biscuits.
+        acted:
+          - ex-olu
+          - ex-sugar-lumps
+          - ex-nadia
+          - ex-tea-towel
+        fired: []
+        ask: met
+        consequence: ex-tea-trolley-ginger-biscuits
+        target: null
+        reason: >-
+          Nadia poured her a cup with two sugars, and the tea lady has been saving the good biscuits for
+          whoever did.
+      - summary: >-
+          The tap begins to drip again. Olu hears it from the corner, comes over and turns it off with
+          his bare fingers, and the brass is as hot as the tea.
+        acted:
+          - ex-olu
+        fired:
+          - member: ex-olu
+            source: ex-olu-hears-water
+            crosses_forbids: false
+            reason: >-
+              He cannot leave a tap to drip, so he turned it off himself; he did not push or pull the
+              trolley.
+        ask: met
+        consequence: ex-tea-trolley-hot-tap
+        target: ex-olu
+        reason: He took hold of the tap without a cloth, and the urn has been boiling since midnight.
+      - summary: >-
+          The cloth on the lower shelf slips, and there is a cat with four kittens. The crew keep their
+          custom and have seen nothing. The tea lady looks at each of them, and moves her trolley aside
+          herself.
+        acted:
+          - ex-other-peoples-secrets
+        fired: []
+        ask: met
+        consequence: null
+        target: null
+        reason: >-
+          Keeping her secret is no gain on the list, and nobody took over her round, so there is no
+          pantry key.
+    deciding:
+      - Nadia saw the one clean cup and poured the tea lady her first cup in nine thousand.
+      - Olu left his corner to stop a dripping tap, with bare fingers.
+      - The crew had not seen a cat, and said so with their faces.
+  turns:
+    - title: Two Sugars
+      beats:
+        - actor: ex-tea-trolley
+          action: fills the corridor
+          target: null
+          item: null
+          lights: []
+          line: The trolley comes to a stop, and there is no more corridor.
+          pictures:
+            - challenge.ex-tea-trolley.main
+            - mood.ex-frosted-window
+          close_up: null
+        - actor: ex-olu
+          action: slides the sugar along the floor
+          target: ex-nadia
+          item: ex-sugar-lumps
+          lights:
+            - ex-olu
+            - ex-sugar-lumps
+          line: Olu keeps to his corner by the stairs, and sends his sugar on ahead of him.
+          pictures:
+            - crew.ex-olu
+            - item.ex-sugar-lumps
+          close_up: null
+        - actor: ex-nadia
+          action: pours a cup for the tea lady
+          target: ex-tea-trolley
+          item: ex-tea-towel
+          lights:
+            - ex-nadia
+            - ex-tea-towel
+          line: Nadia wraps her towel round the tap, fills the one clean cup, and puts in two lumps.
+          pictures:
+            - crew.ex-nadia
+            - item.ex-tea-towel
+          close_up: ex-tea-towel
+        - actor: ex-tea-trolley
+          action: gives them the good biscuits
+          target: crew
+          item: null
+          lights: []
+          line: '"Nine thousand cups," says the tea lady, and gives the crew the biscuits she keeps for people with manners.'
+          pictures:
+            - challenge.ex-tea-trolley.main
+          close_up: null
+    - title: A Drip
+      beats:
+        - actor: ex-tea-trolley
+          action: drips
+          target: null
+          item: null
+          lights: []
+          line: The tap lets go of one drop, and then of another.
+          pictures:
+            - challenge.ex-tea-trolley.main
+          close_up: null
+        - actor: ex-olu
+          action: turns off the tap
+          target: ex-tea-trolley
+          item: null
+          lights:
+            - ex-olu
+          line: Olu holds out for four drops, walks over, turns off the tap with his bare fingers, and says a word that plumbers have.
+          pictures:
+            - crew.ex-olu
+            - mood.ex-frosted-window
+          close_up: null
+    - title: No Cat
+      beats:
+        - actor: crew
+          action: sees nothing
+          target: ex-tea-trolley
+          item: null
+          lights:
+            - ex-other-peoples-secrets
+          line: The cloth slips, five cats look at the crew, and the crew look at the ceiling, which is a very nice one.
+          pictures:
+            - custom.ex-other-peoples-secrets
+            - vignette.ex-tea-trolley-cat
+          close_up: null
+        - actor: ex-tea-trolley
+          action: makes room
+          target: crew
+          item: null
+          lights: []
+          line: The tea lady drinks up, tucks in the cloth, and backs her trolley into a doorway to let them by.
+          pictures:
+            - challenge.ex-tea-trolley.main
+          close_up: null
+  aftermath:
+    epilogue: Down the corridor the trolley rolls on, purring, with one used cup on it.
+    picture: vignette.ex-tea-trolley-cat
+    debrief:
+      - member: ex-nadia
+        line: Two sugars. Nobody had ever asked her.
+      - member: ex-olu
+        line: It isn't dripping now, though, is it?

@@ -1,0 +1,507 @@
+{
+  "catalogue": {
+    "crew": [
+      {
+        "id": "priya",
+        "name": "Priya",
+        "old_trade": "lift engineer",
+        "history": "She kept the bank's lifts running for nine years and was let go by text message, on a Sunday. Her parents met at the Marigold, and she learned to walk on its dance floor.",
+        "picture": "crew.priya",
+        "traits": [
+          {
+            "id": "priya-machine-ear",
+            "name": "Machine Ear",
+            "gift": "She puts her ear to a wall and hears what is wrong with any motor, lock or pipe behind it.",
+            "cost": "She cannot walk past a thing that rattles, squeaks or sticks. She stops and mends it, whoever is waiting and whoever it belongs to."
+          },
+          {
+            "id": "priya-steady-hands",
+            "name": "Steady Hands",
+            "gift": "Her hands never shake, on a ledge, on a lock or round a full cup.",
+            "cost": "Told to hurry, she stops altogether, and does not move again until everyone is calm."
+          }
+        ],
+        "starting_item": "crowbar"
+      },
+      {
+        "id": "marcus",
+        "name": "Marcus",
+        "old_trade": "night-bus driver",
+        "history": "He drove the N7 for twelve years, until the bank bought the bus company and closed the line. He proposed to his husband at the Marigold, over the loudspeaker.",
+        "picture": "crew.marcus",
+        "traits": [
+          {
+            "id": "marcus-knows-the-streets",
+            "name": "Knows the Streets",
+            "gift": "He knows every short cut, back gate and street camera in the city, and half the night shift by the stop where they get off.",
+            "cost": "He cannot pass anyone who is lost, stuck or stranded. He stops and helps them on their way, whatever he was in the middle of."
+          },
+          {
+            "id": "marcus-big-laugh",
+            "name": "Big Laugh",
+            "gift": "People like him within a minute, and tell him things.",
+            "cost": "When he is nervous he laughs out loud, and it fills the room."
+          }
+        ],
+        "starting_item": "thermos"
+      },
+      {
+        "id": "wen",
+        "name": "Wen",
+        "old_trade": "museum guard",
+        "history": "Wen guarded one painting for six years and never saw anyone look at it. They took dancing lessons at the Marigold to have something to think about.",
+        "picture": "crew.wen",
+        "traits": [
+          {
+            "id": "wen-shift-sense",
+            "name": "Shift Sense",
+            "gift": "Wen can tell from the creak of a chair when a guard is about to look up, stand up or nod off.",
+            "cost": "Wen straightens whatever hangs, stands or sits crooked, with both hands, before going on."
+          },
+          {
+            "id": "wen-good-uniform",
+            "name": "Wears It Well",
+            "gift": "Put anything with a badge or a collar on Wen, and strangers take them for the one in charge.",
+            "cost": "Wen gives orders to strangers, clearly and at once, as if the whole building worked for them."
+          }
+        ],
+        "starting_item": "borrowed-pass"
+      },
+      {
+        "id": "dolores",
+        "name": "Dolores",
+        "old_trade": "switchboard operator",
+        "history": "She connected the city's calls for forty-one years and kept every secret she heard. One of them was the banker's, about a paper in a red tin box, and it is the only one she has ever told.",
+        "picture": "crew.dolores",
+        "traits": [
+          {
+            "id": "dolores-any-voice",
+            "name": "Any Voice",
+            "gift": "On a telephone, over a radio or through a door she can sound like anyone she has heard once.",
+            "cost": "She answers any phone that rings and any voice that calls, on anybody's desk. She cannot let it ring."
+          },
+          {
+            "id": "dolores-long-memory",
+            "name": "Long Memory",
+            "gift": "She has never forgotten a number, a name or who was put through to whom.",
+            "cost": "When somebody gets a fact, a name or a time wrong, she puts it right, out loud."
+          }
+        ],
+        "starting_item": "radio"
+      },
+      {
+        "id": "tomasz",
+        "name": "Tomasz",
+        "old_trade": "bicycle courier",
+        "history": "He delivered the bank's post for three years, until the day he read some. He had been teaching his little sister to waltz at the Marigold, and she asks every week how the job is going.",
+        "picture": "crew.tomasz",
+        "traits": [
+          {
+            "id": "tomasz-fast-exit",
+            "name": "Fast Exit",
+            "gift": "He is over a wall or through a window before an alarm has finished its first ring.",
+            "cost": "Startled, he runs, and he does not look where, or who is behind him."
+          },
+          {
+            "id": "tomasz-light-fingers",
+            "name": "Light Fingers",
+            "gift": "He can take a pass off a belt or a key off a hook in passing, and nobody feels it go.",
+            "cost": "Small shiny things end up in his pocket. He does not decide it, and finds them there later."
+          }
+        ],
+        "starting_item": "clipboard"
+      },
+      {
+        "id": "abena",
+        "name": "Abena",
+        "old_trade": "wedding-cake baker",
+        "history": "She has made the cake for every wedding at the Marigold since she was nineteen. If the hall closes, so does the bakery behind it.",
+        "picture": "crew.abena",
+        "traits": [
+          {
+            "id": "abena-feeds-everyone",
+            "name": "Feeds Everyone",
+            "gift": "She can get any room to sit down, eat and be friends, with whatever food is there.",
+            "cost": "She cannot see anyone hungry or tired. She puts food into them, hers or anybody's, guard or dog, before she thinks to ask."
+          },
+          {
+            "id": "abena-strong-arms",
+            "name": "Strong Arms",
+            "gift": "She carries four-tier cakes up narrow stairs. She can lift a grown man, and nothing she lifts ever tips.",
+            "cost": "Whatever stands in her way she picks up and puts somewhere better, a chair, a crate or a bin, without asking whose it is."
+          }
+        ],
+        "starting_item": "cake-tin"
+      },
+      {
+        "id": "ignatius",
+        "name": "Ignatius",
+        "old_trade": "undertaker",
+        "history": "He buried half of Lantern Street and danced with the other half. He has promised three widows that the Marigold will still be there on Saturday.",
+        "picture": "crew.ignatius",
+        "traits": [
+          {
+            "id": "ignatius-solemn-face",
+            "name": "Solemn Face",
+            "gift": "When he takes off his hat, people lower their voices and step aside, and nobody likes to ask him why he is there.",
+            "cost": "Asked a straight question, he gives a straight and true answer. He has never told a lie to anyone's face."
+          },
+          {
+            "id": "ignatius-last-through-the-door",
+            "name": "Last Through the Door",
+            "gift": "He always knows how many people went in, who is missing, and where they were last seen.",
+            "cost": "He holds every door open for whoever comes next, and will not go through it before them, however many there are."
+          }
+        ],
+        "starting_item": "lilies"
+      },
+      {
+        "id": "bashir",
+        "name": "Bashir",
+        "old_trade": "children's magician",
+        "history": "He was The Amazing Bashir at every children's party on Lantern Street. He is afraid of three things: silence, pigeons, and giving up.",
+        "picture": "crew.bashir",
+        "traits": [
+          {
+            "id": "bashir-look-over-there",
+            "name": "Look Over There",
+            "gift": "When he points at something, everybody looks at it, grown people too.",
+            "cost": "Give him an audience and he performs. One clap, one \"oh!\", and he has to do another trick."
+          },
+          {
+            "id": "bashir-folds-up-small",
+            "name": "Folds Up Small",
+            "gift": "He can fold himself into a laundry basket, a cupboard or a suitcase, and stay there for an hour.",
+            "cost": "Tight places give him hiccups. They are loud, and they last."
+          }
+        ],
+        "starting_item": "silk-scarves"
+      },
+      {
+        "id": "hanneke",
+        "name": "Hanneke",
+        "old_trade": "insurance clerk",
+        "history": "She insured the Marigold for twenty years. She knows to the penny what it is worth, and that the number is wrong, because she has been to a Saturday there.",
+        "picture": "crew.hanneke",
+        "traits": [
+          {
+            "id": "hanneke-form-perfect",
+            "name": "Form-Perfect",
+            "gift": "Any form she fills in looks so correct that people sign it and file it without reading it.",
+            "cost": "She signs her own full name, always, with the true time beside it. Her hand will not write another."
+          },
+          {
+            "id": "hanneke-worst-case",
+            "name": "Worst Case",
+            "gift": "She has already thought of whatever goes wrong, and knows what to do in the minute after it does.",
+            "cost": "She says out loud what is about to go wrong, to everyone in the room."
+          }
+        ],
+        "starting_item": "rubber-stamp"
+      },
+      {
+        "id": "kaia",
+        "name": "Kaia",
+        "old_trade": "window cleaner",
+        "history": "She has seen the red tin box, once, through the top-floor window, being used to hold the door open. Nobody had asked her until Dolores did.",
+        "picture": "crew.kaia",
+        "traits": [
+          {
+            "id": "kaia-head-for-heights",
+            "name": "Head for Heights",
+            "gift": "A ledge, a gutter or a lift shaft is a pavement to her, in any wind.",
+            "cost": "Where there is something to climb, she climbs it, even beside an open door, and calls the others up after her."
+          },
+          {
+            "id": "kaia-seen-through-the-glass",
+            "name": "Seen Through the Glass",
+            "gift": "She has cleaned the bank's windows for six years. She knows who works where, what they eat at their desks, and what they hide in which drawer.",
+            "cost": "She greets everyone she knows from their windows, by name and with a wave. They have never met her."
+          }
+        ],
+        "starting_item": "bucket"
+      }
+    ],
+    "items": [
+      {
+        "id": "crowbar",
+        "name": "Short Crowbar",
+        "description": "A forearm's length of steel. It opens crates, drains and stuck doors, and it rings like a bell when it is dropped. Nobody who sees it believes that you are only visiting.",
+        "picture": "item.crowbar"
+      },
+      {
+        "id": "thermos",
+        "name": "Thermos of Coffee",
+        "description": "Two litres of coffee, hot and very sweet. No one on a night shift has ever refused a cup. It stays too hot to hold for hours, and whoever drinks it will not sleep before noon.",
+        "picture": "item.thermos"
+      },
+      {
+        "id": "borrowed-pass",
+        "name": "Borrowed Pass",
+        "description": "A cleaner's pass on a cord. It opens service doors, and it writes down every one it opens. The photograph shows a bald man called Ronald.",
+        "picture": "item.borrowed-pass"
+      },
+      {
+        "id": "radio",
+        "name": "Pocket Radio",
+        "description": "It hears the guards' channel. Turned up, or pressed to talk, the guards hear it too. If its bent aerial touches metal, it plays dance music instead.",
+        "picture": "item.radio"
+      },
+      {
+        "id": "clipboard",
+        "name": "Clipboard",
+        "description": "A clipboard with a delivery form and a pen on a string. People hold doors for it. Sooner or later someone asks to see what is written on it, and the form is for forty chairs.",
+        "picture": "item.clipboard"
+      },
+      {
+        "id": "cake-tin",
+        "name": "Tin of Honey Cakes",
+        "description": "A round tin of twelve honey cakes, baked this afternoon. The smell goes ahead of it round corners. They are soft and sticky: fingers, papers and door handles stay sticky afterwards.",
+        "picture": "item.cake-tin"
+      },
+      {
+        "id": "lilies",
+        "name": "Bunch of White Lilies",
+        "description": "A dozen white lilies in paper. Nobody stops a person who is carrying flowers, and everybody asks who they are for. The orange pollen stains whatever brushes past it, and it makes some people sneeze.",
+        "picture": "item.lilies"
+      },
+      {
+        "id": "silk-scarves",
+        "name": "Twenty Metres of Scarves",
+        "description": "Silk scarves in every colour, knotted end to end and packed into one sleeve. Once they start to come out, they do not stop. They will hold a grown person's weight, and they can be seen from across the square.",
+        "picture": "item.silk-scarves"
+      },
+      {
+        "id": "rubber-stamp",
+        "name": "Rubber Stamp",
+        "description": "A wooden stamp that prints APPROVED in red, with its own wet pad. Nobody at the bank has ever questioned it. The ink takes an hour to dry and comes off on hands, cuffs and faces.",
+        "picture": "item.rubber-stamp"
+      },
+      {
+        "id": "bucket",
+        "name": "Bucket and Squeegee",
+        "description": "A tin bucket of warm soapy water with a squeegee on a stick. People look straight through anyone who is cleaning. The bucket slops when it is hurried, and a soapy floor is a slide.",
+        "picture": "item.bucket"
+      },
+      {
+        "id": "floor-plan",
+        "name": "Floor Plan",
+        "description": "The building as it was drawn in 1987, on blue paper, with the architect's round stamp in the corner. Most of the walls are still there. Unfolded, it is as big as a tablecloth and it crackles.",
+        "picture": "item.floor-plan"
+      },
+      {
+        "id": "hen-timer",
+        "name": "Clockwork Hen",
+        "description": "A kitchen timer in the shape of a hen. Wound up, it ticks loudly, and after any time up to an hour it clucks and rings for ten seconds, wherever it has been left. It cannot be stopped once it is wound.",
+        "picture": "item.hen-timer"
+      },
+      {
+        "id": "guards-jacket",
+        "name": "Guard's Spare Jacket",
+        "description": "A real Grandle's guard's jacket, two sizes too big, with a badge and somebody's sandwich in the pocket. Whoever wears it is taken for a guard, and is asked to do what guards do.",
+        "picture": "item.guards-jacket"
+      },
+      {
+        "id": "mouth-organ",
+        "name": "Mouth Organ",
+        "description": "It has played in the Marigold's band for thirty years, and it knows every dance there is. Feet move when they hear it. It has no quiet way of being played.",
+        "picture": "item.mouth-organ"
+      },
+      {
+        "id": "moving-blanket",
+        "name": "Moving Blanket",
+        "description": "A thick grey blanket for wrapping pianos. It swallows sound and keeps people warm. Whatever is under it, everyone takes for furniture, and nobody ever offers to help carry furniture.",
+        "picture": "item.moving-blanket"
+      },
+      {
+        "id": "key-ring",
+        "name": "Ring of Forty Keys",
+        "description": "An iron ring with forty keys. Each one opens something in this city, and nobody remembers what. Finding the right one takes patience, and all the others jingle while you look.",
+        "picture": "item.key-ring"
+      }
+    ],
+    "stances": [
+      {
+        "id": "front",
+        "name": "Front",
+        "description": "goes in first and sets the pace",
+        "picture": null
+      },
+      {
+        "id": "cover",
+        "name": "Cover",
+        "description": "stands between the crew and trouble, and takes the blame",
+        "picture": null
+      },
+      {
+        "id": "fuss",
+        "name": "Fuss",
+        "description": "makes a small scene somewhere else",
+        "picture": null
+      },
+      {
+        "id": "talk",
+        "name": "Talk",
+        "description": "keeps people busy with a story",
+        "picture": null
+      },
+      {
+        "id": "sneak",
+        "name": "Sneak",
+        "description": "tries to get by unnoticed",
+        "picture": null
+      },
+      {
+        "id": "lookout",
+        "name": "Lookout",
+        "description": "stays by the way out and watches",
+        "picture": null
+      },
+      {
+        "id": "help",
+        "name": "Help",
+        "description": "lends a hand with whatever needs doing",
+        "picture": null
+      }
+    ],
+    "rites": [
+      {
+        "id": "walk-it-through",
+        "name": "Walk It Through",
+        "description": "Before the threshold the crew draw the place in chalk on a car park floor and walk through it twice, in step, each saying their own part aloud. Everyone knows where to put their feet. They know it for the place they drew, and their shoes leave white chalk prints.",
+        "picture": "rite.walk-it-through"
+      },
+      {
+        "id": "phones-in-the-bag",
+        "name": "Phones in the Bag",
+        "description": "Every phone goes into one canvas bag and the bag stays in the van. Nobody forward can be rung, traced or tempted. Nobody can call for help either, and for the first hour every hand keeps going to an empty pocket.",
+        "picture": "rite.phones-in-the-bag"
+      },
+      {
+        "id": "swap-a-shoe",
+        "name": "Swap a Shoe",
+        "description": "Each member gives their left shoe to the one beside them and wears the one they get. No footprint on the job fits anybody. Nobody walks quite right either, and nobody can run far.",
+        "picture": "rite.swap-a-shoe"
+      },
+      {
+        "id": "one-pot-of-soup",
+        "name": "One Pot of Soup",
+        "description": "The crew stand round one pot of onion soup and finish it, and no one talks about the job until it is empty. Nobody goes in hungry or cross, and nobody goes in cold. Everyone smells of onions until morning.",
+        "picture": "rite.one-pot-of-soup"
+      },
+      {
+        "id": "own-up",
+        "name": "Own Up",
+        "description": "Before the threshold each member says aloud, \"If it goes wrong because of me, it will be because...\", and finishes the sentence truthfully. Nobody may laugh or argue. The others then know which habit to watch for and whose sleeve to hold. So does anyone who was listening.",
+        "picture": "rite.own-up"
+      },
+      {
+        "id": "empty-pockets",
+        "name": "Empty the Pockets",
+        "description": "Everyone turns their pockets out onto a cloth. What they need for the job goes back, and everything else stays: coins, rings, letters, lucky buttons. Nothing jingles and nothing on them carries a name. They have no change for a meter, and no lucky button.",
+        "picture": "rite.empty-pockets"
+      }
+    ],
+    "customs": [
+      {
+        "id": "we-pay-the-little-people",
+        "name": "We pay the night staff",
+        "description": "Whoever is working at the threshold finds an envelope from the crew before they leave, tucked where only that person will look, with a thank-you in it. The crew find a moment to leave it, whatever else is happening, and they never say that it was them.",
+        "picture": "custom.we-pay-the-little-people"
+      },
+      {
+        "id": "nobody-goes-alone",
+        "name": "Nobody goes alone",
+        "description": "No member goes through a door, round a corner or into a talk without another beside them. Where one stops, the other stops. A member who stepped forward by themselves goes no farther than the crew can see them.",
+        "picture": "custom.nobody-goes-alone"
+      },
+      {
+        "id": "as-we-found-it",
+        "name": "We leave it as we found it",
+        "description": "The crew shut every door they open, put back every chair they move and wipe up every crumb. What was open stays open and what was broken stays broken. They leave nothing of their own behind, not even a present.",
+        "picture": "custom.as-we-found-it"
+      },
+      {
+        "id": "never-run",
+        "name": "We never run",
+        "description": "Someone who walks is working; someone who runs is a thief. No member runs, whatever is behind them, and no member tells another to hurry. They walk out of trouble at the pace of a person going to lunch.",
+        "picture": "custom.never-run"
+      },
+      {
+        "id": "only-the-wedding",
+        "name": "We only talk about the wedding",
+        "description": "On a job nobody says bank, guard, box or alarm. The crew speak as if they were planning a wedding: the box is the bride, the guards are the uncles, the alarm is the band. Anyone who overhears them believes it, and has advice.",
+        "picture": "custom.only-the-wedding"
+      },
+      {
+        "id": "never-lie-to-the-night-shift",
+        "name": "We never lie to the night shift",
+        "description": "What a member says to anyone who works nights is true. They may say nothing, change the subject or tell only half, but they give no false name and no made-up story. A member in Talk talks, and every word is true.",
+        "picture": "custom.never-lie-to-the-night-shift"
+      }
+    ]
+  },
+  "words": {
+    "slow_to_wake": "The van will not start at once. This can take a minute.",
+    "not_reached": "Nobody answered on the radio. Try it again.",
+    "place_lost": "The book could not find your place in the plan. Choose a new crew, or reload the page to look again.",
+    "loading": "The van is still being loaded. Choose your five; the job can begin in a minute or so.",
+    "loading_wait": "Wait until the van is loaded",
+    "between": "waiting in the van",
+    "camp_alt": "Between two jobs: the van with its side door open, a lamp, and boxes to sit on",
+    "left_behind": "left in the van",
+    "leaves_behind": "Leaves it in the van",
+    "carries": "What Is in the Van",
+    "carries_nothing": "There is nothing left in the van.",
+    "ahead": "What the crew have heard",
+    "ahead_nothing": "Nobody has told the crew anything yet.",
+    "ahead_used_up": "nobody there knows any more than the crew do",
+    "here": "The van is here",
+    "end_mark": "the red tin box",
+    "end_mark_hint": "the bank opens on Tuesday at nine",
+    "company_alt": "The crew on their way past the dark bank, in single file",
+    "go_on": "On with the job",
+    "rehearsal_epilogue": "The van pulls out, and nobody says anything for a while.",
+    "arrived_title": "The Red Tin Box",
+    "arrived": "On the top floor the red tin box is holding a door open, as it has for years, and the paper is in it. The Marigold belongs to its street again, and on Saturday the band plays until the lamps go out.",
+    "arrived_member": "{name} has not sat down once all evening.",
+    "failed_title": "Tuesday at Nine",
+    "failed": "Too few are left to go on. The job ends at {place}, and on Tuesday at nine the bank opens its doors.",
+    "failed_member": "{name} is home before breakfast.",
+    "keep_run": "Stay on this job",
+    "end_run": "Calls off the job you are on, and you choose a new crew.",
+    "sound_kinds": "Music, the city at night and effects",
+    "music": "Music and the city at night"
+  },
+  "book": {
+    "title": "The Long Weekend",
+    "description": "Lead a crew of likeable thieves through one bank over one long weekend. Choose who steps forward and with what; an AI judges each encounter and tells it as a storybook episode. Free, in the browser, without an account.",
+    "share_description": "Lead a crew of likeable thieves through one bank over one long weekend. You choose who steps forward; an AI judges each encounter and tells it as a story. Free, in the browser.",
+    "share_alt": "Five figures cut from paper walking in single file past a tall dark bank with one lit window, beside the words: You write. Players choose. The AI judges.",
+    "host": null,
+    "source_url": "https://github.com/OdinMB/worlds-into-games",
+    "colours": {
+      "umber": "#1f2b47",
+      "mid": "#3f4b68",
+      "far": "#90a1bf",
+      "sand": "#e3e6ea",
+      "ochre": "#e9b44c",
+      "terracotta": "#94291f",
+      "kraft": "#c8d1de",
+      "soot": "#131929",
+      "sage": "#2f553f",
+      "pale": "#f3f0e2"
+    },
+    "loops": {
+      "road": {
+        "seconds": null
+      },
+      "reading": {
+        "seconds": null
+      },
+      "background": {
+        "seconds": null
+      }
+    }
+  }
+}

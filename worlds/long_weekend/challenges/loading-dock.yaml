@@ -1,0 +1,278 @@
+# A threshold: its fixed core, its three slots of variants and what ties it to a run.
+id: loading-dock
+name: The Loading Dock
+kind: place
+picture:
+  id: challenge.loading-dock.main
+  description: A wide loading bay with its shutter up, stacked crates and trolleys inside, a stout foreman on the ramp holding up a long list.
+opening: >-
+  The bank's loading dock is open for a delivery, and the delivery is not the crew. A foreman stands at
+  the top of the ramp with a list as long as his arm. He looks up from it, and starts counting them.
+signs:
+  - A row of trolleys stands across the way, each with a number, and one has a wheel that squeaks by itself.
+  - A yellow path is painted on the floor, from the ramp to the inner door.
+  - Three names on the foreman's list have been crossed out hard enough to tear the paper.
+stakes: Walk in with the delivery, or go round by the storm drain.
+# The wait passage states nothing a rolled condition can change.
+wait_passage: >-
+  The crew stand among the crates and try to look like something that was ordered. The foreman licks
+  his pencil. He has got as far as the second page.
+consequences:
+  - id: loading-dock-good
+    severity: good
+    effect: item-gained
+    ask: met
+    name: The foreman finds a guard's spare jacket for the crew, because his people should look as if they work here.
+    when: >-
+      Only once what the foreman asks is met: a forward member also stood by him, taking his side,
+      his blame or a share of his worry about tonight, because he looks after his own, and nobody
+      has been his own for a long time. Being polite to him is not this.
+    item: guards-jacket
+  - id: loading-dock-bad
+    severity: bad
+    effect: wound
+    ask: unmet-at-end
+    name: The crew go in by the storm drain, which is exactly as wet as it sounds.
+    when: >-
+      By the end, what the foreman asks was still unmet, so he did not let them up the ramp, because
+      what is not on his list stays outside, and the only other way in is the drain, on hands and
+      knees, in the water of the whole square.
+    card: heavy-cold
+  - id: loading-dock-lifted-wrong
+    severity: bad
+    effect: wound
+    name: Somebody lifts a crate by themselves to show that they can, and shows that they cannot.
+    when: >-
+      A forward member lifted or caught a full crate alone, because the crates are packed by people
+      who do not have to carry them. Nobody who has a trait of strength is hurt by it, and nobody
+      who shares the weight with another.
+    card: dock-bad-back
+  - id: loading-dock-pinched
+    severity: bad
+    effect: wound
+    name: Two trolleys meet, and a hand is between them.
+    when: >-
+      A forward member had their hands on the wheel, the brake or the side of a trolley while others
+      were moving about it, or pushed through the row of trolleys in a hurry, because the ramp
+      slopes, and the trolleys have been waiting all night to roll down it.
+    card: dock-crushed-fingers
+asks:
+  variants:
+    - id: loading-dock-asks
+      facts: >-
+        The foreman wants a signature: a full name and the time, written on his form by somebody who
+        does not mind being asked about it later. He does not care whose name it is, so long as it can
+        be read.
+      why: Whatever goes wrong tonight will be his fault, unless there is another name on the paper.
+      clues:
+        - id: loading-dock-asks-clue
+          wording: His pen is out already, and he is holding it by the wrong end, toward the crew.
+      consequences:
+        - id: loading-dock-ask-good
+          severity: good
+          effect: item-gained
+          name: The foreman reads the name, breathes out, and hands over his clipboard and the worry with it.
+          when: >-
+            A forward member signed his form with a name and the time, because a signature makes it
+            somebody else's delivery, and the clipboard goes with the delivery.
+          item: clipboard
+    - id: loading-dock-asks2
+      facts: The foreman wants two crates carried up the ramp and set down, not dropped, before anybody says another word to him.
+      why: He is three people short, his knees are bad, and everybody who comes here starts by talking.
+      clues:
+        - id: loading-dock-asks2-clue
+          wording: Three pairs of work gloves lie on a crate, new, still tied together with string.
+      consequences:
+        - id: loading-dock-ask2-good
+          severity: good
+          effect: item-gained
+          name: Under the last crate lies a crowbar that is on nobody's list, and the foreman prefers it that way.
+          when: >-
+            Forward members carried two crates up the ramp and set them down gently, because help that
+            comes before the talking is paid for, and he pays with what he cannot account for.
+          item: crowbar
+    - id: loading-dock-asks3
+      facts: >-
+        The foreman wants to know about the driver he is waiting for: a driver's name, and a reason
+        why a driver might be this late, both of which he can believe.
+      why: He has sent his nephew out with the lorry for the first time, and nobody has rung.
+      clues:
+        - id: loading-dock-asks3-clue
+          wording: He looks at the clock, then at the road, then at his telephone, and then does it all again.
+      consequences:
+        - id: loading-dock-ask3-good
+          severity: good
+          effect: item-gained
+          name: The foreman sits down on a crate, laughs a little, and gives the crew a cleaner's pass that somebody left on the dock.
+          when: >-
+            A forward member gave him a driver's name and a reason for the lateness that he could
+            believe, because a worry with a reason is only half a worry, and a lighter heart gives
+            things away.
+          item: borrowed-pass
+forbids:
+  variants:
+    - id: loading-dock-forbids
+      facts: Nobody may move a numbered trolley from its place, not by the width of a hand.
+      why: >-
+        Each one stands on a counter. When a trolley is gone, the dock believes it is being stolen
+        and shuts itself.
+      clues:
+        - id: loading-dock-forbids-clue
+          wording: Somebody has painted a neat white outline round the wheels of every trolley.
+      consequences:
+        - id: loading-dock-grave
+          severity: grave
+          effect: lost
+          name: The shutter comes down with one of the crew on the wrong side of it, among the returns.
+          when: >-
+            Only when a forward member's own fired cost made them move a numbered trolley; it falls on
+            that member, because the dock shuts round whoever has the trolley, and returns are not
+            opened before Tuesday.
+    - id: loading-dock-forbids2
+      facts: Nobody may laugh in front of the foreman, at him or at anything else.
+      why: The last manager laughed at him in front of everyone. He has not forgiven it, and he thinks every laugh is that one.
+      clues:
+        - id: loading-dock-forbids2-clue
+          wording: A drawing has been torn off the wall. Only the four corners are left, and one of his ears.
+      consequences:
+        - id: loading-dock-grave2
+          severity: grave
+          effect: wound
+          name: The foreman writes the laugh into the night book, with the time, and how long it lasted.
+          when: >-
+            Only when a forward member's own fired cost made them laugh in front of him; it falls on
+            that member, because he writes down everyone who laughs, and the guards read his page
+            first.
+          card: in-the-log
+    - id: loading-dock-forbids3
+      facts: Nobody may leave the yellow path, on foot or over the crates.
+      why: Off the path the forklifts drive themselves. They were told that whatever is not on the path is a load.
+      clues:
+        - id: loading-dock-forbids3-clue
+          wording: Black tyre marks cross the whole floor, and not one of them crosses the yellow.
+      consequences:
+        - id: loading-dock-grave3
+          severity: grave
+          effect: lost
+          name: A forklift picks up one of the crew, very smoothly, and puts them on the top shelf until Tuesday.
+          when: >-
+            Only when a forward member's own fired cost made them leave the yellow path; it falls on
+            that member, because the forklifts lift whatever is off the path, and there is no ladder
+            to the top shelf.
+third:
+  name: What the delivery is
+  variants:
+    - id: loading-dock-third
+      facts: >-
+        The crates hold a farewell party for a manager upstairs: paper hats, forty bottles of
+        lemonade and a machine that blows bubbles. The foreman was not invited.
+      why: He was asked to sign for the invitations, and counted them, and there was none for him.
+      clues:
+        - id: loading-dock-third-clue
+          wording: One crate clinks, and a paper hat is caught in its lid.
+      consequences:
+        - id: loading-dock-party-of-one
+          severity: good
+          effect: item-gained
+          ask: met
+          name: The foreman puts on a paper hat and gives the crew one of the party's cake tins to take along.
+          when: >-
+            Only once what the foreman asks is met: a forward member treated him as a guest, with
+            food, music, a dance, flowers or a kind word about the party, because he carried it all
+            up the ramp, and it is only fair that some of it stops here.
+          item: cake-tin
+    - id: loading-dock-third2
+      facts: >-
+        The foreman is being watched. Behind a blind on the upper floor a manager is writing down
+        everything he does right and everything he does wrong.
+      why: The bank always suspects its own people first. It saves the cost of looking further.
+      clues:
+        - id: loading-dock-third2-clue
+          wording: A blind on the upper floor goes up by one finger, and down again.
+    - id: loading-dock-third3
+      facts: >-
+        The dock shuts for good after this weekend. The foreman has been told, his people have not,
+        and he has worked here since he was sixteen.
+      why: Deliveries will go to a big shed outside the city, where the forklifts need no foreman.
+      clues:
+        - id: loading-dock-third3-clue
+          wording: A box beside his desk holds a mug, a plant and a photograph of eleven people on this ramp.
+      consequences:
+        - id: loading-dock-old-friends-key
+          severity: good
+          effect: item-gained
+          ask: met
+          name: The foreman takes the dock's ring of keys off his belt, looks at it, and says that he must have lost it.
+          when: >-
+            Only once what the foreman asks is met: a forward member heard from him that this is his
+            last weekend, or said a proper goodbye to the place with him, because thirty years ought
+            to end with somebody noticing.
+          item: key-ring
+condition_notes:
+  rain: In hard rain everybody crowds under the dock's roof, and the storm drain can be heard from the ramp.
+  river-fog: In river fog the foreman sees shapes on the ramp and asks each shape what it is delivering.
+  hot-night: On a hot night the ice in one of the crates is melting, and he wants it inside, soon.
+  shift-change: At shift change two foremen are arguing over one list.
+  small-hours: In the small hours the foreman has stopped pretending that his knees do not hurt.
+  first-light: At first light the real lorries can be heard on the bridge, and the crew have not much time to be a delivery.
+  police-nearby: With a patrol car outside, the foreman does everything by the book, and reads aloud from it.
+  half-the-lights: With half the lights out every machine on the dock runs at a walking pace, and the shutter has stuck halfway.
+  another-crew: The other crew came through as a delivery of oranges, and the foreman still wonders who ordered them.
+hooks:
+  - id: loading-dock-knows-marcus
+    requirement: trait
+    required_id: marcus-knows-the-streets
+    line: The foreman rode home on Marcus's N7 for twelve years, always on the seat behind the driver.
+  - id: loading-dock-knows-the-clipboard
+    requirement: item
+    required_id: clipboard
+    line: The crew's clipboard has the bank's own form on it, and the foreman has been waiting for those forty chairs since spring.
+  - id: loading-dock-knows-the-manager
+    requirement: wound
+    required_id: taken-for-the-manager
+    line: The foreman has heard that a new manager is in the building, and takes his cap off to one of the crew.
+  - id: loading-dock-knows-the-stamp
+    requirement: item
+    required_id: rubber-stamp
+    line: The foreman lost a stamp just like the crew's last year, and had to pay for it himself.
+  - id: loading-dock-knows-nobody
+    requirement: nobody
+    line: The foreman has never seen any of this crew before, and says so, and writes that down as well.
+rumours:
+  - id: loading-dock-rumour-carry-first
+    wording: At Grandle's dock you carry first and talk after.
+    variant: loading-dock-asks2
+  - id: loading-dock-rumour-yellow
+    wording: Stay on the yellow in there. A friend of mine spent a weekend on a shelf.
+    variant: loading-dock-forbids3
+  - id: loading-dock-rumour-last-weekend
+    wording: They say the old dock has seen its last lorry, and that nobody has dared tell the lads.
+    variant: loading-dock-third3
+wound_cards:
+  - id: dock-crushed-fingers
+    name: Pinched Fingers
+    cost: Two fingers were caught between two trolleys. That hand cannot grip, wave or point.
+    scar:
+      id: dock-crushed-fingers-scar
+      name: Other-Handed
+      gift: They do everything just as well with the other hand, and often with both at once.
+      cost: They let go of things when they are not looking at them.
+  - id: dock-bad-back
+    name: Bad Back
+    cost: They lifted wrong. They cannot bend, carry or get up from a low chair without help.
+    scar:
+      id: dock-bad-back-scar
+      name: Straight Back
+      gift: They stand so straight that people take them for someone important.
+      cost: They will not pick anything up from a floor, whatever it is.
+vignettes:
+  - id: loading-dock-vignette-blind
+    variant: loading-dock-third2
+    picture:
+      id: vignette.loading-dock-blind
+      description: One high window with a slatted blind, two fingers and an eye showing in the gap.
+  - id: loading-dock-vignette-last-box
+    variant: loading-dock-third3
+    picture:
+      id: vignette.loading-dock-last-box
+      description: A cardboard box with a mug, a small plant and a framed group photograph in it, on an empty desk.

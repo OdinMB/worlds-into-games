@@ -1,0 +1,293 @@
+# A threshold: its fixed core, its three slots of variants and what ties it to a run.
+id: stuck-lift
+name: The Stuck Lift
+kind: hazard
+picture:
+  id: challenge.stuck-lift.main
+  description: A small old lift car hanging between two floors, cut open to show its folding doors, the hatch in its roof and the cable above.
+opening: >-
+  The lift stops between nine and ten with a small cough. The crew are inside it, shoulder to shoulder.
+  The doors stand open by a hand's width onto a brick wall. A voice in the wall says that it is sorry.
+signs:
+  - The hatch in the ceiling has new screws, and they are only finger-tight.
+  - Something above the car is ticking, and rattles a little with each tick.
+  - Beside the buttons is a small round grille, with a card that says SPEAK HERE.
+stakes: Get the lift moving again, or climb the shaft.
+# The wait passage states nothing a rolled condition can change.
+wait_passage: >-
+  The voice says again that it is sorry. It sounds as if it means it. Somebody's elbow is in somebody's
+  ribs, and nobody can point at anything without asking first.
+consequences:
+  - id: stuck-lift-good
+    severity: good
+    effect: item-gained
+    ask: met
+    name: The lift hums, a panel springs open at the bottom, and there is the crowbar an engineer has been missing.
+    when: >-
+      Only once what the lift asks is met: a forward member also calmed the car down, by keeping
+      everyone in it quiet and still, or in good spirits, while it made up its mind, because an old
+      lift that is not shaken settles level, and its panels open only when it is level. A lift that
+      merely moves has not settled.
+    item: crowbar
+  - id: stuck-lift-bad
+    severity: bad
+    effect: wound
+    ask: unmet-at-end
+    name: The crew climb the shaft by the cable, one floor, and somebody pays for it with both palms.
+    when: >-
+      By the end, what the lift asks was still unmet, so it stayed where it was and the crew went up
+      the shaft, because a floor is not far, but the cable is greased, and grease does not hold a
+      grown person.
+    card: lift-rope-burn
+  - id: stuck-lift-left-inside
+    severity: bad
+    effect: wound
+    name: For a minute somebody is the only one in the car, and it is a long minute.
+    when: >-
+      A forward member was left alone in the car, or shut themselves up small in it, while the others
+      were on the roof, in the shaft or at the doors, because a lift is a room until you are alone in
+      it, and then it is a box.
+    card: lift-shut-in
+  - id: stuck-lift-words-in-a-box
+    severity: bad
+    effect: wound
+    name: In a very small room, everybody says what they think of everybody else's driving.
+    when: >-
+      Forward members blamed each other, contradicted each other or gave each other orders in the car,
+      because nobody can walk away in a lift, and whatever is said in it is said from very close.
+    card: not-speaking
+  - id: stuck-lift-down-the-gap
+    severity: bad
+    effect: item-lost
+    name: Something slips through the gap in the floor, and after a while they hear it arrive.
+    when: >-
+      A forward member dropped an item they carry, threw it up through the hatch or put it into the gap
+      of the doors, because there is exactly one gap in the shaft, and it is as wide as whatever you
+      are holding.
+asks:
+  variants:
+    - id: stuck-lift-asks
+      facts: >-
+        The lift wants to be lighter. Something as heavy as a grown person has to leave the car
+        through the hatch and stay off it until it moves.
+      why: The bank lowered the limit to save on the cable, and told the lift but not the passengers.
+      clues:
+        - id: stuck-lift-asks-clue
+          wording: A plate says MAX 4 PERSONS, and the 4 was once an 8.
+      consequences:
+        - id: stuck-lift-ask-good
+          severity: good
+          effect: item-gained
+          name: Whoever went out through the hatch finds an engineer's lost radio on a beam in the shaft.
+          when: >-
+            A forward member climbed out through the hatch, or lifted out something as heavy as
+            themselves, because the brake lets go below the limit, and up there is everything that
+            engineers have put down for a moment in forty years.
+          item: radio
+    - id: stuck-lift-asks2
+      facts: >-
+        The lift wants its doors closed by hand, both at once, slowly, with no banging, and held
+        together until it has counted to ten.
+      why: The left door is older than the right one, and arrives late unless it is helped.
+      clues:
+        - id: stuck-lift-asks2-clue
+          wording: On each door there are the worn prints of two hands, set flat, at the same height.
+      consequences:
+        - id: stuck-lift-ask2-good
+          severity: good
+          effect: item-gained
+          name: As the doors meet, they push out of their track a cleaner's pass on a cord.
+          when: >-
+            A forward member brought the two doors together gently and held them, because the lift
+            goes when it is sure that it is shut, and the thing it kept closing on has been lying in
+            the track since the spring.
+          item: borrowed-pass
+    - id: stuck-lift-asks3
+      facts: >-
+        The lift wants an answer. There is a real person at the other end of the grille, and she can
+        only start the lift again when somebody in it has spoken to her.
+      why: Everybody takes her for a recording. She has said sorry two hundred times this month, and nobody has said anything back.
+      clues:
+        - id: stuck-lift-asks3-clue
+          wording: After the second "sorry" the voice says, quite softly, "Hello?"
+      consequences:
+        - id: stuck-lift-ask3-good
+          severity: good
+          effect: item-gained
+          name: She opens the emergency locker from where she sits, and there is a good thick blanket in it.
+          when: >-
+            A forward member spoke to the voice as one speaks to a person, because she can close the
+            call now, and there is one button on her desk that she has always wanted to press for
+            somebody nice.
+          item: moving-blanket
+forbids:
+  variants:
+    - id: stuck-lift-forbids
+      facts: Nobody may touch the ticking box above the car, not to stop it, not to mend it and not to look inside.
+      why: It is the brake's timer, and the rattle is how it is meant to sound. Disturbed, it lets the car down one floor.
+      clues:
+        - id: stuck-lift-forbids-clue
+          wording: Somebody has written NO on the box, twice, and somebody else has written REALLY.
+      consequences:
+        - id: stuck-lift-grave
+          severity: grave
+          effect: lost
+          name: The car sinks one floor and opens on the guards' room, where they make room on the sofa for the one with the oily hands.
+          when: >-
+            Only when a forward member's own fired cost made them touch the ticking box; it falls on
+            that member, because the box lets the car down one floor, and the guards ask only one
+            question, which is who touched the box.
+    - id: stuck-lift-forbids2
+      facts: Nobody may hold the doors open or stand between them.
+      why: To this lift, doors held open mean that a very important person is coming. It shuts them itself, hard, when nobody comes.
+      clues:
+        - id: stuck-lift-forbids2-clue
+          wording: Both door edges have been padded with old carpet, and the padding has a dent in it.
+      consequences:
+        - id: stuck-lift-grave2
+          severity: grave
+          effect: wound
+          name: The doors wait politely for as long as they can, and then shut on a thumb.
+          when: >-
+            Only when a forward member's own fired cost made them hold the doors open or stand between
+            them; it falls on that member, because the lift gives up waiting all at once, and the
+            hand on the door is still there.
+          card: jammed-thumb
+    - id: stuck-lift-forbids3
+      facts: Nobody may shake the car. No jump, no stamp, no sudden jerk, however small.
+      why: The brake is a wheel with teeth, and each jolt costs it one tooth. It has nine left.
+      clues:
+        - id: stuck-lift-forbids3-clue
+          wording: Every time somebody shifts their feet, something above says "tock", and the brick wall moves up by a finger.
+      consequences:
+        - id: stuck-lift-grave3
+          severity: grave
+          effect: lost
+          name: The others are out in time. The car goes down to the basement, tooth by tooth, with the one who shook it.
+          when: >-
+            Only when a forward member's own fired cost made them shake the car, with a jump, a run or
+            hiccups; it falls on that member, because the brake counts jolts, and the basement doors
+            open only from outside, on Tuesday.
+third:
+  name: Why it stopped
+  variants:
+    - id: stuck-lift-third
+      facts: >-
+        It is a test. Once a week the building stops every lift, waits, rings a very loud bell, and
+        lets them go on. Nobody alive remembers ordering it.
+      why: Whoever ordered it has retired, and it is nobody's job to stop it.
+      clues:
+        - id: stuck-lift-third-clue
+          wording: The display above the door shows a small picture of a bell, and is counting down.
+      consequences:
+        - id: stuck-lift-the-bell
+          severity: bad
+          effect: wound
+          name: The test bell rings, one hand's width from somebody's ear.
+          when: >-
+            A forward member was at the hatch, on the roof of the car or with an ear to the wall when
+            the test came to its end, because the bell is bolted to the shaft just there, and it was
+            made to be heard in nine houses. Whoever stayed in the middle of the car only jumps.
+          card: shot-nerves
+    - id: stuck-lift-third2
+      facts: >-
+        Somebody else is in the shaft, a thief from another crew, climbing. Their foot is in the
+        pulley, and they are too proud to call.
+      why: Two crews chose the same long weekend, and only one of them thought of taking the lift.
+      clues:
+        - id: stuck-lift-third2-clue
+          wording: The cable trembles, stops, trembles again, and somebody up there says a very short word.
+      consequences:
+        - id: stuck-lift-foot-freed
+          severity: good
+          effect: item-gained
+          ask: met
+          name: The climber gets the foot back, says thank you as if it hurt, and lets down a chain of scarves to climb by.
+          when: >-
+            Only once what the lift asks is met: a forward member helped the climber free, or called up
+            to them kindly, because nobody in this trade likes to owe anything, and the climber is
+            going the other way now.
+          item: silk-scarves
+    - id: stuck-lift-third3
+      facts: >-
+        There is a floor between nine and ten. The old banker kept a room there, with a green carpet
+        and a bed, for when he could not face going home.
+      why: The lift has stopped there every night at this hour for a hundred years, out of habit.
+      clues:
+        - id: stuck-lift-third3-clue
+          wording: Between the bricks and the floor of the car shows a thin strip of green carpet.
+      consequences:
+        - id: stuck-lift-room-between
+          severity: good
+          effect: item-gained
+          ask: met
+          name: In the room between the floors a floor plan hangs over the bed, with every way out marked in red.
+          when: >-
+            Only once what the lift asks is met: a forward member looked for the floor behind the
+            bricks, or let the lift stop where it wanted to, because the car settles level with the
+            green carpet, and the old banker liked to know how to leave.
+          item: floor-plan
+condition_notes:
+  rain: Hard rain gets in at the top of the shaft and drums on the roof of the car.
+  river-fog: River fog has sunk into the shaft, and through the hatch there is nothing to see but white.
+  hot-night: On a hot night the car is an oven, and nobody in it is at their best.
+  shift-change: At shift change nobody looks at the board where a small lamp says that a lift has stopped.
+  small-hours: In the small hours the cable creaks, stops, and creaks, and everyone has an idea what it is.
+  first-light: At first light the shaft goes grey from the top down, and one can see how far it is.
+  police-nearby: With a patrol car outside, nobody wants a bell to ring, and there are three kinds of bell in here.
+  half-the-lights: With half the lights out the lift is slow to do anything, and the voice drags its words.
+  another-crew: The other crew used this lift before them, and there is orange peel in the ashtray.
+hooks:
+  - id: stuck-lift-knows-priya
+    requirement: trait
+    required_id: priya-machine-ear
+    line: Priya looked after this lift for nine years. She called it Gerald, and it has not been the same since she left.
+  - id: stuck-lift-knows-the-hen
+    requirement: item
+    required_id: hen-timer
+    line: The clockwork hen in the crew's bag ticks at exactly the same speed as the thing on the roof.
+  - id: stuck-lift-knows-shut-in
+    requirement: wound
+    required_id: lift-shut-in
+    line: One of the crew has been shut in by a lift before, and this lift stops a little lower when they breathe in.
+  - id: stuck-lift-knows-nobody
+    requirement: nobody
+    line: No one in the crew has ridden in this lift before, and the voice welcomes them aboard.
+rumours:
+  - id: stuck-lift-rumour-talk-to-it
+    wording: If a lift says sorry to you, say something back. It's only manners.
+    variant: stuck-lift-asks3
+  - id: stuck-lift-rumour-gentleman
+    wording: A gentleman held the doors in that lift once, and now he waves with his left.
+    variant: stuck-lift-forbids2
+  - id: stuck-lift-rumour-green-carpet
+    wording: Grandle's has eleven floors on paper, and twelve if you count the carpet.
+    variant: stuck-lift-third3
+wound_cards:
+  - id: lift-rope-burn
+    name: Rope Burn
+    cost: Both palms are raw from the cable. They cannot hold on to anything tightly, or clap.
+    scar:
+      id: lift-rope-burn-scar
+      name: Leather Palms
+      gift: Hot cups, ropes and rough brick do not trouble their hands at all.
+      cost: They cannot feel small things between their fingers, and lose buttons, coins and keys.
+  - id: lift-shut-in
+    name: Shut In
+    cost: They cannot bear a closed door behind them. Their back is always to a wall and their foot in the gap.
+    scar:
+      id: lift-shut-in-scar
+      name: Always an Exit
+      gift: They find the second way out of any room in the time it takes to sit down.
+      cost: They wedge every door open behind them, and leave it so.
+vignettes:
+  - id: stuck-lift-vignette-green-room
+    variant: stuck-lift-third3
+    picture:
+      id: vignette.stuck-lift-green-room
+      description: A narrow hidden room with a green carpet, a small neat bed and slippers beside it, squeezed between two floors.
+  - id: stuck-lift-vignette-the-climber
+    variant: stuck-lift-third2
+    picture:
+      id: vignette.stuck-lift-the-climber
+      description: One person dangling in a lift shaft with a foot caught in a pulley wheel, arms folded crossly.

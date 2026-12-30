@@ -1,0 +1,270 @@
+# A threshold: its fixed core, its three slots of variants and what ties it to a run.
+id: laser-hall
+name: The Hall of Red Lines
+kind: hazard
+picture:
+  id: challenge.laser-hall.main
+  description: A long picture gallery, its floor crossed at knee height by a net of thin red lines, a wheeled bucket standing in the middle.
+opening: >-
+  The bank's picture gallery is forty steps long, and thin red beams cross it at the height of a knee.
+  They sweep slowly to the left, stop, and sweep back, like something breathing. The door the crew
+  need is at the far end.
+signs:
+  - A cleaner's bucket on wheels stands safely in the middle of the beams.
+  - One of the pictures hangs crooked.
+  - Benches and marble plinths stand along both walls, with ropes in front of them.
+stakes: Cross the hall on foot, or crawl through the air duct above it.
+# The wait passage states nothing a rolled condition can change.
+wait_passage: >-
+  The crew stand with their toes at the edge of the red and count. Left, stop, right, stop. Nobody
+  gets the same number twice. Forty painted bankers look down at them.
+consequences:
+  - id: laser-hall-good
+    severity: good
+    effect: item-gained
+    ask: met
+    name: On the far side stands a crate for paintings, and the thick blanket from it comes along.
+    when: >-
+      Only once what the hall asks is met: a forward member also went back into the hall, or stayed in
+      it to the last, to see somebody or something of the crew's safely over, because whoever crosses
+      twice has time to look round, and the crate stands in the corner that nobody sees on the way
+      out. Crossing once, however well, is not this.
+    item: moving-blanket
+  - id: laser-hall-bad
+    severity: bad
+    effect: wound
+    ask: unmet-at-end
+    name: The crew crawl through the duct with their chins on their chests, and one neck stays that way.
+    when: >-
+      By the end, what the hall asks was still unmet, so the beams never rested and the crew went over
+      them through the duct, because the duct was made for air, and it has three corners.
+    card: hall-stiff-neck
+  - id: laser-hall-eye-to-eye
+    severity: bad
+    effect: wound
+    name: Somebody looks straight into the red to see how it works, and goes on seeing it.
+    when: >-
+      A forward member put their face close to a beam or to the glass eye it comes from, to look into
+      it, mend it, listen to it or measure it, because the light is made to be seen from far away.
+      Something held over the eye from the side is not this.
+    card: hall-dazzled
+  - id: laser-hall-swept-up
+    severity: bad
+    effect: item-lost
+    name: A little brush comes out of the wall, sweeps up what was put down, and goes back in.
+    when: >-
+      A forward member put down, dropped or left standing on the gallery floor an item they carry,
+      because the hall tidies itself, and it throws nothing away but gives nothing back either. An
+      item rolled, pushed or held the whole time is not swept up.
+asks:
+  variants:
+    - id: laser-hall-asks
+      facts: >-
+        The beams rest for cleaning. While somebody wheels a bucket or washes the floor, they go out,
+        and they stay out for as long as the cleaning goes on.
+      why: The night cleaner set off the alarm every evening for a year, until somebody taught the hall to know her.
+      clues:
+        - id: laser-hall-asks-clue
+          wording: The bucket's wheels have worn a clean, straight track from one door to the other.
+      consequences:
+        - id: laser-hall-ask-good
+          severity: good
+          effect: item-gained
+          name: In the cleaner's bucket, under the cloths, lies a short crowbar nobody would expect of her.
+          when: >-
+            A forward member cleaned their way across the hall, or wheeled the bucket over it, because
+            the beams rest for cleaning, and whoever takes the cleaner's bucket finds what she keeps
+            in it.
+          item: crowbar
+    - id: laser-hall-asks2
+      facts: >-
+        The hall lets one large thing cross. Everybody going over must go at the same time, close
+        together and in step, so that the beams count them as one.
+      why: The floor-polishing machine is as wide as four people, and the hall was told to let it through.
+      clues:
+        - id: laser-hall-asks2-clue
+          wording: Four pairs of shoes have scuffed the floor side by side, left foot beside left foot.
+      consequences:
+        - id: laser-hall-ask2-good
+          severity: good
+          effect: item-gained
+          name: Going over as one, the crew walk right up to the polishers' cupboard, where a floor plan hangs on a nail.
+          when: >-
+            The forward members crossed close together and in step, because the hall opens the
+            polishers' cupboard for what it takes to be the polishing machine. A single member going
+            over alone, in step with nobody, is not one large thing.
+          item: floor-plan
+    - id: laser-hall-asks3
+      facts: >-
+        The beams go out when the glass eye by the door is warm: a hot cup held against it, a heater
+        turned on beside it, two warm hands kept on it for a few minutes.
+      why: The bank bought the cheapest eye in the catalogue, and it thinks that anything warm is the sun coming up.
+      clues:
+        - id: laser-hall-asks3-clue
+          wording: A little fan heater stands by the door under a notice that says NOT NEAR THE EYE.
+      consequences:
+        - id: laser-hall-ask3-good
+          severity: good
+          effect: item-gained
+          name: Behind the heater a guard has hidden his own flask of coffee, still full.
+          when: >-
+            A forward member warmed the glass eye, because the beams take warmth for morning, and
+            whoever stands at the eye for some minutes has time to see what a guard has hidden there.
+          item: thermos
+forbids:
+  variants:
+    - id: laser-hall-forbids
+      facts: Nobody may touch a picture or its frame, not even with one finger to push it straight.
+      why: Every frame hangs on a switch. The crooked one is the only honest mistake in the room.
+      clues:
+        - id: laser-hall-forbids-clue
+          wording: Forty frames are dusty, and in the dust of each is the mark of one finger that changed its mind.
+      consequences:
+        - id: laser-hall-grave
+          severity: grave
+          effect: lost
+          name: Shutters come down round the one who touched the frame, and the guards bring them a chair until Tuesday.
+          when: >-
+            Only when a forward member's own fired cost made them touch a picture or its frame; it
+            falls on that member, because each frame hangs on a switch, and the shutters close round
+            whoever is standing there.
+    - id: laser-hall-forbids2
+      facts: Nobody may stand, sit or climb on the benches, the plinths, the ropes or anything else along the walls.
+      why: Every one of them is a pair of scales, and the bank knows to the gram what a marble banker weighs.
+      clues:
+        - id: laser-hall-forbids2-clue
+          wording: The bench is polished to a shine, and it has never been sat on.
+      consequences:
+        - id: laser-hall-grave2
+          severity: grave
+          effect: wound
+          name: The plinth lights up like a stage, and forty cameras take the climber's picture from their best side.
+          when: >-
+            Only when a forward member's own fired cost made them climb, sit or stand on something
+            along the walls; it falls on that member, because the scales light up under them, and
+            every camera in the hall turns to look.
+          card: on-camera
+    - id: laser-hall-forbids3
+      facts: Nobody may make a sound louder than a whisper.
+      why: After the last crew the bank hung a microphone from the ceiling. It is a good one, and very easily upset.
+      clues:
+        - id: laser-hall-forbids3-clue
+          wording: A sign asks visitors to whisper. Somebody has underlined it, and somebody else has underlined that.
+      consequences:
+        - id: laser-hall-grave3
+          severity: grave
+          effect: lost
+          name: A cage comes down over the loudest of them, quite slowly, with a cushion in it.
+          when: >-
+            Only when a forward member's own fired cost made them louder than a whisper; it falls on
+            that member, because the microphone always knows where the noise was, and the cage is
+            hung on a rail.
+third:
+  name: What the beams guard
+  variants:
+    - id: laser-hall-third
+      facts: >-
+        The paintings are copies. The real ones were sold years ago, and one tired person painted all
+        forty copies in a single winter.
+      why: The bank needed the money and told no one. The alarm is there so that nobody comes near enough to look.
+      clues:
+        - id: laser-hall-third-clue
+          wording: Bankers from two hundred years have all been painted with the same left ear.
+    - id: laser-hall-third2
+      facts: >-
+        The guard who should be watching the hall is in it. He is lying behind a plinth in the middle,
+        awake, and has not dared to move since the beams came on.
+      why: He went in after his sandwich, and he would do a great deal for whoever got him out quietly.
+      clues:
+        - id: laser-hall-third2-clue
+          wording: Two boots stick out from behind a plinth, and one of them is trembling.
+      consequences:
+        - id: laser-hall-guard-brought-out
+          severity: good
+          effect: item-gained
+          name: The guard is brought out, says that he was never there, and gives his jacket to the one who agrees.
+          when: >-
+            A forward member helped the guard out from among the beams, hid him or led him, because
+            a guard who was never there has no need of a jacket with his number on it.
+          item: guards-jacket
+    - id: laser-hall-third3
+      facts: >-
+        The last crew's rope still hangs from the skylight over the middle of the hall. It is out of
+        reach from the floor, and it is tied very badly.
+      why: The bank left it there as a warning. Other crews take it for an invitation.
+      clues:
+        - id: laser-hall-third3-clue
+          wording: Something long turns slowly over the middle of the hall, although there is no draught.
+      consequences:
+        - id: laser-hall-rope-comes-down
+          severity: bad
+          effect: wound
+          name: The old rope comes down with somebody on it, and nobody in the hall will ever trust a knot again.
+          when: >-
+            A forward member climbed, pulled or swung on the last crew's rope, because the last crew
+            tied it in a hurry. Whoever secured it first, or only looked at it, does not fall.
+          card: shot-nerves
+condition_notes:
+  rain: Hard rain runs down the skylight, and its shadow makes the beams seem to tremble when they do not.
+  river-fog: River fog has got in, and every beam can be seen from end to end like a red string.
+  hot-night: On a hot night the hall is as warm as a greenhouse, and now and then the beams blink.
+  shift-change: At shift change nobody is looking at the hall's screen, but the alarm is as awake as ever.
+  small-hours: In the small hours the hall is so quiet that the crew can hear the beams, a very thin hum.
+  first-light: At first light grey comes through the skylight, and the red lines grow harder to see.
+  police-nearby: With a patrol car outside, an alarm here has company within a minute.
+  half-the-lights: With half the lights out only every second beam is burning, and nobody knows which are resting.
+  another-crew: The other crew tried this hall first, and a line of orange peel shows how far they got.
+hooks:
+  - id: laser-hall-knows-wen
+    requirement: trait
+    required_id: wen-shift-sense
+    line: The crooked picture is the one Wen guarded for six years in the museum. They would know it anywhere.
+  - id: laser-hall-knows-the-bucket
+    requirement: item
+    required_id: bucket
+    line: The crew's own bucket squeaks on the same note as the cleaner's, and nobody could tell the two apart.
+  - id: laser-hall-knows-the-camera
+    requirement: wound
+    required_id: on-camera
+    line: By the door hangs a very good photograph of one of the crew, and somebody has framed it.
+  - id: laser-hall-knows-nobody
+    requirement: nobody
+    line: The hall has forty bankers on its walls and no picture of anyone in this crew.
+rumours:
+  - id: laser-hall-rumour-mop
+    wording: There's a hall in that bank where only the cleaner can walk. The machine likes her.
+    variant: laser-hall-asks
+  - id: laser-hall-rumour-dont-sit
+    wording: If you see a nice bench in Grandle's, stay on your feet.
+    variant: laser-hall-forbids2
+  - id: laser-hall-rumour-same-ear
+    wording: A painter in the harbour bar says he has forty pictures hanging in a bank, and starts to cry.
+    variant: laser-hall-third
+wound_cards:
+  - id: hall-dazzled
+    name: Dazzled
+    cost: Red spots swim before their eyes. They misjudge every distance and shake hands with coat stands.
+    scar:
+      id: hall-dazzled-scar
+      name: Dark-Sighted
+      gift: They see well by almost no light at all.
+      cost: They turn off lamps wherever they go, because it is nicer.
+  - id: hall-stiff-neck
+    name: Stiff Neck
+    cost: Their head will not turn. They cannot look up or behind them, and they have to bow to read a sign.
+    scar:
+      id: hall-stiff-neck-scar
+      name: Eyes Front
+      gift: Nothing at the edge of a room distracts them, and no stare makes them look away.
+      cost: They never notice who is beside or behind them.
+vignettes:
+  - id: laser-hall-vignette-same-ear
+    variant: laser-hall-third
+    picture:
+      id: vignette.laser-hall-same-ear
+      description: Three framed portraits of bankers in very different wigs, all with the same large left ear.
+  - id: laser-hall-vignette-boots
+    variant: laser-hall-third2
+    picture:
+      id: vignette.laser-hall-boots
+      description: Two big boots sticking out from behind a marble plinth, a sandwich beside them, thin red lines above.

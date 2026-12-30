@@ -1,0 +1,270 @@
+# A threshold: its fixed core, its three slots of variants and what ties it to a run.
+id: vault-door
+name: The Vault Door
+kind: place
+picture:
+  id: challenge.vault-door.main
+  description: A round steel vault door taller than two people, a small brass plate and a knocker at its middle, a crooked wall clock above.
+opening: >-
+  The vault was built right across the only corridor, so whoever wants the back stair must go in at its
+  front and out at its rear. The door is round, steel, and older than anyone who works here. A brass
+  plate with the old banker's name on it says PLEASE KNOCK.
+signs:
+  - The clock above the door is four minutes slow, and ticks as if it were sure.
+  - Two iron wheels are set in the wall, too far apart for one pair of arms, and the left one rattles.
+  - An old telephone hangs beside the door, with a list of numbers next to it.
+stakes: Go through the vault, or round it along the cold pipes in the wall.
+# The wait passage states nothing a rolled condition can change.
+wait_passage: >-
+  The crew stand before the door, and the door gives back all of them, very small and upside down. It
+  is a door that has been looked at by better thieves. The brass has been rubbed bright by knuckles.
+consequences:
+  - id: vault-door-good
+    severity: good
+    effect: item-gained
+    ask: met
+    name: The door closes behind the crew by itself, and on its inside hangs the banker's own stamp, on a hook marked GUESTS.
+    when: >-
+      Only once what the door asks is met: a forward member also behaved as a guest does, with a
+      greeting, a thank-you, clean shoes or something left for the house, because the old banker
+      built the door to let in good manners, and it has something for them. Opening it is not enough.
+    item: rubber-stamp
+  - id: vault-door-bad
+    severity: bad
+    effect: wound
+    ask: unmet-at-end
+    name: The crew go round by the pipes, hand over hand, and the cold keeps somebody's fingers.
+    when: >-
+      By the end, what the door asks was still unmet, so it stayed shut and the crew went round it
+      inside the wall, because the pipes there cool the whole bank, and there is nothing else to hold
+      on to.
+    card: vault-cold-hands
+  - id: vault-door-green
+    severity: bad
+    effect: wound
+    name: Something small and bright from the vault goes off in a pocket, with a soft green puff.
+    when: >-
+      A forward member took, opened or picked up something that belongs to the vault, a coin, a knob, a
+      box or a bundle, because the bank puts a little green dye into everything it is fond of. What
+      the door or the people in the vault give of their own accord is safe.
+    card: green-hands
+asks:
+  variants:
+    - id: vault-door-asks
+      facts: >-
+        The door opens to a polite knock at the moment when its own slow clock strikes: three knocks,
+        and then waiting to be let in. The clock strikes every quarter of an hour. By any other clock
+        the knock is early or late, and the door stays shut.
+      why: It was built for one punctual banker, whose own watch was four minutes slow all his life.
+      clues:
+        - id: vault-door-asks-clue
+          wording: The steel is scratched everywhere except in one place, at the height of a polite hand.
+      consequences:
+        - id: vault-door-ask-good
+          severity: good
+          effect: item-gained
+          name: The door swings open like a door in a good hotel, and the banker's floor plan is pinned to the inside of it.
+          when: >-
+            A forward member knocked as the slow clock struck, and waited, because the door keeps the
+            banker's time, and he hung whatever he needed every morning where he would see it.
+          item: floor-plan
+    - id: vault-door-asks2
+      facts: >-
+        The door opens when its two wheels are turned at the same time, at the same speed, by two people
+        who can see each other's face.
+      why: The banker trusted nobody alone, himself included.
+      clues:
+        - id: vault-door-asks2-clue
+          wording: Two pairs of footprints are worn into the stone, one at each wheel, and both point inward.
+      consequences:
+        - id: vault-door-ask2-good
+          severity: good
+          effect: item-gained
+          name: The wheels meet in the middle with a click, and between them drops a ring of forty keys.
+          when: >-
+            Two forward members turned the two wheels together, watching each other, because the lock
+            opens for two people who agree, and the spare keys were kept where one alone could not
+            get at them.
+          item: key-ring
+    - id: vault-door-asks3
+      facts: >-
+        The door opens when somebody rings the underlined number on the old telephone and says good
+        night. Nobody answers any more, but the line still runs through the lock.
+      why: The banker rang his mother every evening before he locked up, and had the door built to remind him.
+      clues:
+        - id: vault-door-asks3-clue
+          wording: One number on the list is underlined, and beside it stands "Before nine! She worries."
+      consequences:
+        - id: vault-door-ask3-good
+          severity: good
+          effect: item-gained
+          name: The door opens like a sigh, and in a small niche in its frame, marked MOTHER, sits her clockwork hen.
+          when: >-
+            A forward member rang the underlined number and said good night, because the lock was
+            waiting for it, and he kept what she gave him where he passed it every day.
+          item: hen-timer
+forbids:
+  variants:
+    - id: vault-door-forbids
+      facts: Nobody may mend, force, oil or put a tool to anything on the door, its wheels or its clock.
+      why: The wheel rattles on purpose. When the rattle stops or steel touches steel, a second door drops behind whoever is there.
+      clues:
+        - id: vault-door-forbids-clue
+          wording: A groove runs across the ceiling behind the crew, straight, clean and as wide as a door.
+      consequences:
+        - id: vault-door-grave
+          severity: grave
+          effect: lost
+          name: The second door comes down between the crew and the one with the oily fingers, who can be fetched on Tuesday.
+          when: >-
+            Only when a forward member's own fired cost made them mend, force or put a tool to
+            something of the door's; it falls on that member, because the second door drops where the
+            work was done.
+    - id: vault-door-forbids2
+      facts: >-
+        Nobody may say an unlucky word aloud before the door: no "alarm", no "locked", no "stuck", no
+        "caught".
+      why: The banker had a brass ear built into the wall to hear what frightened him, and those were the words.
+      clues:
+        - id: vault-door-forbids2-clue
+          wording: A brass trumpet is let into the wall at the height of a mouth, wide end out, dusted inside.
+      consequences:
+        - id: vault-door-grave2
+          severity: grave
+          effect: wound
+          name: The door hears its word and booms like a bell with the speaker's head against it.
+          when: >-
+            Only when a forward member's own fired cost made them say an unlucky word aloud; it falls
+            on that member, because the brass ear knows where the word came from, and the door
+            answers in that direction.
+          card: vault-ringing-ears
+    - id: vault-door-forbids3
+      facts: >-
+        Nobody may stop in the doorway once the door is open, not to look, not to wait and not to let
+        somebody else go first.
+      why: The doorway is three steps deep, and it was made to keep whoever cannot decide.
+      clues:
+        - id: vault-door-forbids3-clue
+          wording: The brass sill is worn at its two edges and as good as new in the middle.
+      consequences:
+        - id: vault-door-grave3
+          severity: grave
+          effect: lost
+          name: A grille slides down before and behind the one who stopped, and a little lamp and a newspaper come out of the wall.
+          when: >-
+            Only when a forward member's own fired cost made them stop in the open doorway; it falls
+            on that member, because the doorway keeps whoever stands still in it, until Tuesday at
+            nine.
+third:
+  name: What is in the vault
+  variants:
+    - id: vault-door-third
+      facts: >-
+        The vault holds letters, thousands of them, from everyone the bank ever ruined. Each has been
+        opened, read, and answered in pencil. None of the answers was sent.
+      why: The old banker was ashamed, and it was the only room in the building where nobody would see it.
+      clues:
+        - id: vault-door-third-clue
+          wording: The corner of an envelope shows under the door, with a stamp on it that is older than anyone here.
+      consequences:
+        - id: vault-door-letter-delivered
+          severity: good
+          effect: item-gained
+          ask: met
+          name: One answer is for a street the crew know. They take it along, and with it the clipboard with all the names.
+          when: >-
+            Only once what the door asks is met: a forward member read the letters, or promised aloud to
+            deliver one, because an answer wants to be sent, and the list of names has been waiting on
+            top of the pile. Letters given to somebody who will deliver them hold no dye.
+          item: clipboard
+    - id: vault-door-third2
+      facts: >-
+        The vault is empty, and has been for years, but for one kitchen chair. The guards take turns to
+        sit in it when they want to think.
+      why: The bank cannot let anyone know, so it has kept the door, the clock and the rules.
+      clues:
+        - id: vault-door-third2-clue
+          wording: A dust sheet, a broom and a very small radio are kept beside the door that holds all the money.
+    - id: vault-door-third3
+      facts: >-
+        Another crew is in the vault. They got in two nights ago and cannot get out, since the rear door
+        opens only for somebody who came in politely at the front. They have eaten all their oranges.
+      why: They cut their way in from above, and the vault has not forgiven the hole.
+      clues:
+        - id: vault-door-third3-clue
+          wording: When one of the crew knocks, something inside knocks back, twice, and then very fast.
+      consequences:
+        - id: vault-door-other-crew-out
+          severity: good
+          effect: item-gained
+          ask: met
+          name: Three embarrassed thieves come out into the corridor, and leave the crew the radio they did not dare turn on.
+          when: >-
+            Only once what the door asks is met: a forward member let the others out, fed them or saw
+            them to the stair, because thieves pay a favour back the same night, and it is all they
+            have left but peel.
+          item: radio
+condition_notes:
+  rain: In hard rain water runs behind the walls, and the pipes on the way round are slippery.
+  river-fog: River fog lies in the corridor at the height of a knee, and nobody can see the sill.
+  hot-night: On a hot night the steel door is the coolest thing in the bank, and people lean on it without thinking.
+  shift-change: At shift change the guard's stool by the door is empty, and still warm.
+  small-hours: In the small hours the slow clock is the loudest thing on the floor.
+  first-light: At first light a thin grey line falls through a grating onto the door, just where the old banker had it built.
+  police-nearby: With a patrol car outside, a boom from the vault would be heard over the noodles.
+  half-the-lights: With half the lights out nothing changes for the door, which has never needed electricity.
+  another-crew: The other crew have been at this door already, and there is orange peel on top of the clock.
+hooks:
+  - id: vault-door-knows-ignatius
+    requirement: trait
+    required_id: ignatius-solemn-face
+    line: Ignatius buried the old banker, in the rain, with nobody else there. The brass plate bears the same name as the stone.
+  - id: vault-door-knows-the-keys
+    requirement: item
+    required_id: key-ring
+    line: One of the forty keys on the crew's ring has a tiny round door scratched into its head.
+  - id: vault-door-knows-green
+    requirement: wound
+    required_id: green-hands
+    line: The door has a green handprint on it already, and it fits one of the crew exactly.
+  - id: vault-door-knows-nobody
+    requirement: nobody
+    line: None of this crew has ever knocked here, and the door has all the time in the world for them.
+rumours:
+  - id: vault-door-rumour-two-wheels
+    wording: One thief never opened that vault. Two did, and they were married.
+    variant: vault-door-asks2
+  - id: vault-door-rumour-bad-words
+    wording: Don't say the word "stuck" down there. Don't say it on the stairs either.
+    variant: vault-door-forbids2
+  - id: vault-door-rumour-no-money
+    wording: A guard told his barber that he goes into the vault for the quiet.
+    variant: vault-door-third2
+wound_cards:
+  - id: vault-ringing-ears
+    name: Ringing Ears
+    cost: The door is still booming in their head. They miss half of what is said and answer the other half too loudly.
+    scar:
+      id: vault-ringing-ears-scar
+      name: Lip-Reader
+      gift: They can read lips from across a street, or through a window.
+      cost: They do not hear anyone who speaks behind them.
+  - id: vault-cold-hands
+    name: Cold Hands
+    cost: The pipes have taken the feeling from their fingers. They fumble with everything small.
+    scar:
+      id: vault-cold-hands-scar
+      name: Ice-Handed
+      gift: They can hold ice, or cold steel, for as long as they like.
+      cost: People squeal when those hands touch them.
+vignettes:
+  - id: vault-door-vignette-letters
+    variant: vault-door-third
+    picture:
+      id: vignette.vault-door-letters
+      description: Shelves packed with tied bundles of letters from floor to ceiling, one pencil on the floor.
+  - id: vault-door-vignette-kitchen-chair
+    variant: vault-door-third2
+    picture:
+      id: vignette.vault-door-kitchen-chair
+      description: One plain kitchen chair in the middle of a round, bare steel room.

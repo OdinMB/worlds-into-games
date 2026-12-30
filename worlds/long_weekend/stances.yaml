@@ -1,0 +1,24 @@
+# The game's seven stances. The worked example (example.yaml) shows `help` and `lookout` with these same
+# descriptions, so change them together; guidance.md, "How this world judges", says where Talk, Sneak,
+# Lookout and Help stop.
+- id: front
+  name: Front
+  description: goes in first and sets the pace
+- id: cover
+  name: Cover
+  description: stands between the crew and trouble, and takes the blame
+- id: fuss
+  name: Fuss
+  description: makes a small scene somewhere else
+- id: talk
+  name: Talk
+  description: keeps people busy with a story
+- id: sneak
+  name: Sneak
+  description: tries to get by unnoticed
+- id: lookout
+  name: Lookout
+  description: stays by the way out and watches
+- id: help
+  name: Help
+  description: lends a hand with whatever needs doing
