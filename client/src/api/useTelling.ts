@@ -3,7 +3,8 @@
 // before the story's end. Then the run is read again: a telling still going on is followed on
 // where it stopped; one lost to a restart, the run back before its threshold, ends untold, with
 // nothing gained or lost; one that ended meanwhile is asked for once more, as the server keeps a
-// story until the next Set out, before the run after it is shown without it.
+// story until the next Set out or until 200 newer ones have ended (ADR-0070), before the run after
+// it is shown without it.
 
 import { useEffect, useEffectEvent, useState } from 'react'
 

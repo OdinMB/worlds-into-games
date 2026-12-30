@@ -52,6 +52,8 @@ for the server to wake, then is given up unsent, so none arrives hours later. A 
 telling loses that telling and nothing else: the run stands before its threshold, and the player
 sets out again. On a paid plan nothing in the client needs changing.
 
+With `ENVIRONMENT=production` the server serves no `/docs`, `/redoc` or schema.
+
 ## The database
 
 Runs are kept in the Postgres instance the owner's projects share, one row per run (ADR-0046); the

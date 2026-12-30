@@ -91,6 +91,10 @@ confirmation lines. These two name only the agent:
 - ADR-0068, "A world names its rites and customs once, and the judge's answer form is worded per world": the owner
   chose the names and that prompts follow them; where they are written and the form per world are the agent's.
   Review optional.
+- ADR-0069, "The client's hand-kept types are held to sample answers the server's tests write and commit": a
+  second generated file is committed. From the survey of 2026-12-30. Review optional.
+- ADR-0070, "Only the 200 telling feeds that closed last are kept for a page that reloads": a much later reload
+  shows the run, not the story's telling. From the same survey. Review optional.
 
 ## Records to Refresh
 
@@ -112,6 +116,11 @@ confirmation lines. These two name only the agent:
   that marks new files for a diff handed to the reviewers (they read the files instead).
 
 ## Suggested Follow-Up Work
+
+- What the survey of 2026-12-30 found and left open: the "Status" section of `.plans/2026-12-30_survey.md`.
+- `LearnLineView.learned` allows null, though the server never sends it. The last lines of
+  `retry_with_backoff` cannot be reached. A provider error inside a stream reports no usage, so what a failed
+  try costs is counted nowhere.
 
 - **Before the first deploy:** by Render's documentation, `autoDeployTrigger: checksPass` deploys nothing for a
   commit without checks, and the repository has none. So a push to `main` would not reach the site by itself;
@@ -137,12 +146,6 @@ confirmation lines. These two name only the agent:
 - `worlds/site.json` saved with a byte order mark is read by the server and may stop the client's build.
 - A run stored in development under another `SETTING` before runs named their world counts as Salt
   Caravan's, and answers 409, as the plan says. Delete it in `server/runs/`.
-- The world tools start in 4 to 20 seconds, depending on what else the machine does, nearly all of it for
-  the libraries of the language model: `run/playable.py` needs `example_problems`, and importing
-  `worlds_into_games.arbiter` brings the whole arbiter with it. `npm run dev` pays that again after every
-  edit of a world. The seam would be a lazy import of `langchain_openai` in `engine/llm.py`, whose cost then
-  moves from the server's start to its first story, or an `arbiter` package that exports its checks apart
-  from its calls (ADR-0017).
 - An encounter's sound waits as long as the world's Set out sound lasts, so a very long `set-out.mp3` (20 s)
   would let it sound pages later. `check` and `prompts` ask for 2 to 3 seconds; cap the wait if that isn't enough.
 - The browser's bar follows `sand` alone, as the plan says; a world that sets only `kraft` gets a page in
@@ -161,8 +164,7 @@ confirmation lines. These two name only the agent:
   figure as an empty crew slot (`.prep-card .hole i + i + i{ display:none; }` would take it out); an item close
   up in a beat lies on a trapezoid, not a round pool (`outlines.ts`, `pool`); on the Crew page the beam is wider
   than the figure and passes under the end of its focus ring.
-- The heist's look, smaller: the beam behind a figure is written twice in `looks/poster/spreads.css`; a look
-  missing from `DESK_COLOUR` (`client/world/head.ts`) silently gets the paper look's bar; the rule-order test in
+- The heist's look, smaller: the beam behind a figure is written twice in `looks/poster/spreads.css`; the rule-order test in
   `client/world/build.test.ts` holds only while a game has one stylesheet; the template's `book.yaml` explains the
   ten colours by their role in the paper look only; the heads of `book.css` and `index.css` still call
   themselves the book's whole look.

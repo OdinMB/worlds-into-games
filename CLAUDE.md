@@ -148,7 +148,9 @@ implementation, plus one title line at the bottom of the index, `.context/decisi
   documents, such as sample episodes, gitignored). One generated file per world is committed:
   `worlds/<name>/generated/client.json`, written by `npm run world --
   build <name>` after a change to the world's files, the catalogue view or
-  a default in `content/book.py` (ADR-0060).
+  a default in `content/book.py` (ADR-0060). One more is committed: `client/src/testing/serverSamples.ts`,
+  sample answers that hold the client's types, written by `server/venv/Scripts/pytest
+  server/tests/test_api_samples.py --write-samples` (ADR-0069).
 - The postal address and the contact email of the legal pages stand encoded in their HTML and never in
   plain text anywhere: no file, commit message, build or page source (`client/src/site/plain.ts`).
 - Players never send free text to the server; nothing a player could type may reach a prompt.

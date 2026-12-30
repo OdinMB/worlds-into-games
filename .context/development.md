@@ -47,7 +47,8 @@ included, starts the server with `ARBITER=rehearsal` or `ARBITER=haiku`.
 
 In code, `api.stand_ins.stand_in_for(settings.arbiter)` gives the model for each attempt as
 `model_for(encounter, seed)`, or None for `live`; pass its result as `resolve_encounter`'s
-`chat_model`.
+`chat_model`. `rehearsal` itself is in `api/rehearsal.py`, the only module of the server that imports
+`evals`; a live server never loads it.
 
 ### Playing locally
 
@@ -159,6 +160,20 @@ docker compose down
 Each test uses a schema of its own and drops it, and refuses a database whose name does not end in
 `_test`. Never point it, or a development server, at the shared instance.
 
+A new field on a stored run needs a default, or older runs no longer load; what a rollback does is in the
+`_State` docstring in `run/state.py`.
+
+### What the client knows of the server's answers
+
+`client/src/api/types.ts` mirrors the server's views (`api/views/`) by hand: change both together.
+`server/tests/test_api_samples.py` fails when the committed sample answers
+(`client/src/testing/serverSamples.ts`) are behind the server. Write them with
+`server/venv/Scripts/pytest server/tests/test_api_samples.py --write-samples`, then run
+`npm run client:typecheck`, which fails where `types.ts` differs (ADR-0069).
+
+A refused request answers in one of two shapes, both read by `problemsOf` in `client/src/api/client.ts`:
+`{problems: [...]}` with 422 where the game's rules refuse a choice, `{detail: ...}` for everything else.
+
 ### What the client reads of a world
 
 `worlds/<name>/generated/client.json` holds the catalogue, the game's own sentences, and the book's
@@ -222,7 +237,8 @@ it for both, as `npm run dev -- <mode> <world>` does. A game enters `site.json` 
   tend, 2 rites, 2 customs and a stance (`run.roll.shortages`), and an `example.yaml` may name only
   stances the world has. Without an `example.yaml` it starts with a warning.
 - What the server enforces is stated in `arbiter/prompt.py`; a setting's texts go into fixed places
-  there. `guidance.md`'s four headings are fixed, and its introduction is never sent.
+  there. The limits are in `arbiter/limits.py`; the prompt and the answer form take their numbers from it.
+  `guidance.md`'s four headings are fixed, and its introduction is never sent.
 - What a world calls its rites and customs is in `setting.yaml`, for the judge and the player alike; code, files
   and ids keep the two words. The answer's form is `episode_form(setting.words)`, never `Episode` (ADR-0068).
 - `book.yaml` never reaches the arbiter and stays out of the content hash, so rewording the book marks no
@@ -234,7 +250,11 @@ it for both, as `npm run dev -- <mode> <world>` does. A game enters `site.json` 
   colours, and a folder whose `index.ts` imports its fonts and styles and exports `outlines`. Its words take
   their colour from the paper they lie on (ADR-0067), and its faces are set no wider than IM Fell, since
   `episode/said.ts` and `history/busy.ts` count characters to a line. `client/src/looks/poster/` shows how;
-  `client/src/looks/contrast.test.ts` measures only its papers until it is told to read another look's.
+  `client/src/looks/contrast.test.ts` measures every look that has a `grounds.css`, in the colours of each
+  world that wears it; a look without one fails the test unless `NOT_MEASURED` names it, as it does `paper`.
+  A look with no entry in `DESK_COLOUR` fails the build.
+- Where a page can't be drawn, `client/src/book/BookBoundary.tsx` stands in the book's place. Its words are in
+  the client and name no world, since what broke may be the world's own words.
 - That a second world works, and that nothing of Salt Caravan's shows in it, is tested on the heist
   (`worlds/long_weekend/`), not yet a game of the site: its judge's prompts in
   `server/tests/test_other_setting.py`, both worlds' whole roads on one server in `test_api_worlds.py`, its
