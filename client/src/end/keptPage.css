@@ -20,8 +20,8 @@ h1, h2, h3, .order, .who{ break-after:avoid; }
 header{ text-align:center; }
 h1{ font-size:2.7em; }
 .outcome{ margin-top:.3em; font-size:1.3em; font-style:italic; color:var(--umber); }
-.crew{ display:flex; flex-wrap:wrap; justify-content:center; gap:1.2em 1em; margin-top:1.8em; }
-.crew li{ width:7.2em; display:flex; flex-direction:column; justify-content:flex-end; break-inside:avoid; }
+.crew{ display:flex; flex-wrap:wrap; justify-content:center; gap:1.2em .4em; margin-top:1.8em; }
+.crew li{ width:7em; break-inside:avoid; }
 .crew img{ height:8.4em; width:auto; margin:0 auto .5em; object-fit:contain; }
 .crew .name{ display:block; font-size:1.1em; }
 .trade{ display:block; margin-top:.2em; font-size:16px; line-height:1.25; font-style:italic; color:var(--mid); }
