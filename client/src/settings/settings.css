@@ -13,14 +13,14 @@
 .set-pace{ --rot:.6deg; margin-top:calc(var(--bh) * 9.2); }
 .set-sound{ --rot:-.5deg; margin-top:calc(var(--bh) * 5); }
 .set-pick{ align-self:flex-start; width:max-content; }
-.set-pick .chip > .pp{ font:400 1em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; }
+.set-pick .chip > .pp{ font:400 1em/1.1 var(--face-title), Georgia, serif; letter-spacing:.04em; }
 
 /* the links out of the game, plain words of the page */
 .site-links{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; column-gap:1.4em;
   font-size:clamp(13.5px, calc(var(--bu) * 1.25), 18px); line-height:1.2; }
-.site-links a{ display:block; padding:.3em 0; color:var(--umber); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em; }
-.site-links a:hover{ color:var(--terra); }
-.site-links a:focus-visible{ outline:2px dashed var(--terra); outline-offset:2px; }
+.site-links a{ display:block; padding:.3em 0; color:var(--ink-note); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em; }
+.site-links a:hover{ color:var(--ink-accent); }
+.site-links a:focus-visible{ outline:2px dashed var(--ring); outline-offset:2px; }
 .page .site-links{ position:relative; z-index:7; margin-top:auto; padding-left:calc(var(--bu) * 1); }
 
 /* the gear as a button in the tabs' place; a button would centre its content in the tab's height, whose
@@ -33,7 +33,7 @@ button.tab{ appearance:none; border:0; margin:0; background:none; cursor:pointer
 .snd{ display:grid; row-gap:.35em; font-size:15px; }
 .snd-switch{ appearance:none; border:0; margin:0; padding:0 .2em; background:none; color:inherit; cursor:pointer;
   display:flex; align-items:center; justify-content:space-between; min-height:34px;
-  font:400 1.05em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.04em; }
+  font:400 1.05em/1.1 var(--face-title), Georgia, serif; letter-spacing:.04em; }
 /* what the switch says: a pinned tag, ochre while on, the pin on the side it was put to */
 .snd-on{ position:relative; min-width:4.2em; text-align:center; filter:drop-shadow(1px 2px 1.5px rgba(44,31,22,.38)); }
 .snd-on > span{ display:block; padding:.3em 1.1em .36em; clip-path:var(--dk-chip); background-color:var(--far); background-image:var(--fibre), var(--grain); }
@@ -53,7 +53,7 @@ button.tab{ appearance:none; border:0; margin:0; background:none; cursor:pointer
 .snd-strip{ --brass:radial-gradient(circle at 36% 32%, #F6E2B8 0 13%, #C99A55 36%, #7A4E26 80%); }
 .snd-strip input::-webkit-slider-thumb{ appearance:none; width:16px; height:16px; border:0; border-radius:50%; background:var(--brass); box-shadow:0 1px 2px rgba(30,18,8,.55); }
 .snd-strip input::-moz-range-thumb{ width:16px; height:16px; border:0; border-radius:50%; background:var(--brass); box-shadow:0 1px 2px rgba(30,18,8,.55); }
-:is(.snd-switch, .snd-strip input):focus-visible{ outline:2px dashed var(--terra); outline-offset:1px; }
+:is(.snd-switch, .snd-strip input):focus-visible{ outline:2px dashed var(--ring); outline-offset:1px; }
 
 /* small books: each chip keeps the room its cue tag opens in, which would else cover the words above
    it. Not on a phone held upright, where that room would push the last chip off the page */

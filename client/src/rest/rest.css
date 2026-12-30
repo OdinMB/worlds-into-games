@@ -13,14 +13,14 @@
    columns, each the adorned action with what it does written under it above 1100px; the foot
    holds the chip that reads them all on a narrower book, and the turn to the Challenge. Its
    title, its placards and its right page's margins share the Crew and Challenge spreads' rules. */
-.heard-none{ position:relative; z-index:7; margin:calc(var(--bh) * 1.2) calc(var(--bu) * .6) 0 0; text-align:right; font-style:italic; color:var(--mid);
+.heard-none{ position:relative; z-index:7; margin:calc(var(--bh) * 1.2) calc(var(--bu) * .6) 0 0; text-align:right; font-style:italic; color:var(--ink-soft);
   font-size:clamp(13px, calc(var(--bu) * 1.2), 18px); }
 .heard{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:calc(var(--bh) * .7);
   font-size:clamp(13px, calc(var(--bu) * 1.2), 17px); line-height:1.22; }
 .hd-head{ display:flex; align-items:center; flex-wrap:wrap; column-gap:.45em; }
 .hd-pic{ width:max(calc(var(--bu) * 3.6), 34px); height:max(calc(var(--bu) * 2.4), 23px); object-fit:contain; }
-.hd-nm{ font:400 clamp(14px, calc(var(--bu) * 1.4), 20px)/1.06 'IM Fell English SC', Georgia, serif; letter-spacing:.02em; }
-.hd-ord{ font-style:italic; color:var(--mid); font-size:max(13px, .86em); }
+.hd-nm{ font:400 clamp(14px, calc(var(--bu) * 1.4), 20px)/1.06 var(--face-title), Georgia, serif; letter-spacing:.02em; }
+.hd-ord{ font-style:italic; color:var(--ink-soft); font-size:max(13px, .86em); }
 .heard .known{ margin:.15em 0 0; }
 /* in a reading the list sits flush, as book.css's .reading .known has it */
 .reading .heard .known{ margin:0; }

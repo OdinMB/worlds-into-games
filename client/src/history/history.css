@@ -18,7 +18,7 @@
 :is(.entry, .entry-read) .rest-at::after{ content:''; flex:1 1 auto; min-width:1.5em; border-top:1.5px dashed color-mix(in srgb, var(--mid) 55%, transparent); }
 :is(.entry, .entry-read) .rest-at .lab{ min-width:0; font-size:13px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 :is(.entry, .entry-read) .restof ul{ list-style:none; margin:0; padding:0; }
-:is(.entry, .entry-read) .restof li{ margin:.1em 0; font-style:italic; color:var(--umber); }
+:is(.entry, .entry-read) .restof li{ margin:.1em 0; font-style:italic; color:var(--ink-note); }
 :is(.entry, .entry-read) .restof .finds li{ margin:0 0 0 1em; }
 /* Read it again under each crossing, and the plain placard a re-reading shows while its episode is
    fetched */

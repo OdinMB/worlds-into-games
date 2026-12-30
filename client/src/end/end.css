@@ -11,15 +11,15 @@
   display:flex; flex-direction:column; gap:calc(var(--bh) * .9); --bust:max(calc(var(--bh) * 9), 30px); --crop:190%; }
 .v-end .roll li{ display:grid; grid-template-columns:var(--bust) minmax(0, 1fr); align-items:center; column-gap:calc(var(--bu) * 1.1); }
 .v-end .roll .bust{ width:var(--bust); height:var(--bust); }
-.v-end .roll .stayed .read-s{ font-style:italic; color:var(--umber); }
+.v-end .roll .stayed .read-s{ font-style:italic; color:var(--ink-note); }
 /* the road so far: a pinned chip per crossing, which opens its episode again; gains and losses
    only as the History's marks, a sage diamond and a terracotta cross */
 .v-end .road{ position:relative; z-index:7; list-style:none; margin:calc(var(--bh) * .6) 0 0; padding:0 0 0 calc(var(--bu) * .6);
   display:flex; flex-direction:column; align-items:flex-start; gap:calc(var(--bh) * 1.3); }
 a.road-pick{ text-decoration:none; }
 .road-pick .chip > .pp{ display:flex; align-items:baseline; gap:.5em; padding-right:1.9em; }
-.road-pick .ord{ font-style:italic; color:var(--mid); min-width:4.4em; }
-.road-pick .nm{ font:400 1em/1.1 'IM Fell English SC', Georgia, serif; letter-spacing:.03em; }
+.road-pick .ord{ font-style:italic; color:var(--ink-soft); min-width:4.4em; }
+.road-pick .nm{ font:400 1em/1.1 var(--face-title), Georgia, serif; letter-spacing:.03em; }
 .road-pick .marks{ display:inline-flex; align-self:center; gap:.24em; margin-left:.2em; }
 .mk{ display:block; width:.72em; height:.72em; flex:none; }
 .mk.g{ background:var(--sage); clip-path:polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }

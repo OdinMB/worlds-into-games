@@ -29,7 +29,7 @@
 .conseq.good .read{ text-indent:calc(var(--bu) * 1.4); }
 /* a step that ended with no consequence says so on plain sand paper, no sprig or seal */
 .conseq.quiet > .pp{ background-color:var(--sky); }
-.conseq.quiet .read{ font-style:italic; color:var(--umber); text-align:center; }
+.conseq.quiet .read{ font-style:italic; color:var(--ink-note); text-align:center; }
 /* on a step's right page the challenge's stage keeps a fixed share of the page, under the beats
    that continue there, rather than filling it, and the step's ending lies right under it
    (ADR-0044) */
@@ -41,7 +41,7 @@
    on its own placard on a wider book, and on a compact one a chip that opens it in a reading */
 .v-told .crossing{ --rot:.6deg; width:94%; align-self:flex-end; margin-top:calc(var(--bh) * .4); }
 .crossing .pp > .lab{ display:block; margin-bottom:.1em; }
-.crossing .crossing-none{ margin:.3em 0 0; font-style:italic; color:var(--umber); }
+.crossing .crossing-none{ margin:.3em 0 0; font-style:italic; color:var(--ink-note); }
 /* a Read chip on the told page's right (the crossing's on a compact book, what the crew said where
    too long for one) hangs at the right */
 .v-told .read-pick{ z-index:7; align-self:flex-end; margin-top:calc(var(--bh) * .6); }
@@ -59,8 +59,8 @@
 .wait-cap{ position:relative; z-index:4; margin-top:-1.2em; filter:drop-shadow(var(--sh)); text-align:center; rotate:-1.5deg; max-width:110%; }
 .wait-fig:nth-child(2) .wait-cap{ rotate:1.2deg; }
 .wait-cap > span{ display:block; clip-path:var(--dk-chip); background:var(--sky) var(--grain); padding:.22em .6em .28em; }
-.wait-cap .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1.05 'IM Fell English SC', Georgia, serif; white-space:nowrap; }
-.wait-cap .st{ display:block; font-style:italic; font-size:13px; line-height:1.12; color:var(--terra); white-space:nowrap; }
+.wait-cap .nm{ display:block; font:400 clamp(13px, calc(var(--bu) * 1.3), 19px)/1.05 var(--face-title), Georgia, serif; white-space:nowrap; }
+.wait-cap .st{ display:block; font-style:italic; font-size:13px; line-height:1.12; color:var(--ink-accent); white-space:nowrap; }
 
 /* a step's left column of beats takes what is left of its page. Its beats are packed onto the
    step's leaves from their measured heights (episode/pack.ts), so it scrolls in place only as a

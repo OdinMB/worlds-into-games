@@ -150,7 +150,7 @@ function Member({ id }: { id: string }) {
         x="515"
         y={y + 44}
         textAnchor="middle"
-        style={{ fill: 'var(--umber)', font: "130px 'IM Fell English SC', Georgia, serif" }}
+        style={{ fill: 'var(--umber)', font: '130px var(--face-title), Georgia, serif' }}
       >
         {name.slice(0, 1).toUpperCase()}
       </text>
