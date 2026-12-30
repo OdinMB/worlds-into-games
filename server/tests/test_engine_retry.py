@@ -77,6 +77,12 @@ def http_date(seconds_from_now: float) -> str:
         pytest.param(
             OpenAIResponsesServerError("The model failed."), id="responses-server-error"
         ),
+        # Any other code in such a stream reaches us as a bare ValueError: only its text says.
+        pytest.param(
+            ValueError("server_is_overloaded: Our servers are currently overloaded."),
+            id="stream-overloaded",
+        ),
+        pytest.param(ValueError("slow_down: Please slow down."), id="stream-slow-down"),
     ],
 )
 def test_a_slow_or_unreachable_provider_is_retried(error: Exception) -> None:

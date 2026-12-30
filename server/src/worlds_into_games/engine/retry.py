@@ -73,6 +73,8 @@ def is_retryable_error(error: Exception) -> bool:
         "rate limit", "too many requests", "429",
         "502", "503", "504",
         "timeout", "connection", "temporary",
+        # OpenAI's codes for a full server, which LangChain leaves unmarked inside a stream.
+        "overloaded", "slow_down",
     ]
     return any(pattern in error_str for pattern in retryable)
 
