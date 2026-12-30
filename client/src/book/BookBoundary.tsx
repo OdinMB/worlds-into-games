@@ -28,8 +28,15 @@ export class BookBoundary extends Component<Props, { broken: boolean }> {
 
   render() {
     const { children, reload = () => window.location.reload() } = this.props
-    return this.state.broken ? <BrokenBook reload={reload} /> : children
+    return this.state.broken ? <BrokenBook reload={() => reopen(reload)} /> : children
   }
+}
+
+/** Reloads without the address's hash, so that the book opens where the run stands: with it, one spread that
+ * cannot be drawn would open again each time and pass for a run that cannot. */
+function reopen(reload: () => void) {
+  window.history.replaceState(null, '', window.location.pathname + window.location.search)
+  reload()
 }
 
 function BrokenBook({ reload }: { reload: () => void }) {

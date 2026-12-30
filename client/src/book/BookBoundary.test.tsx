@@ -47,6 +47,16 @@ describe('a book that cannot be drawn', () => {
     expect(ownRun()).toBe(ID)
   })
 
+  it('reloads where the run stands, not on the spread that would not open', () => {
+    keepRun(ID)
+    window.location.hash = '#rites'
+    broken()
+    reload.mockImplementationOnce(() => expect(window.location.hash).toBe(''))
+    press('Reload the page')
+    expect(reload).toHaveBeenCalledTimes(1)
+    expect(window.location.hash).toBe('')
+  })
+
   it('forgets the run once the player leaves it, before it reloads', () => {
     keepRun(ID)
     broken()
