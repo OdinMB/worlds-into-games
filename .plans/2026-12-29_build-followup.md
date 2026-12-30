@@ -41,6 +41,15 @@ Plan: `.plans/complete-worlds.md`. Branch: `feat/complete-worlds`.
   characters, so that a wrong deploy shows.
 - Two games, A and B: tests were written by the implementer itself instead of a test agent, and two reviewers
   read each milestone, not three.
+- Milestone 9: the heist's texts were corrected in six places: the brass plate of the vault has the banker's name
+  on it, as one of its hooks says; the foreman gives a cleaner's pass, which is what the item is, and no longer
+  the late driver's; the warden "has begun to write", since the pen has stopped; the bank's cooling "cannot keep
+  up" instead of being off, since the vault's cold pipes cool the bank; "the crew have not seen" the other
+  thieves, since half the bank has; and a comment in `book.yaml` about `host` and `loops`.
+- Milestone 9: the client's two sets of tests stand in a `vitest.config.ts` of their own, not in
+  `vite.config.ts` as the plan says.
+- Milestone 12: the README's install lines come first now ("Run it"), and "Build another world" builds on them.
+
 - Two games, B: `npm run dev -- rehearsal salt_caravan` now shows the game alone, without the overview.
   **Behavior change**, as ADR-0065 says; without a world the overview is there as before.
 
@@ -58,8 +67,17 @@ confirmation lines.
 
 ## User Input Needed
 
-- **The Postgres tests of milestone A are not run**, since Docker was not running: they have to pass before
-  the branch is pushed (`.context/development.md`, "The run store on Postgres").
+- **Which of these to change in the heist before the live runs** (`worlds/long_weekend/`). Each could make a
+  live judge guess, and changing one changes how the game plays:
+  - `guidance.md` says a machine or a lock can't be charmed, while the vault door and the stuck lift reward
+    good manners toward them.
+  - A crew can hold two customs that clash: leave nothing of your own behind, and leave the night staff an
+    envelope.
+  - Kaia greets everyone she knows. Nothing says whether that includes the receptionist, where a greeting
+    wins, or the two at the bus stop, where it loses her.
+  - The foreman wants a driver's name he can believe, though he sent his own nephew out.
+  - He also wants a signature by somebody who can be asked later, and does not care whose name it is: does a
+    false one count?
 
 ## Implementation Issues
 
@@ -69,13 +87,15 @@ confirmation lines.
 
 ## Suggested Follow-Up Work
 
-- **Milestone 12:** the plan asks for "notes" in ADR-0052, 0056 and 0057. The bodies of accepted entries are
-  frozen (DOC-007). ADR-0059, 0064 and 0065 say which parts of 0052 and 0056 they replace; for 0057, ADR-0063
-  is where to look.
-- **Until milestone 9:** the client's tests follow the shell's `SETTING`, and fail for a world without
-  Salt Caravan's pictures and sounds.
-- **Milestone 12:** the overview still says that the pictures are the desert's, while its file list now
-  names `pictures/`. The plan's sentence for it settles that.
+- **Before the first deploy:** by Render's documentation, `autoDeployTrigger: checksPass` deploys nothing for a
+  commit without checks, and the repository has none. So a push to `main` would not reach the site by itself;
+  `.context/deployment.md` still has this as an open question. Read in the documentation, not tried.
+- Smaller slips in the heist's texts, left as they are: "nobody at the bank reads anything" (`world.md`), but the
+  guards read the night book, which its card says a guard wrote and two thresholds say otherwise; the lift was
+  told eight and its passengers not, but its plate says so; the clipboard, the mouth organ and the guards' room
+  are each described in ways that don't quite agree; the warden's boots can be full of water and make no sound;
+  the vault's thieves came "two nights ago", which on a Friday is before the weekend.
+- `client/world/build.test.ts` can't stop a build that hangs, since `build.mjs` waits for it without a limit.
 - The `picture` of a challenge, a threshold ahead, a resting place, a History entry and an aftermath still
   goes to the client, which reads none of them. Drop them from the server's views and `types.ts` together.
 - Listen to a loop the player has made seamless (ADR-0063), on the first world that has music without
@@ -98,7 +118,7 @@ confirmation lines.
   moves from the server's start to its first story, or an `arbiter` package that exports its checks apart
   from its calls (ADR-0017).
 - An encounter's sound waits as long as the world's Set out sound lasts, so a very long `set-out.mp3` (20 s)
-  would let it sound pages later. Name a sensible length in the README's sound line, or cap the wait.
+  would let it sound pages later. `check` and `prompts` ask for 2 to 3 seconds; cap the wait if that isn't enough.
 - The browser's bar follows `sand` alone, as the plan says; a world that sets only `kraft` gets a page in
   another colour than its bar.
 - Try `npm run dev` once on macOS or Linux: start, a saved text, Ctrl+C. It was only tried on Windows.
@@ -107,7 +127,7 @@ confirmation lines.
 - `check` looks for pictures and sounds only in `pictures/` and `sounds/`: one put beside those folders is
   told as missing, not as misplaced.
 - The road's last stop is still called `city` in the client's code (`book/road.ts`, `RoadBand.tsx`,
-  `.rd-city`), and `worlds/salt_caravan/book.yaml`'s header does not mention host, link preview or colours.
+  `.rd-city`).
 - `ahead_used_up` and `rehearsal_epilogue` are the server's sentences and reach the client's file unused.
 - A world's folder that is a symbolic link works on the server and not in the client
   (`client/world/plugin.ts`).

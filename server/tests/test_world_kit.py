@@ -293,7 +293,7 @@ def test_a_world_too_small_for_a_road_is_told_what_it_lacks(started: Path):
 
 def test_a_prompt_holds_the_pieces_description_and_the_worlds_own_style(copied: Path):
     (copied / "pictures" / "crew" / "halima.webp").unlink()
-    edit(copied / "book.yaml", "loops:", "picture_style: In charcoal.\nloops:")
+    edit(copied / "book.yaml", "  Layered paper theatre", "  In charcoal. Layered paper theatre")
     assert main(["prompts", copied.name]) == 0
     text = (copied / PROMPTS_FILE).read_text(encoding="utf-8")
     assert "In charcoal." in text

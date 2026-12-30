@@ -102,6 +102,10 @@ script.
 - The client is built once per game of `worlds/site.json` (`client/build.mjs`), each holding its own world
   only. With `SETTING` a build is that world's game alone, without the owner's overview, legal pages, host
   or visit count (`buildFor` in `client/world/site.ts`; ADR-0065).
+- No world's words stand in the client's code or in what the server says to a player: such a sentence is a
+  key of `book.yaml`, with a neutral default in `content/book.py`. Exceptions: the overview, `store_full` in
+  `setting.yaml`, and the browser's keys `salt-caravan.pace` and `salt-caravan.sound`. The leak tests hold
+  this on `worlds/long_weekend/`, a heist (`.context/development.md`, "Another setting").
 - The client sends an action once: where its answer is lost it reads the run again, never sends the
   action again, since a Set out costs a paid telling (ADR-0050).
 - An alert to the owner goes through `alerts.owner.Alerts` and says only what its template in

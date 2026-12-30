@@ -33,6 +33,12 @@ the record of the approved original: the game's book has since lost the Camp spr
 Crew, Items, Rites & Customs and, while the crew stand at one, the Resting place ("The book"
 below; the game's routes, `#rest` among them, are in `.context/development.md`).
 
+**The book and the world in it:** the paper, the type, the layout and the components belong to the book, in
+every world. The desert is Salt Caravan's alone: its sentences (many quoted below), its pictures and its
+sounds are in `worlds/salt_caravan/`. Its colours are the book's own (`client/src/index.css`), which another
+world can replace in its `book.yaml`. No world's words stand in the book's code: a sentence that names the
+desert goes into `book.yaml`, with a neutral default in the server's `content/book.py`.
+
 **Not covered:** the overview before the game and the legal pages. They have a look of their own, in
 plain modern type and colour, in `client/src/site/` (ADR-0056).
 
@@ -547,16 +553,9 @@ comment.
 ## Image generation
 
 Generate only when the owner asks for art (each call is paid; `generate-image` holds the budget
-rules). Every image so far used this **style block**, verbatim, first in the prompt:
-
-> Layered paper theatre cut-paper illustration: three or four depths of tinted handmade paper
-> (umber #3A281E nearest, mid-brown #7C5A3C, far #B08A5E, ochre #E2B57A, sand #EFDDBC,
-> terracotta #B4532A as the only accent), faint paper fibre, torn deckled edges, small soft cast
-> shadows between layers, light from the upper left; never pure black, no gradients, no gloss,
-> no outlines, no text. A working salt caravan in a desert of wells: plain labourers' clothes and
-> headwraps; no palaces, onion domes, sultans, genies or magic lamps. Isolated cut-out on a
-> transparent background, irregular silhouette, no frame, no background, fully visible with
-> clear margins, not cropped.
+rules). Every image so far has this **style block** first in its prompt, verbatim: `picture_style` in
+`worlds/salt_caravan/book.yaml`. Another world's pictures take that world's own `picture_style` and none
+of the references below, which show the desert; `npm run world -- prompts <world>` writes their prompts.
 
 Then one subject sentence from the templates below, always with `-b transparent` and one `-i`
 reference from `assets/paper/`. WebP references are fine: the script re-encodes them.

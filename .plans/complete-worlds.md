@@ -181,8 +181,7 @@ Tried on Windows from `new` to the end of a rehearsed road.
 
 - Pages and API answers equal milestone 7's, on runs stored before the change. One such run is kept as
   `server/tests/fixtures/runs/before_worlds.json`, and a test plays it on.
-- **The Postgres tests were not run**: Docker was not running. Run them before this is pushed
-  (`.context/development.md`, "The run store on Postgres").
+- The Postgres tests passed on milestone B's commit, `031ba63` (51 passed). Nothing after it touches a store.
 - A second world adds 0.3 to 0.5 s to the server's start on the owner's machine, beside 3 to 6 s of
   imports, so YAML is still read by PyYAML's own loader.
 - `site_worlds` has a file of its own, `content/site.py`. The first game in `site.json` has to stay Salt
@@ -210,6 +209,25 @@ milestones 1 to 8, 10 and 11 of this plan are settled.
   milestone 9 must not put the heist into `site.json`.
 - For milestone D, a new game in `site.json` makes these tests fail until each is done: its two rewrites
   (`test_render_blueprint.py`), its run's key on the privacy page (`promises.test.ts`) and the gate.
+
+**Milestone 9, done 2026-12-30 (`a091dfc`).** `worlds/long_weekend/` holds the heist's full texts, which also
+settles step 2 of the extension but for its live test runs. It is not in `site.json`. The leak tests found
+nothing of Salt Caravan's in it, so no code of the game changed; a word planted in a page made them fail.
+
+- Six places in the texts were corrected, each a contradiction or an outdated comment (the follow-up file names
+  them, and what a live judge may stumble over).
+- The two vitest projects are in `client/vitest.config.ts`, not in `vite.config.ts`, which now exports
+  `configFor(build)` for them. Each is told its own values in `test.env`, as milestone B foresaw: vitest does
+  mix them otherwise.
+- Each game's build is searched without the overview, which may show both games from milestone D on.
+- The simulated runs of `harness/` still play Salt Caravan only.
+
+**Milestone 12, done 2026-12-30.** The README takes a stranger from the download to a world of their own online.
+Not tried: the macOS and Linux commands, and hosting another world. No new entry in the decision log: 0064 and
+0065 already say what they replace, and the others' bodies are frozen.
+
+**Still open in this plan:** the live test runs, which are milestone C of `two-games-one-site.md`, then the
+art style, pictures and sounds (steps 3 and 4 of the extension).
 
 ## Problem
 

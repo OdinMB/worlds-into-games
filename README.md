@@ -10,90 +10,160 @@ model decides the outcome from the whole situation. The game itself enforces the
 
 **Status:** a solo hobby project in development.
 
+## Run it
+
+You need [Git](https://git-scm.com), [Python](https://www.python.org/downloads/) 3.12 or newer and
+[Node](https://nodejs.org) 22. It is developed on Windows; the macOS and Linux commands below have not been
+tried yet.
+
+Windows, in PowerShell:
+
+```
+git clone https://github.com/OdinMB/worlds-into-games.git
+cd worlds-into-games
+python -m venv server/venv
+server/venv/Scripts/python -m pip install -r server/requirements-dev.txt
+server/venv/Scripts/python -m pip install --no-deps -e server
+npm run client:install
+```
+
+If PowerShell says that running scripts is disabled, type `npm.cmd` in place of `npm`, here and below.
+
+macOS and Linux:
+
+```
+git clone https://github.com/OdinMB/worlds-into-games.git
+cd worlds-into-games
+python3 -m venv server/venv
+server/venv/bin/python -m pip install -r server/requirements-dev.txt
+server/venv/bin/python -m pip install --no-deps -e server
+npm run client:install
+```
+
+Every command from here on is the same on all three, typed in the `worlds-into-games` folder:
+
+```
+npm run dev -- rehearsal
+```
+
+Then open <http://localhost:5173/play/>. `rehearsal` tells placeholder stories, needs no key and costs
+nothing. Ctrl+C stops the game.
+
+**Live stories** need an OpenAI API key and cost money: about one US cent for a whole run of Salt Caravan.
+Copy `server/env.example` to `server/.env`, write your key after `OPENAI_API_KEY=` (without the `#` in front),
+and start with `npm run dev -- live`.
+
 ## Build another world
 
-A world is one folder. Salt Caravan's is `worlds/salt_caravan/`:
+A world is one folder of text files. You need no code. Do the setup above first, then:
 
-- `world.md`: how the world works. `guidance.md`: how the AI judges and tells in it.
-- `challenges/`, `crew.yaml`, `items.yaml`, `rites.yaml`, `customs.yaml`, `stances.yaml`,
-  `conditions.yaml`, `moods.yaml`, `wounds.yaml`, `resting_places.yaml`: what is in it.
-- `setting.yaml`: a few words the game uses in its own sentences. `example.yaml`: one encounter told
-  well, which shows the AI the form (optional). `book.yaml`: the game's own sentences, the ending's among
-  them, each with a neutral one where you leave it out; the title and the lines a shared link shows; the
-  book's `colours` (`umber`, `mid`, `far`, `sand`, `ochre`, `terracotta`, `kraft`, `soot`, `sage` and
-  `pale`, for example `sand: "#efddbc"`); `host`, the address you publish it at, without `https://`, since
-  a shared link shows no picture without one; and the exact length of a loop prepared for one (leave
-  `loops` out for any other). The file is optional.
-- `pictures/` (optional): `crew/halima.webp` is Halima, by the id in `crew.yaml`, and so on for `items`,
-  `gifts`, `rites`, `customs`, `challenges` and `places`. `book/` holds the book's own:
-  `camp`, `company`, `arch`, `token`, `set-out`, `here-mark`, `rest-mark` and `end-mark`. WebP, PNG or
-  SVG. The game draws a neutral cut-paper picture for each one that isn't there. Beside the folders lie
-  the tab's icon, `icon.png` (512 by 512) and, if you like, `icon.ico` and `icon-touch.png` (180 by 180),
-  and `share.jpg` (1200 by 630), the picture of a shared link.
-- `sounds/` (optional), all mp3: `music/road`, `music/reading` and `music/background`, which play in a
-  loop, `set-out`, and one for each member in `crew/` and each challenge in `encounters/`, by id. About
-  a minute is a good length for a loop, since a longer one takes much of a phone's memory. What isn't
-  there is silent.
-- `generated/client.json`: what the client reads of the texts. The commands below write it.
-
-Once the setup under "Run it" is done, start one of your own, from the repository root:
+**1. Start one.** Its name is lower-case letters, digits and underscores, with a letter first.
 
 ```
 npm run world -- new your_world
 npm run dev -- rehearsal your_world
 ```
 
-The first line writes a small world that plays at once: every text in it says what belongs in its place.
-The second starts the game with placeholder stories. Leave it running and replace the texts one by one in
-any editor: a few seconds after you save, the game starts again with your change. If something in it is
-wrong, you read which file and line, and the game goes on as it was. A picture or a sound shows up as soon
-as you save it under its name.
+The first line writes `worlds/your_world/`, a small world that plays at once: every text in it says what
+belongs in its place. The second starts the game with it.
+
+**2. Replace the texts** in any editor while the game runs. About ten seconds after you save, it starts again with
+your change. If something in it is wrong, you read which file and line, and the game goes on as it was. A new
+world has about 620 texts, so start with `world.md`, then `crew.yaml`, then one challenge.
+
+| File | What is in it |
+|---|---|
+| `world.md`, `guidance.md` | how the world works; how the AI judges and tells in it |
+| `challenges/` | one file for each encounter, at least 8 (below) |
+| `crew.yaml` | at least 5 people, each with two gifts, what each gift costs them, and an item they bring |
+| `resting_places.yaml` | at least 2, each with 4 to 6 things to do there; each needs one that finds out what lies ahead, and one place must tend wounds |
+| `items.yaml`, `rites.yaml`, `customs.yaml` | what the crew carry, do beforehand and hold to; at least 2 rites and 2 customs, more if they are to learn some on the road |
+| `wounds.yaml`, `conditions.yaml`, `moods.yaml`, `stances.yaml` | what can befall them, the weather and hour, the scenery, and how someone steps forward |
+| `setting.yaml`, `book.yaml` | a few words the AI is given; the game's title, own sentences and look. Both are ready to use |
+| `example.yaml` | one encounter told well, which shows the AI the form. Optional, but live stories are better with it, and not written by `new`: see `worlds/salt_caravan/` |
+
+A challenge is most of the work. Beside its opening, its signs and what is at stake it has:
+
+- **three parts with 3 variants each:** what it asks for, what nobody may do there, and one more of your
+  choice. Each game draws one variant of each, so the same challenge is a different one next time;
+- **2 wounds** that only it leaves, each with the scar it becomes;
+- **a note for each condition** in `conditions.yaml`: what that weather or hour changes here.
+
+**3. See what is left.**
 
 ```
-npm run world -- check your_world      # what is wrong, and what is still to do
-npm run world -- prompts your_world    # a prompt for each picture and sound that isn't there yet
+npm run world -- check your_world
 ```
 
-A run needs at least 8 challenges, 5 crew, 2 resting places (one that treats wounds), 2 rites, 2
-customs and a stance. Most of the writing is in the challenges: each has several parts with three
-variants apiece. With more rites and customs than the minimum, the crew have something left to learn
-on the road.
+It names what is wrong, every text still to write, and every picture and sound that isn't there yet, with its
+file name and size.
 
-To publish your world, set the variable `SETTING=your_world` both where the server runs and where the
-client is built (`npm run client:build`), and have your site pass `/api/*` on to your own server (in
-`render.yaml` that address is the owner's). You then get your game alone, with a link to its source code:
-`source_url` in `book.yaml`, or this repository. Without `SETTING` you would publish the owner's own site,
-legal notice included.
+The page reads your texts from `worlds/your_world/generated/client.json`, never from your files. `npm run dev`
+writes it for you, and `npm run world -- build your_world` does if you changed something while the game was
+off. It belongs with your texts: commit it too.
 
-No code changes. The cut-paper style, the type and the layout are the same in every world. A small second world, a heist, has been played
-through with placeholder stories; none has been played with live ones yet.
-
-## Run it
-
-You need Python, Node and, for live stories, an OpenAI API key (stories cost money). From the
-repository root:
+**4. Add pictures and sounds**, if you like. The game plays without: it draws a neutral cut-paper picture for
+each one missing, and a missing sound is silent. Say in `book.yaml` how they are to look and sound
+(`picture_style`, `sound_style`), then:
 
 ```
-python -m venv server/venv
-server/venv/bin/python -m pip install -r server/requirements-dev.txt
-server/venv/bin/python -m pip install --no-deps -e server
-npm run client:install
-npm run dev -- rehearsal
+npm run world -- prompts your_world
 ```
 
-Then open <http://localhost:5173/play/>; the pages before the game are at <http://localhost:5173/>.
+This writes `worlds/your_world/prompts.md`: for each missing one whose text you have written, a prompt to paste
+into any tool that makes pictures or sounds. Save each file under the name above its prompt, and it shows at
+once. Pictures are WebP or PNG with a transparent background, but for `share.jpg`, the picture of a shared link,
+which fills its whole area. Sounds are mp3; about a minute is a good length for music, which plays in a loop, since a longer
+one takes much of a phone's memory.
 
-On Windows, use `server/venv/Scripts/` in place of `server/venv/bin/`. `rehearsal` needs no key and
-fills encounters with placeholder text. For live stories, set the variables listed in
-`server/env.example` and run `npm run dev`. The name of a world after either plays that one:
-`npm run dev -- live your_world`.
+**5. Set the look** in `book.yaml`: the title, the ten `colours`, and the game's own sentences, such as the
+ending. The cut-paper style, the type and the layout are the same in every world.
 
-More: `.context/development.md` (commands), `concept/decisions.md` (the game's design decisions),
+**6. Play it with live stories:** `npm run dev -- live your_world`. This is the real test of your
+`guidance.md`, and it costs about as much as Salt Caravan does (above).
+
+**Two worlds to learn from:** `worlds/salt_caravan/`, the demo, with everything a world can have; and
+`worlds/long_weekend/`, "The Long Weekend", a bank heist whose texts are complete and whose pictures and sounds
+are still to come. Play the second with `npm run dev -- rehearsal long_weekend`. It has been played with placeholder
+stories only, not with live ones yet.
+
+### Put your world online
+
+Nobody has done this yet, so expect to look things up. The repository is prepared for
+[Render](https://render.com), where `render.yaml` describes two services: the server and the site. In a copy
+(fork) of your own:
+
+1. **Your world:** commit `worlds/your_world/`, `generated/client.json` included, and push it to your copy.
+2. **A key and a database:** create the two services from `render.yaml`. Render asks for `OPENAI_API_KEY` and for
+   `DATABASE_URL`, the address of a Postgres database, where runs are kept. It also asks for `NTFY_TOPIC`,
+   `NTFY_TOKEN` and `LANGSMITH_API_KEY`, which the game doesn't need. Set a monthly limit in OpenAI's dashboard:
+   the game limits what one run may cost, not how many people play.
+3. **Your world alone:** set `SETTING` to `your_world` in Render's dashboard, on **both** services. Visitors
+   then get your game and a link to its source code, nothing else. Without `SETTING` you publish the owner's
+   own site, with his legal notice.
+4. **Your server's address:** once Render shows it, put it behind `/api/*` in `render.yaml` in place of the
+   owner's, and push.
+5. **Deploy both services** with *Manual Deploy* in the dashboard, now and after each later change. As
+   `render.yaml` stands, Render waits for automatic checks, and the repository has none;
+   `autoDeployTrigger: commit` on both services makes it deploy each push by itself.
+6. **Shared links:** a shared link shows a picture once `book.yaml` has the site's address as `host`, without
+   `https://`, and `pictures/share.jpg` is there. Then run `npm run world -- build your_world` and push.
+7. **Legal pages:** your game comes without any. If your country asks for a legal notice or a privacy page,
+   write your own. The game keeps a random run id, the reading pace and the sound settings in the player's
+   browser; the server keeps the run and sends its content and the player's choices to OpenAI.
+8. **Your source:** if you changed the code, the licence asks you to offer it. Give its address as
+   `source_url` in `book.yaml`.
+
+More about hosting: `.context/deployment.md`, which describes the owner's own site.
+
+## More
+
+`.context/development.md` (commands), `concept/decisions.md` (the game's design decisions),
 `.context/decisions.md` (technical decisions).
 
 ## Made with AI
 
-A language model writes the stories while you play. The world, the pictures and much of the code
+A language model writes the stories while you play. The worlds, the pictures and much of the code
 were also made with AI.
 
 ## Owner and licence

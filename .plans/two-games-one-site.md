@@ -19,6 +19,12 @@ Confirmed by Odin Mühlenbein on 2026-12-29: every decision this plan states.
 
 Amends `.plans/complete-worlds.md` ("the first plan" below) and wins over it where they differ.
 
+## Progress
+
+A and B are done, and so are the first plan's milestones 1 to 12, all on `feat/complete-worlds`; its own
+"Progress" says how. The heist's texts are whole in `worlds/long_weekend/`. **Next:** C, the owner's live runs,
+with `npm run dev -- live long_weekend`; then the art; then D. D also needs the first deploy.
+
 ## Problem
 
 The owner, 2026-12-29: "In the overview page, we'll need buttons for starting both games, and

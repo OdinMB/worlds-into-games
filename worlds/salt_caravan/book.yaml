@@ -1,5 +1,5 @@
-# How the book looks and speaks: its title, the game's own sentences, its music's lengths. The AI is
-# told none of it (setting.yaml holds the words it is told), so nothing here changes how it judges.
+# How the book looks and speaks: its title, the game's own sentences, the style its pictures are made in,
+# its music's lengths. The AI is told none of it (setting.yaml holds the words it is told), so nothing here changes how it judges.
 # Every line can be left out; the game then uses a sentence that fits any world. After a change, write
 # generated/client.json again (README.md, "Build another world").
 
@@ -61,6 +61,16 @@ words:
   end_run: Ends the road you are on, and you choose a new crew.
   sound_kinds: Music, wind and effects
   music: Music and wind
+
+# Every picture was made with these words first; the style skill says what follows them.
+picture_style: >-
+  Layered paper theatre cut-paper illustration: three or four depths of tinted handmade paper
+  (umber #3A281E nearest, mid-brown #7C5A3C, far #B08A5E, ochre #E2B57A, sand #EFDDBC, terracotta
+  #B4532A as the only accent), faint paper fibre, torn deckled edges, small soft cast shadows between
+  layers, light from the upper left; never pure black, no gradients, no gloss, no outlines, no text. A
+  working salt caravan in a desert of wells: plain labourers' clothes and headwraps; no palaces, onion
+  domes, sultans, genies or magic lamps. Isolated cut-out on a transparent background, irregular
+  silhouette, no frame, no background, fully visible with clear margins, not cropped.
 
 # The exact length in seconds of a loop whose file carries half a second of itself at each end. Leave it
 # out for a file as any tool makes it.
