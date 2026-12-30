@@ -300,7 +300,6 @@ async def _ask(
                 chat_model=model,
                 tier=GRADER_TIER,
                 label=label,
-                max_attempts=1,
                 stream=stream,
                 **overrides,
             )

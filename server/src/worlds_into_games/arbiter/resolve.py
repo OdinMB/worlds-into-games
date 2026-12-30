@@ -228,7 +228,6 @@ async def _measured_call(
                 chat_model=chat_model,
                 tier=tier,
                 label=f"arbiter {encounter.challenge.id}",
-                max_attempts=1,
                 callbacks=callbacks or None,
                 stream=measure_stream,
                 **overrides,

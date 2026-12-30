@@ -4,10 +4,11 @@ hold that keeps two changes of one run apart (ADR-0047).
 A Set out hands its telling to `Tellings`, built once in the app's lifespan. Each run has at
 most one telling task at a time, held here by a strong reference so it is never collected
 mid-call, and its `TellingFeed`, kept until the run's next Set out so a reloaded page can follow
-the story again, or until `KEPT_FEEDS` other stories have ended since. A closed tab does not stop the task: it tells the threshold, ends the telling
-(`api.telling_end`: the outcome applied, the run saved, `told` or `untold` published) and closes
-the feed, whatever goes wrong, so no listener hangs. The saved run changes only then, so a restart
-mid-story leaves the run before its threshold with nothing lost but the call.
+the story again, or until `KEPT_FEEDS` other stories have ended since. A closed tab does not stop
+the task: it tells the threshold, ends the telling (`api.telling_end`: the outcome applied, the run
+saved, `told` or `untold` published) and closes the feed, whatever goes wrong, so no listener
+hangs. The saved run changes only then, so a restart mid-story leaves the run before its threshold
+with nothing lost but the call.
 
 The store is called in worker threads, so anything may run between a run's load and its save.
 Whoever loads a run therefore takes its hold first and keeps it to the save, or to the check

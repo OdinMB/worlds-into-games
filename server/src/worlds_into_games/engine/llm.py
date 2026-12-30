@@ -1,9 +1,10 @@
 """The one gateway for model calls: which model a tier names, building it, making one structured
 call, and how that call failed. What a call costs is `engine.cost`'s."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
+from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, Literal, cast
+from typing import Any, Literal, Self
 
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.exceptions import ModelRefusalError, OutputParserException
@@ -177,12 +178,39 @@ def _as_cause(error: object) -> BaseException | None:
     return error if isinstance(error, BaseException) else None
 
 
-def _unusable_reply_correction(truncated: bool, parsing_error: object) -> str:
-    """What the next attempt is told about a reply that could not be used."""
-    if truncated:
-        return "Response was cut off at the output token limit before it was complete."
-    error_detail = str(parsing_error) if parsing_error else "unknown"
-    return f"Response could not be parsed into the required format: {error_detail}"
+@dataclass(frozen=True)
+class _Reply[T: BaseModel]:
+    """A structured call's reply as LangChain hands it back: the message, what it parsed into, and
+    why it did not."""
+
+    raw: Any
+    parsed: T | None
+    parsing_error: object
+
+    @classmethod
+    def of(cls, result: Any) -> Self:
+        """From what `with_structured_output(include_raw=True)` returns, or from a model that
+        gives the parsed output alone."""
+        if isinstance(result, dict):
+            return cls(result.get("raw"), result.get("parsed"), result.get("parsing_error"))
+        return cls(None, result, None)
+
+    def usable(self, output_name: str) -> T:
+        """The parsed output; `LLMRefusal` where the model refused, and `StructuredOutputError`
+        where the reply did not parse or was cut off."""
+        metadata = _response_metadata(self.raw)
+        refusal = _refusal_reason(metadata, self.parsing_error)
+        if refusal is not None:
+            raise LLMRefusal(output_name, refusal) from _as_cause(self.parsing_error)
+        # A reply cut off at the output cap is never used, even when it parsed: a partial-JSON
+        # parser (LangChain's Anthropic one does it) closes an unterminated string or bracket,
+        # so a cut-off reply can validate as a whole one.
+        truncated = metadata.get("normalized_finish_reason") == "length"
+        if self.parsed is None or truncated:
+            raise StructuredOutputError(
+                output_name, _stop_reason(metadata), truncated
+            ) from _as_cause(self.parsing_error)
+        return self.parsed
 
 
 # ---------------------------------------------------------------------------
@@ -251,8 +279,6 @@ async def generate_structured[T: BaseModel](
     chat_model: BaseChatModel | None = None,
     tier: ModelTier = ModelTier.small,
     label: str = "",
-    validator: Callable[[T], str | None] | None = None,
-    max_attempts: int = 1,
     callbacks: list[BaseCallbackHandler] | None = None,
     stream: bool = True,
     **model_overrides: Any,
@@ -263,9 +289,10 @@ async def generate_structured[T: BaseModel](
     This is the single entry point for all LLM interactions. It handles:
     - Model construction from tier config (or accepts an injected model)
     - Structured output parsing via .with_structured_output()
-    - Validation with retry (appends correction context on failure)
     - Cost tracking through `engine.cost`, for failed calls too
     - Logging of all calls and errors
+
+    It makes one call. Whether a failed one is worth another is its caller's (ADR-0002, ADR-0040).
 
     Args:
         system_prompt: The system message.
@@ -275,9 +302,6 @@ async def generate_structured[T: BaseModel](
                     under its own model name.
         tier: Model tier when constructing a default model.
         label: Human-readable label for cost tracking logs.
-        validator: Optional callback — returns None if valid, or error string.
-                   On failure, retries with correction context.
-        max_attempts: Max attempts for unusable output or a failed validator (default 1).
         callbacks: Callback handlers for the call; token callbacks fire only when it streams.
         stream: Whether a model built here streams (the default). Streaming is how a reply
                 cut off at the output cap still reports its usage and stop reason: unstreamed,
@@ -289,11 +313,9 @@ async def generate_structured[T: BaseModel](
         An instance of output_model parsed from the LLM response.
 
     Raises:
-        LLMRefusal: The model refused; never retried.
-        StructuredOutputError: No attempt produced output that parsed, or the reply was cut
-            off at the output cap, even where the integration repaired it into something that
-            parses.
-        ValueError: The validator still failed after max_attempts.
+        LLMRefusal: The model refused.
+        StructuredOutputError: The reply did not parse, or was cut off at the output cap, even
+            where the integration repaired it into something that parses.
     """
     if chat_model is None:
         chat_model = get_chat_model(tier, **{"streaming": stream, **model_overrides})
@@ -309,100 +331,33 @@ async def generate_structured[T: BaseModel](
         output_model, include_raw=True, method="json_schema"
     )
 
-    corrections: list[str] = []
+    messages = [SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)]
+    reply: _Reply[T]
+    try:
+        reply = _Reply.of(await structured_model.ainvoke(messages, config=config))
+    except (ValidationError, OutputParserException) as unparsed:
+        # Raised inside the integration, before LangChain hands back the reply: unstreamed, the
+        # OpenAI SDK parses the reply into the output model itself whatever its status, so a
+        # cut-off reply raises here, and its usage and stop reason are lost with it.
+        logger.warning(
+            "LLM reply for {} failed to parse inside the integration, so its cost is"
+            " unreported: label={} model={}: {}",
+            output_model.__name__, lbl, model_name, unparsed,
+        )
+        reply = _Reply(raw=None, parsed=None, parsing_error=unparsed)
+    except Exception:
+        logger.exception(
+            "LLM call failed: label={} model={} output={}",
+            lbl, model_name, output_model.__name__,
+        )
+        raise
 
-    for attempt in range(1, max_attempts + 1):
-        current_user_prompt = user_prompt
-        if corrections:
-            correction_block = "\n".join(
-                f"- Attempt {i + 1}: {c}" for i, c in enumerate(corrections)
-            )
-            current_user_prompt += (
-                f"\n\nCORRECTION — your previous attempt(s) were rejected:\n"
-                f"{correction_block}\n"
-                f"Fix these issues in your response."
-            )
-
-        messages = [
-            SystemMessage(content=system_prompt),
-            HumanMessage(content=current_user_prompt),
-        ]
-
-        try:
-            result = await structured_model.ainvoke(messages, config=config)
-        except (ValidationError, OutputParserException) as unparsed:
-            # Raised inside the integration, before LangChain hands back the reply: unstreamed,
-            # the OpenAI SDK parses the reply into the output model itself whatever its status,
-            # so a cut-off reply raises here, and its usage and stop reason are lost with it.
-            logger.warning(
-                "LLM reply for {} failed to parse inside the integration, so its cost is"
-                " unreported: label={} model={}: {}",
-                output_model.__name__, lbl, model_name, unparsed,
-            )
-            result = {"raw": None, "parsed": None, "parsing_error": unparsed}
-        except Exception:
-            logger.exception(
-                "LLM call failed: label={} model={} output={}",
-                lbl, model_name, output_model.__name__,
-            )
-            raise
-
-        parsed: T | None
-        raw_msg: Any
-        parsing_error: object
-        if isinstance(result, dict):
-            parsed = result.get("parsed")
-            raw_msg = result.get("raw")
-            parsing_error = result.get("parsing_error")
-        else:
-            parsed, raw_msg, parsing_error = cast(T, result), None, None
-
-        # Before any failure is raised: a failed call's tokens are spent all the same.
-        track_usage(model_name, raw_msg, lbl)
-        metadata = _response_metadata(raw_msg)
-
-        refusal = _refusal_reason(metadata, parsing_error)
-        if refusal is not None:
-            logger.warning(
-                "LLM refused {} (stop reason {}): label={} model={}",
-                output_model.__name__, refusal, lbl, model_name,
-            )
-            raise LLMRefusal(output_model.__name__, refusal) from _as_cause(parsing_error)
-
-        # A reply cut off at the output cap is never used, even when it parsed: a partial-JSON
-        # parser (LangChain's Anthropic one does it) closes an unterminated string or bracket,
-        # so a cut-off reply can validate as a whole one.
-        truncated = metadata.get("normalized_finish_reason") == "length"
-        if parsed is None or truncated:
-            stop_reason = _stop_reason(metadata)
-            logger.warning(
-                "LLM gave no usable {} (attempt {}, stop reason {}, truncated {}):"
-                " parsing_error={}",
-                output_model.__name__, attempt, stop_reason, truncated, parsing_error,
-            )
-            if attempt < max_attempts:
-                corrections.append(_unusable_reply_correction(truncated, parsing_error))
-                continue
-            raise StructuredOutputError(
-                output_model.__name__, stop_reason, truncated
-            ) from _as_cause(parsing_error)
-
-        # Run validator if provided
-        if validator is not None:
-            error = validator(parsed)
-            if error is not None:
-                corrections.append(error)
-                if attempt < max_attempts:
-                    logger.warning(
-                        "Validation failed for {} (attempt {}): {}",
-                        lbl, attempt, error,
-                    )
-                    continue
-                raise ValueError(
-                    f"Validation failed for {output_model.__name__} after"
-                    f" {max_attempts} attempts: {corrections[-1]}"
-                )
-
-        return parsed
-
-    raise RuntimeError("generate_structured loop exited unexpectedly")  # pragma: no cover
+    # Before any failure is raised: a failed call's tokens are spent all the same.
+    track_usage(model_name, reply.raw, lbl)
+    try:
+        return reply.usable(output_model.__name__)
+    except (LLMRefusal, StructuredOutputError) as failed:
+        logger.warning(
+            "{}: label={} model={} parsing_error={}", failed, lbl, model_name, reply.parsing_error
+        )
+        raise
