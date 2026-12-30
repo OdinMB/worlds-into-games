@@ -52,7 +52,8 @@ from worlds_into_games.arbiter.episode_stream import (
     TurnClosed,
     TurnTitle,
 )
-from worlds_into_games.arbiter.repair_log import TURNS, EpisodeRejected, RepairLog
+from worlds_into_games.arbiter.limits import TURNS
+from worlds_into_games.arbiter.repair_log import EpisodeRejected, RepairLog
 from worlds_into_games.engine.streaming import visible_text
 
 __all__ = ["LiveEpisode", "ShownBeat", "ShownPart", "StepEnded", "StepOpened", "parts_of"]

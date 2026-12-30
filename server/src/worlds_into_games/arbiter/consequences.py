@@ -29,7 +29,7 @@ every fired cost left is one its member could have fired. Turn by turn, in order
 A dropped pick clears its consequence and its target, and never counts as picked. What the kept
 picks have used up, and the rules above but the grave one, live in `PickStanding`, which the
 bake-off's fake arbiter asks too (`evals.fake_picks`), so the two cannot disagree. The numbers
-are module constants, to be tuned by simulation.
+are `arbiter.limits`, which the prompt takes them from too.
 """
 
 from collections import Counter
@@ -38,13 +38,14 @@ from dataclasses import dataclass
 from worlds_into_games.arbiter.corrections import Correction, CorrectionKind
 from worlds_into_games.arbiter.encounter import Encounter
 from worlds_into_games.arbiter.episode import Ask, Episode, Judgement, TurnJudgement
-from worlds_into_games.arbiter.setup import WOUNDS_TO_LOSE
+from worlds_into_games.arbiter.limits import (
+    MAX_NEW_WOUNDS_FOR_CREW,
+    MAX_NEW_WOUNDS_PER_MEMBER,
+    WOUNDS_TO_LOSE,
+)
 from worlds_into_games.content.models import ConsequenceEntry
 
 __all__ = [
-    "MAX_NEW_WOUNDS_FOR_CREW",
-    "MAX_NEW_WOUNDS_PER_MEMBER",
-    "WOUNDS_TO_LOSE",
     "AppliedConsequence",
     "PickStanding",
     "applied_consequences",
@@ -54,11 +55,6 @@ __all__ = [
     "members_lost",
     "members_lost_by_judgement",
 ]
-
-# New bad wounds one member may take in an encounter when two or more step forward.
-MAX_NEW_WOUNDS_PER_MEMBER = 1
-# New bad wounds the whole crew may take in an encounter; a grave wound is not counted.
-MAX_NEW_WOUNDS_FOR_CREW = 2
 
 
 @dataclass(frozen=True)

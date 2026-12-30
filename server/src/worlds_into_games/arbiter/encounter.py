@@ -13,6 +13,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, InstanceOf
 
+from worlds_into_games.arbiter.limits import TURNS
 from worlds_into_games.arbiter.setup import (
     EncounterSetup,
     SetupError,
@@ -58,8 +59,8 @@ __all__ = [
 # The actor id for the caravan as a whole (rites and customs act through it).
 CREW_ACTOR = "crew"
 
-ALL_TURNS: tuple[int, ...] = (1, 2, 3)
-REVEAL_TURNS: tuple[int, ...] = (3,)
+ALL_TURNS: tuple[int, ...] = tuple(range(1, TURNS + 1))
+REVEAL_TURNS: tuple[int, ...] = (TURNS,)
 
 SHORT_HANDED_NOTE = (
     "Only one member steps forward: they face the threshold alone, with no one beside them to "

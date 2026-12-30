@@ -12,6 +12,7 @@ from collections.abc import Iterable, Iterator, Sequence
 
 from pydantic import BaseModel, ConfigDict
 
+from worlds_into_games.arbiter.limits import WOUNDS_TO_LOSE
 from worlds_into_games.content.library import Content
 from worlds_into_games.content.models import (
     SLOT_NAMES,
@@ -25,10 +26,6 @@ from worlds_into_games.content.models import (
 # The loadout's limits.
 MAX_FORWARD = 3
 MAX_ITEMS_PER_MEMBER = 2
-
-# A member holding this many unscarred wounds is Lost: assembly refuses a Lost member, and after
-# an encounter `arbiter.consequences.members_lost` applies the same count to held plus new wounds.
-WOUNDS_TO_LOSE = 2
 
 
 class _Setup(BaseModel):
