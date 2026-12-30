@@ -41,7 +41,8 @@ __all__ = [
 ]
 
 # Crew members who start a run (`run.roll`), each holding the one item they bring; the run starts
-# with no spares (ADR-0037).
+# with no spares (ADR-0037). The client's crew pick and the harness's bots hold copies of their own,
+# held to this one by `tests/test_numbers_kept_twice.py`.
 CREW_SIZE = 5
 
 # The world of a run that names none: there was one world when runs did not name theirs (ADR-0064).
@@ -50,6 +51,17 @@ WORLD_OF_UNNAMED_RUNS = "salt_caravan"
 
 
 class _State(BaseModel):
+    """A part of a run as it is stored, for as long as the store keeps runs. So a change to any
+    of these models has to read the runs already stored, and a run that no longer reads answers
+    500:
+
+    - a new field has a default, which is what a run stored before it is taken to have said; a
+      field is renamed, removed or narrowed only where no stored run can hold the old one;
+    - a server rolled back to an older version refuses a field it does not know. Where players'
+      runs have to outlive that, the field is left out of what is stored while it stands at its
+      default (`exclude_if`, as `RunState.world` is); otherwise every run saved since the change is
+      lost to the older server until it is replaced."""
+
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 

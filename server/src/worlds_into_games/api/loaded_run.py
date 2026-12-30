@@ -31,8 +31,8 @@ async def load_run(
         state = await in_thread(store.load, run_id)
     except RunNotFound:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no such run") from None
-    except RunUnreadable as error:
-        logger.error("{}", error)
+    except RunUnreadable:
+        logger.exception("Run {} cannot be read", run_id)
         raise HTTPException(
             status.HTTP_500_INTERNAL_SERVER_ERROR, "the run cannot be read"
         ) from None

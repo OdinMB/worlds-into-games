@@ -110,12 +110,16 @@ async def test_no_route_finds_a_run_without_its_id(api: Api):
     assert (await api.client.get("/api/runs/current")).status_code == 404
 
 
-async def test_a_run_that_no_longer_validates_cannot_be_read(api: Api, tmp_path: Path):
+async def test_a_run_that_no_longer_validates_cannot_be_read_and_the_log_says_why(
+    api: Api, tmp_path: Path, warned: list[str]
+):
     run = await api.start()
     (tmp_path / "runs" / f"{run['id']}.json").write_text('{"id": "broken"}', encoding="utf-8")
     response = await api.client.get(f"/api/runs/{run['id']}")
     assert response.status_code == 500
-    assert response.json()["detail"]
+    assert response.json() == {"detail": "the run cannot be read"}
+    (line,) = [line for line in warned if run["id"] in line]
+    assert "Traceback" in line and "Field required" in line
 
 
 def _rolled_on_older_content(api: Api, run_id: str, **threshold: Any) -> None:
