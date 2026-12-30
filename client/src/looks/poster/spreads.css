@@ -77,6 +77,22 @@ body{ background-image:var(--grain), linear-gradient(115deg, transparent 58%, co
 .card .who > .fig-box:not(:has(.hole))::before, .signon[aria-pressed="true"] .fig-box::before{
   content:''; position:absolute; inset:-4% 4% 0; background:var(--ochre) var(--grain); clip-path:polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
 
+/* ========================= Crew pick ========================= */
+
+/* a trade's longest word is wider than its tag on the compact book (switchboard has 54px, the tag's inside had
+   51 at 844x390 and 44 at 667x325): the ten reach a little into the page's margins, which are straight here,
+   and each tag into the gap beside it. A word of 53px then fits at 667x325 and one of 61 at 844x390; a longer
+   one breaks, at a syllable where the browser can be kept from doing so to short words */
+@container book (max-width: 860px){
+  .pick-grid{ margin-inline:calc(var(--bu) * -1.2); }
+  .signon .tag{ max-width:calc(100% + var(--bu) * .3); }
+  .signon .tag > span{ padding-inline:.12em; overflow-wrap:anywhere; }
+  .signon .tag .st{ letter-spacing:-.02em; }
+  @supports (hyphenate-limit-chars: 11 4 4){
+    .signon .tag .st{ hyphens:auto; hyphenate-limit-chars:11 4 4; }
+  }
+}
+
 /* ========================= Challenge ========================= */
 
 /* the beams of the poster itself, on the one spread where every word lies on a paper of its own */
@@ -104,13 +120,22 @@ body{ background-image:var(--grain), linear-gradient(115deg, transparent 58%, co
 
 /* ========================= Crew and Resting place ========================= */
 
-/* a plain round moon, whose outline is else the pool's */
-.campstage .moon{ --clip:circle(50%); }
+/* no moon of the stage's own: a night picture brings one, and two would hang there */
+.campstage .moon{ display:none; }
 .lineup .floor{ --bg:var(--far); }
 /* the one shown stands in a beam, with no glow and no pool */
 .campfig[aria-current="true"] .cf-fig::before{ bottom:0; width:120%; height:122%; aspect-ratio:auto; border-radius:0;
   background:var(--ochre) var(--grain); clip-path:polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
 .campfig .fig-box .pool{ display:none; }
+/* a small book's lineup is so low that the beam and the head of the one shown stood in the place's picture, the
+   beam by 18px at 844x390 and still by 9 at 960x540, whose book is 932px wide: they rise less, and the picture
+   hangs higher, where the moon was */
+@container book (max-width: 960px){
+  .v-crew .campstage .vign{ bottom:18cqh; }
+  .campfig[aria-current="true"]{ translate:0 -6px; }
+  .campfig[aria-current="true"] .fig-box{ scale:1.08; }
+  .campfig[aria-current="true"] .cf-fig::before{ height:112%; }
+}
 /* the dashed rule after a part's label */
 .v-crew.r .cr-sec::after{ border-top-color:color-mix(in srgb, var(--sky) 45%, transparent); }
 

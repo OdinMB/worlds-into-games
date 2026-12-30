@@ -641,7 +641,7 @@ plain angular shapes with straight cuts, flat shadows moved down and to the righ
 
 - **What holds in every look:** the layout, the components and what each does, the sizes of type (but for a
   title's), 13px as the smallest, the page turn, no other animation, cut-out pictures that stand free, one accent.
-- **What is paper's alone:** torn edges, curtains, the little stage around a picture, the title's backing, brass and
+- **What is paper's alone:** torn edges, curtains, the little stage around a picture, the moon over a camp, the title's backing, brass and
   wax, warm shadows, "never a gradient".
 - **Light:** full beams only on the Challenge, where every word lies on a paper of its own. Any other page is calm:
   one broad beam a tone lighter. A beam also marks who steps forward, is picked or is shown.

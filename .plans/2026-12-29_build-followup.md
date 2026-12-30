@@ -70,6 +70,10 @@ Plan: `.plans/complete-worlds.md`. Branch: `feat/complete-worlds`.
   that its reason can be read.
 - The heist's look: three of the plan's shades of paper (`--paper-light`, `--paper-card`, `--paper-empty`) are not
   set, since the poster paints each of those papers itself and nothing read them.
+- The heist's look, milestone 5, first round: the poster has no moon of its own over a camp, against the plan,
+  since the pictures bring one. On the compact crew pick a trade's word of 53px fits its tag at 667x325 and one
+  of 61 at 844x390; a longer one breaks, with a hyphen where the browser knows `hyphenate-limit-chars`. No test
+  holds these fits: they were reckoned from the styles and the font's widths.
 - The heist's look: tests were written by the implementer itself, and two reviewers read all four milestones
   together, before the last commit.
 
