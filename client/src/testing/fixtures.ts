@@ -2,10 +2,14 @@
 // player's run.
 
 import type {
+  Aftermath,
   Ahead,
+  Consequence,
   CrewMember,
   HistoryEntry,
   Member,
+  PastPart,
+  PastView,
   Rest,
   RestAction,
   RestEffect,
@@ -17,6 +21,8 @@ import type {
   TellingEvent,
   ThresholdView,
 } from '../api/types'
+import type { EndedRun } from '../book/bookData'
+import type { KeptStory } from '../end/keptPage'
 import { initialPlayback, playback, type Playback } from '../episode/playback'
 
 /** A crew member as the catalogue lists them, with a name and nothing else of note. */
@@ -146,6 +152,64 @@ export function runView(crew: Member[], change: Partial<RunView> = {}): RunView 
     ahead: [],
     history: [],
     end: null,
+    ...change,
+  }
+}
+
+/** A run whose road was walked to its end, by `crew`, over two thresholds; `change` adjusts the rest. */
+export function endedRun(crew: Member[], change: Partial<EndedRun> = {}): EndedRun {
+  return {
+    ...runView(crew),
+    phase: 'ended',
+    next: null,
+    history: [entry(0), entry(1)],
+    end: { reason: 'arrived', at: 1 },
+    ...change,
+  }
+}
+
+/** A step of a crossing read again: its beats, each who acts and the line, and what it ended with. */
+export function pastStep(
+  turn: number,
+  title: string,
+  beats: { actor: string; line: string }[],
+  consequence: Consequence | null = null,
+): PastPart[] {
+  const quiet = { turn, action: 'acts', target: null, item: null, lights: [], pictures: [], close_up: null }
+  return [
+    { name: 'step', data: { turn, title } },
+    ...beats.map((beat): PastPart => ({ name: 'beat', data: { ...quiet, ...beat } })),
+    { name: 'step-end', data: { turn, consequence } },
+  ]
+}
+
+/** A crossing read again, at the threshold of `threshold()`; `change` adjusts what followed its steps. */
+export function pastView(parts: PastPart[], change: Partial<Aftermath> = {}, opening = ''): PastView {
+  return {
+    challenge: { ...threshold().challenge, opening },
+    parts,
+    told: { epilogue: '', picture: 'vignette.none', debrief: [], ...change },
+  }
+}
+
+/** What the kept page of `run` is written from, with every picture there; `change` adjusts it. */
+export function keptStory(run: EndedRun, pasts: PastView[], change: Partial<KeptStory> = {}): KeptStory {
+  return {
+    run,
+    pasts,
+    plates: pasts.map((_, i) => `data:plate-${i}`),
+    figures: run.crew.map(({ member }) => `data:figure-${member}`),
+    colours: {
+      sand: '#eee',
+      kraft: '#ddd',
+      soot: '#111',
+      mid: '#555',
+      umber: '#543',
+      terracotta: '#b54',
+      sage: '#786',
+    },
+    faces: { title: 'data:title-face', text: 'data:text-face' },
+    address: '//game.example/play/',
     ...change,
   }
 }

@@ -1,0 +1,79 @@
+/* The kept story's own page: one upright column on the look's light paper. keptPage.ts reads this as text and
+   writes it into the file, after the colours (--sand, --kraft, --soot, --mid, --umber, --terracotta, --sage)
+   and the faces ('Kept Text', 'Kept Title'). Words stand on sand in soot, mid or umber, which can be read there
+   in both looks; terracotta is for the large drop caps and, with sage, for marks. No type under 16px. */
+:root{ color-scheme:light; }
+*{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+body{ margin:0; background:var(--kraft); color:var(--soot); font:400 18px/1.5 'Kept Text', Georgia, serif; overflow-wrap:break-word; }
+
+/* the pictures lie on this same sand, so it has to be printed with them */
+.sheet{ max-width:42em; margin:0 auto; padding:3.5em 2.5em 3em; background:var(--sand);
+  -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+p, h1, h2, h3, ul{ margin:0; }
+ul{ padding:0; list-style:none; }
+img{ display:block; max-width:100%; }
+h1, h2, h3, .name{ font-family:'Kept Title', Georgia, serif; font-weight:400; letter-spacing:.03em; line-height:1.1; }
+h1, h2, h3, .order, .who{ break-after:avoid; }
+
+/* the game, how the run ended, and the five */
+header{ text-align:center; }
+h1{ font-size:2.7em; }
+.outcome{ margin-top:.3em; font-size:1.3em; font-style:italic; color:var(--umber); }
+.crew{ display:flex; flex-wrap:wrap; justify-content:center; gap:1.2em .4em; margin-top:1.8em; }
+.crew li{ width:7em; break-inside:avoid; }
+.crew img{ height:8.4em; width:auto; margin:0 auto .5em; object-fit:contain; }
+.crew .name{ display:block; font-size:1.1em; }
+.trade{ display:block; margin-top:.2em; font-size:16px; line-height:1.25; font-style:italic; color:var(--mid); }
+
+/* where the crew acted at a resting place, before the threshold it stood at */
+.rest{ margin-top:3.4em; padding-top:1.4em; border-top:2px dashed var(--mid); break-inside:avoid; }
+.rest h3{ margin:0; }
+.rest p{ margin-top:.35em; font-style:italic; color:var(--umber); }
+
+/* a threshold, and the ending, each under a diamond */
+.threshold, .ending{ margin-top:3.4em; }
+.threshold::before, .ending::before{ content:''; display:block; width:.8em; height:.8em; margin:0 auto 1.4em; background:var(--terracotta); rotate:45deg; }
+.rest + .threshold{ margin-top:2.2em; }
+.order{ text-align:center; font-style:italic; color:var(--mid); }
+h2{ font-size:2em; text-align:center; }
+.plate{ width:100%; height:auto; margin:1.2em auto 0; break-inside:avoid; }
+.opening, .ending > p{ margin-top:1.2em; }
+.opening::first-letter, .ending > p::first-letter{ float:left; padding:.06em .08em 0 0; font:400 2.9em/.8 'Kept Title', Georgia, serif; color:var(--terracotta); }
+
+/* the steps: who, then the line */
+h3{ margin-top:1.9em; font-size:1.35em; }
+.beat{ margin-top:.9em; break-inside:avoid; }
+.who{ font-style:italic; font-size:16px; line-height:1.3; color:var(--mid); }
+.mark{ position:relative; margin-top:.9em; padding-left:1.5em; color:var(--umber); break-inside:avoid; }
+.mark::before{ content:''; position:absolute; left:.1em; top:.42em; width:.8em; height:.8em; }
+.gained::before{ background:var(--sage); clip-path:polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.lost::before{ background:var(--terracotta); clip-path:polygon(0 18%, 18% 0, 50% 32%, 82% 0, 100% 18%, 68% 50%, 100% 82%, 82% 100%, 50% 68%, 18% 100%, 0 82%, 32% 50%); }
+.quiet{ margin-top:.9em; font-style:italic; color:var(--mid); }
+.epilogue{ margin-top:1.9em; padding-top:1.4em; border-top:2px dashed var(--mid); }
+
+/* the ending: a line for each of the crew */
+.roll{ margin-top:1.4em; }
+.roll li{ margin-top:.35em; break-inside:avoid; }
+.roll .stayed{ font-style:italic; color:var(--umber); }
+
+footer{ margin-top:3.6em; padding-top:1.4em; border-top:2px dashed var(--mid); text-align:center; color:var(--umber); }
+footer p + p{ margin-top:.5em; }
+a{ color:var(--umber); text-underline-offset:.2em; }
+
+@media (max-width:640px){
+  body{ font-size:17px; }
+  .sheet{ padding:2.2em 1.25em 2.4em; }
+  h1{ font-size:2.2em; }
+  h2{ font-size:1.7em; }
+  .crew{ gap:1em .6em; }
+  .crew li{ width:6.2em; }
+  .crew img{ height:7em; }
+}
+
+/* on paper the sheet fills the page, with no desk around it */
+@media print{
+  body{ background:none; font-size:12pt; }
+  .sheet{ max-width:none; padding:1.2em 1.6em; }
+  .plate{ max-height:9cm; width:auto; }
+}

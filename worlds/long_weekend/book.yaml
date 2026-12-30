@@ -62,6 +62,11 @@ words:
     Too few are left to go on. The job ends at {place}, and on Tuesday at nine the bank opens its
     doors.
   failed_member: "{name} is home before breakfast."
+  # At the end the player can save the story as a file: `kept` shows once it is saved, `keep_failed` where
+  # something was missing, and `play_link` is the link to the game at the foot of the file.
+  kept: The story is out of the building. Look for it among your downloads.
+  keep_failed: The radio went quiet halfway through, so nothing was saved. Try it again.
+  play_link: Take a crew of your own into the bank
 
   # On the Settings page.
   keep_run: Stay on this job

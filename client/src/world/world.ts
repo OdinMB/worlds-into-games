@@ -37,6 +37,9 @@ export interface Words {
   failed_title: string
   failed: string
   failed_member: string
+  kept: string
+  keep_failed: string
+  play_link: string
   keep_run: string
   end_run: string
   sound_kinds: string

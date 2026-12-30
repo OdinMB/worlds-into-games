@@ -75,3 +75,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0068 · A world names its rites and customs once, and the judge's answer form is worded per world](decisions/0068-a-world-names-its-rites-and-customs.md)
 - [ADR-0069 · The client's hand-kept types are held to sample answers the server's tests write and commit](decisions/0069-the-clients-types-are-held-to-sample-answers.md)
 - [ADR-0070 · Only the 200 telling feeds that closed last are kept for a page that reloads](decisions/0070-only-the-newest-closed-feeds-are-kept.md)
+- [ADR-0071 · A kept story is one self-contained HTML file made in the player's browser](decisions/0071-a-kept-story-is-one-file-made-in-the-browser.md)

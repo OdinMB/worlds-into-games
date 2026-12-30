@@ -96,6 +96,11 @@ confirmation lines. These two name only the agent:
 - ADR-0070, "Only the 200 telling feeds that closed last are kept for a page that reloads": a much later reload
   shows the run, not the story's telling. From the same survey. Review optional.
 
+- ADR-0071, "A kept story is one self-contained HTML file made in the player's browser": saved whole or not at
+  all, without what recon found and without the run's id; the server hosts nothing. From
+  `.plans/completed/2026-12-30_keep-the-story.md`; the choices around it are in `concept/decisions.md`, "Keep the
+  story". Review optional.
+
 ## Records to Refresh
 
 ## Skipped Items
@@ -104,6 +109,11 @@ confirmation lines. These two name only the agent:
   `README.txt`, the commit is `b949b59`.
 
 ## User Input Needed
+
+- `main` has no `.github/workflows/checks.yml` yet: the owner agreed to it, but the permission prompt for the file
+  went unanswered. It is the rebuild branch's file, unchanged. The matching line in `.context/deployment.md` waits
+  uncommitted in the worktree `.claude/worktrees/main-checks`.
+- Try *Keep the story* once on a real iPhone and an Android phone.
 
 - The heist's look (`concept/decisions.md`, "The heist's own look"): is it right that any world may pick the poster,
   that full beams are on the Challenge only, and that its red and teal are a shade darker than in the picture?
@@ -115,6 +125,11 @@ confirmation lines. These two name only the agent:
   that marks new files for a diff handed to the reviewers (they read the files instead).
 
 ## Suggested Follow-Up Work
+
+- Keep the story, smaller: a browser that garbles canvas reads against tracking (Tor, Firefox with
+  `resistFingerprinting`) saves noise as pictures and says it saved them; a third look without `faces` builds, and
+  then every saving fails; a font or picture that hangs has no time limit; the halo's numbers stand in both
+  `end/embed.ts` and `book/Book.tsx`. *Begin a new run* offers no keeping of the run it ends.
 
 - What the survey of 2026-12-30 found and left open: the "Status" section of `.plans/2026-12-30_survey.md`.
 - `LearnLineView.learned` allows null, though the server never sends it. The last lines of

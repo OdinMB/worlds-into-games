@@ -158,6 +158,11 @@ class BookWords(_Defaulted):
     failed_title: Sentence = "It Ends Here"
     failed: PlaceSentence = "Too few can go on. It ends at {place}."
     failed_member: MemberSentence = "{name} could still go on."
+    # Once the player has saved the run's story as a file, or could not; `play_link` is the link to
+    # the game in that file.
+    kept: Sentence = "The story is saved. Look for it among your downloads."
+    keep_failed: Sentence = "The story did not arrive whole, so nothing was saved. Try it again."
+    play_link: Sentence = "Play it yourself"
 
     # Settings.
     keep_run: Sentence = "Keep playing this run"

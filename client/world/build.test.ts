@@ -17,7 +17,7 @@ const HEIST = { world: 'long_weekend', path: '/long-weekend/' }
 const A_WHILE = 240_000
 
 /** The words of Salt Caravan's in a text, which no other world's may have, and its crew's names;
- * server/tests/world_support.py and src/App.otherworld.test.tsx look for the same words. The one exception is
+ * server/tests/world_support.py and src/testing/ownWords.ts look for the same words. The one exception is
  * where every game of a browser keeps the two settings they share. */
 function saltCaravansOwn(text: string): string[] {
   const rest = text.replace(/\bsalt-caravan\.(?:pace|sound)\b/g, '')

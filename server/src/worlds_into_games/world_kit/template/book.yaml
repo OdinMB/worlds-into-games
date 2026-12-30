@@ -44,6 +44,8 @@ title: "@title@"
 # The game's own sentences, as they are if you change nothing. camp_alt and company_alt say in words what the
 # pictures book/camp and book/company show. here and end_mark stand on the drawing of the road, and
 # end_mark_hint explains the end where it needs that. ahead_used_up follows an action's name and a colon.
+# At the end the player can save the story as a file: kept shows once it is saved, keep_failed where something
+# was missing, and play_link is the link to the game in that file.
 # {place} is the last encounter's name and {name} a member's: only the sentences that show one here can have
 # it.
 #words:

@@ -264,8 +264,8 @@ puts it away. A change to the tabs' number or words moves that width: measure it
   before it, the place's name at the start of a dashed rule and under it each action taken in
   umber italic, a recon's finds indented beneath; each with *Read it again*; the road across the
   foot of both pages while the run is on the road), The End (left: *The City* or *The Road Ends* on its cartouche, the end line, the crew as
-  busts in camp-line order, each with one fixed line, Set out again; right: one chip per crossed
-  threshold). The prototype's Camp spread is gone (`concept/decisions.md`, "Book structure"), and
+  busts in camp-line order, each with one fixed line, Keep the story and Set out again; right: one
+  chip per crossed threshold). The prototype's Camp spread is gone (`concept/decisions.md`, "Book structure"), and
   so is its stage wings crew switcher: the crew line on the Crew spread's left page chooses.
 - **Folios (removed):** no page numbers, and no running heads but a threshold's name on the left
   of step pages and of the encounter summary (the right page of a step spread has its ribbons
@@ -519,6 +519,15 @@ comment.
   crossing (pin, chevron, cue *Read it again*) with its ordinal in italic, its name in SC, and a
   sage diamond per gain and a terracotta cross per loss, nothing written out; eight fit a compact
   page.
+- **Keeping the story.** In the run end's foot, *Keep the story* in the left slot, a plain ticket like
+  *Set out again* beside it (on a compact book both with less padding, so that they fit). While it
+  saves it reads *One moment…*, disabled. Then a sand placard above the foot, where a slip would lie,
+  says for 8 seconds that the story is saved; if anything failed, the umber slip says that nothing
+  was. Both sentences are the world's.
+- **The kept page.** The file itself is no book: one upright column on sand, up to 42em wide, in the
+  look's colours and two faces, type from 16px, words in soot, mid or umber, terracotta only for drop caps
+  and marks. No script, no curtains, no deckled edges; it has to read well on a phone held upright
+  and in print.
 - **Lanterns = actions left** (`Lanterns` in `client/src/book/paper.tsx`). At the head of the
   Resting place's right page, hung at staggered heights and slight tilts on an umber deckled
   backing (`lantern-back`), one lit lantern with a strong warm glow for each action the visit
@@ -682,7 +691,7 @@ In the poster look too, but for the edges, and for gradients, which draw its bea
 | Salt Caravan's pictures, by content id | `worlds/salt_caravan/pictures/`; the overview's own copies in `client/public/overview/` |
 | Which picture shows a thing, the component that shows it, and the drawing where there is no file | `client/src/world/pictures.ts`, `client/src/world/Picture.tsx`, `client/src/world/standIns.tsx` (its papers in `cutPaper.tsx`, their torn edges in `torn.ts`) |
 | Colour and font tokens | `client/src/index.css` (`@theme`); the inks and the two faces a look may change at the top of `client/src/book/book.css`; fonts self-hosted from the `@fontsource` packages, imported by each look |
-| The looks, of which a build holds one (ADR-0066) | `client/src/looks/paper/index.ts` (its fonts); `client/src/looks/poster/`: `type.css` (faces, set no wider than IM Fell), `grounds.css` (papers and their inks), `spreads.css` (shapes, shadows, light), `outlines.ts` (straight cuts); `client/src/looks/contrast.test.ts`; its ten colours in the server's `content/book.py` |
+| The looks, of which a build holds one (ADR-0066) | `client/src/looks/paper/index.ts` (its fonts); each look's `index.ts` also names the two `faces` of the kept page; `client/src/looks/poster/`: `type.css` (faces, set no wider than IM Fell), `grounds.css` (papers and their inks), `spreads.css` (shapes, shadows, light), `outlines.ts` (straight cuts); `client/src/looks/contrast.test.ts`; its ten colours in the server's `content/book.py` |
 | The client's stylesheet, the prototype's CSS ported (ADR-0024), with the tokens and the rules spreads share | `client/src/book/book.css` |
 | A spread's own styles, imported by its component (ADR-0035) | `client/src/crew/crew.css`, `client/src/book/articles.css` (Items, Rites & Customs and the entry written out), `client/src/rest/rest.css`, `client/src/settings/settings.css`, `client/src/challenge/challenge.css`, `client/src/episode/episode.css` (step, told and wait pages), `client/src/history/history.css`, `client/src/start/crewPick.css`, `client/src/end/end.css`; what the Challenge's cards share with the crew pick's slots, the standing icons (`.flags`) and the one bust crop (`.bust`) stay in `book.css` |
 | Deckled edges, generated once before the first render | `client/src/book/deckle.ts` |
@@ -705,7 +714,8 @@ In the poster look too, but for the edges, and for gradients, which draw its bea
 | The sound's controls, the site links, and the gear as a button where there is no Settings tab; the popover that holds controls | `client/src/settings/SoundControls.tsx`, `client/src/settings/SiteLinks.tsx`, `client/src/settings/GearButton.tsx`, `client/src/book/ControlsPopover.tsx` |
 | Sound: Salt Caravan's files by content id, the book's own, the player with its seam for a loop, which track plays, what sounds on first sight, how often, and the settings | `worlds/salt_caravan/sounds/`, `client/src/audio/shared/`, `client/src/audio/` (`files.ts`, `player.ts`, `seam.ts`, `track.ts`, `moments.ts` with `useBookSounds.ts`, `pacing.ts`, `sound.ts`) |
 | The overview and the legal pages, which this kit does not cover | `client/index.html`, `client/imprint/`, `client/privacy/`, `client/src/site/` |
-| The run end spread | `client/src/end/EndSpread.tsx` |
+| The run end spread, and how a run's end is said | `client/src/end/EndSpread.tsx`, `client/src/end/ending.ts` |
+| Keeping the story: where a saving stands; what is gathered and saved, with the pictures made small; the kept page and its styles | `client/src/end/useKeepStory.ts`; `client/src/end/keepStory.ts`, `client/src/end/embed.ts`; `client/src/end/keptPage.ts`, `client/src/end/keptPage.css` |
 | Product decisions behind the look | `concept/decisions.md` |
 
 ### Reference assets

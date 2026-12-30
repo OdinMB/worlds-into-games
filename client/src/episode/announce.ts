@@ -28,8 +28,9 @@ export function newlyShown(
   return { from, to, ending }
 }
 
-/** The ending's words, as the consequence card or the quiet slip says them. */
-function endingWords(consequence: Consequence | null, challenge: Challenge, named: Names): string {
+/** The ending's words, as the consequence card or the quiet slip says them; a kept story writes them too
+ * (end/keptPage.ts). */
+export function endingWords(consequence: Consequence | null, challenge: Challenge, named: Names): string {
   if (consequence === null) return QUIET
   const label = consequenceLabel(consequence.kind)
   const target = consequence.target === null ? '' : ` (${speaksOf(consequence.target, challenge, named)})`

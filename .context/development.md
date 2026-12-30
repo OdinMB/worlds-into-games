@@ -247,7 +247,8 @@ it for both, as `npm run dev -- <mode> <world>` does. A game enters `site.json` 
   (ADR-0066). For another look, add its name and colours to `content/book.py` (`LookName`, `LOOK_COLOURS`),
   its picture style to `world_kit/prompts.py` (`_STYLES`), the browser bar's colour to `client/world/head.ts`
   (`DESK_COLOUR`), to `client/world/plugin.ts` (`MIXES_ITS_SHADES`) only if its papers are mixed from a world's own
-  colours, and a folder whose `index.ts` imports its fonts and styles and exports `outlines`. Its words take
+  colours, and a folder whose `index.ts` imports its fonts and styles and exports `outlines` and `faces`, the addresses
+  of the two fonts a kept story is set in (ADR-0071; without them saving fails, and no test says so). Its words take
   their colour from the paper they lie on (ADR-0067), and its faces are set no wider than IM Fell, since
   `episode/said.ts` and `history/busy.ts` count characters to a line. `client/src/looks/poster/` shows how;
   `client/src/looks/contrast.test.ts` measures every look that has a `grounds.css`, in the colours of each
