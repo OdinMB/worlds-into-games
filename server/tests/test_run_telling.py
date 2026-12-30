@@ -212,6 +212,21 @@ async def test_three_failures_leave_the_threshold_untold_with_every_attempts_spe
     assert shown.parts == []
 
 
+async def test_a_paid_episode_that_cannot_be_shown_still_counts_its_calls(script):
+    kept = await _a_resolution()
+    assert kept.usage is not None
+    kept = dataclasses.replace(kept, usage=dataclasses.replace(kept.usage, cost_usd=0.01))
+    script([ConnectionError("connection reset"), kept])
+
+    def broken(part: ShownPart | Retold) -> None:
+        raise RuntimeError("a bug in showing a part")
+
+    outcome = await tell(DUNE, model_for=rehearsed, publish=broken, pauses=NO_PAUSES)
+    assert outcome == Untold(
+        attempts=2, spend=Spend(calls=2, dollars=0.01, unreported=1), failure="error"
+    )
+
+
 async def test_a_timeout_is_a_failed_attempt_of_unreported_cost(script):
     script([1.0, await _a_resolution(), await _a_resolution()])
     outcome = await tell(

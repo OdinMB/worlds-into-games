@@ -154,7 +154,12 @@ async def tell(
             spend = spend.plus(Spend.of_call(resolution.usage))
             if not _moved_by_inventions(resolution):
                 told = parts_of(resolution.episode, resolution.consequences)
-                _show_the_rest(live.shown, told, publish, encounter)
+                try:
+                    _show_the_rest(live.shown, told, publish, encounter)
+                except Exception:
+                    # A bug, but the call is paid for: ending here keeps what it cost on the run.
+                    logger.exception("Telling {} could not be shown", encounter.challenge.id)
+                    return Untold(attempts=attempt, spend=spend, failure="error")
                 return Told(resolution=resolution, attempts=attempt, spend=spend)
             failure = "moved-outcome"
         _discard(live, publish)
