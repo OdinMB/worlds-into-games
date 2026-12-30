@@ -26,6 +26,7 @@ fi
 server/venv/bin/pip install -r server/requirements-dev.txt
 server/venv/bin/pip install --no-deps -e server
 
-# `npm run client:install` runs `npm --prefix client install`, which may rewrite the lock; a clean
-# install from client/package-lock.json is `npm --prefix client ci` (.context/development.md).
+# `npm run client:install` runs `npm install` inside client/, which may rewrite the lock (never
+# `npm --prefix client install`: npm 10 on Windows then adds this repository to the client's own
+# dependencies); a clean install from the lock is `npm --prefix client ci` (.context/development.md).
 npm --prefix client ci
