@@ -1,9 +1,11 @@
 // The run's end, a spread of the book under its own tab. Left: which end it was (in Salt Caravan
 // the city reached, or the road ending at a named threshold), then the crew in camp-line order, each
-// with their figure and one fixed line (end/ending.ts has the sentences), and Set out again, which
-// opens the crew pick. Right: the road so far, one line per crossed threshold in road order with a
-// sage diamond per gain and a terracotta cross per loss, nothing written out, each opening that
-// threshold's episode again. No score, no grade. Its own styles: end/end.css.
+// with their figure and one fixed line (end/ending.ts has the sentences), and two tickets: Keep the
+// story, which saves the run as one page (end/useKeepStory.ts) and says on a placard above the foot
+// that it did, and Set out again, which opens the crew pick. Right: the road so far, one line per
+// crossed threshold in road order with a sage diamond per gain and a terracotta cross per loss,
+// nothing written out, each opening that threshold's episode again. No score, no grade. Its own
+// styles: end/end.css.
 
 import './end.css'
 
@@ -15,13 +17,26 @@ import { counted, names, ordinal } from '../book/names'
 import { Cartouche, FigBox, Placard } from '../book/paper'
 import { FIRST_STEP, toHash } from '../book/route'
 import type { PageArgs } from '../book/spread'
+import { words } from '../world/world'
 import { crewLine, endLine, endTitle } from './ending'
+import { useKeepStory } from './useKeepStory'
 
 export function EndLeft({ data, actions }: PageArgs<EndedBook>) {
   const { run, catalogue } = data
   const named = names(catalogue)
+  const { state, problems, keep } = useKeepStory(run)
   return (
-    <Page side="l" view="end" foot={<Ticket onClick={actions.beginAgain}>Set out again</Ticket>}>
+    <Page
+      side="l"
+      view="end"
+      problems={problems}
+      back={
+        <Ticket className="back" disabled={state === 'keeping'} onClick={keep}>
+          {state === 'keeping' ? 'One moment…' : 'Keep the story'}
+        </Ticket>
+      }
+      foot={<Ticket onClick={actions.beginAgain}>Set out again</Ticket>}
+    >
       <Cartouche>
         <h2 className="title" tabIndex={-1} data-start>
           {endTitle(run)}
@@ -38,6 +53,14 @@ export function EndLeft({ data, actions }: PageArgs<EndedBook>) {
           </li>
         ))}
       </ul>
+      {/* always there, so that a screen reader hears what comes into it */}
+      <div className="kept" role="status">
+        {state === 'kept' && (
+          <Placard rot={0.6}>
+            <p className="read-s">{words.kept}</p>
+          </Placard>
+        )}
+      </div>
     </Page>
   )
 }

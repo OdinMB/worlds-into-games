@@ -12,6 +12,8 @@
 .v-end .roll li{ display:grid; grid-template-columns:var(--bust) minmax(0, 1fr); align-items:center; column-gap:calc(var(--bu) * 1.1); }
 .v-end .roll .bust{ width:var(--bust); height:var(--bust); }
 .v-end .roll .stayed .read-s{ font-style:italic; color:var(--ink-note); }
+/* that the story was saved, on a placard over the foot, where a slip would lie (book.css's .slip) */
+.v-end .kept{ position:absolute; z-index:30; left:var(--pl); right:var(--pr); bottom:calc(var(--pb) + var(--footh) + var(--bh) * 1.2); }
 /* the road so far: a pinned chip per crossing, which opens its episode again; gains and losses
    only as the History's marks, a sage diamond and a terracotta cross */
 .v-end .road{ position:relative; z-index:7; list-style:none; margin:calc(var(--bh) * .6) 0 0; padding:0 0 0 calc(var(--bu) * .6);
@@ -28,5 +30,7 @@ a.road-pick{ text-decoration:none; }
 @container book (max-width: 860px){
   .v-end .roll{ margin-top:calc(var(--bh) * 1.4); gap:calc(var(--bh) * .5); --bust:26px; }
   .v-end .road{ gap:calc(var(--bh) * .8); margin-top:0; }
+  /* two tickets side by side in some 280px, on the narrowest phone */
+  .v-end .foot .plain > span{ padding-left:1em; padding-right:1.5em; }
   .road-pick .chip > .pp{ padding-top:.3em; padding-bottom:.34em; }
 }

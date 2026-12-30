@@ -6,8 +6,8 @@
 
 import type { HistoryEntry, PastView, RestLine } from '../api/types'
 import type { EndedRun } from '../book/bookData'
-import { consequenceLabel, names, ordinal, speaksOf, type Names } from '../book/names'
-import { QUIET } from '../book/paper'
+import { names, ordinal, speaksOf, type Names } from '../book/names'
+import { endingWords } from '../episode/announce'
 import { fromParts, type Step } from '../episode/playback'
 import { takenWords } from '../rest/words'
 import { book, catalogue, words, type Colour } from '../world/world'
@@ -95,10 +95,8 @@ function beat(who: string, line: string): Markup {
 
 /** What a step ended with. */
 function outcome({ consequence }: Step, { challenge }: PastView, named: Names): Markup {
-  if (consequence === null) return html`<p class="quiet">${QUIET}</p>`
-  const { kind, name, target } = consequence
-  const whom = target === null ? '' : ` (${speaksOf(target, challenge, named)})`
-  return html`<p class="mark ${kind}">${consequenceLabel(kind)} ${name}${whom}</p>`
+  const look = consequence === null ? 'quiet' : `mark ${consequence.kind}`
+  return html`<p class="${look}">${endingWords(consequence, challenge, named)}</p>`
 }
 
 function told(step: Step, past: PastView, named: Names): Markup {

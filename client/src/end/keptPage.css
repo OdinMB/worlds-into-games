@@ -1,7 +1,7 @@
 /* The kept story's own page: one upright column on the look's light paper. keptPage.ts reads this as text and
    writes it into the file, after the colours (--sand, --kraft, --soot, --mid, --umber, --terracotta, --sage)
-   and the faces ('Kept Text', 'Kept Title'). Every word stands on sand in soot, mid or umber, which can be read
-   there in every look; terracotta and sage only mark. No type under 16px. */
+   and the faces ('Kept Text', 'Kept Title'). Words stand on sand in soot, mid or umber, which can be read there
+   in both looks; terracotta is for the large drop caps and, with sage, for marks. No type under 16px. */
 :root{ color-scheme:light; }
 *{ box-sizing:border-box; }
 html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
@@ -22,12 +22,12 @@ h1{ font-size:2.7em; }
 .outcome{ margin-top:.3em; font-size:1.3em; font-style:italic; color:var(--umber); }
 .crew{ display:flex; flex-wrap:wrap; justify-content:center; gap:1.2em 1em; margin-top:1.8em; }
 .crew li{ width:7.2em; display:flex; flex-direction:column; justify-content:flex-end; break-inside:avoid; }
-.crew img{ height:8.4em; width:auto; margin:0 auto .5em; }
+.crew img{ height:8.4em; width:auto; margin:0 auto .5em; object-fit:contain; }
 .crew .name{ display:block; font-size:1.1em; }
 .trade{ display:block; margin-top:.2em; font-size:16px; line-height:1.25; font-style:italic; color:var(--mid); }
 
 /* where the crew acted at a resting place, before the threshold it stood at */
-.rest{ margin-top:3.4em; padding-left:1.2em; border-left:3px solid var(--terracotta); break-inside:avoid; }
+.rest{ margin-top:3.4em; padding-top:1.4em; border-top:2px dashed var(--mid); break-inside:avoid; }
 .rest h3{ margin:0; }
 .rest p{ margin-top:.35em; font-style:italic; color:var(--umber); }
 
