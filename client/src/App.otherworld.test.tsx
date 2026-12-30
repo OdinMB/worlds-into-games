@@ -9,11 +9,9 @@ import { heard } from './api/awake'
 import { keepRun } from './api/ownRun'
 import type { PastView, RunView } from './api/types'
 import { atRest, entry, member, restAction, runView, threshold } from './testing/fixtures'
+import { SALT_CARAVANS_OWN } from './testing/ownWords'
 import { jsonAnswer } from './testing/server'
 import { book, catalogue, words } from './world/world'
-
-// The words world/build.test.ts and server/tests/world_support.py look for as well.
-const SALT_CARAVANS_OWN = /caravan|camel|desert|salt|oas[ie]s|\b(rite|custom)s?\b/i
 
 const five = catalogue.crew.slice(0, 5)
 const items = catalogue.items.map((item) => item.id)

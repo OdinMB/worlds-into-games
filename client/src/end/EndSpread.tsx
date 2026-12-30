@@ -1,47 +1,30 @@
 // The run's end, a spread of the book under its own tab. Left: which end it was (in Salt Caravan
-// the city reached, or the road ending at a named threshold; the sentences are the world's), then the
-// crew in camp-line order, each with their figure and one fixed line: arriving, still walking, or
-// staying behind at a threshold (never a death), and Set out again, which opens the crew pick. Right: the road so
-// far, one line per crossed threshold in road order with a sage diamond per gain and a
-// terracotta cross per loss, nothing written out, each opening that threshold's episode again.
-// No score, no grade. Its own styles: end/end.css.
+// the city reached, or the road ending at a named threshold), then the crew in camp-line order, each
+// with their figure and one fixed line (end/ending.ts has the sentences), and Set out again, which
+// opens the crew pick. Right: the road so far, one line per crossed threshold in road order with a
+// sage diamond per gain and a terracotta cross per loss, nothing written out, each opening that
+// threshold's episode again. No score, no grade. Its own styles: end/end.css.
 
 import './end.css'
 
-import type { HistoryEntry, Member } from '../api/types'
+import type { HistoryEntry } from '../api/types'
 import { Page } from '../book/Book'
-import type { EndedBook, EndedRun } from '../book/bookData'
+import type { EndedBook } from '../book/bookData'
 import { Ticket } from '../book/controls'
-import { counted, names, ordinal, type Names } from '../book/names'
+import { counted, names, ordinal } from '../book/names'
 import { Cartouche, FigBox, Placard } from '../book/paper'
 import { FIRST_STEP, toHash } from '../book/route'
 import type { PageArgs } from '../book/spread'
-import { fill, words } from '../world/world'
-
-function thresholdName(history: HistoryEntry[], index: number | null): string {
-  return history.find((entry) => entry.index === index)?.name ?? 'the last threshold'
-}
-
-function endLine(run: EndedRun): string {
-  if (run.end.reason === 'arrived') return words.arrived
-  return fill(words.failed, { place: thresholdName(run.history, run.end.at) })
-}
-
-function crewLine(member: Member, arrived: boolean, history: HistoryEntry[], named: Names): string {
-  const name = named.crew(member.member)
-  if (member.status === 'lost') return `${name} stayed behind at ${thresholdName(history, member.lost_at)}.`
-  return fill(arrived ? words.arrived_member : words.failed_member, { name })
-}
+import { crewLine, endLine, endTitle } from './ending'
 
 export function EndLeft({ data, actions }: PageArgs<EndedBook>) {
   const { run, catalogue } = data
   const named = names(catalogue)
-  const arrived = run.end.reason === 'arrived'
   return (
     <Page side="l" view="end" foot={<Ticket onClick={actions.beginAgain}>Set out again</Ticket>}>
       <Cartouche>
         <h2 className="title" tabIndex={-1} data-start>
-          {arrived ? words.arrived_title : words.failed_title}
+          {endTitle(run)}
         </h2>
       </Cartouche>
       <Placard className="end-line">
@@ -51,7 +34,7 @@ export function EndLeft({ data, actions }: PageArgs<EndedBook>) {
         {run.crew.map((member) => (
           <li key={member.member} className={member.status === 'lost' ? 'stayed' : undefined}>
             <FigBox member={member.member} className="bust" />
-            <span className="read-s">{crewLine(member, arrived, run.history, named)}</span>
+            <span className="read-s">{crewLine(member, run, named)}</span>
           </li>
         ))}
       </ul>
