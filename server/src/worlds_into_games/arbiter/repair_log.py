@@ -1,5 +1,4 @@
-"""The shared terms of a repair: its log and its rejection (the limits it holds are
-`arbiter.limits`).
+"""The shared terms of a repair: its log and its rejection.
 
 `arbiter.enforce` (the judgement, and the whole episode) and `arbiter.enforce_story` (the told
 story) both write to one `RepairLog` per episode and use these helpers on its lists, so neither

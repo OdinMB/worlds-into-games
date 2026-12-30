@@ -8,7 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from tests.api_samples import Samples, played
+from tests.api_samples import played
+from tests.sample_file import Samples
 from worlds_into_games.settings import DEFAULT_WORLDS_DIR
 
 SAMPLES = DEFAULT_WORLDS_DIR.parent / "client" / "src" / "testing" / "serverSamples.ts"

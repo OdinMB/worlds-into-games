@@ -1,31 +1,17 @@
-"""Sample answers of the run routes, written as TypeScript for the client's type check
-(`client/src/testing/serverSamples.ts`): its types in `client/src/api/types.ts` are kept by hand,
-and a sample that no longer fits them fails `npm run client:typecheck`.
+"""Plays for the sample answers of the run routes that the client's types are held to
+(`sample_file`): whole roads through the routes on the rehearsal arbiter, in the world
+`npm run world -- new` writes, so that no change to a shipped world's texts touches the file."""
 
-The answers come from whole roads played through the routes on the rehearsal arbiter, in the world
-`npm run world -- new` writes, so that no change to a shipped world's texts touches the file. Of
-all the answers, a few are written that together show every case the others do (`shape_cover`)."""
-
-import json
-from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel
-
-from tests.api_support import Api, carrier, events, serving, worlds_of
-from tests.shape_cover import cases_in, cases_of
+from tests.api_support import Api, carrier, events, paying, serving, worlds_of
+from tests.sample_file import EVENTS, Samples
+from tests.shape_cover import cases_in
 from worlds_into_games.api.rehearsal import rehearsal
 from worlds_into_games.api.tellings import Tellings
 from worlds_into_games.api.views import PastView, RunView
-from worlds_into_games.api.views.telling import (
-    BeatView,
-    StepEndView,
-    StepView,
-    ToldView,
-    UntoldView,
-)
 from worlds_into_games.arbiter import Encounter
 from worlds_into_games.content.models import SLOT_NAMES, Challenge
 from worlds_into_games.run.playable import playable_content
@@ -42,88 +28,12 @@ from worlds_into_games.run.state import (
 )
 from worlds_into_games.world_kit.scaffold import new_world
 
-__all__ = ["Samples", "played"]
+__all__ = ["played"]
 
 _WORLD = "samples"
 _SEED = 1
 # Stands for every run's random id, so the file is the same each time it is written.
 _RUN_ID = "0" * 32
-_EVENTS: dict[str, type[BaseModel]] = {
-    "step": StepView,
-    "beat": BeatView,
-    "step-end": StepEndView,
-    "told": ToldView,
-    "untold": UntoldView,
-}
-
-_HEAD = """\
-// Generated: what the server answers, held to the types the client keeps by hand (../api/types.ts).
-// Never edit it: server/tests/test_api_samples.py says when it is behind and how to write it. Where
-// a sample does not fit its type, the type is behind the server.
-
-import type {
-  ExchangeRequest,
-  NewRunRequest,
-  PastView,
-  RestActionRequest,
-  RunView,
-  SetOutRequest,
-  TellingEvent,
-} from '../api/types'
-
-/** The shapes `problemsOf` in ../api/client.ts reads. */
-type Refusal = { problems: string[] } | { detail: string | Invalid[] }
-type Invalid = { msg: string } & Record<string, unknown>
-"""
-
-
-# The type each list of samples is held to, by the name it is exported under.
-_TYPES = {
-    "runs": "RunView",
-    "tellingEvents": "TellingEvent",
-    "pasts": "PastView",
-    "refusals": "Refusal",
-    "newRuns": "NewRunRequest",
-    "setOuts": "SetOutRequest",
-    "restActions": "RestActionRequest",
-    "exchanges": "ExchangeRequest",
-}
-
-
-@dataclass
-class Samples:
-    """What was asked and answered, each with the list it belongs to and the cases it shows."""
-
-    seen: list[tuple[str, set[str], Any]] = field(default_factory=list)
-
-    def add(self, name: str, cases: set[str], sample: Any) -> None:
-        self.seen.append((name, cases, sample))
-
-    def missing(self) -> set[str]:
-        """The cases the routes' answers have and none of these shows."""
-        models = (RunView, PastView, *_EVENTS.values())
-        shown = set().union(*(cases for _, cases, _ in self.seen))
-        return set().union(*map(cases_of, models)) - shown
-
-    def typescript(self) -> str:
-        chosen: dict[str, list[Any]] = {name: [] for name in _TYPES}
-        for name, sample in self._fewest():
-            chosen[name].append(sample)
-        parts = [
-            f"export const {name} = {json.dumps(samples, ensure_ascii=False, indent=2)} "
-            f"satisfies {_TYPES[name]}[]\n"
-            for name, samples in chosen.items()
-        ]
-        return "\n".join([_HEAD, *parts])
-
-    def _fewest(self) -> Iterator[tuple[str, Any]]:
-        """Few samples that show every case all of them do: always the one with most still to
-        show, the earliest of equals."""
-        left = set().union(*(cases for _, cases, _ in self.seen))
-        while left:
-            name, cases, sample = max(self.seen, key=lambda each: len(each[1] & left))
-            left -= cases
-            yield name, sample
 
 
 @dataclass
@@ -176,9 +86,8 @@ class _Player:
         for _, name, data in events(await self.api.follow(run["id"])):
             if "run" in data:
                 data["run"]["id"] = _RUN_ID
-            cases = {f"event: {name}"}
-            if name in _EVENTS:
-                cases |= cases_in(_EVENTS[name], data)
+            model = EVENTS[name]
+            cases = {f"event: {name}"} | (cases_in(model, data) if model else set())
             self.samples.add("tellingEvents", cases, {"name": name, "data": data})
         return await self.read(run["id"])
 
@@ -188,7 +97,7 @@ class _Player:
         address = f"/api/runs/{run['id']}"
         holder = carrier(run)
         assert holder is not None
-        body = {"member": holder["member"], "item": None}
+        body: dict[str, Any] = {"member": holder["member"], "item": None}
         run = await self.post("exchanges", f"{address}/exchange", body)
         taken = {line["kind"] for h in run["history"] if h["rest"] for line in h["rest"]["taken"]}
 
@@ -197,20 +106,17 @@ class _Player:
 
         for action in sorted(run["rest"]["actions"], key=later)[: run["rest"]["actions_left"]]:
             effect = action["effect"]
-            body = dict.fromkeys(("paid", "payer", "patient", "wound", "learned"))
+            body = dict.fromkeys(("action", "paid", "payer", "patient", "wound", "learned"))
             if action["cost"] and run["spares"]:
-                body["paid"] = run["spares"][0]
-            elif action["cost"]:
-                payer = carrier(run)
-                assert payer is not None
-                body |= {"paid": payer["item"], "payer": payer["member"]}
+                body |= {"action": action["id"], "paid": run["spares"][0]}
+            else:
+                body |= paying(action, run)
             if effect["kind"] == "tend" and effect["scope"] == "one":
                 hurt = next(m for m in run["crew"] if m["wounds"] and m["status"] != "lost")
                 body |= {"patient": hurt["member"], "wound": hurt["wounds"][0]["id"]}
             if effect["kind"] == "learn":
                 known = {*run["rites"], *run["customs"]}
                 body["learned"] = next(id_ for id_ in effect["teaches"] if id_ not in known)
-            body = {"action": action["id"], **body}
             run = await self.post("restActions", f"{address}/rest/action", body)
         return run
 

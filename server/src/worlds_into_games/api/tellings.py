@@ -41,7 +41,7 @@ __all__ = ["TellingRunning", "Tellings"]
 
 # The closed feeds kept, over all runs, the last to close: whole stories in memory, for a page that
 # reloads soon after. Past them the page reads the run again, which has the story once it was told.
-# More than zero, or none that closes is ever dropped.
+# Must be above zero: `[:-0]` is empty, so nothing would be dropped.
 KEPT_FEEDS = 200
 
 

@@ -4,6 +4,7 @@ the server's own here, so that changing one of them alone fails a test and names
 import re
 from pathlib import Path
 
+from worlds_into_games.arbiter.setup import MAX_FORWARD
 from worlds_into_games.run.postgres_store import KEPT_DAYS
 from worlds_into_games.run.state import CREW_SIZE
 
@@ -32,3 +33,8 @@ def test_everyone_who_picks_a_crew_picks_as_many_as_the_server_asks_for():
         for path, line in CREW_PICKS.items()
     }
     assert picked == {path.name: [CREW_SIZE] for path in CREW_PICKS}
+
+
+def test_the_harness_sends_no_more_forward_than_the_server_allows():
+    bot = (REPOSITORY / "harness" / "bot.py").read_text(encoding="utf-8")
+    assert re.findall(r"^MAX_FORWARD = (\d+)$", bot, re.MULTILINE) == [str(MAX_FORWARD)]
