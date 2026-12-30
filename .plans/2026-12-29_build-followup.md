@@ -84,7 +84,7 @@ confirmation lines. These two name only the agent:
 
 - ADR-0066, "A look of the book ships with the client, a world picks it by name, and a build holds only that
   one": a world writes `look: poster` or nothing, and an author who wants a third look needs code. From
-  `.plans/a-worlds-own-look.md`. Review optional.
+  `.plans/completed/2026-12-30_a-worlds-own-look.md`. Review optional.
 - ADR-0067, "Words take their colour from the paper they lie on, through inherited variables": a page added later
   can be read in every look by itself, and a test holds the poster's words to 4.5 to 1. From the same plan. Review
   optional.
@@ -163,8 +163,9 @@ confirmation lines. These two name only the agent:
   `client/world/build.test.ts` holds only while a game has one stylesheet; the template's `book.yaml` explains the
   ten colours by their role in the paper look only; the heads of `book.css` and `index.css` still call
   themselves the book's whole look.
-- `README.md` ("Build another world") and a comment in `client/world/build.test.ts` say that the heist's sounds
-  are still to come; they are there.
+- The live judge has not replayed the heist's four texts changed after the live test runs, and nobody has heard
+  its levelled sounds in the running game.
+- A beat told by nobody in particular has the speaker "crew", in lower case, on the page, in every world.
 - ADR-0045 (an unknown theme) and ADR-0050 (a title over 120 characters) do not validate against the
   handbook's schema. Both are older than this branch.
 
@@ -176,5 +177,3 @@ none
 
 - `OdinMB/worlds-into-games`, branch `feat/complete-worlds`, base `main`, push only, after the owner's
   first deploy. Remote protection: check at landing. Status: in progress.
-- `OdinMB/worlds-into-games`, branch `feat/heist-look`, base `feat/complete-worlds`, a local merge into it, then
-  pushed with it. Status: milestones 1 to 4 are built; milestone 5, what the browser shows, is open.

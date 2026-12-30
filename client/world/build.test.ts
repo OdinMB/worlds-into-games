@@ -173,7 +173,6 @@ describe('the site with two games', () => {
   it('holds in each game that game’s pictures and sounds, and none of the other’s', () => {
     expect(shared(first, media(SALT_CARAVAN.world)).length).toBeGreaterThan(50)
     expect(shared(heist, media(SALT_CARAVAN.world))).toEqual([])
-    // Says nothing until the heist has pictures and sounds.
     expect(shared(first, media(HEIST.world))).toEqual([])
   })
 

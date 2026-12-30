@@ -1,7 +1,7 @@
 ---
 plan-id: a-worlds-own-look
 title: A world picks the look of its book by name, and the heist gets the caper poster
-status: in-progress
+status: implemented
 created: 2026-12-30
 author: claude-code (AI)
 repo: OdinMB/worlds-into-games

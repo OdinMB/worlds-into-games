@@ -126,9 +126,8 @@ layout is the same in every world.
 `guidance.md`, and it costs about as much as Salt Caravan does (above).
 
 **Two worlds to learn from:** `worlds/salt_caravan/`, the demo, with everything a world can have; and
-`worlds/long_weekend/`, "The Long Weekend", a bank heist whose texts are complete and whose pictures and sounds
-are still to come. Play the second with `npm run dev -- rehearsal long_weekend`. It has been played with placeholder
-stories only, not with live ones yet.
+`worlds/long_weekend/`, "The Long Weekend", a bank heist with pictures, sounds and a look of its own. Play the
+second with `npm run dev -- rehearsal long_weekend`.
 
 ### Put your world online
 
