@@ -73,3 +73,5 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0066 · A look of the book ships with the client, a world picks it by name, and a build holds only that one](decisions/0066-a-world-picks-a-look-by-name.md)
 - [ADR-0067 · Words take their colour from the paper they lie on, through inherited variables](decisions/0067-words-take-their-colour-from-their-paper.md)
 - [ADR-0068 · A world names its rites and customs once, and the judge's answer form is worded per world](decisions/0068-a-world-names-its-rites-and-customs.md)
+- [ADR-0069 · The client's hand-kept types are held to sample answers the server's tests write and commit](decisions/0069-the-clients-types-are-held-to-sample-answers.md)
+- [ADR-0070 · Only the 200 telling feeds that closed last are kept for a page that reloads](decisions/0070-only-the-newest-closed-feeds-are-kept.md)
