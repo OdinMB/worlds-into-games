@@ -86,6 +86,13 @@ describe('the poster', () => {
     }
   })
 
+  it('paints every paper in the colour its words are measured on, itself or by its ::before', () => {
+    const papersIn = (blocks: Block[]) => blocks.flatMap(({ selector }) => selector.split(',').map((one) => one.trim()))
+    const painted = papersIn(BLOCKS.filter(({ set }) => set.get('background-color') === 'var(--ground)'))
+    const bare = papersIn(GROUNDS).filter((paper) => !painted.includes(paper) && !painted.includes(`${paper}::before`))
+    expect(bare).toEqual([])
+  })
+
   it('writes in what can be read on that paper', () => {
     const faint = GROUNDS.map((block) => [block.selector, tooFaint(block, 'var(--ground)')] as const)
     expect(faint.filter(([, names]) => names.length > 0)).toEqual([])

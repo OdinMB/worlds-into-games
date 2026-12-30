@@ -80,7 +80,7 @@ LookName = Literal["paper", "poster"]
 # The colours a look brings along: none for paper, whose are the palette's.
 LOOK_COLOURS: Mapping[LookName, Mapping[ColourName, str]] = {
     "paper": {},
-    # Terracotta is as dark as sand words on it need, and far as pale words on it do: each pair of
+    # Terracotta is dark enough to be read on sand, and far for pale words on it: each pair of
     # words and paper has 4.5 to 1 (client/src/looks/contrast.test.ts).
     "poster": {
         "umber": "#161f3d",

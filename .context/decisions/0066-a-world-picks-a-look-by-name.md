@@ -41,7 +41,7 @@ A look's styles for all spreads stand together in that folder and not beside eac
 which holds for the shared styles. They change with the look, and a build must be able to leave them out.
 
 A look changes paint: colour, shape, shadow, light, type. Sizes and paddings carry measured fits and stay the
-shared styles'. Faces are set no wider than those they replace, because the pages count characters to a line.
+shared styles', but for the few that the head of the look's `spreads.css` names. Faces are set no wider than those they replace, because the pages count characters to a line.
 
 ## Consequences
 

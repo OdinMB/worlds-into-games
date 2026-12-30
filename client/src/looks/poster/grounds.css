@@ -1,7 +1,8 @@
 /* What the poster's papers are, and what is written on each (ADR-0067). A block names a ground and the five
-   inks of the words on it, and paints it, so that whatever lies there can be read, a page added later
-   included. contrast.test.ts holds every ink to 4.5 to 1 on its ground, and the ring to 3 to 1; it reads this
-   file alone, so a paper painted elsewhere is one nobody has measured.
+   inks of the words on it, and it or the rule after it paints that ground, so that whatever lies there can be
+   read, a page added later included. contrast.test.ts holds every ink to 4.5 to 1 on its ground and the ring
+   to 3 to 1, and asks that each ground is painted; it reads this file alone, so a paper painted elsewhere is
+   one nobody has measured.
 
    - `color:var(--ink)` stands in every block, since a child takes on the colour and not the variable.
    - A selector needs the weight of the shared rule that paints the same paper, or more.
@@ -9,10 +10,10 @@
    - Never for words: a light one on ochre; sand on far (4.3); mid or terracotta on ochre (4.2 and 3.0). */
 
 :root{
-  --desk:var(--far); --paper-light:var(--pale); --paper-card:var(--far); --paper-empty:var(--sky);
+  --desk:var(--far);
   --leaf-1:var(--terra); --leaf-2:var(--ochre);
   --fibre:none;
-  /* the ink of the shadows, the one colour outside the ten */
+  /* the ink of the shadows; outside the ten there are only this and the page turn's shade and sheen */
   --shadow:#0e1530;
 }
 
@@ -88,5 +89,9 @@ body, .page::before, .card::before{ background-color:var(--ground); }
 }
 .ttl > .pp, .tab.on::before, .so-cap > span, .campfig[aria-current="true"] .tag > span{ background-color:var(--ground); }
 
-/* a tab's ring lies on the desk around it */
+/* rings that lie on another paper than the one around their button: a tab's on the desk, a carrier's mostly on
+   the slip beside it (4.6; 2.5 where it hangs over the page), a gift badge's on its figure's beam (9.6) and
+   the card (3.4) */
 .tab:focus-visible{ --ring:var(--pale); }
+.art-att{ --ring:var(--terra); }
+.gift-badge, .gifts-mark{ --ring:var(--soot); }

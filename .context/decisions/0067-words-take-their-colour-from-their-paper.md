@@ -23,13 +23,15 @@ captions and hints, `--ink-accent` for what stands out, and `--ring` for the das
 `client/src/book/book.css` gives them today's colours once, for the whole book.
 
 A look with papers of several colours sets all five once for each, on the paper itself, and whatever lies on
-it inherits them. The same block paints the paper (`--ground`), so that what is measured is what is shown.
-`client/src/looks/contrast.test.ts` holds each ink of the poster to 4.5 to 1 on its ground and the ring to
-3 to 1. The paper look is left as it is and not measured: its labels on the page have 3.6.
+it inherits them. The same file paints the paper in that colour (`--ground`), so that what is measured is what
+is shown. `client/src/looks/contrast.test.ts` asks for that, and holds each ink of the poster to 4.5 to 1 on
+its ground and the ring to 3 to 1. The paper look is left as it is and not measured: its labels on the page have 3.6.
 
 ## Consequences
 
-- A page added later can be read in every look without a rule of its own there.
+- A page added later, on papers there are, needs no colour of its own in the poster.
+- **Worse:** a focus ring takes the colour for the paper around its button. One that lies on a neighbour's paper
+  needs a line of its own in `grounds.css`, and no test finds it.
 - **Worse:** a colour is no longer read off the rule that uses it, but off the paper around it.
 - **Worse:** `color` is inherited as a finished colour, so each ground must also say `color:var(--ink)`, and
   one that forgets keeps the ink of the paper around it. The test asks for it.

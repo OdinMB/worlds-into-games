@@ -231,7 +231,8 @@ it for both, as `npm run dev -- <mode> <world>` does. A game enters `site.json` 
   (`DESK_COLOUR`), to `client/world/plugin.ts` (`MIXES_ITS_SHADES`) only if its papers are mixed from a world's own
   colours, and a folder whose `index.ts` imports its fonts and styles and exports `outlines`. Its words take
   their colour from the paper they lie on (ADR-0067), and its faces are set no wider than IM Fell, since
-  `episode/said.ts` and `history/busy.ts` count characters to a line. `client/src/looks/poster/` shows how.
+  `episode/said.ts` and `history/busy.ts` count characters to a line. `client/src/looks/poster/` shows how;
+  `client/src/looks/contrast.test.ts` measures only its papers until it is told to read another look's.
 - That a second world works, and that nothing of Salt Caravan's shows in it, is tested on the heist
   (`worlds/long_weekend/`), not yet a game of the site: its judge's prompts in
   `server/tests/test_other_setting.py`, both worlds' whole roads on one server in `test_api_worlds.py`, its
