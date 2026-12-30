@@ -9,6 +9,7 @@ const PLAIN: HeadBook = {
   share_description: null,
   share_alt: null,
   host: null,
+  look: 'paper',
   colours: {},
 }
 const NOTHING: HeadFiles = { ico: false, png: null, touch: false, share: false }
@@ -25,6 +26,7 @@ describe('the head of the play page', () => {
       share_description: 'You choose who steps forward.',
       share_alt: 'A caravan cut from paper',
       host: null,
+      look: 'paper',
       colours: {},
     }
     const site = { name: 'Worlds into Games', host: 'caravan.example' }
@@ -101,5 +103,10 @@ describe('the head of the play page', () => {
     const lines = head({ colours: { sand: '#ddeeff', terracotta: '#cc0044' } })
     expect(lines).toContain('<style>:root{--color-sand:#ddeeff;--color-terracotta:#cc0044}</style>')
     expect(lines).toContain('<meta name="theme-color" content="#ddeeff" />')
+  })
+
+  it('gives the browser’s bar the colour of the desk in the poster', () => {
+    const lines = head({ look: 'poster', colours: { sand: '#ddeeff', far: '#336677' } })
+    expect(lines).toContain('<meta name="theme-color" content="#336677" />')
   })
 })

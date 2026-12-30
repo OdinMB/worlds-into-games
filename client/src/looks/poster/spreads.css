@@ -1,0 +1,54 @@
+/* The poster's shapes and shadows, spread by spread. Paper and ink are in grounds.css, the outlines in
+   outlines.ts.
+
+   Only paint stands here: colour, shape, shadow, light. These rules come after every spread's own, so a size
+   or a padding would also beat the compact book's, which carry fits that were measured; one that is needed
+   goes into a container query and says what asked for it. The one exception is the title. */
+
+/* ========================= every spread ========================= */
+
+/* straight covers, no curtains */
+.cover{ border-radius:2px;
+  box-shadow:calc(var(--bu) * .5) calc(var(--bu) * .7) 0 var(--shadow), inset 0 0 0 calc(var(--bu) * .18) color-mix(in srgb, var(--far) 35%, transparent); }
+.wing{ display:none; }
+
+/* the shadows, a second ink printed out of register: no blur, so each is its paper's own outline moved down
+   and to the right; a placard's is the longest, and what lies on it has the usual one again */
+.page{
+  --sh-near:calc(var(--bu) * .22) calc(var(--bu) * .3) 0 var(--shadow);
+  --sh:var(--sh-near);
+  --sh-lift:calc(var(--bu) * .4) calc(var(--bu) * .6) 0 var(--shadow);
+}
+.placard{ --sh:calc(var(--bu) * .55) calc(var(--bu) * .6) 0 var(--shadow); }
+.placard > *{ --sh:var(--sh-near); }
+.tab, .tab.on, .snd-on{ filter:drop-shadow(2px 3px 0 var(--shadow)); }
+.upright > .placard{ --sh:2px 3px 0 var(--shadow); }
+.picker{ filter:drop-shadow(5px 6px 0 var(--shadow)); }
+/* a picture is no flat paper: it keeps the soft one */
+.cut, .ipic, .so-pic{ --sh:calc(var(--bu) * .22) calc(var(--bu) * .34) calc(var(--bu) * .3) color-mix(in srgb, var(--shadow) 45%, transparent); }
+
+/* flat pins, and the slider's */
+.pin{ width:.55em; height:.55em; background:var(--terra); box-shadow:none; }
+.snd-strip{ --brass:var(--terra); }
+.snd-strip input::-webkit-slider-thumb{ box-shadow:none; }
+.snd-strip input::-moz-range-thumb{ box-shadow:none; }
+
+/* a title on its slab, with nothing behind it. Its size is the largest at which no title of the two worlds is
+   longer than in the paper look (3.42bu, by the fonts' widths); the lines are lower, so that its box is no
+   taller */
+.placard.ttl::before{ display:none; }
+.ttl .title{ font-size:clamp(21px, calc(var(--bu) * 3.4), 49px); line-height:.91; letter-spacing:.03em; }
+/* a long place's name, which the compact book sets smaller (rest/rest.css), by as much more */
+@container book (max-width: 860px){
+  .v-rest.l .ttl .title.long{ font-size:clamp(18px, calc(var(--bu) * 2.78), 40px); }
+}
+
+/* the drawn icons' edges */
+.gear :is(polygon, circle), .tap path, .flag-ic path, .sprig circle{ stroke:var(--umber); }
+.sprig path{ stroke:var(--sage); }
+/* the leaves' two greens are set on them */
+.sprig ellipse{ fill:var(--sage) !important; }
+
+/* ========================= Challenge ========================= */
+
+.v-challenge.l .ttl{ --rot:-3deg; }

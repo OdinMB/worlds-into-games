@@ -1,5 +1,5 @@
 """How a world's book looks and speaks (`book.yaml`): its title, the game's own sentences in the
-world's words, its colours, its loops, and the styles its pictures and sounds are made in.
+world's words, its look and colours, its loops, and the styles its pictures and sounds are made in.
 
 The arbiter is told none of it (that is `setting.yaml`), and it stays out of the content hash, so
 rewording a button changes no stored run (ADR-0060). Every field has a neutral default, and they all
@@ -21,6 +21,7 @@ __all__ = [
     "Book",
     "BookWords",
     "ColourName",
+    "LookName",
     "Loop",
     "Loops",
     "default_title",
@@ -68,10 +69,32 @@ def _written_colour(value: object) -> object:
 
 
 Colour = Annotated[str, BeforeValidator(_written_colour), StringConstraints(to_lower=True)]
-# The palette of `client/src/index.css`, whose values stand where a world sets none.
+# The palette of `client/src/index.css`, whose values stand where neither a world nor its look sets
+# one.
 ColourName = Literal[
     "umber", "mid", "far", "sand", "ochre", "terracotta", "kraft", "soot", "sage", "pale"
 ]
+
+# The looks a world may pick, each a folder of `client/src/looks/` (ADR-0066).
+LookName = Literal["paper", "poster"]
+# The colours a look brings along: none for paper, whose are the palette's.
+LOOK_COLOURS: Mapping[LookName, Mapping[ColourName, str]] = {
+    "paper": {},
+    # Terracotta is as dark as sand words on it need, and far as pale words on it do: each pair of
+    # words and paper has 4.5 to 1 (client/src/looks/contrast.test.ts).
+    "poster": {
+        "umber": "#161f3d",
+        "mid": "#4b5270",
+        "far": "#3a777e",
+        "sand": "#f4ead2",
+        "ochre": "#f2b63c",
+        "terracotta": "#bf3825",
+        "kraft": "#202c54",
+        "soot": "#141a30",
+        "sage": "#24605f",
+        "pale": "#fff8e6",
+    },
+}
 
 # --- the book -------------------------------------------------------------------------------------
 
@@ -166,11 +189,19 @@ class Book(_Defaulted):
     # Where a game alone links its source code.
     source_url: Address = "https://github.com/OdinMB/worlds-into-games"
     words: BookWords = BookWords()
+    look: LookName = "paper"
+    # The world's own colours; `palette` is what its book is drawn in.
     colours: dict[ColourName, Colour] = Field(default_factory=dict[ColourName, Colour])
     loops: Loops = Loops()
     # How the world's pictures and sounds are to be made, for whoever makes them.
     picture_style: Text | None = None
     sound_style: Text | None = None
+
+    @property
+    def palette(self) -> dict[ColourName, str]:
+        """The colours of the book's look with the world's own over them; one that neither sets is
+        the client's (`client/src/index.css`)."""
+        return {**LOOK_COLOURS[self.look], **self.colours}
 
 
 def default_title(name: str) -> str:

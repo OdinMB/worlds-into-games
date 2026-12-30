@@ -1,10 +1,12 @@
 """How a world's book looks and speaks (`book.yaml`): every field has a neutral default, and what
 the file says is refused, naming the place, where the client could not use it."""
 
+from typing import get_args
+
 import pytest
 
 from tests.run_support import shipped_content
-from worlds_into_games.content.book import Book, read_book
+from worlds_into_games.content.book import Book, ColourName, read_book
 from worlds_into_games.content.problems import Problem
 
 
@@ -38,11 +40,32 @@ def test_what_the_file_leaves_out_keeps_its_default():
     assert ours.colours == {"sand": "#aabbcc"}
 
 
+def test_without_a_look_the_book_is_paper_in_the_worlds_own_colours_alone():
+    assert (book(None).look, book(None).palette) == ("paper", {})
+    assert book('colours: {sand: "#aabbcc"}\n').palette == {"sand": "#aabbcc"}
+
+
+def test_the_poster_brings_all_ten_colours_and_the_worlds_own_win_over_them():
+    poster = book("look: poster\n").palette
+    assert set(poster) == set(get_args(ColourName))
+    ours = book('look: poster\ncolours: {sand: "#aabbcc"}\n').palette
+    assert ours == {**poster, "sand": "#aabbcc"}
+
+
+def test_a_look_there_is_not_is_refused_naming_those_there_are():
+    _, problems = read("look: postr\n")
+    (problem,) = problems
+    assert problem.path == "look"
+    assert "paper" in problem.message and "poster" in problem.message
+
+
 @pytest.mark.parametrize(
     "text",
     [
         pytest.param("# title: The Job\n", id="all-commented-out"),
-        pytest.param("title:\nwords:\ncolours:\nloops:\nhost:\n", id="every-section-emptied"),
+        pytest.param(
+            "title:\nlook:\nwords:\ncolours:\nloops:\nhost:\n", id="every-section-emptied"
+        ),
         pytest.param("words:\n  here:\nloops:\n  road:\n", id="emptied-inside-a-section"),
     ],
 )

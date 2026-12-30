@@ -14,7 +14,8 @@ function project(name: string, setting: string | undefined, files: { include?: s
   const env = Object.fromEntries(
     Object.entries(config.define!).map(([key, value]) => [key.replace('import.meta.env.', ''), JSON.parse(String(value)) as string]),
   )
-  return { ...config, test: { name, env, ...files } }
+  // Vitest empties every stylesheet, one that a test reads as text too, unless told otherwise.
+  return { ...config, test: { name, env, css: { include: [/\?raw$/] }, ...files } }
 }
 
 export default defineConfig({

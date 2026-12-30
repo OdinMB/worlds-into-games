@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { deckles } from './deckle'
+import { outlines as poster } from '../looks/poster/outlines'
+import { deckles, installDeckles } from './deckle'
 
 // Copied once from the prototype's output in Chromium
 // (.claude/skills/worlds-into-games-style/prototypes/wings.html, document.documentElement.style).
@@ -35,5 +36,26 @@ describe('deckles', () => {
     expect(drawn['page-l']).toBe(PROTOTYPE_PAGE_L)
     expect(drawn.cart).toBe(PROTOTYPE_CART)
     expect(drawn.niche).toBe(PROTOTYPE_NICHE)
+  })
+})
+
+describe('installDeckles', () => {
+  /** What stands on the page once a look with these outlines is installed. */
+  function installed(outlines: Record<string, string>): Record<string, string> {
+    const set: Record<string, string> = {}
+    const style = { setProperty: (name: string, value: string) => void (set[name] = value) }
+    installDeckles({ style } as unknown as HTMLElement, outlines)
+    return set
+  }
+
+  it('draws a look’s outline in place of the torn one, and leaves the others', () => {
+    const torn = installed({})
+    expect(torn['--dk-pa']).toBe(deckles().pa)
+    expect(installed({ pa: 'circle(50%)' })).toEqual({ ...torn, '--dk-pa': 'circle(50%)' })
+  })
+
+  it('has a use for every outline of the poster', () => {
+    const names = Object.keys(deckles())
+    expect(Object.keys(poster).filter((name) => !names.includes(name))).toEqual([])
   })
 })

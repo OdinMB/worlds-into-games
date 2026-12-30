@@ -59,10 +59,23 @@ Plan: `.plans/complete-worlds.md`. Branch: `feat/complete-worlds`.
 - Two games, B: `npm run dev -- rehearsal salt_caravan` now shows the game alone, without the overview.
   **Behavior change**, as ADR-0065 says; without a world the overview is there as before.
 
+- The heist's look, milestone 2: `size-adjust` is 90% for Spectral, 85% for its italic (the mock-up's 90% made
+  it up to 7% wider than IM Fell) and 98% for Staatliches. Titles are 3.4bu, 13% larger than in the paper look and
+  not the mock-up's 4bu, at which several would run longer than today.
+- The heist's look, milestone 2: Vitest read every stylesheet as empty, so `promises.test.ts` had never looked
+  into one for another host or for the address. It does now (`vitest.config.ts`), and finds nothing.
+
 ## Decisions to Review
 
-None: ADR-0059, ADR-0060, ADR-0061, ADR-0063, ADR-0064 and ADR-0065 name Odin Mühlenbein from the plans'
-confirmation lines.
+ADR-0059, ADR-0060, ADR-0061, ADR-0063, ADR-0064 and ADR-0065 name Odin Mühlenbein from the plans'
+confirmation lines. These two name only the agent:
+
+- ADR-0066, "A look of the book ships with the client, a world picks it by name, and a build holds only that
+  one": a world writes `look: poster` or nothing, and an author who wants a third look needs code. From
+  `.plans/a-worlds-own-look.md`. Review optional.
+- ADR-0067, "Words take their colour from the paper they lie on, through inherited variables": a page added later
+  can be read in every look by itself, and a test holds the poster's words to 4.5 to 1. From the same plan. Review
+  optional.
 
 ## Records to Refresh
 

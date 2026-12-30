@@ -116,8 +116,11 @@ once. Pictures are WebP or PNG with a transparent background, but for `share.jpg
 which fills its whole area. Sounds are mp3; about a minute is a good length for music, which plays in a loop, since a longer
 one takes much of a phone's memory.
 
-**5. Set the look** in `book.yaml`: the title, the ten `colours`, and the game's own sentences, such as the
-ending. The cut-paper style, the type and the layout are the same in every world.
+**5. Set the look** in `book.yaml`: the title, the game's own sentences, such as the ending, and one of the two
+looks. `look: paper` is an old storybook of torn paper, with a small stage, as in Salt Caravan, and what you get
+without the line. `look: poster` is a film poster at night, with dark pages, beams of light, tall capitals and flat
+shadows, as in `worlds/long_weekend/`. Each brings its own type and colours, and `colours` changes any of the ten. The
+layout is the same in every world.
 
 **6. Play it with live stories:** `npm run dev -- live your_world`. This is the real test of your
 `guidance.md`, and it costs about as much as Salt Caravan does (above).

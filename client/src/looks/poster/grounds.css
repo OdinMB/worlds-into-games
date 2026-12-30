@@ -1,0 +1,92 @@
+/* What the poster's papers are, and what is written on each (ADR-0067). A block names a ground and the five
+   inks of the words on it, and paints it, so that whatever lies there can be read, a page added later
+   included. contrast.test.ts holds every ink to 4.5 to 1 on its ground, and the ring to 3 to 1; it reads this
+   file alone, so a paper painted elsewhere is one nobody has measured.
+
+   - `color:var(--ink)` stands in every block, since a child takes on the colour and not the variable.
+   - A selector needs the weight of the shared rule that paints the same paper, or more.
+   - A state comes after the paper it changes, so the order of the blocks counts.
+   - Never for words: a light one on ochre; sand on far (4.3); mid or terracotta on ochre (4.2 and 3.0). */
+
+:root{
+  --desk:var(--far); --paper-light:var(--pale); --paper-card:var(--far); --paper-empty:var(--sky);
+  --leaf-1:var(--terra); --leaf-2:var(--ochre);
+  --fibre:none;
+  /* the ink of the shadows, the one colour outside the ten */
+  --shadow:#0e1530;
+}
+
+/* the page, whose paper the bed beneath it paints, and the tone of the beam that crosses it */
+.page{
+  --ground:var(--kraft); --beam:color-mix(in srgb, var(--far) 10%, var(--kraft));
+  --ink:var(--pale); --ink-soft:var(--sky); --ink-note:var(--sky); --ink-accent:var(--ochre); --ring:var(--pale); color:var(--ink);
+}
+/* the desk, and the cards on the right page */
+body, .card{
+  --ground:var(--far);
+  --ink:var(--pale); --ink-soft:var(--pale); --ink-note:var(--pale); --ink-accent:var(--pale); --ring:var(--pale); color:var(--ink);
+}
+body, .card::before{ background-color:var(--ground); }
+
+/* light papers */
+.placard > .pp, .chip > .pp, .signon .tag > span, .campfig .tag > span, .wait-cap > span, .rd-place > span, .conseq.quiet > .pp{
+  --ground:var(--sky);
+  --ink:var(--soot); --ink-soft:var(--mid); --ink-note:var(--umber); --ink-accent:var(--terra); --ring:var(--terra); color:var(--ink);
+  background-color:var(--ground);
+}
+.picker > .pp, .ch-known > .pp, .hd-whole > .pp, .card:not(.empty) .who .chip > .pp, .read-pick .chip > .pp, .idesc .chip > .pp,
+.mark-wound .chip > .pp, .conseq.good > .pp, .wa-taken > span{
+  --ground:var(--pale);
+  --ink:var(--soot); --ink-soft:var(--mid); --ink-note:var(--umber); --ink-accent:var(--terra); --ring:var(--terra); color:var(--ink);
+  background-color:var(--ground);
+}
+
+/* lamplight: tabs, tickets, actions, and what asks to be pressed or has been */
+.tab, .plain > span, .wa-in, .lit-rib > span, .card .stance.unset .chip > .pp, .rd-here > span, .signon[aria-pressed="true"] .tag > span{
+  --ground:var(--ochre);
+  --ink:var(--soot); --ink-soft:var(--soot); --ink-note:var(--umber); --ink-accent:var(--soot); --ring:var(--soot); color:var(--ink);
+}
+.tab::before, .plain > span, .wa-in, .lit-rib > span, .card .stance.unset .chip > .pp, .rd-here > span, .signon[aria-pressed="true"] .tag > span{
+  background-color:var(--ground);
+}
+
+/* the sound's tag, off and then on */
+.snd-on > span{
+  --ground:var(--far);
+  --ink:var(--pale); --ink-soft:var(--pale); --ink-note:var(--pale); --ink-accent:var(--pale); --ring:var(--pale); color:var(--ink);
+  background-color:var(--ground);
+}
+.snd-switch[aria-checked="true"] .snd-on > span{
+  --ground:var(--ochre);
+  --ink:var(--soot); --ink-soft:var(--soot); --ink-note:var(--umber); --ink-accent:var(--soot); --ring:var(--soot); color:var(--ink);
+  background-color:var(--ground);
+}
+
+/* the dark papers, the History tab's before the open one's */
+.tab[data-tab="history"], .pick::after, .tip, .slip > .pp, .wound-slip > .pp, .conseq.bad > .pp{
+  --ground:var(--umber);
+  --ink:var(--sky); --ink-soft:var(--sky); --ink-note:var(--sky); --ink-accent:var(--ochre); --ring:var(--sky); color:var(--ink);
+}
+.tab[data-tab="history"]::before, .pick::after, .tip, .slip > .pp, .wound-slip > .pp, .conseq.bad > .pp{ background-color:var(--ground); }
+.conseq.grave > .pp{
+  --ground:var(--soot);
+  --ink:var(--sky); --ink-soft:var(--sky); --ink-note:var(--sky); --ink-accent:var(--ochre); --ring:var(--sky); color:var(--ink);
+  background-color:var(--ground);
+}
+@container book (max-width: 860px){
+  .rd-end .hint{
+    --ground:var(--umber);
+    --ink:var(--sky); --ink-soft:var(--sky); --ink-note:var(--sky); --ink-accent:var(--ochre); --ring:var(--sky); color:var(--ink);
+    background-color:var(--ground);
+  }
+}
+
+/* titles, the open tab, and whoever is chosen */
+.ttl > .pp, .tab.on, .so-cap > span, .campfig[aria-current="true"] .tag > span{
+  --ground:var(--terra);
+  --ink:var(--pale); --ink-soft:var(--pale); --ink-note:var(--pale); --ink-accent:var(--pale); --ring:var(--pale); color:var(--ink);
+}
+.ttl > .pp, .tab.on::before, .so-cap > span, .campfig[aria-current="true"] .tag > span{ background-color:var(--ground); }
+
+/* a tab's ring lies on the desk around it */
+.tab:focus-visible{ --ring:var(--pale); }
