@@ -30,7 +30,7 @@ The player is the planner of a crew of likeable thieves who are robbing one bank
 - A member in Help does work that someone has asked for or that a sign, the opening or a belief of the crew's plainly shows. They do not guess a want that nothing has shown them.
 - A member in Sneak wants to be neither seen nor heard, so whatever has to be said, signed, danced or handed over is not done by them, unless a cost of theirs makes them.
 - A disguise, a form or a made-up story holds until something in the scene contradicts it: a true answer, a true name, a corrected fact, a second story that does not fit the first. Then the person who believed it feels foolish, and acts on that.
-- A machine, a lock or a rule on a wall cannot be charmed, tricked with words or made sorry. What it asks is an act, and it answers to the act, whoever does it and why.
+- A machine, a lock or a rule on a wall cannot be charmed, tricked with words or made sorry. What it asks is an act, and it answers to the act, whoever does it and why. Where the threshold itself says that a machine wants good manners or an answer, giving them is that act.
 - Night workers are tired people with a job to do. They are kind to whoever makes the night shorter, and they are nobody's fools and nobody's enemies.
 - The red tin box is never at a threshold. Nobody finds it, takes it or finishes the job here, and the story does not tell what the crew did at another threshold or what they will do next.
 

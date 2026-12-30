@@ -98,8 +98,8 @@ asks:
           item: crowbar
     - id: way-out-asks3
       facts: >-
-        The warden wants a piece of paper with a stamp on it. Any paper and any stamp, so long as it can
-        be put in the bag and counted.
+        The warden wants a piece of paper with a stamp on it. Any stamp will do, and any paper, the
+        half-written ticket too, so long as it can be put in the bag and counted.
       why: At the depot nobody has ever read one of the papers. They only weigh the bag, every morning.
       clues:
         - id: way-out-asks3-clue
@@ -110,8 +110,9 @@ asks:
           effect: item-gained
           name: The warden weighs the paper, is delighted, and gives the crew a clean clipboard, since they obviously do things properly.
           when: >-
-            A forward member handed over a paper with a stamp on it, because the bag is now heavy enough
-            to go home, and the warden has clipboards to spare and nobody to give them to.
+            A forward member handed over a paper with a stamp on it, or put a stamp on the ticket the
+            warden is holding, because the bag is now heavy enough to go home, and the warden has
+            clipboards to spare and nobody to give them to.
           item: clipboard
 forbids:
   variants:

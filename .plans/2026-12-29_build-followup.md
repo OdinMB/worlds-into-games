@@ -46,6 +46,12 @@ Plan: `.plans/complete-worlds.md`. Branch: `feat/complete-worlds`.
   the late driver's; the warden "has begun to write", since the pen has stopped; the bank's cooling "cannot keep
   up" instead of being off, since the vault's cold pipes cool the bank; "the crew have not seen" the other
   thieves, since half the bank has; and a comment in `book.yaml` about `host` and `loops`.
+- Live test runs of the heist, 2026-12-30: two roads by the coordinator, 14 encounters, 2.2 US cents, every
+  ruling in line with the hidden parts. Changed in the texts: a machine wants an act, and good manners are
+  that act where the threshold says so; the foreman takes any readable name, true or not, and wants a
+  harmless reason for the late driver, no longer a name; the warden's own half-written ticket may be stamped
+  (a member with the stamp had failed for want of paper). Left as they are: two customs that clash, since a
+  threshold takes only one, and whom Kaia greets, which the judge settled sensibly.
 - Milestone 9: the client's two sets of tests stand in a `vitest.config.ts` of their own, not in
   `vite.config.ts` as the plan says.
 - Milestone 12: the README's install lines come first now ("Run it"), and "Build another world" builds on them.
@@ -67,17 +73,7 @@ confirmation lines.
 
 ## User Input Needed
 
-- **Which of these to change in the heist before the live runs** (`worlds/long_weekend/`). Each could make a
-  live judge guess, and changing one changes how the game plays:
-  - `guidance.md` says a machine or a lock can't be charmed, while the vault door and the stuck lift reward
-    good manners toward them.
-  - A crew can hold two customs that clash: leave nothing of your own behind, and leave the night staff an
-    envelope.
-  - Kaia greets everyone she knows. Nothing says whether that includes the receptionist, where a greeting
-    wins, or the two at the bus stop, where it loses her.
-  - The foreman wants a driver's name he can believe, though he sent his own nephew out.
-  - He also wants a signature by somebody who can be asked later, and does not care whose name it is: does a
-    false one count?
+- Which auto-deploy setting `render.yaml` gets (first entry of "Suggested Follow-Up Work").
 
 ## Implementation Issues
 

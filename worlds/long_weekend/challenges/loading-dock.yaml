@@ -60,9 +60,8 @@ asks:
   variants:
     - id: loading-dock-asks
       facts: >-
-        The foreman wants a signature: a full name and the time, written on his form by somebody who
-        does not mind being asked about it later. He does not care whose name it is, so long as it can
-        be read.
+        The foreman wants a signature: a full name and the time, written on his form. He does not ask
+        whose name it is, or whether it is a true one, so long as it can be read.
       why: Whatever goes wrong tonight will be his fault, unless there is another name on the paper.
       clues:
         - id: loading-dock-asks-clue
@@ -93,8 +92,8 @@ asks:
           item: crowbar
     - id: loading-dock-asks3
       facts: >-
-        The foreman wants to know about the driver he is waiting for: a driver's name, and a reason
-        why a driver might be this late, both of which he can believe.
+        The foreman wants to be told that his late driver is all right, with a reason for the lateness
+        that he can believe.
       why: He has sent his nephew out with the lorry for the first time, and nobody has rung.
       clues:
         - id: loading-dock-asks3-clue
@@ -105,9 +104,8 @@ asks:
           effect: item-gained
           name: The foreman sits down on a crate, laughs a little, and gives the crew a cleaner's pass that somebody left on the dock.
           when: >-
-            A forward member gave him a driver's name and a reason for the lateness that he could
-            believe, because a worry with a reason is only half a worry, and a lighter heart gives
-            things away.
+            A forward member gave him a harmless reason for the lateness that he could believe,
+            because a worry with a reason is only half a worry, and a lighter heart gives things away.
           item: borrowed-pass
 forbids:
   variants:
