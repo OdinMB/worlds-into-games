@@ -43,7 +43,7 @@ def encounter_setup(state: RunState, content: Content, set_out: SetOut) -> Encou
     threshold = state.next_threshold
     if threshold is None:
         raise LoadoutRefused(["the run has ended; there is no threshold ahead"])
-    problems = list(_run_problems(state, set_out))
+    problems = list(_run_problems(state, content, set_out))
     if problems:
         raise LoadoutRefused(problems)
     setup = _with_hook(state, content, threshold, _unhooked(state, threshold, set_out))
@@ -53,9 +53,9 @@ def encounter_setup(state: RunState, content: Content, set_out: SetOut) -> Encou
     return setup
 
 
-def _run_problems(state: RunState, set_out: SetOut) -> Iterator[str]:
+def _run_problems(state: RunState, content: Content, set_out: SetOut) -> Iterator[str]:
     yield from _forward_problems(state, set_out)
-    yield from _rite_and_custom_problems(state, set_out)
+    yield from _rite_and_custom_problems(state, content, set_out)
 
 
 def _forward_problems(state: RunState, set_out: SetOut) -> Iterator[str]:
@@ -82,16 +82,19 @@ def _forward_problems(state: RunState, set_out: SetOut) -> Iterator[str]:
             yield f"the item {item_id!r} goes forward twice; one of a kind per threshold"
 
 
-def _rite_and_custom_problems(state: RunState, set_out: SetOut) -> Iterator[str]:
+def _rite_and_custom_problems(
+    state: RunState, content: Content, set_out: SetOut
+) -> Iterator[str]:
     """The rite performed and the customs sworn: as many as the rules allow, all learned. The
     arbiter's own check, which follows, knows only the content, not what this run learned."""
+    words = content.setting.words
     if len(set_out.customs) > MAX_CUSTOMS:
-        yield f"{len(set_out.customs)} customs are sworn; at most one may be"
+        yield f"{len(set_out.customs)} {words.customs} are sworn; at most one may be"
     if set_out.rite is not None and set_out.rite not in state.rites:
-        yield f"the crew have not learned the rite {set_out.rite!r}"
+        yield f"the crew have not learned the {words.the_rite} {set_out.rite!r}"
     for custom in set_out.customs:
         if custom not in state.customs:
-            yield f"the crew have not learned the custom {custom!r}"
+            yield f"the crew have not learned the {words.the_custom} {custom!r}"
 
 
 def _unhooked(state: RunState, threshold: ThresholdRoll, set_out: SetOut) -> EncounterSetup:

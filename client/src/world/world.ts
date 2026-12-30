@@ -21,6 +21,7 @@ export interface Words {
   leaves_behind: string
   carries: string
   carries_nothing: string
+  rites_and_customs: string | null
   ahead: string
   ahead_nothing: string
   ahead_used_up: string
@@ -40,6 +41,13 @@ export interface Words {
   end_run: string
   sound_kinds: string
   music: string
+}
+
+/** What the world calls a kind of piece: *a house rule*, *house rule*, *house rules*. */
+export interface Kind {
+  a: string
+  one: string
+  many: string
 }
 
 /** The colours a look or a world may set; the others stay those of index.css. */
@@ -74,7 +82,18 @@ export interface Book {
 
 export const catalogue: Catalogue = file.catalogue
 export const words: Words = file.words
+export const kinds: Record<'rite' | 'custom', Kind> = file.kinds
 export const book: Book = file.book
+
+/** `text` with its first letter large, as a label opens. */
+export function capital(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** `text` with every word's first letter large, as a page's title: *House Rules*, *Warm-ups*. */
+export function titled(text: string): string {
+  return text.split(' ').map(capital).join(' ')
+}
 
 /** `text` with each `{key}` of `values` written out. */
 export function fill(text: string, values: Readonly<Record<string, string>>): string {

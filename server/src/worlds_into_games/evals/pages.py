@@ -30,10 +30,12 @@ def scene(encounter: Encounter) -> list[str]:
         items = ", ".join(item.name for item in member.items) or "nothing"
         stance = member.stance.name
         lines.append(f"- {member.crew.name} steps forward ({stance}), carrying {items}.")
+    words = encounter.setting.words
     if encounter.rite:
-        lines.append(f"- Rite: {encounter.rite.name}.")
+        lines.append(f"- {words.the_rite.capitalize()}: {encounter.rite.name}.")
     if encounter.customs:
-        lines.append(f"- Customs: {', '.join(custom.name for custom in encounter.customs)}.")
+        names = ", ".join(custom.name for custom in encounter.customs)
+        lines.append(f"- {words.customs.capitalize()}: {names}.")
     return lines
 
 

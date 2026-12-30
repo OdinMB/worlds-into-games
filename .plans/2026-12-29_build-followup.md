@@ -88,6 +88,9 @@ confirmation lines. These two name only the agent:
 - ADR-0067, "Words take their colour from the paper they lie on, through inherited variables": a page added later
   can be read in every look by itself, and a test holds the poster's words to 4.5 to 1. From the same plan. Review
   optional.
+- ADR-0068, "A world names its rites and customs once, and the judge's answer form is worded per world": the owner
+  chose the names and that prompts follow them; where they are written and the form per world are the agent's.
+  Review optional.
 
 ## Records to Refresh
 

@@ -287,13 +287,14 @@ def _loadout_problems(content: Content, setup: EncounterSetup) -> Iterator[str]:
                 yield f"unknown item {item_id!r} carried by {pick.member!r}"
     for item_id in _repeated(item for pick in loadout.forward for item in pick.items):
         yield f"the item {item_id!r} is committed twice; an item id goes once per encounter"
+    words = content.setting.words
     if loadout.rite is not None and loadout.rite not in content.rites:
-        yield f"unknown rite {loadout.rite!r}"
+        yield f"unknown {words.the_rite} {loadout.rite!r}"
     for custom_id in loadout.customs:
         if custom_id not in content.customs:
-            yield f"unknown custom {custom_id!r}"
+            yield f"unknown {words.the_custom} {custom_id!r}"
     for custom_id in _repeated(loadout.customs):
-        yield f"the custom {custom_id!r} is sworn twice"
+        yield f"the {words.the_custom} {custom_id!r} is sworn twice"
 
 
 def _repeated(ids: Iterable[str]) -> list[str]:

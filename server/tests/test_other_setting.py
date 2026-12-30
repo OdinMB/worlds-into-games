@@ -6,11 +6,13 @@ What the pieces of a setting must be is the loader's to test (test_content_loade
 
 import json
 import re
+from collections.abc import Iterator
 from functools import partial
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from openai.lib._pydantic import to_strict_json_schema  # what the OpenAI SDK sends for a model
 
 from tests.arbiter_support import beat, episode_data, staged_for
 from tests.run_support import shipped_content
@@ -26,7 +28,7 @@ from worlds_into_games.api.app import create_app
 from worlds_into_games.api.stand_ins import rehearsal
 from worlds_into_games.arbiter import Encounter, assemble_encounter, system_prompt
 from worlds_into_games.arbiter.enforce import enforce
-from worlds_into_games.arbiter.episode import Episode
+from worlds_into_games.arbiter.episode import Episode, episode_form
 from worlds_into_games.arbiter.prompt import prompt_version, render_encounter
 from worlds_into_games.content.library import Content
 from worlds_into_games.content.models import SLOT_NAMES, ReconEffect
@@ -104,12 +106,38 @@ def test_none_of_salt_caravans_words_reach_the_heists_judge(heist: Content):
     assert {word for text in texts for word in SALT_CARAVANS_OWN.findall(text)} == set()
 
 
-def test_the_answers_format_says_the_caravan_twice_and_nothing_else_of_salt_caravans():
-    # The one exception, which every world's judge reads and no player: changing it changes what
-    # Salt Caravan's is sent, so it waits for the next measured change of the prompt.
-    form = json.dumps(Episode.model_json_schema())
-    assert re.findall(r"\w+ caravan\b", form) == ["the caravan", "the caravan"]
-    assert len(SALT_CARAVANS_OWN.findall(form)) == 2
+def test_the_heists_judge_reads_of_warm_ups_and_house_rules_and_never_of_rites_or_customs(
+    heist: Content,
+):
+    run = new_run(heist, seed=7, crew=heist_five())
+    forward = ForwardChoice(member="marcus", stance="front", carries_item=True)
+    out = SetOut(forward=(forward,), rite=run.rites[0], customs=run.customs[:1])
+    encounter = assemble_encounter(heist, encounter_setup(run, heist, out))
+    form = to_strict_json_schema(episode_form(heist.setting.words))
+    sent = [
+        system_prompt(heist.setting),
+        grader_system_prompt(heist.setting),
+        render_encounter(encounter),
+        json.dumps(form),
+    ]
+    for text in sent:
+        assert "warm-up" in text
+        assert re.search("house[ -]rule", text)
+        # The ids keep their kind: `rite.own-up` names a picture, `custom.never-run` another.
+        assert re.findall(r"\b(?:rite|custom)s?\b(?!\.)", text, re.IGNORECASE) == []
+    assert SALT_CARAVANS_OWN.findall(sent[3]) == []
+    assert "{" not in "".join(_descriptions(form))
+
+
+def _descriptions(node: object) -> Iterator[str]:
+    if isinstance(node, dict):
+        if isinstance(node.get("description"), str):
+            yield node["description"]
+        for value in node.values():
+            yield from _descriptions(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _descriptions(value)
 
 
 def test_none_of_salt_caravans_words_are_in_what_the_heists_page_reads(heist: Content):

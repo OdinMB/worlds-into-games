@@ -15,7 +15,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from worlds_into_games.content.book import BOOK_FILE, Book, read_book
-from worlds_into_games.content.fields import Line, Strict, Word
+from worlds_into_games.content.fields import Line, Many, One, Strict, Word
 from worlds_into_games.content.problems import Problem
 from worlds_into_games.content.reading import document_in, text_in, validated
 
@@ -57,10 +57,30 @@ class SettingWords(Strict):
     company: Line
     crew: Line
     given: Line
+    # What this world calls its rites (done once, before a threshold) and its customs (kept all
+    # through it), for the judge and the player alike. In the code and in ids they are rites and
+    # customs.
+    rite: One = "a rite"
+    rites: Many = "rites"
+    custom: One = "a custom"
+    customs: Many = "customs"
     store_full: Line
     # Single words, since a beat's are read that way (`arbiter.held_things`); written any other way
     # one would never match.
     carried_things: frozenset[Word]
+
+    @property
+    def the_rite(self) -> str:
+        """The word for a rite without its article, as after \"the\"."""
+        return _bare(self.rite)
+
+    @property
+    def the_custom(self) -> str:
+        return _bare(self.custom)
+
+
+def _bare(one: str) -> str:
+    return one.partition(" ")[2]
 
 
 class Example(Strict):

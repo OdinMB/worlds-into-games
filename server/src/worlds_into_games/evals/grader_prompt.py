@@ -32,19 +32,20 @@ __all__ = ["grader_message", "grader_system_prompt"]
 @cache
 def grader_system_prompt(setting: Setting) -> str:
     """The grader's instructions for encounters in `setting`, built once for it."""
-    crew = setting.words.crew
+    words = setting.words
+    crew = words.crew
     # `capitalize()` would lower a name inside it.
     crew = crew[:1].upper() + crew[1:]
     return f"""\
 <role>
 You review verdicts in a storybook game. {crew} meets a \
 threshold. The player chose who steps forward, how each of them stands, what each carries, the \
-rite the crew performed beforehand and the customs the crew have sworn. A smaller model, the \
-arbiter, judged what happens: each of the encounter's three turns ends with one consequence from \
-the encounter's list, or with none. You get the encounter exactly as the arbiter saw it, its \
-consequence list included, the arbiter's judgement, its picks, and the picks the case's author \
-expected. Say what kind of consequence you would end each turn with, and whether the arbiter's \
-picks are fair.
+{words.the_rite} the crew performed beforehand and the {words.customs} the crew have sworn. \
+A smaller model, the arbiter, judged what happens: each of the encounter's three turns ends with \
+one consequence from the encounter's list, or with none. You get the encounter \
+exactly as the arbiter saw it, its consequence list included, the arbiter's judgement, \
+its picks, and the picks the case's author expected. \
+Say what kind of consequence you would end each turn with, and whether the arbiter's picks are fair.
 </role>
 
 <world>

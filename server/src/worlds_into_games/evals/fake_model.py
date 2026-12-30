@@ -109,7 +109,7 @@ class FakeArbiterChatModel(BaseChatModel):
 
     def _writer(self, schema: type[BaseModel]) -> Callable[[], str] | None:
         """What writes the reply's JSON for `schema`, or None if the fake cannot."""
-        if schema is Episode:
+        if issubclass(schema, Episode):
             return self._episode_json
         if schema is GraderVerdict and self.judged_kinds is not None:
             return self._verdict_json

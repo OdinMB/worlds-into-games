@@ -36,7 +36,9 @@ below; the game's routes, `#rest` among them, are in `.context/development.md`).
 **The book and the world in it:** the layout and the components belong to the book, in every world. The desert
 is Salt Caravan's alone: its sentences (many quoted below), its pictures and its sounds are in
 `worlds/salt_caravan/`. No world's words stand in the book's code: a sentence that names the desert goes into
-`book.yaml`, with a neutral default in the server's `content/book.py`.
+`book.yaml`, with a neutral default in the server's `content/book.py`. *Rite* and *custom*, below, are Salt
+Caravan's names for the two: each world gives its own in `setting.yaml` (the heist: *warm-up*, *house rule*), and
+the client reads them from `kinds` in `client/src/world/world.ts` (ADR-0068).
 
 **The book has two looks,** and a world names one in its `book.yaml`. This kit describes `paper`, Salt Caravan's
 and the default; the other is under "The poster look". A world can also replace any of the ten colours.

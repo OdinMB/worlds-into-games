@@ -72,3 +72,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0065 · Each game is a build of its own, and only a build without SETTING is the owner's site](decisions/0065-each-game-is-a-build-of-its-own.md)
 - [ADR-0066 · A look of the book ships with the client, a world picks it by name, and a build holds only that one](decisions/0066-a-world-picks-a-look-by-name.md)
 - [ADR-0067 · Words take their colour from the paper they lie on, through inherited variables](decisions/0067-words-take-their-colour-from-their-paper.md)
+- [ADR-0068 · A world names its rites and customs once, and the judge's answer form is worded per world](decisions/0068-a-world-names-its-rites-and-customs.md)

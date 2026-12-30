@@ -34,6 +34,7 @@ words:
   leaves_behind: Leaves it at camp
   carries: What the Caravan Carries
   carries_nothing: The caravan carries nothing.
+  rites_and_customs: Rites & Customs
 
   # What lies ahead. `here` and `end_mark` stand on the drawing of the road, `company_alt` describes the
   # picture of the crew on their way, and `go_on` is the button that leaves a finished story.

@@ -453,6 +453,7 @@
     "leaves_behind": "Leaves it in the van",
     "carries": "What Is in the Van",
     "carries_nothing": "There is nothing left in the van.",
+    "rites_and_customs": "Warm-ups & Rules",
     "ahead": "What the crew have heard",
     "ahead_nothing": "Nobody has told the crew anything yet.",
     "ahead_used_up": "nobody there knows any more than the crew do",
@@ -472,6 +473,18 @@
     "end_run": "Calls off the job you are on, and you choose a new crew.",
     "sound_kinds": "Music, the city at night and effects",
     "music": "Music and the city at night"
+  },
+  "kinds": {
+    "rite": {
+      "a": "a warm-up",
+      "one": "warm-up",
+      "many": "warm-ups"
+    },
+    "custom": {
+      "a": "a house rule",
+      "one": "house rule",
+      "many": "house rules"
+    }
   },
   "book": {
     "title": "The Long Weekend",

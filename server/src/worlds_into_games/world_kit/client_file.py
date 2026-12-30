@@ -23,11 +23,16 @@ _TRIES = 10
 
 def client_file(content: Content) -> dict[str, Any]:
     """What the client reads of the world."""
-    book = content.setting.book
+    book, told = content.setting.book, content.setting.words
     shown = book.model_dump(mode="json", exclude={"words", *_FOR_THE_MAKER})
     return {
         "catalogue": catalogue_view(content).model_dump(mode="json"),
         "words": book.words.model_dump(mode="json"),
+        # What the world calls them, the same words its judge is told.
+        "kinds": {
+            "rite": {"a": told.rite, "one": told.the_rite, "many": told.rites},
+            "custom": {"a": told.custom, "one": told.the_custom, "many": told.customs},
+        },
         "book": {**shown, "colours": book.palette},
     }
 

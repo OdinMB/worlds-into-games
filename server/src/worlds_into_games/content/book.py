@@ -136,6 +136,9 @@ class BookWords(_Defaulted):
     leaves_behind: Sentence = "Leaves it behind"
     carries: Sentence = "What the Crew Carry"
     carries_nothing: Sentence = "The crew carry nothing."
+    # The tab of the page with the rites and the customs, whose names setting.yaml gives: None joins
+    # the two, and a world with long ones writes something shorter.
+    rites_and_customs: Sentence | None = None
 
     # What lies ahead, and where the crew are on the way there.
     ahead: Sentence = "Heard of what lies ahead"

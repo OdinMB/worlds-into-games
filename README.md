@@ -79,7 +79,7 @@ world has about 620 texts, so start with `world.md`, then `crew.yaml`, then one 
 | `resting_places.yaml` | at least 2, each with 4 to 6 things to do there; each needs one that finds out what lies ahead, and one place must tend wounds |
 | `items.yaml`, `rites.yaml`, `customs.yaml` | what the crew carry, do beforehand and hold to; at least 2 rites and 2 customs, more if they are to learn some on the road |
 | `wounds.yaml`, `conditions.yaml`, `moods.yaml`, `stances.yaml` | what can befall them, the weather and hour, the scenery, and how someone steps forward |
-| `setting.yaml`, `book.yaml` | a few words the AI is given; the game's title, own sentences and look. Both are ready to use |
+| `setting.yaml`, `book.yaml` | a few words the AI is given, among them what this world calls its rites and customs (the heist has warm-ups and house rules); the game's title, own sentences and look. Both are ready to use |
 | `example.yaml` | one encounter told well, which shows the AI the form. Optional, but live stories are better with it, and not written by `new`: see `worlds/salt_caravan/` |
 
 A challenge is most of the work. Beside its opening, its signs and what is at stake it has:

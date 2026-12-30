@@ -10,6 +10,13 @@ crew: a heist crew
 # What a crew may give a threshold without losing it.
 given: a favour, a hot drink, a signed form, something thrown for a dog
 
+# What the crew do once, just before a threshold (rites.yaml), and what they hold to all through it
+# (customs.yaml): the words on the player's pages and in what the AI is told.
+rite: a warm-up
+rites: warm-ups
+custom: a house rule
+customs: house rules
+
 # What a player reads when the server keeps as many runs as it may.
 store_full: Too many jobs are running this weekend. Try again another night.
 

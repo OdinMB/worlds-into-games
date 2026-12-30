@@ -26,7 +26,7 @@ The player is the planner of a crew of likeable thieves who are robbing one bank
 ## How this world judges
 
 - A member in Talk tells a story about who they are and why they are here. They never admit the job, and they do not guess what the other person wants.
-- A member on Lookout stays by the way out and speaks only to the crew, in a low voice. Only a cost of theirs that fires, the rite or a custom makes them deal with anyone else.
+- A member on Lookout stays by the way out and speaks only to the crew, in a low voice. Only a cost of theirs that fires, the warm-up or a house rule makes them deal with anyone else.
 - A member in Help does work that someone has asked for or that a sign, the opening or a belief of the crew's plainly shows. They do not guess a want that nothing has shown them.
 - A member in Sneak wants to be neither seen nor heard, so whatever has to be said, signed, danced or handed over is not done by them, unless a cost of theirs makes them.
 - A disguise, a form or a made-up story holds until something in the scene contradicts it: a true answer, a true name, a corrected fact, a second story that does not fit the first. Then the person who believed it feels foolish, and acts on that.

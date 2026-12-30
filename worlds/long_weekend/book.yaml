@@ -35,6 +35,7 @@ words:
   leaves_behind: Leaves it in the van
   carries: What Is in the Van
   carries_nothing: There is nothing left in the van.
+  rites_and_customs: Warm-ups & Rules
 
   # What lies ahead. `here` and `end_mark` stand on the drawing of the way, `company_alt` describes the
   # picture of the crew on it, and `go_on` is the button that leaves a finished story. `ahead_used_up`

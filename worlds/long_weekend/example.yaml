@@ -22,7 +22,7 @@
 # - a cost that shows in the turn the scene touches it and takes a member on Lookout out of the corner,
 #   without crossing what is forbidden, while the traits this scene does not touch stay quiet;
 # - the wound picked on the turn the member whose cost earned it takes hold of the hot tap;
-# - a turn that ends with none, the crew acting through a custom, its story telling no entry's outcome;
+# - a turn that ends with none, the crew acting through a house rule, its story telling no entry's outcome;
 # - a picture of what was hidden, in turn 3.
 encounter:
   challenge:
@@ -285,7 +285,7 @@ episode:
           He could not let the tap drip, left his corner and took hold of it with bare fingers.
       - piece: ex-other-peoples-secrets
         effect: helps
-        reason: Their custom made the crew see no cat, so the tea lady had nothing to fear from letting them by.
+        reason: Their house rule made the crew see no cat, so the tea lady had nothing to fear from letting them by.
     spent_on_ask:
       - ex-sugar-lumps
     turns:
@@ -323,7 +323,7 @@ episode:
         reason: He took hold of the tap without a cloth, and the urn has been boiling since midnight.
       - summary: >-
           The cloth on the lower shelf slips, and there is a cat with four kittens. The crew keep their
-          custom and have seen nothing. The tea lady looks at each of them, and moves her trolley aside
+          house rule and have seen nothing. The tea lady looks at each of them, and moves her trolley aside
           herself.
         acted:
           - ex-other-peoples-secrets

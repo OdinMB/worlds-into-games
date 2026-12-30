@@ -13,7 +13,7 @@ import { jsonAnswer } from './testing/server'
 import { book, catalogue, words } from './world/world'
 
 // The words world/build.test.ts and server/tests/world_support.py look for as well.
-const SALT_CARAVANS_OWN =/caravan|camel|desert|salt|oas[ie]s/i
+const SALT_CARAVANS_OWN = /caravan|camel|desert|salt|oas[ie]s|\b(rite|custom)s?\b/i
 
 const five = catalogue.crew.slice(0, 5)
 const items = catalogue.items.map((item) => item.id)
@@ -155,6 +155,17 @@ describe('the book', () => {
     // Settings is the one spread without a picture of the world's.
     expectPictures(page, without ? 0 : 1)
     expect(said(page)).not.toMatch(SALT_CARAVANS_OWN)
+  })
+
+  it('calls its rites and customs what the heist calls them', async () => {
+    const shelf = await open(RUNS.road, '#rites')
+    expect([...shelf.querySelectorAll('h2')].map((one) => one.textContent)).toEqual(['Warm-ups', 'House Rules'])
+    expect(shelf.querySelector('[data-tab="rites"]')?.textContent).toBe('Warm-ups & Rules')
+    cleanup()
+    const slots = await open(RUNS.road, '#challenge')
+    for (const text of ['Warm-up', 'Add a warm-up', 'House rule', 'Add a house rule']) {
+      expect(slots.textContent).toContain(text)
+    }
   })
 
   it('ends in the heist’s words, whichever way it ends', async () => {

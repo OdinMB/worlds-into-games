@@ -26,7 +26,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from worlds_into_games.arbiter.encounter import Encounter
-from worlds_into_games.arbiter.episode import Episode
+from worlds_into_games.arbiter.episode import episode_form
 from worlds_into_games.arbiter.prompt import render_encounter, system_prompt
 from worlds_into_games.content.library import Content
 from worlds_into_games.engine.cost import calculate_cost, is_priced
@@ -79,7 +79,9 @@ def call_input_tokens(system_prompt: str, message: str, schema: type[BaseModel])
 def arbiter_input_tokens(encounter: Encounter) -> int:
     """The input tokens of one arbiter call on `encounter`, estimated (`call_input_tokens`)."""
     return call_input_tokens(
-        system_prompt(encounter.setting), render_encounter(encounter), Episode
+        system_prompt(encounter.setting),
+        render_encounter(encounter),
+        episode_form(encounter.setting.words),
     )
 
 

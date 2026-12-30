@@ -155,7 +155,7 @@ def _effect_problems(
         case TendEffect() as effect:
             yield from _tend_problems(state, content, effect, request)
         case LearnEffect() as effect:
-            yield from _learn_problems(state, effect, request.learned)
+            yield from _learn_problems(state, content, effect, request.learned)
 
 
 def _applied(
@@ -261,9 +261,12 @@ def _tended(state: RunState, content: Content, healed: tuple[tuple[str, str], ..
 # --- learn ---------------------------------------------------------------------------------------
 
 
-def _learn_problems(state: RunState, effect: LearnEffect, learned: str | None) -> Iterator[str]:
+def _learn_problems(
+    state: RunState, content: Content, effect: LearnEffect, learned: str | None
+) -> Iterator[str]:
     if learned is None:
-        yield "name the rite or custom to learn"
+        words = content.setting.words
+        yield f"name the {words.the_rite} or {words.the_custom} to learn"
     elif learned not in effect.teaches:
         yield f"{learned!r} is not taught here"
     elif learned in state.rites or learned in state.customs:

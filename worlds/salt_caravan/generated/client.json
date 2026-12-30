@@ -453,6 +453,7 @@
     "leaves_behind": "Leaves it at camp",
     "carries": "What the Caravan Carries",
     "carries_nothing": "The caravan carries nothing.",
+    "rites_and_customs": "Rites & Customs",
     "ahead": "Heard of the road ahead",
     "ahead_nothing": "Nothing heard yet of the road ahead.",
     "ahead_used_up": "nothing is left to find out on the road it reaches",
@@ -472,6 +473,18 @@
     "end_run": "Ends the road you are on, and you choose a new crew.",
     "sound_kinds": "Music, wind and effects",
     "music": "Music and wind"
+  },
+  "kinds": {
+    "rite": {
+      "a": "a rite",
+      "one": "rite",
+      "many": "rites"
+    },
+    "custom": {
+      "a": "a custom",
+      "one": "custom",
+      "many": "customs"
+    }
   },
   "book": {
     "title": "Salt Caravan",

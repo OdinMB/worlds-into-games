@@ -7,6 +7,7 @@
 
 import type { ReactNode } from 'react'
 
+import { kinds, titled, words } from '../world/world'
 import type { Tab } from './route'
 
 const LABELS: Readonly<Record<Tab, string>> = {
@@ -15,7 +16,7 @@ const LABELS: Readonly<Record<Tab, string>> = {
   challenge: 'Challenge',
   crew: 'Crew',
   items: 'Items',
-  rites: 'Rites & Customs',
+  rites: words.rites_and_customs ?? `${titled(kinds.rite.many)} & ${titled(kinds.custom.many)}`,
   settings: 'Settings',
   end: 'The End',
 }

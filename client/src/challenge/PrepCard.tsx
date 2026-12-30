@@ -11,35 +11,32 @@ import type { Piece } from '../api/types'
 import { Pick, PieceTip } from '../book/controls'
 import { EmptyNiche, Pic } from '../book/paper'
 import { prepRef } from '../world/pictures'
+import { capital, type Kind } from '../world/world'
 import type { Open } from './LoadoutCard'
 
 export function PrepCard({
-  label,
+  kind,
   piece,
-  cue,
-  ask,
   rot,
   busy,
   onOpen,
 }: {
-  /** The slot's label: *Rite*, *Custom*. */
-  label: string
+  /** What the world calls the slot's pieces, for its label, cue and empty chip: *Rite*, *Change rite*,
+   * *Add a rite*. */
+  kind: Kind
   /** The chosen piece, or undefined for none. */
   piece: Piece | undefined
-  /** The chip's cue: *Change rite*, *Change custom*. */
-  cue: string
-  /** The empty chip's words: *Add a rite*, *Add a custom*. */
-  ask: string
   rot: number
   busy: boolean
   /** Opens the slot's picker, or null while a threshold is told. */
   onOpen: Open
 }) {
+  const ask = `Add ${kind.a}`
   return (
     <div className={`card prep-card ${piece ? '' : 'empty'}`} style={{ '--rot': `${rot}deg` }}>
-      <div className="lab">{label}</div>
+      <div className="lab">{capital(kind.one)}</div>
       <Pick
-        cue={cue}
+        cue={`Change ${kind.one}`}
         label={piece?.name ?? ask}
         className="prep"
         busy={busy}

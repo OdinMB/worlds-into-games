@@ -11,6 +11,7 @@ import type { PaymentOption } from '../items/holding'
 import { CrewPic, ItemPic, Pic } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
 import type { PickerSpec } from '../book/usePicker'
+import { kinds } from '../world/world'
 import { restStep, withChoice, type RestChoice, type RestOption } from './restFlow'
 
 const TITLES: Record<RestOption['choice'], string> = {
@@ -25,7 +26,7 @@ function pieceOption(catalogue: Catalogue, named: Names, piece: string): PickerO
   return {
     key: piece,
     label: named.prep(piece) ?? piece,
-    sub: `a ${kind}`,
+    sub: kinds[kind].a,
     picture: <Pic of={{ kind, id: piece }} className="opic" />,
   }
 }

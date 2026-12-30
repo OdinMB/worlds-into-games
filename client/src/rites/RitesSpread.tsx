@@ -1,5 +1,5 @@
-// The Rites & Customs spread: the rites the run knows on the left page and the customs it knows
-// on the right, in the catalogue's order (rites/shelf.ts); what a resting place may still teach is
+// The Rites & Customs spread, titled in the world's own names for them: the rites the run knows on
+// the left page and the customs it knows on the right, in the catalogue's order (rites/shelf.ts); what a resting place may still teach is
 // pictured on the Rest spread. Each with its picture and its description (book/Article.tsx):
 // whole on a paper slip on a wide book, a chip that reads it on a narrower one. The rite and the
 // custom chosen for the coming threshold are marked, with an italic line naming it: the loadout as
@@ -13,6 +13,7 @@ import { Page, type Side } from '../book/Book'
 import { Cartouche } from '../book/paper'
 import type { PageArgs } from '../book/spread'
 import { prepRef } from '../world/pictures'
+import { kinds, titled } from '../world/world'
 import { knownPieces } from './shelf'
 
 interface Shelf {
@@ -57,7 +58,7 @@ export function RitesLeft({ data }: PageArgs) {
   return (
     <ShelfPage
       side="l"
-      title="Rites"
+      title={titled(kinds.rite.many)}
       pieces={data.catalogue.rites}
       known={data.run.rites}
       chosen={data.form.rite}
@@ -70,7 +71,7 @@ export function RitesRight({ data }: PageArgs) {
   return (
     <ShelfPage
       side="r"
-      title="Customs"
+      title={titled(kinds.custom.many)}
       pieces={data.catalogue.customs}
       known={data.run.customs}
       chosen={data.form.custom}

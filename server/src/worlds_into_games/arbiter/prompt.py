@@ -27,7 +27,7 @@ from worlds_into_games.arbiter.encounter import (
     ForwardMember,
     MenuPicture,
 )
-from worlds_into_games.arbiter.episode import Episode
+from worlds_into_games.arbiter.episode import episode_form
 from worlds_into_games.arbiter.worked_example import worked_example
 from worlds_into_games.content.models import AskNeed, ConsequenceEntry, SlotName, Trait
 from worlds_into_games.content.setting import Setting
@@ -70,6 +70,11 @@ def render_encounter(encounter: Encounter) -> str:
 def _tagged(tag: str, lines: Iterable[str], attributes: str = "") -> str:
     body = list(lines) or ["none"]
     return "\n".join((f"<{tag}{attributes}>", *body, f"</{tag}>"))
+
+
+def _tag_name(words: str) -> str:
+    """A world's own words as a tag, which holds no space."""
+    return words.replace(" ", "-")
 
 
 def _challenge(encounter: Encounter) -> str:
@@ -177,14 +182,15 @@ def _back_row(encounter: Encounter) -> str:
 
 def _rite(encounter: Encounter) -> str:
     rite = encounter.rite
+    tag = _tag_name(encounter.setting.words.the_rite)
     if rite is None:
-        return _tagged("rite", ())
-    return _tagged("rite", (f"{rite.name}: {rite.description}",), f' id="{rite.id}"')
+        return _tagged(tag, ())
+    return _tagged(tag, (f"{rite.name}: {rite.description}",), f' id="{rite.id}"')
 
 
 def _customs(encounter: Encounter) -> str:
     return _tagged(
-        "customs",
+        _tag_name(encounter.setting.words.customs),
         (f'- {custom.id}, "{custom.name}": {custom.description}' for custom in encounter.customs),
     )
 
@@ -287,7 +293,8 @@ def judging_rules(setting: Setting) -> str:
     # described act; no server check reads it. Round 8 (2026-11-28, no paid run yet) drops Spent
     # with the night's camp work (ADR-0029): no member arrives Spent, and no `rest` ends it. What
     # earlier rounds changed in the setting's own rules is told in its guidance.md.
-    guidance = setting.guidance
+    guidance, words = setting.guidance, setting.words
+    a_custom = words.custom[:1].upper() + words.custom[1:]
     return f"""\
 - The rolled truth is real. Reason from each part's why.
 - The crew do not know the rolled truth; they know only what their beliefs say.
@@ -295,11 +302,11 @@ def judging_rules(setting: Setting) -> str:
 with whatever committed piece can do it, a trait's gift included, reasoning from what that piece \
 can do; the act need not echo the belief's words.
 - What the threshold asks is met only when a committed piece does it: a forward member led there \
-by a trait, a belief or what their stance plainly does, an item put to use, the rite, or a \
-custom. A right move that nothing committed leads to does not happen. What the threshold asks is \
-met from the turn a committed piece does it, and stays met; until then it is unmet. An ask with \
-several parts is met only when every part holds; a piece that does only part of it does not meet \
-it.
+by a trait, a belief or what their stance plainly does, an item put to use, the \
+{words.the_rite}, or {words.custom}. A right move that nothing committed leads to does not \
+happen. What the threshold asks is met from the turn a committed piece does it, and stays met; \
+until then it is unmet. An ask with several parts is met only when every part holds; a piece that \
+does only part of it does not meet it.
 {guidance.judging}
 - A tool the ask names can be replaced by any committed piece that does its job here, judged by \
 the ask's why.
@@ -315,15 +322,15 @@ held wound is a cost only.
 - Every forward member acts in turn 1: list each in turn 1's acted, so a touched cost can show \
 from the first page.
 - What a committed piece gives or uses up to meet the ask, judged by the ask's why \
-({setting.words.given}), is spent, not lost: it goes in spent_on_ask and is never a bad \
+({words.given}), is spent, not lost: it goes in spent_on_ask and is never a bad \
 consequence.
 - A piece used in a way nobody anticipated works when it makes sense in this scene.
 - A piece helps because of what it is and what it does here, never because its words echo the \
 challenge's words.
 - Judge what each piece would actually do, however grandly it is described.
 - A belief marked "{FALSE_BELIEF_MARK}" is wrong: the world does not bend to it.
-- Stances, items, the rite and the customs all count. A custom is a vow that binds every forward \
-member in every scene, whether it helps or hurts.
+- Stances, items, the {words.the_rite} and the {words.customs} all count. {a_custom} is \
+a vow that binds every forward member in every scene, whether it helps or hurts.
 - Only a fired cost that made its member break what the challenge forbids can bring a grave \
 consequence, and it falls on that member: a grave pick stands only on a turn whose fired costs \
 hold one of its target's with crosses_forbids true.
@@ -344,14 +351,15 @@ whose ask is unmet, with turn 3's ask unmet too."""
 
 
 def _instructions(setting: Setting) -> str:
+    words = setting.words
     return f"""\
 <role>
 You are the arbiter of a storybook game. {setting.guidance.player} \
 At each threshold the player has chosen who steps \
-forward, how each of them stands, what each carries, the rite the crew performed beforehand and \
-the customs the crew have sworn. Then the player only watches. You judge what happens when these \
-choices meet this threshold, and you tell it as a storybook episode in three turns, one page per \
-beat, each page one line and one or two pictures.
+forward, how each of them stands, what each carries, the {words.the_rite} the crew \
+performed beforehand and the {words.customs} the crew have sworn. Then the player only watches. \
+You judge what happens when these choices meet this threshold, and you tell it as a storybook \
+episode in three turns, one page per beat, each page one line and one or two pictures.
 </role>
 
 <world>
@@ -377,9 +385,11 @@ you picked in its entry's own words; the game decides whether it stands.
 
 <ids_and_pictures>
 - A beat's actor is a forward member's id, the challenge's id, or `crew` for the \
-{setting.words.company} as a whole; on a page, the rite and the customs act through `crew`.
-- The committed pieces are the forward members, the items they carry, the rite and the customs. \
-In judgement.pieces, acted and lights, name the rite and each custom by its own id, and credit a \
+{words.company} as a whole; on a page, the {words.the_rite} and the {words.customs} \
+act through `crew`.
+- The committed pieces are the forward members, the items they carry, the {words.the_rite} and the \
+{words.customs}. In judgement.pieces, acted and lights, name the {words.the_rite} and each \
+{words.the_custom} by its own id, and credit a \
 trait, scar or wound through its member's id; the challenge's id and `crew` are only a \
 beat's actor or target.
 - lights marks the pieces that come into play on that page. Light every piece you judge decisive \
@@ -445,5 +455,7 @@ def prompt_version(setting: Setting) -> str:
     """A short hash of what every call in the setting shares: the system prompt and the bound
     schema. Recorded with the model id beside every result, so results from different prompts or
     schemas are never pooled."""
-    shared = system_prompt(setting) + json.dumps(Episode.model_json_schema(), sort_keys=True)
+    shared = system_prompt(setting) + json.dumps(
+        episode_form(setting.words).model_json_schema(), sort_keys=True
+    )
     return hashlib.sha256(shared.encode()).hexdigest()[:12]

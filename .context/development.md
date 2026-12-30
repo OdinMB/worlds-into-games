@@ -223,6 +223,8 @@ it for both, as `npm run dev -- <mode> <world>` does. A game enters `site.json` 
   stances the world has. Without an `example.yaml` it starts with a warning.
 - What the server enforces is stated in `arbiter/prompt.py`; a setting's texts go into fixed places
   there. `guidance.md`'s four headings are fixed, and its introduction is never sent.
+- What a world calls its rites and customs is in `setting.yaml`, for the judge and the player alike; code, files
+  and ids keep the two words. The answer's form is `episode_form(setting.words)`, never `Episode` (ADR-0068).
 - `book.yaml` never reaches the arbiter and stays out of the content hash, so rewording the book marks no
   stored run as rolled on other content (`content/book.py`, which holds every default).
 - `look:` in `book.yaml` names a folder of `client/src/looks/`, and a build takes in that one alone, as `@look`

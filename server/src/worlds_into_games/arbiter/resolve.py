@@ -37,7 +37,7 @@ from worlds_into_games.arbiter.consequences import (
 from worlds_into_games.arbiter.corrections import Correction
 from worlds_into_games.arbiter.encounter import Encounter
 from worlds_into_games.arbiter.enforce import EpisodeRejected, enforce
-from worlds_into_games.arbiter.episode import Episode, TurnJudgement
+from worlds_into_games.arbiter.episode import Episode, TurnJudgement, episode_form
 from worlds_into_games.arbiter.episode_stream import first_beat_offset
 from worlds_into_games.arbiter.inventory import items_gone
 from worlds_into_games.arbiter.live_episode import LiveEpisode
@@ -224,7 +224,7 @@ async def _measured_call(
             episode = await generate_structured(
                 system_prompt(encounter.setting),
                 render_encounter(encounter),
-                Episode,
+                episode_form(encounter.setting.words),
                 chat_model=chat_model,
                 tier=tier,
                 label=f"arbiter {encounter.challenge.id}",

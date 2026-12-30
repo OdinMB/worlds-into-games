@@ -11,6 +11,15 @@ crew: a travelling crew
 # What the crew may hand over without having lost it, as examples.
 given: a gift, a toll, a favour
 
+# What the crew do once before an encounter (rites.yaml) and what they hold to all through it
+# (customs.yaml), as the player and the AI read it: one of them with "a" or "an", then several. A heist
+# has "a warm-up" and "a house rule". If the two together are too long for the book's tab, book.yaml has
+# a shorter one.
+rite: a rite
+rites: rites
+custom: a custom
+customs: customs
+
 # What a player reads when the server keeps as many games as it can.
 store_full: Too many games are being played at the moment. Try again another day.
 

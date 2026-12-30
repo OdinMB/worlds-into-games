@@ -21,6 +21,7 @@ import { listed, names, type Names } from '../book/names'
 import { Cartouche, Cut, Placard, Stage } from '../book/paper'
 import { reading, type PageArgs } from '../book/spread'
 import { usePicker } from '../book/usePicker'
+import { kinds } from '../world/world'
 import { EmptyCard, FilledCard, WHO_ELSE } from './LoadoutCard'
 import { PrepCard } from './PrepCard'
 import { WhatTheCrewKnow } from './WhatTheCrewKnow'
@@ -121,9 +122,9 @@ export function ChallengeRight({ data, actions }: PageArgs) {
     toggle(
       anchor,
       prepPicker({
-        title: 'Change rite',
+        title: `Change ${kinds.rite.one}`,
         pieces: riteChoices(run, catalogue),
-        none: 'No rite',
+        none: `No ${kinds.rite.one}`,
         current: rite,
         choose: (id) => change(setRite(form, id)),
       }),
@@ -133,9 +134,9 @@ export function ChallengeRight({ data, actions }: PageArgs) {
     toggle(
       anchor,
       prepPicker({
-        title: 'Change custom',
+        title: `Change ${kinds.custom.one}`,
         pieces: customChoices(run, catalogue),
-        none: 'No custom',
+        none: `No ${kinds.custom.one}`,
         current: custom,
         choose: (id) => change(setCustom(form, id)),
       }),
@@ -185,19 +186,15 @@ export function ChallengeRight({ data, actions }: PageArgs) {
       <div className="crew-row">{cards}</div>
       <div className="prep-row">
         <PrepCard
-          label="Rite"
+          kind={kinds.rite}
           piece={rite}
-          cue="Change rite"
-          ask="Add a rite"
           rot={-0.7}
           busy={busy}
           onOpen={opens(chooseRite)}
         />
         <PrepCard
-          label="Custom"
+          kind={kinds.custom}
           piece={custom}
-          cue="Change custom"
-          ask="Add a custom"
           rot={0.6}
           busy={busy}
           onOpen={opens(chooseCustom)}

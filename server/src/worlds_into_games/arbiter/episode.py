@@ -5,8 +5,8 @@ A turn is one of the encounter's three steps (the owner's word): what happened i
 that fired, where the ask stands, and the one consequence from the encounter's list it ends with,
 or none. There is no grade.
 
-The schema is static (ADR-0001): ids are plain strings, and `enforce` checks every id and count
-against the encounter. Both providers' structured-output limits shape it:
+The schema is static within a world (ADR-0001, ADR-0068): ids are plain strings, and `enforce`
+checks every id and count against the encounter. Both providers' structured-output limits shape it:
 
 - every field is required and nothing has a default (OpenAI strict mode requires it; Anthropic
   counts optional fields toward a cap of 24);
@@ -17,13 +17,19 @@ against the encounter. Both providers' structured-output limits shape it:
   casing.
 
 Class docstrings and field descriptions are prompt text, sent on every call; engineer notes are
-comments. `test_arbiter_episode.py` checks the limits over the schemas both SDKs build.
+comments. A `{name}` in one stands for a word of the world's own, which `episode_form` writes out;
+`Episode` itself, with its names still in it, is never sent. `test_arbiter_episode.py` checks the
+limits over the schemas both SDKs build.
 """
 
+from collections.abc import Mapping
 from enum import StrEnum
-from typing import Annotated
+from functools import cache
+from typing import Annotated, Any
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, WithJsonSchema
+
+from worlds_into_games.content.setting import SettingWords
 
 __all__ = [
     "Aftermath",
@@ -37,6 +43,7 @@ __all__ = [
     "PieceJudgement",
     "Turn",
     "TurnJudgement",
+    "episode_form",
 ]
 
 
@@ -125,7 +132,7 @@ class TurnJudgement(_Bound):
     acted: tuple[str, ...] = Field(
         description=(
             "The ids of the committed pieces that act in this turn: forward members, the items "
-            "they carry, the rite, the customs. Never the challenge or `crew`. Empty if none."
+            "they carry, the {rite}, the {customs}. Never the challenge or `crew`. Empty if none."
         )
     )
     fired: tuple[FiredLiability, ...] = Field(
@@ -153,7 +160,7 @@ class TurnJudgement(_Bound):
         description=(
             "What the consequence falls on: a forward member's id for one that falls on a "
             "member, the id of a carried item for one that falls on an item. null for one that "
-            "falls on the caravan, and when no consequence is picked."
+            "falls on the {company}, and when no consequence is picked."
         )
     )
     reason: str = Field(description="One line on why this consequence, or why none.")
@@ -166,7 +173,7 @@ class Judgement(_Bound):
     pieces: tuple[PieceJudgement, ...] = Field(
         description=(
             "One entry per committed piece that played a part: a forward member, an item one of "
-            "them carries, the rite, or a custom. Use only ids from the encounter."
+            "them carries, the {rite}, or {a_custom}. Use only ids from the encounter."
         )
     )
     spent_on_ask: tuple[str, ...] = Field(
@@ -196,7 +203,7 @@ class Beat(_Bound):
 
     actor: str = Field(
         description=(
-            "Who acts: a forward member's id, the challenge's id, or `crew` for the caravan as a "
+            "Who acts: a forward member's id, the challenge's id, or `crew` for the {company} as a "
             "whole."
         )
     )
@@ -266,3 +273,39 @@ class Episode(_Bound):
         description="Exactly 3 turns, in order, matching judgement.turns."
     )
     aftermath: Aftermath
+
+
+# --- the form in a world's words ------------------------------------------------------------------
+
+
+@cache
+def episode_form(words: SettingWords) -> type[Episode]:
+    """`Episode` as the judge of one world is sent it: the same fields, described in that world's
+    `words`. What it parses is an `Episode`."""
+    told = {
+        "{rite}": words.the_rite,
+        "{customs}": words.customs,
+        "{a_custom}": words.custom,
+        "{company}": words.company,
+    }
+
+    class Worded(Episode):
+        @classmethod
+        def model_json_schema(cls, *args: Any, **kwargs: Any) -> dict[str, Any]:
+            return _in_words(Episode.model_json_schema(*args, **kwargs), told)
+
+    # The provider is sent the class's name with the schema.
+    Worded.__name__ = Worded.__qualname__ = Episode.__name__
+    return Worded
+
+
+def _in_words(node: Any, told: Mapping[str, str]) -> Any:
+    """`node` of a JSON schema with each name of `told` written out in every text."""
+    if isinstance(node, dict):
+        return {key: _in_words(value, told) for key, value in node.items()}
+    if isinstance(node, list):
+        return [_in_words(value, told) for value in node]
+    if isinstance(node, str):
+        for name, word in told.items():
+            node = node.replace(name, word)
+    return node
