@@ -20,6 +20,7 @@ from worlds_into_games.arbiter import (
     LiveEpisode,
     Resolution,
     ShownPart,
+    StepEnded,
     parts_of,
     resolve_encounter,
 )
@@ -226,6 +227,23 @@ async def test_a_paid_episode_that_cannot_be_shown_still_counts_its_calls(script
     assert outcome == Untold(
         attempts=2, spend=Spend(calls=2, dollars=0.01, unreported=1), failure="error"
     )
+
+
+async def test_an_episode_whose_showing_breaks_midway_is_taken_back(script):
+    script([await _a_resolution()])
+    shown = Shown()
+
+    def broken_at_the_first_step_end(part: ShownPart | Retold) -> None:
+        if isinstance(part, StepEnded):
+            raise RuntimeError("a bug in showing a part")
+        shown(part)
+
+    outcome = await tell(
+        DUNE, model_for=rehearsed, publish=broken_at_the_first_step_end, pauses=NO_PAUSES
+    )
+    assert isinstance(outcome, Untold) and outcome.failure == "error"
+    assert len(shown.parts) > 1
+    assert shown.parts[-1] == Retold()
 
 
 async def test_a_timeout_is_a_failed_attempt_of_unreported_cost(script):

@@ -27,6 +27,7 @@ or before the telling ends untold.
 
 import asyncio
 from collections.abc import Callable, Sequence
+from contextlib import suppress
 from dataclasses import dataclass
 
 from langchain_core.language_models import BaseChatModel
@@ -133,12 +134,15 @@ async def tell(
         else:
             spend = spend.plus(Spend.of_call(resolution.usage))
             if not _moved_by_inventions(resolution):
-                told = parts_of(resolution.episode, resolution.consequences)
                 try:
+                    told = parts_of(resolution.episode, resolution.consequences)
                     _show_the_rest(live.shown, told, publish, encounter)
                 except Exception:
                     # A bug, but the call is paid for: ending here keeps what it cost on the run.
                     logger.exception("Telling {} could not be shown", encounter.challenge.id)
+                    # Any part may have been shown by now. Publishing may be what broke.
+                    with suppress(Exception):
+                        publish(Retold())
                     return Untold(attempts=attempt, spend=spend, failure="error")
                 return Told(resolution=resolution, attempts=attempt, spend=spend)
             failure = "moved-outcome"
