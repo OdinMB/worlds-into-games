@@ -64,6 +64,10 @@ describe('the privacy page', () => {
   it('is right that nothing is kept another way: only one file touches the browser’s storage, and none a cookie', () => {
     const keepers = sources.filter(([, text]) => /localStorage|sessionStorage|indexedDB|document\.cookie/.test(text.replace(/^\s*(\/\/|\*|\/\*).*$/gm, '')))
     expect(keepers.map(([path]) => path)).toEqual(['/src/storage.ts'])
+    // And that file writes only what it is given, under no key of its own.
+    const storage = everyFile['/src/storage.ts']!
+    expect(found(storage, /\bsetItem\b.*/g)).toEqual(['setItem(key, value)'])
+    expect(found(storage, /\bwriteStored\b/g)).toHaveLength(1)
   })
 })
 
