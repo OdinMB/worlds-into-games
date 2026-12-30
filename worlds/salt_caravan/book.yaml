@@ -56,6 +56,11 @@ words:
   failed_title: The Road Ends
   failed: Too few can walk on. The road ends at {place}.
   failed_member: "{name} still walks."
+  # At the end the player can save the story as a file: `kept` shows once it is saved, `keep_failed` where
+  # something was missing, and `play_link` is the link to the game at the foot of the file.
+  kept: The story travels with you now. Look for it among your downloads.
+  keep_failed: Part of the story was lost on the way, so nothing was saved. Try it again.
+  play_link: Lead a caravan of your own
 
   # On the Settings page.
   keep_run: Keep walking this road

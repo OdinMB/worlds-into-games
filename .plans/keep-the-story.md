@@ -1,7 +1,7 @@
 ---
 plan-id: keep-the-story
 title: A button at the run's end saves the finished run as one page the player keeps
-status: draft
+status: in-progress
 created: 2026-12-30
 author: claude-code (AI)
 repo: OdinMB/worlds-into-games
