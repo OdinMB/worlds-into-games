@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { playHead, type HeadBook, type HeadFiles } from './head'
+import { buildFor } from './site'
 
 const PLAIN: HeadBook = {
   title: 'The Long Weekend',
@@ -14,7 +15,7 @@ const NOTHING: HeadFiles = { ico: false, png: null, touch: false, share: false }
 const EVERYTHING: HeadFiles = { ico: true, png: 192, touch: true, share: true }
 
 const head = (book: Partial<HeadBook> = {}, files: Partial<HeadFiles> = {}) =>
-  playHead({ ...PLAIN, ...book }, { files: { ...NOTHING, ...files }, siteName: null })
+  playHead({ ...PLAIN, ...book }, { ...NOTHING, ...files }, buildFor({ SETTING: 'long_weekend' }))
 
 describe('the head of the play page', () => {
   it('has every line, in the order Salt Caravan’s was written by hand, where the world has everything', () => {
@@ -23,10 +24,11 @@ describe('the head of the play page', () => {
       description: 'Lead a crew across the desert.',
       share_description: 'You choose who steps forward.',
       share_alt: 'A caravan cut from paper',
-      host: 'caravan.example',
+      host: null,
       colours: {},
     }
-    expect(playHead(book, { files: EVERYTHING, siteName: 'Worlds into Games' })).toEqual([
+    const site = { name: 'Worlds into Games', host: 'caravan.example' }
+    expect(playHead(book, EVERYTHING, { ...buildFor({}), site })).toEqual([
       '<link rel="icon" href="/world/icon.ico" sizes="16x16 32x32 48x48" />',
       '<link rel="icon" href="/world/icon.png" type="image/png" sizes="192x192" />',
       '<link rel="apple-touch-icon" href="/world/icon-touch.png" />',
@@ -45,6 +47,18 @@ describe('the head of the play page', () => {
       '<meta property="og:image:alt" content="A caravan cut from paper" />',
       '<meta name="twitter:card" content="summary_large_image" />',
     ])
+  })
+
+  it('has the addresses of its own folder for a further game of the site, on the site’s host', () => {
+    const further = buildFor({ SITE_GAME: '{ "world": "long_weekend", "path": "/long-weekend/" }' })
+    const lines = playHead({ ...PLAIN, host: 'elsewhere.example' }, EVERYTHING, further).join('\n')
+    const site = `https://${further.site!.host}/long-weekend/`
+    expect(lines).toContain(`<link rel="canonical" href="${site}" />`)
+    expect(lines).toContain(`<meta property="og:url" content="${site}" />`)
+    expect(lines).toContain(`<meta property="og:image" content="${site}world/share.jpg" />`)
+    expect(lines).toContain('<link rel="icon" href="/long-weekend/world/icon.ico"')
+    expect(lines).toContain('<meta property="og:site_name" content="Worlds into Games" />')
+    expect(lines).not.toMatch(/elsewhere|"\/world\/|\/play\//)
   })
 
   it('gives no address where the world has no host, whatever pictures it has', () => {

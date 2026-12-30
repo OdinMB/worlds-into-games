@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { memoryStorage, refused, unreachableStorage } from '../testing/storage'
-import { forgetRun, keepRun, ownRun } from './ownRun'
+import { forgetRun, keepRun, ownRun, runKey } from './ownRun'
 
 const ID = '0123456789abcdef0123456789abcdef'
 
@@ -26,6 +26,26 @@ describe('this browser’s run', () => {
     keepRun(ID)
     forgetRun('f'.repeat(32))
     expect(ownRun()).toBe(ID)
+  })
+
+  it('is kept under the name it has always had for Salt Caravan', () => {
+    // Or everyone on the road would lose their run.
+    expect(runKey('salt_caravan')).toBe('salt-caravan.run')
+    const storage = memoryStorage()
+    vi.stubGlobal('localStorage', storage)
+    keepRun(ID, 'salt_caravan')
+    expect(storage.getItem('salt-caravan.run')).toBe(ID)
+  })
+
+  it('is each game’s own: keeping or forgetting one leaves the other', () => {
+    vi.stubGlobal('localStorage', memoryStorage())
+    const other = 'f'.repeat(32)
+    keepRun(ID, 'salt_caravan')
+    keepRun(other, 'long_weekend')
+    expect([ownRun('salt_caravan'), ownRun('long_weekend')]).toEqual([ID, other])
+    forgetRun(ID, 'long_weekend')
+    forgetRun(other, 'long_weekend')
+    expect([ownRun('salt_caravan'), ownRun('long_weekend')]).toEqual([ID, null])
   })
 
   it.each(['', 'r', ID.toUpperCase(), `${ID}0`, `../${ID}`, `${ID}\n`])(

@@ -9,12 +9,10 @@ import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 
 import { playHead, WORLD_FILES, type HeadBook } from './head.ts'
+import type { Build } from './site.ts'
 
 const CLIENT = dirname(dirname(fileURLToPath(import.meta.url)))
 const WORLDS = join(dirname(CLIENT), 'worlds')
-
-/** The site every build has around the game: the overview and the legal pages. */
-const SITE_NAME = 'Worlds into Games'
 
 /** Where the play page takes the world's head. */
 const MARKER = "<!-- the world's head -->"
@@ -29,13 +27,14 @@ const TYPES = {
 type PageFile = keyof typeof TYPES
 const PAGE_FILES = Object.keys(TYPES) as PageFile[]
 
-/** The plugin for the world in the folder `name` of `worlds`; an error naming those there are if none is. */
-export function world(name: string, worlds = WORLDS): Plugin {
+/** The plugin for `build`, whose world is a folder of `worlds`; an error naming those there are if none is. */
+export function world(build: Build, worlds = WORLDS): Plugin {
   const names = readdirSync(worlds, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? [entry.name] : []))
-  if (!names.includes(name)) {
-    throw new Error(`SETTING names no world: there is no folder "${name}" in worlds/, which holds ${names.join(', ')}`)
+  if (!names.includes(build.world)) {
+    const by = build.site === null ? 'SETTING' : 'worlds/site.json'
+    throw new Error(`${by} names no world: there is no folder "${build.world}" in worlds/, which holds ${names.join(', ')}`)
   }
-  const folder = join(worlds, name)
+  const folder = join(worlds, build.world)
   const pageFile = (file: PageFile) => join(folder, 'pictures', file)
   const has = (file: PageFile) => existsSync(pageFile(file))
 
@@ -47,7 +46,7 @@ export function world(name: string, worlds = WORLDS): Plugin {
     // A PNG says its width there.
     const png = has('icon.png') ? readFileSync(pageFile('icon.png')).readUInt32BE(16) : null
     const files = { ico: has('icon.ico'), png, touch: has('icon-touch.png'), share: has('share.jpg') }
-    const head = playHead(book, { files, siteName: SITE_NAME }).join('\n    ')
+    const head = playHead(book, files, build).join('\n    ')
     const marked = Object.keys(book.colours).length === 0 ? page : page.replace('<html', '<html data-own-colours')
     // A function, since a `$` in the world's words means something in a replacement.
     return marked.replace(MARKER, () => head)
@@ -64,7 +63,7 @@ export function world(name: string, worlds = WORLDS): Plugin {
       // Vite watches only its own root, and a picture added to the world must show without a restart.
       server.watcher.add(folder)
       server.middlewares.use((request, response, next) => {
-        const file = PAGE_FILES.find((one) => request.url?.split('?')[0] === WORLD_FILES + one)
+        const file = PAGE_FILES.find((one) => request.url?.split('?')[0] === build.base + WORLD_FILES + one)
         if (file === undefined || !has(file)) return next()
         response.setHeader('Content-Type', TYPES[file])
         response.end(readFileSync(pageFile(file)))
@@ -74,7 +73,7 @@ export function world(name: string, worlds = WORLDS): Plugin {
     transformIndexHtml: { order: 'post', handler: (page) => (page.includes(MARKER) ? inWorld(page) : page) },
     generateBundle() {
       for (const file of PAGE_FILES.filter(has)) {
-        this.emitFile({ type: 'asset', fileName: `${WORLD_FILES.slice(1)}${file}`, source: readFileSync(pageFile(file)) })
+        this.emitFile({ type: 'asset', fileName: `${WORLD_FILES}${file}`, source: readFileSync(pageFile(file)) })
       }
     },
   }

@@ -60,8 +60,9 @@ export interface Book {
   description: string | null
   share_description: string | null
   share_alt: string | null
-  /** Where the game is hosted, without a scheme. */
+  /** Where the game is hosted alone, without a scheme; on the site, the site's host counts. */
   host: string | null
+  /** Where a game alone links its source code. */
   source_url: string
   colours: Partial<Record<Colour, string>>
   /** A loop's length, for a file that carries half a second of itself at each end (ADR-0057). */

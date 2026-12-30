@@ -17,9 +17,6 @@ share_alt: >-
   A salt caravan of camels and walkers cut from paper, beside the words: You write. Players choose.
   The AI judges.
 
-# Where the game is hosted: the name alone, without https://.
-host: worlds-into-games.onrender.com
-
 words:
   # While the server wakes up, and when an answer or the player's run is lost.
   slow_to_wake: The caravan is slow to stir. This can take a minute.

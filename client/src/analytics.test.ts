@@ -1,6 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { counts } from './analytics'
+import { counts, countVisit } from './analytics'
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
+})
 
 describe('counting a visit', () => {
   it.each(['worlds-into-games.onrender.com', 'salt.example'])('counts on the real site, %s', (host) => {
@@ -16,5 +21,18 @@ describe('counting a visit', () => {
 
   it('never counts in development', () => {
     expect(counts(false, 'worlds-into-games.onrender.com')).toBe(false)
+  })
+
+  it.each([
+    { game: 'of the site', withSite: 'yes', scripts: 1 },
+    { game: 'alone', withSite: '', scripts: 0 },
+  ])('loads $scripts scripts for a game $game that is online', ({ withSite, scripts }) => {
+    const append = vi.fn()
+    vi.stubEnv('PROD', true)
+    vi.stubEnv('WITH_SITE', withSite)
+    vi.stubGlobal('location', { hostname: 'salt.example' })
+    vi.stubGlobal('document', { createElement: () => ({}), head: { append } })
+    countVisit()
+    expect(append).toHaveBeenCalledTimes(scripts)
   })
 })

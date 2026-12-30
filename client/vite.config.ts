@@ -2,21 +2,32 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
+import { around } from './world/around.ts'
 import { world } from './world/plugin.ts'
+import { buildFor } from './world/site.ts'
 
-/** The site's public host, which the credit in the pages' footers names (`%PUBLIC_HOST%` there): a
- * domain of its own, once it has one, changes it here and as `host` in Salt Caravan's book.yaml. */
-const PUBLIC_HOST = 'worlds-into-games.onrender.com'
+// One game, with the site around it or alone; build.mjs runs one build for each game of the site.
+const build = buildFor(process.env)
 
 export default defineConfig({
-  // The world the game is played in, by its folder's name, as for the server.
-  plugins: [react(), tailwindcss(), world(process.env.SETTING || 'salt_caravan')],
-  // Four pages, each an HTML file of its own (ADR-0056): an address without one is a 404.
+  base: build.base,
+  plugins: [react(), tailwindcss(), world(build), around(build)],
+  // Each page is an HTML file of its own (ADR-0056): an address without one is a 404.
   appType: 'mpa',
-  define: { 'import.meta.env.PUBLIC_HOST': JSON.stringify(PUBLIC_HOST) },
+  // The pictures and icons of the overview and the legal pages.
+  publicDir: build.withPages ? 'public' : false,
+  // The first is `%PUBLIC_HOST%` in those pages; the others are declared in src/env.d.ts. All are texts, since
+  // vitest hands them on as such: `false` would come to a test as 'false', which counts as true.
+  define: {
+    'import.meta.env.PUBLIC_HOST': JSON.stringify(build.site?.host ?? ''),
+    'import.meta.env.WITH_SITE': JSON.stringify(build.site === null ? '' : 'yes'),
+    'import.meta.env.WORLD': JSON.stringify(build.world),
+  },
   build: {
     rolldownOptions: {
-      input: ['index.html', 'play/index.html', 'imprint/index.html', 'privacy/index.html'],
+      input: build.withPages
+        ? ['index.html', 'play/index.html', 'imprint/index.html', 'privacy/index.html']
+        : ['play/index.html'],
     },
   },
   server: {

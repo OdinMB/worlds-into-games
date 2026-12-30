@@ -478,7 +478,7 @@
     "description": "Lead a salt caravan’s crew across the desert. Choose who steps forward and with what; an AI judges each encounter and tells it as a storybook episode. Free, in the browser, without an account.",
     "share_description": "Lead a salt caravan’s crew across the desert. You choose who steps forward; an AI judges each encounter and tells it as a story. Free, in the browser.",
     "share_alt": "A salt caravan of camels and walkers cut from paper, beside the words: You write. Players choose. The AI judges.",
-    "host": "worlds-into-games.onrender.com",
+    "host": null,
     "source_url": "https://github.com/OdinMB/worlds-into-games",
     "colours": {},
     "loops": {

@@ -8,13 +8,14 @@ import imprint from '../../imprint/index.html?raw'
 import overview from '../../index.html?raw'
 import playPage from '../../play/index.html?raw'
 import privacy from '../../privacy/index.html?raw'
-import viteConfig from '../../vite.config.ts?raw'
-import { playHead, WORLD_FILES } from '../../world/head'
+import { playHead } from '../../world/head'
+import { buildFor, GAMES, PUBLIC_HOST } from '../../world/site'
+import { runKey } from '../api/ownRun'
 import { book } from '../world/world'
 import { plain } from './plain'
 
 /** The game's page with Salt Caravan's head, all of whose files are there. */
-const head = playHead(book, { files: { ico: true, png: 192, touch: true, share: true }, siteName: 'Worlds into Games' })
+const head = playHead(book, { ico: true, png: 192, touch: true, share: true }, buildFor({}))
 const game = playPage.replace(/<!--.*?-->/, () => head.join('\n'))
 
 const sitePages = { overview, imprint, privacy }
@@ -28,10 +29,11 @@ function found(text: string, pattern: RegExp): string[] {
 
 describe('the privacy page', () => {
   it('names every key the browser keeps, and no other', () => {
-    const kept = new Set(sources.flatMap(([, text]) => found(text, /['"`](salt-caravan\.[\w-]+)['"`]/g)))
-    const named = new Set(found(privacy, /<code>(salt-caravan\.[\w-]+)<\/code>/g))
-    expect(kept.size).toBeGreaterThan(0)
-    expect(named).toEqual(kept)
+    // Those written out in the code are the same in every game; each game has its run's besides.
+    const everywhere = sources.flatMap(([, text]) => found(text, /['"`](salt-caravan\.[\w-]+)['"`]/g))
+    expect(everywhere).not.toEqual([])
+    const kept = [...everywhere, ...GAMES.map(({ world }) => runKey(world))]
+    expect(new Set(found(privacy, /<code>([\w-]+\.[\w-]+)<\/code>/g))).toEqual(new Set(kept))
   })
 
   it('is right that nothing is kept another way: only one file touches the browser’s storage, and none a cookie', () => {
@@ -44,7 +46,7 @@ describe('what the site loads', () => {
   /** The page without its comments, its plain links and its own address, which load nothing by
    * themselves. */
   const loading = (html: string) =>
-    html.replace(/<!--.*?-->|<a\s[^>]*>|<link rel="canonical"[^>]*>/gs, '').replaceAll(`https://${book.host}/`, '/')
+    html.replace(/<!--.*?-->|<a\s[^>]*>|<link rel="canonical"[^>]*>/gs, '').replaceAll(`https://${PUBLIC_HOST}/`, '/')
 
   it.each(Object.entries(pages))('comes from our own site on the %s page', (_, html) => {
     const loaded = found(loading(html), /\s(?:src|srcset|href|data|poster|action)="([^"]*)"/g)
@@ -124,14 +126,13 @@ describe('the legal pages', () => {
     },
   )
 
-  it('have the site’s name put into that credit by the build', () => {
-    expect(viteConfig).toMatch(/define: \{ 'import\.meta\.env\.PUBLIC_HOST': JSON\.stringify\(PUBLIC_HOST\) \}/)
-    expect(viteConfig).toMatch(/^const PUBLIC_HOST = '[\w-]+(\.[\w-]+)+'$/m)
+  it('have the site’s host put into that credit by the build', () => {
+    expect(import.meta.env.PUBLIC_HOST).toBe(PUBLIC_HOST)
+    expect(PUBLIC_HOST).toMatch(/^[\w-]+(\.[\w-]+)+$/)
   })
 
-  it('and the game name the same host', () => {
-    // The game's stands in its world's book.yaml: a new host changes both.
-    expect(viteConfig).toContain(`const PUBLIC_HOST = '${book.host}'`)
+  it('and the site’s games take the host from one place, not from their worlds', () => {
+    expect(book.host).toBeNull()
   })
 })
 
@@ -139,7 +140,7 @@ describe('a shared link', () => {
   const files = Object.keys(import.meta.glob(['/public/*', '@world/pictures/*.*']))
   const shared = [
     { path: '/', html: overview, host: '%PUBLIC_HOST%', picture: '/og.jpg', file: '/public/og.jpg' },
-    { path: '/play/', html: game, host: book.host, picture: `${WORLD_FILES}share.jpg`, file: '/pictures/share.jpg' },
+    { path: '/play/', html: game, host: PUBLIC_HOST, picture: '/world/share.jpg', file: '/pictures/share.jpg' },
   ]
 
   it.each(shared)('to $path shows a title, words and our picture at its full address', ({ path, html, host, picture, file }) => {

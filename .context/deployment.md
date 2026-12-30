@@ -14,12 +14,14 @@ first deploy.
 - `worlds-into-games`: the client as a static site (ADR-0056): the overview at `/`, the game at
   `/play/`, the legal notice at `/imprint/`, the privacy page at `/privacy/`. It rewrites `/api/*` to
   the backend's public address, and each of the three folders, with and without its last slash, to
-  its page. Any other address is a 404. `NODE_VERSION` copies `.node-version`.
+  its page. Any other address is a 404. `NODE_VERSION` copies `.node-version`. Its build runs once for
+  each game of `worlds/site.json` (`client/build.mjs`, ADR-0065); a further game needs its two rewrites.
 
 Both services build from the repository's root, without a `rootDir`, since both read `worlds/`
 (ADR-0059); the server is told where it is by `WORLDS_DIR`, and holds the worlds `worlds/site.json` lists,
 each of which must be playable or the server does not start (ADR-0064). To host one world alone, set
-`SETTING` to its folder's name on both services, in the dashboard. Each service's `buildFilter` names the
+`SETTING` to its folder's name on both services, in the dashboard; the site is then that game without the
+overview, the legal pages and the visit count, and the rewrites of `/imprint` and `/privacy` lead nowhere. Each service's `buildFilter` names the
 folders whose changes deploy it. Render does not say whether leaving `rootDir` out of the blueprint
 clears it on a service that has one: where the services were created before this change, check in the
 dashboard that *Root Directory* is empty on both.
@@ -100,19 +102,18 @@ The production server sends the owner silent pushes through ntfy (ADR-0054, `ale
 
 ## Visit counts
 
-The overview and the game each count a visit with Simple Analytics (`client/src/analytics.ts`), without
-cookies; the legal pages count none. The script is loaded only by a production build on a public host
-name, so nothing is sent from a development machine. A browser that asks not to be tracked is not
+The overview and the site's games each count a visit with Simple Analytics (`client/src/analytics.ts`),
+without cookies; the legal pages count none, nor does a game built alone. The script is loaded only by a
+production build on a public host name, so nothing is sent from a development machine. A browser that asks not to be tracked is not
 counted. The free plan asks for a credit in the footer that carries the site's host name:
-`PUBLIC_HOST` in `client/vite.config.ts`, written into the three pages by the build.
+`PUBLIC_HOST` in `client/world/site.ts`, written into the three pages by the build.
 
 ## Not yet deployed
 
 Waiting for the first deploy, with the owner at Render's dashboard:
 
-- **The host name.** `PUBLIC_HOST` in `client/vite.config.ts` and `host` in
-  `worlds/salt_caravan/book.yaml` are the name Render is expected to give. Correct both if the name or a
-  domain of its own turns out otherwise, and write `client.json` again; a test compares them.
+- **The host name.** `PUBLIC_HOST` in `client/world/site.ts` is the name Render is expected to give. Correct
+  it there, and nowhere else, if the name or a domain of its own turns out otherwise.
 - **The pages.** `/play`, `/imprint` and `/privacy` open with and without a last slash, an unknown
   address is a 404, and the game keeps its `#…` through a reload.
 - **Visit counts.** Before the deploy the owner adds the site in Simple Analytics, on a free slot. Then a

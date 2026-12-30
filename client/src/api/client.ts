@@ -122,8 +122,10 @@ async function send<T>(path: string, body?: unknown): Promise<T> {
   return answered<T>(path, { method: 'POST', body: JSON.stringify(body) })
 }
 
+/** Starts a run in this build's world, named in the address since a server from before runs had one would
+ * refuse it in the body (ADR-0064). Every later request goes by the run alone. */
 export function startRun(request: NewRunRequest): Promise<RunView> {
-  return send<RunView>('/api/runs', request)
+  return send<RunView>(`/api/runs?world=${import.meta.env.WORLD}`, request)
 }
 
 /** The run as the server holds it, or null where it is over for this browser: the app has no such

@@ -161,8 +161,9 @@ class Book(_Defaulted):
     description: Sentence | None = None
     share_description: Sentence | None = None
     share_alt: Sentence | None = None
-    # Where the game is hosted: the pages' own address needs it.
+    # Where the game is hosted alone; the owner's site has its own (client/world/site.ts).
     host: Host | None = None
+    # Where a game alone links its source code.
     source_url: Address = "https://github.com/OdinMB/worlds-into-games"
     words: BookWords = BookWords()
     colours: dict[ColourName, Colour] = Field(default_factory=dict[ColourName, Colour])

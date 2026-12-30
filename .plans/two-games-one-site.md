@@ -8,11 +8,7 @@ repo: OdinMB/worlds-into-games
 themes: [handover]
 decisions:
   - ref: .context/decisions/0064-one-site-one-server-and-each-run-names-its-world.md
-  - id: ADR-0065
-    title: Each game is a build of its own, and only a build without SETTING is the owner's site
-    status: proposed
-    context: A client build holds one world, and a stranger's build must carry neither the overview nor the owner's legal pages, host or visit count.
-    decision: Without SETTING the site is built, one Vite build per game listed in worlds/site.json, merged into one folder; with SETTING that world's game is built alone. Replaces the stub ADR-0062.
+  - ref: .context/decisions/0065-each-game-is-a-build-of-its-own.md
 type: feature
 complexity: complex
 ---

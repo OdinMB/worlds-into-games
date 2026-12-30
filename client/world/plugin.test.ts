@@ -7,23 +7,25 @@ import { build, createServer, resolveConfig, type InlineConfig, type Rolldown } 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { world } from './plugin'
+import { buildFor, type Build } from './site'
 
+const alone = (name: string) => buildFor({ SETTING: name })
 const ROOT = resolve(import.meta.dirname, '../..')
 const PLAY_PAGE = readFileSync(join(ROOT, 'client', 'play', 'index.html'), 'utf-8')
 
 describe('the world a build is connected to', () => {
   it('is refused where there is no such folder, naming those there are', () => {
-    expect(() => world('salt_caravn')).toThrow(/salt_caravn.*salt_caravan/)
+    expect(() => world(alone('salt_caravn'))).toThrow(/salt_caravn.*salt_caravan/)
   })
 
   it('is one of the folders by its name, never a path', () => {
-    for (const path of ['../worlds/salt_caravan', '../server', '.', '']) expect(() => world(path)).toThrow(/worlds/)
+    for (const path of ['../worlds/salt_caravan', '../server', '.']) expect(() => world(alone(path))).toThrow(/worlds/)
   })
 
   it('opens its own folder and the client to the dev server, and nothing else', async () => {
     // The repository's root and server/ hold the .env and the stored runs.
     const config = await resolveConfig(
-      { configFile: false, root: join(ROOT, 'client'), plugins: [world('salt_caravan')] },
+      { configFile: false, root: join(ROOT, 'client'), plugins: [world(alone('salt_caravan'))] },
       'serve',
     )
     const allowed = config.server.fs.allow.map((folder) => resolve(folder).toLowerCase())
@@ -46,14 +48,14 @@ describe('the play page', () => {
     rmSync(folder, { recursive: true, force: true })
   })
 
-  /** A world called `heist` with these colours and files in its `pictures/`. */
-  function heist(colours: Record<string, string>, pictures: Record<string, Buffer> = {}): InlineConfig {
+  /** A world called `heist` with these colours and files in its `pictures/`, built as asked. */
+  function heist(colours: Record<string, string>, pictures: Record<string, Buffer> = {}, asked: Build = alone('heist')): InlineConfig {
     const worlds = join(folder, 'worlds')
     for (const part of ['generated', 'pictures']) mkdirSync(join(worlds, 'heist', part), { recursive: true })
     const book = { title: 'The Heist', description: null, share_description: null, share_alt: null, host: null, colours }
     writeFileSync(join(worlds, 'heist', 'generated', 'client.json'), JSON.stringify({ book }))
     for (const [name, data] of Object.entries(pictures)) writeFileSync(join(worlds, 'heist', 'pictures', name), data)
-    return { configFile: false, root: join(folder, 'client'), logLevel: 'silent', plugins: [world('heist', worlds)] }
+    return { configFile: false, root: join(folder, 'client'), base: asked.base, logLevel: 'silent', plugins: [world(asked, worlds)] }
   }
 
   async function built(config: InlineConfig): Promise<Map<string, string>> {
@@ -79,6 +81,13 @@ describe('the play page', () => {
     expect(page).not.toContain('icon.ico')
     expect([...files.keys()].filter((name) => name.startsWith('world/')).sort()).toEqual(['world/icon.png', 'world/share.jpg'])
     expect(files.get('world/share.jpg')).toBe('a picture')
+  })
+
+  it('names the files under its own folder for a further game of the site, whose output is that folder', async () => {
+    const further = buildFor({ SITE_GAME: '{ "world": "heist", "path": "/the-heist/" }' })
+    const files = await built(heist({}, { 'icon.png': png(512) }, further))
+    expect(files.get('play/index.html')).toContain('href="/the-heist/world/icon.png"')
+    expect(files.has('world/icon.png')).toBe(true)
   })
 
   it('is marked where the world has colours of its own, and only there', async () => {

@@ -15,8 +15,9 @@ content and the player's slot choices. Runs are stored (in production in the own
 Postgres, deleted after 90 days untouched) with nothing about the player: a random id, content ids,
 choices and told stories. The client keeps three things in `localStorage`: the reading pace
 (`salt-caravan.pace`), the sound settings (`salt-caravan.sound`) and the random id of this browser's
-run (`salt-caravan.run`), the only way to that run (ADR-0048). Simple Analytics counts visits to the
-overview and the game, without cookies and only on the live site. `client/privacy/index.html` says all
+run (`salt-caravan.run`; each game of the site keeps its own, by its world's name), the only way to that
+run (ADR-0048). Simple Analytics counts visits to the overview and the site's games, without cookies and
+only on the live site. `client/privacy/index.html` says all
 this to players: change it, and its date, in the same commit as anything stored or sent. OpenAI is
 told to store no call (`store: false`), and the owner's alerts through ntfy hold fixed words and
 counts, nothing about a run (ADR-0054). No quota or bot check is
@@ -98,6 +99,9 @@ script.
 - A route that loads a run holds `tellings.hold(run_id)` from the load to the save, and calls the
   store through `in_thread` (`api/store_calls.py`; ADR-0047). It gets the run's content with the run, from
   `api/loaded_run.py`: a run stays in its own world, and no route picks one for it (ADR-0064).
+- The client is built once per game of `worlds/site.json` (`client/build.mjs`), each holding its own world
+  only. With `SETTING` a build is that world's game alone, without the owner's overview, legal pages, host
+  or visit count (`buildFor` in `client/world/site.ts`; ADR-0065).
 - The client sends an action once: where its answer is lost it reads the run again, never sends the
   action again, since a Set out costs a paid telling (ADR-0050).
 - An alert to the owner goes through `alerts.owner.Alerts` and says only what its template in

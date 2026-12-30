@@ -69,3 +69,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0061 · The client asks for a picture by what it shows and always gets one, the world's or a drawn stand-in](decisions/0061-a-picture-by-what-it-shows.md)
 - [ADR-0063 · A loop without a given length is made seamless by the player](decisions/0063-the-player-makes-a-loop-seamless.md)
 - [ADR-0064 · Both games run on one site and one server, and each run names its world](decisions/0064-one-site-one-server-and-each-run-names-its-world.md)
+- [ADR-0065 · Each game is a build of its own, and only a build without SETTING is the owner's site](decisions/0065-each-game-is-a-build-of-its-own.md)

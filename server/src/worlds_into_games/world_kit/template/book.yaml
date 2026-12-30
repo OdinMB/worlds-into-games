@@ -19,6 +19,10 @@ title: "@title@"
 #host: my-world.example.org
 #share_alt: The crew cut from paper, beside the name of the game
 
+# Where the game links its source code. If you change the code and put the game online, the licence asks you
+# to offer yours; without this line the link leads to the code you started from.
+#source_url: https://github.com/you/your-copy
+
 # How pictures and sounds are to be made. `npm run world -- prompts @world@` puts these words into the prompt
 # for every picture and sound that is not there yet. Without them it asks for plain cut paper.
 #picture_style: >-

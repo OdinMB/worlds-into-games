@@ -111,6 +111,12 @@ describe('a request', () => {
     expect(await failed).toBeInstanceOf(Unreachable)
   })
 
+  it('names the world where it starts a run', async () => {
+    answer(() => jsonAnswer(run, 201))
+    await startRun({ randomize: true })
+    expect(fetched.mock.calls.map(([url]) => url)).toEqual(['/api/runs?world=salt_caravan'])
+  })
+
   it('is not sent to a server asleep until it has woken', async () => {
     const asked: string[] = []
     let awake = false

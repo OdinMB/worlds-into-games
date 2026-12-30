@@ -1,6 +1,7 @@
 // `npm run dev -- [live|haiku|rehearsal] [world]`: the game server and the client's dev server together, for
 // playing locally. The words stand in either order (dev-args.mjs). Without the first, ARBITER decides, else
-// the live arbiter (ADR-0025); without the second, SETTING in the shell, else Salt Caravan.
+// the live arbiter (ADR-0025). Without the second, SETTING in the shell names the world, and otherwise the
+// owner's site is started, with its first game. A world that is named is a game alone (ADR-0065).
 //
 // The server reads server/.env through uvicorn's --env-file when the file exists; a variable already set in
 // the shell wins over the file. Only the world never comes from there, since the client can't see that file.
@@ -12,7 +13,7 @@
 //
 // Ctrl+C stops everything; if the client stops, or the server can't start, the other is stopped too.
 
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { readArgs } from "./dev-args.mjs";
@@ -21,8 +22,9 @@ import { ROOT, venvProgram, WINDOWS } from "./venv.mjs";
 import { watchFiles } from "./watch.mjs";
 import { buildWorld, watchWorld, WORLDS } from "./world-watch.mjs";
 
-/** The world the server and the client play where neither is told another. */
-const DEFAULT_WORLD = "salt_caravan";
+/** The world whose folder is built and watched where none is named: the site's first, which the client shows
+ * then (client/world/site.ts). The server holds all of the site's. */
+const DEFAULT_WORLD = JSON.parse(readFileSync(join(WORLDS, "site.json"), "utf-8"))[0].world;
 const SERVER_CODE = join(ROOT, "server", "src");
 
 /** What Vite prints for each question the page asks a server that isn't there. */

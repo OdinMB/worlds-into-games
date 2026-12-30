@@ -5,6 +5,7 @@ Check 11 covers the pool size. Checks 9 and 11 cover the canonical address, CORS
 client-IP hop count once those settings exist; none does yet.
 """
 
+import json
 import re
 from collections.abc import Iterator, Mapping
 from pathlib import Path
@@ -322,6 +323,16 @@ def test_18_every_page_is_reached_with_and_without_its_slash(static_site):
             assert rewrites.get(source) == f"/{folder}/index.html", source
     # An unknown address is a 404, not a second overview.
     assert [r["source"] for r in routes if "*" in r["source"]] == ["/api/*"]
+
+
+def test_25_every_game_of_the_site_is_reached_with_and_without_its_slash(static_site):
+    routes = static_site["routes"]
+    rewrites = {r["source"]: r["destination"] for r in routes if r["type"] == "rewrite"}
+    for game in json.loads((ROOT / "worlds" / "site.json").read_text(encoding="utf-8")):
+        path = game["path"]
+        assert path.startswith("/") and path.endswith("/"), path
+        for source in (path.removesuffix("/"), path):
+            assert rewrites.get(source) == f"{path}index.html", source
 
 
 # ---------------------------------------------------------------------------

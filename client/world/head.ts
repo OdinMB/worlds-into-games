@@ -1,9 +1,10 @@
 // The lines a world puts into the head of its play page (play/index.html, at the page's one marker): its
 // icons, its title and descriptions, what a shared link shows, and its colours.
 
-/** Where the play page is, and where the files beside a world's folders of pictures are served. */
-const PLAY = '/play/'
-export const WORLD_FILES = '/world/'
+import type { Build } from './site.ts'
+
+/** Where the files beside a world's folders of pictures are served, under the build's own address. */
+export const WORLD_FILES = 'world/'
 
 /** The part of `book` in a world's client.json that the head is written from. */
 export interface HeadBook {
@@ -11,7 +12,7 @@ export interface HeadBook {
   description: string | null
   share_description: string | null
   share_alt: string | null
-  /** Where the game is hosted, without a scheme. */
+  /** Where the game is hosted alone, without a scheme. On the site, the site's own host counts. */
   host: string | null
   colours: Readonly<Record<string, string | undefined>>
 }
@@ -23,12 +24,6 @@ export interface HeadFiles {
   png: number | null
   touch: boolean
   share: boolean
-}
-
-interface Options {
-  files: HeadFiles
-  /** The name of the site around the game, or null where the game is a site by itself. */
-  siteName: string | null
 }
 
 /** The desk's paper (`--desk` in book.css), which a world's own sand stands in for. */
@@ -53,19 +48,20 @@ function drawnIcon({ colours }: HeadBook): string {
   return `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(svg)}" />`
 }
 
-function icons(book: HeadBook, { ico, png, touch }: HeadFiles): string[] {
+/** The icons' lines, their files being in `folder`. */
+function icons(book: HeadBook, { ico, png, touch }: HeadFiles, folder: string): string[] {
   const lines: string[] = []
-  if (ico) lines.push(`<link rel="icon" href="${WORLD_FILES}icon.ico" sizes="16x16 32x32 48x48" />`)
-  if (png !== null) lines.push(`<link rel="icon" href="${WORLD_FILES}icon.png" type="image/png" sizes="${png}x${png}" />`)
+  if (ico) lines.push(`<link rel="icon" href="${folder}icon.ico" sizes="16x16 32x32 48x48" />`)
+  if (png !== null) lines.push(`<link rel="icon" href="${folder}icon.png" type="image/png" sizes="${png}x${png}" />`)
   if (lines.length === 0) lines.push(drawnIcon(book))
-  if (touch) lines.push(`<link rel="apple-touch-icon" href="${WORLD_FILES}icon-touch.png" />`)
+  if (touch) lines.push(`<link rel="apple-touch-icon" href="${folder}icon-touch.png" />`)
   return lines
 }
 
-/** The picture a shared link shows, which has to be named by its full address. */
-function sharedPicture(site: string, alt: string | null): string[] {
+/** The picture a shared link shows, whose `folder` has to be a full address. */
+function sharedPicture(folder: string, alt: string | null): string[] {
   return [
-    property('og:image', `${site}${WORLD_FILES}share.jpg`),
+    property('og:image', `${folder}share.jpg`),
     property('og:image:width', '1200'),
     property('og:image:height', '630'),
     ...(alt === null ? [] : [property('og:image:alt', alt)]),
@@ -78,20 +74,23 @@ function ownColours({ colours }: HeadBook): string[] {
   return set.length === 0 ? [] : [`<style>:root{${set.join(';')}}</style>`]
 }
 
-/** The head's lines for `book`, in the order they stand on the page. */
-export function playHead(book: HeadBook, { files, siteName }: Options): string[] {
-  const site = book.host === null ? null : `https://${book.host}`
+/** The head's lines for `book` in `build`, in the order they stand on the page. A game of the site has the
+ * site's name and host; one alone its own title and, where its world gives one, its own host. */
+export function playHead(book: HeadBook, files: HeadFiles, { site, page, base }: Build): string[] {
+  const host = site?.host ?? book.host
+  const origin = host === null ? null : `https://${host}`
+  const folder = `${base}${WORLD_FILES}`
   const shared = book.share_description ?? book.description
-  const picture = site !== null && files.share ? sharedPicture(site, book.share_alt) : []
+  const picture = origin !== null && files.share ? sharedPicture(`${origin}${folder}`, book.share_alt) : []
   return [
-    ...icons(book, files),
+    ...icons(book, files, folder),
     `<title>${escaped(book.title)}</title>`,
     ...(book.description === null ? [] : [named('description', book.description)]),
-    ...(site === null ? [] : [`<link rel="canonical" href="${site}${PLAY}" />`]),
+    ...(origin === null ? [] : [`<link rel="canonical" href="${origin}${page}" />`]),
     named('theme-color', book.colours.sand ?? DESK),
     property('og:type', 'website'),
-    property('og:site_name', siteName ?? book.title),
-    ...(site === null ? [] : [property('og:url', `${site}${PLAY}`)]),
+    property('og:site_name', site?.name ?? book.title),
+    ...(origin === null ? [] : [property('og:url', `${origin}${page}`)]),
     property('og:title', book.title),
     ...(shared === null ? [] : [property('og:description', shared)]),
     ...picture,

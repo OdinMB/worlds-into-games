@@ -191,6 +191,26 @@ Tried on Windows from `new` to the end of a rehearsed road.
   worlds. In `test_api_worlds.py` the ferry's challenges and places get names of their own, so that a view
   drawn from the wrong world shows; the heist has its own, and `_drawn_from` can then go by those.
 
+**Milestone B of `two-games-one-site.md`, done 2026-12-30.** Without `SETTING` the client is the owner's
+site, one build per game of `site.json`; with it, that world's game alone. ADR-0065 is in the log, and
+milestones 1 to 8, 10 and 11 of this plan are settled.
+
+- Pages, heads and API answers of Salt Caravan's site equal milestone 7's.
+- Tried by hand with a world from `new`, removed since: alone, its build held no overview, legal page, owner's
+  host or visit count; as a second game of the site, every address in its page, styles and scripts was there.
+  Milestone 9's `build.test.ts` turns both into tests. `buildAll(games, outDir)` takes any list of games, so it
+  needs no change of `site.json`.
+- `build.mjs` is JavaScript, which `tsc` does not check: a test in TypeScript imports it by a name in a
+  variable, or with a declaration of its own.
+- For the two vitest projects: `buildFor({ SETTING: 'long_weekend' })` is a game alone; a game of the site is
+  `buildFor({ SITE_GAME: JSON.stringify(game) })`. Vitest writes the defines `WORLD`, `WITH_SITE` and
+  `PUBLIC_HOST` into `process.env` as texts, by its own code even for both projects at once: check that each
+  project sees its own, and set them in its `test.env` if not.
+- The gate for a finished world is there: `test_a_game_of_the_site_is_finished` in `test_world_kit.py`. So
+  milestone 9 must not put the heist into `site.json`.
+- For milestone D, a new game in `site.json` makes these tests fail until each is done: its two rewrites
+  (`test_render_blueprint.py`), its run's key on the privacy page (`promises.test.ts`) and the gate.
+
 ## Problem
 
 The overview invites people to "Try it with yours", but only a world's texts can be changed. About 21

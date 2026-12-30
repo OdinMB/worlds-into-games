@@ -52,14 +52,15 @@ In code, `api.stand_ins.stand_in_for(settings.arbiter)` gives the model for each
 ### Playing locally
 
 `npm run dev -- [live|haiku|rehearsal] [world]` (`scripts/dev.mjs`) starts the server and the client dev
-server and prints the address, `http://localhost:5173/play/`. Without a world it plays the one `SETTING`
-names in the shell, else Salt Caravan; a `SETTING` in `server/.env` doesn't count, since the client can't see
-that file. It writes the world's `client.json` first and after every change to its texts, and starts the
+server and prints the address, `http://localhost:5173/play/`. With a world, or one that `SETTING` names in the
+shell, it plays that game alone. Without, it shows the owner's site with its first game, Salt Caravan; at
+another game's address it says how to start that one. A `SETTING` in `server/.env` doesn't count, since the
+client can't see that file. It writes the world's `client.json` first and after every change to its texts, and starts the
 server again with it, or with a change to the server's code. It does so itself, without uvicorn's `--reload`,
 which on Windows sends Ctrl+C to everything in the terminal. A change that breaks the world is named and
-left out until it is mended. The game is one of the site's four pages (ADR-0056): `/` is the overview,
-`/imprint/` and `/privacy/` the legal pages, each with its last slash here; an address without a page
-is a 404. Then pick five of the ten crew (or draw five), and walk the road of 8 thresholds, Set out at
+left out until it is mended. On the site, `/` is the overview, `/imprint/` and `/privacy/` the legal pages
+(ADR-0056), each with its last slash here; an address without a page is a 404. To see the whole site with
+every game, run `npm run client:build`, then `npm --prefix client run preview`. In the game, pick five of the ten crew (or draw five), and walk the road of 8 thresholds, Set out at
 each.
 Under the default `live` a whole road costs about 1 cent at the bake-off's measure, and the
 server logs each threshold's calls and spend with the run's id (start it as "A live run" below
@@ -68,8 +69,8 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
 - Without `DATABASE_URL`, runs are kept as `server/runs/<run id>.json` (gitignored; `RUNS_DIR` names
   another folder), one file each, replaced after every change; a run picks up where it was last
   saved, after a reload or a server restart.
-- Each browser plays its own run, whose id it keeps in `localStorage` (`salt-caravan.run`,
-  ADR-0048): remove that entry to come back to the crew pick, or open a private window for a second
+- Each browser plays its own run, whose id it keeps in `localStorage` (`salt-caravan.run`, and `<name>.run`
+  for another world, with hyphens in its name; ADR-0048): remove that entry to come back to the crew pick, or open a private window for a second
   run beside the first. *Begin a new run* on the Settings tab ends the open one first, after asking
   (`POST /api/runs/{id}/end`, which ends it as `left`); a finished run stays open after a reload
   until *Set out again*.
@@ -90,8 +91,9 @@ says); under `rehearsal` a telling takes a few seconds and costs nothing.
   restart mid-story leaves the run before its threshold.
 - Driving the API in-process (tests, a simulator): build an app of your own with
   `api.app.create_app(settings, parts=AppParts(worlds, store, tellings, seed=...),
-  configure_logging=False)`, `worlds` being each world's content by its folder's name. The parts and the spend cap are on its state from the start, since
-  its lifespan does not run under httpx's `ASGITransport`; the caller closes the tellings.
+  configure_logging=False)`, `worlds` being each world's content by its folder's name. The parts and the
+  spend cap are on its state from the start, since its lifespan does not run under httpx's
+  `ASGITransport`; the caller closes the tellings.
   `FileRunStore` takes any folder and creates it on the first save; `Tellings(store, worlds,
   partial(rehearsal, pause_s=0), retry_pauses=())` tells without waiting (`serving` in
   `server/tests/api_support.py` does exactly this, and `harness/roads.py`). To test the wiring
@@ -169,7 +171,7 @@ npm run world -- build salt_caravan
 ```
 
 It writes nothing for a world the server would refuse to start on (`run/playable.py` judges for both).
-The client imports the chosen world's folder as `@world` (`client/world/plugin.ts`), only in
+The client imports its build's world, one folder, as `@world` (`client/world/plugin.ts`), only in
 `client/src/world/` and, for the sounds, in `client/src/audio/files.ts`, tests aside.
 `client/tsconfig.app.json` points that name at Salt Caravan, so the type check holds the file's shape
 to `world.ts`.
@@ -179,8 +181,9 @@ A picture is found by its name (ADR-0061): `<Picture of={{ kind: 'crew', id: 'ha
 (`client/src/world/standIns.tsx`). To see the drawings in the book, play a copy of a world without its
 `pictures/`.
 
-The head of `/play/` is the world's too: `client/world/head.ts` writes its lines, and the plugin puts them
-at the marker in `client/play/index.html` and serves the icons and `share.jpg` under `/world/`. Colours a
+The head of the game's page is the world's too: `client/world/head.ts` writes its lines, and the plugin puts
+them at the marker in `client/play/index.html` and serves the icons and `share.jpg` from `world/` under the
+build's own address (`/world/`, or for a further game of the site `/<its address>/world/`). Colours a
 world sets stand there as well, over the palette in `client/src/index.css`, and `data-own-colours` on
 `<html>` has the book's shades of paper mixed from them (the top of `book.css`). So a colour in the book is
 a variable, but for the shadows, the cut-outs' outlines, the brass, the wax and the lanterns' glow, which are the same in
@@ -208,9 +211,10 @@ words and no flags, and a message says where a mistake is (file, line, the piece
 
 A setting is one folder in `worlds/` (ADR-0052, ADR-0059); `README.md` lists its files.
 `worlds/site.json` lists the games of the owner's site, which a server holds together, each run staying in
-its own world (ADR-0064). `SETTING=<folder>` gives one world alone, for the server and for the client's dev
-server and build: set it for both, as `npm run dev -- <mode> <world>` does.
-A server installed as a package finds `worlds/` through `WORLDS_DIR`.
+its own world (ADR-0064), and the client is built once for each (`client/build.mjs`, ADR-0065).
+`SETTING=<folder>` gives one world's game alone, for the server and for the client's dev server and build: set
+it for both, as `npm run dev -- <mode> <world>` does. A game enters `site.json` once it is finished
+(`test_world_kit.py`), with two rewrites in `render.yaml` and its run's key on the privacy page. A server installed as a package finds `worlds/` through `WORLDS_DIR`.
 
 - The server refuses to start on a setting that is broken or too small. It checks each file, then the
   references between them, then the size and the example together, and names every problem of the
@@ -222,7 +226,8 @@ A server installed as a package finds `worlds/` through `WORLDS_DIR`.
 - `book.yaml` never reaches the arbiter and stays out of the content hash, so rewording the book marks no
   stored run as rolled on other content (`content/book.py`, which holds every default).
 - `server/tests/test_other_setting.py` plays a threshold of a small second world
-  (`fixtures/night_ferry/`), and `test_api_worlds.py` one server that holds both. The simulation harness plays Salt Caravan only.
+  (`fixtures/night_ferry/`), and `test_api_worlds.py` one server that holds both. The simulation harness
+  plays Salt Caravan only.
 
 The exact text the arbiter and the grader are sent on Salt Caravan is held in
 `server/tests/fixtures/prompt/`. After a change that is meant to change it,
@@ -293,7 +298,8 @@ legal pages' (Gabarito, Rethink Sans, Fira Code) in `client/src/site/site.css`.
 ### The pages before the game
 
 `client/index.html`, `client/imprint/index.html` and `client/privacy/index.html` are plain HTML, with
-their styles and small scripts in `client/src/site/` and no React. A new page needs its entry in
+their styles and small scripts in `client/src/site/` and no React. They are only in the site's build, with
+its first game; a game alone has a first page that leads to it (`client/world/around.ts`). A new page needs its entry in
 `client/vite.config.ts` and two rewrites in `render.yaml`.
 
 `client/src/site/promises.test.ts` holds what the pages promise: the legal pages are linked everywhere,
@@ -303,7 +309,8 @@ are encoded, and `contact.ts` writes them out in the browser.
 
 ### The link preview
 
-What a shared link shows is in the `<head>` of the overview, and for the game in the world's `book.yaml`.
+What a shared link shows is in the `<head>` of the overview, and for the game in the world's `book.yaml`. The
+site's games have its name and host there (`client/world/site.ts`), a game alone its own title and `host`.
 The overview shows `client/public/og.jpg`, and Salt Caravan a copy of it,
 `worlds/salt_caravan/pictures/share.jpg`. It is a picture of `client/og.html`, which the build leaves out:
 after a change to it, open it on the dev server in a window of 1200 by 630, save a JPEG screenshot

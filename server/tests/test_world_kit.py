@@ -16,6 +16,7 @@ from worlds_into_games.api.app import create_app
 from worlds_into_games.api.stand_ins import rehearsal
 from worlds_into_games.content.book import BookWords
 from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, load_content
+from worlds_into_games.content.site import site_worlds
 from worlds_into_games.settings import DEFAULT_WORLDS_DIR, load_settings
 from worlds_into_games.world_kit.__main__ import main
 from worlds_into_games.world_kit.assets import assets
@@ -73,6 +74,20 @@ def test_salt_caravans_files_are_exactly_the_pictures_and_sounds_a_world_can_hav
     there = set(files_in(DEFAULT_SETTING_DIR))
     assert [asset.stem for asset in everything if there.isdisjoint(asset.files)] == []
     assert there - {file for asset in everything for file in asset.files} == set()
+
+
+@pytest.mark.parametrize("name", site_worlds(DEFAULT_WORLDS_DIR))
+def test_a_game_of_the_site_is_finished(name: str):
+    """The gate for a game that goes online: no text, example, picture or sound is still to come."""
+    finished = Report(
+        name=name,
+        unwritten=(),
+        has_example=True,
+        missing=(),
+        strays=(),
+        wrong_picture_ids=(),
+    )
+    assert report(DEFAULT_WORLDS_DIR, name) == finished
 
 
 # new
@@ -162,15 +177,12 @@ def test_every_line_of_a_new_book_can_be_put_to_use_as_the_file_says(started: Pa
     book.write_text(used, encoding="utf-8")
     setting = open_world(started.parent, started.name).setting
     assert setting.book.host == "my-world.example.org"
+    assert setting.book.source_url == "https://github.com/you/your-copy"
     assert setting.book.colours["umber"] == "#3a281e"
     assert setting.book.words == BookWords()
 
 
 # check
-
-
-def test_nothing_is_missing_from_salt_caravan():
-    assert "nothing is missing" in str(report(DEFAULT_WORLDS_DIR, "salt_caravan"))
 
 
 def test_check_names_a_missing_and_a_misnamed_picture(copied: Path):

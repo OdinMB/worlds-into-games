@@ -19,8 +19,6 @@ Plan: `.plans/complete-worlds.md`. Branch: `feat/complete-worlds`.
   background) instead of keeping the one it has.
 - After milestone 5: an encounter's sound waits as long as the world's own Set out sound lasts, no longer a
   fixed 2.8 s. **Behavior change:** Salt Caravan's file lasts 2.82 s, so its encounters sound 0.02 s later.
-- Milestone 7: `og:site_name` stays "Worlds into Games" for another world too, where the plan says its
-  title: until the pages of the site are settled, every build has them around the game.
 - Milestone 7: the site's `og.jpg` and icons now exist twice, as the plan says, for the overview and in Salt
   Caravan's `pictures/`. No test compares them; `.context/development.md` (the picture) and the style
   skill's table (the icons) name both places.
@@ -39,9 +37,17 @@ Plan: `.plans/complete-worlds.md`. Branch: `feat/complete-worlds`.
 - Milestone 11: while the server starts again, `npm run dev` leaves out what Vite prints for each question of
   the page that nobody answers.
 
+- Two games, A: a run asked for in a world the server lacks is logged as a warning, with that name cut to 40
+  characters, so that a wrong deploy shows.
+- Two games, A and B: tests were written by the implementer itself instead of a test agent, and two reviewers
+  read each milestone, not three.
+- Two games, B: `npm run dev -- rehearsal salt_caravan` now shows the game alone, without the overview.
+  **Behavior change**, as ADR-0065 says; without a world the overview is there as before.
+
 ## Decisions to Review
 
-None: ADR-0059, ADR-0060, ADR-0061 and ADR-0063 name Odin Mühlenbein from the plan's confirmation line.
+None: ADR-0059, ADR-0060, ADR-0061, ADR-0063, ADR-0064 and ADR-0065 name Odin Mühlenbein from the plans'
+confirmation lines.
 
 ## Records to Refresh
 
@@ -52,8 +58,8 @@ None: ADR-0059, ADR-0060, ADR-0061 and ADR-0063 name Odin Mühlenbein from the p
 
 ## User Input Needed
 
-- A heist the owner hosts needs their legal pages, which ADR-0062 leaves out of other worlds' builds.
-  Settle before it goes online.
+- **The Postgres tests of milestone A are not run**, since Docker was not running: they have to pass before
+  the branch is pushed (`.context/development.md`, "The run store on Postgres").
 
 ## Implementation Issues
 
@@ -64,8 +70,8 @@ None: ADR-0059, ADR-0060, ADR-0061 and ADR-0063 name Odin Mühlenbein from the p
 ## Suggested Follow-Up Work
 
 - **Milestone 12:** the plan asks for "notes" in ADR-0052, 0056 and 0057. The bodies of accepted entries are
-  frozen (DOC-007); ADR-0059 already says which part of 0052 it replaces, and the new ADRs should do the
-  same for 0056 and 0057.
+  frozen (DOC-007). ADR-0059, 0064 and 0065 say which parts of 0052 and 0056 they replace; for 0057, ADR-0063
+  is where to look.
 - **Until milestone 9:** the client's tests follow the shell's `SETTING`, and fail for a world without
   Salt Caravan's pictures and sounds.
 - **Milestone 12:** the overview still says that the pictures are the desert's, while its file list now
@@ -74,11 +80,17 @@ None: ADR-0059, ADR-0060, ADR-0061 and ADR-0063 name Odin Mühlenbein from the p
   goes to the client, which reads none of them. Drop them from the server's views and `types.ts` together.
 - Listen to a loop the player has made seamless (ADR-0063), on the first world that has music without
   `seconds`: it is measured, not heard.
-- **Two games on one site** (`.plans/two-games-one-site.md`), in `client/world/`: make the play page's
-  address and that of its files options of `playHead` beside `siteName`; give it the site's host for a game
-  on the site, instead of each world's `host`; find the page by its path, since the marker alone does not
-  say which world it is; and move the filling of the page (marker, `data-own-colours`, file names) out of
-  `world()` into a pure function in `head.ts`, which `promises.test.ts` can then call.
+- `client/world/plugin.ts`: move the filling of the game's page (marker, `data-own-colours`, file names) into a
+  pure function in `head.ts`, which `promises.test.ts` can then call instead of filling the marker itself.
+- `npm run world -- check` says that a shared link's picture needs a `host` in `book.yaml`. For a game of the
+  owner's site that isn't so: the site's host counts.
+- The first page of a game alone (`client/world/around.ts`) has no link preview, so a link to the bare
+  address shows none; the game's own address has it.
+- `npm run dev` with a world still serves `/imprint/` and `/privacy/` to whoever types them, since Vite finds
+  the files; a build has neither.
+- `worlds/site.json` saved with a byte order mark is read by the server and may stop the client's build.
+- A run stored in development under another `SETTING` before runs named their world counts as Salt
+  Caravan's, and answers 409, as the plan says. Delete it in `server/runs/`.
 - The world tools start in 4 to 20 seconds, depending on what else the machine does, nearly all of it for
   the libraries of the language model: `run/playable.py` needs `example_problems`, and importing
   `worlds_into_games.arbiter` brings the whole arbiter with it. `npm run dev` pays that again after every

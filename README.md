@@ -59,6 +59,12 @@ customs and a stance. Most of the writing is in the challenges: each has several
 variants apiece. With more rites and customs than the minimum, the crew have something left to learn
 on the road.
 
+To publish your world, set the variable `SETTING=your_world` both where the server runs and where the
+client is built (`npm run client:build`), and have your site pass `/api/*` on to your own server (in
+`render.yaml` that address is the owner's). You then get your game alone, with a link to its source code:
+`source_url` in `book.yaml`, or this repository. Without `SETTING` you would publish the owner's own site,
+legal notice included.
+
 No code changes. The cut-paper style, the type and the layout are the same in every world. A small second world, a heist, has been played
 through with placeholder stories; none has been played with live ones yet.
 
