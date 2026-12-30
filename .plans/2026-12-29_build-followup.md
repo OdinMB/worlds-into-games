@@ -105,7 +105,6 @@ confirmation lines. These two name only the agent:
 
 ## User Input Needed
 
-- Which auto-deploy setting `render.yaml` gets (first entry of "Suggested Follow-Up Work").
 - The heist's look (`concept/decisions.md`, "The heist's own look"): is it right that any world may pick the poster,
   that full beams are on the Challenge only, and that its red and teal are a shade darker than in the picture?
 
@@ -122,9 +121,6 @@ confirmation lines. These two name only the agent:
   `retry_with_backoff` cannot be reached. A provider error inside a stream reports no usage, so what a failed
   try costs is counted nowhere.
 
-- **Before the first deploy:** by Render's documentation, `autoDeployTrigger: checksPass` deploys nothing for a
-  commit without checks, and the repository has none. So a push to `main` would not reach the site by itself;
-  `.context/deployment.md` still has this as an open question. Read in the documentation, not tried.
 - Smaller slips in the heist's texts, left as they are: "nobody at the bank reads anything" (`world.md`), but the
   guards read the night book, which its card says a guard wrote and two thresholds say otherwise; the lift was
   told eight and its passengers not, but its plate says so; the clipboard, the mouth organ and the guards' room

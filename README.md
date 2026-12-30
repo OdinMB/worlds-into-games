@@ -145,9 +145,9 @@ Nobody has done this yet, so expect to look things up. The repository is prepare
    own site, with his legal notice.
 4. **Your server's address:** once Render shows it, put it behind `/api/*` in `render.yaml` in place of the
    owner's, and push.
-5. **Deploy both services** with *Manual Deploy* in the dashboard, now and after each later change. As
-   `render.yaml` stands, Render waits for automatic checks, and the repository has none;
-   `autoDeployTrigger: commit` on both services makes it deploy each push by itself.
+5. **Deploy both services** with *Manual Deploy* in the dashboard. Later pushes to `main` go live by
+   themselves once the checks in `.github/workflows/checks.yml` pass, which GitHub runs for each push. In a
+   fork, switch them on first, on its *Actions* tab: without checks, Render deploys nothing by itself.
 6. **Shared links:** a shared link shows a picture once `book.yaml` has the site's address as `host`, without
    `https://`, and `pictures/share.jpg` is there. Then run `npm run world -- build your_world` and push.
 7. **Legal pages:** your game comes without any. If your country asks for a legal notice or a privacy page,

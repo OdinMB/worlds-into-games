@@ -29,6 +29,11 @@ folders whose changes deploy it. Render does not say whether leaving `rootDir` o
 clears it on a service that has one: where the services were created before this change, check in the
 dashboard that *Root Directory* is empty on both.
 
+**Checks.** GitHub runs `.github/workflows/checks.yml` on every push and pull request: style, types, every
+test (the database's too, on a throwaway Postgres) and the client's build. Render deploys a commit of `main`
+once both of its jobs are green. They hold no secret and make no model call. The actions and the database image
+are pinned: a new Postgres release goes into `docker-compose.yml` and the workflow together.
+
 Secrets (`DATABASE_URL`, `OPENAI_API_KEY`, `NTFY_TOPIC`, `NTFY_TOKEN`, `LANGSMITH_API_KEY`) are
 `sync: false`: Render asks for them once, when the blueprint is first created. A variable added to the
 blueprint later is set by hand on the service's Environment page. `LANGSMITH_TRACING` is fixed at
@@ -138,8 +143,8 @@ Waiting for the first deploy, with the owner at Render's dashboard:
 - That `/api/health` is never answered from the CDN's cache.
 - The first-deploy checklist (`side-project-render`, `references/first-deploy-and-domain.md`),
   including correcting the rewrite's backend address if Render added a suffix to the service name.
-- `autoDeployTrigger` is `checksPass`, but the repository has no CI yet; the owner's best-detour
-  blueprint notes that nothing deploys without checks. Confirm what Render does.
+- That a push to `main` deploys by itself once its checks are green, and not when one is red (`autoDeployTrigger:
+  checksPass`, with `.github/workflows/checks.yml`). Read in Render's documentation, not seen.
 - Uvicorn runs with `--no-proxy-headers`, so the app sees the scheme as `http`; the ASGI middleware
   in `side-project-render`'s `references/client-ip.md` sets it, and is added when the app first
   builds URLs or reads the visitor's address.

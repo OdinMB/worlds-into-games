@@ -1,0 +1,95 @@
+# The checks a push must pass. Render deploys a commit of main only once both jobs are green
+# (`autoDeployTrigger: checksPass` in render.yaml), so a red one keeps the running site as it is.
+#
+# No job has a secret or spends anything: the tests make no model call. Versions come from the files
+# that production's come from (.python-version, .node-version, the locks). Actions are pinned by commit,
+# with the release beside it; the database is docker-compose.yml's.
+name: Checks
+
+on:
+  push:
+    # Branches only: a tag has its commit's checks already.
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event_name }}-${{ github.ref }}
+  # A commit of main keeps its checks when the next one arrives; elsewhere only the newest counts.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  server:
+    name: Server and simulation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      test-db:
+        image: postgres:17.11@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f
+        ports:
+          - 127.0.0.1:5434:5432
+        env:
+          POSTGRES_DB: worlds_into_games_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd "pg_isready -U postgres -d worlds_into_games_test"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      # Without it the database's tests skip themselves.
+      TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5434/worlds_into_games_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: server/requirements-dev.txt
+      - name: Install
+        run: |
+          python -m venv server/venv
+          server/venv/bin/python -m pip install -r server/requirements-dev.txt
+          server/venv/bin/python -m pip install --no-deps -e server
+      - name: Style
+        run: server/venv/bin/ruff check server/src server/tests harness
+      # The checks below run even where one before them failed, so one push shows everything that is wrong.
+      - name: Types
+        if: ${{ !cancelled() }}
+        run: server/venv/bin/pyright -p server server/src server/tests
+      - name: Server tests
+        if: ${{ !cancelled() }}
+        run: server/venv/bin/pytest server/tests -q -rs
+      - name: Simulation tests
+        if: ${{ !cancelled() }}
+        run: server/venv/bin/pytest harness/tests -q
+
+  client:
+    name: Client
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Install
+        run: npm --prefix client ci
+      - name: Style
+        run: npm run client:lint
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: npm run client:test
+      - name: Script tests
+        if: ${{ !cancelled() }}
+        run: npm run --if-present test:scripts
+      # Checks the types too.
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: npm run client:build
