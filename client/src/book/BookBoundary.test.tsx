@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { keepRun, ownRun } from '../api/ownRun'
+import { player } from '../audio/player'
 import { memoryStorage } from '../testing/storage'
 import { BookBoundary } from './BookBoundary'
 
@@ -33,7 +34,7 @@ const broken = () =>
     </BookBoundary>,
   )
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
-const LEAVE = 'Leave this run and begin a new one'
+const LEAVE = 'Begin a new run'
 
 describe('a book that cannot be drawn', () => {
   it('gives way to a page that keeps the run and reloads', () => {
@@ -73,6 +74,12 @@ describe('a book that cannot be drawn', () => {
     keepRun(other)
     press(LEAVE)
     expect(ownRun()).toBe(other)
+  })
+
+  it('stops the sound, which it has nothing to switch off with', () => {
+    const stop = vi.spyOn(player, 'stop')
+    broken()
+    expect(stop).toHaveBeenCalled()
   })
 
   it('offers no run to leave where this browser has none', () => {

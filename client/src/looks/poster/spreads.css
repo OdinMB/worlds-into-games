@@ -23,7 +23,7 @@
 .placard{ --sh:calc(var(--bu) * .55) calc(var(--bu) * .6) 0 var(--shadow); }
 .placard > *{ --sh:var(--sh-near); }
 .tab, .tab.on, .snd-on{ filter:drop-shadow(2px 3px 0 var(--shadow)); }
-.upright > .placard{ --sh:2px 3px 0 var(--shadow); }
+.upright > .placard, .broken, .broken > .placard{ --sh:2px 3px 0 var(--shadow); }
 .picker{ filter:drop-shadow(5px 6px 0 var(--shadow)); }
 /* a picture is no flat paper: it keeps the soft one, the road's small ones too */
 .page :is(.cut, .ipic, .so-pic, .rd-fire, .rd-glyph, .rd-city, .rd-arch){

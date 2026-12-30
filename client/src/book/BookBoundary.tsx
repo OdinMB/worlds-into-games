@@ -10,6 +10,7 @@ import './bookBoundary.css'
 import { Component, useState, type ReactNode } from 'react'
 
 import { forgetRun, ownRun } from '../api/ownRun'
+import { player } from '../audio/player'
 import { Ticket } from './controls'
 import { Placard } from './paper'
 
@@ -24,6 +25,10 @@ export class BookBoundary extends Component<Props, { broken: boolean }> {
 
   static getDerivedStateFromError() {
     return { broken: true }
+  }
+
+  componentDidCatch() {
+    player.stop()
   }
 
   render() {
@@ -63,7 +68,7 @@ function BrokenBook({ reload }: { reload: () => void }) {
               reload()
             }}
           >
-            Leave this run and begin a new one
+            Begin a new run
           </Ticket>
         )}
       </div>

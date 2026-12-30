@@ -22,6 +22,6 @@ it('shows a page to go on from, and not a blank one, where the remembered run ca
   await act(() => import('./main'))
   await screen.findByRole('alert', {}, { timeout: 5000 })
   expect(ownRun()).toBe(run.id)
-  fireEvent.click(screen.getByRole('button', { name: 'Leave this run and begin a new one' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Begin a new run' }))
   expect(ownRun()).toBeNull()
 }, 20_000)

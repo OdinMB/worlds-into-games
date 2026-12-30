@@ -403,6 +403,20 @@ describe('a hidden tab, and sound switched off', () => {
   })
 })
 
+it('is silent for good once stopped, whatever is pressed or switched', async () => {
+  const { player, sound } = await page()
+  await press()
+  const [context] = browser.contexts
+  player.stop()
+  expect(context.state).toBe('suspended')
+  await press()
+  sound.setSound({ on: true })
+  player.play(choice)
+  await pass()
+  expect(context.state).toBe('suspended')
+  expect(startsOf(fileOf(choice)!)).toEqual([])
+})
+
 describe('the volumes', () => {
   it('are heard as squares of their steps, each on its own', async () => {
     const { player, sound } = await page()
