@@ -118,8 +118,8 @@ Waiting for the first deploy, with the owner at Render's dashboard:
 - That `/api/health` is never answered from the CDN's cache.
 - The first-deploy checklist (`side-project-render`, `references/first-deploy-and-domain.md`),
   including correcting the rewrite's backend address if Render added a suffix to the service name.
-- `autoDeployTrigger` is `checksPass`, but the repository has no CI yet; the owner's best-detour
-  blueprint notes that nothing deploys without checks. Confirm what Render does.
+- That a push to `main` deploys by itself once its checks are green, and not when one is red (`autoDeployTrigger:
+  checksPass`, with `.github/workflows/checks.yml`). Read in Render's documentation, not seen.
 - Uvicorn runs with `--no-proxy-headers`, so the app sees the scheme as `http`; the ASGI middleware
   in `side-project-render`'s `references/client-ip.md` sets it, and is added when the app first
   builds URLs or reads the visitor's address.
