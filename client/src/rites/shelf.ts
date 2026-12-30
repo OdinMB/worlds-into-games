@@ -1,4 +1,5 @@
-// A Rites & Customs page's selection: only the pieces the run knows, in the catalogue's order.
+// Which rites and customs the crew have to choose from: only the pieces the run knows, in the
+// catalogue's order, on the Rites & Customs pages and in the loadout's pickers (challenge/loadout.ts).
 // What a resting place can still teach is pictured on the Rest spread, not here.
 
 import type { Piece } from '../api/types'

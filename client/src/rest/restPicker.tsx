@@ -4,13 +4,14 @@
 // choice sends the action; an action that needs no choice is sent at once; Escape at any point
 // closes the picker and sends nothing.
 
-import type { Catalogue, RestAction, RestActionRequest, RunView } from '../api/types'
+import type { RestAction, RestActionRequest, RunView } from '../api/types'
 import { player } from '../audio/player'
 import type { Names } from '../book/names'
 import type { PaymentOption } from '../items/holding'
 import { CrewPic, ItemPic, Pic } from '../book/paper'
 import type { PickerOption } from '../book/Picker'
 import type { PickerSpec } from '../book/usePicker'
+import { prepRef } from '../world/pictures'
 import { kinds } from '../world/world'
 import { restStep, withChoice, type RestChoice, type RestOption } from './restFlow'
 
@@ -21,13 +22,13 @@ const TITLES: Record<RestOption['choice'], string> = {
 }
 
 /** A rite or custom to learn, as its option shows it: its name, its cut-out, and which it is. */
-function pieceOption(catalogue: Catalogue, named: Names, piece: string): PickerOption {
-  const kind = catalogue.rites.some((one) => one.id === piece) ? 'rite' : 'custom'
+function pieceOption(named: Names, piece: string): PickerOption {
+  const of = prepRef(piece)
   return {
     key: piece,
     label: named.prep(piece) ?? piece,
-    sub: kinds[kind].a,
-    picture: <Pic of={{ kind, id: piece }} className="opic" />,
+    sub: kinds[of.kind].a,
+    picture: <Pic of={of} className="opic" />,
   }
 }
 
@@ -50,7 +51,7 @@ function paymentOption(named: Names, payment: PaymentOption): PickerOption {
   }
 }
 
-function option(catalogue: Catalogue, named: Names, choice: RestOption): PickerOption {
+function option(named: Names, choice: RestOption): PickerOption {
   switch (choice.choice) {
     case 'paid':
       return paymentOption(named, choice.payment)
@@ -61,7 +62,7 @@ function option(catalogue: Catalogue, named: Names, choice: RestOption): PickerO
         picture: <CrewPic member={choice.patient} className="opic" />,
       }
     case 'learned':
-      return pieceOption(catalogue, named, choice.piece)
+      return pieceOption(named, choice.piece)
   }
 }
 
@@ -70,10 +71,9 @@ export interface RestPicker {
   open: (anchor: HTMLElement, spec: PickerSpec) => void
 }
 
-/** What the steps read: the run, and the catalogue and its names. */
+/** What the steps read: the run, and the catalogue's names. */
 export interface RestBook {
   run: RunView
-  catalogue: Catalogue
   named: Names
 }
 
@@ -97,7 +97,7 @@ export function chooseAndTake(
   const { choice, options } = step.picker
   const spec: PickerSpec = {
     title: TITLES[choice],
-    options: options.map((one) => option(book.catalogue, book.named, one)),
+    options: options.map((one) => option(book.named, one)),
     onChoose: (index) => chooseAndTake(picker, anchor, book, action, send, withChoice(chosen, options[index])),
   }
   if (asked) picker.open(anchor, spec)

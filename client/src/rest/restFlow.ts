@@ -70,13 +70,13 @@ function wounds(run: RunView): WoundOption[] {
 }
 
 /** The rites and customs the crew know, by id. */
-export function knownPieces(run: RunView): ReadonlySet<string> {
+export function knownIds(run: RunView): ReadonlySet<string> {
   return new Set([...run.rites, ...run.customs])
 }
 
 /** What a learn teaches that the crew do not know yet, rite or custom. */
 function unlearned(run: RunView, teaches: string[]): string[] {
-  const known = knownPieces(run)
+  const known = knownIds(run)
   return teaches.filter((piece) => !known.has(piece))
 }
 
