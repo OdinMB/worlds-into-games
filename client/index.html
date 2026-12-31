@@ -6,7 +6,9 @@
      test run of 2026-11-29, repeat 2 of each case. The Long Weekend's, all of 2026-12-30: the gallery and
      Wen's line from run 95f59979, threshold 2; the guard dog from run b9cdc757, threshold 8; Ignatius's
      line from the vault door, run b9cdc757, threshold 5. The files at the end are the real ones of a
-     setting, held by src/site/promises.test.ts. -->
+     setting, held by src/site/promises.test.ts. Each wide picture has a copy 640px wide beside it (`-640`)
+     for small screens; its `sizes` say how wide overview.css draws the picture inside its box, whose
+     height often bounds it. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -72,7 +74,7 @@
       <div class="in">
         <h2>Play the two sample games, or build your own</h2>
         <article>
-          <img src="/overview/set-out.webp" width="1536" height="1024" alt="A salt caravan setting off across the dunes" />
+          <img src="/overview/set-out.webp" srcset="/overview/set-out-640.webp 640w, /overview/set-out.webp 1536w" sizes="(max-width: 560px) 220px, (max-width: 860px) min(225px, 35vw), min(285px, 30.7vw - 29px)" width="1536" height="1024" alt="A salt caravan setting off across the dunes" />
           <div>
             <h3>Salt Caravan</h3>
             <p>Lead a crew and their camels across a desert where even the unseen keep their word.</p>
@@ -80,7 +82,7 @@
           </div>
         </article>
         <article>
-          <img src="/overview/heist-set-out.webp" width="1536" height="1024" alt="Three burglars tiptoeing along with a plan, a lamp and a bag of tools" />
+          <img src="/overview/heist-set-out.webp" srcset="/overview/heist-set-out-640.webp 640w, /overview/heist-set-out.webp 1536w" sizes="(max-width: 560px) 220px, (max-width: 860px) min(225px, 35vw), min(285px, 30.7vw - 29px)" width="1536" height="1024" alt="Three burglars tiptoeing along with a plan, a lamp and a bag of tools" />
           <div>
             <h3>The Long Weekend</h3>
             <p>Lead a crew of likeable thieves through a bank that is shut until Tuesday.</p>
@@ -121,7 +123,7 @@
                 <h3>A flaw saves the day</h3>
                 <p>Ghostly hosts need a musician until dawn. The player sends Musa, who has no instrument, and Halima.</p>
               </div>
-              <img src="/overview/wadi-wedding.webp" width="1536" height="1024" loading="lazy" alt="A wedding feast by lamplight in a dry riverbed" />
+              <img src="/overview/wadi-wedding.webp" srcset="/overview/wadi-wedding-640.webp 640w, /overview/wadi-wedding.webp 1536w" sizes="(max-width: 860px) 243px, 168px" width="1536" height="1024" loading="lazy" alt="A wedding feast by lamplight in a dry riverbed" />
             </div>
             <div class="duel">
               <section class="side rule">
@@ -152,7 +154,7 @@
                 <h3>An old habit springs the trap</h3>
                 <p>Red beams sweep the bank’s picture gallery. The player sends Wen, once a museum guard, with Marcus and Priya.</p>
               </div>
-              <img src="/overview/laser-hall.webp" width="1536" height="1024" loading="lazy" alt="A picture gallery crossed by thin red beams, a cleaner’s bucket among them" />
+              <img src="/overview/laser-hall.webp" srcset="/overview/laser-hall-640.webp 640w, /overview/laser-hall.webp 1536w" sizes="(max-width: 860px) 243px, 168px" width="1536" height="1024" loading="lazy" alt="A picture gallery crossed by thin red beams, a cleaner’s bucket among them" />
             </div>
             <div class="duel">
               <section class="side rule">
@@ -183,7 +185,7 @@
                 <h3>A strength turns against its owner</h3>
                 <p>Something unseen holds up the water in an old well. The player sends Daoud, who trusts iron to keep such things away, and Idir.</p>
               </div>
-              <img src="/overview/seven-ropes.webp" width="1536" height="1024" loading="lazy" alt="An old stone well with seven ropes" />
+              <img src="/overview/seven-ropes.webp" srcset="/overview/seven-ropes-640.webp 640w, /overview/seven-ropes.webp 1536w" sizes="(max-width: 860px) 243px, 168px" width="1536" height="1024" loading="lazy" alt="An old stone well with seven ropes" />
             </div>
             <div class="duel">
               <section class="side rule">
@@ -214,7 +216,7 @@
                 <h3>A small kindness pays off</h3>
                 <p>A very large dog called Biscuit lies across the only door. The player sends Kaia with her bucket, Hanneke and Dolores.</p>
               </div>
-              <img src="/overview/guard-dog.webp" width="1536" height="1024" loading="lazy" alt="A very large shaggy dog lying across a doorway, one eye open" />
+              <img src="/overview/guard-dog.webp" srcset="/overview/guard-dog-640.webp 640w, /overview/guard-dog.webp 1536w" sizes="(max-width: 860px) 243px, 168px" width="1536" height="1024" loading="lazy" alt="A very large shaggy dog lying across a doorway, one eye open" />
             </div>
             <div class="duel">
               <section class="side rule">
@@ -284,7 +286,7 @@
                 <button type="button">Under a tree that lends its shade</button>
               </div>
               <article class="case habits">
-                <img src="/overview/wadi-wedding.webp" width="1536" height="1024" loading="lazy" alt="A wedding feast by lamplight in a dry riverbed" />
+                <img src="/overview/wadi-wedding.webp" srcset="/overview/wadi-wedding-640.webp 640w, /overview/wadi-wedding.webp 1536w" sizes="(max-width: 560px) 200px, (max-width: 860px) calc(30.7vw - 24px), min(213px, 20.1vw - 36px)" width="1536" height="1024" loading="lazy" alt="A wedding feast by lamplight in a dry riverbed" />
                 <div>
                   <h4>At a wedding</h4>
                   <dl>
@@ -296,7 +298,7 @@
                 </div>
               </article>
               <article class="case habits">
-                <img src="/overview/lender-of-shade.webp" width="1536" height="1024" loading="lazy" alt="A broad old tree standing alone in the desert" />
+                <img src="/overview/lender-of-shade.webp" srcset="/overview/lender-of-shade-640.webp 640w, /overview/lender-of-shade.webp 1536w" sizes="(max-width: 560px) 200px, (max-width: 860px) calc(30.7vw - 24px), min(213px, 20.1vw - 36px)" width="1536" height="1024" loading="lazy" alt="A broad old tree standing alone in the desert" />
                 <div>
                   <h4>Under a tree that lends its shade</h4>
                   <dl>
