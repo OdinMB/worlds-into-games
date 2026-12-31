@@ -11,21 +11,23 @@ countVisit()
 // The page itself says nothing about it; the crew pick does, where someone really waits.
 void wake()
 
-const tabs = document.querySelector<HTMLElement>('.tabs')!
-const buttons = [...tabs.querySelectorAll<HTMLButtonElement>('button')]
-const cases = [...document.querySelectorAll<HTMLElement>('.case')]
-
-/** Shows the example at `index`, the buttons and the examples standing in the same order. */
-function show(index: number): void {
-  buttons.forEach((button, at) => button.setAttribute('aria-pressed', String(at === index)))
-  cases.forEach((example, at) => {
-    example.hidden = at !== index
-  })
+/** Shows one example at a time of those beside `tabs`, its buttons and the examples standing in the same
+ * order. */
+function takeTurns(tabs: HTMLElement): void {
+  const buttons = [...tabs.querySelectorAll<HTMLButtonElement>('button')]
+  const cases = [...tabs.parentElement!.querySelectorAll<HTMLElement>(':scope > .case')]
+  const show = (index: number) => {
+    buttons.forEach((button, at) => button.setAttribute('aria-pressed', String(at === index)))
+    cases.forEach((example, at) => {
+      example.hidden = at !== index
+    })
+  }
+  buttons.forEach((button, at) => button.addEventListener('click', () => show(at)))
+  show(0)
+  tabs.hidden = false
 }
 
-buttons.forEach((button, at) => button.addEventListener('click', () => show(at)))
-show(0)
-tabs.hidden = false
+for (const tabs of document.querySelectorAll<HTMLElement>('.tabs')) takeTurns(tabs)
 
 /** Has each game's buttons lead back to this browser's run in that game, where it has one, and otherwise
  * say what they say in the page. */

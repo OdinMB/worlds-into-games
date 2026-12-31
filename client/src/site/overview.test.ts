@@ -19,8 +19,8 @@ function buttons(root: ParentNode): HTMLAnchorElement[] {
 }
 
 describe('the overview', () => {
-  it.each(['.hero', '.games'])('leads to exactly the games of the site, in %s', (place) => {
-    const linked = buttons(page.querySelector(place)!).map((button) => ({ world: button.dataset.play, path: button.getAttribute('href') }))
+  it('leads to exactly the games of the site', () => {
+    const linked = buttons(page.querySelector('.games')!).map((button) => ({ world: button.dataset.play, path: button.getAttribute('href') }))
     expect(linked).toEqual(GAMES)
   })
 

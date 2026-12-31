@@ -39,29 +39,12 @@
           <h1>Turn story worlds into games</h1>
         </div>
         <div class="about">
-          <div>
-            <ul class="who">
-              <li><b>You write</b> people, places and stakes in plain sentences.</li>
-              <li><b>Players choose</b> what to do.</li>
-              <li><b>The AI judges</b> what happens, and tells it as a story.</li>
-            </ul>
-            <p class="punch">No stats to balance. No branches to script.</p>
-          </div>
-          <div class="ways">
-            <div>
-              <h2>Play the samples</h2>
-              <div class="acts">
-                <a class="play" href="/play/" data-play="salt_caravan" data-back="Back to your caravan">Play Salt Caravan</a>
-                <a class="play" href="/long-weekend/" data-play="long_weekend" data-back="Back to your heist">Play The Long Weekend</a>
-              </div>
-            </div>
-            <div>
-              <h2>Make your own, open source</h2>
-              <div class="acts">
-                <a class="repo" href="https://github.com/OdinMB/worlds-into-games" target="_blank" rel="noopener">View the code on GitHub</a>
-              </div>
-            </div>
-          </div>
+          <ul class="who">
+            <li><b>You write</b> people, places and stakes in plain sentences.</li>
+            <li><b>Players choose</b> what to do.</li>
+            <li><b>The AI judges</b> what happens, and tells it as a story.</li>
+          </ul>
+          <p class="punch">No stats to balance. No branches to script.</p>
         </div>
         <div class="graph" role="img" aria-label="A person, a place and a choice, each written as a sentence, feed an AI judge, which returns what happens">
           <div class="n n1"><b>Person</b><p>A pilot who has never turned down a dare.</p></div>
@@ -90,7 +73,7 @@
 
     <section class="games">
       <div class="in">
-        <h2>Two sample games show the idea at work</h2>
+        <h2>Play the two sample games, or build your own</h2>
         <article>
           <img src="/overview/set-out.webp" width="1536" height="1024" alt="A salt caravan setting off across the dunes" />
           <div>
@@ -105,6 +88,17 @@
             <h3>The Long Weekend</h3>
             <p>Lead a crew of likeable thieves through a bank that is shut until Tuesday.</p>
             <a class="play" href="/long-weekend/" data-play="long_weekend" data-back="Back to your heist">Play The Long Weekend</a>
+          </div>
+        </article>
+        <article class="own">
+          <svg viewBox="22 24 256 152" preserveAspectRatio="xMinYMid" aria-hidden="true">
+            <rect x="24" y="26" width="252" height="148" rx="16" stroke-dasharray="11 9" />
+            <path d="M150 76v48M126 100h48" />
+          </svg>
+          <div>
+            <h3>Your world</h3>
+            <p>The engine is open source, and a world is a folder of text files.</p>
+            <a class="repo" href="https://github.com/OdinMB/worlds-into-games" target="_blank" rel="noopener">Build your own on GitHub</a>
           </div>
         </article>
       </div>
@@ -148,9 +142,7 @@
                 <header><h3>The AI</h3></header>
                 <div class="reads">
                   <h4>What it reads (highlighted: what mattered this time)</h4>
-                  <p>A wedding feast is laid out on a long carpet across the sand. <mark>There is music, but nobody is playing it</mark>, and it is fading. <mark>The hosts want a musician to play on until first light.</mark> No one may step on the carpet’s edge. <mark>The bride sits veiled, waiting.</mark></p>
-                  <p>Musa, once a debt-singer, offers something freely. He cannot let a call go unanswered: <mark>he answers at once, out loud, with a verse</mark>. <mark>He whistles without noticing, day or night.</mark> He carries nothing.</p>
-                  <p>Halima, once a camel driver, hangs back and watches. She says little, and hosts take her for rude.</p>
+                  <p><mark>There is music, but nobody is playing it</mark>, and it is fading. <mark>The hosts want a musician to play on until first light.</mark> <mark>The bride sits veiled, waiting.</mark> Musa carries nothing. <mark>He answers every call at once, with a verse</mark>, and <mark>whistles without noticing.</mark> Halima hangs back and watches.</p>
                 </div>
                 <div class="decides think"><h4>How it decides</h4><p>“Musa’s unnoticed whistle became the living music the feast needed until dawn.”</p><p>“His verse blessed the waiting bride and her groom.”</p></div>
                 <div class="verdict good"><strong>Success</strong><span>The hosts give him a lute and a drum.</span></div>
@@ -184,9 +176,7 @@
                 <header><h3>The AI</h3></header>
                 <div class="reads">
                   <h4>What it reads (highlighted: what mattered this time)</h4>
-                  <p>The gallery is forty steps long. <mark>One of its pictures hangs crooked.</mark> <mark>Nobody may touch a frame, not even with one finger to push it straight: every frame hangs on a switch.</mark> The beams let one large thing cross, so <mark>everybody has to go over close together and in step.</mark></p>
-                  <p>Wen, once a museum guard, goes first. They can tell from the creak of a chair when a guard is about to look up. <mark>The cost: they straighten whatever hangs crooked, with both hands, before going on.</mark></p>
-                  <p>Marcus, once a night-bus driver, stands between the crew and trouble. <mark>Priya, once a lift engineer, stays by the way out and watches.</mark></p>
+                  <p><mark>One picture hangs crooked.</mark> <mark>Nobody may touch a frame: every one hangs on a switch.</mark> <mark>Everybody has to cross close together and in step.</mark> Wen goes first. A sharp ear for guards has its cost: <mark>they straighten whatever hangs crooked, with both hands.</mark> Marcus covers the crew. <mark>Priya stays by the way out.</mark></p>
                 </div>
                 <div class="decides think"><h4>How it decides</h4><p>“Wen’s cost made them straighten the one crooked picture, and their hands touched its frame.”</p><p>“Priya stayed by the way out, so the forward crew did not cross close together and in step.”</p></div>
                 <div class="verdict bad"><strong>Fail</strong><span>Wen is caught, and the others crawl through the air duct.</span></div>
@@ -220,9 +210,7 @@
                 <header><h3>The AI</h3></header>
                 <div class="reads">
                   <h4>What it reads (highlighted: what mattered this time)</h4>
-                  <p>Seven old ropes hang over the lip of a stone well. The camels can smell the water. <mark>The well wants the old greeting before any rope is touched.</mark> No iron may go into the shaft: <mark>the unseen hold the water up in the dark, and iron cuts what they hold.</mark></p>
-                  <p>Daoud, once a salt cutter, goes first. He trusts iron to keep the unseen off, and <mark>puts whatever iron he carries on anything they might touch: a doorpost, a bucket, a guest’s mat.</mark> <mark>He carries a short iron spade.</mark></p>
-                  <p>Idir hangs back and watches. It is his first crossing, and he does not know the guest law well.</p>
+                  <p><mark>The well wants the old greeting before any rope is touched.</mark> <mark>The unseen hold the water up, and iron cuts what they hold.</mark> Daoud goes first. <mark>He puts whatever iron he carries on anything the unseen might touch</mark>, and <mark>he carries an iron spade.</mark> Idir hangs back and watches.</p>
                 </div>
                 <div class="decides think"><h4>How it decides</h4><p>“Daoud’s Iron-Faith put his iron spade on the bucket and sent it into the shaft.”</p><p>“No one was led to give the old greeting before touching the ropes.”</p></div>
                 <div class="verdict bad"><strong>Fail</strong><span>The water is lost, and Daoud is marked.</span></div>
@@ -256,9 +244,7 @@
                 <header><h3>The AI</h3></header>
                 <div class="reads">
                   <h4>What it reads (highlighted: what mattered this time)</h4>
-                  <p>With each breath the dog takes, the door rattles. <mark>The water bowl is empty</mark>, but for some orange peel. <mark>Biscuit wants company: someone who sits down alongside and stays quite still until the second eye shuts.</mark> Nobody may run. <mark>A dog who has been looked after brings a present.</mark></p>
-                  <p>Kaia, once a window cleaner, makes a small scene. <mark>She carries a bucket of warm soapy water.</mark></p>
-                  <p>Hanneke, once an insurance clerk, goes first and says out loud what is about to go wrong. <mark>Dolores, once a switchboard operator, lends a hand with whatever needs doing.</mark></p>
+                  <p><mark>Biscuit wants someone to sit down alongside, quite still, until the second eye shuts.</mark> <mark>There is orange peel in the water bowl.</mark> <mark>A dog who has been looked after brings a present.</mark> Hanneke goes first. <mark>Kaia has a bucket of warm soapy water.</mark> <mark>Dolores lends a hand with whatever needs doing.</mark></p>
                 </div>
                 <div class="decides think"><h4>How it decides</h4><p>“Dolores sat beside Biscuit and stayed still until the second eye shut.”</p><p>“Kaia cleaned the bowl, satisfying the extra condition for Biscuit’s present.”</p></div>
                 <div class="verdict good"><strong>Success</strong><span>Biscuit fetches them an old floor plan.</span></div>
@@ -296,17 +282,37 @@
           <div class="row">
             <div>
               <h3>The same words mean different things</h3>
-              <p>Two habits of one character from Salt Caravan, in two places. Nobody wrote a rule that links Musa to either of them.</p>
+              <p>Musa from Salt Caravan has the same two habits wherever he goes. What they lead to depends on the place, and nobody wrote a rule for either.</p>
             </div>
-            <div class="grid">
-              <div class="place"><img src="/overview/wadi-wedding.webp" width="1536" height="1024" loading="lazy" alt="" /><b>At a wedding</b></div>
-              <div class="place"><img src="/overview/lender-of-shade.webp" width="1536" height="1024" loading="lazy" alt="" /><b>Under a tree that lends its shade</b></div>
-              <h4 class="trait">Musa answers every call at once, out loud, with a verse.</h4>
-              <div class="cell"><strong>A blessing</strong><p>He wishes the bride “a home filled with music and a dawn that keeps its promise”.</p></div>
-              <div class="cell"><strong>A contract</strong><p>“Till the noon heat breaks, we sit and stay; then we rise and go our way.” The tree accepts the terms.</p></div>
-              <h4 class="trait">Musa whistles without noticing, day or night.</h4>
-              <div class="cell"><strong>The rescue</strong><p>The music was dying, and his tune carries the feast until dawn.</p></div>
-              <div class="cell"><strong>Just a tune</strong><p>He whistles while he sits. The tree doesn’t mind, and nothing changes.</p></div>
+            <div>
+              <div class="tabs" role="group" aria-label="Place" hidden>
+                <button type="button">At a wedding</button>
+                <button type="button">Under a tree that lends its shade</button>
+              </div>
+              <article class="case habits">
+                <img src="/overview/wadi-wedding.webp" width="1536" height="1024" loading="lazy" alt="A wedding feast by lamplight in a dry riverbed" />
+                <div>
+                  <h4>At a wedding</h4>
+                  <dl>
+                    <dt>Musa answers every call with a verse.</dt>
+                    <dd><strong>It becomes a blessing</strong>He wishes the bride “a home filled with music and a dawn that keeps its promise”.</dd>
+                    <dt>Musa whistles without noticing.</dt>
+                    <dd><strong>It saves the feast</strong>The music was dying, and his tune carries it until dawn.</dd>
+                  </dl>
+                </div>
+              </article>
+              <article class="case habits">
+                <img src="/overview/lender-of-shade.webp" width="1536" height="1024" loading="lazy" alt="A broad old tree standing alone in the desert" />
+                <div>
+                  <h4>Under a tree that lends its shade</h4>
+                  <dl>
+                    <dt>Musa answers every call with a verse.</dt>
+                    <dd><strong>It becomes a contract</strong>“Till the noon heat breaks, we sit and stay; then we rise and go our way.” The tree accepts the terms.</dd>
+                    <dt>Musa whistles without noticing.</dt>
+                    <dd><strong>It is just a tune</strong>He whistles while he sits. The tree doesn’t mind, and nothing changes.</dd>
+                  </dl>
+                </div>
+              </article>
             </div>
           </div>
           <div class="row">

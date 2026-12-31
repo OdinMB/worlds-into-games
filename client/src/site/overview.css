@@ -108,8 +108,7 @@ h3,
 }
 
 .punch {
-  margin-top: 20px;
-  font: 700 clamp(21px, 1.9vw, 26px) / 1.3 var(--head);
+  font: 750 clamp(23px, 2.7vw, 38px) / 1.2 var(--head);
   text-wrap: balance;
 }
 
@@ -118,21 +117,6 @@ h3,
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 26px;
-}
-
-/* Playing the samples and making a world of one's own are two different things to do here. */
-.ways {
-  display: grid;
-  gap: 24px;
-}
-
-.ways h2 {
-  font: 650 16px/1.3 var(--text);
-  color: #f3dbe7;
-}
-
-.ways .acts {
-  margin-top: 10px;
 }
 
 /* The first screen: the principle as a node graph. */
@@ -174,6 +158,7 @@ h3,
     display: grid;
     grid-template-columns: inherit;
     gap: inherit;
+    align-items: center;
   }
 }
 
@@ -300,7 +285,7 @@ h3,
   }
 }
 
-/* The way into the two games. */
+/* The ways on: the two games, and a world of one's own. */
 
 .games {
   background: var(--yellow);
@@ -309,28 +294,63 @@ h3,
 
 .games .in {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 22px 48px;
-  padding-block: 34px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 44px;
+  padding-block: 40px 44px;
 }
 
 .games h2 {
   grid-column: 1 / -1;
 }
 
-.games article {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  gap: 24px;
-  align-items: center;
+.games article,
+.games article > div {
+  display: flex;
+  flex-direction: column;
 }
 
-.games img {
-  height: auto;
+.games article > div {
+  flex: 1;
+  align-items: flex-start;
+}
+
+.games img,
+.own svg {
+  width: 100%;
+  height: 190px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* No picture yet: the outline of one. */
+.own svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.games article h3 {
+  margin-top: 8px;
 }
 
 .games article p {
   margin: 4px 0 16px;
+}
+
+/* The three buttons stand on one line, however long the words above them. */
+.games .play,
+.games .repo {
+  margin-top: auto;
+}
+
+.games .repo {
+  color: inherit;
+  border-color: currentColor;
+}
+
+.games .repo:hover {
+  background: #ffd98f;
 }
 
 .games .play {
@@ -363,7 +383,7 @@ h3,
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 28px 0 20px;
+  margin: 24px 0 14px;
 }
 
 .tabs[hidden] {
@@ -372,7 +392,7 @@ h3,
 
 .tabs button {
   font: 650 16px var(--text);
-  padding: 11px 18px;
+  padding: 9px 18px;
   border-radius: 99px;
   border: 2px solid #c98daf;
   background: none;
@@ -386,7 +406,8 @@ h3,
   border-color: #fff;
 }
 
-/* Without JavaScript all three cases show, one below the other. */
+/* Without JavaScript all cases show, one below the other. With it, a whole one of the comparison, its
+   buttons included, fits a laptop's window of 1366 by 680: keep its texts short. */
 .case + .case {
   margin-top: 48px;
 }
@@ -397,12 +418,12 @@ h3,
 
 .scene {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
   background: #ecd3a4;
   color: var(--yellow-ink);
   border-radius: 18px;
   overflow: hidden;
-  margin-block: 18px;
+  margin-block: 18px 12px;
 }
 
 .tabs:not([hidden]) ~ .case .scene {
@@ -410,28 +431,35 @@ h3,
 }
 
 .scene div {
-  padding: 24px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 16px;
+  padding: 10px 22px 12px;
   align-self: center;
 }
 
+/* Which game it is from stands behind the title, on its line. */
 .scene small {
-  display: block;
+  order: 1;
   font-size: 15px;
   font-weight: 650;
-  margin-bottom: 8px;
 }
 
 .scene p {
-  margin-top: 6px;
-  max-width: 56ch;
+  order: 2;
+  flex-basis: 100%;
+  margin-top: 2px;
+  font-size: 17px;
+  line-height: 1.4;
 }
 
 .scene img {
-  height: 220px;
+  height: 100px;
   width: 100%;
   object-fit: contain;
-  padding: 12px;
-  align-self: end;
+  padding: 6px;
+  align-self: center;
 }
 
 .duel {
@@ -452,11 +480,12 @@ h3,
 }
 
 .side > * {
-  padding: 18px 22px;
+  padding: 8px 22px;
 }
 
 .side header {
   background: var(--pink);
+  padding-block: 7px;
 }
 
 .ai header {
@@ -464,22 +493,18 @@ h3,
 }
 
 .side header h3 {
-  font-size: 24px;
+  font-size: 21px;
 }
 
 .side h4 {
   font: 650 15px/1.3 var(--text);
   color: #6b4b5e;
-  margin-bottom: 9px;
+  margin-bottom: 5px;
 }
 
 .reads {
-  font-size: 16.5px;
-  line-height: 1.6;
-}
-
-.reads p + p {
-  margin-top: 9px;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 .reads mark {
@@ -498,12 +523,12 @@ h3,
 }
 
 pre {
-  font: 400 15px/1.75 var(--mono);
+  font: 400 14.5px/1.4 var(--mono);
   white-space: pre-wrap;
   background: var(--night);
   color: #fbeaf3;
   border-radius: 10px;
-  padding: 16px 18px;
+  padding: 9px 16px;
 }
 
 pre b {
@@ -512,12 +537,12 @@ pre b {
 }
 
 .think p {
-  font-size: 18px;
-  line-height: 1.5;
+  font-size: 17px;
+  line-height: 1.45;
 }
 
 .think p + p {
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .verdict {
@@ -528,7 +553,7 @@ pre b {
 
 .verdict strong {
   flex: none;
-  font: 800 clamp(30px, 3.2vw, 42px) / 1 var(--head);
+  font: 800 30px/1 var(--head);
 }
 
 .verdict span {
@@ -546,14 +571,24 @@ pre b {
   color: var(--coral-ink);
 }
 
+/* Who wrote it stands beside the label, over the words. */
+.told {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  column-gap: 16px;
+}
+
 .told blockquote {
-  font: 600 clamp(20px, 1.9vw, 24px) / 1.36 var(--head);
+  grid-area: 2 / 1 / auto / -1;
+  font: 600 18.5px/1.3 var(--head);
 }
 
 .told small {
-  display: block;
-  margin-top: 10px;
+  grid-area: 1 / 2;
+  text-align: right;
   font-size: 15px;
+  line-height: 1.3;
   color: #6b4b5e;
 }
 
@@ -613,49 +648,74 @@ pre b {
   border-top: 0;
 }
 
-.grid {
+.why .tabs {
+  margin-top: 0;
+}
+
+.why .tabs button {
+  color: inherit;
+  border-color: #2f8678;
+}
+
+.why .tabs button[aria-pressed='true'] {
+  background: var(--mint-ink);
+  color: #fff;
+  border-color: var(--mint-ink);
+}
+
+/* The shared mint ring does not show on mint. */
+.why :focus-visible {
+  outline-color: var(--mint-ink);
+}
+
+/* One place, and what the two habits lead to there. */
+.habits {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 12px;
-}
-
-.place {
-  display: flex;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 24px;
   align-items: center;
-  gap: 14px;
-}
-
-.place img {
-  width: 96px;
-  height: 64px;
-  object-fit: contain;
-}
-
-.place b {
-  font: 700 20px/1.2 var(--head);
-}
-
-.row .trait {
-  grid-column: 1 / -1;
-  margin-top: 14px;
-  font-size: 17px;
-}
-
-.cell {
   background: #fff;
-  border-radius: 14px;
-  padding: 16px 20px 18px;
+  border-radius: 18px;
+  padding: 20px 24px;
 }
 
-.cell strong {
-  font: 750 24px/1.15 var(--head);
-  display: block;
+.habits[hidden] {
+  display: none;
 }
 
-.cell p {
-  margin-top: 5px;
+.habits img {
+  height: auto;
+}
+
+/* The chosen button already names the place. */
+.tabs:not([hidden]) ~ .habits h4 {
+  display: none;
+}
+
+.habits h4 {
+  font: 700 20px/1.2 var(--head);
+  margin-bottom: 12px;
+}
+
+.habits dt {
+  font-size: 16px;
+}
+
+.habits dd {
+  margin-top: 2px;
   font-size: 17px;
   line-height: 1.45;
+}
+
+.habits dd + dt {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.habits strong {
+  display: block;
+  font: 750 24px/1.2 var(--head);
 }
 
 .said li {
@@ -835,8 +895,21 @@ pre b {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ways {
-    margin-top: 28px;
+  .punch {
+    margin-top: 22px;
+  }
+
+  .games article {
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .games img,
+  .own svg {
+    flex: none;
+    width: 38%;
+    height: 150px;
   }
 
   .scene img {
@@ -864,27 +937,6 @@ pre b {
     padding: 14px;
   }
 
-  .grid {
-    gap: 10px;
-  }
-
-  .place {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-  }
-
-  .cell {
-    padding: 14px;
-  }
-
-  .cell strong {
-    font-size: 20px;
-  }
-
-  .cell p {
-    font-size: 16px;
-  }
 
   .files {
     font-size: 13px;
@@ -907,6 +959,36 @@ pre b {
   .r {
     justify-self: stretch;
     width: auto;
+  }
+
+  .games article {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .games img,
+  .own svg {
+    width: 220px;
+  }
+
+  .habits {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 18px 20px;
+  }
+
+  .habits img {
+    max-width: 200px;
+  }
+
+  .told {
+    display: block;
+  }
+
+  .told small {
+    display: block;
+    margin-top: 8px;
+    text-align: left;
   }
 }
 
