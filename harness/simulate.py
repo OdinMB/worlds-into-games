@@ -37,6 +37,7 @@ TARGET_NAMES = (
 # the Claude Code CLI, about a minute an encounter, its calls relayed by the launcher.
 JUDGES = ("rehearsal", "haiku")
 PLAYERS = ("random", "bold", "cautious", "mixed")
+WORLDS = sorted(path.name for path in (REPO / "worlds").iterdir() if path.is_dir())
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -46,7 +47,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     )
     parser.add_argument("--out", type=Path, required=True,
                         help="a new or empty folder outside the repository; all output goes here")
-    parser.add_argument("--runs", type=int, default=20, help="how many roads to play (default 20)")
+    parser.add_argument("--world", choices=WORLDS, default="salt_caravan",
+                        help="the world whose roads are played (default salt_caravan)")
+    parser.add_argument("--runs", type=int, default=20,help="how many roads to play (default 20)")
     parser.add_argument("--seed", type=int, default=1,
                         help="the first run's seed; run i uses seed + i (default 1)")
     parser.add_argument("--player", choices=PLAYERS, default="mixed",

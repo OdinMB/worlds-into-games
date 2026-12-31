@@ -42,7 +42,8 @@ __all__ = [
     "shortages",
 ]
 
-# Thresholds on the road. Going to 15 needs 15 challenges first; nothing else counts thresholds.
+# Thresholds on the road. Going to 15 needs 15 challenges first; nothing else in the game counts
+# thresholds (the bake-off projects its costs for 15, `evals.scoring`).
 ROAD_LENGTH = 8
 # (The crew's size, `CREW_SIZE`, lives in `run.state`, whose Set out caps its lists by it.)
 # False rumours a run may hear in all (a rumour is false when its variant was not rolled).

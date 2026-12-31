@@ -326,20 +326,10 @@ export interface Aftermath {
 /** The aftermath of the threshold just told, with the run after it. */
 export type ToldEvent = Aftermath & { run: RunView }
 
-/** Why a telling came to nothing (`UntoldKind` in run/untold.py). */
-export type UntoldKind =
-  | 'refusal'
-  | 'invalid'
-  | 'truncated'
-  | 'rejected'
-  | 'timeout'
-  | 'transport'
-  | 'moved-outcome'
-  | 'error'
-
 export interface UntoldEvent {
-  /** `lost` is the client's own word, never the server's: a restart took the telling (useTelling.ts). */
-  failure: UntoldKind | 'lost'
+  /** Why the telling came to nothing (`UntoldKind` in run/untold.py), or the client's own `lost`: a restart took
+   * it (useTelling.ts). The book says the same of each, so nothing reads it. */
+  failure: string
   run: RunView
 }
 

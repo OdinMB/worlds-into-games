@@ -83,7 +83,8 @@ __all__ = ["GAME_RUN_ENCOUNTERS", "LENGTH_CAP_HEADROOM", "score_run"]
 
 # The suggested output cap is the longest output measured, with this much headroom.
 LENGTH_CAP_HEADROOM = 1.25
-# The encounters of one game run, for the projected cost of a run.
+# The encounters of one full-length run, for its projected cost: the length the owner's limits are
+# written for (concept/decisions.md), not today's road (`run.roll.ROAD_LENGTH`).
 GAME_RUN_ENCOUNTERS = 15
 
 # The model's own failures: each reached the model and gave no episode.

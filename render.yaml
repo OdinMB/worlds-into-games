@@ -3,8 +3,8 @@
 # Services:
 # - worlds-into-games-api: the FastAPI server on Render's native `python` runtime.
 #   It needs nothing beyond its own Python dependencies, so there is no Dockerfile.
-#   It installs from the locked requirements.txt, then the package itself without
-#   resolving again.
+#   It installs only the locked requirements.txt and runs the package from its source folder:
+#   installing it would fetch the tool that builds packages, which no lock file pins.
 # - worlds-into-games: the overview, the legal pages and both games' React clients as a static
 #   site on Render's CDN. It rewrites /api/* to the backend, so the browser sees one
 #   origin, as with the Vite dev proxy.
@@ -42,8 +42,8 @@ services:
       paths:
         - server/**
         - worlds/**
-    buildCommand: pip install -r server/requirements.txt && pip install --no-deps ./server
-    startCommand: uvicorn worlds_into_games.api.app:app --host 0.0.0.0 --port $PORT --no-proxy-headers --timeout-graceful-shutdown 20
+    buildCommand: pip install -r server/requirements.txt
+    startCommand: uvicorn worlds_into_games.api.app:app --app-dir server/src --host 0.0.0.0 --port $PORT --no-proxy-headers --timeout-graceful-shutdown 20
     healthCheckPath: /api/health
     numInstances: 1
     # No maxShutdownDelaySeconds: Render refuses it on the free plan. Its default is 30 s.
@@ -54,9 +54,9 @@ services:
         value: production
       - key: LOG_LEVEL
         value: INFO
-      # The folder of worlds, from the repository's root, where the server is started: the installed
-      # package cannot find it. The server holds the worlds its site.json lists (ADR-0064); SETTING,
-      # left out here, would name one to hold alone.
+      # The folder of worlds, from the repository's root, where the server is started. The server
+      # holds the worlds its site.json lists (ADR-0064); SETTING, left out here, would name one to
+      # hold alone.
       - key: WORLDS_DIR
         value: worlds
       - key: RUN_SPEND_CAP_USD
@@ -78,14 +78,10 @@ services:
         sync: false
       - key: NTFY_URL
         value: https://ntfy.sh
-      - key: LANGSMITH_API_KEY
-        sync: false
       # Off, and not a value to type in: switched on, every encounter would go to LangSmith, which the
       # privacy page (client/privacy/index.html) does not name.
       - key: LANGSMITH_TRACING
         value: "false"
-      - key: LANGSMITH_PROJECT
-        value: worlds-into-games
 
   - type: web
     name: worlds-into-games

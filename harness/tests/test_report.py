@@ -7,7 +7,8 @@ import report
 
 
 def test_the_report_and_summary_are_written(tmp_path: Path) -> None:
-    written = {"runs": 1, "judge": "rehearsal", "style": "bold", "road_length": 2,
+    written = {"world": "a_world", "runs": 1, "judge": "rehearsal", "style": "bold",
+               "road_length": 2,
                "ended": {"arrived": 1, "too-few-walk": 0, "left": 0, "stuck": 0},
                "reached": [1, 1, 1],
                "crossed_mean": 2.0, "lost_mean": 0.0, "tellings": 2, "untold": 0, "retold": 0,

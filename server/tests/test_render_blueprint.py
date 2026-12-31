@@ -360,7 +360,7 @@ def test_21_both_services_build_from_the_root_where_the_worlds_are(services):
         assert "rootDir" not in service, service["name"]
 
 
-def test_22_the_installed_server_is_told_where_the_worlds_are(backend):
+def test_22_the_server_is_told_where_the_worlds_are(backend):
     worlds = ROOT / env_value(backend, "WORLDS_DIR")
     assert all((worlds / name).is_dir() for name in site_worlds(worlds))
 
@@ -374,8 +374,10 @@ def test_23_a_change_to_a_world_deploys_both_services_and_one_to_the_other_servi
 
 def test_24_the_build_commands_name_files_that_are_there(backend, static_site):
     # Written for the root: a path left over from a rootDir would fail only on Render.
-    assert "-r server/requirements.txt" in backend["buildCommand"]
-    assert backend["buildCommand"].endswith("./server")
+    # The lock file and nothing else: installing the package too would fetch its build tool, which
+    # no lock file pins, so the server runs from its source folder.
+    assert backend["buildCommand"] == "pip install -r server/requirements.txt"
+    assert f"--app-dir {SERVER_SRC.parent.relative_to(ROOT).as_posix()} " in backend["startCommand"]
     assert "--prefix client run build" in static_site["buildCommand"]
     assert static_site["staticPublishPath"] == "client/dist"
 

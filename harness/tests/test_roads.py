@@ -4,17 +4,20 @@ from collections import Counter
 from functools import partial
 from pathlib import Path
 
+import pytest
 from worlds_into_games.api.rehearsal import rehearsal
 
 import roads
+import simulate
 
 
-async def test_whole_roads_are_played_to_their_end(tmp_path: Path) -> None:
+@pytest.mark.parametrize("world", simulate.WORLDS)
+async def test_whole_roads_are_played_to_their_end(tmp_path: Path, world: str) -> None:
     report = await roads.play(
         tmp_path, runs=3, seed=5, style="mixed", crew="pick",
-        model_for=partial(rehearsal, pause_s=0), episodes=1, judge="rehearsal",
+        model_for=partial(rehearsal, pause_s=0), episodes=1, judge="rehearsal", world=world,
     )
-    assert report["runs"] == 3
+    assert (report["world"], report["runs"]) == (world, 3)
     assert sum(report["ended"].values()) == 3
     assert report["ended"]["stuck"] == 0
     assert report["violations"] == []

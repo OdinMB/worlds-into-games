@@ -40,8 +40,8 @@ def episode_text(index: int, threshold: View, events: list[tuple[str, View]]) ->
     return "\n".join(lines)
 
 
-def build(details: list[View], tally: dict[str, Any], spend: View, *, runs: int, judge: str,
-          style: str, road_length: int) -> View:
+def build(details: list[View], tally: dict[str, Any], spend: View, *, world: str, runs: int,
+          judge: str, style: str, road_length: int) -> View:
     """The report of the roads played: how they ended, how far they reached, the tellings, what
     the game refused, the broken promises, the spend, the resting places, and gains and losses
     per threshold."""
@@ -58,7 +58,7 @@ def build(details: list[View], tally: dict[str, Any], spend: View, *, runs: int,
             "stayed_behind": sum(len(r["stayed_behind"]) for r in records),
         })
     return {
-        "runs": runs, "judge": judge, "style": style, "road_length": road_length,
+        "world": world, "runs": runs, "judge": judge, "style": style, "road_length": road_length,
         "ended": dict(ended), "reached": reached,
         "crossed_mean": round(sum(d["crossed"] for d in details) / len(details), 2),
         "lost_mean": round(sum(len(d["lost"]) for d in details) / len(details), 2),
@@ -75,7 +75,8 @@ def write_report(out: Path, report: View) -> Path:
     (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     ended = report["ended"]
     lines = [
-        f"# {report['runs']} simulated roads ({report['judge']} judge, {report['style']} play)",
+        f"# {report['runs']} simulated roads in {report['world']} ({report['judge']} judge, "
+        f"{report['style']} play)",
         "",
         f"- Ended: {ended['arrived']} arrived, {ended['too-few-walk']} with too few to walk on, "
         f"{ended['left']} left, {ended['stuck']} stuck",

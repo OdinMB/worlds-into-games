@@ -773,7 +773,8 @@ async def test_set_out_is_refused_once_the_run_has_spent_its_allowance(api: Api)
     api.store.save(state.model_copy(update={"spend": Spend(calls=40, dollars=CAP)}))
     refused = await api.set_out(run)
     assert refused.status_code == 409
-    assert "allowance" in refused.json()["detail"]
+    # The run can go no further, so the refusal says where a new one begins.
+    assert "allowance" in refused.json()["detail"] and "Settings" in refused.json()["detail"]
     api.store.save(state.model_copy(update={"spend": Spend(calls=39, dollars=CAP * 0.99)}))
     assert (await api.set_out(run)).status_code == 202
     assert events(await api.follow(run["id"]))[-1][1] == "told"

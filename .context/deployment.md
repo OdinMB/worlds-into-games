@@ -8,8 +8,8 @@ online since 2026-12-31: https://worlds-into-games.onrender.com.
 ## Services
 
 - `worlds-into-games-api`: the FastAPI server on the native `python` runtime, region Frankfurt. It
-  installs from `server/requirements.txt` and then the package with `--no-deps`; `PYTHON_VERSION`
-  copies `.python-version`. Health check: `/api/health`. Uvicorn's graceful shutdown is 20 s
+  installs `server/requirements.txt` alone and runs the package from `server/src` (`--app-dir`), since
+  installing it would fetch its build tool unpinned; `PYTHON_VERSION` copies `.python-version`. Health check: `/api/health`. Uvicorn's graceful shutdown is 20 s
   (`--timeout-graceful-shutdown`), inside Render's default of 30 s; the free plan refuses a
   `maxShutdownDelaySeconds` of our own (seen 2026-12-31).
 - `worlds-into-games`: the client as a static site (ADR-0056): the overview at `/`, Salt Caravan at
@@ -35,7 +35,7 @@ test (the database's too, on a throwaway Postgres) and the client's build. Rende
 once both of its jobs are green. They hold no secret and make no model call. The actions and the database image
 are pinned: a new Postgres release goes into `docker-compose.yml` and the workflow together.
 
-Secrets (`DATABASE_URL`, `OPENAI_API_KEY`, `NTFY_TOPIC`, `NTFY_TOKEN`, `LANGSMITH_API_KEY`) are
+Secrets (`DATABASE_URL`, `OPENAI_API_KEY`, `NTFY_TOPIC`, `NTFY_TOKEN`) are
 `sync: false`: Render asks for them once, when the blueprint is first created. A variable added to the
 blueprint later is set by hand on the service's Environment page. `LANGSMITH_TRACING` is fixed at
 `false`: switched on, it would send every encounter to LangSmith, which the privacy page does not name.
@@ -81,11 +81,20 @@ production server refuses to start without `DATABASE_URL`. The owner runs all SQ
 **Room.** Runs not saved for 90 days are deleted when the server starts. The game stores at most
 5,000 runs (`MAX_RUNS` in `run/postgres_store.py`), about 100 MB. At that number new players read
 *Too many caravans are on the road. Try again another day.*, the server logs a warning, and runs
-already stored play on. To look, and to make room by deleting the runs untouched longest, as the
-project's login:
+already stored play on. To look, as the project's login, at how many there are and how many of them
+never crossed a threshold:
 
 ```sql
-SELECT count(*), pg_size_pretty(pg_total_relation_size('worlds_into_games.runs')) FROM worlds_into_games.runs;
+SELECT count(*), count(*) FILTER (WHERE state::text LIKE '%"history":[]%') AS never_played,
+       pg_size_pretty(pg_total_relation_size('worlds_into_games.runs')) FROM worlds_into_games.runs;
+```
+
+To make room, start with those: a script that fills the store starts runs and plays none, so they are
+nearly all of them after a flood, and a player loses little with one. Only if that is not enough, delete
+the runs untouched longest, which are real players':
+
+```sql
+DELETE FROM worlds_into_games.runs WHERE state::text LIKE '%"history":[]%' AND saved_at < now() - interval '1 hour';
 DELETE FROM worlds_into_games.runs WHERE saved_at < now() - interval '30 days';
 ```
 

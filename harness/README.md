@@ -16,6 +16,7 @@ server/venv/bin/python -B harness/simulate.py --out <new or empty folder outside
 
 | Option | Varies | Default |
 |---|---|---|
+| `--world salt_caravan\|long_weekend` | whose roads are played: any folder of `worlds/` | salt_caravan |
 | `--runs N` | how many roads, played one after another | 20 |
 | `--seed S` | the first road's seed; road *i* uses S + *i*, so a road replays exactly | 1 |
 | `--player random\|bold\|cautious\|mixed` | how the bot plays each resting place and fills each Set out (`bot.py`); `mixed` draws one per road | mixed |

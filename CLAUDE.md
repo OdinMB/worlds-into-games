@@ -22,7 +22,7 @@ only on the live site. `client/privacy/index.html` says all
 this to players: change it, and its date, in the same commit as anything stored or sent. OpenAI is
 told to store no call (`store: false`), and the owner's alerts through ntfy hold fixed words and
 counts, nothing about a run (ADR-0054). No quota or bot check is
-planned before deploy (spend is capped in OpenAI's dashboard, and the number of stored runs by the
+planned (spend is capped in OpenAI's dashboard, and the number of stored runs by the
 server); one would process players' IP addresses or device identifiers, which are personal data, so
 settle how they are stored and for how long before building it.
 
@@ -73,7 +73,8 @@ script.
 ## Conventions
 
 - `worlds_into_games/settings.py` is the only module that reads the environment; everything else
-  takes a `Settings` value.
+  takes a `Settings` value, but for `engine/llm.py`, which asks `get_settings()` for the key where it builds a
+  model.
 - Every LLM call goes through `engine.llm.generate_structured()` with a Pydantic output model;
   never a raw `.invoke()`. Model ids and default efforts live in `engine/llm.py` only, prices in
   `engine/cost.py`; the bake-off's arms in `evals/arms.py` name the effort labels they compare.

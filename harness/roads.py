@@ -159,15 +159,16 @@ async def _play_one(client: httpx.AsyncClient, catalogue: View, seed: int, style
 
 
 async def play(out: Path, *, runs: int, seed: int, style: str, crew: str,
-               model_for: ModelFor, episodes: int, judge: str) -> View:
-    """Play `runs` roads one after another and return the report."""
+               model_for: ModelFor, episodes: int, judge: str,
+               world: str = "salt_caravan") -> View:
+    """Play `runs` roads of `world` one after another and return the report."""
     from worlds_into_games.api.app import AppParts, create_app
     from worlds_into_games.api.tellings import Tellings
-    from worlds_into_games.content.loader import DEFAULT_SETTING_DIR, load_content
+    from worlds_into_games.content.loader import load_content, setting_dir
     from worlds_into_games.run.file_store import FileRunStore
-    from worlds_into_games.settings import load_settings
+    from worlds_into_games.settings import DEFAULT_WORLDS_DIR, load_settings
 
-    content = load_content(DEFAULT_SETTING_DIR)
+    content = load_content(setting_dir(DEFAULT_WORLDS_DIR, world))
     worlds = {content.setting.name: content}
     store = FileRunStore(out / "runs")
     tellings = Tellings(store, worlds, model_for, retry_pauses=())
@@ -210,7 +211,7 @@ async def play(out: Path, *, runs: int, seed: int, style: str, crew: str,
             spend["unreported"] += state_spend.unreported
     if spend["dollars"] > 0:
         tally["violations"].append(f"the offline judge spent ${spend['dollars']:.4f}")
-    return build_report(details, tally, spend, runs=runs, judge=judge, style=style,
+    return build_report(details, tally, spend, world=world, runs=runs, judge=judge, style=style,
                         road_length=len(store.load(details[0]["id"]).road)
                         if details[0].get("id") else 0)
 
@@ -243,7 +244,7 @@ def main(args: argparse.Namespace) -> int:
     report = asyncio.run(play(
         out, runs=args.runs, seed=args.seed, style=args.player, crew=args.crew,
         model_for=model_factory(args.judge, args.relay_port), episodes=args.episodes,
-        judge=args.judge,
+        judge=args.judge, world=args.world,
     ))
     summary = write_report(out, report)
     print(summary.read_text(encoding="utf-8"))

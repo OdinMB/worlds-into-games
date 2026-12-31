@@ -67,7 +67,7 @@ describe('playback', () => {
     expect(state.status).toBe('waiting')
   })
 
-  it('ends with the aftermath when told, or with the failure when untold', () => {
+  it('ends with the aftermath when told, and without one when untold', () => {
     const ended = play([
       { name: 'step', data: { turn: 1, title: 'One' } },
       { name: 'told', data: told },
@@ -76,7 +76,6 @@ describe('playback', () => {
     expect(ended.told).toEqual(aftermath)
     const failed = play([{ name: 'untold', data: { failure: 'refusal', run } }])
     expect(failed.status).toBe('untold')
-    expect(failed.untold?.failure).toBe('refusal')
     expect(failed.told).toBeNull()
   })
 

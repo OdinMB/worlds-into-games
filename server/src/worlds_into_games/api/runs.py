@@ -6,9 +6,9 @@ The worlds, the store, the tellings, the owner's alerts, the spend cap per run a
 come from the app's state through dependencies, which tests and a simulator fill with their own
 (`api.app.AppParts`). A page names the world it is for (`?world=`) where it reads the catalogue or
 starts a run, and nowhere else: from then on the run knows its world, and every other route takes
-the content from the run (`api.loaded_run`; ADR-0064). No in-game quota or spend gate is needed
-before deploy: the owner caps spend in OpenAI's dashboard, and the per-run cap
-(`RUN_SPEND_CAP_USD`) stays; a per-player quota, if one is ever added, would attach here. A run is
+the content from the run (`api.loaded_run`; ADR-0064). There is no quota per player: the
+owner caps spend in OpenAI's dashboard, and `RUN_SPEND_CAP_USD` caps it per run; a per-player
+quota, if one is ever added, would attach here. A run is
 reached only by its random id, which the player's browser remembers: no route lists or finds runs,
 and any number can be open at once (ADR-0048).
 
@@ -288,7 +288,10 @@ async def set_out(
             company = content.setting.words.company
             raise HTTPException(status.HTTP_409_CONFLICT, f"the {company} has gone on from here")
         if state.spend.against_cap >= spend_cap:
-            raise HTTPException(status.HTTP_409_CONFLICT, "This run has spent its allowance.")
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                "This run has used up its allowance of stories. Begin a new run in Settings.",
+            )
         try:
             setup = encounter_setup(state, content, body)
             await in_thread(store.save, state)

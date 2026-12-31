@@ -75,7 +75,7 @@ describe('a consequence', () => {
 
   it('is silent where there is none, once the threshold is untold, and in a re-reading', () => {
     const none = played([step(1), stepEnd(1)])
-    const untold: Playback = { ...twoSteps, status: 'untold', untold: { failure: 'lost' } }
+    const untold: Playback = { ...twoSteps, status: 'untold' }
     const past: Route = { kind: 'past', crossing: 1, part: { kind: 'step', n: 1 } }
     const reread = spread(past, { playback: twoSteps }, { ending: true })
     expect(sounds([stepSpread(1, none), stepSpread(1, untold), reread])).toEqual([null, null, null])

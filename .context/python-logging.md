@@ -48,7 +48,9 @@ logger.info(f"Loaded {count} characters")
 
 ### Exception logging
 
-When catching exceptions, always include the traceback:
+When catching exceptions, include the traceback. The one exception is a failure the code expects and has a
+name for, such as a model call that timed out and is tried again: there the traceback says nothing the
+message doesn't, so log the message alone.
 
 ```python
 # In an except block where execution continues (warning-level):

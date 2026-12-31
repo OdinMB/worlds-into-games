@@ -248,7 +248,7 @@ it for both, as `npm run dev -- <mode> <world>` does. A game enters `site.json` 
   its picture style to `world_kit/prompts.py` (`_STYLES`), the browser bar's colour to `client/world/head.ts`
   (`DESK_COLOUR`), to `client/world/plugin.ts` (`MIXES_ITS_SHADES`) only if its papers are mixed from a world's own
   colours, and a folder whose `index.ts` imports its fonts and styles and exports `outlines` and `faces`, the addresses
-  of the two fonts a kept story is set in (ADR-0071; without them saving fails, and no test says so). Its words take
+  of the two fonts a kept story is set in (ADR-0071; held by `client/src/looks/looks.test.ts`). Its words take
   their colour from the paper they lie on (ADR-0067), and its faces are set no wider than IM Fell, since
   `episode/said.ts` and `history/busy.ts` count characters to a line. `client/src/looks/poster/` shows how;
   `client/src/looks/contrast.test.ts` measures every look that has a `grounds.css`, in the colours of each
@@ -260,7 +260,7 @@ it for both, as `npm run dev -- <mode> <world>` does. A game enters `site.json` 
   (`worlds/long_weekend/`): its judge's prompts in
   `server/tests/test_other_setting.py`, both worlds' whole roads on one server in `test_api_worlds.py`, its
   pages in the client's `*.otherworld.test.*`, and what its build holds in `client/world/build.test.ts`. The
-  simulation harness plays Salt Caravan only.
+  simulation harness plays any world of the site (`--world`).
 
 The exact text the arbiter and the grader are sent on Salt Caravan is held in
 `server/tests/fixtures/prompt/`. After a change that is meant to change it,
@@ -281,8 +281,8 @@ server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\uvicorn.ex
 ```
 
 - **The cap.** `RUN_SPEND_CAP_USD` (default `0.10`, about eleven times that) is what one run may
-  spend: once its recorded spend reaches it, Set out answers 409 *This run has spent its
-  allowance.* A threshold already being told finishes, so a run overshoots by at most one
+  spend: once its recorded spend reaches it, Set out answers 409 *This run has used up its
+  allowance of stories. Begin a new run in Settings.* A threshold already being told finishes, so a run overshoots by at most one
   threshold's attempts. A call that reported no usage counts as `UNREPORTED_CALL_USD`
   (`run/state.py`) against the cap, and as nothing in the dollars logged.
 - **The log.** Each threshold logs its calls and spend with the run's total so far; a run that

@@ -138,8 +138,8 @@ Nobody has done this yet, so expect to look things up. The repository is prepare
 
 1. **Your world:** commit `worlds/your_world/`, `generated/client.json` included, and push it to your copy.
 2. **A key and a database:** create the two services from `render.yaml`. Render asks for `OPENAI_API_KEY` and for
-   `DATABASE_URL`, the address of a Postgres database, where runs are kept. It also asks for `NTFY_TOPIC`,
-   `NTFY_TOKEN` and `LANGSMITH_API_KEY`, which the game doesn't need. Set a monthly limit in OpenAI's dashboard:
+   `DATABASE_URL`, the address of a Postgres database, where runs are kept. It also asks for `NTFY_TOPIC`
+   and `NTFY_TOKEN`, which the game doesn't need. Set a monthly limit in OpenAI's dashboard:
    the game limits what one run may cost, not how many people play.
 3. **Your world alone:** set `SETTING` to `your_world` in Render's dashboard, on **both** services. Visitors
    then get your game and a link to its source code, nothing else. Without `SETTING` you publish the owner's
