@@ -140,9 +140,9 @@ class MemberState(_Frozen):
 
 
 class ForwardMember(MemberState):
-    """A member who steps forward, with their stance and the items they carry."""
+    """A member who steps forward, with their stance, if they take one, and the items they carry."""
 
-    stance: Stance
+    stance: Stance | None = None
     items: tuple[Item, ...]
 
     @property
@@ -410,7 +410,7 @@ def _crew(
             crew=content.crew[pick.member],
             wounds=wounds(pick.member),
             scars=scars(pick.member),
-            stance=content.stances[pick.stance],
+            stance=None if pick.stance is None else content.stances[pick.stance],
             items=tuple(content.items[item] for item in pick.items),
         )
         for pick in setup.loadout.forward

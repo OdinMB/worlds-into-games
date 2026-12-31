@@ -1,5 +1,5 @@
 // The loadout form's rules, so the book offers only what the server will take: three slots for
-// walking members, each member in one slot at most and each with a stance, the one item a member
+// walking members, each member in one slot at most and with a stance or none, the one item a member
 // holds carried or left, an item id at most once per threshold, one rite or none and one custom or
 // none, of those the crew know. The server stays the authority (run/threshold.py and the
 // arbiter's own check).
@@ -10,6 +10,7 @@ import { knownPieces } from '../rites/shelf'
 
 export interface ForwardSlot {
   member: string
+  /** Null: no particular one, which sets out as well as any. */
   stance: string | null
   carriesItem: boolean
 }
@@ -64,17 +65,24 @@ function free(form: LoadoutForm, crew: Member[], member: string): boolean {
   )
 }
 
+/** The stance a member placed on empty card `index` starts with: on the first card the world's first
+ * stance (its going in first, `stances.yaml`), on the others none. */
+export function startingStance(catalogue: Catalogue, index: number): string | null {
+  return index === 0 ? (catalogue.stances[0]?.id ?? null) : null
+}
+
 /**
  * The form with `member` in slot `index`, or the slot emptied for null. A member already in
  * another slot swaps places with whoever is here, each keeping their stance and item; a member
- * newly placed keeps the slot's stance and carries their item if no one else carries it. A member
- * who stayed behind is refused.
+ * newly placed keeps the slot's stance, or takes `starting` in an empty slot (`startingStance`),
+ * and carries their item if no one else carries it. A member who stayed behind is refused.
  */
 export function setSlot(
   form: LoadoutForm,
   crew: Member[],
   index: number,
   member: string | null,
+  starting: string | null = null,
 ): LoadoutForm {
   const forward = [...form.forward]
   if (member === null) {
@@ -88,7 +96,8 @@ export function setSlot(
     ;[forward[index], forward[there]] = [forward[there], forward[index]]
     return { ...form, forward }
   }
-  const stance = forward[index]?.stance ?? null
+  const here = forward[index]
+  const stance = here === null ? starting : here.stance
   forward[index] = null
   const carriesItem = free({ ...form, forward }, crew, member)
   forward[index] = { member, stance, carriesItem }
@@ -102,7 +111,8 @@ function withSlot(form: LoadoutForm, member: string, change: (slot: ForwardSlot)
   }
 }
 
-export function setStance(form: LoadoutForm, member: string, stance: string): LoadoutForm {
+/** The form with `member` in `stance`, or in no particular one for null. */
+export function setStance(form: LoadoutForm, member: string, stance: string | null): LoadoutForm {
   return withSlot(form, member, (slot) => ({ ...slot, stance }))
 }
 
@@ -159,19 +169,14 @@ export function reconcile(form: LoadoutForm, crew: Member[]): LoadoutForm {
   return changed ? { ...form, forward } : form
 }
 
-/** What holds Set out back, the first that holds: no one forward, then the members in slots
- * without a stance, then those who stayed behind since they were placed, in slot order. */
-export type SetOutBlock =
-  | { kind: 'no-one' }
-  | { kind: 'no-stance'; members: string[] }
-  | { kind: 'stayed-behind'; members: string[] }
+/** What holds Set out back, the first that holds: no one forward, then the members in slots who
+ * stayed behind since they were placed, in slot order. */
+export type SetOutBlock = { kind: 'no-one' } | { kind: 'stayed-behind'; members: string[] }
 
 /** Why the form cannot set out, or null where it can. */
 export function setOutBlock(form: LoadoutForm, crew: Member[]): SetOutBlock | null {
   const slots = filled(form)
   if (slots.length === 0) return { kind: 'no-one' }
-  const unset = slots.filter((slot) => slot.stance === null).map((slot) => slot.member)
-  if (unset.length > 0) return { kind: 'no-stance', members: unset }
   const behind = slots.filter((slot) => !walks(crew, slot.member)).map((slot) => slot.member)
   if (behind.length > 0) return { kind: 'stayed-behind', members: behind }
   return null
@@ -182,7 +187,7 @@ export function toSetOutRequest(form: LoadoutForm): SetOutRequest {
   return {
     forward: filled(form).map((slot) => ({
       member: slot.member,
-      stance: slot.stance ?? '',
+      stance: slot.stance,
       carries_item: slot.carriesItem,
     })),
     rite: form.rite,

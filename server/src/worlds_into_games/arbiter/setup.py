@@ -58,10 +58,10 @@ class RosterEntry(_Setup):
 
 
 class ForwardPick(_Setup):
-    """A member stepping forward, with a stance and the items they carry."""
+    """A member stepping forward, with a stance or none, and the items they carry."""
 
     member: Id
-    stance: Id
+    stance: Id | None = None
     items: tuple[Id, ...] = ()
 
 
@@ -272,7 +272,7 @@ def _loadout_problems(content: Content, setup: EncounterSetup) -> Iterator[str]:
     for pick in loadout.forward:
         if pick.member not in roster:
             yield f"{pick.member!r} steps forward but is not in the roster"
-        if pick.stance not in content.stances:
+        if pick.stance is not None and pick.stance not in content.stances:
             yield f"unknown stance {pick.stance!r} for {pick.member!r}"
         if len(pick.items) > MAX_ITEMS_PER_MEMBER:
             yield (

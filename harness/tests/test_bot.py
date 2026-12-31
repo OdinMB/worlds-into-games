@@ -42,7 +42,7 @@ def test_every_set_out_keeps_the_games_rules(player: str, seed: int) -> None:
     assert 1 <= len(members) <= bot.MAX_FORWARD
     assert len(set(members)) == len(members)
     assert "b" not in members  # never the lost
-    assert all(f["stance"] in {"lead", "offer", "guard"} for f in body["forward"])
+    assert all(f["stance"] in {None, "lead", "offer", "guard"} for f in body["forward"])
     assert all(not f["carries_item"] for f in body["forward"] if f["member"] == "e")
     assert body["rite"] in (None, "r2")  # only a rite the crew know
     assert len(body["customs"]) <= 1  # one custom or none, as run/threshold.py takes
@@ -90,7 +90,7 @@ def test_cautious_sends_the_freshest_one_alone() -> None:
 def test_the_fallback_is_the_plainest_legal_set_out() -> None:
     run = _run({"a": "lost", "b": "wounded"})
     body = bot.fallback(run, CATALOGUE)
-    assert body == {"forward": [{"member": "b", "stance": "lead", "carries_item": False}],
+    assert body == {"forward": [{"member": "b", "stance": None, "carries_item": False}],
                     "rite": None, "customs": []}
 
 

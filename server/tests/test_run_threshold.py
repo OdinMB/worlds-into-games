@@ -122,6 +122,12 @@ def test_the_arbiters_own_problems_join_the_refusal():
     assert any("no-such-stance" in p for p in refusal(at_seven_ropes(PLAIN), chosen))
 
 
+def test_a_member_may_step_forward_without_a_stance():
+    chosen = SetOut(forward=(ForwardChoice(member="halima"),))
+    setup = encounter_setup(at_seven_ropes(PLAIN), CONTENT, chosen)
+    assert setup.loadout.forward[0].stance is None
+
+
 # --- the roster ----------------------------------------------------------------------------------
 
 

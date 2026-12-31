@@ -28,7 +28,7 @@ def scene(encounter: Encounter) -> list[str]:
         lines.append(f"- Conditions: {names}.")
     for member in encounter.forward:
         items = ", ".join(item.name for item in member.items) or "nothing"
-        stance = member.stance.name
+        stance = "no stance" if member.stance is None else member.stance.name
         lines.append(f"- {member.crew.name} steps forward ({stance}), carrying {items}.")
     words = encounter.setting.words
     if encounter.rite:

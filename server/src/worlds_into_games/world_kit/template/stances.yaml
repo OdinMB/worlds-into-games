@@ -1,5 +1,6 @@
-# How a member of the crew can step forward. The player picks one for everyone they send. These four
-# would do for any world; change them, or add your own.
+# How a member of the crew can step forward. The player may pick one for each they send, or none: the
+# first card starts with the first in this list, the others with none. These four would do for any world;
+# change them, or add your own.
 - id: lead
   name: Lead
   description: goes first and sets the pace

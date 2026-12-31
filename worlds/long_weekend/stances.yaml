@@ -1,6 +1,6 @@
 # The game's seven stances. The worked example (example.yaml) shows `help` and `lookout` with these same
 # descriptions, so change them together; guidance.md, "How this world judges", says where Talk, Sneak,
-# Lookout and Help stop.
+# Lookout and Help stop. The first in the list is what the first card starts with; the others start with none.
 - id: front
   name: Front
   description: goes in first and sets the pace

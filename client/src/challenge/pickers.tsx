@@ -1,7 +1,7 @@
 // The Challenge right page's pickers, built from the loadout's rules (challenge/loadout.ts) for the
 // page to open on the chip that asked: who steps forward into a slot (each walking member with
 // their old trade, standing, a wound's icon and their gifts, a member on another card faded but still
-// choosable, then no one), a member's stance (*Choose a stance* while they have none), what a
+// choosable, then no one), a member's stance (or no particular one), what a
 // member does with their item (carry it, leave it behind, then the exchanges, items/holding.ts),
 // and a rite or a custom of those the crew know. A member who steps forward has a sound of their own.
 // ChallengeRight lays out the page and wires these.
@@ -20,6 +20,7 @@ import {
   setSlot,
   setStance,
   slotChoices,
+  startingStance,
   toggleCarry,
   type ForwardSlot,
   type ItemChoice,
@@ -44,7 +45,7 @@ function memberOf(run: RunView, id: string): Member | undefined {
 
 /** Who may step forward into slot `index`. */
 export function whoPicker(book: LoadoutBook, index: number): PickerSpec {
-  const { run, form, named, change } = book
+  const { run, catalogue, form, named, change } = book
   const choices = slotChoices(run, form, index)
   return {
     title: 'Choose who',
@@ -69,23 +70,24 @@ export function whoPicker(book: LoadoutBook, index: number): PickerSpec {
     onChoose: (i) => {
       const { member, chosen } = choices[i]
       if (member !== null && !chosen) player.play({ kind: 'crew', member })
-      change(setSlot(form, run.crew, index, member))
+      change(setSlot(form, run.crew, index, member, startingStance(catalogue, index)))
     },
   }
 }
 
-/** The stances for the member in `slot`. */
+/** The stances for the member in `slot`, then no particular one. */
 export function stancePicker(book: LoadoutBook, slot: ForwardSlot): PickerSpec {
   const { catalogue, form, change } = book
+  const ids = [...catalogue.stances.map((stance) => stance.id), null]
   return {
     title: slot.stance === null ? 'Choose a stance' : 'Change stance',
-    options: catalogue.stances.map((stance) => ({
-      key: stance.id,
-      label: stance.name,
-      sub: stance.description,
-      chosen: slot.stance === stance.id,
+    options: ids.map((id, i) => ({
+      key: id ?? 'none',
+      label: id === null ? 'No particular one' : catalogue.stances[i].name,
+      sub: id === null ? 'their gifts and what they carry lead them' : catalogue.stances[i].description,
+      chosen: slot.stance === id,
     })),
-    onChoose: (i) => change(setStance(form, slot.member, catalogue.stances[i].id)),
+    onChoose: (i) => change(setStance(form, slot.member, ids[i])),
   }
 }
 

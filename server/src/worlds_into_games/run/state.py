@@ -69,11 +69,11 @@ class _State(BaseModel):
 
 
 class ForwardChoice(_State):
-    """A member the player sends forward, the stance they take, and whether they carry the one
-    item they hold."""
+    """A member the player sends forward, the stance they take (None: no particular one), and
+    whether they carry the one item they hold."""
 
     member: Id
-    stance: Id
+    stance: Id | None = None
     carries_item: bool = False
 
 

@@ -79,7 +79,7 @@ export function WaitLeft({ episode, named, open }: EpisodePage & { open: OpenRea
 }
 
 /** The wait's right page: the challenge on its stage, centred on the page, the members sent
- * forward standing at its lip, each captioned with their name and stance. */
+ * forward standing at its lip, each captioned with their name and any stance. */
 export function WaitRight({ episode, named }: EpisodePage) {
   const { challenge, committed } = episode
   return (
@@ -94,7 +94,7 @@ export function WaitRight({ episode, named }: EpisodePage) {
                 <span className="wait-cap">
                   <span>
                     <span className="nm">{named.crew(choice.member)}</span>
-                    <span className="st">{named.stance(choice.stance)}</span>
+                    {choice.stance !== null && <span className="st">{named.stance(choice.stance)}</span>}
                   </span>
                 </span>
               </div>

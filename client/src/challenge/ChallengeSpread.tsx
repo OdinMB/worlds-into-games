@@ -5,12 +5,12 @@
 // places), written out on a wide book and a chip that reads it on a narrower one. Right: the
 // three slots of who steps forward (challenge/LoadoutCard.tsx: who, stance, item, a filled and an
 // empty card standing the same height; the who-picker fades a member on another card, who moves
-// if chosen, and flags who is wounded; the stance picker asks *Choose a stance* while the member
-// has none; the Exchange picker says what the held item is), then the one rite and the one
+// if chosen, and flags who is wounded; the first card starts with the world's first stance and the
+// others with none, which sets out as well; the Exchange picker says what the held item is), then the one rite and the one
 // custom, of those the crew know, as two slots side by side (challenge/PrepCard.tsx; their pickers
 // say what the chosen piece does), and Set out, the picture of the caravan setting off, which ends
-// a stay at a resting place and, while it waits, says why (who to choose, whose stance is missing,
-// who stayed behind, or that the threshold is being told). The pickers are built in
+// a stay at a resting place and, while it waits, says why (who to choose, who stayed behind,
+// or that the threshold is being told). The pickers are built in
 // challenge/pickers.tsx; this page lays them out. Its own styles: challenge/challenge.css.
 
 import './challenge.css'
@@ -62,14 +62,11 @@ export function ChallengeLeft({ data }: PageArgs) {
 /** Why Set out waits while a threshold is told. */
 const STILL = 'Wait until this threshold is told'
 
-/** Why Set out waits, in the book's words: who to choose, whose stance is missing, who stayed
- * behind. */
+/** Why Set out waits, in the book's words: who to choose, who stayed behind. */
 function blockWords(block: SetOutBlock, named: Names): string {
   switch (block.kind) {
     case 'no-one':
       return 'Choose who steps forward'
-    case 'no-stance':
-      return `Choose a stance for ${listed(block.members.map(named.crew))}`
     case 'stayed-behind':
       return `${listed(block.members.map(named.crew))} stayed behind`
   }

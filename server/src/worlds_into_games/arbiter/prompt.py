@@ -164,12 +164,18 @@ def _trait(trait: Trait) -> str:
     return f"- {trait.id}, {trait.name}. Gift: {trait.gift} Cost: {trait.cost}"
 
 
+# Without a stance a member has no rule of the world's on where their stance stops, so the line says
+# what still leads them: no stance must not be worth more than any one of them.
+_NO_STANCE = (
+    "none chosen, so nothing leads them but their traits, their wounds, what they carry, what the "
+    "crew believe and what binds the whole crew"
+)
+
+
 def _member(member: ForwardMember) -> str:
-    crew = member.crew
-    lines = [
-        f"{crew.name}, once a {crew.old_trade}. Stance: {member.stance.name} "
-        f"({member.stance.description}).",
-    ]
+    crew, stance = member.crew, member.stance
+    taken = _NO_STANCE if stance is None else f"{stance.name} ({stance.description})"
+    lines = [f"{crew.name}, once a {crew.old_trade}. Stance: {taken}."]
     lines += ["Traits:", *(_trait(trait) for trait in crew.traits)]
     if member.scars:
         lines += ["Scars:", *(_trait(scar) for scar in member.scars)]

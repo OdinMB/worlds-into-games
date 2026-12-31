@@ -43,11 +43,11 @@ body, .page::before, .card::before{ background-color:var(--ground); }
 }
 
 /* lamplight: tabs, tickets, actions, and what asks to be pressed or has been */
-.tab, .plain > span, .wa-in, .lit-rib > span, .card .stance.unset .chip > .pp, .rd-here > span, .signon[aria-pressed="true"] .tag > span{
+.tab, .plain > span, .wa-in, .lit-rib > span, .rd-here > span, .signon[aria-pressed="true"] .tag > span{
   --ground:var(--ochre);
   --ink:var(--soot); --ink-soft:var(--soot); --ink-note:var(--umber); --ink-accent:var(--soot); --ring:var(--soot); color:var(--ink);
 }
-.tab::before, .plain > span, .wa-in, .lit-rib > span, .card .stance.unset .chip > .pp, .rd-here > span, .signon[aria-pressed="true"] .tag > span{
+.tab::before, .plain > span, .wa-in, .lit-rib > span, .rd-here > span, .signon[aria-pressed="true"] .tag > span{
   background-color:var(--ground);
 }
 

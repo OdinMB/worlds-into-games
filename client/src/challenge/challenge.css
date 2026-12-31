@@ -1,7 +1,7 @@
 /* ==================================================================
    The Challenge spread's own look (client-only, ADR-0035): what the crew know and the stage on the
    left page, the loadout cards' own rules on the right (the icon of a wound, an item left at camp,
-   equal heights, the stance asked for, the figures giving way), and the rite and custom slots. The
+   equal heights, the figures giving way), and the rite and custom slots. The
    prototype's Challenge rules and what its cards share with the crew pick's slots (the card, the
    figure and its gifts, the tips' edges, the compact busts) stay in book/book.css. Imported by
    challenge/ChallengeSpread.tsx.
@@ -67,12 +67,8 @@
 .card .item .chip > .pp{ min-height:calc(2.3em + .88em); }
 .card .item .in{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; }
 
-/* a forward member's stance not yet set asks for one: its chip on ochre paper (the kit's warm
-   "wants your hand", as a picked tag on the crew pick) with its dots in terracotta, the same size
-   and words as a set one, so nothing moves when it is chosen; from the start, since Set out waits
-   for it and there is no refused attempt to point at */
-.card .stance.unset .chip > .pp{ --pbg:var(--ochre); }
-.card .stance.unset .empty-t{ color:var(--ink-accent); }
+/* a member without a stance: the empty slots' quiet italic, not the face of a chosen one */
+.card .stance .empty-t{ font-family:var(--face-text), Georgia, serif; letter-spacing:0; text-transform:none; }
 
 /* the rite and the custom, two slots side by side under the crew cards (challenge/PrepCard.tsx), on
    the crew cards' paper and turn, each opening with its small label: a chosen piece's cut-out

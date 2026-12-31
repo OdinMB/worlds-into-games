@@ -1,6 +1,7 @@
 # The game's seven stances. The worked example (example.yaml) shows `offer` and `watch` with these
 # same descriptions, so change them together; guidance.md, "How this world judges", says what
-# Bargain and Watch do, so keep those lines true too.
+# Bargain and Watch do, so keep those lines true too. The first in the list is what the first card starts
+# with; the others start with none.
 - id: lead
   name: Lead
   description: goes first and sets the pace

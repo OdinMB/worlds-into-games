@@ -15,6 +15,7 @@ import {
   setSlot,
   setStance,
   slotChoices,
+  startingStance,
   toggleCarry,
   toSetOutRequest,
   type LoadoutForm,
@@ -68,26 +69,31 @@ describe('the loadout’s slots', () => {
     expect(setSlot(form, crew, 1, 'nour')).toEqual(form)
   })
 
-  it('needs a stance for every member in a slot before it can set out', () => {
-    const form = slots(null, 'halima', 'daoud')
-    expect(setOutBlock(form, crew)).not.toBeNull()
-    const one = setStance(form, 'halima', 'lead')
-    expect(setOutBlock(one, crew)).not.toBeNull()
-    expect(setOutBlock(setStance(one, 'daoud', 'watch'), crew)).toBeNull()
-    expect(setOutBlock(emptyLoadout, crew)).not.toBeNull()
+  it('starts the first card in the world’s first stance and the others in none', () => {
+    const stance = (id: string): Piece => ({ id, name: id, description: '', picture: null })
+    const catalogue: Catalogue = {
+      crew: [],
+      items: [],
+      stances: [stance('lead'), stance('watch')],
+      rites: [],
+      customs: [],
+    }
+    expect([0, 1, 2].map((index) => startingStance(catalogue, index))).toEqual(['lead', null, null])
+    const placed = setSlot(emptyLoadout, crew, 0, 'halima', 'lead')
+    expect(placed.forward[0]?.stance).toBe('lead')
+    // A stance the player took away stays away when another member takes the card.
+    const cleared = setStance(placed, 'halima', null)
+    expect(setSlot(cleared, crew, 0, 'selma', 'lead').forward[0]?.stance).toBeNull()
   })
 
-  it('says why it cannot set out: no one forward, then who has no stance, then who stayed behind', () => {
+  it('says why it cannot set out: no one forward, then who stayed behind, never a missing stance', () => {
     expect(setOutBlock(emptyLoadout, crew)).toEqual({ kind: 'no-one' })
     const two = slots('daoud', null, 'halima')
-    expect(setOutBlock(two, crew)).toEqual({ kind: 'no-stance', members: ['daoud', 'halima'] })
-    const ready = setStance(setStance(two, 'halima', 'watch'), 'daoud', 'lead')
-    expect(setOutBlock(ready, crew)).toBeNull()
+    expect(setOutBlock(two, crew)).toBeNull()
+    expect(toSetOutRequest(two).forward.map((choice) => choice.stance)).toEqual([null, null])
     // Halima stayed behind after the form was made.
     const after = crew.map((m) => (m.member === 'halima' ? member('halima', 'hem-needle', 'lost') : m))
-    expect(setOutBlock(ready, after)).toEqual({ kind: 'stayed-behind', members: ['halima'] })
-    // A missing stance is named first.
-    expect(setOutBlock(setSlot(ready, after, 1, 'selma'), after)).toEqual({ kind: 'no-stance', members: ['selma'] })
+    expect(setOutBlock(two, after)).toEqual({ kind: 'stayed-behind', members: ['halima'] })
   })
 
   it('carries an item id only once per threshold, and only one the member holds', () => {

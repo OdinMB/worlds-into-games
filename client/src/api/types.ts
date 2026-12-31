@@ -261,7 +261,8 @@ export type NewRunRequest = { crew: string[] } | { randomize: true }
 
 export interface ForwardChoice {
   member: string
-  stance: string
+  /** Null: no particular one. */
+  stance: string | null
   carries_item: boolean
 }
 

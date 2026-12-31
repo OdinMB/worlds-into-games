@@ -334,10 +334,9 @@ comment.
   its right. Hover lifts it 2px with a deeper shadow; focus draws a 2px dashed terracotta ring;
   hover and focus show a cue tag above it, an umber chip in 13px sand italic: *Choose who*,
   *Change stance*, *Exchange*, *Change rite*, *Change custom*. Empty slots read in mid italic
-  (*Who else steps forward?*, *Add a rite*, *Add a custom*); a forward member's stance not yet set
-  is marked from the start, its chip on ochre paper (as a picked tag on the crew pick) with its
-  `· · ·` in terracotta, the same size and words, its cue and picker's title *Choose a stance*
-  (*Change stance* once set) and its accessible name *no stance yet*; an empty crew
+  (*Who else steps forward?*, *Add a rite*, *Add a custom*, *no item*, *no stance*). A stance is
+  optional: the first card starts with the world's first stance, the others with none, and the
+  picker ends with *No particular one*; with none, its cue and title are *Choose a stance*. An empty crew
   slot shows a recessed three-layer arch niche, with no words on the crew pick (`EmptyNiche`), and
   an empty rite or custom slot a small one beside its words. Where an item is
   written out on a slip (a crew page on a wide book), its *Exchange* pick is the bare icon, two
@@ -474,7 +473,7 @@ comment.
   challenge's right page, and *Set out with these five* on the crew pick. Hover lifts it;
   disabled fades its picture and caption to .62, and why it waits shows unfaded in the pick tip's
   look above it at its right, on hover, keyboard focus or a tap (gone on blur or after 4 s):
-  *Choose who steps forward*, *Choose a stance for Halima and Idris*, *Halima stayed behind*,
+  *Choose who steps forward*, *Halima stayed behind*,
   *Wait until this threshold is told*, *Pick three more*, *Wait until the camels are loaded*.
   Nothing else looks like it.
 - **Plain actions** (Read on, *To the Challenge*): a single ochre ticket, notched left and pointed right. Ordinary
@@ -510,7 +509,7 @@ comment.
   it), and *The crew step up…* (after a retold telling, *The teller loses the thread, and begins
   again.* above it). Right: the challenge plate on its stage, centred on the page at the size its
   art has filling the page's width, with the members sent forward standing as cut-outs at the
-  stage's lip, each on a pale caption chip with name and stance. After a reload the loadout is gone, so the crew and ribbons are too.
+  stage's lip, each on a pale caption chip with name and any stance. After a reload the loadout is gone, so the crew and ribbons are too.
   The telling's first beat, once it arrives, appears on step 1's spread with no tap.
 - **Re-reading.** A crossed threshold's episode in the live step and told spreads, told whole at
   once, nothing waiting on a tap, under the History tab, turning forward from its History spread;

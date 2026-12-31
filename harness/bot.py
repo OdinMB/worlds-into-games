@@ -56,7 +56,9 @@ def _ids(pieces: list[View]) -> list[str]:
     return [piece["id"] for piece in pieces]
 
 
-def _forward(member: View, stance: str, carry: bool, carried: set[str] | None = None) -> View:
+def _forward(
+    member: View, stance: str | None, carry: bool, carried: set[str] | None = None
+) -> View:
     """One member forward, carrying their item if `carry` and they hold one that no member
     already forward carries (`carried`, which this adds to): the game refuses a Set out that
     sends two of the same item forward."""
@@ -69,7 +71,7 @@ def _forward(member: View, stance: str, carry: bool, carried: set[str] | None = 
 
 def set_out(player: str, run: View, catalogue: View, rng: random.Random) -> View:
     walking = _walking(run)
-    stances = _ids(catalogue["stances"])
+    stances = [None, *_ids(catalogue["stances"])]
     rites = list(run["rites"])
     customs = list(run["customs"])
     carried: set[str] = set()
@@ -96,9 +98,9 @@ def set_out(player: str, run: View, catalogue: View, rng: random.Random) -> View
 
 
 def fallback(run: View, catalogue: View) -> View:
-    """The plainest Set out: the first who walks, the first stance, nothing carried."""
+    """The plainest Set out: the first who walks, no stance, nothing carried."""
     first = _walking(run)[0]
-    return {"forward": [_forward(first, catalogue["stances"][0]["id"], False)], "rite": None,
+    return {"forward": [_forward(first, None, False)], "rite": None,
             "customs": []}
 
 

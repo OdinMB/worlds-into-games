@@ -92,6 +92,15 @@ def test_false_beliefs_are_marked_for_the_arbiter_and_true_ones_are_not(setup: s
         assert (FALSE_BELIEF_MARK in line) is (not belief.true), line
 
 
+def test_a_member_without_a_stance_is_said_to_have_none_and_what_leads_them_instead() -> None:
+    data = dune_setup()
+    data["loadout"]["forward"][0]["stance"] = None
+    text = section(render_encounter(assemble(data)), "forward")
+    first, second = [line for line in text.splitlines() if "Stance: " in line]
+    assert "Stance: none chosen, so nothing leads them but their traits" in first
+    assert "Stance: Lead (" in second
+
+
 def consequence_line(text: str, entry_id: str) -> str:
     """The `<consequences>` line of one entry."""
     lines = section(text, "consequences").splitlines()

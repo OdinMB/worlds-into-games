@@ -36,7 +36,7 @@ def example_problems(content: Content) -> tuple[Problem, ...]:
     encounter, _ = _read(content.setting.example, content.setting, problems)
     if encounter is not None:
         for index, member in enumerate(encounter.forward):
-            if member.stance.id not in content.stances:
+            if member.stance is not None and member.stance.id not in content.stances:
                 lacks = f"the world has no stance {member.stance.id!r}"
                 path = f"encounter.forward[{index}].stance"
                 problems.append(Problem(EXAMPLE_FILE, path, lacks))
