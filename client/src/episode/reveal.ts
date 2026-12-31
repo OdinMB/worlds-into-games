@@ -28,7 +28,7 @@ export interface Reader {
 }
 
 /** A live telling's reader at its start: nothing read, and its first beat owed, so it appears on
- * its own once placed. */
+ * its own once the wait is left and it is placed. */
 export const initialReader: Reader = { read: 0, owed: true, leaves: {} }
 
 /** A re-reading's reader: everything shown, nothing owed, every step on its first leaf. */
@@ -270,6 +270,8 @@ export interface ReaderView {
   leaf: number
   leaves: number
   cue: Cue
+  /** Whether the pages are still the wait's, whatever of the telling has arrived. */
+  waits: boolean
 }
 
 /** Whether the step's ending lies open: shown, and on the leaf that holds it, the step's last
@@ -288,7 +290,15 @@ export function viewOf(state: Reader, at: Telling, n: number): ReaderView {
     leaf: shown.leaf,
     leaves: shown.leaves,
     cue: cueOf(state, at, n),
+    waits: false,
   }
+}
+
+/** The wait before a live telling's first step (ADR-0072): it shows nothing of the telling, and offers
+ * Go on once there is something behind it, the first beat or that the telling came to nothing. */
+export function waitView(playback: Playback): ReaderView {
+  const ready = playback.status === 'untold' || (stepOf(playback, 1)?.beats.length ?? 0) > 0
+  return { step: 1, slots: [], ending: false, leaf: 1, leaves: 1, cue: ready ? 'go-on' : 'loading', waits: true }
 }
 
 /** Whether two snapshots draw the same pages, whatever their identity: the frame keeps its value
@@ -301,6 +311,7 @@ export function sameView(a: ReaderView | null, b: ReaderView | null): boolean {
     a.leaf === b.leaf &&
     a.leaves === b.leaves &&
     a.cue === b.cue &&
+    a.waits === b.waits &&
     a.slots.length === b.slots.length &&
     a.slots.every((slot, i) => slot.leaf === b.slots[i].leaf && slot.side === b.slots[i].side)
   )

@@ -1,6 +1,6 @@
 // The episode's spreads, read a step at a time, each step spread naming its step in words on the
 // left and counting it on the right with three ribbon bookmarks hung by the fold (the step read
-// long). Before the first beat, the wait (episode/TheWait.tsx). A step: its title on the left over
+// long). Before the first beat, the wait, until the player goes on (episode/TheWait.tsx). A step: its title on the left over
 // a column of its beats, and on the right a column of the beats that continue there, then the
 // challenge on its stage, then the room for the step's ending right under it, all three in one
 // place on every leaf (ADR-0044). The reader shows the beats one at a time, by a tap, a click,
@@ -70,9 +70,10 @@ export interface Episode {
   crossing: HistoryEntry | null
 }
 
-/** Whether step `n`'s spread is the wait before the first beat: step 1 before it opens, at the
- * start or after a retold attempt, while the telling has not ended. */
-function waits(playback: Playback, n: number): boolean {
+/** Whether step `n`'s spread is the wait before the first beat, as the reader's snapshot says; should a
+ * page be drawn before the reader has one for this step, step 1 before it opens. */
+function waits({ view }: Reading, playback: Playback, n: number): boolean {
+  if (view !== null && view.step === n) return view.waits
   return n === 1 && playback.status === 'waiting'
 }
 
@@ -101,12 +102,11 @@ function stepView(reading: Reading, playback: Playback, n: number, step: Step | 
     leaf: 1,
     leaves: 1,
     cue: readOn(playback, n) === null ? null : 'read-on',
+    waits: false,
   }
 }
 
-/** A step's left page: the wait's while step 1 waits for its first beat, else the step's own. It
- * holds the wait's reading, so one opened during the wait stays open as the first beat replaces
- * the wait. */
+/** A step's left page: the wait's until the player goes on from it, else the step's own. */
 export function StepLeft(props: EpisodePage & { n: number }) {
   const { toggle, picker } = usePicker()
   return (
@@ -120,7 +120,9 @@ export function StepLeft(props: EpisodePage & { n: number }) {
 function LeftPage({ episode, named, n, open }: EpisodePage & { n: number; open: OpenReading }) {
   const { challenge, playback } = episode
   const reading = useReading()
-  if (waits(playback, n)) return <WaitLeft episode={episode} named={named} open={open} />
+  if (waits(reading, playback, n)) {
+    return <WaitLeft episode={episode} named={named} open={open} ready={reading.view?.cue === 'go-on'} />
+  }
   const step = playback.steps.find((s) => s.turn === n)
   const untold = playback.status === 'untold' && step === undefined
   const view = stepView(reading, playback, n, step)
@@ -238,7 +240,17 @@ export function StepRight({ episode, named, n }: EpisodePage & { n: number }) {
   const { challenge, playback, links } = episode
   const reading = useReading()
   const { carry } = useCarriedFocus()
-  if (waits(playback, n)) return <WaitRight episode={episode} named={named} />
+  if (waits(reading, playback, n)) {
+    return (
+      <WaitRight
+        episode={episode}
+        named={named}
+        ready={reading.view?.cue === 'go-on'}
+        goOn={reading.advance}
+        carry={carry}
+      />
+    )
+  }
   const step = playback.steps.find((s) => s.turn === n)
   const view = stepView(reading, playback, n, step)
   const untoldHere = playback.status === 'untold' && step === undefined

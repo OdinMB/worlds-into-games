@@ -51,8 +51,14 @@ describe('useReader', () => {
     setPace('one')
     const navigate = vi.fn()
     const { result, rerender } = renderHook(({ data }) => useReader(data, shown, navigate), {
-      initialProps: { data: book(telling(['a', 'b'])) },
+      initialProps: { data: book(initialPlayback) },
     })
+    // a press on the wait does nothing until there is something to read, and then leaves it
+    act(() => result.current.reading.advance())
+    rerender({ data: book(telling(['a', 'b'])) })
+    expect(result.current.reading.view?.waits).toBe(true)
+    act(() => result.current.reading.advance())
+    expect(result.current.reading.view?.waits).toBe(false)
     act(() => {
       result.current.reading.measure(1, left(2))
       result.current.reading.measure(1, { side: 'r', room: 300 })
@@ -76,11 +82,13 @@ describe('useReader', () => {
   it('reads the story of a new Set out from its start, after one at the same threshold was lost', () => {
     const initialProps: { data: BookData; at: Route } = { data: book(telling(['a', 'b'])), at: shown }
     const { result, rerender } = renderHook(({ data, at }) => useReader(data, at, vi.fn()), { initialProps })
+    const leaveTheWait = () => act(() => result.current.reading.advance())
     const measure = () =>
       act(() => {
         result.current.reading.measure(1, left(2))
         result.current.reading.measure(1, { side: 'r', room: 300 })
       })
+    leaveTheWait()
     measure()
     act(() => result.current.reading.advance())
     expect(result.current.reading.view?.slots).toHaveLength(2)
@@ -93,6 +101,8 @@ describe('useReader', () => {
     const again = { ...run }
     rerender({ data: { ...book(initialPlayback), run: again }, at: shown })
     rerender({ data: { ...book(telling(['c', 'd'])), run: again }, at: shown })
+    expect(result.current.reading.view?.waits).toBe(true)
+    leaveTheWait()
     measure()
     expect(result.current.reading.view?.slots).toHaveLength(1)
     expect(result.current.said).toBe('halima: c')

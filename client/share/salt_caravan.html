@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- The picture a shared link to Salt Caravan shows, from the game's own type, colours and art. Not a page
+     of the site: the build leaves it out. How it becomes the world's pictures/share.jpg:
+     .context/development.md, "The link preview". -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Link preview: Salt Caravan</title>
+    <style>
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        position: relative;
+        background: #efddbc;
+        color: #3a281e;
+        text-align: center;
+      }
+
+      .backing,
+      h1 {
+        position: absolute;
+        left: 170px;
+        top: 44px;
+        width: 860px;
+        height: 170px;
+        margin: 0;
+      }
+
+      .backing {
+        background: #b4532a;
+        clip-path: polygon(0 50%, 5% 3%, 40% 0, 96% 4%, 100% 47%, 95% 98%, 52% 100%, 4% 96%);
+        rotate: -1.6deg;
+      }
+
+      h1 {
+        background: #3a281e;
+        clip-path: polygon(1% 52%, 6% 7%, 48% 4%, 94% 7%, 99% 50%, 94% 94%, 45% 96%, 5% 92%);
+        color: #efddbc;
+        font: 400 128px/160px 'IM Fell English SC', serif;
+      }
+
+      p {
+        position: absolute;
+        inset: 236px 0 auto;
+        margin: 0;
+        font: 400 47px/1.15 'IM Fell English', serif;
+      }
+
+      em {
+        color: #a34520;
+      }
+
+      img {
+        position: absolute;
+        left: -80px;
+        bottom: -122px;
+        width: 1360px;
+        filter: drop-shadow(0 6px 8px rgba(44, 31, 22, 0.4));
+      }
+    </style>
+  </head>
+  <body>
+    <img alt="" />
+    <div class="backing"></div>
+    <h1>Salt Caravan</h1>
+    <p>You choose who steps forward. <em>The AI judges.</em></p>
+    <script type="module">
+      import '@fontsource/im-fell-english-sc/latin-400.css'
+      import '@fontsource/im-fell-english/latin-400.css'
+      import '@fontsource/im-fell-english/latin-400-italic.css'
+      import company from '../../worlds/salt_caravan/pictures/book/company.webp?url'
+      document.querySelector('img').src = company
+    </script>
+  </body>
+</html>

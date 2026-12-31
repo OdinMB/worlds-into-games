@@ -1,10 +1,11 @@
 // The reader's place in the book's tellings, held above the page turn (ADR-0041): the live
 // telling's reader (episode/reveal.ts) and each re-read crossing's leaves, with the measures the
 // step pages took (episode/measures.ts, ADR-0042), from which each step's beats are packed onto its
-// leaves. As the book turns to a step it opens it; an owed first beat shows once it arrives; a tap
+// leaves. A live telling starts on the wait, which stays, whatever arrives, until the player goes on
+// (ADR-0072). As the book turns to a step it opens it; an owed first beat shows once it arrives; a tap
 // past a step's end turns the book as Read on would; Space, Enter and a click on the pages go on
 // (`useGoOn`), and do nothing while the next part has not arrived. Under the all-at-once pace
-// (settings/pace.ts) the live telling is read whole as soon as it is on show, each part showing as
+// (settings/pace.ts) the live telling is read whole as soon as the wait is left, each part showing as
 // it is placed, its leaves and steps still turning only on a tap; going back to one beat at a time
 // applies from the next telling, so nothing shown is taken back. The book gets a snapshot of the
 // step on show, which travels in the page turn's frame, what its pages may call, and the words its
@@ -20,7 +21,7 @@ import { toHash, type EpisodeRoute, type Route } from '../book/route'
 import { usePast, type Past } from '../history/usePast'
 import { usePace, type Pace } from '../settings/pace'
 import { useGoOn } from './advanceInput'
-import { announcement, newlyShown, type Heard } from './announce'
+import { announcement, newlyShown, READY, type Heard } from './announce'
 import { sameTelling, tellingOf, type LiveTelling } from './liveTelling'
 import { forgotten, measured, NO_MEASURES, packed, type Measures, type PageMeasures } from './measures'
 import type { Playback } from './playback'
@@ -31,6 +32,7 @@ import {
   reader,
   sameView,
   viewOf,
+  waitView,
   wholeReader,
   type Reader,
   type ReaderAction,
@@ -50,6 +52,8 @@ export interface Reading {
 export interface Held {
   /** The telling the live reader follows. */
   live: LiveTelling
+  /** Whether the live telling's wait is left: by the player's press, or by a later step on show. */
+  begun: boolean
   /** By episode: `live`, or `past-<crossing>`. */
   readers: Readonly<Record<string, Reader>>
   measures: Measures
@@ -117,7 +121,25 @@ function heardIn(held: Held, open: OnShow, view: ReaderView, named: Names): Held
 
 /** The reader's state before anything is read. */
 export function heldAtStart(live: LiveTelling): Held {
-  return { live, readers: {}, measures: NO_MEASURES, opened: '', turn: null, view: null, heard: {}, said: '' }
+  return {
+    live,
+    begun: false,
+    readers: {},
+    measures: NO_MEASURES,
+    opened: '',
+    turn: null,
+    view: null,
+    heard: {},
+    said: '',
+  }
+}
+
+/** `held` with the wait on show: its snapshot, and the live region told when the telling is ready. */
+function waiting(held: Held, playback: Playback): Held {
+  const view = waitView(playback)
+  const said = view.cue === 'go-on' ? READY : ''
+  if (sameView(view, held.view) && said === held.said) return held
+  return { ...held, view, said }
 }
 
 /** What a render tells the reader: which live telling it is, the step spread on show (or none),
@@ -132,7 +154,8 @@ export interface Render {
 
 /**
  * Each change a render finds, gathered into one new state in a fixed order: a new telling starts
- * anew, the all-at-once pace reads the live telling whole, a step newly opened opens, an owed first
+ * anew, at its wait, on which nothing else is gathered until it is left; the all-at-once pace reads
+ * the live telling whole, a step newly opened opens, an owed first
  * beat that has arrived shows (or asks for its turn), the snapshot follows, and the live region
  * hears what it newly shows. The very same `held` where nothing changed. Pure; `useReader` calls it
  * during render, as `useSpread` keeps its frame.
@@ -142,12 +165,24 @@ export function gathered(held: Held, render: Render): { held: Held; at: Telling 
   let h = held
   // A retold telling, or another Set out's, starts its reader, its measures and its words anew.
   if (!sameTelling(h.live, live)) {
-    h = { ...h, live, readers: withoutLive(h.readers), measures: forgotten(h.measures, 'live'), heard: {} }
+    h = {
+      ...h,
+      live,
+      begun: false,
+      readers: withoutLive(h.readers),
+      measures: forgotten(h.measures, 'live'),
+      heard: {},
+    }
   }
   const at: Telling | null =
     episode === null
       ? null
       : { playback: episode.playback, slots: packed(h.measures, episode.key, episode.playback) }
+  if (episode !== null && episode.key === 'live' && !h.begun) {
+    // A later step on show, as after a reload, is past the wait.
+    if (episode.step === 1) return { held: waiting(h, episode.playback), at }
+    h = { ...h, begun: true }
+  }
   // The all-at-once pace reads the live telling whole once it is on show; one beat at a time never
   // gates a reader already whole, so switching back applies from the next telling.
   if (pace === 'all' && episode !== null && episode.key === 'live') {
@@ -198,6 +233,10 @@ export function useReader(
   }
   const advance = () => {
     if (episode === null || at === null) return
+    if (h.view?.waits) {
+      if (h.view.cue === 'go-on') setHeld((prev) => ({ ...prev, begun: true }))
+      return
+    }
     const move = nextMove(readerOf(h, episode.key), at, episode.step)
     if (move.kind === 'turn') navigate(episode.route(move.to))
     else act({ type: 'advance', at, step: episode.step })

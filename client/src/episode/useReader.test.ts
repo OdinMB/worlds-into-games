@@ -5,7 +5,8 @@ import { names } from '../book/names'
 import { played, runView, step, threshold } from '../testing/fixtures'
 import type { LiveTelling } from './liveTelling'
 import { measured, NO_MEASURES, type Measures } from './measures'
-import type { Playback } from './playback'
+import { READY } from './announce'
+import { initialPlayback, type Playback } from './playback'
 import { gathered, heldAtStart, type Held, type OnShow, type Render } from './useReader'
 
 function beat(line: string): TellingEvent {
@@ -43,16 +44,61 @@ function render(playback: Playback, change: Partial<Render> = {}): Render {
   return { live: first, episode: onStepOne(playback), pace: 'one', hash: '#step-1', named, ...change }
 }
 
-/** `held` with step 1's beats measured, as the left page reports them. */
+/** `held` with step 1's beats measured, as the left page reports them once the wait is left. */
 function measuring(held: Held, beats: number): Held {
-  return { ...held, measures: roomFor(beats) }
+  return { ...held, begun: true, measures: roomFor(beats) }
 }
 
 const two = played([step(1), beat('a'), beat('b')])
 const three = played([step(1), beat('a'), beat('b'), beat('c')])
 
+describe('the wait', () => {
+  const opened = played([step(1)])
+  const untold = played([{ name: 'untold', data: { failure: 'refusal', run: runView([]) } }])
+
+  it('stays whatever arrives, offering Go on once the first beat has', () => {
+    const before = gathered(heldAtStart(first), render(initialPlayback)).held
+    expect(before.view).toMatchObject({ waits: true, cue: 'loading' })
+    // the step's title alone is nothing to read yet
+    const titled = gathered(before, render(opened)).held
+    expect(titled.view).toMatchObject({ waits: true, cue: 'loading' })
+    for (const pace of ['one', 'all'] as const) {
+      const ready = gathered(titled, render(two, { pace })).held
+      expect(ready.view).toMatchObject({ waits: true, cue: 'go-on', slots: [] })
+      expect(gathered(ready, render(three, { pace })).held.view).toMatchObject({ waits: true, slots: [] })
+    }
+  })
+
+  it('says to a screen reader that the story is ready, and nothing of the story', () => {
+    const before = gathered(heldAtStart(first), render(initialPlayback)).held
+    expect(before.said).toBe('')
+    expect(gathered(before, render(two)).held.said).toBe(READY)
+  })
+
+  it('offers Go on for a telling that came to nothing', () => {
+    expect(gathered(heldAtStart(first), render(untold)).held.view).toMatchObject({ waits: true, cue: 'go-on' })
+  })
+
+  it('comes back when the teller begins again', () => {
+    const read = gathered(measuring(heldAtStart(first), 2), render(two)).held
+    const live = { ...first, restarts: 1 }
+    expect(gathered(read, render(initialPlayback, { live })).held.view).toMatchObject({ waits: true, cue: 'loading' })
+  })
+
+  it('is over for a reader on a later step, who may turn back to the first', () => {
+    const second = gathered(heldAtStart(first), render(two, { episode: { ...onStepOne(two), step: 2 } })).held
+    expect(second.view?.waits).toBe(false)
+    expect(gathered(second, render(two)).held.view?.waits).toBe(false)
+  })
+
+  it('is not part of a re-reading', () => {
+    const past = { ...onStepOne(two), key: 'past-1' }
+    expect(gathered(heldAtStart(first), render(two, { episode: past })).held.view?.waits).toBe(false)
+  })
+})
+
 describe('gathered', () => {
-  it('shows a telling’s first beat on its own, one beat at a time', () => {
+  it('shows a telling’s first beat on its own once the wait is left, one beat at a time', () => {
     const { held } = gathered(measuring(heldAtStart(first), 2), render(two))
     expect(held.view?.slots).toHaveLength(1)
     expect(held.said).toBe('halima: a')
@@ -73,7 +119,7 @@ describe('gathered', () => {
     // the teller begins again: a new telling, read one beat at a time
     const retold = gathered(streaming, render(two, { live: { ...first, restarts: 1 } })).held
     expect(retold.view?.slots).toHaveLength(0)
-    // its pages measure its beats: the first shows on its own, the second waits for a tap
+    // the wait left again, its pages measure its beats: the first shows on its own, the second waits for a tap
     const measuredAgain = gathered(measuring(retold, 2), render(two, { live: { ...first, restarts: 1 } })).held
     expect(measuredAgain.view?.slots).toHaveLength(1)
   })

@@ -226,10 +226,9 @@ describe('resolve, beyond the episode', () => {
     expect(resolve(CREW, firstStayedBehind, firstStep)).toEqual({ kind: 'crew', id: 'musa' })
   })
 
-  it('opens the first walking member for a member who stayed behind or is not in the crew', () => {
-    for (const id of ['nour', 'nobody']) {
-      expect(resolve({ kind: 'crew', id }, road, firstStep)).toEqual({ kind: 'crew', id: 'halima' })
-    }
+  it('opens a member who stayed behind as asked, and the first walking member for one not in the crew', () => {
+    expect(resolve({ kind: 'crew', id: 'nour' }, road, firstStep)).toEqual({ kind: 'crew', id: 'nour' })
+    expect(resolve({ kind: 'crew', id: 'nobody' }, road, firstStep)).toEqual({ kind: 'crew', id: 'halima' })
   })
 
   it('opens Crew, Items and Rites on the road and during a telling', () => {
@@ -247,10 +246,10 @@ describe('resolve, beyond the episode', () => {
     expect(resolve(SETTINGS, atRest(crew), firstStep)).toEqual(SETTINGS)
   })
 
-  it('opens what an ask with no spread of its own opens when no one walks to show on Crew', () => {
+  it('opens what an ask with no spread of its own opens when no one walks and no member is named', () => {
     const allBehind = [member('nour', null, 'lost'), member('idir', null, 'lost')]
     const second: EpisodeRoute = { kind: 'step', n: 2 }
-    const asks: Asked[] = [CREW, { kind: 'crew', id: 'nour' }]
+    const asks: Asked[] = [CREW, { kind: 'crew', id: 'nobody' }]
     for (const asked of asks) {
       expect(resolve(asked, runView(allBehind), second)).toEqual(CHALLENGE)
       expect(resolve(asked, runView(allBehind, { phase: 'telling' }), second)).toEqual(second)

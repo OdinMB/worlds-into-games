@@ -7,7 +7,8 @@ import type { EndedRun } from '../book/bookData'
 import type { Names } from '../book/names'
 import { fill, words } from '../world/world'
 
-function thresholdName(history: HistoryEntry[], index: number | null): string {
+/** The threshold at `index`, by name, where it was crossed. */
+export function thresholdName(history: HistoryEntry[], index: number | null): string {
   return history.find((entry) => entry.index === index)?.name ?? 'the last threshold'
 }
 

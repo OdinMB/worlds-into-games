@@ -21,7 +21,7 @@ export type Route =
   | { kind: 'rest' }
   /** `page` counts spreads back from the newest crossing: 1 is the newest two. */
   | { kind: 'history'; page: number }
-  /** The Crew spread, showing a walking member's details on its right page. */
+  /** The Crew spread, showing a member's details on its right page. */
   | { kind: 'crew'; id: string }
   /** The items overview. */
   | { kind: 'items' }
@@ -160,9 +160,9 @@ export function onward(run: RunView): Route {
  * resting place while its visit is open, else Challenge; during a telling it opens the step the
  * reader last opened, `lastStep`, so the URL never passes through `#challenge` then. Challenge
  * opens Challenge, beside an open visit too, and `lastStep` during a telling. During a telling an
- * episode route is kept as asked; `drawn` says what shows of it yet. Crew opens the walking
- * member asked for, and the first walking member in camp-line order for `#crew` or a member not
- * walking; with no one walking it opens what an ask with no spread of its own opens. Crew, Items,
+ * episode route is kept as asked; `drawn` says what shows of it yet. Crew opens the member asked
+ * for, one who stayed behind too, and the first walking member in camp-line order for `#crew` or
+ * someone not in the crew; with no one walking those open what an ask with no spread of its own opens. Crew, Items,
  * Rites, Settings and an open resting place open during a telling too. A History page past the
  * oldest opens the oldest, and a re-reading of a threshold not crossed opens the newest History
  * spread. Once the run has ended, every route but History and its re-readings opens the run end,
@@ -200,11 +200,10 @@ export function resolve(
   }
 }
 
-/** The Crew route for member `id` while they walk, else for the first walking member in
- * camp-line order; null when no one walks. */
+/** The Crew route for member `id` of the crew, walking or not, else for the first walking member
+ * in camp-line order; null when no one walks. */
 function crewMember(run: RunView, id: string | null): Route | null {
-  const camp = walking(run)
-  const shown = camp.find((member) => member.member === id) ?? camp.at(0)
+  const shown = run.crew.find((member) => member.member === id) ?? walking(run).at(0)
   return shown === undefined ? null : { kind: 'crew', id: shown.member }
 }
 

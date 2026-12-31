@@ -189,8 +189,8 @@ puts it away. A change to the tabs' number or words moves that width: measure it
   like any page, whose left page has *The second step, continued* (no cartouche) over its beats and
   *Earlier* at its foot, which turns back a leaf; a desktop's spread holds about five beats, a
   phone's two, so a five-beat step takes three leaves there; no beat moves once shown and nothing
-  scrolls, unless a single beat is taller than its column; the telling's first beat, and a new
-  page's first, appear with no tap; right: the step counter, three ribbon bookmarks hung by the fold from
+  scrolls, unless a single beat is taller than its column; the telling's first beat, as the player
+  leaves the wait, and a new page's first, appear with no further tap; right: the step counter, three ribbon bookmarks hung by the fold from
   just under the page's top, paper left between them and the tab row (a step passed short in tan,
   a step to come short in pale sand, the step being read long in a terracotta muted toward umber,
   never the active tab's bright terracotta; accessible name *The second step of three*;
@@ -229,7 +229,7 @@ puts it away. A change to the tabs' number or words moves that width: measure it
   arbiter's told picture; nothing that was hidden at the threshold is turned face-up after it),
   Crew, one spread for the whole crew (left: *The Crew* on its cartouche over *at {place}* at
   a resting place or *camped on the road*, the place's picture (the wild camp's on the road) under
-  the moon, and under it every walking member standing in a line with their status and first
+  the moon, and under it every member, those who stayed behind too (Crew state as shapes, below), standing in a line with their status and first
   wound, beside the figure the bandage of a wound, each a link to their details, the one shown
   lifted higher and a little larger on a terracotta tag, in a warm glow over the pool of light the
   others lack, the others' figures faded until hovered or focused; right: that member's
@@ -281,8 +281,8 @@ puts it away. A change to the tabs' number or words moves that width: measure it
 
 ### Page turn
 
-One of the game's two animations, beside the nudge of an untouched *Go on* or *Read on*
-(episodes stay still).
+One of the game's two animations, beside the nudge of an untouched *Go on* or *Read on*, stronger on
+the wait (episodes stay still).
 
 - The leaf is four hinged vertical strips (widths .30, .25, .23, .22 of a page from the spine),
   each nested in the one before and each showing a copy of the page: the old page on the front,
@@ -486,8 +486,10 @@ comment.
   terracotta, then the story's words. History entries repeat this with a sage diamond for gains
   and a terracotta cross for losses.
 - **Crew state as shapes.** Stepping forward or hovered: a pool of light under the feet. Wounded:
-  the figure's own sling and staff, and the bandage icon beside it. Status words are lowercase
-  italic: fresh, wounded. (Weary and Spent, a seated figure behind a cake of salt, retired with
+  the figure's own sling and staff, and the bandage icon beside it. Stayed behind (Crew spread only): the
+  figure a grey shade of itself in its old place, with no light, glow or icon even when chosen, its tag a
+  little faded; the right page says *stayed behind at {threshold}* and leaves out *Carries*. Status words are
+  lowercase italic: fresh, wounded, stayed behind. (Weary and Spent, a seated figure behind a cake of salt, retired with
   ADR-0029, and On watch, an ochre name tag with the lantern, with the night, ADR-0030; the
   prototypes still draw them.)
 - **The camp road.** A band across the foot of both History pages while the run is on the road,
@@ -510,7 +512,11 @@ comment.
   again.* above it). Right: the challenge plate on its stage, centred on the page at the size its
   art has filling the page's width, with the members sent forward standing as cut-outs at the
   stage's lip, each on a pale caption chip with name and any stance. After a reload the loadout is gone, so the crew and ribbons are too.
-  The telling's first beat, once it arrives, appears on step 1's spread with no tap.
+  It stays until the player goes on, whatever arrives (ADR-0072). At the right page's foot a disabled ticket
+  reads *The teller begins…* in italic; once the first beat is there it is *Go on* with the tapping hand, on a
+  terracotta sheet turned behind it (`.plain.ready`) in a lantern's glow, brought on screen where a phone cuts
+  the book's foot off, and it lifts twice, about 6px, every 2.4 s from 2 s on (none under reduced motion);
+  the left page's last line is then *The teller is ready.* No other ticket has the sheet or the glow.
 - **Re-reading.** A crossed threshold's episode in the live step and told spreads, told whole at
   once, nothing waiting on a tap, under the History tab, turning forward from its History spread;
   a tap, *Go on* or Space turns to a long step's next leaf, then *Read on* as live, and *Back to

@@ -1,9 +1,10 @@
 // The Crew spread, under the Crew tab: one spread for the whole crew. Left: the crew's cartouche,
 // where they camp (the resting place they stand at, by name, or a camp on the road), its picture
-// under the moon (the resting place's, the wild camp's on the road), and the walking crew lined
+// under the moon (the resting place's, the wild camp's on the road), and the whole crew lined
 // up under it in camp-line order, each in their standing (beside the figure the icon of a wound)
 // with their status and a link to their details; the one shown is marked current, lifted on a
-// pool of light. Right: that member's name, old trade, status and the same icon; their marks
+// pool of light. Who stayed behind keeps their place in the line, drawn as a grey shade of
+// themselves. Right: that member's name, old trade, status and the same icon; their marks
 // (crew/marks.ts), on a wide book under *Gifts* each gift with its picture and cost on a paper
 // slip of its own, and under *Wounds and scars* the wound on a torn umber slip, a lone scar on a
 // sand one (on its chip beside a wound, for room) and two or more scars on their one chip, and on
@@ -13,8 +14,8 @@
 // walker's item, or putting it down), its name and description, and on a narrower one the
 // Exchange chip and the start of the description on a chip that reads the rest; and what they
 // remember. On a wide book each part opens with its label on a short dashed rule. Choosing a
-// member on the left redraws the right page in place, with no turn (ADR-0027). Who stayed behind
-// is told on History and at the run's end, not here. Its own styles: crew/crew.css.
+// member on the left redraws the right page in place, with no turn (ADR-0027). Of one who stayed
+// behind the right page says where, and leaves out what they carry. Its own styles: crew/crew.css.
 
 import './crew.css'
 
@@ -27,13 +28,19 @@ import type { PickerOption } from '../book/Picker'
 import { toHash } from '../book/route'
 import { reading, type PageArgs } from '../book/spread'
 import { usePicker, type PickerSpec, type Toggle } from '../book/usePicker'
-import { exchangeOption, exchangeOptions, walking, type ExchangeOption } from '../items/holding'
+import { thresholdName } from '../end/ending'
+import { exchangeOption, exchangeOptions, type ExchangeOption } from '../items/holding'
 import { words } from '../world/world'
 import { EntryReading } from './EntryReading'
 import { marks, onSlip, type Mark } from './marks'
 
-/** A lineup tag's words: the member's status, and the first wound they carry. */
+/** Whether the member stayed behind, and so can no longer be chosen for anything. */
+const behind = (member: Member | undefined): boolean => member?.status === 'lost'
+
+/** A lineup tag's words: the member's status, and the first wound they carry; or that they stayed
+ * behind. */
 function statusWords(member: Member): string[] {
+  if (behind(member)) return ['stayed behind']
   const wound = member.wounds.at(0)
   return wound === undefined ? [member.status] : [member.status, wound.name]
 }
@@ -65,21 +72,21 @@ export function CrewLeft({ data, id }: PageArgs & { id: string }) {
       <nav className="lineup" aria-label="The crew">
         <Piece className="floor" />
         <div className="crewline">
-          {walking(run).map((member) => {
+          {run.crew.map((member) => {
             const name = named.crew(member.member)
             const status = statusWords(member)
             const shown = member.member === id
             return (
               <a
                 key={member.member}
-                className="campfig"
+                className={behind(member) ? 'campfig behind' : 'campfig'}
                 href={toHash({ kind: 'crew', id: member.member })}
                 aria-current={shown || undefined}
                 aria-label={`${name}, ${status.join(', ')}`}
               >
                 <span className="cf-fig">
                   <FigBox member={member.member} />
-                  <Flags flags={flagsOf(member)} />
+                  {!behind(member) && <Flags flags={flagsOf(member)} />}
                 </span>
                 <span className="tag">
                   <span>
@@ -288,20 +295,25 @@ export function CrewRight({ data, actions, id }: PageArgs & { id: string }) {
   const { run, catalogue } = data
   const named = names(catalogue)
   const { toggle, picker } = usePicker()
-  const member = walking(run).find((m) => m.member === id)
-  const flags = member ? flagsOf(member) : []
+  const member = run.crew.find((m) => m.member === id)
+  const gone = behind(member)
+  const flags = member && !gone ? flagsOf(member) : []
   const flagged = flagWords(flags, member?.status)
   return (
     <Page side="r" view="crew" problems={data.problems}>
       <header className="cr-head">
         <h2 className="name">{named.crew(id)}</h2>
         <p className="who">{named.member(id)?.old_trade}</p>
-        {member && <span className="status">{member.status}</span>}
+        {member && (
+          <span className="status">
+            {gone ? `stayed behind at ${thresholdName(run.history, member.lost_at)}` : member.status}
+          </span>
+        )}
         <Flags flags={flags} />
         {flagged && <span className="vh">{flagged}</span>}
       </header>
       <Marks marked={marks(named.member(id)?.traits ?? [], member)} toggle={toggle} />
-      <Carries data={data} actions={actions} id={id} holding={member?.item ?? null} toggle={toggle} />
+      {!gone && <Carries data={data} actions={actions} id={id} holding={member?.item ?? null} toggle={toggle} />}
       <div className="remem">
         <span className="lab cr-sec">Remembers</span>
         <p className="read-s">{named.member(id)?.history}</p>

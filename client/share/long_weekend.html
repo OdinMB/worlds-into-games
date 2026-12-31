@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- The picture a shared link to The Long Weekend shows, from the game's own type, colours and art. Not a
+     page of the site: the build leaves it out. How it becomes the world's pictures/share.jpg:
+     .context/development.md, "The link preview". -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Link preview: The Long Weekend</title>
+    <style>
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        position: relative;
+        background: #212c56;
+        color: #fff4dc;
+      }
+
+      .beam {
+        position: absolute;
+        inset: 0;
+        background: #3b787f;
+        clip-path: polygon(64% 0, 84% 0, 106% 100%, 38% 100%);
+      }
+
+      h1 {
+        position: absolute;
+        left: 54px;
+        top: 34px;
+        margin: 0;
+        padding: 14px 46px 6px;
+        background: #bf3827;
+        clip-path: polygon(0 20%, 100% 0, 98.5% 92%, 2% 100%);
+        font: 400 128px/1.05 Staatliches, sans-serif;
+        letter-spacing: 0.02em;
+      }
+
+      p {
+        position: absolute;
+        left: 64px;
+        top: 200px;
+        margin: 0;
+        font: 400 50px/1 Staatliches, sans-serif;
+        letter-spacing: 0.03em;
+      }
+
+      em {
+        font-style: normal;
+        color: #f2b23e;
+      }
+
+      img {
+        position: absolute;
+        left: 20px;
+        bottom: -8px;
+        width: 1160px;
+        filter: drop-shadow(6px 6px 0 rgba(14, 21, 48, 0.6));
+      }
+    </style>
+  </head>
+  <body>
+    <div class="beam"></div>
+    <img alt="" />
+    <h1>The Long Weekend</h1>
+    <p>You choose who steps forward. <em>The AI judges.</em></p>
+    <script type="module">
+      import '@fontsource/staatliches/latin-400.css'
+      import company from '../../worlds/long_weekend/pictures/book/company.webp?url'
+      document.querySelector('img').src = company
+    </script>
+  </body>
+</html>

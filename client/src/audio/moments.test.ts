@@ -17,7 +17,7 @@ const telling = { ...road, phase: 'telling' } as BookData['run']
 
 function spread(route: Route, change: Partial<BookData> = {}, view: Partial<ReaderView> | null = null): Spread {
   const book = { run: road, playback: initialPlayback, ...change } as BookData
-  return { book, route, view: view && { step: 1, slots: [], ending: false, leaf: 1, leaves: 1, cue: null, ...view } }
+  return { book, route, view: view && { step: 1, slots: [], ending: false, leaf: 1, leaves: 1, cue: null, waits: false, ...view } }
 }
 
 /** The spread of step `n` with its ending shown, or as `view` changes it. */

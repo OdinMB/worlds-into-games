@@ -8,6 +8,9 @@ import { consequenceLabel, speaksOf, type Names } from '../book/names'
 import { QUIET } from '../book/paper'
 import type { Step } from './playback'
 
+/** What the wait says, on its page and to a screen reader, once Go on leads into the telling. */
+export const READY = 'The teller is ready.'
+
 /** How much of a step a screen reader has heard: its beats, and whether its ending. */
 export interface Heard {
   beats: number

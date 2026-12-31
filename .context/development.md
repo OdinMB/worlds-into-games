@@ -350,8 +350,9 @@ What a shared link shows is in the `<head>` of the overview, and for the game in
 site's games have its name and host there (`client/world/site.ts`), a game alone its own title and `host`.
 The overview shows `client/public/og.jpg`, a picture of `client/og.html`, which the build leaves out: after
 a change to it, open it on the dev server in a window of 1200 by 630 and save a JPEG screenshot (quality
-88). Each game shows its world's own `pictures/share.jpg`; Salt Caravan's is the overview's earlier picture,
-with the caravan alone.
+88). Each game shows its world's own `pictures/share.jpg`, with the game's name on it, made the same way from
+`client/share/<world>.html` (`/share/<world>.html` on the dev server) and described in `book.yaml`'s
+`share_alt`. Chat apps keep a preview they have fetched, so a new picture shows late in old conversations.
 
 ### Sound
 

@@ -369,6 +369,7 @@ describe('viewOf', () => {
       leaf: 1,
       leaves: 2,
       cue: 'go-on',
+      waits: false,
     })
     expect(viewOf(reading(3), allPlaced, 1)).toMatchObject({ slots: onLeaves(1, 1), ending: true, cue: 'read-on' })
     expect(viewOf(reading(1), streaming, 1)).toMatchObject({ slots: onLeaves(1), cue: 'loading' })
@@ -391,6 +392,7 @@ describe('sameView', () => {
     expect(sameView(view, { ...view, leaves: 3 })).toBe(false)
     expect(sameView(view, { ...view, cue: 'read-on' })).toBe(false)
     expect(sameView(view, { ...view, cue: 'loading' })).toBe(false)
+    expect(sameView(view, { ...view, waits: true })).toBe(false)
     expect(sameView(view, { ...view, slots: onLeaves(1) })).toBe(false)
     expect(sameView(view, { ...view, slots: [{ leaf: 1, side: 'l' }, { leaf: 1, side: 'r' }] })).toBe(false)
   })

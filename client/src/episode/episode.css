@@ -112,7 +112,17 @@
 .v-wait .wait-passage{ --rot:.6deg; width:94%; align-self:flex-end; margin-top:calc(var(--bh) * 1.6); }
 .v-wait .wait-passage .read-s, .wait-read .read-s{ font-style:italic; }
 .v-wait .wait-pick{ z-index:7; align-self:flex-end; margin-top:calc(var(--bh) * 1.6); }
-.v-wait.r .s-wait{ flex:none; width:100%; aspect-ratio:1 / var(--art); margin-block:auto; }
+.v-wait.r .s-wait{ flex:0 1 auto; min-height:0; width:100%; aspect-ratio:1 / var(--art); margin-block:auto; }
+/* once the telling is ready the wait's Go on lies on a terracotta sheet in lamplight, the glow of the lit
+   lanterns, and lifts sooner and higher than a step's, since nothing else on the page moves the player on */
+.plain.ready{ scroll-margin-bottom:14px; }
+.plain.ready::after{ content:''; position:absolute; z-index:-1; inset:-7px -9px -8px -11px; rotate:1.6deg;
+  clip-path:var(--dk-ticket); background:var(--terra) var(--grain); pointer-events:none; }
+.plain.ready::before{ content:''; position:absolute; z-index:-1; inset:-1.5em -1.2em; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(255,226,150,.95) 0, rgba(244,200,120,.6) 55%, rgba(226,181,122,0) 100%); pointer-events:none; }
+@keyframes beckon{ 0%, 26%, 100%{ translate:0 0; } 7%, 19%{ translate:0 -6px; } 13%{ translate:0 -1px; } }
+.plain.ready > .nudge{ animation:beckon 2.4s ease-in-out 2s infinite; }
+@media (prefers-reduced-motion: reduce){ .plain.ready > .nudge{ animation:none; } }
 
 /* the step counter on a step spread (the owner's pick of 2026-11-29; concept/decisions.md, "The
    step counter"): three

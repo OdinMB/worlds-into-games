@@ -42,6 +42,12 @@
 .campfig[aria-current="true"] .tag > span{ background-color:var(--terra); color:var(--sky); }
 .campfig[aria-current="true"] .tag .st{ color:var(--pale); }
 .crewline:has(> [aria-current="true"]) > .campfig:not([aria-current="true"], :hover, :focus-visible) .fig-box{ opacity:.6; filter:saturate(.6); }
+/* who stayed behind keeps their place in the line as a grey shade, chosen or not, their name tag faded
+   too but still to be read */
+.crewline > .campfig.behind .fig-box, .crewline:has(> [aria-current="true"]) > .campfig.behind:not([aria-current="true"], :hover, :focus-visible) .fig-box{
+  opacity:.38; filter:grayscale(1); }
+.crewline > .campfig.behind .fig-box .pool, .crewline > .campfig.behind .cf-fig::before{ display:none; }
+.crewline > .campfig.behind:not([aria-current="true"]) .tag{ opacity:.8; }
 
 /* ========================= the right page ========================= */
 /* client: its right page, the member chosen on the left: a small header (name, old trade,
