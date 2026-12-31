@@ -21,6 +21,7 @@ from worlds_into_games.engine.cost import LLMUsage
 
 __all__ = [
     "CREW_SIZE",
+    "UNREPORTED_CALL_USD",
     "CrewState",
     "FaceUp",
     "ForwardChoice",
@@ -44,6 +45,11 @@ __all__ = [
 # with no spares (ADR-0037). The client's crew pick and the harness's bots hold copies of their own,
 # held to this one by `tests/test_numbers_kept_twice.py`.
 CREW_SIZE = 5
+
+# What a call that reported no usage counts for against the cap per run: more than a call usually
+# costs, so that a run whose calls keep failing after they were billed still reaches its cap, and
+# little enough that a player who tries again through an outage does not.
+UNREPORTED_CALL_USD = 0.002
 
 # The world of a run that names none: there was one world when runs did not name theirs (ADR-0064).
 # A fact about stored runs, so it does not follow what a server plays when it is told no world.
@@ -207,6 +213,12 @@ class Spend(_State):
             return cls(calls=1, unreported=1)
         return cls(calls=1, dollars=usage.cost_usd)
 
+    @property
+    def against_cap(self) -> float:
+        """The dollars the cap per run counts: those reported, and an assumed cost for each call
+        that reported none."""
+        return self.dollars + self.unreported * UNREPORTED_CALL_USD
+
     def plus(self, other: "Spend") -> "Spend":
         return Spend(
             calls=self.calls + other.calls,
@@ -226,7 +238,8 @@ class RecordedConsequence(_State):
 class ThresholdRecord(_State):
     """A crossed threshold: the visit to the resting place before it, if any, the loadout
     committed, the hook and its subject, the enforced episode, what stood, who was lost, which
-    items left and which joined the spares, and the attempts and spend it took."""
+    items left and which joined the spares, and the attempts and spend it took. The episode is the
+    judge's answer form, so a change to that form reaches the stored runs (`arbiter.episode`)."""
 
     index: int
     challenge: Id

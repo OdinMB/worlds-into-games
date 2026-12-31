@@ -1,7 +1,7 @@
 ---
 plan-id: two-games-one-site
 title: Salt Caravan and The Long Weekend run on one site and one server, and the overview starts and shows both
-status: in-progress
+status: implemented
 created: 2026-12-29
 author: claude-code (AI)
 repo: OdinMB/worlds-into-games
@@ -17,13 +17,12 @@ complexity: complex
 
 Confirmed by Odin Mühlenbein on 2026-12-29: every decision this plan states.
 
-Amends `.plans/complete-worlds.md` ("the first plan" below) and wins over it where they differ.
+Amends `2026-12-31_complete-worlds.md` beside it ("the first plan" below) and wins over it where they differ.
 
 ## Progress
 
-A and B are done, and so are the first plan's milestones 1 to 12, all on `feat/complete-worlds`; its own
-"Progress" says how. The heist's texts are whole in `worlds/long_weekend/`. **Next:** C, the owner's live runs,
-with `npm run dev -- live long_weekend`; then the art; then D. D also needs the first deploy.
+Done: A to D, and the first plan's milestones 1 to 12 (its own "Progress" says how). The owner has played
+both games, and the site has been online with them since 2026-12-31.
 
 ## Problem
 

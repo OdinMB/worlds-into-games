@@ -287,7 +287,7 @@ async def set_out(
         if state.position != position:
             company = content.setting.words.company
             raise HTTPException(status.HTTP_409_CONFLICT, f"the {company} has gone on from here")
-        if state.spend.dollars >= spend_cap:
+        if state.spend.against_cap >= spend_cap:
             raise HTTPException(status.HTTP_409_CONFLICT, "This run has spent its allowance.")
         try:
             setup = encounter_setup(state, content, body)

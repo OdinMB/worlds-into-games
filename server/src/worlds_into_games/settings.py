@@ -6,6 +6,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, cast
 
+# Where the server runs. Production alone alerts the owner, hides the routes' documentation and
+# insists on the live arbiter and a database, so a name that is only nearly `production` is refused
+# rather than taken for development.
+ENVIRONMENTS = ("development", "production")
+
 # Who tells the game's encounters (ADR-0022, ADR-0025): `live`, the default, is the arbiter on
 # OpenAI; `rehearsal` is the keyless fake, which writes a legal episode for free; `haiku` is
 # Claude Haiku through the Claude Code CLI on this machine, for real prose without OpenAI spend.
@@ -80,6 +85,14 @@ def _plain_name(env: Mapping[str, str], variable: str) -> str | None:
     value = env.get(variable) or None
     if value is not None and not is_plain_name(value):
         raise ValueError(f"{variable} must be {PLAIN_NAME}, not {value!r}")
+    return value
+
+
+def _environment(env: Mapping[str, str]) -> str:
+    """ENVIRONMENT, `development` where it is unset or empty."""
+    value = _pasted(env, "ENVIRONMENT") or "development"
+    if value not in ENVIRONMENTS:
+        raise ValueError(f"ENVIRONMENT must be one of {', '.join(ENVIRONMENTS)}, not {value!r}")
     return value
 
 
@@ -164,7 +177,7 @@ def _ntfy_url(env: Mapping[str, str]) -> str:
 
 
 def load_settings(env: Mapping[str, str]) -> Settings:
-    environment = env.get("ENVIRONMENT", "development")
+    environment = _environment(env)
     return Settings(
         environment=environment,
         log_level=env.get("LOG_LEVEL", "DEBUG").upper(),

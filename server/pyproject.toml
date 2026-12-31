@@ -4,7 +4,10 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.135",
-    "uvicorn[standard]>=0.41",
+    # Not `uvicorn[standard]`: it brings uvloop on Linux alone, which a lock compiled on Windows
+    # leaves out, so the host would install one nobody pinned.
+    "uvicorn>=0.41",
+    "httptools>=0.6",
     "pydantic>=2.12",
     "loguru>=0.7",
     "langchain-core>=1.2",
@@ -25,6 +28,8 @@ dev = [
     "ruff>=0.15",
     "pyright>=1.1",
     "pip-tools>=7.4",
+    # `npm run dev` and the bake-off load the owner's server/.env with it.
+    "python-dotenv[cli]>=1.1",
 ]
 
 [build-system]
@@ -50,3 +55,5 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 pythonVersion = "3.12"
 venvPath = "."
 venv = "venv"
+# The simulated runthroughs import each other as they are run, from their own folder.
+extraPaths = ["../harness"]

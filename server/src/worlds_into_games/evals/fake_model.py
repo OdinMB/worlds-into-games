@@ -24,6 +24,7 @@ from pydantic import BaseModel, ValidationError
 
 from worlds_into_games.arbiter.encounter import Encounter
 from worlds_into_games.arbiter.episode import Episode
+from worlds_into_games.engine.replies import COMPLETED, text_of
 from worlds_into_games.evals.cost import estimate_tokens
 from worlds_into_games.evals.fake_episode import (
     with_invented_actor,
@@ -40,7 +41,6 @@ FAKE_MODEL_NAME = "fake-arbiter"
 
 Fault = Literal["refusal", "unparseable", "truncated", "invented_id", "uncaused_grave"]
 
-_COMPLETED: dict[str, Any] = {"finish_reason": "completed", "normalized_finish_reason": "stop"}
 _REFUSED: dict[str, Any] = {"finish_reason": "completed", "normalized_finish_reason": "refusal"}
 _CUT_OFF: dict[str, Any] = {
     "finish_reason": "incomplete",
@@ -48,14 +48,6 @@ _CUT_OFF: dict[str, Any] = {
     "normalized_finish_reason": "length",
 }
 _REFUSAL_TEXT = "I can't help with that."
-
-
-def _text(content: str | list[str | dict[str, Any]]) -> str:
-    if isinstance(content, str):
-        return content
-    return "".join(
-        block if isinstance(block, str) else str(block.get("text") or "") for block in content
-    )
 
 
 class FakeArbiterChatModel(BaseChatModel):
@@ -147,7 +139,7 @@ class FakeArbiterChatModel(BaseChatModel):
         text = writer()
         if self.fault == "truncated":
             return text[: len(text) // 2], _CUT_OFF
-        return text, _COMPLETED
+        return text, COMPLETED
 
     def _generate(
         self,
@@ -156,7 +148,7 @@ class FakeArbiterChatModel(BaseChatModel):
         run_manager: Any = None,
         **kwargs: Any,
     ) -> ChatResult:
-        prompt = "".join(_text(message.content) for message in messages)
+        prompt = "".join(text_of(message.content) for message in messages)
         text, metadata = self._reply()
         input_tokens, output_tokens = estimate_tokens(prompt), estimate_tokens(text)
         message = AIMessage(
@@ -186,6 +178,6 @@ def _parsed(raw: BaseMessage, schema: type[BaseModel]) -> tuple[BaseModel | None
     if raw.response_metadata.get("normalized_finish_reason") == "refusal":
         return None, ModelRefusalError(raw_message=raw)
     try:
-        return schema.model_validate_json(_text(raw.content)), None
+        return schema.model_validate_json(text_of(raw.content)), None
     except ValidationError as error:
         return None, error

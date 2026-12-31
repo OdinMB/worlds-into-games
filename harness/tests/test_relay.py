@@ -8,7 +8,7 @@ import pytest
 
 import relay
 
-HARNESS = Path(relay.__file__).parent
+HARNESS = Path(__file__).parents[1]
 
 
 def _call(out: Path, **changes: str) -> list[str]:

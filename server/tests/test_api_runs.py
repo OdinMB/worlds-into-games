@@ -4,6 +4,7 @@ out, follow the telling to its end, read a crossing again, end a run, the spend 
 road. What the player may never see is `test_api_leaks.py`; the `api` fixture is in
 `conftest.py`, the rest it shares in `api_support.py`."""
 
+import math
 from collections.abc import Iterator
 from dataclasses import replace
 from functools import partial
@@ -30,7 +31,13 @@ from worlds_into_games.api import telling_end
 from worlds_into_games.api import tellings as tellings_module
 from worlds_into_games.api.rehearsal import rehearsal
 from worlds_into_games.api.tellings import Tellings
-from worlds_into_games.run.state import RecordedConsequence, RunEnd, RunState, Spend
+from worlds_into_games.run.state import (
+    UNREPORTED_CALL_USD,
+    RecordedConsequence,
+    RunEnd,
+    RunState,
+    Spend,
+)
 from worlds_into_games.run.store import StoreFull
 from worlds_into_games.run.telling import Told, Untold
 
@@ -502,6 +509,26 @@ async def test_a_crossing_that_cannot_be_saved_still_records_the_calls_spend(
     assert api.store.load(run["id"]) == _spent(saved, outcomes)
 
 
+async def test_a_telling_whose_run_can_be_neither_saved_nor_read_still_ends(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+):
+    """The player is shown the run as it was, and is not left waiting for the end of the story."""
+
+    def unreadable(run_id: str) -> RunState:
+        raise OSError("the disk is gone")
+
+    gate = hold_tellings(monkeypatch)
+    run = await api.start()
+    await api.set_out(run)
+    failures = _fail_next_saves(monkeypatch, api, 3)
+    monkeypatch.setattr(api.store, "load", unreadable)
+    gate.set()
+    told = events(await api.follow(run["id"]))
+    assert not failures
+    assert told[-1][1] == "untold" and told[-1][2]["failure"] == "error"
+    assert told[-1][2]["run"]["position"] == 0
+
+
 async def test_a_failure_after_the_told_run_is_saved_keeps_the_crossing(
     api: Api, monkeypatch: pytest.MonkeyPatch
 ):
@@ -750,6 +777,15 @@ async def test_set_out_is_refused_once_the_run_has_spent_its_allowance(api: Api)
     api.store.save(state.model_copy(update={"spend": Spend(calls=39, dollars=CAP * 0.99)}))
     assert (await api.set_out(run)).status_code == 202
     assert events(await api.follow(run["id"]))[-1][1] == "told"
+
+
+async def test_calls_that_never_reported_their_cost_use_up_the_allowance_too(api: Api):
+    run = await api.start()
+    state = api.store.load(run["id"])
+    enough = math.ceil(CAP / UNREPORTED_CALL_USD)
+    spent = Spend(calls=enough + 1, unreported=enough + 1)
+    api.store.save(state.model_copy(update={"spend": spent}))
+    assert (await api.set_out(run)).status_code == 409
 
 
 # --- a whole road --------------------------------------------------------------------------------

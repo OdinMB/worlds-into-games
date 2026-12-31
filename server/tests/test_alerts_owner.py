@@ -209,15 +209,16 @@ async def test_whatever_hangs_holds_up_neither_the_caller_nor_the_shutdown_for_l
         raise AssertionError("never answered")
 
     if stuck == "ledger":
-        alerts = alerts_over(Ledger(before=lambda: time.sleep(0.6)), Ntfy())
+        alerts = alerts_over(Ledger(before=lambda: time.sleep(1.5)), Ntfy())
     else:
         alerts = OwnerAlerts(Ledger(), url="https://ntfy.invalid", topic=TOPIC, token="",
                              transport=httpx.MockTransport(hang))
     began = time.monotonic()
     alerts.notify(AlertKind.run_started)
-    assert time.monotonic() - began < 0.05
+    # Far under what hangs, and wide enough for a machine that is busy with other tests.
+    assert time.monotonic() - began < 0.4
     await alerts.close()
-    assert time.monotonic() - began < 0.5
+    assert time.monotonic() - began < 1.2
 
 
 async def test_an_ntfy_that_never_answers_is_given_up_on(

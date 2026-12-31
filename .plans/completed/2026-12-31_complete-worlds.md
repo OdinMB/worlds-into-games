@@ -1,7 +1,7 @@
 ---
 plan-id: complete-worlds
 title: A stranger makes a whole world in one folder, with its words, pictures, sounds and look, and the tools say what is missing
-status: in-progress
+status: implemented
 created: 2026-12-29
 author: claude-code (AI)
 repo: OdinMB/worlds-into-games
@@ -38,7 +38,7 @@ the rest of the plan where they differ.
 4. Then the full set of pictures and sounds.
 
 The heist goes online beside Salt Caravan, on one site with one set of legal pages:
-`.plans/two-games-one-site.md`, which amends this plan and wins over it where they differ. ADR-0062 is
+`2026-12-31_two-games-one-site.md`, which amends this plan and wins over it where they differ. ADR-0062 is
 rejected, replaced by ADR-0065 there.
 
 ## Progress
@@ -226,8 +226,8 @@ nothing of Salt Caravan's in it, so no code of the game changed; a word planted 
 Not tried: the macOS and Linux commands, and hosting another world. No new entry in the decision log: 0064 and
 0065 already say what they replace, and the others' bodies are frozen.
 
-**Still open in this plan:** the live test runs, which are milestone C of `two-games-one-site.md`, then the
-art style, pictures and sounds (steps 3 and 4 of the extension).
+**The rest, done by 2026-12-31:** the live test runs, the art style (`2026-12-30_a-worlds-own-look.md`), and
+the heist's pictures and sounds.
 
 ## Problem
 

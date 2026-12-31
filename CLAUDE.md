@@ -127,7 +127,7 @@ script.
   `artifacts/mockups/` there the storybook mockups, in the private -pm repo (cloned beside this
   one, in cloud sessions too); `concept/decisions.md` wins where they differ
 - `.context/development.md` — the commands not listed above
-- `.context/deployment.md` — the Render services and what waits for the first deploy
+- `.context/deployment.md` — the Render services, and what was seen on the live site or is still to check there
 - `.context/python-logging.md` — logging conventions for server code
 - `.context/decisions.md` — the ADR log's index, with one file per decision in
   `.context/decisions/`; read it before reversing an earlier choice

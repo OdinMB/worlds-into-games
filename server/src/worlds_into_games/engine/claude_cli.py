@@ -33,22 +33,13 @@ from langchain_core.runnables import Runnable, RunnableLambda
 from pydantic import BaseModel, ValidationError
 
 from worlds_into_games.engine.llm import CLAUDE_CLI_EFFORT, CLAUDE_CLI_MODEL
+from worlds_into_games.engine.replies import COMPLETED, text_of
 
 __all__ = ["ClaudeCliChatModel", "ClaudeCliError"]
-
-_COMPLETED: dict[str, Any] = {"finish_reason": "completed", "normalized_finish_reason": "stop"}
 
 
 class ClaudeCliError(RuntimeError):
     """The CLI could not be run, timed out, or reported an error instead of a reply."""
-
-
-def _text(content: str | list[str | dict[str, Any]]) -> str:
-    if isinstance(content, str):
-        return content
-    return "".join(
-        block if isinstance(block, str) else str(block.get("text") or "") for block in content
-    )
 
 
 class ClaudeCliChatModel(BaseChatModel):
@@ -89,7 +80,7 @@ class ClaudeCliChatModel(BaseChatModel):
 
         def parse(raw: BaseMessage) -> dict[str, Any] | BaseModel:
             try:
-                parsed: BaseModel | None = bound_schema.model_validate_json(_text(raw.content))
+                parsed: BaseModel | None = bound_schema.model_validate_json(text_of(raw.content))
                 error: Exception | None = None
             except ValidationError as invalid:
                 parsed, error = None, invalid
@@ -97,7 +88,8 @@ class ClaudeCliChatModel(BaseChatModel):
                 return {"raw": raw, "parsed": parsed, "parsing_error": error}
             if error is not None:
                 raise error
-            return parsed  # type: ignore[return-value]
+            assert parsed is not None
+            return parsed
 
         return bound | RunnableLambda(parse)
 
@@ -140,7 +132,7 @@ class ClaudeCliChatModel(BaseChatModel):
         message = AIMessage(
             content=content,
             usage_metadata=_usage(data.get("usage") or {}),
-            response_metadata={"model_name": self.model_name, **_COMPLETED},
+            response_metadata={"model_name": self.model_name, **COMPLETED},
         )
         return ChatResult(generations=[ChatGeneration(message=message)])
 
@@ -215,8 +207,8 @@ async def _stop(process: asyncio.subprocess.Process) -> None:
 
 def _split(messages: Sequence[BaseMessage]) -> tuple[str, str]:
     """The system prompt and the rest of the conversation, as the CLI takes them."""
-    system = "\n\n".join(_text(m.content) for m in messages if isinstance(m, SystemMessage))
-    user = "\n\n".join(_text(m.content) for m in messages if not isinstance(m, SystemMessage))
+    system = "\n\n".join(text_of(m.content) for m in messages if isinstance(m, SystemMessage))
+    user = "\n\n".join(text_of(m.content) for m in messages if not isinstance(m, SystemMessage))
     return system, user
 
 

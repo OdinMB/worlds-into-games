@@ -33,15 +33,15 @@ async def test_whole_roads_are_played_to_their_end(tmp_path: Path) -> None:
 
 
 async def test_the_same_seeds_play_the_same_roads(tmp_path: Path) -> None:
-    def summary(report: dict) -> list:
+    async def played(out: Path) -> list:
+        report = await roads.play(
+            out, runs=2, seed=11, style="random", crew="randomize",
+            model_for=partial(rehearsal, pause_s=0), episodes=0, judge="rehearsal",
+        )
         return [(r["seed"], r["player"], r["end"], r["crossed"], r["lost"])
                 for r in report["runs_detail"]]
 
-    kwargs = dict(runs=2, seed=11, style="random", crew="randomize",
-                  model_for=partial(rehearsal, pause_s=0), episodes=0, judge="rehearsal")
-    first = await roads.play(tmp_path / "a", **kwargs)
-    second = await roads.play(tmp_path / "b", **kwargs)
-    assert summary(first) == summary(second)
+    assert await played(tmp_path / "a") == await played(tmp_path / "b")
 
 
 ACTIONS = [

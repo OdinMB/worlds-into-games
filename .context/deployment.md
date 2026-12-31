@@ -2,8 +2,8 @@
 
 The project deploys on Render from the committed blueprint, `render.yaml`, which
 `server/tests/test_render_blueprint.py` holds to the settings loader and the `env.example` files.
-The `side-project-render` skill covers changes to it, the database, the client-IP check and the
-first deploy.
+The `side-project-render` skill covers changes to it, the database and the client-IP check. The site is
+online since 2026-12-31: https://worlds-into-games.onrender.com.
 
 ## Services
 
@@ -119,31 +119,23 @@ production build on a public host name, so nothing is sent from a development ma
 counted. The free plan asks for a credit in the footer that carries the site's host name:
 `PUBLIC_HOST` in `client/world/site.ts`, written into the three pages by the build.
 
-## Not yet deployed
+## Seen on the live site, 2026-12-31
 
-Waiting for the first deploy, with the owner at Render's dashboard:
+- The pages open with and without a last slash, and an unknown address is a 404.
+- Files under `/assets/` answer with `max-age=31536000, immutable`; a page may stay five minutes in the
+  CDN's cache (`s-maxage=300`). `/api/health` never comes from it (`cf-cache-status: BYPASS`).
+- No answer looked at carries `Set-Cookie`.
+- The beats of a telling arrive one by one through the rewrite, in both games.
 
-- **The host name.** `PUBLIC_HOST` in `client/world/site.ts` is the name Render is expected to give. Correct
-  it there, and nowhere else, if the name or a domain of its own turns out otherwise.
-- **The pages.** `/play`, `/imprint` and `/privacy` open with and without a last slash, an unknown
-  address is a 404, and the game keeps its `#…` through a reload.
-- **Caching.** A picture under `/assets/` answers with `max-age=31536000, immutable`; a page does not.
-- **Visit counts.** Before the deploy the owner adds the site in Simple Analytics, on a free slot. Then a
-  visit to the overview and one to the game count one each, and leafing through the book adds none.
-- **What the privacy page says.** No answer carries `Set-Cookie`; the backend's access log holds no
-  visitor's address; the date on the page is the day its words last changed.
+## Still to check
 
-- The database, login and address (above), before the blueprint is created: without them the server
-  does not start.
-- The ntfy topic and token (above), and the owner's apps subscribed to the topic. The first run
-  started then shows whether alerts arrive.
+- **Another host name.** `PUBLIC_HOST` in `client/world/site.ts` is the only place to change.
+- **Visit counts.** A visit to the overview and one to the game count one each, and leafing through the
+  book adds none.
+- **The access log** holds no visitor's address, as the privacy page says.
+- **Alerts:** whether the first run started reached the owner's phone.
 - After 15 idle minutes, open the site: what `/api/health` answers through the rewrite while the
   server wakes, and how long that takes.
-- Whether the beats of a telling arrive one by one through the rewrite. If it holds the stream back
-  until it ends, the client must follow tellings on the backend's own address.
-- That `/api/health` is never answered from the CDN's cache.
-- The first-deploy checklist (`side-project-render`, `references/first-deploy-and-domain.md`),
-  including correcting the rewrite's backend address if Render added a suffix to the service name.
 - That a push to `main` deploys by itself once its checks are green, and not when one is red (`autoDeployTrigger:
   checksPass`, with `.github/workflows/checks.yml`). Read in Render's documentation, not seen.
 - Uvicorn runs with `--no-proxy-headers`, so the app sees the scheme as `http`; the ASGI middleware
@@ -152,6 +144,8 @@ Waiting for the first deploy, with the owner at Render's dashboard:
 - The client-IP check, needed only if a quota or bot check ever uses the visitor's address (none
   is planned): the rewrite and the backend's own address must show the same hop count, or the
   client calls the backend directly (`references/client-ip.md`).
+
+## Spending
 
 The game needs no in-game spend gate, daily spend cut-off or per-player quota: the owner caps spend
 in OpenAI's dashboard, and Set out keeps its cap per run (`RUN_SPEND_CAP_USD`)

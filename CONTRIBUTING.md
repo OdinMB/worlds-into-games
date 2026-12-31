@@ -1,6 +1,6 @@
-# Contributing to Salt Caravan
+# Contributing to Worlds into Games
 
-Thank you for your interest in contributing to Salt Caravan!
+Thank you for your interest in contributing to Worlds into Games!
 
 ## How to Contribute
 
@@ -13,12 +13,12 @@ Thank you for your interest in contributing to Salt Caravan!
 
 By submitting a pull request or otherwise contributing to this project, you agree to the following:
 
-1. **You assign all copyright and intellectual property rights** in your contribution to the project owner (Salt Caravan's maintainer).
+1. **You assign all copyright and intellectual property rights** in your contribution to the project owner (Worlds into Games' maintainer).
 2. You confirm that you have the right to make this assignment — your contribution is your own original work, or you have the necessary rights to submit it.
 3. You understand that this assignment allows the project owner to license the project (including your contribution) under terms other than AGPL-3.0, such as granting more permissive licenses to organizations that adopt or steward the project.
 4. You retain the right to use your contribution for any other purpose.
 
-This policy exists because Salt Caravan may be adopted by educational institutions, nonprofits, or open-source communities that need licensing flexibility. Without copyright assignment, relicensing would require consent from every contributor.
+This policy exists because Worlds into Games may be adopted by educational institutions, nonprofits, or open-source communities that need licensing flexibility. Without copyright assignment, relicensing would require consent from every contributor.
 
 ## What This Means in Practice
 

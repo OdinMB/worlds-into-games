@@ -3,8 +3,9 @@ recorded), the run saved, and `told` or `untold` published with the run view.
 
 Nothing raised on that path leaves a listener hanging: it is logged with its traceback and the
 telling ends as `untold`, with the run as saved where its outcome was, else as it was with only the
-calls' spend recorded, so the spend cap per run never misses a paid call. A save that fails is
-tried once more first, since the story is paid for and mostly read by then.
+calls' spend recorded, so the spend cap per run counts a paid call unless no save goes through at
+all. A save that fails is tried once more first, since the story is paid for and mostly read by
+then.
 
 The run's spend reaches the log here: each telling logs its threshold's calls and dollars with the
 run's total so far, and a run that ends logs one line with its whole spend (`log_run_end`, which

@@ -16,6 +16,11 @@ checks every id and count against the encounter. Both providers' structured-outp
 - enum values are lowercase and accepted in any casing, since Anthropic does not guarantee
   casing.
 
+An `Episode` is also stored in each crossed threshold's record (`run.state.ThresholdRecord`) for as
+long as runs are kept, and no field here may have a default. So whoever changes its shape also
+writes how the old shape is read there, such as a validator that runs before the record's own:
+otherwise every run already begun answers 500.
+
 Class docstrings and field descriptions are prompt text, sent on every call; engineer notes are
 comments. A `{name}` in one stands for a word of the world's own or for one of the server's limits
 (`arbiter.limits`), which `episode_form` writes out; `Episode` itself, with its names still in it,

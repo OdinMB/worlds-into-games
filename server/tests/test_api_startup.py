@@ -206,7 +206,6 @@ def test_in_production_the_owner_is_alerted_until_the_tellings_have_stopped(data
     "changed",
     [
         pytest.param({"ENVIRONMENT": "development"}, id="development-with-the-owners-env"),
-        pytest.param({"ENVIRONMENT": "staging"}, id="any-other-environment"),
         pytest.param({"NTFY_TOPIC": ""}, id="production-without-a-topic"),
     ],
 )

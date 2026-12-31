@@ -90,7 +90,7 @@ def test_an_unknown_guard_test_is_an_error() -> None:
 
 def _in_fresh_interpreter(code: str) -> subprocess.CompletedProcess[str]:
     # The audit hook cannot be removed, so it is tried in a process of its own.
-    harness = Path(guard.__file__).parent
+    harness = Path(__file__).parents[1]
     return subprocess.run(
         [sys.executable, "-B", "-c", textwrap.dedent(code)],
         cwd=harness,

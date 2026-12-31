@@ -41,7 +41,13 @@ from worlds_into_games.arbiter.limits import (
     up_to,
 )
 from worlds_into_games.arbiter.worked_example import worked_example
-from worlds_into_games.content.models import AskNeed, ConsequenceEntry, SlotName, Trait
+from worlds_into_games.content.models import (
+    SLOT_NAMES,
+    AskNeed,
+    ConsequenceEntry,
+    SlotName,
+    Trait,
+)
 from worlds_into_games.content.setting import Setting
 
 __all__ = [
@@ -117,7 +123,7 @@ def _slot_label(encounter: Encounter, slot: SlotName) -> str:
 
 def _rolled_truth(encounter: Encounter) -> str:
     lines = ["How this threshold truly is this time, known to you only."]
-    for slot in ("asks", "forbids", "third"):
+    for slot in SLOT_NAMES:
         variant = encounter.rolled(slot)
         label = _slot_label(encounter, slot)
         lines.append(f"- {label[:1].upper()}{label[1:]}: {variant.facts} Why: {variant.why}")

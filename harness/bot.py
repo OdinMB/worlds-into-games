@@ -63,8 +63,10 @@ def _forward(
     already forward carries (`carried`, which this adds to): the game refuses a Set out that
     sends two of the same item forward."""
     item = member["item"]
-    carries = carry and item is not None and item not in (carried or set())
-    if carries and carried is not None:
+    carried = set() if carried is None else carried
+    carries = False
+    if carry and item is not None and item not in carried:
+        carries = True
         carried.add(item)
     return {"member": member["member"], "stance": stance, "carries_item": carries}
 
@@ -114,10 +116,9 @@ class _Plan:
     walkers hold, the rites and customs known, and who holds what."""
 
     def __init__(self, run: View) -> None:
-        rest = run.get("rest")
-        is_open = rest is not None and not rest["closed"]
-        self.offered = [a for a in rest["actions"] if not a["taken"]] if is_open else []
-        self.left = rest["actions_left"] if is_open else 0
+        rest: View = run.get("rest") or {"closed": True}
+        self.offered = [] if rest["closed"] else [a for a in rest["actions"] if not a["taken"]]
+        self.left = 0 if rest["closed"] else rest["actions_left"]
         self.walking = [m["member"] for m in _walking(run)]
         self.wounds = {m["member"]: [w["id"] for w in m["wounds"]] for m in _walking(run)
                        if m["wounds"]}

@@ -955,9 +955,5 @@ def test_a_list_left_empty_or_written_as_one_text_is_told_for_whoever_wrote_it(
 # --- the shipped setting --------------------------------------------------------------------------
 
 
-@pytest.mark.skipif(
-    not DEFAULT_SETTING_DIR.exists(),
-    reason="the shipped Salt Caravan content folder is missing",
-)
 def test_the_shipped_setting_loads() -> None:
     assert load_content(DEFAULT_SETTING_DIR).challenges

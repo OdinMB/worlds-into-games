@@ -1,6 +1,6 @@
 # Follow-up: complete worlds
 
-Plan: `.plans/complete-worlds.md`. Branch: `feat/complete-worlds`.
+Plan: `.plans/completed/2026-12-31_complete-worlds.md`. Branch: `feat/complete-worlds`.
 
 ## Controversial Decisions
 
@@ -188,5 +188,4 @@ none
 
 ## Landing Queue
 
-- `OdinMB/worlds-into-games`, branch `feat/complete-worlds`, base `main`, push only, after the owner's
-  first deploy. Remote protection: check at landing. Status: in progress.
+none: landed on `main` and live since 2026-12-31.

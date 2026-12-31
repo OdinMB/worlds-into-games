@@ -8,7 +8,7 @@ the rest. All run from the repository root; on Unix replace `server/venv/Scripts
 
 ```bash
 server/venv/Scripts/pyright -p server server/src                                 # type check
-server/venv/Scripts/pyright -p server server/tests                               # tests, too
+server/venv/Scripts/pyright -p server server/tests harness                       # tests and harness, too
 server/venv/Scripts/ruff check --fix server/src server/tests harness      # lint + autofix
 ```
 
@@ -257,7 +257,7 @@ it for both, as `npm run dev -- <mode> <world>` does. A game enters `site.json` 
 - Where a page can't be drawn, `client/src/book/BookBoundary.tsx` stands in the book's place. Its words are in
   the client and name no world, since what broke may be the world's own words.
 - That a second world works, and that nothing of Salt Caravan's shows in it, is tested on the heist
-  (`worlds/long_weekend/`), not yet a game of the site: its judge's prompts in
+  (`worlds/long_weekend/`): its judge's prompts in
   `server/tests/test_other_setting.py`, both worlds' whole roads on one server in `test_api_worlds.py`, its
   pages in the client's `*.otherworld.test.*`, and what its build holds in `client/world/build.test.ts`. The
   simulation harness plays Salt Caravan only.
@@ -283,8 +283,8 @@ server/venv/Scripts/dotenv -f server/.env run -- 'server\venv\Scripts\uvicorn.ex
 - **The cap.** `RUN_SPEND_CAP_USD` (default `0.10`, about eleven times that) is what one run may
   spend: once its recorded spend reaches it, Set out answers 409 *This run has spent its
   allowance.* A threshold already being told finishes, so a run overshoots by at most one
-  threshold's attempts. The cap counts reported dollars only; a call whose usage was not
-  reported adds none.
+  threshold's attempts. A call that reported no usage counts as `UNREPORTED_CALL_USD`
+  (`run/state.py`) against the cap, and as nothing in the dollars logged.
 - **The log.** Each threshold logs its calls and spend with the run's total so far; a run that
   ends, however it ends, logs one line to read at the end:
   `Run <id> ended (<arrived | too-few-walk | left>) after <n> threshold(s): <calls> call(s),
@@ -304,8 +304,11 @@ server/venv/Scripts/pip install --no-deps -e server
 ```
 
 pip-compile resolves for the platform it runs on. A lock compiled on Windows carries `colorama`,
-`tzdata` and `win32-setctime`, which install harmlessly on Linux, and leaves out `uvloop`, so Render
-runs uvicorn on the standard asyncio loop.
+`tzdata` and `win32-setctime`, which install harmlessly on Linux. What a package needs on Linux alone it
+leaves out, and Render then installs that unpinned: `uvicorn[standard]` did so with `uvloop`, so `uvicorn` is
+named without its extra. Look for such a marker before adding a package with extras.
+
+GitHub reports known vulnerabilities in both lock files (the repository's Security tab, "Dependabot").
 
 ## Client
 

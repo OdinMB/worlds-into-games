@@ -26,6 +26,17 @@ def test_every_environment_runs_the_live_arbiter_by_default(environment):
     assert load_settings({**PRODUCTION, "ENVIRONMENT": environment}).arbiter == "live"
 
 
+@pytest.mark.parametrize("value", ["Production", "prod", "staging"])
+def test_an_environment_that_is_neither_of_the_two_is_refused(value):
+    with pytest.raises(ValueError, match="ENVIRONMENT must be one of"):
+        load_settings({**PRODUCTION, "ENVIRONMENT": value})
+
+
+def test_the_environment_loses_its_outer_space_and_is_development_when_empty():
+    assert load_settings({**PRODUCTION, "ENVIRONMENT": " production\n"}).environment == "production"
+    assert load_settings({"ENVIRONMENT": ""}).environment == "development"
+
+
 @pytest.mark.parametrize("mode", ["live", "rehearsal", "haiku"])
 def test_development_takes_any_arbiter_mode(mode):
     assert load_settings({"ARBITER": mode}).arbiter == mode

@@ -4,9 +4,13 @@ the server's own here, so that changing one of them alone fails a test and names
 import re
 from pathlib import Path
 
+import pytest
+
+from worlds_into_games.arbiter.limits import TURNS
 from worlds_into_games.arbiter.setup import MAX_FORWARD
 from worlds_into_games.run.postgres_store import KEPT_DAYS
 from worlds_into_games.run.state import CREW_SIZE
+from worlds_into_games.run.threshold import MAX_CUSTOMS
 
 REPOSITORY = Path(__file__).parents[2]
 PRIVACY_PAGE = REPOSITORY / "client" / "privacy" / "index.html"
@@ -35,6 +39,16 @@ def test_everyone_who_picks_a_crew_picks_as_many_as_the_server_asks_for():
     assert picked == {path.name: [CREW_SIZE] for path in CREW_PICKS}
 
 
-def test_the_harness_sends_no_more_forward_than_the_server_allows():
-    bot = (REPOSITORY / "harness" / "bot.py").read_text(encoding="utf-8")
-    assert re.findall(r"^MAX_FORWARD = (\d+)$", bot, re.MULTILINE) == [str(MAX_FORWARD)]
+@pytest.mark.parametrize(
+    ("copy", "line", "number"),
+    [
+        ("harness/bot.py", "MAX_FORWARD", MAX_FORWARD),
+        ("harness/bot.py", "MAX_CUSTOMS", MAX_CUSTOMS),
+        ("client/src/challenge/loadout.ts", "export const MAX_FORWARD", MAX_FORWARD),
+        ("client/src/challenge/loadout.ts", "export const MAX_CUSTOMS", MAX_CUSTOMS),
+        ("client/src/book/route.ts", "export const STEPS", TURNS),
+    ],
+)
+def test_the_harness_and_the_client_have_the_servers_limits(copy: str, line: str, number: int):
+    text = (REPOSITORY / copy).read_text(encoding="utf-8")
+    assert re.findall(rf"^{line} = (\d+)$", text, re.MULTILINE) == [str(number)]
