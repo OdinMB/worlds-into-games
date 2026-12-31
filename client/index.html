@@ -38,15 +38,12 @@
           <p class="kicker">A different way to make games</p>
           <h1>Turn story worlds into games</h1>
         </div>
-        <div class="about">
-          <ul class="who">
-            <li><b>You write</b> people, places and stakes in plain sentences.</li>
-            <li><b>Players choose</b> what to do.</li>
-            <li><b>The AI judges</b> what happens, and tells it as a story.</li>
-          </ul>
-          <p class="punch">No stats to balance. No branches to script.</p>
-        </div>
-        <div class="graph" role="img" aria-label="A person, a place and a choice, each written as a sentence, feed an AI judge, which returns what happens">
+        <ul class="who">
+          <li><b>You write</b> people, places and stakes in plain sentences.</li>
+          <li><b>Players choose</b> what to do.</li>
+          <li><b>The AI judges</b> what happens, and tells it as a story.</li>
+        </ul>
+        <div class="graph" role="img" aria-label="A person, a place and a choice, each written as a sentence, feed an AI judge, which returns what happens. No stats to balance. No branches to script.">
           <div class="n n1"><b>Person</b><p>A pilot who has never turned down a dare.</p></div>
           <div class="n n2"><b>Place</b><p>A border post that lets no liar through, and has a reason.</p></div>
           <div class="n n3"><b>Choice</b><p>Send the pilot ahead, with orders to be honest.</p></div>
@@ -60,7 +57,7 @@
           </svg>
           <div class="n j">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14M2.5 14L5 7l2.5 7a2.7 2 0 0 1-5 0zM16.5 14L19 7l2.5 7a2.7 2 0 0 1-5 0z" /></svg>
-            <div><strong>The AI judges</strong><p>all of it at once</p></div>
+            <div><strong>The AI judges</strong><p>No stats to balance.<br />No branches to script.</p></div>
           </div>
           <svg class="wires out" viewBox="0 0 600 36" preserveAspectRatio="none" aria-hidden="true">
             <path class="w" stroke="#8fe0d2" d="M300 0V36" />
@@ -128,25 +125,22 @@
             </div>
             <div class="duel">
               <section class="side rule">
-                <header><h3>A written rule</h3></header>
+                <header><h3>A written rule</h3><small>The same text for every crew</small></header>
                 <div class="reads"><h4>What it reads</h4><div class="vars"><div>Musa carries: nothing</div><div>Halima carries: nothing</div></div></div>
-                <div class="decides"><h4>How it decides</h4><pre><b>When</b> the hosts need music until dawn:
-  <b>if</b> someone carries an instrument,
-    the feast goes on
-  <b>otherwise</b>
-    the feast falls silent</pre></div>
-                <div class="verdict bad"><strong>Fail</strong><span>Nobody has an instrument.</span></div>
-                <div class="told"><h4>What the player reads</h4><blockquote>The feast falls silent, and the hosts turn away.</blockquote><small>Written in advance. The same for every crew.</small></div>
+                <div class="decides"><h4>How it decides</h4><pre><b>if</b> someone carries an instrument,
+  the feast goes on
+<b>otherwise</b>
+  the feast falls silent</pre></div>
+                <div class="result bad"><strong>Fail</strong><div><h4>What the player reads</h4><blockquote>The feast falls silent, and the hosts turn away.</blockquote></div></div>
               </section>
               <section class="side ai">
-                <header><h3>The AI</h3></header>
+                <header><h3>The AI</h3><small>Written for this crew, in this scene</small></header>
                 <div class="reads">
                   <h4>What it reads (highlighted: what mattered this time)</h4>
-                  <p><mark>There is music, but nobody is playing it</mark>, and it is fading. <mark>The hosts want a musician to play on until first light.</mark> <mark>The bride sits veiled, waiting.</mark> Musa carries nothing. <mark>He answers every call at once, with a verse</mark>, and <mark>whistles without noticing.</mark> Halima hangs back and watches.</p>
+                  <p><mark>There is music, but nobody is playing it</mark>, and it is fading. <mark>The hosts want a musician to play on until first light.</mark> Musa carries nothing. <mark>He whistles without noticing.</mark> Halima hangs back and watches.</p>
                 </div>
-                <div class="decides think"><h4>How it decides</h4><p>“Musa’s unnoticed whistle became the living music the feast needed until dawn.”</p><p>“His verse blessed the waiting bride and her groom.”</p></div>
-                <div class="verdict good"><strong>Success</strong><span>The hosts give him a lute and a drum.</span></div>
-                <div class="told"><h4>What the player reads</h4><blockquote>Musa’s lips find a tune before he has thought to choose one; it catches the fading music and carries it onward.</blockquote><small>Written on the spot, for this crew in this scene.</small></div>
+                <div class="decides think"><h4>How it decides</h4><p>“Musa’s unnoticed whistle became the living music the feast needed until dawn.”</p></div>
+                <div class="result good"><strong>Success</strong><div><h4>What the player reads</h4><blockquote>Musa’s lips find a tune before he has thought to choose one; it catches the fading music and carries it onward.</blockquote></div></div>
               </section>
             </div>
           </article>
@@ -162,25 +156,22 @@
             </div>
             <div class="duel">
               <section class="side rule">
-                <header><h3>A written rule</h3></header>
+                <header><h3>A written rule</h3><small>The same text for every crew</small></header>
                 <div class="reads"><h4>What it reads</h4><div class="vars"><div>The gallery: guarded</div><div>Wen’s old trade: museum guard</div></div></div>
-                <div class="decides"><h4>How it decides</h4><pre><b>When</b> the crew cross a guarded room:
-  <b>if</b> the leader has been a guard,
-    they all slip through unseen
-  <b>otherwise</b>
-    the alarm goes off</pre></div>
-                <div class="verdict good"><strong>Success</strong><span>Wen knows the job.</span></div>
-                <div class="told"><h4>What the player reads</h4><blockquote>Wen’s experience pays off, and the crew slip through unseen.</blockquote><small>Written in advance. The same for every crew.</small></div>
+                <div class="decides"><h4>How it decides</h4><pre><b>if</b> the leader has been a guard,
+  they all slip through unseen
+<b>otherwise</b>
+  the alarm goes off</pre></div>
+                <div class="result good"><strong>Success</strong><div><h4>What the player reads</h4><blockquote>Wen’s experience pays off, and the crew slip through unseen.</blockquote></div></div>
               </section>
               <section class="side ai">
-                <header><h3>The AI</h3></header>
+                <header><h3>The AI</h3><small>Written for this crew, in this scene</small></header>
                 <div class="reads">
                   <h4>What it reads (highlighted: what mattered this time)</h4>
-                  <p><mark>One picture hangs crooked.</mark> <mark>Nobody may touch a frame: every one hangs on a switch.</mark> <mark>Everybody has to cross close together and in step.</mark> Wen goes first. A sharp ear for guards has its cost: <mark>they straighten whatever hangs crooked, with both hands.</mark> Marcus covers the crew. <mark>Priya stays by the way out.</mark></p>
+                  <p><mark>One picture hangs crooked.</mark> <mark>Every frame hangs on a switch.</mark> Wen goes first. A sharp ear for guards has its cost: <mark>they straighten whatever hangs crooked, with both hands.</mark></p>
                 </div>
-                <div class="decides think"><h4>How it decides</h4><p>“Wen’s cost made them straighten the one crooked picture, and their hands touched its frame.”</p><p>“Priya stayed by the way out, so the forward crew did not cross close together and in step.”</p></div>
-                <div class="verdict bad"><strong>Fail</strong><span>Wen is caught, and the others crawl through the air duct.</span></div>
-                <div class="told"><h4>What the player reads</h4><blockquote>Wen reaches up with both hands. The picture becomes level, and the shutters come down around them.</blockquote><small>Written on the spot, for this crew in this scene.</small></div>
+                <div class="decides think"><h4>How it decides</h4><p>“Wen’s cost made them straighten the one crooked picture, and their hands touched its frame.”</p></div>
+                <div class="result bad"><strong>Fail</strong><div><h4>What the player reads</h4><blockquote>Wen reaches up with both hands. The picture becomes level, and the shutters come down around them.</blockquote></div></div>
               </section>
             </div>
           </article>
@@ -196,25 +187,22 @@
             </div>
             <div class="duel">
               <section class="side rule">
-                <header><h3>A written rule</h3></header>
+                <header><h3>A written rule</h3><small>The same text for every crew</small></header>
                 <div class="reads"><h4>What it reads</h4><div class="vars"><div>The well: haunted</div><div>Daoud’s trait: Iron-Faith</div></div></div>
-                <div class="decides"><h4>How it decides</h4><pre><b>When</b> the crew draw from a haunted well:
-  <b>if</b> the leader has Iron-Faith,
-    they are safe and fill their skins
-  <b>otherwise</b>
-    the unseen attack</pre></div>
-                <div class="verdict good"><strong>Success</strong><span>Daoud is protected.</span></div>
-                <div class="told"><h4>What the player reads</h4><blockquote>Protected by iron, the crew fill their waterskins.</blockquote><small>Written in advance. The same for every crew.</small></div>
+                <div class="decides"><h4>How it decides</h4><pre><b>if</b> the leader has Iron-Faith,
+  they are safe and fill their skins
+<b>otherwise</b>
+  the unseen attack</pre></div>
+                <div class="result good"><strong>Success</strong><div><h4>What the player reads</h4><blockquote>Protected by iron, the crew fill their waterskins.</blockquote></div></div>
               </section>
               <section class="side ai">
-                <header><h3>The AI</h3></header>
+                <header><h3>The AI</h3><small>Written for this crew, in this scene</small></header>
                 <div class="reads">
                   <h4>What it reads (highlighted: what mattered this time)</h4>
-                  <p><mark>The well wants the old greeting before any rope is touched.</mark> <mark>The unseen hold the water up, and iron cuts what they hold.</mark> Daoud goes first. <mark>He puts whatever iron he carries on anything the unseen might touch</mark>, and <mark>he carries an iron spade.</mark> Idir hangs back and watches.</p>
+                  <p><mark>The unseen hold the water up, and iron cuts what they hold.</mark> Daoud goes first, <mark>with an iron spade.</mark> <mark>He puts iron on anything the unseen might touch.</mark> Idir hangs back and watches.</p>
                 </div>
-                <div class="decides think"><h4>How it decides</h4><p>“Daoud’s Iron-Faith put his iron spade on the bucket and sent it into the shaft.”</p><p>“No one was led to give the old greeting before touching the ropes.”</p></div>
-                <div class="verdict bad"><strong>Fail</strong><span>The water is lost, and Daoud is marked.</span></div>
-                <div class="told"><h4>What the player reads</h4><blockquote>Daoud lays his iron spade against the bucket and sends it down; the shaft takes the iron, and the water falls away.</blockquote><small>Written on the spot, for this crew in this scene.</small></div>
+                <div class="decides think"><h4>How it decides</h4><p>“Daoud’s Iron-Faith put his iron spade on the bucket and sent it into the shaft.”</p></div>
+                <div class="result bad"><strong>Fail</strong><div><h4>What the player reads</h4><blockquote>Daoud lays his iron spade against the bucket and sends it down; the shaft takes the iron, and the water falls away.</blockquote></div></div>
               </section>
             </div>
           </article>
@@ -230,25 +218,22 @@
             </div>
             <div class="duel">
               <section class="side rule">
-                <header><h3>A written rule</h3></header>
+                <header><h3>A written rule</h3><small>The same text for every crew</small></header>
                 <div class="reads"><h4>What it reads</h4><div class="vars"><div>The door: guarded by a dog</div><div>Food carried: none</div></div></div>
-                <div class="decides"><h4>How it decides</h4><pre><b>When</b> a guard dog blocks the way:
-  <b>if</b> someone carries food,
-    the dog eats and lets them by
-  <b>otherwise</b>
-    the dog stays where it is</pre></div>
-                <div class="verdict bad"><strong>Fail</strong><span>Nobody has brought a treat.</span></div>
-                <div class="told"><h4>What the player reads</h4><blockquote>The dog growls and will not move.</blockquote><small>Written in advance. The same for every crew.</small></div>
+                <div class="decides"><h4>How it decides</h4><pre><b>if</b> someone carries food,
+  the dog eats and lets them by
+<b>otherwise</b>
+  the dog stays where it is</pre></div>
+                <div class="result bad"><strong>Fail</strong><div><h4>What the player reads</h4><blockquote>The dog growls and will not move.</blockquote></div></div>
               </section>
               <section class="side ai">
-                <header><h3>The AI</h3></header>
+                <header><h3>The AI</h3><small>Written for this crew, in this scene</small></header>
                 <div class="reads">
                   <h4>What it reads (highlighted: what mattered this time)</h4>
-                  <p><mark>Biscuit wants someone to sit down alongside, quite still, until the second eye shuts.</mark> <mark>There is orange peel in the water bowl.</mark> <mark>A dog who has been looked after brings a present.</mark> Hanneke goes first. <mark>Kaia has a bucket of warm soapy water.</mark> <mark>Dolores lends a hand with whatever needs doing.</mark></p>
+                  <p><mark>There is orange peel in the water bowl.</mark> <mark>A dog who has been looked after brings a present.</mark> Hanneke goes first. <mark>Kaia has a bucket of warm soapy water.</mark> Dolores lends a hand.</p>
                 </div>
-                <div class="decides think"><h4>How it decides</h4><p>“Dolores sat beside Biscuit and stayed still until the second eye shut.”</p><p>“Kaia cleaned the bowl, satisfying the extra condition for Biscuit’s present.”</p></div>
-                <div class="verdict good"><strong>Success</strong><span>Biscuit fetches them an old floor plan.</span></div>
-                <div class="told"><h4>What the player reads</h4><blockquote>When Biscuit’s second eye shuts, it gets up, goes away, and comes back with an old floor plan in its mouth.</blockquote><small>Written on the spot, for this crew in this scene.</small></div>
+                <div class="decides think"><h4>How it decides</h4><p>“Kaia cleaned the bowl, satisfying the extra condition for Biscuit’s present.”</p></div>
+                <div class="result good"><strong>Success</strong><div><h4>What the player reads</h4><blockquote>When Biscuit’s second eye shuts, it gets up, goes away, and comes back with an old floor plan in its mouth.</blockquote></div></div>
               </section>
             </div>
           </article>
@@ -261,7 +246,12 @@
         <div class="in">
           <h2>Couldn’t you just code that?</h2>
           <p class="lead">Any single case, yes. But in code, everything a game should react to has to be wired in. Here you describe the world once, and the AI works out what it means in each scene.</p>
-          <div class="row">
+          <div class="tabs" role="group" aria-label="What the AI adds" hidden>
+            <button type="button">The world’s rules</button>
+            <button type="button">One person, two places</button>
+            <button type="button">What people say</button>
+          </div>
+          <div class="case row">
             <div>
               <h3>A few principles reach everywhere</h3>
               <p>The AI considers the world’s rules in every scene, along with each person, item and choice, even where you never thought about how they meet.</p>
@@ -279,7 +269,7 @@
               </ul>
             </div>
           </div>
-          <div class="row">
+          <div class="case row">
             <div>
               <h3>The same words mean different things</h3>
               <p>Musa from Salt Caravan has the same two habits wherever he goes. What they lead to depends on the place, and nobody wrote a rule for either.</p>
@@ -315,7 +305,7 @@
               </article>
             </div>
           </div>
-          <div class="row">
+          <div class="case row">
             <div>
               <h3>Every result fits its moment</h3>
               <p>Descriptions, dialogue and consequences pick up who was there and what they did. You don’t write variants or fill gaps in a template.</p>
