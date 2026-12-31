@@ -8,6 +8,10 @@ import type { Catalogue, Member, Piece, RunView, SetOutRequest } from '../api/ty
 import { exchangeOptions, walking, type ExchangeOption } from '../items/holding'
 import { knownPieces } from '../rites/shelf'
 
+// The most a loadout takes, as the server has it.
+export const MAX_FORWARD = 3
+export const MAX_CUSTOMS = 1
+
 export interface ForwardSlot {
   member: string
   /** Null: no particular one, which sets out as well as any. */
@@ -16,14 +20,15 @@ export interface ForwardSlot {
 }
 
 export interface LoadoutForm {
-  /** Three slots, in the card order on the page; null is an empty slot. */
+  /** `MAX_FORWARD` slots, in the card order on the page; null is an empty slot. */
   forward: (ForwardSlot | null)[]
   rite: string | null
+  /** The one custom `MAX_CUSTOMS` allows. */
   custom: string | null
 }
 
 export const emptyLoadout: LoadoutForm = {
-  forward: [null, null, null],
+  forward: Array.from({ length: MAX_FORWARD }, () => null),
   rite: null,
   custom: null,
 }

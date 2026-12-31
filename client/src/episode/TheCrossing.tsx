@@ -7,7 +7,7 @@
 // (ADR-0036).
 
 import type { Challenge } from '../api/types'
-import { consequenceLabel, speaksOf, type Names } from '../book/names'
+import { consequenceLabel, GIVEN_UP, speaksOf, stayedBehind, type Names } from '../book/names'
 import { QUIET } from '../book/paper'
 import type { Toggle } from '../book/usePicker'
 import { WholeOrRead } from '../book/WholeOrRead'
@@ -34,12 +34,12 @@ function Lines({ crossing, challenge, named }: { crossing: Crossing; challenge: 
       })}
       {crossing.spent.length > 0 && (
         <p className="read-s gl x">
-          <span className="lab loss">Given up:</span> {crossing.spent.join(', ')}
+          <span className="lab loss">{GIVEN_UP}</span> {crossing.spent.join(', ')}
         </p>
       )}
       {crossing.stayedBehind.map((member) => (
         <p key={member} className="read-s gl x">
-          {named.crew(member)} stayed behind.
+          {stayedBehind(named.crew(member))}
         </p>
       ))}
       {nothing && <p className="read-s crossing-none">{QUIET}</p>}

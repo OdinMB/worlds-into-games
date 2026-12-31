@@ -9,7 +9,7 @@
 import type { HistoryEntry, RestVisit } from '../api/types'
 import type { Side } from '../book/Book'
 import { ReadingChip } from '../book/controls'
-import { ordinal, type Names } from '../book/names'
+import { consequenceLabel, GIVEN_UP, ordinal, stayedBehind, type Names } from '../book/names'
 import { Placard } from '../book/paper'
 import type { ReadingSpec } from '../book/usePicker'
 import { RestLine } from '../rest/RestLine'
@@ -32,22 +32,22 @@ function Outcome({ entry, named, busy }: { entry: HistoryEntry; named: Names; bu
     <>
       {entry.gained.map((line) => (
         <p key={`gained:${line}`} className="read-s gl g cq">
-          <span className="lab gain">Gained:</span> {line}
+          <span className="lab gain">{consequenceLabel('gained')}</span> {line}
         </p>
       ))}
       {entry.lost.map((line) => (
         <p key={`lost:${line}`} className="read-s gl x cq">
-          <span className="lab loss">Lost:</span> {line}
+          <span className="lab loss">{consequenceLabel('lost')}</span> {line}
         </p>
       ))}
       {entry.spent.length > 0 && (
         <p className={`read-s gl x ${busy ? 'whole-only' : ''}`}>
-          <span className="lab loss">Given up:</span> {entry.spent.join(', ')}
+          <span className="lab loss">{GIVEN_UP}</span> {entry.spent.join(', ')}
         </p>
       )}
       {entry.stayed_behind.map((member) => (
         <p key={member} className={`read-s gl x ${busy && foldsStayedBehind(entry) ? 'whole-only' : ''}`}>
-          {named.crew(member)} stayed behind.
+          {stayedBehind(named.crew(member))}
         </p>
       ))}
     </>

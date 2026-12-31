@@ -92,9 +92,17 @@ export function listed(words: string[]): string {
 }
 
 /** How a consequence card names its kind (book/paper.tsx), the words a screen reader hears for it
- * too (episode/announce.ts) and The crossing's lines. */
+ * too (episode/announce.ts), and the lines of The crossing and of History. */
 export function consequenceLabel(kind: Consequence['kind']): string {
   return kind === 'gained' ? 'Gained:' : 'Lost:'
+}
+
+/** The label of the items given up at a crossing, beside its Gained and Lost lines. */
+export const GIVEN_UP = 'Given up:'
+
+/** The line on a member who stayed behind at a crossing, by name. */
+export function stayedBehind(name: string): string {
+  return `${name} stayed behind.`
 }
 
 /** A member's standing in a loadout picker: the wounds they would carry forward, else fresh. */

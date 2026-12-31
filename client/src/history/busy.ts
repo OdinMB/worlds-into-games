@@ -10,7 +10,7 @@
 // (rest/words.ts), and a recon's line is followed by each of its finds, reckoned the same way.
 
 import type { HistoryEntry, RestLine } from '../api/types'
-import { counted, type Names } from '../book/names'
+import { consequenceLabel, counted, GIVEN_UP, type Names } from '../book/names'
 import { takenWords } from '../rest/words'
 
 /** The lines an entry's placard holds on a compact page, above Read it again and the road. */
@@ -40,9 +40,9 @@ function visitLines(entry: HistoryEntry, named: Names): number {
 
 function lines(entry: HistoryEntry, named: Names): number {
   const marked = [
-    ...entry.gained.map((line) => `Gained: ${line}`),
-    ...entry.lost.map((line) => `Lost: ${line}`),
-    ...(entry.spent.length > 0 ? [`Given up: ${entry.spent.join(', ')}`] : []),
+    ...entry.gained.map((line) => `${consequenceLabel('gained')} ${line}`),
+    ...entry.lost.map((line) => `${consequenceLabel('lost')} ${line}`),
+    ...(entry.spent.length > 0 ? [`${GIVEN_UP} ${entry.spent.join(', ')}`] : []),
   ]
   return (
     marked.reduce((n, line) => n + wrapped(line.length, MARKED_CHARS), 0) +

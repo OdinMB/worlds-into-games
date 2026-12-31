@@ -6,7 +6,7 @@
 
 import type { HistoryEntry, PastView, RestLine } from '../api/types'
 import type { EndedRun } from '../book/bookData'
-import { names, ordinal, speaksOf, type Names } from '../book/names'
+import { GIVEN_UP, names, ordinal, speaksOf, stayedBehind, type Names } from '../book/names'
 import { endingWords } from '../episode/announce'
 import { fromParts, type Step } from '../episode/playback'
 import { takenWords } from '../rest/words'
@@ -109,8 +109,8 @@ ${outcome(step, past, named)}`
 /** What followed the steps: the epilogue, what was given up, who stayed behind, what the crew said. */
 function aftermath({ spent, stayed_behind }: HistoryEntry, { epilogue, debrief }: PastView['told'], named: Names): Markup {
   const losses = [
-    ...(spent.length === 0 ? [] : [`Given up: ${spent.join(', ')}`]),
-    ...stayed_behind.map((member) => `${named.crew(member)} stayed behind.`),
+    ...(spent.length === 0 ? [] : [`${GIVEN_UP} ${spent.join(', ')}`]),
+    ...stayed_behind.map((member) => stayedBehind(named.crew(member))),
   ]
   return html`
 <p class="epilogue">${epilogue}</p>

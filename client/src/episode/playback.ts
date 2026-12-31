@@ -4,7 +4,7 @@
 // The run after the telling is kept apart from the aftermath, so a past episode read again
 // (`fromParts`) has an aftermath and no run.
 
-import type { Aftermath, BeatEvent, Consequence, PastPart, RunView, TellingEvent } from '../api/types'
+import type { Aftermath, BeatEvent, Consequence, PastPart, RunView, TellingEvent, UntoldEvent } from '../api/types'
 
 export interface Step {
   turn: number
@@ -19,7 +19,7 @@ export interface Playback {
   steps: Step[]
   restarts: number
   told: Aftermath | null
-  untold: { failure: string } | null
+  untold: Pick<UntoldEvent, 'failure'> | null
   /** The run after the telling, told or untold; null until it ends, and for a past episode. */
   after: RunView | null
 }

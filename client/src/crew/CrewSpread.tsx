@@ -22,16 +22,16 @@ import './crew.css'
 import type { Member } from '../api/types'
 import { Page } from '../book/Book'
 import { ExchangeIcon, Pick } from '../book/controls'
-import { flagsOf, flagWords, names, type Names } from '../book/names'
+import { flagsOf, flagWords, names } from '../book/names'
 import { Cartouche, Cut, FigBox, Flags, GiftPic, ItemPic, Piece, Placard } from '../book/paper'
-import type { PickerOption } from '../book/Picker'
 import { toHash } from '../book/route'
 import { reading, type PageArgs } from '../book/spread'
-import { usePicker, type PickerSpec, type Toggle } from '../book/usePicker'
+import { usePicker, type Toggle } from '../book/usePicker'
 import { thresholdName } from '../end/ending'
-import { exchangeOption, exchangeOptions, type ExchangeOption } from '../items/holding'
+import { exchangeOptions, heldItem } from '../items/holding'
 import { words } from '../world/world'
 import { EntryReading } from './EntryReading'
+import { exchangePicker } from './exchangePicker'
 import { marks, onSlip, type Mark } from './marks'
 
 /** Whether the member stayed behind, and so can no longer be chosen for anything. */
@@ -191,32 +191,6 @@ function Marks({ marked, toggle }: { marked: Mark[]; toggle: Toggle }) {
   )
 }
 
-/** The Exchange picker for a member: what they hold, marked, then the exchanges (a spare, another
- * walker's item, or putting it down); choosing one hands on its item, or null to put it down. */
-function exchangePicker(
-  named: Names,
-  holding: string | null,
-  choices: ExchangeOption[],
-  choose: (item: string | null) => void,
-): PickerSpec {
-  const kept: PickerOption[] =
-    holding === null
-      ? []
-      : [{ key: 'held', label: named.item(holding), picture: <ItemPic item={holding} className="opic" />, chosen: true }]
-  const offered = choices.map((choice): PickerOption => {
-    const { item, ...option } = exchangeOption(choice, named, 'with the spares')
-    return { ...option, picture: item === null ? undefined : <ItemPic item={item} className="opic" /> }
-  })
-  return {
-    title: 'Exchange',
-    options: [...kept, ...offered],
-    onChoose: (index) => {
-      const choice = choices[index - kept.length]
-      if (choice !== undefined) choose(choice.item)
-    },
-  }
-}
-
 /** What the member carries both ways: whole, one slip with the item's picture, the Exchange icon
  * pinned over it, its name and description (or *nothing*, with the icon alone, since the picker still
  * offers spares and swaps); and as the Exchange chip with the description's start on a chip that
@@ -226,12 +200,13 @@ function Carries({
   data,
   actions,
   id,
-  holding,
+  member,
   toggle,
-}: PageArgs & { id: string; holding: string | null; toggle: Toggle }) {
+}: PageArgs & { id: string; member: Member | undefined; toggle: Toggle }) {
   const { run, catalogue, busy } = data
   const named = names(catalogue)
-  const item = holding === null ? undefined : catalogue.items.find((i) => i.id === holding)
+  const holding = member?.item ?? null
+  const item = heldItem(catalogue, member)
   const held = holding === null ? 'nothing' : named.item(holding)
   const choices = exchangeOptions(run, id)
   const exchange = (anchor: HTMLElement) =>
@@ -313,7 +288,7 @@ export function CrewRight({ data, actions, id }: PageArgs & { id: string }) {
         {flagged && <span className="vh">{flagged}</span>}
       </header>
       <Marks marked={marks(named.member(id)?.traits ?? [], member)} toggle={toggle} />
-      {!gone && <Carries data={data} actions={actions} id={id} holding={member?.item ?? null} toggle={toggle} />}
+      {!gone && <Carries data={data} actions={actions} id={id} member={member} toggle={toggle} />}
       <div className="remem">
         <span className="lab cr-sec">Remembers</span>
         <p className="read-s">{named.member(id)?.history}</p>
