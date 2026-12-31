@@ -90,6 +90,7 @@ Sizes scale with the book: `bu` = 1% of the book's width (`1cqw`), clamped to a 
 | An entry written out on Items or Rites & Customs: name / words (the chosen rite's and custom's words in their slots: the same words' size) | SC / Fell English | `clamp(14px, 1.4bu, 20px)` / `clamp(13px, 1.1bu, 16px)` |
 | Reading text, openings, consequences | Fell English | `clamp(14px, 1.75bu, 25px)`, line 1.28 |
 | Short reading text, lists, beats | Fell English | `clamp(13.5px, 1.4bu, 20px)`, line 1.28 |
+| *What the crew know* on its placard | Fell English | `clamp(15px, 1.4bu, 20px)`, line 1.25; smaller in steps, never below 13px, where the page is full (`client/src/book/useFit.ts`) |
 | Labels and section heads (diamond bullet) | Fell English SC | `clamp(13px, 1.1bu, 17px)`, tracking .09em, `mid` |
 | Running head (step and told pages only) | Fell English SC | same, tracking .14em, `mid`, centred |
 | Chips (crew, stance, item, rite, custom) | Fell English / SC for names and stances | `clamp(13px, 1.35bu, 20px)` |
@@ -365,7 +366,7 @@ comment.
   figure. The row and the mark are both drawn and switch with the compact layout at 860px on
   every page, the Challenge's included (`whole-only`, `compact-only` and `layout-switch`; ADR-0026).
 - **Tip** (ADR-0039). A pick's details, drawn inside it and shown below it on hover and keyboard
-  focus, on the cue tag's umber paper with a placard's deckle, 13px sand italic up to 17em wide:
+  focus, on the cue tag's umber paper with a placard's deckle, sand italic at `clamp(14px, 1.6bu, 18px)` up to 19em wide:
   the name in ochre SC, its words, and a *Cost* where it has one; a screen reader hears it as the
   pick's description. A gift badge's, and the loadout item chip's (its name and description,
   under the chip, its *Exchange* cue tag still above). Every tip's words are reachable by a
@@ -409,7 +410,10 @@ comment.
   who-picker gives each member's old trade and status (*fresh*, or *wounded ·* their wounds), fades
   a member already on another card to .55, still choosable (choosing moves them, and the cards
   swap), adds *on another card* to their line, and flags who is wounded with the bandage beside
-  the picture. The rite and custom pickers offer only those the crew know, each with its cut-out,
+  the picture; under that line stand the member's gifts side by side, each its picture, its name in
+  terracotta and what it gives, on a picker up to 44em wide with larger figures; on a small screen
+  (up to 1000px wide or 600px tall) the gifts' names alone (`client/src/challenge/OptionGifts.tsx`;
+  the owner's wish of 2026-12-31, to be tried). The rite and custom pickers offer only those the crew know, each with its cut-out,
   as the item pickers do. **Taking an action at a resting place** is a chain of these pickers on
   the action's button, one choice at a time (`client/src/rest/restPicker.tsx`, its steps in
   `restFlow.ts`): *Paid with* (each kind of spare once, with its cut-out and *from the spares*,
@@ -425,7 +429,7 @@ comment.
   title and two options, the safe one first and focused: *Begin a new run* on the Settings spread
   opens *End this run?* with *Keep walking this road* and *End it and choose a new crew*.
 - **Readings.** The picker's placard holding words to read and nothing to choose
-  (`client/src/book/Reading.tsx`): 30em wide, its words at the book's short reading size, focus
+  (`client/src/book/Reading.tsx`): 30em wide, its words at `clamp(15px, 1.5bu, 20px)`, focus
   inside, scrolling within itself only when taller than the screen, and open while a threshold is
   told. Long reading never scrolls in a page; it opens from a chip with the cue *Read*: *What the
   crew said* on the told spread on any book, where its lines are too long for a compact page (each

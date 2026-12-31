@@ -8,9 +8,28 @@
    ================================================================== */
 
 /* what the crew know is written out on its placard under the opening on a book wider than 1100px,
-   sized as the short reading on a crew page, and on a narrower one it is a chip in the act row that
-   opens its reading; the stage gives way to it first */
-.ch-known{ font-size:clamp(13.5px, calc(var(--bu) * 1.25), 18px); line-height:1.25; }
+   a little larger than the short reading on a crew page, since the choices rest on it, and on a
+   narrower one it is a chip in the act row that opens its reading; the stage gives way to it first,
+   then its own type, by --fit (book/useFit.ts) */
+.ch-known{ font-size:max(13px, calc(clamp(15px, calc(var(--bu) * 1.4), 20px) * var(--fit, 1))); line-height:1.25; }
+
+/* the gifts of each member in the who-picker, side by side under their line, each its picture, its
+   name and what it gives; the picker is wider for them. On a small screen their names alone */
+.picker:has(.opt-gifts){ width:min(44em, calc(100vw - 16px)); }
+.opt:has(.opt-gifts){ align-items:flex-start; }
+.opt:has(.opt-gifts) .opic{ width:46px; height:58px; }
+.opt .ot:has(.opt-gifts){ flex:1 1 auto; min-width:0; }
+.opt-gifts{ display:grid; grid-template-columns:1fr 1fr; gap:.2em 1.1em; margin-top:.25em; }
+.opt-gift{ display:flex; align-items:flex-start; gap:.4em; font-size:.95em; line-height:1.2; }
+.opt-gift .gpic{ flex:none; width:24px; height:24px; }
+.og-nm{ font-family:var(--face-title), Georgia, serif; letter-spacing:.02em; color:var(--ink-accent); }
+@media (max-width: 1000px), (max-height: 600px){
+  .picker:has(.opt-gifts){ width:min(30em, calc(100vw - 16px)); }
+  .opt:has(.opt-gifts) .opic{ width:30px; height:36px; }
+  .opt-gifts{ margin-top:.1em; }
+  .opt-gift .gpic{ width:16px; height:16px; }
+  .og-t{ display:none; }
+}
 .v-challenge.l .s-ch{ min-height:calc(var(--bh) * 6); }
 /* squeezed to a sliver, the stage's plate would be a speck between title and opening, so its
    pieces go */

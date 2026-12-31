@@ -1,6 +1,6 @@
 // The Challenge right page's pickers, built from the loadout's rules (challenge/loadout.ts) for the
 // page to open on the chip that asked: who steps forward into a slot (each walking member with
-// their old trade, standing and a wound's icon, a member on another card faded but still
+// their old trade, standing, a wound's icon and their gifts, a member on another card faded but still
 // choosable, then no one), a member's stance (*Choose a stance* while they have none), what a
 // member does with their item (carry it, leave it behind, then the exchanges, items/holding.ts),
 // and a rite or a custom of those the crew know. A member who steps forward has a sound of their own.
@@ -25,6 +25,7 @@ import {
   type ItemChoice,
   type LoadoutForm,
 } from './loadout'
+import { OptionGifts } from './OptionGifts'
 
 /** What the pickers read and change: the run and its catalogue, the form, and the page's ways to
  * change the form and to exchange. */
@@ -59,6 +60,7 @@ export function whoPicker(book: LoadoutBook, index: number): PickerSpec {
           .join(' · '),
         picture: <CrewPic member={choice.member} className="opic" />,
         marks: flags.length > 0 ? <Flags flags={flags} /> : undefined,
+        brings: <OptionGifts traits={named.member(choice.member)?.traits ?? []} />,
         chosen: choice.chosen,
         // Still choosable: choosing a member on another card moves them here (`setSlot` swaps).
         subdued: choice.elsewhere,

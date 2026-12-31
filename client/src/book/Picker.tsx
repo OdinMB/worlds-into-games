@@ -18,6 +18,8 @@ export interface PickerOption {
   picture?: ReactNode
   /** Small icons beside the picture, decoration only: the sub line says the same in words. */
   marks?: ReactNode
+  /** What the option brings, under its lines (a member's gifts). A picker with such options is wider. */
+  brings?: ReactNode
   chosen?: boolean
   disabled?: boolean
   /** Faded but still choosable: an option that takes something from elsewhere (a member on
@@ -86,6 +88,7 @@ export function Picker({ anchor, title, about, options, onChoose, onClose }: Pic
                       <span className="os">{option.sub}</span>
                     </>
                   )}
+                  {option.brings}
                 </span>
               </button>
             </li>

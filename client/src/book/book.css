@@ -243,17 +243,17 @@ body{
    gift's name, words and cost, an item's name and description; its press reaches the same words
    (a reading, the Exchange picker's line; ADR-0039). Centred under the pick unless its card says
    otherwise (the Challenge spread's cards) */
-.tip{ position:absolute; z-index:31; top:calc(100% + .35em); left:50%; --tx:-50%; translate:var(--tx) 3px; display:block; width:max-content; max-width:17em;
+.tip{ position:absolute; z-index:31; top:calc(100% + .35em); left:50%; --tx:-50%; translate:var(--tx) 3px; display:block; width:max-content; max-width:19em;
   pointer-events:none; opacity:0; transition:opacity .14s ease, translate .14s ease; text-align:left; white-space:normal;
-  font:italic 400 13px/1.25 var(--face-text), Georgia, serif; letter-spacing:0; color:var(--sky);
+  font:italic 400 clamp(14px, calc(var(--bu) * 1.6), 18px)/1.25 var(--face-text), Georgia, serif; letter-spacing:0; color:var(--sky);
   background:var(--umber) var(--grain); padding:.55em .9em .65em; clip-path:var(--dk-pb); }
 .pick:hover > .tip, .pick:focus-visible > .tip{ opacity:1; translate:var(--tx) 0; }
 /* client: while a pick's popover is open (book/usePicker.tsx sets aria-expanded), its cue tag and
    tip stay hidden, so neither peeks out under the words it opened */
 .pick[aria-expanded="true"]::after, .pick[aria-expanded="true"] > .tip{ display:none; }
-.tip-nm{ display:block; font:400 14px/1.1 var(--face-title), Georgia, serif; font-style:normal; letter-spacing:.04em; color:var(--ochre); }
+.tip-nm{ display:block; font:400 1.1em/1.1 var(--face-title), Georgia, serif; font-style:normal; letter-spacing:.04em; color:var(--ochre); }
 .tip-t, .tip-c{ display:block; margin-top:.3em; }
-.tip-c .lab{ font-size:13px; letter-spacing:.06em; color:var(--ochre); font-style:normal; }
+.tip-c .lab{ font-size:1em; letter-spacing:.06em; color:var(--ochre); font-style:normal; }
 .pick .empty-t{ font-style:italic; color:var(--ink-soft); }
 /* client: while the server answers, a chip opens nothing; while a threshold is told it is a
    plain placard, with no pin, chevron or cue */
@@ -643,7 +643,7 @@ a.plain{ text-decoration:none; }
    crew know, a member's gift). Wider, and its words sized as the book's short reading text, from
    the book's width; it scrolls inside itself only where it is taller than the screen. */
 .picker.reading{ --bu:calc(var(--bw) / 100); --bh:calc(var(--bu) / var(--ratio)); width:min(30em, calc(100vw - 16px));
-  font-size:clamp(13.5px, calc(var(--bu) * 1.4), 20px); line-height:1.28; }
+  font-size:clamp(15px, calc(var(--bu) * 1.5), 20px); line-height:1.28; }
 .reading > .pp{ padding:.85em 1.15em .95em; }
 .reading > .pp:focus{ outline:none; }
 .reading .pk-h{ margin:0 0 .3em; }
