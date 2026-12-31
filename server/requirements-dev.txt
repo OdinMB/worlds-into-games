@@ -82,8 +82,8 @@ httpx2==2.16.2
     # via
     #   -c server/requirements.txt
     #   langsmith
-    #   worlds-into-games (server/pyproject.toml)
     #   openai
+    #   worlds-into-games (server/pyproject.toml)
 idna==3.20
     # via
     #   -c server/requirements.txt
@@ -118,7 +118,7 @@ langchain-protocol==0.0.22
     # via
     #   -c server/requirements.txt
     #   langchain-core
-langsmith==0.16.0
+langsmith==0.16.12
     # via
     #   -c server/requirements.txt
     #   langchain-core
@@ -126,6 +126,10 @@ loguru==0.8.0
     # via
     #   -c server/requirements.txt
     #   worlds-into-games (server/pyproject.toml)
+meteorjson==3.13.0
+    # via
+    #   -c server/requirements.txt
+    #   langsmith
 nodeenv==1.12.0
     # via pyright
 openai==3.57.0
@@ -136,10 +140,6 @@ opentelemetry-api==1.45.2
     # via
     #   -c server/requirements.txt
     #   fastapi
-orjson==3.13.0
-    # via
-    #   -c server/requirements.txt
-    #   langsmith
 packaging==26.3
     # via
     #   -c server/requirements.txt
@@ -170,8 +170,8 @@ pydantic==2.14.4
     #   fastapi
     #   langchain-core
     #   langsmith
-    #   worlds-into-games (server/pyproject.toml)
     #   openai
+    #   worlds-into-games (server/pyproject.toml)
 pydantic-core==2.50.5
     # via
     #   -c server/requirements.txt
@@ -186,8 +186,8 @@ pyright==1.1.414
     # via worlds-into-games (server/pyproject.toml)
 pytest==9.2.0
     # via
-    #   worlds-into-games (server/pyproject.toml)
     #   pytest-asyncio
+    #   worlds-into-games (server/pyproject.toml)
 pytest-asyncio==1.5.0
     # via worlds-into-games (server/pyproject.toml)
 python-dotenv==1.2.4
@@ -198,8 +198,8 @@ pyyaml==6.0.4
     # via
     #   -c server/requirements.txt
     #   langchain-core
-    #   worlds-into-games (server/pyproject.toml)
     #   uvicorn
+    #   worlds-into-games (server/pyproject.toml)
 regex==2026.11.19
     # via
     #   -c server/requirements.txt
