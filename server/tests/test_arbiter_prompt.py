@@ -226,7 +226,7 @@ def content_ids(content: Content) -> set[str]:
 
 def example_only_ids(example: Encounter) -> set[str]:
     """The example's own ids: all but the stances, which the whole game shares."""
-    shared = {member.stance.id for member in example.forward}
+    shared = {member.stance.id for member in example.forward if member.stance}
     return set(ids_in(example.model_dump())) - shared
 
 
@@ -240,7 +240,7 @@ def test_the_example_shares_no_id_with_the_game_content() -> None:
 def test_the_examples_stances_are_the_shipped_games_own() -> None:
     # The system prompt teaches these: a stale copy would teach an id or a description the game
     # no longer has.
-    stances = [member.stance for member in example_encounter().forward]
+    stances = [member.stance for member in example_encounter().forward if member.stance]
     assert stances
     for stance in stances:
         assert shipped_content().stances.get(stance.id) == stance, stance.id
