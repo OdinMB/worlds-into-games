@@ -10,7 +10,8 @@ first deploy.
 - `worlds-into-games-api`: the FastAPI server on the native `python` runtime, region Frankfurt. It
   installs from `server/requirements.txt` and then the package with `--no-deps`; `PYTHON_VERSION`
   copies `.python-version`. Health check: `/api/health`. Uvicorn's graceful shutdown is 20 s
-  (`--timeout-graceful-shutdown`), inside Render's 30 s `maxShutdownDelaySeconds`.
+  (`--timeout-graceful-shutdown`), inside Render's default of 30 s; the free plan refuses a
+  `maxShutdownDelaySeconds` of our own (seen 2026-12-31).
 - `worlds-into-games`: the client as a static site (ADR-0056): the overview at `/`, Salt Caravan at
   `/play/`, The Long Weekend at `/long-weekend/`, the legal notice at `/imprint/`, the privacy page at
   `/privacy/`. It rewrites `/api/*` to the backend's public address, and each of the four folders, with and without its last slash, to

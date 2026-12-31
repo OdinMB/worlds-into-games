@@ -53,6 +53,9 @@ MUST_BE_SYNC_FALSE: set[str] = set()
 # Fixed whole-number settings such as the client-IP hop count and pool size (check 11).
 WHOLE_NUMBER_SETTINGS = {"DB_POOL_SIZE"}
 
+# From SIGTERM to SIGKILL where a service sets none (render.com/docs/blueprint-spec, 2026-12-31).
+RENDER_DEFAULT_SHUTDOWN_DELAY_SECONDS = 30
+
 # Client VITE_ names read in source but deliberately left out of the static site.
 CLIENT_NOT_IN_BLUEPRINT: dict[str, str] = {}
 
@@ -261,8 +264,11 @@ def test_11_production_marker_and_whole_numbers(backend):
 def test_12_shutdown_delay_exceeds_the_graceful_shutdown_timeout(backend):
     match = re.search(r"--timeout-graceful-shutdown\s+(\d+)", backend["startCommand"])
     assert match, "startCommand sets no --timeout-graceful-shutdown"
-    grace_ms = int(match.group(1)) * 1000
-    assert backend["maxShutdownDelaySeconds"] * 1000 > grace_ms
+    if backend["plan"] == "free":
+        # Render refuses the whole blueprint when a free service sets it.
+        assert "maxShutdownDelaySeconds" not in backend
+    delay = backend.get("maxShutdownDelaySeconds", RENDER_DEFAULT_SHUTDOWN_DELAY_SECONDS)
+    assert delay > int(match.group(1))
 
 
 def test_13_only_the_loader_reads_the_environment():

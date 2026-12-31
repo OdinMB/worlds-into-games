@@ -26,7 +26,7 @@
 #
 # Held by server/tests/test_render_blueprint.py: every variable the settings loader
 # reads is named here or excluded with a reason, secrets are `sync: false`, the
-# runtimes match .python-version and .node-version, the shutdown delay exceeds the
+# runtimes match .python-version and .node-version, Render's shutdown delay exceeds the
 # app's graceful-shutdown timeout, every page has its rewrites, and tracing is off.
 services:
   - type: web
@@ -46,7 +46,7 @@ services:
     startCommand: uvicorn worlds_into_games.api.app:app --host 0.0.0.0 --port $PORT --no-proxy-headers --timeout-graceful-shutdown 20
     healthCheckPath: /api/health
     numInstances: 1
-    maxShutdownDelaySeconds: 30
+    # No maxShutdownDelaySeconds: Render refuses it on the free plan. Its default is 30 s.
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.16
