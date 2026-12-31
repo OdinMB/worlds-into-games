@@ -73,16 +73,16 @@ langchain-openai==1.8.5
     # via worlds-into-games (server/pyproject.toml)
 langchain-protocol==0.0.22
     # via langchain-core
-langsmith==0.16.0
+langsmith==0.16.12
     # via langchain-core
 loguru==0.8.0
     # via worlds-into-games (server/pyproject.toml)
+meteorjson==3.13.0
+    # via langsmith
 openai==3.57.0
     # via langchain-openai
 opentelemetry-api==1.45.2
     # via fastapi
-orjson==3.13.0
-    # via langsmith
 packaging==26.3
     # via
     #   langchain-core
@@ -98,8 +98,8 @@ pydantic==2.14.4
     #   fastapi
     #   langchain-core
     #   langsmith
-    #   worlds-into-games (server/pyproject.toml)
     #   openai
+    #   worlds-into-games (server/pyproject.toml)
 pydantic-core==2.50.5
     # via pydantic
 python-dotenv==1.2.4
@@ -107,8 +107,8 @@ python-dotenv==1.2.4
 pyyaml==6.0.4
     # via
     #   langchain-core
-    #   worlds-into-games (server/pyproject.toml)
     #   uvicorn
+    #   worlds-into-games (server/pyproject.toml)
 regex==2026.11.19
     # via tiktoken
 requests==2.34.2
