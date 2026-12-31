@@ -4,6 +4,7 @@ import type { RestAction, RestActionRequest } from '../api/types'
 import { names } from '../book/names'
 import type { PickerSpec } from '../book/usePicker'
 import { actionOf, atRest, member, restingPlace } from '../testing/fixtures'
+import { choose as chooseIn } from '../testing/picker'
 import { catalogue, kinds } from '../world/world'
 import { chooseAndTake } from './restPicker'
 
@@ -29,12 +30,7 @@ beforeEach(() => {
 const press = (action: RestAction) => chooseAndTake(picker, anchor, book, action, send)
 
 /** Chooses the option with this key in the picker shown last. */
-function choose(key: string) {
-  const { spec } = shown.at(-1)!
-  const index = spec.options.findIndex((option) => option.key === key)
-  expect(index, key).toBeGreaterThanOrEqual(0)
-  spec.onChoose(index)
-}
+const choose = (key: string) => chooseIn(shown.at(-1)!.spec, key)
 
 describe('an action at a resting place that asks', () => {
   it('sends nothing before the last choice, then the payment, its payer and the wound chosen', () => {

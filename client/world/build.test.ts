@@ -158,6 +158,15 @@ describe('the site with two games', () => {
     for (const link of ['/imprint/', '/privacy/']) expect(read(heist)).toContain(link)
   })
 
+  it('has the picture a shared link to each game shows', () => {
+    for (const { path } of [SALT_CARAVAN, HEIST]) {
+      const page = all.get(`${path}index.html`)!.toString('utf-8')
+      const [, picture] = /<meta property="og:image" content="([^"]+)"/.exec(page) ?? []
+      expect(picture, path).toMatch(new RegExp(`^https://${PUBLIC_HOST}/`))
+      expect([...all.keys()]).toContain(new URL(picture!).pathname)
+    }
+  })
+
   it('holds in each game that game’s texts, and none of the other’s', () => {
     // The first of each pair says that a text of a world would be found.
     expect(OF_THE_HEIST.length).toBeGreaterThan(50)

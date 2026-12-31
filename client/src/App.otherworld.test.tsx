@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The book in a world that is not Salt Caravan: the heist, played alone (vitest.config.ts). Every page has a
 // picture or a drawing wherever one belongs, and speaks in the world's own words.
-import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import App from './App'
@@ -80,16 +80,16 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const settled = () => act(() => new Promise((resolve) => setTimeout(resolve, 60)))
-
+/** The app on `run` at `hash`, once the run, and a crossing read again, have been read. */
 async function open(run: RunView | null, hash: string): Promise<HTMLElement> {
   if (run !== null) keepRun(run.id)
   shown = run
   window.location.hash = hash
   const { container } = render(<App />)
-  await settled()
-  await settled()
-  expect(container.textContent).not.toContain('Opening the book')
+  await waitFor(() => {
+    expect(container.querySelector('.pages')).not.toBeNull()
+    expect(container.textContent).not.toMatch(/Opening the book|The pages are turning/)
+  })
   return container
 }
 
@@ -127,7 +127,6 @@ describe('the crew pick', () => {
     expectPictures(page, 10)
     for (const { name } of catalogue.crew) expect(page.textContent).toContain(name)
     for (const each of [...page.querySelectorAll('button[aria-pressed]')].slice(0, 5)) fireEvent.click(each)
-    await settled()
     expect(page.querySelectorAll('button[aria-pressed="true"]')).toHaveLength(5)
     expectPictures(page, 15)
     expect(said(page)).not.toMatch(SALT_CARAVANS_OWN)
