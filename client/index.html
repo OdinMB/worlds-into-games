@@ -15,14 +15,14 @@
     <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Turn story worlds into games</title>
-    <meta name="description" content="Describe people, places and stakes in plain sentences. Players choose who steps forward, and an AI judges what happens and tells it as a story. With two small games to try, free and open source." />
+    <meta name="description" content="A different way to make games: you write people, places and stakes in plain sentences, players choose what to do, and an AI judges what happens and tells it as a story. With two sample games, free and open source." />
     <link rel="canonical" href="https://%PUBLIC_HOST%/" />
     <meta name="theme-color" content="#571a3f" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Worlds into Games" />
     <meta property="og:url" content="https://%PUBLIC_HOST%/" />
     <meta property="og:title" content="Turn story worlds into games" />
-    <meta property="og:description" content="You write people, places and stakes. Players choose who steps forward. The AI judges what happens. With two small games to try, free and open source." />
+    <meta property="og:description" content="You write people, places and stakes. Players choose what to do. The AI judges what happens. With two sample games, free and open source." />
     <meta property="og:image" content="https://%PUBLIC_HOST%/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -35,40 +35,54 @@
     <header class="hero">
       <div class="in">
         <div class="top">
+          <p class="kicker">A different way to make games</p>
           <h1>Turn story worlds into games</h1>
+        </div>
+        <div class="about">
           <div>
             <ul class="who">
               <li><b>You write</b> people, places and stakes in plain sentences.</li>
-              <li><b>Players choose</b> who steps forward, and how.</li>
+              <li><b>Players choose</b> what to do.</li>
               <li><b>The AI judges</b> what happens, and tells it as a story.</li>
             </ul>
-            <p>That last step used to take stats, rules and code. The idea isn’t new: this is one exploration of it, with two small games to try.</p>
-            <div class="acts">
-              <a class="play" href="/play/" data-play="salt_caravan" data-back="Back to your caravan">Play Salt Caravan</a>
-              <a class="play" href="/long-weekend/" data-play="long_weekend" data-back="Back to your heist">Play The Long Weekend</a>
-              <a class="repo" href="https://github.com/OdinMB/worlds-into-games" target="_blank" rel="noopener">View the code on GitHub</a>
+            <p class="punch">No stats to balance. No branches to script.</p>
+          </div>
+          <div class="ways">
+            <div>
+              <h2>Play the samples</h2>
+              <div class="acts">
+                <a class="play" href="/play/" data-play="salt_caravan" data-back="Back to your caravan">Play Salt Caravan</a>
+                <a class="play" href="/long-weekend/" data-play="long_weekend" data-back="Back to your heist">Play The Long Weekend</a>
+              </div>
+            </div>
+            <div>
+              <h2>Make your own, open source</h2>
+              <div class="acts">
+                <a class="repo" href="https://github.com/OdinMB/worlds-into-games" target="_blank" rel="noopener">View the code on GitHub</a>
+              </div>
             </div>
           </div>
         </div>
         <div class="graph" role="img" aria-label="A person, a place and a choice, each written as a sentence, feed an AI judge, which returns what happens">
-          <svg viewBox="0 0 1000 440" preserveAspectRatio="none" aria-hidden="true">
-            <path class="w" stroke="#ffc95c" d="M270 58C360 58 340 200 402 206" />
-            <path class="w pulse" d="M270 58C360 58 340 200 402 206" />
-            <path class="w" stroke="#ff8f7a" d="M306 208C350 208 360 222 402 222" />
-            <path class="w pulse" d="M306 208C350 208 360 222 402 222" />
-            <path class="w" stroke="#f8c9dc" d="M270 358C360 358 340 246 402 238" />
-            <path class="w pulse" d="M270 358C360 358 340 246 402 238" />
-            <path class="w" stroke="#8fe0d2" d="M605 222C660 222 650 168 712 168" />
-            <path class="w pulse" d="M605 222C660 222 650 168 712 168" />
-          </svg>
           <div class="n n1"><b>Person</b><p>A pilot who has never turned down a dare.</p></div>
           <div class="n n2"><b>Place</b><p>A border post that lets no liar through, and has a reason.</p></div>
           <div class="n n3"><b>Choice</b><p>Send the pilot ahead, with orders to be honest.</p></div>
+          <svg class="wires" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true">
+            <path class="w" stroke="#ffc95c" d="M95 0C95 44 270 16 270 60" />
+            <path class="w pulse" d="M95 0C95 44 270 16 270 60" />
+            <path class="w" stroke="#ff8f7a" d="M300 0V60" />
+            <path class="w pulse" d="M300 0V60" />
+            <path class="w" stroke="#f8c9dc" d="M505 0C505 44 330 16 330 60" />
+            <path class="w pulse" d="M505 0C505 44 330 16 330 60" />
+          </svg>
           <div class="n j">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14M2.5 14L5 7l2.5 7a2.7 2 0 0 1-5 0zM16.5 14L19 7l2.5 7a2.7 2 0 0 1-5 0z" /></svg>
-            <strong>The AI judges</strong>
-            <p>all of it at once</p>
+            <div><strong>The AI judges</strong><p>all of it at once</p></div>
           </div>
+          <svg class="wires out" viewBox="0 0 600 36" preserveAspectRatio="none" aria-hidden="true">
+            <path class="w" stroke="#8fe0d2" d="M300 0V36" />
+            <path class="w pulse" d="M300 0V36" />
+          </svg>
           <div class="n r"><b>What happens</b><p>Nobody has written this yet.</p><small>It is decided and told while someone plays.</small></div>
         </div>
       </div>
@@ -76,7 +90,7 @@
 
     <section class="games">
       <div class="in">
-        <h2>Two small games try this out</h2>
+        <h2>Two sample games show the idea at work</h2>
         <article>
           <img src="/overview/set-out.webp" width="1536" height="1024" alt="A salt caravan setting off across the dunes" />
           <div>
@@ -93,7 +107,6 @@
             <a class="play" href="/long-weekend/" data-play="long_weekend" data-back="Back to your heist">Play The Long Weekend</a>
           </div>
         </article>
-        <p>They are only two possible worlds: yours could be a starship or a school play.</p>
       </div>
     </section>
 
@@ -357,12 +370,10 @@
       <section class="band end">
         <div class="in">
           <div>
-            <h2>Two worlds so far. Try it with yours.</h2>
-            <p>Behind both games is one engine. Describe your world in text files: its rules, people, places and stakes, and how the AI should judge. The same judge and storyteller take it from there. Add pictures, music and sounds when you have them; the game plays without. Everything is open source.</p>
+            <h2>Try it with your own world</h2>
+            <p>The engine behind the two samples is open source. Describe your world in text files: its rules, people, places and stakes, and how the AI should judge. The same judge and storyteller take it from there. Add pictures, music and sounds when you have them; the game plays without.</p>
             <div class="acts">
               <a class="repo" href="https://github.com/OdinMB/worlds-into-games" target="_blank" rel="noopener">View the code on GitHub</a>
-              <a class="play" href="/play/" data-play="salt_caravan" data-back="Back to your caravan">Play Salt Caravan</a>
-              <a class="play" href="/long-weekend/" data-play="long_weekend" data-back="Back to your heist">Play The Long Weekend</a>
             </div>
           </div>
           <div class="files" tabindex="0" role="group" aria-label="The files of a setting"><b>your-setting/</b>
