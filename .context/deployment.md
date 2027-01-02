@@ -136,6 +136,16 @@ counted. The free plan asks for a credit in the footer that carries the site's h
 - No answer looked at carries `Set-Cookie`.
 - The beats of a telling arrive one by one through the rewrite, in both games.
 
+## Seen on the live site, 2027-01-02
+
+- A push to `main` deploys both services by itself seconds after its checks are green; the site was live
+  20 seconds later and the server 70 (GitHub's deployment records show each start and end).
+- **A change to `render.yaml` does not wait for the checks:** the server, whose commands had changed, was
+  deployed from the new commit the moment it was pushed, and once more after the checks. So a commit that changes
+  the blueprint needs its checks run locally first.
+- The server starts with `--app-dir server/src` from the locked packages alone, and a telling runs to
+  its end in both games.
+
 ## Still to check
 
 - **Another host name.** `PUBLIC_HOST` in `client/world/site.ts` is the only place to change.
@@ -145,8 +155,8 @@ counted. The free plan asks for a credit in the footer that carries the site's h
 - **Alerts:** whether the first run started reached the owner's phone.
 - After 15 idle minutes, open the site: what `/api/health` answers through the rewrite while the
   server wakes, and how long that takes.
-- That a push to `main` deploys by itself once its checks are green, and not when one is red (`autoDeployTrigger:
-  checksPass`, with `.github/workflows/checks.yml`). Read in Render's documentation, not seen.
+- That a push whose checks are red does not deploy (`autoDeployTrigger: checksPass`). Read in Render's
+  documentation, not seen.
 - Uvicorn runs with `--no-proxy-headers`, so the app sees the scheme as `http`; the ASGI middleware
   in `side-project-render`'s `references/client-ip.md` sets it, and is added when the app first
   builds URLs or reads the visitor's address.
