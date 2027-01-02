@@ -35,14 +35,14 @@ def rows(schema: OwnSchema) -> dict[str, tuple[int, int, int]]:
 
 
 def test_what_was_counted_outlasts_the_server(own_schema: OwnSchema, ledger: AlertLedger):
-    first = ledger.record(AlertKind.run_started)
+    first = ledger.record(AlertKind.run_played)
     assert first is not None and first.message == "1 so far"
     with own_schema.store() as reopened:
         later = AlertLedger(reopened.pool)
         later.create_missing()
-        second = later.record(AlertKind.run_started)
+        second = later.record(AlertKind.run_played)
     assert second is not None and second.message == "2 so far"
-    assert rows(own_schema) == {"run-started": (2, 2, 2)}
+    assert rows(own_schema) == {"run-played": (2, 2, 2)}
 
 
 def test_a_told_story_ends_the_row_of_failures(own_schema: OwnSchema, ledger: AlertLedger):
@@ -57,9 +57,9 @@ def test_a_told_story_ends_the_row_of_failures(own_schema: OwnSchema, ledger: Al
 def test_the_day_is_the_utc_one_by_the_databases_clock(own_schema: OwnSchema, ledger: AlertLedger):
     own_schema.execute(
         "INSERT INTO alerts (kind, total, day, today, pushes, pushed_at) VALUES"
-        " ('run-started', 40, (now() AT TIME ZONE 'UTC')::date - 1, 30, 24, now())"
+        " ('run-played', 40, (now() AT TIME ZONE 'UTC')::date - 1, 30, 24, now())"
     )
-    assert ledger.record(AlertKind.run_started) is None
+    assert ledger.record(AlertKind.run_played) is None
     ((day_is_today, today, pushes),) = own_schema.execute(
         "SELECT day = (now() AT TIME ZONE 'UTC')::date, today, pushes FROM alerts"
     )
@@ -85,17 +85,17 @@ def test_two_servers_that_count_the_25th_run_at_once_push_it_once(
 ):
     own_schema.execute(
         "INSERT INTO alerts (kind, total, day, today, pushes, pushed_at) VALUES"
-        " ('run-started', 24, (now() AT TIME ZONE 'UTC')::date, 24, 0, now())"
+        " ('run-played', 24, (now() AT TIME ZONE 'UTC')::date, 24, 0, now())"
     )
     holder = psycopg.connect(own_schema.url, options=f"-csearch_path={own_schema.name}")
     with holder, ThreadPoolExecutor(max_workers=2) as servers:
         holder.execute("SELECT 1 FROM alerts FOR UPDATE")
-        calls = [servers.submit(ledger.record, AlertKind.run_started) for _ in range(2)]
+        calls = [servers.submit(ledger.record, AlertKind.run_played) for _ in range(2)]
         _wait_for_waiting_calls(own_schema, 2)
         holder.commit()
         pushes = [push for call in calls if (push := call.result(timeout=10)) is not None]
     assert [push.message for push in pushes] == ["25 so far"]
-    assert rows(own_schema)["run-started"] == (26, 26, 1)
+    assert rows(own_schema)["run-played"] == (26, 26, 1)
 
 
 def test_a_row_somebody_else_keeps_is_given_up_in_seconds(

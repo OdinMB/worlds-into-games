@@ -104,16 +104,17 @@ The production server sends the owner silent pushes through ntfy (ADR-0054, `ale
 
 | Kind | When |
 |---|---|
-| A run was started | the first 10 runs and round totals (25, 50, 100, …) one by one; the others as one updating count, at most once an hour; at most 24 pushes a UTC day |
+| Someone is playing | a run's first told story, so a run that never asked the model for one counts nowhere: the first 10 runs and round totals (25, 50, 100, …) one by one; the others as one updating count, at most once an hour; at most 24 pushes a UTC day |
 | Stories keep failing | from the second story in a row that no player was told, at most once in 24 hours |
 | The game is full | when a new run is turned away, at most once in 24 hours |
 
 - **On:** `NTFY_TOPIC`, long and random, since whoever knows it can read it; `NTFY_TOKEN` where the
   topic is reserved. `NTFY_URL` is `https://ntfy.sh`. Without a topic, or outside production, nothing
   is sent and the log says so at the start.
-- **Test:** the first run started after the first deploy pings "A run was started". Later, with more
-  than 10 runs counted, a new run may bring nothing for an hour; deleting the `run-started` row makes
-  the next run ping again, and starts the total again.
+- **Test:** play one encounter of a new run to its end, which pings "Someone is playing". With more
+  than 10 runs counted, a new one may bring nothing for an hour; deleting the `run-played` row makes
+  the next ping again, and starts the total again. The row `run-started` is left from before
+  2027-01-02, when every run started was counted, crawlers' included; nothing reads it.
 - **Off:** remove `NTFY_TOPIC`. The kinds have no switches of their own.
 - **What a push says:** fixed words and counts. The details are in the server's log.
 - **State:** the table `alerts`, one row per kind. Deleting a row starts its count again.
@@ -145,6 +146,7 @@ counted. The free plan asks for a credit in the footer that carries the site's h
   the blueprint needs its checks run locally first.
 - The server starts with `--app-dir server/src` from the locked packages alone, and a telling runs to
   its end in both games.
+- Alerts reach the owner's phone.
 
 ## Still to check
 
@@ -152,7 +154,6 @@ counted. The free plan asks for a credit in the footer that carries the site's h
 - **Visit counts.** A visit to the overview and one to the game count one each, and leafing through the
   book adds none.
 - **The access log** holds no visitor's address, as the privacy page says.
-- **Alerts:** whether the first run started reached the owner's phone.
 - After 15 idle minutes, open the site: what `/api/health` answers through the rewrite while the
   server wakes, and how long that takes.
 - That a push whose checks are red does not deploy (`autoDeployTrigger: checksPass`). Read in Render's

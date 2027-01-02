@@ -183,7 +183,6 @@ async def start_run(
             status.HTTP_503_SERVICE_UNAVAILABLE, content.setting.words.store_full
         ) from None
     logger.info("Run {} started in {} with seed {}", state.id, state.world, state.seed)
-    alerts.notify(AlertKind.run_started)
     return run_view(state, content, telling=False)
 
 

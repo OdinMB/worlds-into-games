@@ -17,8 +17,9 @@ __all__ = ["RUNS_PUSHED_A_DAY", "TEMPLATES", "AlertKind", "Push", "Tally", "deci
 
 
 class AlertKind(StrEnum):
-    # A run was started, whoever started it.
-    run_started = "run-started"
+    # A run was told its first story by the model. Starting a run asks nothing of a model, and
+    # crawlers do it; until 2027-01-02 that was counted, in the row `run-started`.
+    run_played = "run-played"
     # A story the player was not told, whatever the reason.
     stories_failing = "stories-failing"
     # A new run was turned away, since the store holds as many as it may.
@@ -69,8 +70,8 @@ class _Template:
         )
 
 
-_ONE_RUN = _Template("A run was started", "{total:,} so far", 2, "tada")
-_RUNS_TODAY = _Template("Runs today: {today:,}", "{total:,} in all", 1, "tada")
+_ONE_RUN = _Template("Someone is playing", "{total:,} so far", 2, "tada")
+_RUNS_TODAY = _Template("Runs played today: {today:,}", "{total:,} in all", 1, "tada")
 _STORIES_FAILING = _Template(
     "Stories keep failing",
     "The last {total:,} could not be told. The server's log says why.",
@@ -85,14 +86,14 @@ _RUNS_FULL = _Template(
 )
 TEMPLATES = (_ONE_RUN, _RUNS_TODAY, _STORIES_FAILING, _RUNS_FULL)
 
-# The totals at which a started run pings by itself: at first every one, so the owner sees whether
+# The totals at which a played run pings by itself: at first every one, so the owner sees whether
 # anybody comes, then round numbers.
 _FIRST_RUNS = 10
 _ROUND_TOTALS = frozenset({25, 50, 100, 250, 500, 1_000, 2_500, 5_000, 10_000})
 # How long after the last push of its kind the day's count goes out again.
 _COUNT_EVERY = timedelta(hours=1)
-# The most pushes about started runs on one UTC day, round totals included, so that a flood of
-# starts stays a few lines on the phone.
+# The most pushes about played runs on one UTC day, round totals included, so that a flood of
+# them stays a few lines on the phone.
 RUNS_PUSHED_A_DAY = 24
 # Untold stories in a row before the owner hears of it: one alone is mostly the provider's hiccup.
 _FAILURES_BEFORE_ALERT = 2
@@ -118,8 +119,8 @@ def decide(kind: AlertKind, tally: Tally, now: datetime) -> tuple[Tally, Push | 
 
 def _push(kind: AlertKind, tally: Tally, now: datetime) -> Push | None:
     match kind:
-        case AlertKind.run_started:
-            return _run_started(tally, now)
+        case AlertKind.run_played:
+            return _run_played(tally, now)
         case AlertKind.stories_failing:
             lasting = tally.total >= _FAILURES_BEFORE_ALERT
             due = lasting and _quiet_for(_TROUBLE_EVERY, tally, now)
@@ -129,7 +130,7 @@ def _push(kind: AlertKind, tally: Tally, now: datetime) -> Push | None:
             return _RUNS_FULL.filled(tally) if due else None
 
 
-def _run_started(tally: Tally, now: datetime) -> Push | None:
+def _run_played(tally: Tally, now: datetime) -> Push | None:
     if tally.pushes >= RUNS_PUSHED_A_DAY:
         return None
     if tally.total <= _FIRST_RUNS or tally.total in _ROUND_TOTALS:

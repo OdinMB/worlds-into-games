@@ -1,6 +1,6 @@
-"""What the routes and the tellings tell the owner: a run started, a full store, and whether each
-story reached the player. The recorder of the `api` fixture stands where the owner's alerts would,
-so nothing here is counted or sent."""
+"""What the routes and the tellings tell the owner: a run that is played, a full store, and whether
+each story reached the player. The recorder of the `api` fixture stands where the owner's alerts
+would, so nothing here is counted or sent."""
 
 from functools import partial
 from typing import Any
@@ -16,7 +16,7 @@ from worlds_into_games.api.tellings import Tellings
 from worlds_into_games.run.state import RunState
 from worlds_into_games.run.store import StoreFull
 
-STARTED = ("notify", AlertKind.run_started)
+PLAYED = ("notify", AlertKind.run_played)
 FAILED = ("notify", AlertKind.stories_failing)
 RECOVERED = ("recovered", AlertKind.stories_failing)
 
@@ -25,18 +25,20 @@ async def _last_event_and_alerts(api: Api) -> tuple[str, list[tuple[str, AlertKi
     """How the story of a new run's first threshold ends for the player, and what the owner's
     alerts heard of it."""
     run = await api.start()
-    api.alerts.heard.clear()
     await api.set_out(run)
     followed = events(await api.follow(run["id"]))
     return followed[-1][1], api.alerts.heard
 
 
-async def test_a_started_run_is_told_once_and_a_refused_pick_never(api: Api):
-    refused = await api.client.post("/api/runs", json={"crew": ["nobody-here"]})
-    assert refused.status_code == 422
+async def test_a_run_counts_as_played_once_at_its_first_told_story_and_not_before(api: Api):
+    run = await api.start()
     assert api.alerts.heard == []
-    await api.start()
-    assert api.alerts.heard == [STARTED]
+    for _ in range(2):
+        await api.set_out(run)
+        await api.follow(run["id"])
+        run = (await api.client.get(f"/api/runs/{run['id']}")).json()
+    assert run["position"] == 2
+    assert api.alerts.heard == [RECOVERED, PLAYED, RECOVERED]
 
 
 async def test_a_run_the_store_has_no_room_for_is_told_as_that(
@@ -51,7 +53,7 @@ async def test_a_run_the_store_has_no_room_for_is_told_as_that(
 
 
 async def test_a_told_story_ends_the_row_of_failures(api: Api):
-    assert await _last_event_and_alerts(api) == ("told", [RECOVERED])
+    assert await _last_event_and_alerts(api) == ("told", [RECOVERED, PLAYED])
 
 
 def _failing_saves(monkeypatch: pytest.MonkeyPatch, api: Api, times: int) -> None:
@@ -75,7 +77,7 @@ async def test_a_story_saved_at_the_second_try_is_no_failure(
     api: Api, monkeypatch: pytest.MonkeyPatch
 ):
     _failing_saves(monkeypatch, api, 1)
-    assert await _last_event_and_alerts(api) == ("told", [RECOVERED])
+    assert await _last_event_and_alerts(api) == ("told", [RECOVERED, PLAYED])
 
 
 async def test_a_story_that_cannot_be_saved_is_a_failure(
@@ -123,7 +125,7 @@ async def test_a_story_the_shutdown_stops_is_neither(api: Api, monkeypatch: pyte
     run = await api.start()
     await api.set_out(run)
     await api.tellings.close()
-    assert api.alerts.heard == [STARTED]
+    assert api.alerts.heard == []
 
 
 async def test_tellings_given_no_alerts_tell_as_ever(api: Api):

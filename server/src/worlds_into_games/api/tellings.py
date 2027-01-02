@@ -54,7 +54,7 @@ class Tellings:
     `worlds`, which the caller has checked it is (`api.loaded_run`; ADR-0064). `model_for` builds
     each attempt's model from its seed, or is None for the live arbiter; `retry_pauses` are the
     pauses after a timeout or transport error; `alerts` hears of each telling that ends whether its
-    story was told."""
+    story was told, and of each run its first told story."""
 
     def __init__(
         self,
@@ -176,7 +176,8 @@ class Tellings:
         feed: TellingFeed,
     ) -> None:
         """End the telling under the run's hold, then tell the owner whether the story reached the
-        player. `outcome` is None where `tell` itself failed."""
+        player, and of a run's first one that somebody plays: a run merely started may be a
+        crawler's. `outcome` is None where `tell` itself failed."""
         store, content = self._store, self._worlds[state.world]
         told = False
         try:
@@ -193,6 +194,8 @@ class Tellings:
             )
         if told:
             self._alerts.recovered(AlertKind.stories_failing)
+            if not state.history:
+                self._alerts.notify(AlertKind.run_played)
         else:
             self._alerts.notify(AlertKind.stories_failing)
 

@@ -24,6 +24,7 @@ from tests.world_support import HEIST, HEIST_DIR, put_texts
 from worlds_into_games.alerts.kinds import AlertKind
 from worlds_into_games.alerts.owner import NO_ALERTS, Alerts, OwnerAlerts
 from worlds_into_games.api import app as app_module
+from worlds_into_games.api import tellings as tellings_module
 from worlds_into_games.api.app import AppParts, check_arbiter_can_tell, create_app
 from worlds_into_games.api.rehearsal import rehearsal
 from worlds_into_games.api.stand_ins import ModelFor
@@ -177,8 +178,8 @@ def test_an_app_given_a_database_keeps_its_runs_there_until_the_tellings_have_st
     assert (asked["url"], asked["schema"], asked["pool_size"]) == (address, "caravan", 2)
 
 
-# A live server that alerts its owner. The key is no key, and no test here sets out, so nothing is
-# asked of a model.
+# A live server that alerts its owner. The key is no key, and every telling here breaks before it
+# asks a model for anything.
 ALERTING = {
     "ENVIRONMENT": "production",
     "DATABASE_URL": "postgresql://db.invalid/runs",
@@ -188,20 +189,40 @@ ALERTING = {
 }
 
 
-def _start_a_run_on(env: dict[str, str]) -> Alerts:
-    """Start a run on an app with these settings, then stop it; the alerts it had."""
+@pytest.fixture
+def broken_tellings(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def broken(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("a bug in telling")
+
+    monkeypatch.setattr(tellings_module, "tell", broken)
+
+
+def _fail_a_story_on(env: dict[str, str]) -> Alerts:
+    """Start a run on an app with these settings and set out, which fails, then stop the app; the
+    alerts it had."""
     app = create_app(load_settings(env))
     with TestClient(app) as client:
-        assert client.post("/api/runs", json={"randomize": True}).status_code == 201
+        run = client.post("/api/runs", json={"randomize": True}).json()
+        walker = run["crew"][0]
+        forward = [
+            {"member": walker["member"], "stance": "lead", "carries_item": bool(walker["item"])}
+        ]
+        set_out = client.post(
+            f"/api/runs/{run['id']}/set-out?position=0", json={"forward": forward}
+        )
+        assert set_out.status_code == 202, set_out.text
+        assert "event: untold" in client.get(f"/api/runs/{run['id']}/telling").text
     return app.state.alerts
 
 
+@pytest.mark.usefixtures("broken_tellings")
 def test_in_production_the_owner_is_alerted_until_the_tellings_have_stopped(database: Database):
-    _start_a_run_on(ALERTING)
-    assert database.counted == [AlertKind.run_started]
+    _fail_a_story_on(ALERTING)
+    assert database.counted == [AlertKind.stories_failing]
     assert database.happened == ["opened", "tellings stopped", "alerts stopped", "closed"]
 
 
+@pytest.mark.usefixtures("broken_tellings")
 @pytest.mark.parametrize(
     "changed",
     [
@@ -212,7 +233,7 @@ def test_in_production_the_owner_is_alerted_until_the_tellings_have_stopped(data
 def test_nobody_is_alerted_outside_production_or_without_a_topic(
     database: Database, changed: dict[str, str]
 ):
-    assert _start_a_run_on({**ALERTING, **changed}) is NO_ALERTS
+    assert _fail_a_story_on({**ALERTING, **changed}) is NO_ALERTS
     assert database.counted == []
 
 
@@ -229,9 +250,10 @@ def test_the_pages_that_document_the_routes_are_for_development_only(
     assert client.get("/api/health").status_code == 200
 
 
+@pytest.mark.usefixtures("broken_tellings")
 def test_a_table_that_cannot_be_made_costs_the_alerts_and_not_the_game(database: Database):
     database.table_fails = True
-    assert _start_a_run_on(ALERTING) is NO_ALERTS
+    assert _fail_a_story_on(ALERTING) is NO_ALERTS
 
 
 async def test_an_app_handed_its_parts_runs_on_them_without_building_its_own(

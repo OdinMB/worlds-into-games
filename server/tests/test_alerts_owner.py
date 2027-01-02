@@ -20,7 +20,7 @@ from worlds_into_games.logging import setup_logging
 
 TOPIC = "topic-nobody-may-read"
 TOKEN = "token-nobody-may-read"
-PUSH = Push(title="A run was started", message="3 so far", priority=2, tag="tada")
+PUSH = Push(title="Someone is playing", message="3 so far", priority=2, tag="tada")
 
 Answer = Callable[[httpx.Request], httpx.Response]
 
@@ -82,14 +82,14 @@ def written() -> Iterator[io.StringIO]:
 async def test_a_push_is_posted_with_the_topic_in_the_body_and_the_token_in_a_header():
     ntfy = Ntfy()
     alerts = alerts_over(Ledger(), ntfy)
-    alerts.notify(AlertKind.run_started)
+    alerts.notify(AlertKind.run_played)
     await alerts.close()
     (request,) = ntfy.requests
     assert (request.method, str(request.url)) == ("POST", "https://ntfy.invalid")
     assert request.headers["authorization"] == f"Bearer {TOKEN}"
     assert json.loads(request.content) == {
         "topic": TOPIC,
-        "title": "A run was started",
+        "title": "Someone is playing",
         "message": "3 so far",
         "priority": 2,
         "tags": ["tada"],
@@ -98,10 +98,10 @@ async def test_a_push_is_posted_with_the_topic_in_the_body_and_the_token_in_a_he
 
 async def test_a_message_that_replaces_another_says_which_and_no_token_sends_none():
     ntfy = Ntfy()
-    replacing = Push(title="Runs today: 7", message="142 in all", priority=1, tag="tada",
+    replacing = Push(title="Runs played today: 7", message="142 in all", priority=1, tag="tada",
                      sequence_id="runs-2026-12-28")
     alerts = alerts_over(Ledger(replacing), ntfy, token="")
-    alerts.notify(AlertKind.run_started)
+    alerts.notify(AlertKind.run_played)
     await alerts.close()
     (request,) = ntfy.requests
     assert json.loads(request.content)["sequence_id"] == "runs-2026-12-28"
@@ -140,7 +140,7 @@ async def test_a_failed_push_is_tried_once_more_where_that_can_help_and_logged_w
 ):
     ntfy = Ntfy(*answers)
     alerts = alerts_over(Ledger(), ntfy)
-    alerts.notify(AlertKind.run_started)
+    alerts.notify(AlertKind.run_played)
     await alerts.close()
     assert len(ntfy.requests) == tries
     log = written.getvalue()
@@ -156,7 +156,7 @@ async def test_a_failed_push_is_tried_once_more_where_that_can_help_and_logged_w
 async def test_a_token_no_header_can_hold_is_a_failed_push_and_never_shows(written: io.StringIO):
     ntfy = Ntfy()
     alerts = alerts_over(Ledger(), ntfy, token=f"{TOKEN}\u2026")
-    alerts.notify(AlertKind.run_started)
+    alerts.notify(AlertKind.run_played)
     await alerts.close()
     assert ntfy.requests == []
     assert "UnicodeEncodeError" in written.getvalue()
@@ -169,7 +169,7 @@ async def test_a_ledger_that_fails_costs_the_alert_and_nothing_else(written: io.
 
     ntfy, ledger = Ntfy(), Ledger(before=broken)
     alerts = alerts_over(ledger, ntfy)
-    alerts.notify(AlertKind.run_started)
+    alerts.notify(AlertKind.run_played)
     alerts.recovered(AlertKind.stories_failing)
     await alerts.close()
     assert ntfy.requests == []
@@ -190,7 +190,7 @@ async def test_alerts_reach_the_ledger_one_at_a_time_and_in_order():
 
     ledger = Ledger(push=None, before=count)
     alerts = alerts_over(ledger, Ntfy())
-    kinds = [AlertKind.run_started, AlertKind.runs_full, AlertKind.stories_failing] * 2
+    kinds = [AlertKind.run_played, AlertKind.runs_full, AlertKind.stories_failing] * 2
     for kind in kinds:
         alerts.notify(kind)
     await alerts.close()
@@ -214,7 +214,7 @@ async def test_whatever_hangs_holds_up_neither_the_caller_nor_the_shutdown_for_l
         alerts = OwnerAlerts(Ledger(), url="https://ntfy.invalid", topic=TOPIC, token="",
                              transport=httpx.MockTransport(hang))
     began = time.monotonic()
-    alerts.notify(AlertKind.run_started)
+    alerts.notify(AlertKind.run_played)
     # Far under what hangs, and wide enough for a machine that is busy with other tests.
     assert time.monotonic() - began < 0.4
     await alerts.close()
@@ -232,13 +232,13 @@ async def test_an_ntfy_that_never_answers_is_given_up_on(
 
     alerts = OwnerAlerts(Ledger(), url="https://ntfy.invalid", topic=TOPIC, token="",
                          transport=httpx.MockTransport(hang))
-    alerts.notify(AlertKind.run_started)
+    alerts.notify(AlertKind.run_played)
     await alerts.close()
     assert "timed out" in written.getvalue()
 
 
 async def test_no_alerts_does_nothing():
-    NO_ALERTS.notify(AlertKind.run_started)
+    NO_ALERTS.notify(AlertKind.run_played)
     NO_ALERTS.recovered(AlertKind.stories_failing)
     await NO_ALERTS.close()
 
