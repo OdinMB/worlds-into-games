@@ -12,12 +12,12 @@ sees or the arbiter decides.
 
 Nobody's. Players play anonymously and never type free text, so model calls carry only fixed game
 content and the player's slot choices. Runs are stored (in production in the owner's shared
-Postgres, deleted after 90 days untouched) with nothing about the player: a random id, content ids,
+Postgres, deleted after 90 days untouched, or one where no encounter was finished) with nothing about the player: a random id, content ids,
 choices and told stories. The client keeps up to four things in `localStorage`: the reading pace
 (`salt-caravan.pace`) and the sound settings (`salt-caravan.sound`), both for both games, and the random id
 of this browser's run in each game (`salt-caravan.run`, `long-weekend.run`), the only way to that
 run (ADR-0048). A story the player keeps is a file made in the browser and never sent, without the run's id
-(ADR-0071). Pirsch counts visits to the overview and the site's games, and five actions
+(ADR-0071). Pirsch counts visits to the overview and the site's games, and six actions
 (`client/src/analytics.ts`), without cookies and only on the live site; it works out a visitor number for the
 day from the IP address. `client/privacy/index.html` says all
 this to players: change it, and its date, in the same commit as anything stored or sent. OpenAI is

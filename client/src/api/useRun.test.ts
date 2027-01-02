@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { countAction } from '../analytics'
 import { emptyLoadout, type LoadoutForm } from '../challenge/loadout'
-import { member, runView } from '../testing/fixtures'
+import { entry, member, runView } from '../testing/fixtures'
 import { htmlAnswer, jsonAnswer } from '../testing/server'
 import { memoryStorage } from '../testing/storage'
 import { words } from '../world/world'
@@ -192,11 +192,24 @@ describe('what is counted', () => {
     expect(vi.mocked(countAction).mock.calls).toEqual([['Run started', { game }]])
   })
 
+  const played = ['First encounter played', { game }]
+  const finished = (ending: string) => ['Run finished', { game, ending }]
+  const past = (crossed: number) => Array.from({ length: crossed }, (_, index) => entry(index))
+
   it.each([
-    { told: 'the last threshold', run: ended, counted: [['Run finished', { game, ending: 'arrived' }]] },
-    { told: 'one on the way', run: after, counted: [] },
-  ])('is a run’s end once the player goes on from $told, and not when it is opened again', async ({ run, counted }) => {
-    const hook = await opened(telling)
+    { told: 'the first encounter', crossed: 0, run: { ...after, history: past(1) }, counted: [played] },
+    { told: 'a first encounter that could not be told', crossed: 0, run: after, counted: [] },
+    { told: 'the second', crossed: 1, run: { ...after, history: past(2) }, counted: [] },
+    { told: 'a second that could not be told', crossed: 1, run: { ...after, history: past(1) }, counted: [] },
+    { told: 'the last', crossed: 7, run: { ...ended, history: past(8) }, counted: [finished('arrived')] },
+    {
+      told: 'a first that ends the run',
+      crossed: 0,
+      run: { ...ended, history: past(1), end: { reason: 'too-few-walk' as const, at: 0 } },
+      counted: [played, finished('too-few-walk')],
+    },
+  ])('is what the player has read on going on from $told, and nothing when the run is opened again', async ({ crossed, run, counted }) => {
+    const hook = await opened({ ...telling, history: past(crossed) })
     const hear = vi.mocked(client.followTelling).mock.calls[0]![2]
     act(() => hear({ name: 'told', data: { run } } as never, 1))
     expect(countAction).not.toHaveBeenCalled()

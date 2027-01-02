@@ -12,6 +12,8 @@ const CODE = 'qSwZJU1Ss1l9O3jW21MUEJrFNWtccrJd'
  * or which run it is. A name once used stays, or its count begins anew. */
 export interface Actions {
   'Run started': { game: string }
+  /** The one that says somebody plays: a crew is picked in a minute, by crawlers too. */
+  'First encounter played': { game: string }
   'Run finished': { game: string; ending: 'arrived' | 'too-few-walk' | 'left' }
   'Story saved': { game: string }
   'Source code click': Record<string, never>

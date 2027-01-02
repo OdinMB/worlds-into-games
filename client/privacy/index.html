@@ -26,7 +26,7 @@
 
       <h2>Your game</h2>
       <p>There are two games here, Salt Caravan and The Long Weekend, and both work the same way. We store each run on our server so that you can come back to it: which game it is, the crew you picked, the choices you made, the stories the AI told, and when the run began and was last played. It is filed under a random number that your browser remembers. Our server’s logs can hold that number too, but nothing there says whose it is. We don’t know whose run it is.</p>
-      <p>When nobody has played a run for 90 days, we delete it the next time our server starts, which happens often because it sleeps when nobody plays.</p>
+      <p>When nobody has played a run for 90 days, we delete it the next time our server starts, which happens often because it sleeps when nobody plays. A run that never got through its first encounter goes the same way after 1 day without play.</p>
       <p>At the end of a run you can save its story as a file. Your browser makes it and keeps it on your device; the file is not sent to us. It holds the story, the crew and a link to the game, nothing about you, and not your run’s number. We cannot delete it for you.</p>
 
       <h2>What your browser remembers</h2>
@@ -43,7 +43,7 @@
 
       <h2>Visitor statistics</h2>
       <p>We use <a href="https://pirsch.io/">Pirsch</a>, a German service, to count visits to the overview and to both games. Pirsch processes this data on our behalf under a data processing agreement. When you open one of these pages, your browser tells Pirsch the page’s address, with any campaign named in it, and the website you came from. As with any web request, Pirsch also receives your IP address and your browser’s details. From these it calculates a visitor number, so that several pages opened on the same day count as one visitor. This is a form of fingerprinting. Pirsch states that the calculation changes every day, so that it cannot recognise you after 24 hours or on another website, that it does not store your IP address, and that its servers are in Germany. It keeps your browser’s full identification for up to 30 days, apart from the visits, to tell bots from people.</p>
-      <p>We also count five actions: starting a run, finishing one, saving its story, and clicks on the links to our source code and to the donation page. With the first three we send which game it was, and with a finished run also how it ended. We never send your run’s number, your crew or your choices.</p>
+      <p>We also count six actions: starting a run, playing its first encounter to the end, finishing the run, saving its story, and clicks on the links to our source code and to the donation page. With the first four we send which game it was, and with a finished run also how it ended. We never send your run’s number, your crew or your choices.</p>
       <p>We see totals: pages, actions, referring websites, countries, regions and cities (worked out from the IP address), languages, browsers, operating systems and device types. We keep these statistics for as long as we use Pirsch. They set no cookie and store nothing on your device. If your browser sends “Do Not Track”, you are not counted.</p>
 
       <h2>Who receives what</h2>
@@ -54,7 +54,7 @@
         <tbody role="rowgroup">
           <tr role="row"><td role="cell">Render</td><td role="cell">Hosting the site, the server and the database</td><td role="cell">Your IP address and browser details, as with any website, and the stored runs. The site’s files are served from a worldwide network; the server and the database are in Frankfurt. Render is a US company and may process data in the USA, under the EU-US Data Privacy Framework or the EU’s standard contractual clauses.</td></tr>
           <tr role="row"><td role="cell">OpenAI</td><td role="cell">Judging and telling encounters</td><td role="cell">Game texts and the choices in a run. Nothing about you.</td></tr>
-          <tr role="row"><td role="cell">Pirsch (Emvi Software GmbH, Germany)</td><td role="cell">Counting visits and five actions</td><td role="cell">The page’s address, the website you came from, your IP address and browser details, and the actions named above under “Visitor statistics”. It states that it does not store the IP address.</td></tr>
+          <tr role="row"><td role="cell">Pirsch (Emvi Software GmbH, Germany)</td><td role="cell">Counting visits and six actions</td><td role="cell">The page’s address, the website you came from, your IP address and browser details, and the actions named above under “Visitor statistics”. It states that it does not store the IP address.</td></tr>
           <tr role="row"><td role="cell">ntfy</td><td role="cell">Telling us when something breaks and when someone plays a game</td><td role="cell">Short messages from our server. Nothing about you, and not your run’s number.</td></tr>
         </tbody>
       </table>
@@ -62,7 +62,7 @@
 
       <h2>How long things are kept</h2>
       <ul>
-        <li>Runs: until nobody has played them for 90 days and our server starts again, as said above.</li>
+        <li>Runs: until nobody has played them for 90 days and our server starts again, as said above; those that never got through their first encounter, after 1 day.</li>
         <li>Our server’s logs: up to 14 days.</li>
         <li>The database’s backups: up to 7 days, so a deleted run can live on there that long.</li>
         <li>Visitor statistics: for as long as we use Pirsch; your browser’s full identification there up to 30 days.</li>

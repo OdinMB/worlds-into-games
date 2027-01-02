@@ -3,7 +3,8 @@ production's store, since the disk of its host is lost at every sleep, restart a
 
 The store is a context manager. Opening it blocks until the database answers, so a server that
 cannot reach its runs does not start; it then makes its schema and table where they are missing
-and deletes the runs nobody has touched for `KEPT_DAYS`. A free instance starts afresh after every
+and deletes the runs nobody has touched for `KEPT_DAYS`, or for `KEPT_UNPLAYED_DAYS` where the run
+has no finished encounter: crawlers start many of those. A free instance starts afresh after every
 sleep, so that needs no scheduler. It keeps at most `MAX_RUNS` runs, so a flood of them cannot fill
 the instance the owner's other projects share.
 
@@ -24,11 +25,13 @@ from psycopg_pool import ConnectionPool
 from worlds_into_games.run.state import RunState
 from worlds_into_games.run.store import RunNotFound, StoreFull, is_run_id, parse_run
 
-__all__ = ["KEPT_DAYS", "MAX_RUNS", "PostgresRunStore"]
+__all__ = ["KEPT_DAYS", "KEPT_UNPLAYED_DAYS", "MAX_RUNS", "PostgresRunStore"]
 
-# Days a run is kept after its last save. The privacy page promises them to players
-# (`client/privacy/index.html`; `tests/test_numbers_kept_twice.py` holds the two together).
+# Days a run is kept after its last save, and one in which no encounter was ever finished. The
+# privacy page promises both to players (`client/privacy/index.html`;
+# `tests/test_numbers_kept_twice.py` holds them together).
 KEPT_DAYS = 90
+KEPT_UNPLAYED_DAYS = 1
 
 # The most runs stored at once. Measured 2026-12-28 on Postgres 17.11 with finished 8-threshold
 # runs holding real live episodes: about 19.4 KB per run on disk, 21.8 KB with only the longest
@@ -64,7 +67,15 @@ CREATE TABLE IF NOT EXISTS runs (
 )
 """
 
-_PRUNE = "DELETE FROM runs WHERE saved_at < now() - make_interval(days => %s)"
+# An empty history is looked for in the text as `model_dump_json` writes it, since Postgres cannot
+# look inside a state that holds the escape `\u0000`. No story can be taken for one: a quotation
+# mark inside a JSON text is escaped.
+_PRUNE = """
+DELETE FROM runs
+WHERE saved_at < now() - make_interval(days => %(kept)s)
+   OR saved_at < now() - make_interval(days => %(unplayed)s)
+      AND position('"history":[]' IN state::text) > 0
+"""
 
 # One statement for a new run and a stored one. CASE evaluates in order, so only a new run counts
 # the table; at the ceiling it inserts no row. New runs saved at the same moment may each count
@@ -181,8 +192,14 @@ class PostgresRunStore:
 
     def _prune(self) -> None:
         with self._pool.connection() as connection:
-            deleted = connection.execute(_PRUNE, (KEPT_DAYS,)).rowcount
-        logger.info("Deleted {} run(s) untouched for {} days", deleted, KEPT_DAYS)
+            days = {"kept": KEPT_DAYS, "unplayed": KEPT_UNPLAYED_DAYS}
+            deleted = connection.execute(_PRUNE, days).rowcount
+        logger.info(
+            "Deleted {} run(s) untouched for {} days, or for {} without a finished encounter",
+            deleted,
+            KEPT_DAYS,
+            KEPT_UNPLAYED_DAYS,
+        )
 
 
 def _reads_as_meant(url: str) -> bool:

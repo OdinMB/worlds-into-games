@@ -1,7 +1,7 @@
 """What holds for runs kept in Postgres alone: they outlast the server, are deleted once untouched
-for 90 days and are capped in number; a store that cannot open leaves nothing running; and the
-database's address never reaches an error or the log. The contract both stores share is
-`test_run_store.py`."""
+for 90 days, or for one without a finished encounter, and are capped in number; a store that cannot
+open leaves nothing running; and the database's address never reaches an error or the log. The
+contract both stores share is `test_run_store.py`."""
 
 import socket
 import threading
@@ -62,13 +62,29 @@ def test_a_run_outlasts_the_server_that_saved_it(own_schema: OwnSchema):
         assert reopened.load(state.id) == state
 
 
-def test_opening_deletes_only_the_runs_untouched_for_90_days(own_schema: OwnSchema):
-    old, recent = rolled(), rolled()
+# A line that reads like a run without a crossing, and one the database cannot unescape.
+@pytest.mark.parametrize("line", ['He reads out: "history":[]', "He hums\x00 the dune's note."])
+def test_opening_deletes_the_runs_with_a_told_encounter_after_90_days(
+    own_schema: OwnSchema, line: str
+):
+    old, recent = _holding_a_line(line), _holding_a_line(line)
     with own_schema.store() as store:
         store.save(old)
         store.save(recent)
     _saved_days_ago(own_schema, old, 91)
     _saved_days_ago(own_schema, recent, 89)
+    with own_schema.store() as reopened:
+        assert reopened.load(recent.id) == recent
+        with pytest.raises(RunNotFound):
+            reopened.load(old.id)
+
+
+def test_opening_deletes_the_runs_that_finished_no_encounter_after_a_day(own_schema: OwnSchema):
+    old, recent = rolled(), rolled()
+    with own_schema.store() as store:
+        store.save(old)
+        store.save(recent)
+    _saved_days_ago(own_schema, old, 2)
     with own_schema.store() as reopened:
         assert reopened.load(recent.id) == recent
         with pytest.raises(RunNotFound):

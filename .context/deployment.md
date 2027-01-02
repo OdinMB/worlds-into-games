@@ -78,7 +78,8 @@ production server refuses to start without `DATABASE_URL`. The owner runs all SQ
 - **Data sensitivity:** no personal data (the owner's statement, 2026-12-28). A row holds a random
   id, content ids, the player's choices from fixed options, and the told stories.
 
-**Room.** Runs not saved for 90 days are deleted when the server starts. The game stores at most
+**Room.** When the server starts it deletes the runs not saved for 90 days, and those not saved for a day
+that have no finished encounter, which crawlers start too. The game stores at most
 5,000 runs (`MAX_RUNS` in `run/postgres_store.py`), about 100 MB. At that number new players read
 *Too many caravans are on the road. Try again another day.*, the server logs a warning, and runs
 already stored play on. To look, as the project's login, at how many there are and how many of them
@@ -123,7 +124,7 @@ The production server sends the owner silent pushes through ntfy (ADR-0054, `ale
 
 ## Visit counts
 
-The overview and the site's games each count a visit with Pirsch, and five actions, named in
+The overview and the site's games each count a visit with Pirsch, and six actions, named in
 `client/src/analytics.ts`; the legal pages count none, nor does a game built alone. `client/src/siteStats.ts`
 sends the two requests itself, so no script of Pirsch's is loaded; it is a copy of the one the owner's side
 projects share (`side-project-services` skill, `pirsch/guide.md`, which also says how to read the numbers). It

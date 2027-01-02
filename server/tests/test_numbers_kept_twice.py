@@ -8,7 +8,7 @@ import pytest
 
 from worlds_into_games.arbiter.limits import TURNS
 from worlds_into_games.arbiter.setup import MAX_FORWARD
-from worlds_into_games.run.postgres_store import KEPT_DAYS
+from worlds_into_games.run.postgres_store import KEPT_DAYS, KEPT_UNPLAYED_DAYS
 from worlds_into_games.run.state import CREW_SIZE
 from worlds_into_games.run.threshold import MAX_CUSTOMS
 
@@ -28,6 +28,10 @@ def test_the_privacy_page_says_how_long_a_run_is_kept():
     assert [int(days) for days in promised] == [KEPT_DAYS] * 2, (
         f"{PRIVACY_PAGE} and KEPT_DAYS in run/postgres_store.py must say the same, in both "
         "places of the page; a change of it changes the page's date too"
+    )
+    unplayed = re.findall(r"first encounter[^.;]* after (\d+) day", page)
+    assert [int(days) for days in unplayed] == [KEPT_UNPLAYED_DAYS] * 2, (
+        f"{PRIVACY_PAGE} and KEPT_UNPLAYED_DAYS in run/postgres_store.py must say the same"
     )
 
 

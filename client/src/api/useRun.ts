@@ -126,7 +126,10 @@ export function useRun(): { data: RunData | null; actions: BookActions } {
     changeLoadout,
     goOn: () => {
       const after = playback.after
-      if (after?.end) countAction('Run finished', { game: import.meta.env.WORLD, ending: after.end.reason })
+      const game = import.meta.env.WORLD
+      // Counted as the player goes on, so once a telling: an untold one adds nothing to the history.
+      if (run?.history.length === 0 && after?.history.length === 1) countAction('First encounter played', { game })
+      if (after?.end) countAction('Run finished', { game, ending: after.end.reason })
       showRun(after ?? run)
     },
     begin: (request) =>
