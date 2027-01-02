@@ -4,6 +4,7 @@
 
 import { useSyncExternalStore } from 'react'
 
+import { countAction } from '../analytics'
 import { useServer } from '../api/useServer'
 import type { EndedRun } from '../book/bookData'
 import { words } from '../world/world'
@@ -51,6 +52,7 @@ function begin(run: EndedRun): void {
   keepStory(run).then(
     () => {
       follow(keeping, kept)
+      countAction('Story saved', { game: import.meta.env.WORLD })
       setTimeout(() => follow(kept, null), KEPT_MS)
     },
     () => follow(keeping, { runId: run.id, state: 'failed' }),

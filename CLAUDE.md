@@ -17,8 +17,9 @@ choices and told stories. The client keeps up to four things in `localStorage`: 
 (`salt-caravan.pace`) and the sound settings (`salt-caravan.sound`), both for both games, and the random id
 of this browser's run in each game (`salt-caravan.run`, `long-weekend.run`), the only way to that
 run (ADR-0048). A story the player keeps is a file made in the browser and never sent, without the run's id
-(ADR-0071). Simple Analytics counts visits to the overview and the site's games, without cookies and
-only on the live site. `client/privacy/index.html` says all
+(ADR-0071). Pirsch counts visits to the overview and the site's games, and five actions
+(`client/src/analytics.ts`), without cookies and only on the live site; it works out a visitor number for the
+day from the IP address. `client/privacy/index.html` says all
 this to players: change it, and its date, in the same commit as anything stored or sent. OpenAI is
 told to store no call (`store: false`), and the owner's alerts through ntfy hold fixed words and
 counts, nothing about a run (ADR-0054). No quota or bot check is

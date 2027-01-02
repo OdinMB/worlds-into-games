@@ -5,6 +5,7 @@
 
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 
+import { countAction } from '../analytics'
 import { isOpen, type BookActions, type RunData } from '../book/bookData'
 import { useLoadout } from '../challenge/useLoadout'
 import { catalogue, words } from '../world/world'
@@ -123,11 +124,16 @@ export function useRun(): { data: RunData | null; actions: BookActions } {
     exchange: (member, item) => act(() => exchangeItem(id, member, item)),
     setOut: (request) => act(() => setOut(id, position, request), setOutTaken),
     changeLoadout,
-    goOn: () => showRun(playback.after ?? run),
+    goOn: () => {
+      const after = playback.after
+      if (after?.end) countAction('Run finished', { game: import.meta.env.WORLD, ending: after.end.reason })
+      showRun(after ?? run)
+    },
     begin: (request) =>
       act(async () => {
         const begun = await startRun(request)
         keepRun(begun.id)
+        countAction('Run started', { game: import.meta.env.WORLD })
         return begun
       }),
     beginAgain: () => showRun(null),

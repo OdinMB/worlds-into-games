@@ -1,38 +1,47 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { counts, countVisit } from './analytics'
+import { PUBLIC_HOST } from '../world/site'
+
+beforeEach(() => {
+  vi.resetModules()
+})
 
 afterEach(() => {
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
 })
 
-describe('counting a visit', () => {
-  it.each(['worlds-into-games.onrender.com', 'salt.example'])('counts on the real site, %s', (host) => {
-    expect(counts(true, host)).toBe(true)
+/** What a page at `href` sends for a visit and an action, in a build with the site around it or a game alone. */
+async function sentFrom(href: string, withSite: 'yes' | ''): Promise<string[]> {
+  const fetch = vi.fn<(url: string) => Promise<void>>(() => Promise.resolve())
+  vi.stubEnv('WITH_SITE', withSite)
+  vi.stubGlobal('window', {
+    location: new URL(href),
+    document: { referrer: '' },
+    navigator: { doNotTrack: null, webdriver: false },
+    history: { pushState() {} },
+    addEventListener() {},
+    fetch,
+  })
+  const { countAction, countVisit } = await import('./analytics')
+  countVisit()
+  countAction('Run started', { game: 'salt_caravan' })
+  return fetch.mock.calls.map(([url]) => new URL(url).pathname)
+}
+
+describe('counting visits and actions', () => {
+  it('happens on the real site', async () => {
+    expect(await sentFrom(`https://${PUBLIC_HOST}/play/`, 'yes')).toEqual(['/hit', '/event'])
   })
 
-  it.each(['localhost', 'game.localhost', '127.0.0.1', '192.168.0.12', '[::1]', 'my-laptop'])(
-    'never counts a build looked at locally, on %s',
-    (host) => {
-      expect(counts(true, host)).toBe(false)
+  it.each(['http://localhost:5174/play/', 'http://127.0.0.1:4199/play/', 'https://salt.example/play/'])(
+    'never happens anywhere else: %s',
+    async (href) => {
+      expect(await sentFrom(href, 'yes')).toEqual([])
     },
   )
 
-  it('never counts in development', () => {
-    expect(counts(false, 'worlds-into-games.onrender.com')).toBe(false)
-  })
-
-  it.each([
-    { game: 'of the site', withSite: 'yes', scripts: 1 },
-    { game: 'alone', withSite: '', scripts: 0 },
-  ])('loads $scripts scripts for a game $game that is online', ({ withSite, scripts }) => {
-    const append = vi.fn()
-    vi.stubEnv('PROD', true)
-    vi.stubEnv('WITH_SITE', withSite)
-    vi.stubGlobal('location', { hostname: 'salt.example' })
-    vi.stubGlobal('document', { createElement: () => ({}), head: { append } })
-    countVisit()
-    expect(append).toHaveBeenCalledTimes(scripts)
+  it('never happens in a game alone, wherever it is', async () => {
+    expect(await sentFrom(`https://${PUBLIC_HOST}/play/`, '')).toEqual([])
   })
 })

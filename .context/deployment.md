@@ -123,11 +123,13 @@ The production server sends the owner silent pushes through ntfy (ADR-0054, `ale
 
 ## Visit counts
 
-The overview and the site's games each count a visit with Simple Analytics (`client/src/analytics.ts`),
-without cookies; the legal pages count none, nor does a game built alone. The script is loaded only by a
-production build on a public host name, so nothing is sent from a development machine. A browser that asks not to be tracked is not
-counted. The free plan asks for a credit in the footer that carries the site's host name:
-`PUBLIC_HOST` in `client/world/site.ts`, written into the three pages by the build.
+The overview and the site's games each count a visit with Pirsch, and five actions, named in
+`client/src/analytics.ts`; the legal pages count none, nor does a game built alone. `client/src/siteStats.ts`
+sends the two requests itself, so no script of Pirsch's is loaded; it is a copy of the one the owner's side
+projects share (`side-project-services` skill, `pirsch/guide.md`, which also says how to read the numbers). It
+counts only on `PUBLIC_HOST` (`client/world/site.ts`), which must be the host the site is registered under at
+Pirsch, and no automated browser nor one that asks not to be tracked. Pirsch answers 200 to what it drops as
+well, so only its own figures show that a visit was counted.
 
 ## Seen on the live site, 2026-12-31
 
@@ -143,16 +145,20 @@ counted. The free plan asks for a credit in the footer that carries the site's h
   20 seconds later and the server 70 (GitHub's deployment records show each start and end).
 - **A change to `render.yaml` does not wait for the checks:** the server, whose commands had changed, was
   deployed from the new commit the moment it was pushed, and once more after the checks. So a commit that changes
-  the blueprint needs its checks run locally first.
+  the blueprint needs its checks run locally first. It also shows that a blueprint is connected to the server
+  and synced by itself.
+- What `render.yaml` sets for the site arrives: the `Cache-Control` of both games' `assets/`, and every
+  rewrite. No rule overlaps another, and the file sets no security policy.
 - The server starts with `--app-dir server/src` from the locked packages alone, and a telling runs to
   its end in both games.
 - Alerts reach the owner's phone.
 
 ## Still to check
 
-- **Another host name.** `PUBLIC_HOST` in `client/world/site.ts` is the only place to change.
-- **Visit counts.** A visit to the overview and one to the game count one each, and leafing through the
-  book adds none.
+- **Another host name.** `PUBLIC_HOST` in `client/world/site.ts` is the only place to change
+  in the code; the owner adds the new host at Pirsch first, or nothing is counted.
+- **Visit counts** at Pirsch, once the switch of 2027-01-02 is live: a visit to the overview and one to the
+  game count one each, and leafing through the book adds none.
 - **The access log** holds no visitor's address, as the privacy page says.
 - After 15 idle minutes, open the site: what `/api/health` answers through the rewrite while the
   server wakes, and how long that takes.

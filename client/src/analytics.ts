@@ -1,24 +1,37 @@
-// Counts visits to the overview and to the site's games with Simple Analytics, which sets no cookies. What its
-// script sends is on the privacy page (../privacy/index.html): read the script again before saying
-// anything else there. It leaves out what follows a `#`, and counts no change of it, so leafing
-// through the book counts nothing; no address of ours holds a run's id. A browser that asks not to be
-// tracked (`doNotTrack`) is not counted: the script sees to that itself.
+// Counts visits to the overview and to the site's games, and a few actions in them, with Pirsch
+// (siteStats.ts). The privacy page (../privacy/index.html) says what is sent and names every action here:
+// change them together. What follows a `#` is never sent and a change of it is no visit, so leafing through
+// the book counts nothing; no address of ours holds a run's id, and no action carries it.
 
-const SCRIPT = 'https://scripts.simpleanalyticscdn.com/latest.js'
+import { createSiteStats, type SiteStats } from './siteStats'
 
-/** Whether visits at `hostname` count: only a production build's on a real site. The script itself
- * sends from anywhere, a build looked at on this machine or by its IP address included. */
-export function counts(production: boolean, hostname: string): boolean {
-  const named = hostname.includes('.') && !hostname.endsWith('.localhost') && !/^[\d.]+$/.test(hostname)
-  return production && named
+/** The site's identification code at Pirsch. Public: it only allows sending. */
+const CODE = 'qSwZJU1Ss1l9O3jW21MUEJrFNWtccrJd'
+
+/** What is counted beside visits, each with its details: fixed words of ours, never anything about the player
+ * or which run it is. A name once used stays, or its count begins anew. */
+export interface Actions {
+  'Run started': { game: string }
+  'Run finished': { game: string; ending: 'arrived' | 'too-few-walk' | 'left' }
+  'Story saved': { game: string }
+  'Source code click': Record<string, never>
+  'Donate click': Record<string, never>
 }
 
-/** Counts this visit, on the owner's site only. A script that is blocked or does not come changes nothing
- * on the page. */
+let stats: SiteStats | undefined
+
+/** Made at the first use, since a test may have no window. It counts on the site's own host only. */
+function siteStats(): SiteStats {
+  stats ??= createSiteStats({ code: CODE, hostname: import.meta.env.PUBLIC_HOST })
+  return stats
+}
+
+/** Counts this visit, on the owner's site only. */
 export function countVisit(): void {
-  if (!import.meta.env.WITH_SITE || !counts(import.meta.env.PROD, location.hostname)) return
-  const script = document.createElement('script')
-  script.src = SCRIPT
-  script.async = true
-  document.head.append(script)
+  if (import.meta.env.WITH_SITE) siteStats().start()
+}
+
+/** Counts an action, on the owner's site only. */
+export function countAction<Name extends keyof Actions>(name: Name, details: Actions[Name]): void {
+  if (import.meta.env.WITH_SITE) siteStats().event(name, details)
 }

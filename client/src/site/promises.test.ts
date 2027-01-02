@@ -1,6 +1,7 @@
 // Holds the site to what its pages promise: what the browser stores, where anything is loaded from,
 // that the address and the email stand nowhere in plain text, that the legal pages are there and linked,
-// the credit the statistics service asks for, and the files the overview says a setting has. The files are read as text through Vite, since the client's types know no `node:fs`.
+// and the files the overview says a setting has. The files are read as text through Vite, since the client's
+// types know no `node:fs`.
 
 import { describe, expect, it } from 'vitest'
 
@@ -84,13 +85,13 @@ describe('what the site loads', () => {
     expect(found(loading(html), /(?:https?:)?\/\/[\w-]+\.[\w.-]+/g)).toEqual([])
   })
 
-  it('comes from our own site in every style and script, but for the script that counts visits', () => {
+  it('comes from our own site in every style and script, which ask another only to count visits', () => {
     const elsewhere = sources.flatMap(([path, text]) =>
       found(text, /(?:https?:)?\/\/[\w-]+\.[\w.-]+[^\s'"`)]*/g).map((address) => `${path}: ${address}`),
     )
     // The name of SVG's elements, which nobody fetches.
     expect(elsewhere.filter((line) => !line.endsWith(': http://www.w3.org/2000/svg'))).toEqual([
-      '/src/analytics.ts: https://scripts.simpleanalyticscdn.com/latest.js',
+      '/src/siteStats.ts: https://api.pirsch.io',
     ])
   })
 })
@@ -148,14 +149,7 @@ describe('the legal pages', () => {
     expect(everyFile['/src/settings/GearButton.tsx']).toContain('<SiteLinks />')
   })
 
-  it.each(Object.entries(sitePages))(
-    'carry the credit of the statistics service on the %s page, as its free plan asks',
-    (_, html) => {
-      expect(html).toMatch(/href="https:\/\/www\.simpleanalytics\.com\/\?utm_source=%PUBLIC_HOST%&amp;utm_content=badge" target="_blank" rel="noopener" referrerpolicy="origin"/)
-    },
-  )
-
-  it('have the site’s host put into that credit by the build', () => {
+  it('are told the site’s host by the build, without which no visit is counted', () => {
     expect(import.meta.env.PUBLIC_HOST).toBe(PUBLIC_HOST)
     expect(PUBLIC_HOST).toMatch(/^[\w-]+(\.[\w-]+)+$/)
   })

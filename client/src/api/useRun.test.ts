@@ -3,6 +3,7 @@ import { act, cleanup, renderHook } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { countAction } from '../analytics'
 import { emptyLoadout, type LoadoutForm } from '../challenge/loadout'
 import { member, runView } from '../testing/fixtures'
 import { htmlAnswer, jsonAnswer } from '../testing/server'
@@ -25,6 +26,7 @@ vi.mock('./client', async (original) => ({
   followTelling: vi.fn(() => () => {}),
 }))
 vi.mock('./keepAwake', () => ({ keepAwake: vi.fn() }))
+vi.mock('../analytics', () => ({ countAction: vi.fn() }))
 
 const before = runView([member('halima', 'palm-rope')])
 const after = runView([member('halima', null)], { spares: ['palm-rope'] })
@@ -174,6 +176,35 @@ describe('the run this browser remembers', () => {
     await take(hook, (actions) => actions.exchange('halima', null))
     expect(letSleep).toHaveBeenCalledTimes(1)
     expect(keepAwake).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('what is counted', () => {
+  const game = 'salt_caravan'
+
+  it('is a run once begun, and not one that could not be', async () => {
+    const hook = renderHook(() => useRun())
+    vi.mocked(client.startRun).mockRejectedValueOnce(new client.Unreachable())
+    await take(hook, (actions) => actions.begin({ randomize: true }))
+    expect(countAction).not.toHaveBeenCalled()
+    vi.mocked(client.startRun).mockResolvedValue(before)
+    await take(hook, (actions) => actions.begin({ randomize: true }))
+    expect(vi.mocked(countAction).mock.calls).toEqual([['Run started', { game }]])
+  })
+
+  it.each([
+    { told: 'the last threshold', run: ended, counted: [['Run finished', { game, ending: 'arrived' }]] },
+    { told: 'one on the way', run: after, counted: [] },
+  ])('is a run’s end once the player goes on from $told, and not when it is opened again', async ({ run, counted }) => {
+    const hook = await opened(telling)
+    const hear = vi.mocked(client.followTelling).mock.calls[0]![2]
+    act(() => hear({ name: 'told', data: { run } } as never, 1))
+    expect(countAction).not.toHaveBeenCalled()
+    act(() => hook.result.current.actions.goOn())
+    expect(hook.result.current.data?.run).toEqual(run)
+    hook.unmount()
+    await opened(run)
+    expect(vi.mocked(countAction).mock.calls).toEqual(counted)
   })
 })
 

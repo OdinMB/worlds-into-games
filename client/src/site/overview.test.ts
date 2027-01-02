@@ -9,7 +9,8 @@ import { GAMES } from '../../world/site'
 import { keepRun } from '../api/ownRun'
 import { memoryStorage } from '../testing/storage'
 
-vi.mock('../analytics', () => ({ countVisit: vi.fn() }))
+const { countAction } = vi.hoisted(() => ({ countAction: vi.fn() }))
+vi.mock('../analytics', () => ({ countVisit: vi.fn(), countAction }))
 vi.mock('../api/awake', () => ({ wake: vi.fn(() => Promise.resolve()) }))
 
 const page = new DOMParser().parseFromString(overview, 'text/html')
@@ -29,6 +30,29 @@ describe('the overview', () => {
     const links = [...page.querySelectorAll('a')].filter((link) => paths.includes(link.getAttribute('href') ?? ''))
     expect(links).toEqual(buttons(page))
     for (const link of buttons(page)) expect(link.dataset.back).toBeTruthy()
+  })
+})
+
+describe('a click on a link', () => {
+  it.each([
+    ['https://ko-fi.com/odinmb', ['Donate click']],
+    ['https://github.com/OdinMB/worlds-into-games', ['Source code click']],
+    ['/imprint/', []],
+  ])('to %s counts as %j', async (href, counted) => {
+    vi.resetModules()
+    vi.stubGlobal('localStorage', memoryStorage())
+    document.body.innerHTML = page.body.innerHTML
+    const listen = vi.spyOn(document, 'addEventListener')
+    await import('./overview')
+    countAction.mockClear()
+    const link = document.querySelector<HTMLAnchorElement>(`a[href="${href}"]`)!
+    // jsdom opens no page.
+    link.addEventListener('click', (event) => event.preventDefault())
+    link.click()
+    // The page's listener outlives the test, as the document does.
+    for (const [type, listener] of listen.mock.calls) document.removeEventListener(type, listener)
+    vi.unstubAllGlobals()
+    expect(countAction.mock.calls.map(([name]) => name as string)).toEqual(counted)
   })
 })
 

@@ -16,7 +16,7 @@ export function configFor(build: Build): UserConfig {
     appType: 'mpa',
     // The pictures and icons of the overview and the legal pages.
     publicDir: build.withPages ? 'public' : false,
-    // The first is `%PUBLIC_HOST%` in those pages; the others are declared in src/env.d.ts. All are texts, since
+    // Declared in src/env.d.ts; the first is also `%PUBLIC_HOST%` in the overview. All are texts, since
     // vitest hands them on as such: `false` would come to a test as 'false', which counts as true.
     define: {
       'import.meta.env.PUBLIC_HOST': JSON.stringify(build.site?.host ?? ''),

@@ -343,8 +343,8 @@ its first game; a game alone has a first page that leads to it (`client/world/ar
 `client/vite.config.ts` and two rewrites in `render.yaml`.
 
 `client/src/site/promises.test.ts` holds what the pages promise: the legal pages are linked everywhere,
-the privacy page names every `localStorage` entry the code uses, nothing is loaded from another origin
-but Simple Analytics, and the postal address and the email stand nowhere in plain text. In the pages they
+the privacy page names every `localStorage` entry the code uses, nothing is loaded from another origin and
+only Pirsch is sent anything, and the postal address and the email stand nowhere in plain text. In the pages they
 are encoded, and `contact.ts` writes them out in the browser.
 
 ### The link preview

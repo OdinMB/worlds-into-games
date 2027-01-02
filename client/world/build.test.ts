@@ -245,7 +245,7 @@ describe('the heist alone', () => {
     // The overview shows copies of some of the world's own pictures: those are the game's by right.
     const own = shared(alone, media(HEIST.world))
     expect(shared(alone, filesIn(site)).filter((path) => !own.includes(path))).toEqual([])
-    expect(read(alone).match(/\/imprint\/|\/privacy\/|onrender\.com|simpleanalytics/g)).toBeNull()
+    expect(read(alone).match(/\/imprint\/|\/privacy\/|onrender\.com|pirsch/g)).toBeNull()
   })
 
   it('is a site by its own name', () => {
